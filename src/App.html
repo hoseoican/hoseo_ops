@@ -138,7 +138,7 @@ function dirtyPayload() {
   const tids = new Set();
   S.instructors.forEach(t => { tids.add(t.id); if (SAVED.inst[t.id] !== JSON.stringify(t)) p.instructors.push(t); });
   Object.keys(SAVED.inst).forEach(id => { if (!tids.has(id)) p.deleteInstructors.push(id); });
-  SETTING_KEYS.forEach(k => { if (SAVED.set[k] !== JSON.stringify(S[k] ?? null)) p.settings[k] = S[k]; });
+  SETTING_KEYS.forEach(k => { const v = (k === 'consOrg' && typeof csHeld === 'function') ? csHeld(S[k]) : S[k]; if (SAVED.set[k] !== JSON.stringify(v ?? null)) p.settings[k] = v; });
   if (S.ui.replaceRows) { p.replaceRows = true; p.rows = S.rows.slice(); p.deleteRows = []; p.resetContacts = !!S.ui.resetContacts; p.resetSkip = S.ui.resetSkip || []; if (p.resetContacts) { const kc = {}; p.resetSkip.forEach(n => { if (S.contacts[n]) kc[n] = S.contacts[n]; }); Object.keys(S.contacts).forEach(n => { if (S.contacts[n] && S.contacts[n].pre) kc[n] = S.contacts[n]; }); p.contacts = kc; } }
   if ((S.ui.resetNames || []).length) p.resetNames = S.ui.resetNames.slice();
   const n = (p.resetNames ? p.resetNames.length : 0) + p.rows.length + p.deleteRows.length + Object.keys(p.contacts).length + p.instructors.length + p.deleteInstructors.length + Object.keys(p.settings).length;
@@ -207,6 +207,7 @@ function aUse(d, keepUi) {
   if (!keepUi && S && S.ui) S.ui.stLoaded = false;
   if ((!S.webAppUrl || /script\.google\.com/.test(S.webAppUrl)) && d.webAppUrl) S.webAppUrl = d.webAppUrl;
   snap();
+  if (typeof csReapply === 'function') csReapply();
   if (!S.adminOrg && typeof fixPhonesAll === 'function' && (fixPhonesAll() + (typeof snapDatesAll === 'function' ? snapDatesAll() : 0) + (typeof fixRegionsAll === 'function' ? fixRegionsAll() : 0))) setTimeout(() => { if (typeof adminPersist === 'function') adminPersist(); }, 2500);
   if (!set.programs) { SETTING_KEYS.forEach(k => SAVED.set[k] = '"__first__"'); }
   return !set.programs;
@@ -348,7 +349,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.169';
+const APP_VER = '11.170';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
