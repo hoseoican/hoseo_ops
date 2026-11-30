@@ -2366,7 +2366,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.185';
+const LIB_VER = '11.186';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -3064,7 +3064,7 @@ function cdPanel(fin){ const u=S.ui, f=u.cdF||'due', q=String(u.cdQ||'').trim(),
      return `<tr><td><b>${esc(shortSch(r.school))}</b> ${esc(clsName(r))}<div class="small muted">${esc((prog(r.prog)||{}).name||'')}</div></td><td class="nowrap">${esc(instName(r.inst))}</td><td class="nowrap">${rowVac(r)?'방학 중':'학기 중'}</td><td class="nowrap mono small">${md(r.start)}~${md(r.end)}${due?'':'<div class="muted">진행 중</div>'}</td>${CDOCS.map(([k,l])=>need.includes(k)?`<td><label class="row" style="gap:4px;margin:0"><input type="checkbox" data-act="cdtog" data-id="${r.id}" data-k="${k}" ${D[k]?'checked':''} aria-label="${esc(l)} 제출">${D[k]?`<span class="small muted">${esc(md(D[k]))}</span>`:''}</label></td>`:'<td class="muted">-</td>').join('')}<td class="nowrap"><span class="${got===need.length?'lv-ok':due?'lv-crit':'muted'}">${got}/${need.length}</span>${got<need.length&&need.length>1?` <button class="lnk small" data-act="cdall" data-id="${r.id}">모두 제출</button>`:''}</td></tr>`; }).join('')}</tbody></table></div>`:'<div class="muted small">조건에 맞는 학급이 없습니다.</div>'}</div>`; }
 /* 강사 알림(배치 안내 문자) 받는 사람 목록 */
 function instSmsBody(kind){ const k=kind==='asst'?'asst':'main', kk=k==='asst'?'asst':undefined, L=instSmsList(kk), key=x=>`inst:${k}:${x.t.id}`, un=L.filter(x=>!smsSentOf(key(x))), P=L.filter(x=>isOn(kk,x)), pn=P.filter(x=>mobileOf(x.t.phone)).length;
-  return `<div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" data-act="${k==='asst'?'asstsms':'instsms'}" ${P.length?'':'disabled'}>문자 엑셀 (${P.length}명)</button>${smsBrBtn('smsinst',pn,`배치 안내 문자 보내기 (${pn}명)`,`data-k="${k==='asst'?'asst':''}"`)}<button class="btn sm" data-act="smstpl" data-k="${k}">${S.ui.smsTpl===k?'문구 닫기':'문구 수정'}</button><span class="small muted" style="margin-left:auto">선택 ${P.length}명 · 보낼 차례 ${un.length}명 · 보냄 ${L.length-un.length}명</span></div>
+  return `<div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" data-act="${k==='asst'?'asstsms':'instsms'}" ${P.length?'':'disabled'}>문자 엑셀 (${P.length}명)</button>${sfBtn(k==='asst'?'asstsmsf':'instsmsf',pn)}${smsBrBtn('smsinst',pn,`배치 안내 문자 보내기 (${pn}명)`,`data-k="${k==='asst'?'asst':''}"`)}<button class="btn sm" data-act="smstpl" data-k="${k}">${S.ui.smsTpl===k?'문구 닫기':'문구 수정'}</button><span class="small muted" style="margin-left:auto">선택 ${P.length}명 · 보낼 차례 ${un.length}명 · 보냄 ${L.length-un.length}명</span></div>
    ${S.ui.smsTpl===k?smsTplPanel():''}
    ${L.length?`<div class="row small" style="gap:6px"><button class="lnk" data-act="issel" data-k="${k}" data-v="un">보낼 차례만 선택</button><button class="lnk" data-act="issel" data-k="${k}" data-v="all">모두 선택</button><button class="lnk" data-act="issel" data-k="${k}" data-v="none">선택 해제</button></div>
    <div class="tw" style="max-height:440px;overflow:auto"><table><thead><tr><th style="width:30px"><input type="checkbox" data-act="issel" data-k="${k}" data-v="${P.length===L.length?'none':'all'}" ${P.length===L.length?'checked':''} aria-label="모두 선택"></th><th>강사</th><th>휴대폰</th><th>배치 학급</th><th>문자</th></tr></thead><tbody>${L.map(x=>{ const s=smsSentOf(key(x)), on=isOn(kk,x); return `<tr class="${on?'':'muted'}"><td><input type="checkbox" data-act="isone" data-k="${k}" data-v="${esc(x.t.id)}" ${on?'checked':''} aria-label="${esc(x.t.name)} 받는 사람"></td><td class="nowrap"><b>${esc(x.t.name)}</b></td><td class="mono small">${esc(mobileOf(x.t.phone)||'없음')}</td><td class="small">${x.items.map(({r})=>`${esc(shortSch(r.school))} ${esc(clsName(r))}`).join(', ')}</td><td class="small">${s?`<span class="lv-ok">보냄 ${esc(s)}</span>`:'<span class="lv-crit">보낼 차례</span>'}</td></tr>`; }).join('')}</tbody></table></div>`:`<div class="muted small">${k==='asst'?'확정된 보조강사가 아직 없습니다.':'배치 확정된 강사가 아직 없습니다.'}</div>`}`; }
@@ -3855,7 +3855,7 @@ function cmpLoad(t,r,M){ const L=((M||ldItems()).get(t.id)||[]).filter(o=>o.r.id
   return `<span title="${esc(tip)}" style="cursor:help"><b>${L.length}학급 · ${ses}${unk?'+':''}차시</b> <span class="muted small">(주 ${nm}${na?' · 보 '+na:''})</span></span>${cl?' <span class="chip x sm">겹침</span>':''}`; }
 /* 강사서류 프로필(생년월일 · 학력 · 경력 · 자격): 신청자 비교 때 고른 강사만 강사서류 서버에서 받아 둠. 호서대 계정만(대학 계정은 강사서류에 접근하지 않음) */
 const DOC_PF={map:{},busy:null,err:'',at:0};
-const pfOn = () => !S.adminOrg && !!window.DOCS_API;
+const pfOn = () => !!window.DOCS_API;
 function docProfLoad(ids){ if(!pfOn()||DOC_PF.busy) return; const need=ids.filter(id=>!(id in DOC_PF.map)); if(!need.length) return;
   const who=need.map(id=>{ const t=S.instructors.find(x=>x.id===id)||{}; return {id, name:String(t.name||'').replace(/\s/g,''), tel4:digits(t.phone).slice(-4)}; });
   DOC_PF.busy=docsCall('profiles',{who}).then(j=>{ const P=j.profiles||{}; need.forEach(id=>{ DOC_PF.map[id]=P[id]||false; }); DOC_PF.err=''; DOC_PF.at=now(); })
@@ -5994,7 +5994,7 @@ function nsList(k){ const A=k==='asst', R=matchRows().filter(r=>r.status!=='canc
   return [...by.values()].sort((a,b)=>a.t.name.localeCompare(b.t.name,'ko')); }
 function nsText(x,k,tpl){ const items=x.rs.map(r=>{ const p=prog(r.prog)||{}; return `- ${r.school} ${clsName(r)} / ${p.name||''} (${daysTxt(r.days).replace(/, /g,'/')} ${hm(r.ts)})`; }).join('\n');
   const body0=S.webAppUrl?(tpl||nsTpl(k)):String(tpl||nsTpl(k)).replace(/^[ \t]*\{접속주소\}[ \t]*\n?/m,'');
-  const out=smsFill(body0,{강사명:x.t.name,시즌:season().name,신청수업:items,신청수:x.rs.length,접속주소:S.webAppUrl?S.webAppUrl+(k==='asst'?'?r=asst':'?r=teacher')+(curBiz()!=='anchor'?'&b='+curBiz():''):'',담당자:(S.ops||{}).name||'',담당자전화:(S.ops||{}).phone||''});
+  const out=smsFill(body0,{강사명:x.t.name,시즌:season().name,신청수업:items,신청수:x.rs.length,접속주소:S.webAppUrl?S.webAppUrl+(k==='asst'?'?r=asst':'?r=teacher')+(curBiz()!=='anchor'?'&b='+curBiz():''):'',담당자:smsWho(),담당자전화:smsTel()});
   return bizWords(smsSafe(out.split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n{3,}/g,'\n\n')).trim()); }
 const nsKey=(k,t)=>`nsms:${k}:${curSK()}:${t.id}`;
 const nsOn=(k,x)=>{ if(x.wait) return false; const v=(S.ui.nsOff||{})[k+':'+x.t.id]; return v!=null ? !v : !nsSent(k,x.t); };
@@ -6018,10 +6018,11 @@ function nsPanel(kk,embed){ if(kk) S.ui.nsOpen=kk; const k=S.ui.nsOpen==='asst'?
      <pre id="nspv" style="white-space:pre-wrap;background:var(--sunk);border-radius:8px;padding:10px;margin:0;font-family:inherit;font-size:13px;min-height:200px">${esc(pv)}</pre></div>
    </div>
    <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" data-act="nssave">문구 저장</button><button class="btn sm" data-act="nsdef">기본 문구로 되돌리기</button>${(S.ops||{})[A?'nsTplAAt':'nsTplAt']?`<span class="small muted">마지막 수정 ${esc(S.ops[A?'nsTplAAt':'nsTplAt'])}</span>`:''}<span style="flex:1"></span>
-    <button class="btn sm" data-act="nsxls" ${go.length?'':'disabled'}>문자 엑셀 (${go.length}명)</button>${smsBrBtn('nssend',go.length-noPh.length,`문자 보내기 (${go.length-noPh.length}명)`)}</div>
+    <button class="btn sm" data-act="nsxls" ${go.length?'':'disabled'}>문자 엑셀 (${go.length}명)</button>${sfBtn('nsxlsf',go.length-noPh.length)}${smsBrBtn('nssend',go.length-noPh.length,`문자 보내기 (${go.length-noPh.length}명)`)}</div>
    ${noPh.length?`<div class="small lv-warn">휴대폰 번호가 없는 강사 ${noPh.length}명(${noPh.map(x=>esc(x.t.name)).join(', ')})은 문자 보내기에서 빠집니다</div>`:''}</div>`; }
 function nsPvUpdate(){ const k=S.ui.nsOpen==='asst'?'asst':'main', ta=document.getElementById('nsbody'), pv=document.getElementById('nspv'); if(!ta||!pv) return; S.ui.nsDraft=ta.value; const L=nsList(k), x=L.find(y=>nsOn(k,y))||L[0]; if(x) pv.textContent=nsText(x,k,ta.value); }
-async function nsXlsx(k){ const A=k==='asst', L=nsList(k).filter(x=>nsOn(k,x)); if(!L.length){ toast('보낼 강사가 없습니다'); return; }
+async function nsXlsx(k,form){ const A=k==='asst', L=nsList(k).filter(x=>nsOn(k,x)); if(!L.length){ toast('보낼 강사가 없습니다'); return; }
+  if(form&&smsForm()){ const J=L.map(x=>({phone:digits(mobileOf(x.t.phone)||''),name:x.t.name,body:nsText(x,k)})).filter(j=>/^01\d{8,9}$/.test(j.phone)); await sfDown(smsForm(),J,`${season().name} ${A?'보조강사':'강사'} 미배치 안내 문자_${myOrgS()} 양식 (${J.length}명)`,{set textContent(v){ toast(v); }}); return; }
   const aoa=[['연락처','강사명','문자 내용','바이트','구분','신청 학급']].concat(L.map(x=>{ const t=nsText(x,k), n=smsBytes(t); return [digits(mobileOf(x.t.phone)||x.t.phone||''),x.t.name,t,n,smsKind(n),x.rs.map(r=>`${r.school} ${clsName(r)}`).join(', ')]; }));
   const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=[14,10,80,8,12,40].map(w=>({wch:w})); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'문자 발송');
   await saveXlsx(wb,`${season().name} ${A?'보조강사':'강사'} 미배치 안내 문자 (${L.length}명).xlsx`,{set textContent(v){ toast(v); }}); }
@@ -6039,10 +6040,11 @@ function nsAct(a,el){ const U=S.ui, k=U.nsOpen==='asst'?'asst':'main';
     case 'nssave': { const ta=document.getElementById('nsbody'), v=ta?ta.value:nsTpl(k); if(!String(v).trim()){ toast('문구를 입력해 주세요'); return false; } S.ops=k==='asst'?{...S.ops,nsTplA:v,nsTplAAt:now()}:{...S.ops,nsTpl:v,nsTplAt:now()}; U.nsDraft=null; toast('미배치 안내 문구를 저장했습니다'); save(); return true; }
     case 'nsdef': U.nsDraft=k==='asst'?NS_TPL_DEF_A:NS_TPL_DEF; toast('기본 문구를 불러왔습니다. 「문구 저장」을 눌러야 반영됩니다'); return true;
     case 'nsxls': { const ta=document.getElementById('nsbody'); if(ta&&ta.value!==nsTpl(k)){ toast('바꾼 문구를 먼저 「문구 저장」해 주세요'); return false; } nsXlsx(k); return false; }
+    case 'nsxlsf': { const ta=document.getElementById('nsbody'); if(ta&&ta.value!==nsTpl(k)){ toast('바꾼 문구를 먼저 「문구 저장」해 주세요'); return false; } nsXlsx(k,true); return false; }
     case 'nssend': { const ta=document.getElementById('nsbody'); if(ta&&ta.value!==nsTpl(k)){ toast('바꾼 문구를 먼저 「문구 저장」해 주세요'); return false; } smsBrSend(nsJobs(k),k==='asst'?'보조강사 미배치 안내':'강사 미배치 안내'); return false; }
   }
 }
-const smsBrBtn = (act,n,label,extra) => `<button class="btn sm" data-act="${act}" ${extra||''} ${n?'':'disabled'} title="${SMS_BR.on?'i-ONE 캠퍼스 문자 화면에 수신자·내용을 채웁니다':'문자 보내기 스크립트가 아직 연결되지 않았습니다 · 누르면 설치 안내'}">${label}${SMS_BR.on?'':' · 설치 필요'}</button>`;
+const smsBrBtn = (act,n,label,extra) => S.adminOrg?'':`<button class="btn sm" data-act="${act}" ${extra||''} ${n?'':'disabled'} title="${SMS_BR.on?'i-ONE 캠퍼스 문자 화면에 수신자·내용을 채웁니다':'문자 보내기 스크립트가 아직 연결되지 않았습니다 · 누르면 설치 안내'}">${label}${SMS_BR.on?'':' · 설치 필요'}</button>`;
 function smsBrDlg(){ if(!S.ui.smsBrDlg) return '';
   return `<div class="ov" data-act="smsbrx"><div class="drawer" role="dialog" aria-label="문자 보내기 연결" style="max-width:560px"><div class="stack">
    <div class="row between"><h2>i-ONE 캠퍼스 문자 보내기 연결</h2><button class="btn" data-act="smsbrx">닫기</button></div>
@@ -6062,9 +6064,28 @@ const SMS_TPL_DEF={
 const SMS_KEYS_BODY=['강사명','시즌','수업목록','수업수','접속주소','서류안내','담당자','담당자전화'];
 /* 서류가 하나도 없는 강사(강사서류에 미등록 또는 올린 서류 0개): 배치 안내 문자에 {서류안내} 문구를 넣음. 문구에 {서류안내}가 없으면 끝에 붙임 */
 const DOC_GUIDE_DEF={main:'https:/'+'/nb.hoseo.ac.kr/VM7HkHtEDOPo',asst:'https:/'+'/nb.hoseo.ac.kr/VM1F9beTesH8',text:'[계약 서류 제출 안내]\n처음 배치되신 강사님은 계약 서류 제출이 필요합니다. 아래 안내 페이지를 확인하시고 서류를 준비해 제출해 주세요.\n{안내링크}'};
-const docGuide=()=>({...DOC_GUIDE_DEF,...(((S.ops||{}).docGuide)||{})});
+const docGuide=()=>({...DOC_GUIDE_DEF,...(((S.ops||{}).docGuide)||{}),...((S.adminOrg&&(orgNote('g:')||{}).docGuide)||{})});
+/* 대학별 설정(강사서류 공유 기록 o:): f:대학 = 문자 발송 양식(강사서류 「서류 요청 문자」에서 등록), g:대학 = 대학 계정의 배치 안내 문자 문구 · 서류 안내 */
+const myOrgS = () => S.adminOrg?(orgShort(S.adminOrg)||S.adminOrg):'호서대';
+const ORGN={map:null,busy:null,err:''};
+function orgNotesLoad(force){ if(!window.DOCS_API) return Promise.resolve(); if(ORGN.map&&!force) return Promise.resolve(); if(ORGN.busy) return ORGN.busy;
+  ORGN.busy=docsCall('notes').then(j=>{ const m={}; (j.notes||[]).forEach(x=>{ if(String(x.k).indexOf('o:')===0) m[x.k.slice(2)]=x.v; }); ORGN.map=m; ORGN.err=''; })
+    .catch(e=>{ ORGN.err=e&&e.message||String(e); ORGN.map=ORGN.map||{}; }).finally(()=>{ ORGN.busy=null; }); return ORGN.busy; }
+const orgNote = k => (ORGN.map||{})[k+myOrgS()]||null;
+function orgNotePut(k,v){ ORGN.map=ORGN.map||{}; const key=k+myOrgS(); if(v) ORGN.map[key]=v; else delete ORGN.map[key]; return docsCall('note',{items:[{k:'o:'+key,v:v||null}],by:S.adminName||''}); }
+const smsForm = () => { const f=orgNote('f:'); return f&&Array.isArray(f.head)&&f.map?f:null; };
+const smsWho = () => { const m=S.adminMe||{}; return S.adminOrg&&m.name?[myOrgS(),m.name,m.pos].filter(Boolean).join(' '):(S.ops.name||''); };
+const smsTel = () => { const m=S.adminMe||{}; return S.adminOrg&&m.phone?m.phone:(S.ops.phone||''); };
+const sfAoa = (f,jobs) => (f.pre||[]).map(r=>r.slice()).concat([f.head.slice()],jobs.map(j=>f.head.map((h,i)=>{ const m=f.map[i]; return m==='phone'?j.phone:m==='name'?j.name:m==='text'?j.body:m==='fix'?String((f.fix||{})[i]||''):''; })));
+async function sfDown(f,jobs,base,msg){ const aoa=sfAoa(f,jobs), name=base+'.'+(f.ext||'xlsx'); let blob;
+  if(f.ext==='csv') blob=new Blob(['\ufeff'+aoa.map(r=>r.map(v=>{ v=String(v??''); return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }).join(',')).join('\r\n')],{type:'text/csv'});
+  else { const ws=XLSX.utils.aoa_to_sheet(aoa); aoa.forEach((r,i)=>f.head.forEach((h,c)=>{ const x=ws[XLSX.utils.encode_cell({r:i,c})]; if(x){ x.t='s'; x.z='@'; } })); ws['!cols']=f.head.map((h,i)=>({wch:f.map[i]==='text'?60:14})); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,f.sheet||'Sheet1'); blob=new Blob([XLSX.write(wb,{type:'array',bookType:f.ext==='xls'?'biff8':'xlsx',bookSST:true})]); }
+  const dl=window.claude?await window.claude.use('downloads'):null; if(!dl){ msg.textContent='이 화면에서는 파일 저장을 쓸 수 없습니다. claude.ai에서 열어 주세요.'; return; }
+  try{ await dl.save({filename:name,data:blob}); msg.textContent='저장했습니다.'; }catch(e){ msg.textContent=e&&e.code==='declined'?'저장을 취소했습니다.':'저장하지 못했습니다. 잠시 후 다시 눌러 주세요.'; } }
+const sfBtn = (act,n,extra) => { if(!ORGN.map&&!ORGN.busy&&window.DOCS_API) orgNotesLoad().then(()=>render()); const f=smsForm();
+  return f?`<button class="btn sm ${S.adminOrg?'pri':''}" data-act="${act}" ${extra||''} ${n?'':'disabled'} title="${esc(f.file||'')} · ${esc(f.by||'')} ${esc(f.at||'')} 등록">문자 엑셀 받기 · ${esc(myOrgS())} 양식 (${n}명)</button>`:S.adminOrg?`<span class="small muted">${qt([`${myOrgS()} 문자 발송 양식이 없어 기본 엑셀로 받습니다`,'강사서류 「서류 요청 문자」 › 문자 발송 양식에서 한 번 올려 두면 그 양식으로 받습니다'])}</span>`:''; };
 const DOC_RO={map:null,at:'',err:'',busy:null};
-function docRosterLoad(force){ if(S.adminOrg||!window.DOCS_API) return Promise.resolve(); if(DOC_RO.map&&!force) return Promise.resolve(); if(DOC_RO.busy) return DOC_RO.busy;
+function docRosterLoad(force){ if(!window.DOCS_API) return Promise.resolve(); if(DOC_RO.map&&!force) return Promise.resolve(); if(DOC_RO.busy) return DOC_RO.busy;
   DOC_RO.busy=docsCall('roster').then(j=>{ const m={}, b={}; (j.people||[]).forEach(x=>{ (m[x.name]=m[x.name]||[]).push(x); if(x.opsId) b[x.opsId]=x; }); DOC_RO.map=m; DOC_RO.byId=b; DOC_RO.at=now(); DOC_RO.err=''; })
     .catch(e=>{ DOC_RO.err=e&&e.message||String(e); }).finally(()=>{ DOC_RO.busy=null; }); return DOC_RO.busy; }
 /* true = 서류 없음 · false = 있음 · null = 확인 못 함 */
@@ -6074,13 +6095,13 @@ const SMS_KEYS_ITEM=['번호','학교','역할','분야','프로그램','시작�
 const SMS_TPL_DEF_A={
   body:'[충남 1권역 앵커늘봄] {강사명} 강사님, 안녕하세요.\n{시즌} 늘봄 프로그램 보조강사 배치가 확정되어 안내드립니다.\n\n{수업목록}\n전체 일정과 학교 연락처는 강사 신청 페이지의 [내 신청 - 일정]에서 확인해 주세요.\n{접속주소}\n{서류안내}\n문의: 수업 관련은 각 수업의 운영 대학 담당자, 시스템 관련은 호서대 {담당자} {담당자전화}',
   item:'{번호}. {학교} (보조강사)\n- 프로그램: [{분야}] {프로그램}\n- 시간: {시간}\n- 참여일: {참여일} (총 {참여횟수}회)\n'};
-const smsTpl=k=>k==='asst'?{...SMS_TPL_DEF_A,...(((S.ops||{}).smsTplA)||{})}:({...SMS_TPL_DEF,...(((S.ops||{}).smsTpl)||{})});
+const smsTpl=k=>{ const g=(S.adminOrg&&orgNote('g:'))||{}; return k==='asst'?{...SMS_TPL_DEF_A,...(((S.ops||{}).smsTplA)||{}),...(g.smsTplA||{})}:({...SMS_TPL_DEF,...(((S.ops||{}).smsTpl)||{}),...(g.smsTpl||{})}); };
 const smsFill=(tpl,v)=>String(tpl).replace(/\{([^{}\s]+)\}/g,(m,k)=>Object.prototype.hasOwnProperty.call(v,k)?String(v[k]):m);
 function instSmsText(x,tp,kind){
   const T=tp||smsTpl(kind), ss=season(), dd=d=>`${md(d)}(${DOWS[dowOf(d)]})`;
   const items=x.items.map(({r,role},i)=>{ const p=prog(r.prog); return smsFill(T.item,{번호:i+1,학교:r.school,역할:role?` (${role})`:'',분야:p.field||'-',프로그램:p.name,시작일:dd(r.start),종료일:dd(r.end),요일:daysTxt(r.days).replace(/, /g,'/'),시간:`${hm(r.ts)}~${hm(r.te)}`,횟수:classDays(r).length,운영대학:orgShort(orgOfRow(r)),참여일:(role?aDaysOf(r):classDays(r)).map(dd).join(', '),참여횟수:(role?aDaysOf(r):classDays(r)).length}).replace(/\s+$/,''); }).join('\n\n')+'\n';
   const gd=noDocs(x.t)===true?docGuideText(kind):'', body0=S.webAppUrl?T.body:String(T.body).replace(/^[ \t]*\{접속주소\}[ \t]*\n?/m,''), body1=gd&&!/\{서류안내\}/.test(body0)?body0+'\n\n{서류안내}':body0.replace(/^[ \t]*\{서류안내\}[ \t]*\n?/m,gd?'{서류안내}\n':'');
-  const out=smsFill(body1,{서류안내:gd,강사명:x.t.name,시즌:ss.name,수업목록:items,수업수:x.items.length,접속주소:S.webAppUrl?S.webAppUrl+(kind==='asst'?'?r=asst':'?r=teacher')+(curBiz()!=='anchor'?'&b='+curBiz():''):'',담당자:S.ops.name||'',담당자전화:S.ops.phone||''});
+  const out=smsFill(body1,{서류안내:gd,강사명:x.t.name,시즌:ss.name,수업목록:items,수업수:x.items.length,접속주소:S.webAppUrl?S.webAppUrl+(kind==='asst'?'?r=asst':'?r=teacher')+(curBiz()!=='anchor'?'&b='+curBiz():''):'',담당자:smsWho(),담당자전화:smsTel()});
   return bizWords(smsSafe(out.split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n{3,}/g,'\n\n')).trim());
 }
 const smsK = () => S.ui.smsTpl==='asst'?'asst':'main';
@@ -6113,11 +6134,12 @@ function docGuideBox(k,list){ const g=docGuide(), nd=list.filter(x=>noDocs(x.t)=
     <div class="small">${st}</div>
     <div class="grid2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="f small">주강사 서류 안내 링크<input id="dg-main" value="${esc(g.main)}"></label><label class="f small">보조강사 서류 안내 링크<input id="dg-asst" value="${esc(g.asst)}"></label></div>
     <label class="f small">서류 안내 문구 <span class="muted">({안내링크} = 위 링크)</span><textarea id="dg-text" rows="3" style="font-family:inherit">${esc(g.text)}</textarea></label></div></div>`; }
-async function instSmsXlsx(kind){
-  await docRosterLoad();
+async function instSmsXlsx(kind,form){
+  await docRosterLoad(); await orgNotesLoad();
   const A=kind==='asst', msg=document.getElementById('instsmsmsg')||{set textContent(v){ toast(v); }};
   const list=instSmsPicked(kind); if(!list.length){ msg.textContent=instSmsList(kind).length?'받는 사람을 먼저 체크해 주세요.':(A?'확정된 보조강사가 아직 없습니다.':'배치 확정된 학급이 아직 없습니다.'); return; }
   const ph=t=>digits(t.phone), ok=list.filter(x=>/^01\d{8,9}$/.test(ph(x.t))), no=list.filter(x=>!/^01\d{8,9}$/.test(ph(x.t)));
+  if(form&&smsForm()){ await sfDown(smsForm(),ok.map(x=>({phone:ph(x.t),name:x.t.name,body:instSmsText(x,null,kind)})),`${season().name} ${A?'보조강사':'강사'} 배치 안내 문자_${myOrgS()} 양식 (${ok.length}명)`,msg); if(no.length) toast(`휴대폰 번호가 없는 강사 ${no.length}명(${no.map(x=>x.t.name).join(', ')})은 빠졌습니다`); return; }
   const sms=[['연락처','강사명','문자 내용','바이트','구분','배치 학급 수']].concat(ok.map(x=>{ const t=instSmsText(x,null,kind), n=smsBytes(t); return [ph(x.t),x.t.name,t,n,smsKind(n),x.items.length]; }));
   const det=[['연락처','강사명','학교명','분야','프로그램명','시작일','종료일','요일','시간','수업 횟수','역할',...(A?['참여일','참여 횟수']:[])]].concat(list.flatMap(x=>x.items.map(({r,role})=>{ const p=prog(r.prog); return [x.t.phone||'',x.t.name,r.school,p.field||'',p.name,r.start,r.end,daysTxt(r.days),`${hm(r.ts)}~${hm(r.te)}`,classDays(r).length,role||'주강사',...(A?[aDaysOf(r).join(', '),aDaysOf(r).length]:[])]; })));
   const sheet=(aoa,cols)=>{ const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=cols.map(w=>({wch:w})); return ws; };
@@ -7983,6 +8005,8 @@ document.addEventListener('click',async e=>{
     case 'jins': { const f=document.getElementById(S.ui.jFocus==='subject'?'jm-subject':S.ui.jFocus==='sms'?'jm-sms':'jm-body'); if(!f) return; const a0=f.selectionStart??f.value.length, b0=f.selectionEnd??a0, tag=el.dataset.t; f.value=f.value.slice(0,a0)+tag+f.value.slice(b0); f.focus(); f.setSelectionRange(a0+tag.length,a0+tag.length); f.dispatchEvent(new Event('input',{bubbles:true})); return; }
     case 'jxls': joinXlsx(); return;
     case 'instsms': instSmsXlsx(); return;
+    case 'instsmsf': instSmsXlsx(undefined,true); return;
+    case 'asstsmsf': instSmsXlsx('asst',true); return;
     case 'isone': { const k=el.dataset.k; S.ui.isSel={...(S.ui.isSel||{}),[k+':'+el.dataset.v]:el.checked}; break; }
     case 'issel': { const k=el.dataset.k, kk=k==='asst'?'asst':undefined, v=el.dataset.v, M={...(S.ui.isSel||{})}; instSmsList(kk).forEach(x=>{ M[k+':'+x.t.id]=v==='all'?true:v==='none'?false:!smsSentOf(isKey(kk,x.t.id)); }); S.ui.isSel=M; break; }
     case 'smsjoin': { const q=joinCur(joinReqs().find(x=>x.id===el.dataset.id)); if(q) smsBrSend([joinSmsJob(q)],'접속 승인'); return; }
@@ -8196,7 +8220,9 @@ document.addEventListener('click',async e=>{
     case 'afask': S.ui.afAsk=!S.ui.afAsk; S.ui.afSel={}; break;
     case 'assignfinal': { const rs=afReady().filter(afOn); S.ui.afAsk=false; S.ui.afSel={}; rs.forEach(r=>{ r.status='final'; r.schPend=true; r.finalAt=now(); }); toast(`${rs.length}학급 배치를 확정했습니다. 강사 화면에 공개되었고, 학교에는 「5. 학교 공개」 후 보입니다`); break; }
     case 'smstpl': { const k=el.dataset.k==='asst'?'asst':'main'; S.ui.smsTpl=S.ui.smsTpl&&smsK()===k?false:k; S.ui.smsDraft=null; break; }
-    case 'smssave': { const k=smsK(), d=S.ui.smsDraft||smsTpl(k); if(!/\{수업목록\}/.test(d.body)){ toast('전체 문구에 {수업목록}이 있어야 수업 내용이 들어갑니다'); return; } S.ops=k==='asst'?{...S.ops,smsTplA:{body:d.body,item:d.item},smsTplAAt:now()}:{...S.ops,smsTpl:{body:d.body,item:d.item},smsTplAt:now()}; { const v=id=>String((document.getElementById(id)||{}).value||'').trim(), dg={main:v('dg-main'),asst:v('dg-asst'),text:String((document.getElementById('dg-text')||{}).value||'').trim()}; if(dg.text) S.ops={...S.ops,docGuide:dg}; } S.ui.smsTpl=false; S.ui.smsDraft=null; toast(`${k==='asst'?'보조강사':'강사'} 안내 문자 문구를 저장했습니다`); break; }
+    case 'smssave': { const k=smsK(), d=S.ui.smsDraft||smsTpl(k); if(!/\{수업목록\}/.test(d.body)){ toast('전체 문구에 {수업목록}이 있어야 수업 내용이 들어갑니다'); return; } { const v=id=>String((document.getElementById(id)||{}).value||'').trim(), dg={main:v('dg-main'),asst:v('dg-asst'),text:String((document.getElementById('dg-text')||{}).value||'').trim()};
+      if(S.adminOrg){ const g={...(orgNote('g:')||{}),[k==='asst'?'smsTplA':'smsTpl']:{body:d.body,item:d.item},at:now(),by:smsWho()}; if(dg.text) g.docGuide=dg; orgNotePut('g:',g).then(()=>toast(`${myOrgS()} 안내 문자 문구를 저장했습니다`),e=>toast('저장하지 못했습니다: '+(e&&e.message||e))); S.ui.smsTpl=false; S.ui.smsDraft=null; break; }
+      S.ops=k==='asst'?{...S.ops,smsTplA:{body:d.body,item:d.item},smsTplAAt:now()}:{...S.ops,smsTpl:{body:d.body,item:d.item},smsTplAt:now()}; if(dg.text) S.ops={...S.ops,docGuide:dg}; } S.ui.smsTpl=false; S.ui.smsDraft=null; toast(`${k==='asst'?'보조강사':'강사'} 안내 문자 문구를 저장했습니다`); break; }
     case 'smsdef': S.ui.smsDraft={...(smsK()==='asst'?SMS_TPL_DEF_A:SMS_TPL_DEF)}; toast('기본 문구를 불러왔습니다. 「저장」을 눌러야 반영됩니다'); break;
     case 'smskey': { const ta=document.getElementById(el.dataset.f); if(!ta) return; const k=`{${el.dataset.k}}`, a=ta.selectionStart??ta.value.length, b=ta.selectionEnd??a; ta.value=ta.value.slice(0,a)+k+ta.value.slice(b); const d=S.ui.smsDraft||(S.ui.smsDraft={...smsTpl(smsK())}); d[el.dataset.f==='smsbody'?'body':'item']=ta.value; smsPvUpdate(); ta.focus(); ta.selectionStart=ta.selectionEnd=a+k.length; return; }
     case 'spask': S.ui.spAsk=!S.ui.spAsk; S.ui.spSel={}; break;
