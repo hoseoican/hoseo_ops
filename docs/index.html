@@ -384,6 +384,17 @@
   .rvc.miss { color: var(--danger); background: #FFF6F5; } .rvc.fix { color: #9A5B00; background: #FFF7E6; } .rvc.warn { color: #9A5B00; }
   .rvc.opt, .rvc.na { color: #B8AEAD; font-weight: 500; }
   span.rvc { padding: 1px 8px; border-radius: 99px; }
+  .rvc.pl { color: #633806; background: #FAEEDA; } .rvc.ov { color: #791F1F; background: #FCEBEB; }
+  .rvc .cd { display: block; font-size: 13px; line-height: 1.2; } .rvc.pl small { color: #854F0B; } .rvc.ov small { color: #A32D2D; }
+  .rvlt { margin-top: 5px; border-radius: 6px; padding: 5px 8px; font-size: 12px; line-height: 1.45; white-space: normal; background: #FAEEDA; color: #633806; }
+  .rvlt b { display: block; font-size: 13px; } .rvlt.ov { background: #FCEBEB; color: #791F1F; }
+  .rvlate { background: #FAEEDA; color: #633806; border: 1px solid #EF9F27; border-radius: 8px; padding: 12px 14px; margin: 0 0 12px; font-size: 13px; }
+  .rvlate.ov { background: #FCEBEB; color: #791F1F; border-color: #F09595; }
+  .rvlate .hd { font-size: 12px; opacity: .85; margin-bottom: 8px; }
+  .rvlate .gr { display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; align-items: start; }
+  .rvlate .dd { text-align: center; background: #fff; border-radius: 8px; padding: 8px 14px; min-width: 110px; }
+  .rvlate .dd small { display: block; font-size: 12px; } .rvlate .dd b { display: block; font-size: 22px; line-height: 1.25; } .rvlate .dd i { font-style: normal; font-weight: 700; font-size: 13px; }
+  .rvlate .kv { line-height: 1.75; } .rvlate .kv span { display: inline-block; width: 56px; opacity: .8; } .rvlate .kv .why { font-size: 15px; font-weight: 700; }
   .rvdlg { display: none; position: fixed; inset: 0; z-index: 90; background: rgba(40,20,20,.35); }
   .rvdlg.on { display: block; }
   .rvpane { position: absolute; top: 0; right: 0; bottom: 0; width: min(980px, 96vw); background: #fff; display: flex; flex-direction: column; box-shadow: -8px 0 24px rgba(0,0,0,.18); }
@@ -1393,7 +1404,7 @@ if(EMBED) document.documentElement.classList.add('embed');
 <script src="certtpl.js"></script>
 <script>
 // 버전: 고칠 때마다 날짜(와 같은 날 여러 번이면 -2, -3)를 바꿔 주세요
-var APP_VERSION = '2026.11.30-2';
+var APP_VERSION = '2026.11.30-3';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -1584,7 +1595,7 @@ async function openSplit(){
 /* ---------- 서류 검토 (적용 학기 배치 강사 전체) ---------- */
 // 칸: 인적사항·이미지·PDF·이력서. 칸을 누르면 그 강사의 서류를 한 화면에서 보고 보완 표시·검토 완료를 한다
 var RV_COLS=[['rrn','주민번호'],['phone','연락처'],['addr','주소'],['cv','이력'],['sign','서명'],['photo','사진'],['idcard','신분증'],['bank','통장'],['exam','4-1 검사서'],['tb','4-2 결핵'],['grad','5 학력'],['cert','6 자격·경력']];
-var RV_FILTERS=[['all','전체'],['lsub','강사 제출 · 검토 대기'],['todo','검토 전'],['hold','보류'],['miss','미제출 있음'],['fix','보완 필요'],['done','검토 완료'],['chg','검토 후 수정'],['unreg','미등록'],['|'],['main','주강사'],['sub','보조강사']];
+var RV_FILTERS=[['all','전체'],['lsub','강사 제출 · 검토 대기'],['todo','검토 전'],['hold','보류'],['miss','미제출 있음'],['late','지연 사유'],['fix','보완 필요'],['done','검토 완료'],['chg','검토 후 수정'],['unreg','미등록'],['|'],['main','주강사'],['sub','보조강사']];
 var rvF='todo', rvList=[], rvIdx=-1, rvUrls=[], rvSea='', rvKind='';
 /* 서류 검토 「시기 · 출강 기관」: 이 사업 운영현황 전체(모든 학기 파일)에서 그 시기·구분에 배치된 강사만 */
 function rvKindOf(r){ return /학교\s*밖/.test(rowFile(r)) ? 'out' : 'school'; }
@@ -1598,7 +1609,20 @@ function rvScoped(){ if(!rvSea && !rvKind) return null; var rows=(ops.rows||[]).
 /* 보류: 검토하다 보완 요청 등으로 미뤄 둔 강사. 강사가 그 뒤에 다시 내면 보류가 풀리고 「강사 제출」로 */
 function rvHold(p){ var h=p && p.rvHold; return !!(h && h.at && !(p.lsub && p.lsub.at > h.at)); }
 function rvState(p){ if(!p || !p.rv || !p.rv.at) return rvHold(p) ? 'hold' : 'todo'; return (p.updated||0) > p.rv.at+3000 ? (rvHold(p) && p.rvHold.at > p.rv.at ? 'hold' : 'chg') : 'done'; }
+/* 제출 지연 사유: 강사가 늦어진다고 고른 서류(제출 링크 LATE_DOCS 이름) → 검토 표 칸 */
+var RV_LATE_COL={'서명':['sign'],'인적사항·이력':['rrn','phone','addr','cv'],'증명사진':['photo'],'신분증 사본':['idcard'],'통장 사본':['bank'],'채용신체검사서':['exam'],'잠복결핵 검사 확인서':['tb'],'최종학력 졸업증명서':['grad'],'자격증 사본·경력증명서':['cert']};
+function rvLateCols(l){ var m={}; (l && l.docs||[]).forEach(function(t){ (RV_LATE_COL[t]||[]).forEach(function(k){ m[k]=1; }); }); return m; }
+function rvLateDd(due){ var a=new Date(due+'T00:00:00'), b=new Date(today()+'T00:00:00'), n=Math.round((a-b)/864e5); return { n:n, over:n<0, t:n>0?'D-'+n:n===0?'D-day':(-n)+'일 지남' }; }
+function rvMd(due){ var d=new Date(due+'T00:00:00'); return isNaN(d) ? due : (d.getMonth()+1)+'.'+('0'+d.getDate()).slice(-2); }
+function rvWd(due){ var d=new Date(due+'T00:00:00'); return isNaN(d) ? '' : '('+'일월화수목금토'[d.getDay()]+')'; }
+/* 지연 사유를 냈고, 그 서류 중 아직 안 낸 것이 있는 강사 */
+function rvLateOpen(x){ if(x.unreg) return null; var l=lateOf(x.p); if(!l) return null; var c=rvLateCols(l); return RV_COLS.some(function(k){ return c[k[0]] && rvCellBase(x, k[0]).lv!=='ok'; }) ? l : null; }
 function rvCell(x, k){
+  var v=rvCellBase(x, k); if(x.unreg || !/^(miss|warn|opt)$/.test(v.lv)) return v;
+  var l=lateOf(x.p); if(!l || !rvLateCols(l)[k]) return v;
+  var d=rvLateDd(l.due); return { lv:d.over?'ov':'pl', late:1, d:rvMd(l.due), t:d.over?'예정일 지남':'제출 예정', why:'제출 예정일 '+dotDate(l.due)+' · '+l.why+(l.detail?' ('+l.detail+')':'') };
+}
+function rvCellBase(x, k){
   var p=x.p; if(x.unreg) return {lv:'na', t:'미등록'};
   var fx=(p.fix||{})[k==='cv'?'career':k], pd=p.pdfs||{}, im=p.imgs||{};   /* 이력 칸 = 경력 보완(career) */
   if(fx) return {lv:'fix', t:'보완', why:fx.why||''};
@@ -1644,6 +1668,7 @@ function rvMatch(x, f, q){
   if(f==='chg') return st==='chg';
   if(f==='hold') return st==='hold';
   if(f==='miss') return x.miss.length>0;
+  if(f==='late') return !!rvLateOpen(x);
   if(f==='fix') return x.fix.length>0 || RV_COLS.some(function(c){ return rvCell(x, c[0]).lv==='fix'; });
   return true;
 }
@@ -1667,8 +1692,8 @@ function renderReview(){
   each('[data-rvf]', function(b){ b.onclick=function(){ rvF=b.dataset.rvf; renderReview(); }; }, $('rvFilter'));
   rvList=all.filter(function(x){ return rvMatch(x, rvF, q); });
   $('rvTable').innerHTML='<thead><tr><th class="nm">강사</th>'+RV_COLS.map(function(c){ return '<th>'+c[1]+'</th>'; }).join('')+'<th>검토</th></tr></thead><tbody>'+(rvList.length ? rvList.map(function(x, i){
-    return '<tr data-rvi="'+i+'"><td class="nm"><b>'+esc(x.name||'(이름 없음)')+'</b><small>'+(x.unreg?esc(x.p.role||''):roleLabel(x))+' · '+esc(x.schools.join(', ')||'배치 학교 없음')+'</small></td>'+
-      RV_COLS.map(function(c){ var v=rvCell(x, c[0]); return '<td class="rvc '+v.lv+'" data-rvk="'+c[0]+'"'+(v.why?' title="'+esc(v.why)+'"':'')+'>'+(v.lv==='ok'?'<i class="ck">✓</i>'+(v.t?'<small>'+esc(v.t)+'</small>':''):esc(v.t||'–'))+'</td>'; }).join('')+
+    return '<tr data-rvi="'+i+'"><td class="nm"><b>'+esc(x.name||'(이름 없음)')+'</b><small>'+(x.unreg?esc(x.p.role||''):roleLabel(x))+' · '+esc(x.schools.join(', ')||'배치 학교 없음')+'</small>'+(function(){ var l=rvLateOpen(x); if(!l) return ''; var d=rvLateDd(l.due); return '<div class="rvlt'+(d.over?' ov':'')+'"><b>예정일 '+rvMd(l.due)+' '+rvWd(l.due)+' · '+d.t+'</b>사유: '+esc(l.why)+'</div>'; })()+'</td>'+
+      RV_COLS.map(function(c){ var v=rvCell(x, c[0]); return '<td class="rvc '+v.lv+'" data-rvk="'+c[0]+'"'+(v.why?' title="'+esc(v.why)+'"':'')+'>'+(v.lv==='ok'?'<i class="ck">✓</i>'+(v.t?'<small>'+esc(v.t)+'</small>':''):v.late?'<span class="cd">'+esc(v.d)+'</span><small>'+esc(v.t)+'</small>':esc(v.t||'–'))+'</td>'; }).join('')+
       '<td class="nw">'+rvBadge(x)+'</td></tr>'; }).join('') : '<tr><td colspan="'+(RV_COLS.length+2)+'" class="hint" style="text-align:center;padding:18px">'+(all.length?'해당하는 강사가 없습니다':'운영현황을 불러오면 적용 학기 배치 강사가 나옵니다')+'</td></tr>')+'</tbody>';
   each('[data-rvi]', function(tr){ tr.onclick=function(e){ var td=e.target.closest('[data-rvk]'); rvOpen(+tr.dataset.rvi, td?td.dataset.rvk:''); }; }, $('rvTable'));
   var dot=document.querySelector('#nav .st[data-sec="review"]'); if(dot) dot.className='st '+(!all.length?'':cnt.todo?'warn':'ok');
@@ -1702,6 +1727,11 @@ function rvPaint(x, focus, loading){
   var miss=x.miss.map(missText), fix=fixDocs(p).map(function(f){ return fixName(f.k)+'('+f.why+')'; }), errs=checks(p).filter(function(c){ return c.lv==='err' && !/주민등록번호|연락처|서명|증명사진/.test(c.t); }).map(function(c){ return c.t; });
   h+='<div class="rvbody">';
   if(loading) h+='<div class="rvnote">공유 폴더에서 스캔본을 받는 중입니다…</div>';
+  var lt=lateOf(p); if(lt){ var ld=rvLateDd(lt.due), lo=!!rvLateOpen(x);
+    h+='<div class="rvlate'+(ld.over&&lo?' ov':'')+'"><div class="hd">제출 지연 사유 · '+esc(new Date(lt.at).toLocaleString('ko-KR'))+' 입력'+(lt.n>1?' · '+lt.n+'번째':'')+(lo?'':' · 해당 서류 모두 제출됨')+'</div><div class="gr">'+
+       '<div class="dd"><small>제출 예정일</small><b>'+rvMd(lt.due)+' '+rvWd(lt.due)+'</b>'+(lo?'<i>'+ld.t+'</i>':'')+'</div><div class="kv">'+
+       '<div><span>사유</span><b class="why">'+esc(lt.why)+'</b></div>'+(lt.detail?'<div><span>상세</span>'+esc(lt.detail)+'</div>':'')+
+       '<div><span>서류</span>'+esc((lt.docs||[]).join(', '))+'</div>'+(lt.memo?'<div><span>전달</span>'+esc(lt.memo)+'</div>':'')+'</div></div></div>'; }
   if(lsubWait(p)) h+='<div class="rvnote">강사가 제출 링크로 입력·업로드했습니다 ('+esc((p.lsub.items||[]).join(', '))+'). 검토 완료하면 강사 제출 검토도 함께 완료됩니다.</div>';
   if(miss.length||fix.length||errs.length) h+='<div class="rvsum">'+(miss.length?'<div><b>미제출</b> '+esc(miss.join(', '))+'</div>':'')+(fix.length?'<div><b>보완</b> '+esc(fix.join(', '))+'</div>':'')+(errs.length?'<div><b>확인</b> '+esc(errs.join(', '))+'</div>':'')+'</div>';
   // 인적사항·이력
@@ -1724,7 +1754,7 @@ function rvPaint(x, focus, loading){
     var files=L.map(function(f, j){ if(!f.data) return '<div class="rvf"><span>'+esc(f.name)+'</span> <span class="hint">불러오는 중</span></div>';
       var isPdf=/\.pdf$/i.test(f.name), u=rvUrl(f, isPdf?'application/pdf':(f.type||'application/octet-stream'));
       return '<div class="rvf"><a href="'+u+'" target="_blank" rel="noopener">'+esc(f.name)+'</a>'+(isPdf?'':' <b style="color:var(--warn)">(PDF 아님)</b>')+(isPdf?' <button type="button" class="ghost sm" data-rvpv="'+u+'">미리 보기</button>':'')+'</div>'+(isPdf && j===0 && L.length<4 ? '<iframe class="rvpdf" src="'+u+'#view=FitH" title="'+esc(f.name)+'" loading="lazy"></iframe>' : ''); }).join('');
-    return '<div class="rvpd'+(c.lv==='fix'?' fx':'')+'" data-rvs="'+m.k+'"><div class="rvph2"><b>'+m.no+'. '+m.t+'</b> <span class="rvc '+c.lv+'">'+(c.lv==='ok'?'✓ '+esc(c.t||'있음'):esc(c.t||'–'))+'</span> '+extra+'<span style="flex:1"></span>'+rvFixCtl(p, m.k)+'</div>'+(files||'')+'</div>'; }).join('')+'</div>';
+    return '<div class="rvpd'+(c.lv==='fix'?' fx':'')+'" data-rvs="'+m.k+'"><div class="rvph2"><b>'+m.no+'. '+m.t+'</b> <span class="rvc '+c.lv+'">'+(c.lv==='ok'?'✓ '+esc(c.t||'있음'):esc((c.d?c.d+' ':'')+(c.t||'–')))+'</span> '+extra+'<span style="flex:1"></span>'+rvFixCtl(p, m.k)+'</div>'+(files||'')+'</div>'; }).join('')+'</div>';
   h+='</div>';
   var st=rvState(p), r=p.rv||{};
   h+='<div class="rvft">'+(st==='done' ? '<span class="hint">검토 완료 '+esc(new Date(r.at).toLocaleString('ko-KR'))+(r.by?' · '+esc(r.by):'')+'</span><button type="button" class="ghost sm" id="rvUndo">검토 취소</button>' : (st==='chg' ? '<span class="hint">검토 완료 뒤에 내용이 바뀌었습니다</span>' : ''))+
