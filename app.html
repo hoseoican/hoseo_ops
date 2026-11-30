@@ -2377,7 +2377,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.171';
+const LIB_VER = '11.172';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -6649,8 +6649,9 @@ function csDevAuto(o){ const u=orgShort(o)||o, hs=u===(orgShort(MY_ORG)||'호서
 const csDevSig = L => { const t=JSON.stringify(L||[]); let h=0; for(let i=0;i<t.length;i++) h=(h*31+t.charCodeAt(i))|0; return String(L.length)+'.'+(h>>>0).toString(36); };
 /* 지문은 목록 구성(프로그램명 · 구분)만 봄: 진행 상태 · 메모가 바뀌어도 검토가 풀리지 않게. 7번 자료를 아직 못 불러왔으면 판단하지 않음 */
 const csDevSig2 = L => csDevSig((L||[]).map(x=>[x.name,x.kind]));
-function csDevOkState(o,q){ const R=((csOrgR(o).rep||{})[q])||{}, k=R.devOk; if(!k||!k.at) return {ok:false};
-  if(R.subAt&&Array.isArray(R.devSnap)) return {ok:true,k};
+function csDevOkState(o,q){ const R=((csOrgR(o).rep||{})[q])||{}, k=R.devOk;
+  if(R.subAt&&Array.isArray(R.devSnap)) return {ok:true,k:k&&k.at?k:{at:R.subAt,by:'제출 때'}};
+  if(!k||!k.at) return {ok:false};
   const D=kitDB(); if(!D.loaded||D.cached||k.v!==2) return {ok:true,k};
   const ch=k.sig!==csDevSig2(csDevAuto(o)); return {ok:!ch,k,changed:ch}; }
 function csDevOf(o,q){ const R=((csOrgR(o).rep||{})[q])||{}; return R.subAt&&Array.isArray(R.devSnap)?R.devSnap:csDevAuto(o); }
@@ -7330,18 +7331,19 @@ function csSet(path,val){ const ks=path.split('.'), root=ks.shift(); if(!S[root]
   let o=S[root]; for(let i=0;i<ks.length-1;i++){ const k=ks[i]; if(o[k]==null||typeof o[k]!=='object') o[k]=/^\d+$/.test(ks[i+1])&&['items','rc','dev','press'].includes(k)?[]:{}; o=o[k]; } o[ks[ks.length-1]]=val; }
 function csGet(path){ const ks=path.split('.'); let o=S; for(const k of ks){ if(o==null) return undefined; o=o[k]; } return o; }
 function csStamp(cat){ if(!cat) return; const o=csGet(cat); if(o&&typeof o==='object') o.at=Date.now(); else csSet(cat+'.at',Date.now()); }
-/* 운영 보고: 칸을 고칠 때마다 서버에 저장하지 않고, 「저장」을 눌러야 저장 (repBase = 고치기 전 값, repCur = 고친 값) */
+/* 운영 보고: 칸을 고칠 때마다 서버에 저장하지 않고, 「저장」을 눌러야 저장.
+   고친 칸(경로)마다 고치기 전 값(b)과 고친 값(c)을 기억: 저장 전에는 서버로 고치기 전 값을 보내고, 검토 완료 · 제출 같은 다른 변경은 그대로 보냄 */
 const csRepCp = p => { const m=String(p||'').match(/^(consOrg\.[^.]+\.rep\.\d+)\./); return m?m[1]:''; };
-const csRepDirty = cp => !!((S.ui.repBase||{})[cp]!=null);
-function csHeld(v){ const B=S.ui&&S.ui.repBase; if(!B||!Object.keys(B).length||!v) return v; const c=JSON.parse(JSON.stringify(v));
-  Object.keys(B).forEach(cp=>{ const ks=cp.split('.').slice(1); let o=c; for(let i=0;i<ks.length-1;i++){ if(o[ks[i]]==null||typeof o[ks[i]]!=='object') o[ks[i]]={}; o=o[ks[i]]; } const b=JSON.parse(B[cp]); if(b==null) delete o[ks[ks.length-1]]; else o[ks[ks.length-1]]=b; }); return c; }
-function csReapply(){ const B=S.ui&&S.ui.repBase, C=S.ui&&S.ui.repCur; if(!B) return; Object.keys(B).forEach(cp=>{ B[cp]=JSON.stringify(csGet(cp)??null); if(C&&C[cp]!==undefined) csSet(cp,JSON.parse(JSON.stringify(C[cp]))); }); }
-function csRepClear(cp){ if(S.ui.repBase) delete S.ui.repBase[cp]; if(S.ui.repCur) delete S.ui.repCur[cp]; }
+const csRepDirty = cp => Object.keys(S.ui.repEdits||{}).some(p=>p.startsWith(cp+'.'));
+function csHeld(v){ const E=S.ui&&S.ui.repEdits; if(!E||!Object.keys(E).length||!v) return v; const c=JSON.parse(JSON.stringify(v));
+  Object.keys(E).forEach(p=>{ const ks=p.split('.').slice(1); let o=c; for(let i=0;i<ks.length-1;i++){ if(o[ks[i]]==null||typeof o[ks[i]]!=='object') o[ks[i]]={}; o=o[ks[i]]; } const b=E[p].b; if(b===undefined) delete o[ks[ks.length-1]]; else o[ks[ks.length-1]]=b; }); return c; }
+function csReapply(){ const E=S.ui&&S.ui.repEdits; if(!E) return; Object.keys(E).forEach(p=>{ E[p].b=csGet(p); csSet(p,E[p].c); }); }
+function csRepClear(cp){ const E=S.ui.repEdits; if(!E) return; Object.keys(E).forEach(p=>{ if(p.startsWith(cp+'.')) delete E[p]; }); }
 function csInput(t,final){ const p=t.dataset.cp; if(!p) return false;
-  const rcp=csRepCp(p); if(rcp){ S.ui.repBase=S.ui.repBase||{}; S.ui.repCur=S.ui.repCur||{}; if(S.ui.repBase[rcp]==null) S.ui.repBase[rcp]=JSON.stringify(csGet(rcp)??null); } let v=t.type==='checkbox'?t.checked:t.value; if(t.type==='number') v=v===''?'':+v;
+  const rcp=csRepCp(p); if(rcp){ S.ui.repEdits=S.ui.repEdits||{}; if(!S.ui.repEdits[p]) S.ui.repEdits[p]={b:csGet(p)}; } let v=t.type==='checkbox'?t.checked:t.value; if(t.type==='number') v=v===''?'':+v;
   if(csMine()&&!p.startsWith('consOrg.'+csMine()+'.')) return true;
   const dm=p.match(/^(consOrg\.([^.]+)\.rep\.\d)\.dev\./); if(dm&&!Array.isArray(csGet(dm[1]+'.dev'))) csSet(dm[1]+'.dev',(S.programs||[]).filter(x=>x.org===dm[2]).map(x=>({name:x.name})));
-  csSet(p,v); csStamp(t.dataset.cat); if(rcp) S.ui.repCur[rcp]=JSON.parse(JSON.stringify(csGet(rcp)??null)); if(typeof save==='function') save();
+  csSet(p,v); csStamp(t.dataset.cat); if(rcp){ S.ui.repEdits[p].c=v; if(JSON.stringify(S.ui.repEdits[p].b??'')===JSON.stringify(v??'')) delete S.ui.repEdits[p]; } if(typeof save==='function') save();
   if(rcp&&!final){ const bar=document.getElementById('cs-repbar'); if(bar&&bar.hidden){ bar.hidden=false; } }
   if(final){ const soft=t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&!['checkbox','date','month','radio'].includes(t.type)); if(soft) csNeedR=true; else render(); } return true; }
 /* 글자 · 숫자 칸은 바로 다시 그리지 않음(누른 버튼 · 다음 칸이 사라지지 않게). 입력 칸 밖으로 나가면 다시 그림 */
@@ -7381,7 +7383,7 @@ function csAct(a,el){ const o=el.dataset.o, U=S.ui;
       const st=kstNow().replace('T',' '), D0=csOrgR(o), cur0=(D0.sub||{})[ym]; if(!(D0.subFirst||{})[ym]&&cur0&&!(D0.subFix||{})[ym]){ csSet(`consOrg.${o}.subFirst.${ym}`,cur0); csStamp(`consOrg.${o}.subFirst`); } if(cur0&&!csLogFix((D0.subLog||{})[ym]).length) csLogAdd(`consOrg.${o}.subLog.${ym}`,{k:'sub',at:cur0,by:orgShort(o)}); csLogAdd(`consOrg.${o}.subLog.${ym}`,{k:'fix',at:st,why:why.trim()}); csStamp(`consOrg.${o}.subLog`); csSet(`consOrg.${o}.subFix.${ym}`,{at:st,why:why.trim()}); csStamp(`consOrg.${o}.subFix`); csSet(`consOrg.${o}.sub.${ym}`,''); csStamp(`consOrg.${o}.sub`); csSet(`consOrg.${o}.subOk.${ym}`,''); csStamp(`consOrg.${o}.subOk`); toast('보완을 요청했습니다 · 대학이 고친 뒤 다시 제출합니다'); return true; }
     case 'csorgpick': U.csOrg=el.dataset.o; return true;
     case 'csrsave': { const c=el.dataset.cp; csRepClear(c); if(typeof adminPersist==='function') adminPersist(); toast('운영 보고 입력 내용을 저장했습니다'); return true; }
-    case 'csrcancel': { const c=el.dataset.cp, b=(S.ui.repBase||{})[c]; if(b!=null){ const v=JSON.parse(b); if(v==null){ const ks=c.split('.'), last=ks.pop(), par=csGet(ks.join('.')); if(par) delete par[last]; } else csSet(c,v); } csRepClear(c); toast('저장하지 않은 수정을 취소했습니다'); return true; }
+    case 'csrcancel': { const c=el.dataset.cp, E=S.ui.repEdits||{}; Object.keys(E).forEach(p=>{ if(!p.startsWith(c+'.')) return; const b=E[p].b; if(b===undefined){ const ks=p.split('.'), last=ks.pop(), par=csGet(ks.join('.')); if(par) delete par[last]; } else csSet(p,b); }); csRepClear(c); toast('저장하지 않은 수정을 취소했습니다'); return true; }
     case 'csrok': { if(csMine()) return false; const p=`consOrg.${o}.rep.${el.dataset.q}`; if(el.dataset.v) csLogAdd(p+'.log',{k:'ok',at:kstNow().replace('T',' ')}); csSet(p+'.ok',el.dataset.v?kstNow().replace('T',' '):''); csStamp(p); toast(el.dataset.v?'제출 완료로 확인했습니다':'확인을 취소했습니다'); return true; }
     case 'csrfix': { if(csMine()) return false; const p=`consOrg.${o}.rep.${el.dataset.q}`, why=prompt(`${orgShort(o)} ${CS_QN[+el.dataset.q]} 운영 보고 보완 요청\n대학 화면에 보일 보완 사유를 적어 주세요.`,''); if(why===null) return false; if(!why.trim()){ toast('보완 사유를 적어 주세요'); return false; }
       const cur0=csGet(p+'.subAt'); if(!csGet(p+'.first')&&cur0) csSet(p+'.first',cur0); if(cur0&&!(csGet(p+'.log')||[]).length) csLogAdd(p+'.log',{k:'sub',at:cur0,by:orgShort(o)}); csLogAdd(p+'.log',{k:'fix',at:kstNow().replace('T',' '),why:why.trim()}); csSet(p+'.fix',{at:kstNow().replace('T',' '),why:why.trim()}); csSet(p+'.subAt',''); csSet(p+'.ok',''); csStamp(p); toast('보완을 요청했습니다 · 대학이 고친 뒤 다시 제출합니다'); return true; }
@@ -9026,7 +9028,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.171';
+const APP_VER = '11.172';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
