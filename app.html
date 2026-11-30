@@ -2377,7 +2377,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.175';
+const LIB_VER = '11.176';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -3849,10 +3849,18 @@ function tTrainBanner(t){ if(!trainOn()) return ''; const Z=tsSet().train, h=tra
    <div class="trb-num"><b>${h}</b> <span class="muted">/ ${need}차시 이수</span></div><div class="trb-bar"><i style="width:${pct}%"></i></div>
    <table class="trb-t"><tr><th>인정 기간</th><td>${esc(rng)}</td></tr><tr><th>인정 범위</th><td><b>${esc(scope)}</b> 연수만 인정${isCommon?'<div class="trb-no">프로그램별 내용 연수(과목별)는 포함되지 않습니다</div>':''}</td></tr></table>
    <div class="small muted" style="margin-top:6px">이수 이력이 빠져 있으면 운영 담당자에게 알려 주세요.</div></div>`; }
+/* 비교 표 「현재 배치」: 이번 시기 맡은 학급 수 · 차시 수(모든 사업, 이 학급 제외). 이 학급과 요일·시간이 겹치면 「겹침」. 자세한 목록은 마우스를 올리면 */
+function cmpLoad(t,r,M){ const L=((M||ldItems()).get(t.id)||[]).filter(o=>o.r.id!==r.id&&o.r.id!=='x_'+r.id); if(!L.length) return '<span class="muted">없음</span>';
+  const rd=new Set(classDays(r)), hit=o=>{ const y=o.r; return r.ts!=null&&y.ts!=null&&r.ts<y.te&&y.ts<r.te&&classDays(y).some(d=>rd.has(d)); };
+  let ses=0, unk=false; L.forEach(o=>{ const pd=+o.r.perDay||0; if(!pd) unk=true; ses+=classDays(o.r).length*pd; });
+  const nm=L.filter(o=>o.role==='주강사').length, na=L.length-nm, cl=L.some(hit);
+  const tip=L.map(o=>`${o.me?'':o.bizName+' · '}${shortSch(o.r.school||'')}${o.prog?' · '+o.prog:''} · ${daysTxt(o.r.days||[])} ${o.r.ts!=null?hm(o.r.ts)+'~'+hm(o.r.te):''} (${o.role==='주강사'?'주':'보조'})${hit(o)?' · 이 학급과 겹침':''}`).join('\n');
+  return `<span title="${esc(tip)}" style="cursor:help"><b>${L.length}학급 · ${ses}${unk?'+':''}차시</b> <span class="muted small">(주 ${nm}${na?' · 보 '+na:''})</span></span>${cl?' <span class="chip x sm">겹침</span>':''}`; }
 function tCompareHtml2(r, ids0, mode, opt){ opt=opt||{}; const AS=mode==='asst', ids=ids0||Object.keys(S.ui.cmpSel||{}).filter(k=>S.ui.cmpSel[k]); if(ids.length<2) return '';
   const asCl=t=>(t.id===r.inst?[{hard:true}]:[]).concat(conflictsFor(t.id,r,true).filter(x=>x.hard)), sibOf=t=>!asApps(r).some(a=>a.tid===t.id)&&(r.status==='final'?asSibApps(r):[]).find(a=>a.tid===t.id);
   const L=ids.map(id=>S.instructors.find(t=>t.id===id)).filter(Boolean).map(t=>({t,s:tScoreOf(t,r),cl:AS?asCl(t):teacherClash(t.id,r)})).sort((a,b)=>b.s.total-a.s.total), best=L[0].s.total;
-  const rowsD=[['등급 · 점수',x=>tGradeChip(x.t,r)],['경력',x=>`${x.t.years??'-'}년 <span class="muted">(${Math.round(x.s.parts.years)})</span>`],['연수',x=>`${x.s.th}/${x.s.need}차시 ${trainOn()?(x.s.trainOk?'<span class="lv-ok">충족</span>':'<span class="lv-crit">미충족</span>'):''} <span class="muted">(${Math.round(x.s.parts.train)})</span>`],['운영 평가',x=>`${x.s.ev==null?'없음':x.s.ev.toFixed(1)+'점'} <span class="muted">(${Math.round(x.s.parts.eval)})</span>`],['배치 실적',x=>`${x.s.pl}회 <span class="muted">(${Math.round(x.s.parts.place)})</span>`],['이 학급 분야',x=>x.s.fieldOk?'<span class="lv-ok">일치</span>':'<span class="muted">분야 외</span>'],['민원',x=>{ const I=tIssues(x.t); return I.length?`${I.length}건 <span class="lv-crit">−${x.s.pen}</span><div class="small muted">${I.slice(-2).map(z=>esc(z.kind)).join(', ')}</div>`:'없음'; }],['유형 · 지역',x=>`${esc(tKindTxt(x.t)||'-')} · ${esc(x.t.region||'')}`],['일정',x=>x.cl.length?`<span class="lv-crit">겹침 ${x.cl.length}건</span>`:'<span class="lv-ok">가능</span>'],['신청',x=>AS?(asApps(r).some(a=>a.tid===x.t.id)?'이 학급 신청':sibOf(x.t)?`<span class="muted">같은 시간 ${esc(clsName(sibOf(x.t).from))} 신청</span>`:'<span class="muted">미신청</span>'):(r.apps.some(a=>a.tid===x.t.id)?'신청함':'<span class="muted">미신청</span>')]];
+  const LDM=ldItems();
+  const rowsD=[['등급 · 점수',x=>tGradeChip(x.t,r)],['경력',x=>`${x.t.years??'-'}년 <span class="muted">(${Math.round(x.s.parts.years)})</span>`],['연수',x=>`${x.s.th}/${x.s.need}차시 ${trainOn()?(x.s.trainOk?'<span class="lv-ok">충족</span>':'<span class="lv-crit">미충족</span>'):''} <span class="muted">(${Math.round(x.s.parts.train)})</span>`],['운영 평가',x=>`${x.s.ev==null?'없음':x.s.ev.toFixed(1)+'점'} <span class="muted">(${Math.round(x.s.parts.eval)})</span>`],['배치 실적',x=>`${x.s.pl}회 <span class="muted">(${Math.round(x.s.parts.place)})</span>`],['현재 배치',x=>cmpLoad(x.t,r,LDM)],['이 학급 분야',x=>x.s.fieldOk?'<span class="lv-ok">일치</span>':'<span class="muted">분야 외</span>'],['민원',x=>{ const I=tIssues(x.t); return I.length?`${I.length}건 <span class="lv-crit">−${x.s.pen}</span><div class="small muted">${I.slice(-2).map(z=>esc(z.kind)).join(', ')}</div>`:'없음'; }],['유형 · 지역',x=>`${esc(tKindTxt(x.t)||'-')} · ${esc(x.t.region||'')}`],['일정',x=>x.cl.length?`<span class="lv-crit">겹침 ${x.cl.length}건</span>`:'<span class="lv-ok">가능</span>'],['신청',x=>AS?(asApps(r).some(a=>a.tid===x.t.id)?'이 학급 신청':sibOf(x.t)?`<span class="muted">같은 시간 ${esc(clsName(sibOf(x.t).from))} 신청</span>`:'<span class="muted">미신청</span>'):(r.apps.some(a=>a.tid===x.t.id)?'신청함':'<span class="muted">미신청</span>')]];
   /* 강사가 세로(행), 항목이 가로(열) — 주강사·보조강사 같은 모양 */
   const MN=mode==='main', closeAct=opt.close||(AS?'ascmp':MN?'mcmp':'cmpclear'), title=AS?'보조강사 신청자 비교':MN?'주강사 신청자 비교':'강사 비교';
   const btn=x=>AS?`<button class="btn sm ${r.asst===x.t.id?'danger':'pri'}" data-act="${r.asst===x.t.id?'asunpick':'aspick'}" data-id="${r.id}" data-t="${x.t.id}" ${r.asst===x.t.id||!x.cl.length?'':'disabled title="같은 시간 다른 수업에 배정돼 있습니다"'}>${r.asst===x.t.id?'보조 해제':'보조강사로 가배치'}</button>`
@@ -9058,7 +9066,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.175';
+const APP_VER = '11.176';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
