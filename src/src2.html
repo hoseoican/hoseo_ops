@@ -2366,7 +2366,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.179';
+const LIB_VER = '11.180';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -3850,16 +3850,61 @@ function cmpLoad(t,r,M){ const L=((M||ldItems()).get(t.id)||[]).filter(o=>o.r.id
   const nm=L.filter(o=>o.role==='주강사').length, na=L.length-nm, cl=L.some(hit);
   const tip=L.map(o=>`${o.me?'':o.bizName+' · '}${shortSch(o.r.school||'')}${o.prog?' · '+o.prog:''} · ${daysTxt(o.r.days||[])} ${o.r.ts!=null?hm(o.r.ts)+'~'+hm(o.r.te):''} (${o.role==='주강사'?'주':'보조'})${hit(o)?' · 이 학급과 겹침':''}`).join('\n');
   return `<span title="${esc(tip)}" style="cursor:help"><b>${L.length}학급 · ${ses}${unk?'+':''}차시</b> <span class="muted small">(주 ${nm}${na?' · 보 '+na:''})</span></span>${cl?' <span class="chip x sm">겹침</span>':''}`; }
+/* 강사서류 프로필(생년월일 · 학력 · 경력 · 자격): 신청자 비교 때 고른 강사만 강사서류 서버에서 받아 둠. 호서대 계정만(대학 계정은 강사서류에 접근하지 않음) */
+const DOC_PF={map:{},busy:null,err:'',at:0};
+const pfOn = () => !S.adminOrg && !!window.DOCS_API;
+function docProfLoad(ids){ if(!pfOn()||DOC_PF.busy) return; const need=ids.filter(id=>!(id in DOC_PF.map)); if(!need.length) return;
+  const who=need.map(id=>{ const t=S.instructors.find(x=>x.id===id)||{}; return {id, name:String(t.name||'').replace(/\s/g,''), tel4:digits(t.phone).slice(-4)}; });
+  DOC_PF.busy=docsCall('profiles',{who}).then(j=>{ const P=j.profiles||{}; need.forEach(id=>{ DOC_PF.map[id]=P[id]||false; }); DOC_PF.err=''; DOC_PF.at=now(); })
+    .catch(e=>{ DOC_PF.err=e&&e.message||String(e); need.forEach(id=>{ DOC_PF.map[id]=null; }); }).finally(()=>{ DOC_PF.busy=null; bgRender(); }); }
+const pfOf = t => DOC_PF.map[t.id];
+const pfAge = b => { if(!b) return null; const [y,m,d]=b.split('-').map(Number), [Y,M,D]=kstNow().slice(0,10).split('-').map(Number); return Y-y-((M<m||(M===m&&D<d))?1:0); };
+/* 최종 학력: 대학원 > 대학교 > 전문대 > 고교 순으로 가장 높은 줄 */
+const pfEduTop = P => { const rk=x=>{ const t=(x.school||'')+(x.major||''); return /대학원|석사|박사/.test(t)?4:/대학교|학사/.test(t)?3:/대학/.test(t)?2:/고등|고교/.test(t)?1:0; }; return (P.edu||[]).slice().sort((a,b)=>rk(b)-rk(a))[0]; };
+const pfEduTxt = e => e?[e.school,e.major].filter(Boolean).join(' '):'';
+const pfCarTxt = c => [c.place,c.note].filter(Boolean).join(' ');
+function pfCell(t){ if(!pfOn()) return ''; const P=pfOf(t); if(P===undefined||(P===null&&DOC_PF.busy)) return '<span class="muted small">불러오는 중…</span>'; if(P===null) return '<span class="muted small">불러오지 못함</span>'; if(!P) return '<span class="muted small">강사서류 없음</span>';
+  const e=pfEduTop(P), C=P.career||[]; if(!e&&!C.length) return '<span class="muted small">학력·경력 미입력</span>';
+  return `${e?`<div>${esc(pfEduTxt(e))}</div>`:''}${C.length?`<div class="small muted">${C.slice(0,2).map(c=>esc(pfCarTxt(c))).join(' · ')}${C.length>2?` 외 ${C.length-2}`:''}</div>`:''}`; }
 function tCompareHtml2(r, ids0, mode, opt){ opt=opt||{}; const AS=mode==='asst', ids=ids0||Object.keys(S.ui.cmpSel||{}).filter(k=>S.ui.cmpSel[k]); if(ids.length<2) return '';
   const asCl=t=>(t.id===r.inst?[{hard:true}]:[]).concat(conflictsFor(t.id,r,true).filter(x=>x.hard)), sibOf=t=>!asApps(r).some(a=>a.tid===t.id)&&(r.status==='final'?asSibApps(r):[]).find(a=>a.tid===t.id);
   const L=ids.map(id=>S.instructors.find(t=>t.id===id)).filter(Boolean).map(t=>({t,s:tScoreOf(t,r),cl:AS?asCl(t):teacherClash(t.id,r)})).sort((a,b)=>b.s.total-a.s.total), best=L[0].s.total;
-  const LDM=ldItems();
-  const rowsD=[['등급 · 점수',x=>tGradeChip(x.t,r)],['경력',x=>`${x.t.years??'-'}년 <span class="muted">(${Math.round(x.s.parts.years)})</span>`],['연수',x=>`${x.s.th}/${x.s.need}차시 ${trainOn()?(x.s.trainOk?'<span class="lv-ok">충족</span>':'<span class="lv-crit">미충족</span>'):''} <span class="muted">(${Math.round(x.s.parts.train)})</span>`],['운영 평가',x=>`${x.s.ev==null?'없음':x.s.ev.toFixed(1)+'점'} <span class="muted">(${Math.round(x.s.parts.eval)})</span>`],['배치 실적',x=>`${x.s.pl}회 <span class="muted">(${Math.round(x.s.parts.place)})</span>`],['현재 배치',x=>cmpLoad(x.t,r,LDM)],['이 학급 분야',x=>x.s.fieldOk?'<span class="lv-ok">일치</span>':'<span class="muted">분야 외</span>'],['민원',x=>{ const I=tIssues(x.t); return I.length?`${I.length}건 <span class="lv-crit">−${x.s.pen}</span><div class="small muted">${I.slice(-2).map(z=>esc(z.kind)).join(', ')}</div>`:'없음'; }],['유형 · 지역',x=>`${esc(tKindTxt(x.t)||'-')} · ${esc(x.t.region||'')}`],['일정',x=>x.cl.length?`<span class="lv-crit">겹침 ${x.cl.length}건</span>`:'<span class="lv-ok">가능</span>'],['신청',x=>AS?(asApps(r).some(a=>a.tid===x.t.id)?'이 학급 신청':sibOf(x.t)?`<span class="muted">같은 시간 ${esc(clsName(sibOf(x.t).from))} 신청</span>`:'<span class="muted">미신청</span>'):(r.apps.some(a=>a.tid===x.t.id)?'신청함':'<span class="muted">미신청</span>')]];
-  /* 강사가 세로(행), 항목이 가로(열) — 주강사·보조강사 같은 모양 */
+  const LDM=ldItems(); docProfLoad(L.map(x=>x.t.id));
+  const sc=(x,k)=>`title="점수 ${Math.round(x.s.parts[k])}"`;
+  /* 이름 아래: 출생 연도 · 유형 (보조강사 비교는 신청 상태도) */
+  const sub=x=>{ const P=pfOf(x.t), b=P&&P.birth, ap=AS?(asApps(r).some(a=>a.tid===x.t.id)?'':sibOf(x.t)?`같은 시간 ${clsName(sibOf(x.t).from)} 신청`:'미신청'):''; return [b?b.slice(0,4)+'년생':'', tKind(x.t)||'', ap].filter(Boolean).map(esc).join(' · '); };
+  const rowsD=[['등급',x=>`${tGradeChip(x.t,r)}${x.s.fieldOk?'':'<div class="small muted">분야 외</div>'}`],
+    ['경력',x=>`<span ${sc(x,'years')}>${x.t.years??'-'}년</span>`],
+    ['연수',x=>`<span ${sc(x,'train')}>${x.s.th}/${x.s.need}</span>${trainOn()?(x.s.trainOk?'<div class="small lv-ok">충족</div>':'<div class="small lv-crit">미충족</div>'):''}`],
+    ['평가 · 민원',x=>{ const I=tIssues(x.t); return `<span ${sc(x,'eval')}>${x.s.ev==null?'<span class="muted">평가 없음</span>':x.s.ev.toFixed(1)+'점'}</span><div class="small ${I.length?'lv-crit':'muted'}" title="${esc(I.slice(-3).map(z=>z.kind).join(', '))}">민원 ${I.length}${I.length?` · −${x.s.pen}`:''}</div>`; }],
+    ['배치',x=>`<span ${sc(x,'place')}>실적 ${x.s.pl}회</span><div class="small">${cmpLoad(x.t,r,LDM).replace('<span class="muted">없음</span>','<span class="muted">현재 없음</span>')}${x.cl.length&&!/겹침/.test(cmpLoad(x.t,r,LDM))?' <span class="chip x sm">겹침</span>':''}</div>`]];
+  if(pfOn()) rowsD.push(['학력 · 주요 경력',x=>pfCell(x.t)]);
   const MN=mode==='main', closeAct=opt.close||(AS?'ascmp':MN?'mcmp':'cmpclear'), title=AS?'보조강사 신청자 비교':MN?'주강사 신청자 비교':'강사 비교';
   const btn=x=>AS?`<button class="btn sm ${r.asst===x.t.id?'danger':'pri'}" data-act="${r.asst===x.t.id?'asunpick':'aspick'}" data-id="${r.id}" data-t="${x.t.id}" ${r.asst===x.t.id||!x.cl.length?'':'disabled title="같은 시간 다른 수업에 배정돼 있습니다"'}>${r.asst===x.t.id?'보조 해제':'보조강사로 가배치'}</button>`
     :`<button class="btn sm ${r.inst===x.t.id?'danger':'pri'}" data-act="${r.inst===x.t.id?'uninst':'assign'}" data-id="${r.id}" data-t="${x.t.id}">${r.inst===x.t.id?'주강사 해제':'주강사로'}</button>`;
-  return `<div class="panel stack tcmp noenh"><div class="row between"><b>${title}${AS||MN?` · ${esc(shortSch(r.school))} ${esc(clsName(r))}`:''} (${L.length}명)</b><button class="btn sm" data-act="${closeAct}" data-id="${r.id}">${opt.close?'닫기':AS||MN?'비교 닫기':'비교 해제'}</button></div><div class="tw"><table class="cmpt"><thead><tr><th>강사</th>${rowsD.map(([l])=>`<th class="nowrap">${l}</th>`).join('')}<th></th></tr></thead><tbody>${L.map(x=>`<tr class="${x.s.total===best?'best':''}"><th scope="row" class="nowrap">${esc(x.t.name)}${opt.me===x.t.id?' <span class="muted small">(이 강사)</span>':''}${x.s.total===best?' <span class="chip ok sm">최고점</span>':''}</th>${rowsD.map(([,f])=>`<td>${f(x)}</td>`).join('')}<td class="nowrap">${btn(x)}</td></tr>`).join('')}</tbody></table></div></div>`; }
+  const det=S.ui.cmpDet&&S.ui.cmpDet.r===r.id?L.find(x=>x.t.id===S.ui.cmpDet.t):null;
+  return `<div class="panel stack tcmp noenh"><div class="row between"><b>${title}${AS||MN?` · ${esc(shortSch(r.school))} ${esc(clsName(r))}`:''} (${L.length}명)</b><button class="btn sm" data-act="${closeAct}" data-id="${r.id}">${opt.close?'닫기':AS||MN?'비교 닫기':'비교 해제'}</button></div><div class="tw"><table class="cmpt"><thead><tr><th>강사</th>${rowsD.map(([l])=>`<th class="nowrap">${l}</th>`).join('')}<th></th></tr></thead><tbody>${L.map(x=>`<tr class="${x.s.total===best?'best':''}"><th scope="row"><span class="nowrap">${esc(x.t.name)}${opt.me===x.t.id?' <span class="muted small">(이 강사)</span>':''}${x.s.total===best?' <span class="chip ok sm">최고점</span>':''}</span>${sub(x)?`<div class="small muted nowrap" style="font-weight:400">${sub(x)}</div>`:''}</th>${rowsD.map(([,f])=>`<td>${f(x)}</td>`).join('')}<td class="nowrap" style="text-align:right"><button class="btn sm ghost" data-act="cmpdet" data-id="${r.id}" data-t="${x.t.id}">상세</button> ${btn(x)}</td></tr>`).join('')}</tbody></table></div>${det?cmpDetHtml(det,r):''}</div>`; }
+/* 신청자 상세 창: 강사서류 프로필 + 점수 구성 + 배치 */
+function cmpDetHtml(x,r){ const t=x.t, s=x.s, P=pfOf(t), I=tIssues(t), age=P&&P.birth?pfAge(P.birth):null, ln=(a,f)=>(a||[]).map(f).filter(Boolean).map(v=>`<div>${esc(v)}</div>`).join('');
+  const kv=(k,v)=>v?`<dt>${k}</dt><dd>${v}</dd>`:'';
+  const pfMsg=!pfOn()?'':P===undefined||(P===null&&DOC_PF.busy)?'강사서류 자료를 불러오는 중…':P===null?'강사서류 자료를 불러오지 못했습니다'+(DOC_PF.err?' · '+esc(DOC_PF.err):''):!P?'강사서류에 이 강사 자료가 없습니다':'';
+  return `<div class="cs-modal" role="dialog" aria-modal="true" aria-label="${esc(t.name)} 강사 상세" data-act="cmpdetx" data-self="1"><div class="cs-mbox stack" style="gap:10px;max-width:600px;max-height:86vh;overflow:auto">
+   <div class="row between"><b style="font-size:16px">${esc(t.name)} <span class="muted small" style="font-weight:400">${esc([tKind(t),s.grade+' '+s.total+'점'].filter(Boolean).join(' · '))}</span></b><button class="btn sm" data-act="cmpdetx">닫기</button></div>
+   <dl class="kv small">
+    ${kv('생년월일',P&&P.birth?`${esc(P.birth.replace(/-/g,'. ').replace(/^(\d{4})\. 0?(\d+)\. 0?(\d+)$/,'$1. $2. $3.'))}${age!=null?` (만 ${age}세)`:''}`:'')}
+    ${kv('지역',esc(t.region||''))}
+    ${kv('교육 경력',`${t.years??'-'}년`)}
+    ${P?kv('학력',ln(P.edu,e=>[e.period,e.school,e.major].filter(Boolean).join(' · '))||'<span class="muted">미입력</span>'):''}
+    ${P?kv('경력',ln(P.career,c=>[c.period,c.place,c.note].filter(Boolean).join(' · '))||'<span class="muted">미입력</span>'):''}
+    ${P?kv('자격',ln(P.cert,c=>[c.name,c.issuer,c.date].filter(Boolean).join(' · '))||'<span class="muted">없음</span>'):''}
+    ${kv('연수',`${s.th}/${s.need}차시${trainOn()?(s.trainOk?' · 충족':' · 미충족'):''}`)}
+    ${kv('운영 평가',s.ev==null?'없음':s.ev.toFixed(1)+'점')}
+    ${kv('민원',I.length?esc(I.map(z=>z.kind+(z.date?' '+z.date:'')).join(', '))+` (−${s.pen})`:'없음')}
+    ${kv('배치',`실적 ${s.pl}회 · 현재 ${cmpLoad(t,r,ldItems()).replace(/<span class="muted">없음<\/span>/,'없음')}`)}
+    ${kv('점수 구성',`경력 ${Math.round(s.parts.years)} · 연수 ${Math.round(s.parts.train)} · 평가 ${Math.round(s.parts.eval)} · 배치 ${Math.round(s.parts.place)} · 분야 ${Math.round(s.parts.field)} · 서류 ${Math.round(s.parts.docs)}${s.pen?` · 민원 −${s.pen}`:''}`)}
+   </dl>
+   ${pfMsg?`<div class="small muted">${pfMsg}</div>`:P?'<div class="small muted">생년월일 · 학력 · 경력 · 자격은 강사가 강사서류에 낸 자료입니다.</div>':''}
+  </div></div>`; }
 const emailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v||'').trim());
 function tLoginRead(){ const v=id=>((document.getElementById(id)||{}).value||'').trim(), name=v('tl-name'), phone=v('tl-phone'), pin=v('tl-pin');
   S.ui.tlName=name; S.ui.tlPhone=phone;
@@ -8118,6 +8163,8 @@ document.addEventListener('click',async e=>{
       if(!confirm(`${go.length}학급을 보조강사 배치 대상에서 뺍니다.\n모집 중이면 모집을 닫고, 가배치는 해제합니다. 받은 신청 기록은 남습니다.${fin.length?`\n(보조강사가 확정된 ${fin.length}학급은 빼지 않습니다)`:''}`)) return;
       go.forEach(x=>{ x.asNo={at:now(),by:S.adminName||''}; delete x.aOpen; if(x.asstPend){ x.asst=''; delete x.asstPend; } }); S.ui.asSel={}; toast(`${go.length}학급을 보조강사 배치 안 함으로 옮겼습니다 · 「배치 안 함 보기」에서 되돌릴 수 있습니다`); break; }
     case 'mcmp': S.ui.mCmp=S.ui.mCmp===el.dataset.id?'':el.dataset.id; break;
+    case 'cmpdet': S.ui.cmpDet={r:el.dataset.id,t:el.dataset.t}; break;
+    case 'cmpdetx': if(el.dataset.self&&e.target!==el) return; S.ui.cmpDet=null; break;
     case 'mtpick': { const k={t:el.dataset.t,r:el.dataset.id}, o=S.ui.mtPick||{}; S.ui.mtPick=o.t===k.t&&o.r===k.r?null:k; break; }
     case 'mtpick0': S.ui.mtPick=null; break;
     case 'cdf': S.ui.cdF=el.dataset.v; break;
