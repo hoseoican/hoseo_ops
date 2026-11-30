@@ -1107,11 +1107,6 @@ if(EMBED) document.documentElement.classList.add('embed');
       <div id="myOpsList"></div>
       <div class="row" style="margin:10px 0 0;gap:8px"><button type="button" class="ghost sm" id="btnMyOps">운영현황대로 학교·프로그램 채우기</button><span class="hint" id="myOpsNote"></span></div>
     </div>
-    <div class="card" id="histCard">
-      <h3>전체 사업 배치 이력 <small id="histInfo"></small></h3>
-      <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px"><span class="hint">기간</span><input type="date" id="histFrom" style="width:150px"> ~ <input type="date" id="histTo" style="width:150px"><button type="button" class="ghost sm" id="btnHist">불러오기</button><span class="hint">모든 사업 · 모든 시기 · 학교와 학교밖 · 주강사와 보조강사 (운영 관리 기록 기준, 최대 5분 전 정보)</span></div>
-      <div id="histList"></div>
-    </div>
     <div class="card">
       <h3>서류별 추가 항목</h3>
       <div class="grid g2">
@@ -1398,7 +1393,7 @@ if(EMBED) document.documentElement.classList.add('embed');
 <script src="certtpl.js"></script>
 <script>
 // 버전: 고칠 때마다 날짜(와 같은 날 여러 번이면 -2, -3)를 바꿔 주세요
-var APP_VERSION = '2026.11.30-1';
+var APP_VERSION = '2026.11.30-2';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -3755,24 +3750,7 @@ function doOpsApply(){
   renderAll(); renderOps();
   toast('강사 '+n+'명에 기준정보를 넣었습니다 (새로 추가 '+created+'명)');
 }
-/* 전체 사업 배치 이력: 운영 관리 서버에서 이 강사(성명·연락처)의 배치 기록을 기간으로 모아 옴 */
-var histFor='';
-function histReset(){ var y=today().slice(0,4); if($('histFrom') && !$('histFrom').value) $('histFrom').value=y+'-01-01'; if($('histTo') && !$('histTo').value) $('histTo').value=today();
-  var k=(cur&&cur.name||'')+'|'+(cur&&cur.phone||''); if(k!==histFor){ histFor=k; if($('histList')) $('histList').innerHTML='<div class="hint">「불러오기」를 누르면 이 강사가 기간 안에 모든 사업에서 배치된 학급을 보여 줍니다.</div>'; if($('histInfo')) $('histInfo').textContent=''; } }
-function histLoad(){ var nm=(cur&&cur.name||'').trim(), ph=(cur&&cur.phone||'').trim(), f=$('histFrom').value, t=$('histTo').value;
-  if(!nm||!ph){ toast('성명과 연락처를 먼저 입력해 주세요'); return; }
-  if(f&&t&&f>t){ toast('기간 시작일이 끝나는 날보다 늦습니다'); return; }
-  if(!gas.code){ toast('먼저 로그인해 주세요'); return; }
-  $('histList').innerHTML='<div class="hint">불러오는 중…</div>'; $('btnHist').disabled=true;
-  opsRpc('docsInstHistory',[gas.code,nm,ph,f,t]).then(function(r){ $('btnHist').disabled=false;
-    if(!r||!r.found){ $('histInfo').textContent=''; $('histList').innerHTML='<div class="hint">운영 관리 강사 명단에서 이 성명·연락처를 찾지 못했습니다.</div>'; return; }
-    var L=r.list||[], DN=['일','월','화','수','목','금','토'], hm=function(v){ return v==null?'':String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0'); }, d=function(v){ var m=String(v||'').match(/^\d{4}-(\d{2})-(\d{2})/); return m?(+m[1])+'/'+(+m[2]):''; };
-    var bz={}; L.forEach(function(x){ bz[x.biz]=(bz[x.biz]||0)+1; });
-    $('histInfo').textContent=L.length?L.length+'건 · '+Object.keys(bz).map(function(k){ return k+' '+bz[k]; }).join(', '):'';
-    $('histList').innerHTML=L.length?'<div class="gview"><table class="stt"><thead><tr><th>사업</th><th>시기</th><th>대상</th><th>학교 · 학급</th><th>프로그램</th><th>역할</th><th>요일 · 시간</th><th>기간</th><th>상태</th></tr></thead><tbody>'+L.map(function(x){ return '<tr><td class="nw">'+esc(x.biz)+'</td><td class="nw">'+esc(x.season)+'</td><td class="nw">'+(x.out?'학교밖':'학교')+'</td><td>'+esc(x.school)+(x.room?' '+esc(x.room):'')+'</td><td>'+esc(x.prog)+'</td><td class="nw">'+esc(x.role)+'</td><td class="nw">'+(x.days||[]).map(function(n){ return DN[n]; }).join('/')+' '+hm(x.ts)+(x.te!=null?'~'+hm(x.te):'')+'</td><td class="nw">'+d(x.start)+' ~ '+d(x.end)+'</td><td class="nw">'+({final:'확정',fixed:'운영 확정',recruit:'모집 중',wait:'대기'}[x.status]||esc(x.status||''))+'</td></tr>'; }).join('')+'</tbody></table></div>'+(r.err?'<div class="hint" style="color:var(--err,#B3261E)">일부 사업 기록을 읽지 못했습니다: '+esc(r.err)+'</div>':''):'<div class="hint">이 기간에 배치된 기록이 없습니다.</div>';
-  }).catch(function(e){ $('btnHist').disabled=false; $('histList').innerHTML='<div class="hint" style="color:var(--err,#B3261E)">'+esc((e&&e.message)||String(e))+'</div>'; }); }
 function renderMyOps(){
-  histReset();
   var p=opsPersonOf(cur.name), box=$('myOps');
   box.hidden=!p; if(!p) return;
   $('myOpsCount').textContent=p.classes.length+'개 · '+p.role;
@@ -3819,7 +3797,6 @@ function renderSdone(){ var L=sdSchools(), sel=L.filter(sdOn);
   $('sdSend').textContent='선택 '+sel.length+'곳 문자 보내기'; $('sdSend').disabled=!sel.length; $('sdKCopy').disabled=!L.length;
   if(!sdSnap){ $('sdTSms').value=sdTpl('sms'); $('sdTKakao').value=sdTpl('kakao'); } }
 (function(){ function bind(){ if(!$('sdSend')) return setTimeout(bind, 200);
-  if($('btnHist')) $('btnHist').onclick=histLoad;
   each('[data-sdsel]', function(a){ a.onclick=function(e){ e.preventDefault(); var v=a.dataset.sdsel; sdPick={}; if(v!=='un') sdSchools().forEach(function(o){ sdPick[o.school]=v==='all'; }); renderSdone(); }; });
   $('sdKCopy').onclick=function(){ copyText(sdKakaoText(), '단톡방 공지 문구를 복사했습니다'); };
   $('sdSend').onclick=function(){ var jobs=sdSchools().filter(sdOn).map(function(o){ return { key:'sdn:'+o.school, name:sdShort(o.school)+' '+(sdVals(o).담당자||''), phone:sdMobile(o.school), title:'강사 서류 발송 안내', body:sdSmsText(o) }; }).filter(function(j){ return /^01\d{8,9}$/.test(j.phone) && j.body; });
