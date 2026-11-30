@@ -2376,7 +2376,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.167';
+const LIB_VER = '11.168';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -2943,7 +2943,10 @@ function asgChip(r,tid,ix,label,extra){ const mine=r.inst===tid, fin=r.status===
   const st=mine?(fin?'fin':'tent'):r.inst?'other':'open', dis=fin||!canAssign(r)||cl==='fin';
   const tip=mine?(fin?'배치 확정됨':'가배치됨 · 누르면 해제'):fin?'배치 확정된 학급입니다':!canAssign(r)?(gateReason(r)||'아직 배치할 수 없는 학급'):cl==='fin'?'같은 시간에 배치 확정된 다른 수업이 있습니다':cl==='tent'?'같은 시간 다른 수업에 가배치되어 있습니다 · 누르면 이 학급으로도 가배치':r.inst?`누르면 ${instName(r.inst)} 대신 이 강사로 가배치`:'누르면 이 강사로 가배치';
   return `<button class="achip s-${st} ${cl?'c-'+cl:''} ${inF?'':'nf'} ${extra||''}" data-act="qasg" data-id="${r.id}" data-t="${tid}" ${dis&&!mine?'disabled':''} ${fin&&mine?'disabled':''} title="${esc(tip)}">${mine?'✓ ':''}${label}${t.id?`<sup class="tgl tg-${tScoreOf(t,r).grade}">${tScoreOf(t,r).grade}</sup>`:''}${trainOn()&&t.id&&!trainOk(t)?'<i>연수</i>':''}${cl?`<i>${cl==='fin'?'확정 겹침':'겹침'}</i>`:''}</button>`; }
-function matchByTeacher(list,ix){ const u=S.ui, ids=new Set(list.map(r=>r.id)), q=String(u.mq||'').trim();
+function matchByTeacher(list0,ix){ const u=S.ui, q=String(u.mq||'').trim();
+  /* 프로그램 필터: 고른 프로그램의 학급만 신청·배정에 셈 */
+  const progs=[...new Set(list0.map(r=>r.prog))].map(k=>({k,n:(prog(k)||{}).name||k,c:list0.filter(r=>r.prog===k).length})).sort((a,b)=>a.n.localeCompare(b.n,'ko')), mp=progs.some(x=>x.k===u.mtProg)?u.mtProg:'';
+  const list=mp?list0.filter(r=>r.prog===mp):list0, ids=new Set(list.map(r=>r.id));
   const T=S.instructors.map(t=>{ const apps=list.filter(r=>r.apps.some(a=>a.tid===t.id)), asg=list.filter(r=>r.inst===t.id); return {t,apps,asg,other:(ix.byInst.get(t.id)||[]).filter(r=>!ids.has(r.id))}; }).filter(x=>x.apps.length||x.asg.length);
   const tf=u.mtf||'', L=T.filter(x=>(!q||x.t.name.includes(q))&&(tf===''||(tf==='none'&&!x.asg.length)||(tf==='multi'&&x.asg.length>=2)||(tf==='clash'&&x.asg.some(r=>ix.clash(r,x.t.id)))));
   const ks=u.mts||'apps'; L.sort((a,b)=>ks==='name'?a.t.name.localeCompare(b.t.name,'ko'):ks==='asg'?(a.asg.length-b.asg.length)||(b.apps.length-a.apps.length):ks==='hrs'?(b.asg.reduce((s,r)=>s+rowHrs(r),0)-a.asg.reduce((s,r)=>s+rowHrs(r),0))||a.t.name.localeCompare(b.t.name,'ko'):(b.apps.length-a.apps.length)||a.t.name.localeCompare(b.t.name,'ko'));
@@ -2955,7 +2958,8 @@ function matchByTeacher(list,ix){ const u=S.ui, ids=new Set(list.map(r=>r.id)), 
     const h=ids.length>=2?tCompareHtml2(r, ids, 'main', {me:x.t.id, close:'mtpick0'}):`<div class="panel stack tcmp noenh"><div class="row between"><b>${esc(shortSch(r.school))} ${esc(clsName(r))} 신청자 1명</b><button class="btn sm" data-act="mtpick0">닫기</button></div><div class="row" style="gap:8px;align-items:center"><b>${esc(x.t.name)}</b> <span class="muted small">(이 강사 · 다른 신청자 없음)</span> <button class="btn sm ${r.inst===x.t.id?'danger':'pri'}" data-act="${r.inst===x.t.id?'uninst':'assign'}" data-id="${r.id}" data-t="${x.t.id}">${r.inst===x.t.id?'주강사 해제':'주강사로'}</button></div></div>`;
     return `<tr class="cmprow"><td colspan="3" style="padding:6px 8px 12px;background:var(--sunk)">${r.status==='final'?'<div class="small lv-warn" style="margin-bottom:4px">배치 확정된 학급입니다. 바꾸면 확정이 풀립니다.</div>':''}${h}</td></tr>`; };
   return `<div class="row orgf"><span class="tb-l small">강사</span><div class="fchips">${[['','전체',T.length],['none','배정 없는 강사',T.filter(x=>!x.asg.length).length],['multi','2학급 이상 배정',T.filter(x=>x.asg.length>=2).length],['clash','겹침 있는 강사',T.filter(x=>x.asg.some(r=>ix.clash(r,x.t.id))).length]].map(([k,l,n])=>`<button class="fchip ${tf===k?'on':''}" data-act="mtf" data-v="${k}">${l} <em>${n}</em></button>`).join('')}</div>
-    <label class="row small" style="margin-left:auto">정렬 <select id="mts"><option value="apps" ${ks==='apps'?'selected':''}>신청 많은 순</option><option value="asg" ${ks==='asg'?'selected':''}>배정 적은 순</option><option value="hrs" ${ks==='hrs'?'selected':''}>배치 차시 많은 순</option><option value="name" ${ks==='name'?'selected':''}>이름순</option></select></label></div>
+    <label class="row small" style="margin-left:auto;gap:4px">프로그램 <select id="mtprog" style="max-width:220px"><option value="">전체 프로그램 (${list0.length}학급)</option>${progs.map(x=>`<option value="${esc(x.k)}" ${mp===x.k?'selected':''}>${esc(x.n)} (${x.c})</option>`).join('')}</select></label>
+    <label class="row small">정렬 <select id="mts"><option value="apps" ${ks==='apps'?'selected':''}>신청 많은 순</option><option value="asg" ${ks==='asg'?'selected':''}>배정 적은 순</option><option value="hrs" ${ks==='hrs'?'selected':''}>배치 차시 많은 순</option><option value="name" ${ks==='name'?'selected':''}>이름순</option></select></label></div>
    <div class="tw"><table class="mt mtt"><thead><tr><th>강사</th><th class="nowrap">신청 · 배정 · 차시</th><th>신청한 학급 </th></tr></thead><tbody>
    ${L.map(x=>`<tr><td class="nowrap"><b>${esc(x.t.name)}</b>${tKindChip(x.t)}<div class="small muted">${esc(x.t.region||'')}${x.t.years!==''&&x.t.years!=null?` · 경력 ${esc(x.t.years)}년`:''}</div></td>
      <td class="nowrap"><b>${x.apps.length}</b> 신청 · <b class="${x.asg.length?'lv-ok':''}">${x.asg.length}</b> 배정${x.asg.length?`<div><b class="hrs">${x.asg.reduce((a,r)=>a+rowHrs(r),0)}차시</b></div>`:''}${x.other.length?`<div class="small muted">다른 화면 배정 ${x.other.length}</div>`:''}</td>
@@ -8511,6 +8515,7 @@ function liveSearch(id,waited){ clearTimeout(SQ_T); SQ_T=setTimeout(()=>{ const 
 document.addEventListener('change',e=>{
   const t=e.target, u=S.ui, r=t.dataset.r?R(t.dataset.r):null;
   if(u.role==='admin'&&typeof kitChange==='function'&&kitChange(t)) return;
+  if(t.id==='mtprog'){ S.ui.mtProg=t.value; S.ui.mtPick=null; render(); return; }
   if(t.id&&/^mw-(k|s|l|o|sea)$/.test(t.id)){ const k=t.id.slice(3); u['mw'+(k==='sea'?'Sea':k.toUpperCase())]=t.value; render(); return; }
   if(t.id==='mwf-target'||t.id==='mwf-row'){ mwFormRead(); if(t.id==='mwf-target'&&u.mwForm){ u.mwForm.rowId=''; const RW=mwRowsFor(u.mwForm.kind,u.mwForm.target); if(RW.length===1) u.mwForm.rowId=RW[0].id; } render(); return; }
   if(t.dataset.fc&&u.fcDraft){ fcSet(u.fcDraft,t.dataset.fc,t.type==='checkbox'?t.checked:t.value); if(t.type==='checkbox') render(); return; }
@@ -8975,7 +8980,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.167';
+const APP_VER = '11.168';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
