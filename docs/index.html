@@ -1296,8 +1296,8 @@ if(EMBED) document.documentElement.classList.add('embed');
 </div>
 
 <div class="modal" id="xDlg"><div class="box wide" style="width:min(1000px,96vw)">
-  <div style="display:flex;align-items:center;gap:8px"><h3 style="margin:0;flex:1">운영현황에 없는 등록 강사 <small id="xInfo"></small></h3><button type="button" class="ghost sm" id="xClose">닫기</button></div>
-  <p class="hint" style="margin:6px 0 10px">불러온 운영현황(모든 학기·시트)에 이름이 없는 등록 강사입니다. 의심 사례를 보고 분류를 정하면 현황 · 학교별 발송 · 보완 요청에 그대로 반영됩니다. 이름 오타면 운영현황 이름으로 고치면 정상 강사가 됩니다.</p>
+  <div style="display:flex;align-items:center;gap:8px"><h3 style="margin:0;flex:1">운영현황과 이름 확인 <small id="xInfo"></small></h3><button type="button" class="ghost sm" id="xClose">닫기</button></div>
+  <p class="hint" style="margin:6px 0 10px">강사서류의 이름이 운영현황에 없는데 비슷한 이름이 있거나 배치 학교가 운영현황에 있는 강사입니다. 오타면 「고치기」, 오타가 아니면(배치 취소 · 다른 사람) 「넘어가기」를 누르세요. 넘긴 강사는 다시 묻지 않습니다.</p>
   <div class="gview"><table class="stt" id="xTable"></table></div>
 </div></div>
 <div class="modal" id="settings"><div class="box">
@@ -1425,7 +1425,7 @@ if(EMBED) document.documentElement.classList.add('embed');
 <script src="certtpl.js"></script>
 <script>
 // 버전: 고칠 때마다 날짜(와 같은 날 여러 번이면 -2, -3)를 바꿔 주세요
-var APP_VERSION = '2026.11.30-5';
+var APP_VERSION = '2026.11.30-6';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -2912,7 +2912,9 @@ var XCASES=[['','자동 (켰을 때만 포함)'],['batch','이번 배치 강사 
 function xOut(p){ return !!(p && (p.xcase==='past' || p.xcase==='no') && !opsKnown(p)); }
 function xIn(p){ return !!(p && p.xcase==='batch' && !opsKnown(p)); }
 /* 운영현황과 이름이 다르거나 빠진 것 같은 강사(이름 오타 · 배치 학교가 지금 운영현황에 있음). 지난 학기 강사 추정은 뺌 */
-function xList(){ return people.filter(function(p){ return String(p.name||'').trim() && schoolsOf(p).length && !opsKnown(p) && xGuess(p).k!=='past'; }); }
+function xList(){ return people.filter(function(p){ return String(p.name||'').trim() && schoolsOf(p).length && !opsKnown(p) && p.xok!==p.name && xGuess(p).k!=='past'; }); }
+/* 「넘어가기」한 강사(이름을 바꾸면 다시 물음) */
+function xSkipped(){ return people.filter(function(p){ return p.xok && p.xok===p.name && !opsKnown(p); }); }
 function lev(a,b){ if(a===b) return 0; var m=a.length, n=b.length; if(Math.abs(m-n)>1) return 9; var d=[]; for(var i=0;i<=m;i++){ d[i]=[i]; } for(var j=0;j<=n;j++) d[0][j]=j; for(i=1;i<=m;i++) for(j=1;j<=n;j++) d[i][j]=Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)); return d[m][n]; }
 function xGuess(p){ var n=String(p.name||'').replace(/\s/g,''), all=Object.keys(opsAllNames());
   var sim=all.filter(function(o){ return o.length>=2 && lev(n,o)===1; });
@@ -2922,10 +2924,13 @@ function xGuess(p){ var n=String(p.name||'').replace(/\s/g,''), all=Object.keys(
   return { k:'past', t:'배치 학교('+sc.join(', ')+')가 지금 운영현황에 없음 · 지난 학기 강사 추정' }; }
 function renderX(){ var L=xList();
   $('xInfo').textContent=L.length+'명';
-  $('xTable').innerHTML='<tr><th style="width:110px">강사</th><th style="width:170px">배치 학교 (등록값)</th><th>의심 사례</th><th style="width:200px">이름 고치기</th></tr>'+(L.length ? L.map(function(p){ var g=xGuess(p);
+  $('xTable').innerHTML='<tr><th style="width:110px">강사</th><th style="width:170px">배치 학교 (등록값)</th><th>의심 사례</th><th style="width:290px">이름 고치기 · 넘어가기</th></tr>'+(L.length ? L.map(function(p){ var g=xGuess(p);
     return '<tr><td><b>'+esc(p.name)+'</b><small>'+esc(p.role||'')+'</small></td><td>'+esc(schoolsOf(p).join(', '))+'</td><td><span class="miss'+(g.k==='past'?' w':'')+'">'+esc(g.t)+'</span></td>'+
-      '<td><div style="display:flex;gap:4px"><input type="text" data-xn="'+esc(p.id)+'" value="'+esc(g.sug||'')+'" placeholder="운영현황의 이름" style="width:110px"><button type="button" class="ghost sm" data-xr="'+esc(p.id)+'">고치기</button></div></td></tr>'; }).join('') : '<tr><td colspan="4" class="hint" style="text-align:center;padding:18px">이름을 확인할 강사가 없습니다</td></tr>');
+      '<td><div style="display:flex;gap:4px"><input type="text" data-xn="'+esc(p.id)+'" value="'+esc(g.sug||'')+'" placeholder="운영현황의 이름" style="width:110px"><button type="button" class="ghost sm" data-xr="'+esc(p.id)+'">고치기</button><button type="button" class="ghost sm" data-xs="'+esc(p.id)+'" title="오타가 아님(배치 취소 · 다른 사람). 다시 묻지 않습니다">넘어가기</button></div></td></tr>'; }).join('') : '<tr><td colspan="4" class="hint" style="text-align:center;padding:18px">이름을 확인할 강사가 없습니다</td></tr>');
   each('[data-xc]', function(sel){ sel.onchange=function(){ var p=people.filter(function(x){ return x.id===sel.dataset.xc; })[0]; if(!p) return; if(sel.value) p.xcase=sel.value; else delete p.xcase; rvSaveP(p); toast(p.name+' 강사: '+XCASES.filter(function(c){ return c[0]===sel.value; })[0][1]); var y0=window.scrollY; go(page, true); window.scrollTo(0, y0); }; }, $('xTable'));
+  var sk=xSkipped(); if(sk.length) $('xTable').insertAdjacentHTML('beforeend', '<tr><td colspan="4" class="hint" style="padding:10px">넘긴 강사 '+sk.length+'명: '+sk.map(function(p){ return '<span style="white-space:nowrap">'+esc(p.name)+' <a href="#" data-xu="'+esc(p.id)+'">되돌리기</a></span>'; }).join(' · ')+'</td></tr>');
+  each('[data-xs]', function(b){ b.onclick=function(){ var p=people.filter(function(x){ return x.id===b.dataset.xs; })[0]; if(!p) return; p.xok=p.name; rvSaveP(p); toast(p.name+' 강사는 넘어갑니다'); renderX(); renderPerBar(); }; }, $('xTable'));
+  each('[data-xu]', function(a){ a.onclick=function(e){ e.preventDefault(); var p=people.filter(function(x){ return x.id===a.dataset.xu; })[0]; if(!p) return; delete p.xok; rvSaveP(p); renderX(); renderPerBar(); }; }, $('xTable'));
   each('[data-xr]', function(b){ b.onclick=function(){ var p=people.filter(function(x){ return x.id===b.dataset.xr; })[0], v=String(($('xTable').querySelector('[data-xn="'+b.dataset.xr+'"]')||{}).value||'').replace(/\s/g,''); if(!p||!v) { toast('고칠 이름을 넣어 주세요'); return; }
     if(personBy(v) && personBy(v)!==p){ toast('「'+v+'」 강사가 이미 등록되어 있습니다. 강사 목록에서 두 기록을 확인해 주세요'); return; }
     if(!opsAllNames()[v] && !confirm('「'+v+'」은(는) 운영현황에도 없는 이름입니다. 그래도 바꿀까요?')) return;
