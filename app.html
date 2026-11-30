@@ -1091,7 +1091,7 @@ body.docs-on{overflow:hidden}
     var t0=Date.now(), body=JSON.stringify({ fn: fn, args: args });
     function once(){ return fetch(API, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: body, redirect:'follow' }).then(function(r){ return r.text(); }); }
     return once().catch(function(e){ return /^admin(Gate|Load)$/.test(fn) ? once() : Promise.reject(e); })
-      .then(function(t){ var j; try { j=JSON.parse(t); } catch(e){ throw new Error('서버 응답을 읽을 수 없습니다. 앱스 스크립트 Code.gs 가 최신인지, 「배포 관리 → 연필 → 새 버전 → 배포」를 했는지 확인해 주세요.'); } if(!j.ok) throw new Error(j.error||'요청을 처리하지 못했습니다'); return j.r; },
+      .then(function(t){ var j; try { j=JSON.parse(t); } catch(e){ throw new Error('서버 응답을 읽을 수 없습니다. 앱스 스크립트 Code.gs 가 최신인지, 「배포 관리 → 연필 → 새 버전 → 배포」를 했는지 확인해 주세요.'); } if(!j.ok){ if(j.message!=null&&/^(server|code)$/.test(j.error||'')) throw new Error('운영 관리 주소에 강사서류 서버 코드가 배포되어 있는 것 같습니다. 운영 관리 앱스 스크립트에 운영관리_Code.gs를 다시 붙여 넣고 새 버전으로 배포해 주세요. ('+j.message+')'); throw new Error(j.error||'요청을 처리하지 못했습니다'); } return j.r; },
             function(e){ throw new Error('서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요. (' + fn + ', ' + Math.round((Date.now()-t0)/1000) + '초, ' + (e && e.message || e) + ')'); });
   }
   function mk(ok, fail){
@@ -2377,7 +2377,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.182';
+const LIB_VER = '11.183';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -9119,7 +9119,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.182';
+const APP_VER = '11.183';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
