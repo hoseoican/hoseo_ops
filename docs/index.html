@@ -333,7 +333,8 @@
   .sheets label { display: inline-flex; gap: 5px; align-items: center; border: 1px solid var(--line); border-radius: 99px; padding: 4px 10px; cursor: pointer; background: #fff; }
   .sheets label.on { border-color: var(--hs-200); background: var(--hs-50); color: var(--hs-d); font-weight: 700; }
   .sheets b { color: var(--mute); font-size: 12px; font-weight: 600; margin-right: 2px; }
-  .sheets .pbg { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 3px 8px 3px 4px; border: 1px solid var(--line); border-radius: 12px; background: #FCFAFA; }
+  .setupbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: #FAEEDA; color: #633806; border-radius: 8px; padding: 8px 12px; font-size: 13px; margin: 0 0 8px; } .setupbar b { font-weight: 700; } .setupbar button { margin-left: auto; }
+  .sheets .pbsum { font-weight: 700; color: var(--ink); } .sheets .pbg { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 3px 8px 3px 4px; border: 1px solid var(--line); border-radius: 12px; background: #FCFAFA; }
   .sheets .pbg > i { font-style: normal; font-size: 12px; font-weight: 700; color: var(--mute); padding: 0 6px 0 4px; }
   .sheets .pbg label { padding: 3px 10px; }
   .sheets .sgi { display: inline-flex; gap: 4px; align-items: center; padding: 2px 6px 2px 8px; margin-right: 6px; border-left: 2px solid var(--hs-200); }
@@ -804,7 +805,7 @@ if(EMBED) document.documentElement.classList.add('embed');
     <label data-page="review"><input type="radio" name="page" value="review">서류 검토<em class="nb" id="nbReview"></em><i class="st" data-sec="review"></i></label>
     <div class="navg">강사</div>
     <label data-page="person"><input type="radio" name="page" value="person">강사별 서류<i class="st" data-sec="person"></i></label>
-    <label data-page="roster"><input type="radio" name="page" value="roster">강사 명단<i class="st" data-sec="roster"></i></label>
+    <label data-page="roster"><input type="radio" name="page" value="roster">서류 등록 강사<i class="st" data-sec="roster"></i></label>
     <label data-page="subs"><input type="radio" name="page" value="subs">대체강사 서류<em class="nb" id="nbSubs"></em><i class="st" data-sec="subs"></i></label>
     <div class="navg">증명서</div>
     <label data-page="cert"><input type="radio" name="page" value="cert">경력·출강증명서 발급<i class="st" data-sec="cert"></i></label>
@@ -1186,6 +1187,7 @@ if(EMBED) document.documentElement.classList.add('embed');
 
   <!-- ④ 학교별 발송 -->
   <section data-sec="mail" hidden>
+    <div id="mlSetup" style="max-width:1280px"></div>
     <div class="mailgrid">
       <div>
         <div class="card">
@@ -1259,6 +1261,7 @@ if(EMBED) document.documentElement.classList.add('embed');
           <div class="row" style="margin:0;gap:6px;align-items:center"><button type="button" class="ghost sm" id="smReset">기본값 초기화</button><span style="flex:1"></span><span class="hint" id="smCfgDirty"></span><button type="button" class="ghost" id="smCfgCancel">취소</button><button type="button" class="save" id="smCfgSave">저장</button></div>
         </div>
         </div></details>
+        <div id="smSetup"></div>
         <div class="smsprev" id="smPrev"></div>
         <div class="smsend">
           <span id="smSelInfo"></span><span style="flex:1"></span>
@@ -1425,7 +1428,7 @@ if(EMBED) document.documentElement.classList.add('embed');
 <script src="certtpl.js"></script>
 <script>
 // 버전: 고칠 때마다 날짜(와 같은 날 여러 번이면 -2, -3)를 바꿔 주세요
-var APP_VERSION = '2026.11.30-7';
+var APP_VERSION = '2026.11.30-8';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -1440,7 +1443,7 @@ var PAGE_META = {
   cert: ['증명서', '경력·출강증명서 발급', '운영현황에서 강사의 수업을 골라 경력증명서·출강증명서(한글)를 만듭니다. 구글 시트 연동이 되어 있으면 날인대장에 자동으로 기록하고 문서번호를 매깁니다.'],
   certlog: ['증명서', '발급대장', '날인대장(앵커늘봄 탭)에 쌓인 증명서 발급 내역을 봅니다.'],
   subs: ['강사', '대체강사 서류', '대체 강의를 맡은 강사의 서류를 그 학교와 발송일에 맞춰 만듭니다. 서류가 준비된 강사는 바로 다운로드하고, 신규 강사는 제출 링크 문자로 서류를 받습니다.'],
-  roster: ['강사', '강사 명단', '등록한 강사 전체를 부족 서류·발송 상태와 함께 봅니다. 운영현황에는 있는데 아직 등록하지 않은 강사도 「미등록」으로 함께 보입니다. 여러 명을 골라 등록·서류 다운로드·삭제·제출 요청을 한 번에 합니다.'],
+  roster: ['강사', '서류 등록 강사', '등록한 강사 전체를 부족 서류·발송 상태와 함께 봅니다. 운영현황에는 있는데 아직 등록하지 않은 강사도 「미등록」으로 함께 보입니다. 여러 명을 골라 등록·서류 다운로드·삭제·제출 요청을 한 번에 합니다.'],
   sms: ['현황', '서류 구비·발송', '부족 서류가 있는 강사와 아직 서류를 내지 않은 미등록 강사를 골라 제출 요청 문자를 만듭니다. 문자 내용·전화번호 복사, 휴대폰 문자 열기, 대량 문자용 CSV 다운로드를 제공합니다.'],
   review: ['현황', '서류 검토', '적용 학기 배치 강사의 서류를 한 표로 보고, 칸을 누르면 그 강사의 인적사항·사진·증빙서류를 한 화면에서 확인합니다. 보완 필요 표시와 검토 완료를 여기서 바로 합니다. 이전·다음은 키보드 ←·→, 닫기는 Esc.'],
   status: ['현황', '서류 구비·발송', '운영현황의 강사마다 서류가 준비됐는지, 학교에 보냈는지 한눈에 봅니다.'],
@@ -1617,7 +1620,7 @@ async function openSplit(){
 // 칸: 인적사항·이미지·PDF·이력서. 칸을 누르면 그 강사의 서류를 한 화면에서 보고 보완 표시·검토 완료를 한다
 var RV_COLS=[['rrn','주민번호'],['phone','연락처'],['addr','주소'],['cv','이력'],['sign','서명'],['photo','사진'],['idcard','신분증'],['bank','통장'],['exam','4-1 검사서'],['tb','4-2 결핵'],['grad','5 학력'],['cert','6 자격·경력']];
 var RV_FILTERS=[['all','전체'],['lsub','강사 제출 · 검토 대기'],['todo','검토 전'],['hold','보류'],['miss','미제출 있음'],['late','지연 사유'],['fix','보완 필요'],['done','검토 완료'],['chg','검토 후 수정'],['unreg','미등록'],['|'],['main','주강사'],['sub','보조강사']];
-var rvF='todo', rvList=[], rvIdx=-1, rvUrls=[], rvSea='', rvKind='';
+var rvF='need', rvSub='', rvList=[], rvIdx=-1, rvUrls=[], rvSea='', rvKind='';
 /* 서류 검토 「시기 · 출강 기관」: 이 사업 운영현황 전체(모든 학기 파일)에서 그 시기·구분에 배치된 강사만 */
 function rvKindOf(r){ return /학교\s*밖/.test(rowFile(r)) ? 'out' : 'school'; }
 function rvTermOf(r){ var f=rowFile(r), t='', y='';
@@ -1675,7 +1678,13 @@ function rvBuild(){
   var un=on ? unregList() : [];
   return reg.concat(un).sort(function(a,b){ return natSort(a.name||'힣', b.name||'힣'); });
 }
+/* 큰 탭: 검토할 것(아직 안 봄 · 다시 냄) / 보류 · 보완 중(보류 · 보완 요청 · 지연 사유) / 검토 끝 / 전체 */
+var RV_MAIN=[['need','검토할 것'],['wait','보류 · 보완 중'],['done','검토 끝'],['all','전체']];
+var RV_SUB=[['lsub','강사가 낸 것'],['miss','미제출 있음'],['late','지연 사유'],['fix','보완 필요'],['chg','검토 후 수정'],['unreg','미등록'],['main','주강사'],['sub','보조강사']];
+function rvWaitOf(x){ if(x.unreg) return false; var st=rvState(x.p); if(st==='done') return false; return st==='hold' || !!rvLateOpen(x) || (!lsubWait(x.p) && x.fix.length>0); }
 function rvMatch(x, f, q){
+  if(f==='need') return (q ? rvMatch(x,'all',q) : true) && (x.unreg || (rvState(x.p)!=='done' && !rvWaitOf(x)));
+  if(f==='wait') return (q ? rvMatch(x,'all',q) : true) && rvWaitOf(x);
   if(q){ var s=(x.name+' '+x.schools.join(' ')).replace(/\s/g,''); if(s.indexOf(q.replace(/\s/g,''))<0) return false; }
   if(f==='all') return true;
   if(f==='unreg') return !!x.unreg;
@@ -1707,17 +1716,21 @@ function renderReview(){
   $('rvKind').value=rvKind; $('rvSea').classList.toggle('on', !!rvSea); $('rvKind').classList.toggle('on', !!rvKind);
   $('rvSea').onchange=function(){ rvSea=this.value; renderReview(); }; $('rvKind').onchange=function(){ rvKind=this.value; renderReview(); };
   var all=rvBuild(), q=$('rvQ').value||'', cnt={};
-  RV_FILTERS.forEach(function(f){ if(f[0]!=='|') cnt[f[0]]=all.filter(function(x){ return rvMatch(x, f[0], ''); }).length; });
+  if(!RV_MAIN.some(function(m){ return m[0]===rvF; })) rvF='need';
+  RV_MAIN.concat(RV_FILTERS).forEach(function(f){ if(f[0]!=='|') cnt[f[0]]=all.filter(function(x){ return rvMatch(x, f[0], ''); }).length; });
+  var inMain=all.filter(function(x){ return rvMatch(x, rvF, ''); }), sc={}; RV_SUB.forEach(function(f){ sc[f[0]]=inMain.filter(function(x){ return rvMatch(x, f[0], ''); }).length; }); if(rvSub && !sc[rvSub]) rvSub='';
   $('rvBasis').textContent=(rvSea||rvKind?[rvSea,rvKind==='out'?'학교밖':rvKind==='school'?'학교':''].filter(Boolean).join(' · ')+' 배치 · ':'')+'대상 '+all.length+'명 · 검토 완료 '+cnt.done+'명'+(cnt.unreg?' · 미등록 '+cnt.unreg+'명':'');
-  $('rvFilter').innerHTML=RV_FILTERS.map(function(f){ return f[0]==='|' ? '<span class="sep"></span>' : '<button type="button" data-rvf="'+f[0]+'" class="'+(rvF===f[0]?'on':'')+'">'+f[1]+'<b>'+cnt[f[0]]+'</b></button>'; }).join('');
-  each('[data-rvf]', function(b){ b.onclick=function(){ rvF=b.dataset.rvf; renderReview(); }; }, $('rvFilter'));
-  rvList=all.filter(function(x){ return rvMatch(x, rvF, q); });
+  $('rvFilter').innerHTML=RV_MAIN.map(function(f){ return '<button type="button" data-rvf="'+f[0]+'" class="'+(rvF===f[0]?'on':'')+'" title="'+({need:'아직 검토하지 않았거나 강사가 다시 낸 강사',wait:'보류했거나, 보완을 요청해 기다리는 중이거나, 지연 사유를 낸 강사',done:'검토를 마친 강사',all:'배치 강사 전체'})[f[0]]+'">'+f[1]+'<b>'+cnt[f[0]]+'</b></button>'; }).join('')
+    +'<select id="rvSub" aria-label="세부 조건" class="'+(rvSub?'on':'')+'"><option value="">세부 조건 전체</option>'+RV_SUB.filter(function(f){ return sc[f[0]]; }).map(function(f){ return '<option value="'+f[0]+'"'+(rvSub===f[0]?' selected':'')+'>'+f[1]+' ('+sc[f[0]]+')</option>'; }).join('')+'</select>';
+  each('[data-rvf]', function(b){ b.onclick=function(){ rvF=b.dataset.rvf; rvSub=''; renderReview(); }; }, $('rvFilter'));
+  $('rvSub').onchange=function(){ rvSub=this.value; renderReview(); };
+  rvList=all.filter(function(x){ return rvMatch(x, rvF, q) && (!rvSub || rvMatch(x, rvSub, '')); });
   $('rvTable').innerHTML='<thead><tr><th class="nm">강사</th>'+RV_COLS.map(function(c){ return '<th>'+c[1]+'</th>'; }).join('')+'<th>검토</th></tr></thead><tbody>'+(rvList.length ? rvList.map(function(x, i){
     return '<tr data-rvi="'+i+'"><td class="nm"><b>'+esc(x.name||'(이름 없음)')+'</b><small>'+(x.unreg?esc(x.p.role||''):roleLabel(x))+' · '+esc(x.schools.join(', ')||'배치 학교 없음')+'</small>'+(function(){ var l=rvLateOpen(x); if(!l) return ''; var d=rvLateDd(l.due); return '<div class="rvlt'+(d.over?' ov':'')+'"><b>예정일 '+rvMd(l.due)+' '+rvWd(l.due)+' · '+d.t+'</b>사유: '+esc(l.why)+'</div>'; })()+'</td>'+
       RV_COLS.map(function(c){ var v=rvCell(x, c[0]); return '<td class="rvc '+v.lv+'" data-rvk="'+c[0]+'"'+(v.why?' title="'+esc(v.why)+'"':'')+'>'+(v.lv==='ok'?'<i class="ck">✓</i>'+(v.t?'<small>'+esc(v.t)+'</small>':''):v.late?'<span class="cd">'+esc(v.d)+'</span><small>'+esc(v.t)+'</small>':esc(v.t||'–'))+'</td>'; }).join('')+
       '<td class="nw">'+rvBadge(x)+'</td></tr>'; }).join('') : '<tr><td colspan="'+(RV_COLS.length+2)+'" class="hint" style="text-align:center;padding:18px">'+(all.length?'해당하는 강사가 없습니다':'운영현황을 불러오면 적용 학기 배치 강사가 나옵니다')+'</td></tr>')+'</tbody>';
   each('[data-rvi]', function(tr){ tr.onclick=function(e){ var td=e.target.closest('[data-rvk]'); rvOpen(+tr.dataset.rvi, td?td.dataset.rvk:''); }; }, $('rvTable'));
-  var dot=document.querySelector('#nav .st[data-sec="review"]'); if(dot) dot.className='st '+(!all.length?'':cnt.todo?'warn':'ok');
+  var dot=document.querySelector('#nav .st[data-sec="review"]'); if(dot) dot.className='st '+(!all.length?'':cnt.need?'warn':'ok');
 }
 function rvFreeUrls(){ rvUrls.forEach(function(u){ URL.revokeObjectURL(u); }); rvUrls=[]; }
 function rvUrl(h, mime){ var u=URL.createObjectURL(new Blob([h.data], {type:mime})); rvUrls.push(u); return u; }
@@ -2711,12 +2724,12 @@ function renderSms(){
 }
 function smsPicked(){ return smsTargets().filter(function(x){ return smsPick[x.p.id]; }).sort(function(a,b){ return natSort(a.name,b.name); }); }
 function renderSmsPreview(){
-  var pk=smsPicked();
+  var pk=smsPicked(); $('smSetup').innerHTML=setupBar('sms'); setupBind($('smSetup'));
   $('smSelInfo').innerHTML = pk.length ? '<b>'+pk.length+'명</b> 선택'+(pk.some(function(x){ return phoneOf(x.p).length<10; })?' · 연락처 없는 강사 '+pk.filter(function(x){ return phoneOf(x.p).length<10; }).length+'명':'') : '선택한 강사 없음';
   ['smCopyAll','smCsv','smMark','smNone','smLink'].forEach(function(id){ $(id).disabled=!pk.length; });
   { var vis=smsTargets().filter(smsMatch).filter(function(x){ return phoneOf(x.p).length>=10; }); $('smAllCk').checked=vis.length>0 && vis.every(function(x){ return smsPick[x.p.id]; }); $('smAllCk').indeterminate=!$('smAllCk').checked && vis.some(function(x){ return smsPick[x.p.id]; }); }
   $('smCfgSum').textContent='제출기한 '+(smsCfg.due||smsDueDefault())+' · 담당 '+(smsCfg.who||'미입력')+' · '+(smsCfg.tel||'연락처 미입력')+' · '+(smsCfg.email||'메일 미입력');
-  var nSend=pk.filter(function(x){ return phoneOf(x.p).length>=10; }).length; $('smSendAll').disabled=!nSend; $('smSendAll').textContent='1명씩 보내기'+(nSend?' ('+nSend+'명)':''); $('smSendInd').disabled=!nSend; $('smIndXlsx').disabled=!nSend; $('smSendInd').textContent='문자 보내기'+(nSend?' ('+nSend+'명)':'')+(SMS_BR.on?'':' · 설치 필요');
+  var nSend=pk.filter(function(x){ return phoneOf(x.p).length>=10; }).length; $('smSendAll').disabled=!nSend; $('smSendAll').textContent='1명씩 보내기'+(nSend?' ('+nSend+'명)':''); $('smSendInd').disabled=!nSend; $('smIndXlsx').disabled=!nSend; $('smSendInd').textContent='서류 요청 문자 보내기'+(nSend?' ('+nSend+'명)':'')+(SMS_BR.on?'':' · 설치 필요');
   $('smPrev').innerHTML = pk.length ? pk.map(function(x){
     var p=x.p, t=smsText(x, true), ph=phoneOf(p), b=smsBytes(t), lg=smsLogOf(p);
     return '<div class="smsitem"><div class="hd"><b>'+esc(x.name)+'</b><small>'+(ph.length>=10?esc(Forms.fmtPhone(ph)):'연락처 없음')+'</small>'+(smsLateTxt(p)?'<span class="badge wait">'+smsLateTxt(p)+'</span>':'')+(lg&&smsNoReply(x)?'<span class="badge wait">기한 '+(smsDueLeft(lg)<0?(-smsDueLeft(lg))+'일 지남':smsDueLeft(lg)===0?'오늘':smsDueLeft(lg)+'일 남음')+' · 무응답</span>':'')+(lg?'<span class="badge '+(reqDays(lg)>=7?'wait':'sent')+'">'+reqText(lg)+'</span>':'')+(function(){ var l=linkState(p); return l.st==='ok' ? '<span class="badge ok" title="'+esc(linkOf(p))+'">링크 ~'+dotDate(p.lnk.exp)+'</span>' : l.st==='none' ? '' : '<span class="badge err" title="「제출 링크 생성」를 누르면 새 링크를 만듭니다">링크 '+(l.st==='lock'?'잠김':'기간 지남')+'</span>'; })()+'<span class="by">'+b+'바이트 · '+(b<=90?'단문':'장문')+'</span></div>'+
@@ -2940,6 +2953,15 @@ function renderX(){ var L=xList();
 var PB_ORDER=['1학기','여름방학','2학기','겨울방학','시기 미기재'];
 function pbTerm(v){ v=String(v||''); return /1학기/.test(v)?'1학기':/하계|여름/.test(v)?'여름방학':/2학기/.test(v)?'2학기':/동계|겨울/.test(v)?'겨울방학':/집합/.test(v)?'집합':(v||'시기 미기재'); }
 function pbSort(a,b){ var x=PB_ORDER.indexOf(a.t), y=PB_ORDER.indexOf(b.t); return (a.y||'').localeCompare(b.y||'') || ((x<0?99:x)-(y<0?99:y)) || a.t.localeCompare(b.t,'ko'); }
+/* 미리 해 두어야 하는 설정이 빠졌을 때, 막히는 자리에 이유와 해결 버튼을 보여 줌 */
+function setupBar(kind){ var h='';
+  if(kind==='sms' && !(typeof syReady==='function' && syReady())) h+='<div class="setupbar"><span><b>강사 자료 공유가 꺼져 있습니다.</b> 이 상태에서는 제출 링크가 만들어지지 않아, 문자에 링크 대신 메일로 보내 달라는 안내가 들어갑니다.</span><button type="button" class="ghost sm" data-setup="sy">공유 켜러 가기</button></div>';
+  if(kind==='sms' && !SMS_BR.on) h+='<div class="setupbar"><span><b>문자 보내기 스크립트가 아직 없습니다.</b> 「문자 보내기」로 i-ONE에 바로 채우려면 처음 한 번 설치해야 합니다. 설치 없이도 「다른 방법」에서 문구를 복사해 보낼 수 있습니다.</span><button type="button" class="ghost sm" data-setup="smsbr">설치 안내</button></div>';
+  if(kind==='mail' && typeof bridgeOn==='function' && !bridgeOn()) h+='<div class="setupbar"><span><b>메일 보내기 스크립트가 아직 없습니다.</b> 호서 웹메일로 바로 보내려면 처음 한 번 설치해야 합니다.</span><button type="button" class="ghost sm" data-setup="mailbr">설치 안내</button></div>';
+  return h; }
+function setupBind(box){ each('[data-setup]', function(b){ b.onclick=function(){ var k=b.dataset.setup; if(k==='sy'){ go('ops'); setTimeout(function(){ var x=$('syBox'); if(x){ x.scrollIntoView({behavior:'smooth',block:'center'}); x.style.outline='2px solid #EF9F27'; setTimeout(function(){ x.style.outline=''; }, 2500); } }, 50); }
+  else if(k==='smsbr'){ $('smsBrDlg').classList.add('on'); smsBrPost({ type:'hs-sms-ping' }); } else if(k==='mailbr'){ $('bridgeDlg').classList.add('on'); } }; }, box); }
+var perBarOpen=false;
 function renderPerBar(){
   var el=$('perBar'), fl=(typeof opsHasRows==='function' && opsHasRows()) ? opsFileList() : [];
   var ex=fl.length ? xList().length : 0;
@@ -2954,12 +2976,18 @@ function renderPerBar(){
     Object.keys(g).forEach(function(t){ var R=g[t], on=per.indexOf(f)>=0 && (!ps[f] || R.some(function(v){ return ps[f].indexOf(v)>=0; })); out.push({ k:'s', f:f, t:t, y:m?m[0]:'', R:R, on:on }); }); });
   out.sort(pbSort);
   var chips=sch.length+out.length;
-  el.hidden = !PER_PAGES[page] || (chips<2 && !ex); if(el.hidden) return;
+  el.hidden = !PER_PAGES[page]; if(el.hidden) return;
   var chip=function(c, i){ var lab=(multiY&&c.y?c.y+' ':'')+c.t; return '<label class="'+(c.on?'on':'')+'"><input type="checkbox" data-pbi="'+i+'"'+(c.on?' checked':'')+'>'+esc(lab)+'</label>'; };
   var all=sch.concat(out);
-  el.innerHTML=(chips>1?'<b>적용 학기</b>'+(sch.length?'<span class="pbg"><i>학교</i>'+sch.map(function(c){ return chip(c, all.indexOf(c)); }).join('')+'</span>':'')+(out.length?'<span class="pbg"><i>학교밖(집합형)</i>'+out.map(function(c){ return chip(c, all.indexOf(c)); }).join('')+'</span>':''):'')
+  /* 평소에는 한 줄 요약(기준 학기 · 불러온 때), 「바꾸기」를 눌렀을 때만 학기 칩 */
+  var onL=all.filter(function(c){ return c.on; }), grp=function(L, g){ return L.length ? g+' '+L.map(function(c){ return (multiY&&c.y?c.y+' ':'')+c.t; }).join('·') : ''; };
+  var sumTxt=[grp(onL.filter(function(c){ return c.k==='f'; }),'학교'), grp(onL.filter(function(c){ return c.k==='s'; }),'학교밖')].filter(Boolean).join(' / ') || (fl.length ? '선택 없음' : '아직 불러오지 않음');
+  var head='<b>기준 운영현황</b><span class="pbsum">'+esc(sumTxt)+'</span>'+(ops.loadedAt?'<small class="hint" style="white-space:nowrap">'+esc(ops.loadedAt)+' 불러옴</small>':'')+(chips>1?'<button type="button" class="ghost sm" id="pbTog">'+(perBarOpen?'접기':'바꾸기')+'</button>':'')+'<button type="button" class="ghost sm" id="pbReload" title="운영현황을 새로 불러옵니다">'+(fl.length?'다시 불러오기':'불러오기')+'</button>';
+  el.innerHTML=head+(chips>1&&perBarOpen?'<div class="pbchips" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center">'+(sch.length?'<span class="pbg"><i>학교</i>'+sch.map(function(c){ return chip(c, all.indexOf(c)); }).join('')+'</span>':'')+(out.length?'<span class="pbg"><i>학교밖(집합형)</i>'+out.map(function(c){ return chip(c, all.indexOf(c)); }).join('')+'</span>':'')+'</div>':'')
     +((ex && (page==='status' || page==='mail' || page==='sms')) ? '<button type="button" class="ghost sm" id="pbX" style="margin-left:auto;color:#854F0B;border-color:#EF9F27" title="강사서류에 배치 학교가 있는데 운영현황과 이름이 다르거나 빠진 것 같은 강사입니다. 이름을 맞추면 그 학교 현황·발송에 들어갑니다">운영현황과 이름 확인 '+ex+'명</button>' : '');
   if($('pbX')) $('pbX').onclick=function(){ renderX(); $('xDlg').classList.add('on'); };
+  if($('pbTog')) $('pbTog').onclick=function(){ perBarOpen=!perBarOpen; renderPerBar(); };
+  if($('pbReload')) $('pbReload').onclick=function(){ go('ops'); };
   each('[data-pbi]', function(cb){ cb.onchange=function(){ var c=all[+cb.dataset.pbi], P=(ops.per||fl).slice(), S=ops.perSigi=ops.perSigi||{}, on=cb.checked;
     var addF=function(f){ if(P.indexOf(f)<0) P.push(f); }, delF=function(f){ var k=P.indexOf(f); if(k>=0) P.splice(k,1); };
     if(c.k==='f'){ if(on) addF(c.f); else delF(c.f); }
@@ -3970,6 +3998,7 @@ function mailValues(school, picked){
     '날짜':t[0]+'. '+(+t[1])+'. '+(+t[2])+'.', '보내는사람':sd.name||'담당자', '보내는사람연락처':sd.tel||'', '보내는사람이메일':sd.email||'' };
 }
 function renderMail(){
+  $('mlSetup').innerHTML=setupBar('mail'); setupBind($('mlSetup'));
   var list=mailSchoolList();
   if(!mailSchool || list.indexOf(mailSchool)<0) mailSchool = list.filter(function(s){ return schoolsOf(cur).map(function(x){return x.replace(/\s/g,'');}).indexOf(s)>=0; })[0] || list[0] || '';
   $('mSchool').innerHTML = list.length ? list.map(function(s){ var n=mailPeopleOf(s).length; return '<option value="'+esc(s)+'"'+(s===mailSchool?' selected':'')+'>'+esc(s)+' ('+n+'명)</option>'; }).join('') : '<option value="">운영현황을 넣거나 강사의 배치 학교를 적어 주세요</option>';
