@@ -68,7 +68,13 @@
       cName: col(function (x) { return /담당/.test(x) && !/(연락|전화|메일|이메일|e-?mail|휴대)/i.test(x); }),
       cTel: col(function (x) { return /담당/.test(x) && /(연락|전화|휴대)/.test(x); }),
       cMail: col(function (x) { return /담당/.test(x) && /(메일|e-?mail)/i.test(x); }),
-      org: col(function (x) { return x === '운영기관' || x === '운영대학'; })
+      org: col(function (x) { return x === '운영기관' || x === '운영대학'; }),
+      days: col(function (x) { return x === '요일' || x === '운영요일' || x === '수업요일'; }),
+      ts: col(function (x) { return x === '시작시간' || x === '수업시작시간'; }),
+      te: col(function (x) { return x === '종료시간' || x === '수업종료시간'; }),
+      time: col(function (x) { return x === '시간' || x === '운영시간' || x === '수업시간'; }),
+      room: col(function (x) { return x === '교실명/위치' || x === '교실명' || x === '교실' || x === '장소'; }),
+      per: col(function (x) { return x === '일별차시' || x === '1일차시'; })
     };
     // 「담당자 | 휴대폰번호 | 이메일」처럼 담당자 바로 뒤에 붙은 연락처·이메일
     if (c.cName >= 0) {
@@ -83,13 +89,17 @@
     function near(k, test) { for (var d = 1; d <= 3; d++) { var x = h[k + d]; if (x == null) break; if (test(x)) return k + d; if (x === '보조강사' || x === '강사명') break; } return -1; }
     var mTel = c.main >= 0 ? near(c.main, function (x) { return /연락|전화|휴대/.test(x); }) : -1;
     var mMail = c.main >= 0 ? near(c.main, function (x) { return /메일/.test(x); }) : -1;
+    /* 시간 칸: 「13:20」 글자 또는 엑셀 시간(하루의 몇 분의 1) */
+    function hmOf(v) { if (v == null || v === '') return ''; if (typeof v === 'number' && v < 1) { var m = Math.round(v * 1440); return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); }
+      if (v instanceof Date) return ('0' + v.getHours()).slice(-2) + ':' + ('0' + v.getMinutes()).slice(-2); var t = String(v).trim(), mm = t.match(/(\d{1,2})\s*[:시]\s*(\d{2})?/); return mm ? ('0' + mm[1]).slice(-2) + ':' + (mm[2] || '00') : t; }
+    function hmRange(a, b) { var x = hmOf(a), y = hmOf(b); return x && y ? x + '~' + y : x || y; }
     var out = [], lastSchool = '';
     for (i = hi + 1; i < aoa.length; i++) {
       var r = aoa[i] || [], g = function (k) { return k < 0 || r[k] == null ? '' : String(r[k]).trim(); };
       if (!g(c.program) && !g(c.main)) continue;
       var school = fullSchool(g(c.school)) || lastSchool; lastSchool = school;
       var row = { src: src, school: school, sigi: g(c.sigi), program: g(c.program).replace(/\s+/g, ' '), field: g(c.field), grade: g(c.grade), total: g(c.total),
-        start: parseDate(r[c.start]), end: parseDate(r[c.end]), contact: { name: contactName(g(c.cName)), tel: phones(g(c.cTel))[0] || '', email: emailOf(g(c.cMail)) }, org: g(c.org), schoolRaw: g(c.school).replace(/\s+/g, ''), people: [], open: [] };
+        start: parseDate(r[c.start]), end: parseDate(r[c.end]), contact: { name: contactName(g(c.cName)), tel: phones(g(c.cTel))[0] || '', email: emailOf(g(c.cMail)) }, org: g(c.org), days: g(c.days), time: hmRange(r[c.ts], r[c.te]) || g(c.time), room: g(c.room), per: g(c.per), schoolRaw: g(c.school).replace(/\s+/g, ''), people: [], open: [] };
       // 「배치 예정」「미정」「구인 중」처럼 아직 강사가 정해지지 않은 자리
       var OPEN = /배치\s*예정|미정|구인|모집|공석|섭외|재배치|미배치|미배정|재배정|결원|교체\s*중|협의\s*중/;
       if (OPEN.test(g(c.main))) row.open.push('주강사');

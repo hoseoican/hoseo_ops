@@ -557,7 +557,14 @@
   #nav > label .nb.r { background: var(--hs); color: #fff; }
   #nav > label .nb:empty { display: none; }
   #nav > label .nb:not(:empty) ~ .st { display: none; }
-  .sbgrid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px 14px; } .sbgrid .fld { margin: 0; } .sbwho { font-size: 13px; align-self: end; padding-bottom: 8px; } @media (max-width: 900px){ .sbgrid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  .sbgrid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px 14px; } .sbgrid .fld { margin: 0; } .sbwho { font-size: 13px; align-self: end; padding-bottom: 8px; }
+  .sbguide { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.6fr); gap: 10px; } .sbguide > div { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+  .sbguide b { display: block; margin-bottom: 6px; } .sbguide p { margin: 6px 0 0; color: var(--mute); font-size: 12.5px; }
+  .sbst { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; } .sbst i { font-style: normal; padding: 2px 8px; border-radius: 99px; font-size: 12px; background: #F1EFE8; color: #5F5E5A; white-space: nowrap; }
+  .sbst i.d { background: #EAF3DE; color: #27500A; } .sbst i.n { background: var(--brand,#8B1A1A); color: #fff; } .sbst em { font-style: normal; color: #B4B2A9; font-size: 11px; }
+  .sbnext { font-size: 12px; color: var(--mute); margin-top: 4px; } .sbflow { grid-column: 1 / -1; background: #FAEEDA; color: #633806; border-radius: 8px; padding: 10px 12px; font-size: 13px; line-height: 1.75; }
+  .sbgrid .fld.hl input { border-color: #BA7517; box-shadow: 0 0 0 2px #FAEEDA; } .sbedit { grid-column: 1 / -1; background: #EEF3FB; color: #0C447C; border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  @media (max-width: 900px){ .sbguide { grid-template-columns: 1fr; } } @media (max-width: 900px){ .sbgrid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
   /* 흐름 단계 탭 (운영 관리 흐름형과 같은 모양) */
   .flow { display: flex; gap: 4px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 6px; overflow-x: auto; margin: 0 0 16px; }
   .flow[hidden] { display: none; }
@@ -848,21 +855,33 @@ if(EMBED) document.documentElement.classList.add('embed');
   <!-- ⓪ 기준정보: 강사 목록 -->
   <section data-sec="subs" hidden>
     <div class="card" style="max-width:1280px">
-      <h3>대체 강의 추가</h3>
+      <h3>대체강사 진행 절차</h3>
+      <div class="sbguide">
+        <div><b>등록 강사 · 서류 구비 완료</b><div class="sbst"><i>① 대체 강의 추가</i><em>→</em><i>② 서류 생성 · 학교 발송</i></div><p>기존 서류에 출강 학교·발송일만 바꿔 바로 만듭니다.</p></div>
+        <div><b>처음 함께하는 강사 (서류·정보 없음)</b><div class="sbst"><i>① 대체 강의 추가</i><em>→</em><i>② 제출 링크 문자</i><em>→</em><i>③ 강사 제출</i><em>→</em><i>④ 서류 검토</i><em>→</em><i>⑤ 서류 생성 · 학교 발송</i></div><p>이름·휴대폰만 넣고 추가하면 강사로 등록됩니다. 인적사항과 서류는 강사가 제출 링크로 직접 냅니다.</p></div>
+      </div>
+    </div>
+    <div class="card" style="max-width:1280px">
+      <h3 id="sbFormT">대체 강의 추가</h3>
       <div class="sbgrid">
+        <div class="sbedit" id="sbEditBar" hidden></div>
         <label class="fld"><span>강사 이름</span><input type="text" id="sbName" list="sbPeople" autocomplete="off" placeholder="등록 강사는 이름을 고르세요"><datalist id="sbPeople"></datalist></label>
         <label class="fld"><span>구분</span><select id="sbRole"><option>주강사</option><option>보조강사</option></select></label>
-        <label class="fld"><span>휴대폰 <small class="hint">신규 강사만</small></span><input type="tel" id="sbPhone" autocomplete="off" placeholder="010-0000-0000"></label>
+        <label class="fld" id="sbPhoneF"><span>휴대폰 <small class="hint">신규 강사 필수</small></span><input type="tel" id="sbPhone" autocomplete="off" placeholder="010-0000-0000"></label>
         <div class="sbwho" id="sbWho"></div>
         <label class="fld"><span>출강 학교</span><input type="text" id="sbSchool" list="sbSchools" autocomplete="off" placeholder="예: 천안능수초등학교"><datalist id="sbSchools"></datalist></label>
-        <label class="fld"><span>대체할 수업 <small class="hint" title="운영현황에서 고르면 프로그램·기간·담당자가 채워집니다">고르면 자동 입력</small></span><select id="sbCls"><option value="">출강 학교를 먼저 고르세요</option></select></label>
+        <label class="fld"><span>대체할 수업 <small class="hint" title="운영현황에서 고르면 프로그램·기간·요일·시간·교실·담당자가 채워집니다. 채운 뒤에도 고칠 수 있습니다">고르면 자동 입력</small></span><select id="sbCls"><option value="">출강 학교를 먼저 고르세요</option></select></label>
         <label class="fld"><span>프로그램</span><input type="text" id="sbProg" autocomplete="off" placeholder="예: [AI] 코딩 로봇"></label>
+        <label class="fld"><span>요일</span><input type="text" id="sbDays" autocomplete="off" placeholder="예: 월, 수"></label>
+        <label class="fld"><span>수업 시간</span><input type="text" id="sbTime" autocomplete="off" placeholder="예: 13:20~14:40"></label>
+        <label class="fld"><span>교실 · 차시</span><span style="display:flex;gap:6px"><input type="text" id="sbRoom" autocomplete="off" placeholder="교실" style="flex:2;min-width:0"><input type="text" id="sbSes" autocomplete="off" placeholder="총 차시" style="flex:1;min-width:0"></span></label>
         <label class="fld"><span>대체 기간</span><span style="display:flex;gap:6px;align-items:center"><input type="date" id="sbFrom" style="flex:1;min-width:0">~<input type="date" id="sbTo" style="flex:1;min-width:0"></span></label>
         <label class="fld"><span>서류 발송일 <small class="hint">서류의 작성일로 들어갑니다</small></span><input type="date" id="sbDate"></label>
         <label class="fld"><span>학교 담당자</span><input type="text" id="sbCName" autocomplete="off" placeholder="이름"></label>
         <label class="fld"><span>담당자 연락처</span><input type="tel" id="sbCTel" autocomplete="off" placeholder="041-000-0000"></label>
         <label class="fld"><span>담당자 이메일</span><input type="email" id="sbCMail" autocomplete="off" placeholder="name@school.kr"></label>
-        <div style="display:flex;align-items:flex-end"><button type="button" class="save" id="sbAdd">대체 강의 추가</button></div>
+        <div style="display:flex;align-items:flex-end;gap:6px"><button type="button" class="ghost" id="sbCancel" hidden>취소</button><button type="button" class="save" id="sbAdd">대체 강의 추가</button></div>
+        <div class="sbflow" id="sbFlow" hidden></div>
       </div>
     </div>
     <div class="card" style="max-width:1280px">
@@ -1404,7 +1423,7 @@ if(EMBED) document.documentElement.classList.add('embed');
 <script src="certtpl.js"></script>
 <script>
 // 버전: 고칠 때마다 날짜(와 같은 날 여러 번이면 -2, -3)를 바꿔 주세요
-var APP_VERSION = '2026.11.30-3';
+var APP_VERSION = '2026.11.30-4';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -2233,35 +2252,54 @@ function renderFix(){
 function subsAll(){ var L=[]; people.forEach(function(p){ (p.subs||[]).forEach(function(r){ L.push({ p:p, r:r }); }); }); return L.sort(function(a,b){ return String(b.r.at||0).localeCompare(String(a.r.at||0)) || 0; }); }
 /* 운영현황(불러온 시트 전체, 지금 사업)에서 학교·수업·담당자를 끌어옴 */
 function subsOpsRows(){ return ((ops && ops.rows) || []).filter(function(r){ try{ return rowBizOk(r); }catch(e){ return true; } }); }
+/* 운영 중(오늘이 기간 안) 0 · 예정 1 · 종료 2 */
+function subsRunRank(r){ var t=today(); if(r.end && r.end<t) return 2; if(r.start && r.start>t) return 1; return 0; }
 function subsClsLabel(r){ var t=(r.people||[]).filter(function(x){ return x.role==='주강사'; }).map(function(x){ return x.name; }).join(', ');
-  return [(r.field?'['+r.field+'] ':'')+(r.program||''), r.sigi, r.grade, (r.start?dotDate(r.start):'')+(r.end?'~'+dotDate(r.end):''), t?'강사 '+t:''].filter(Boolean).join(' · '); }
+  return [(r.field?'['+r.field+'] ':'')+(r.program||''), r.sigi, r.grade, (r.start?dotDate(r.start):'')+(r.end?'~'+dotDate(r.end):''), [r.days, r.time].filter(Boolean).join(' '), t?'강사 '+t:''].filter(Boolean).join(' · '); }
 function subsSchoolPick(){ var sch=$('sbSchool').value.trim(), L=sch ? subsOpsRows().filter(function(r){ return r.school===sch; }) : [];
-  L.sort(function(a,b){ return String(b.start||'').localeCompare(String(a.start||'')) || String(a.program||'').localeCompare(String(b.program||'')); });
-  $('sbCls').innerHTML = sch ? (L.length ? '<option value="">수업을 고르세요 ('+L.length+'개)</option>'+L.map(function(r){ return '<option value="'+esc(r.id)+'">'+esc(subsClsLabel(r))+'</option>'; }).join('') : '<option value="">운영현황에 이 학교 수업이 없습니다 · 직접 입력</option>') : '<option value="">출강 학교를 먼저 고르세요</option>';
+  L.sort(function(a,b){ return subsRunRank(a)-subsRunRank(b) || String(b.start||'').localeCompare(String(a.start||'')) || String(a.program||'').localeCompare(String(b.program||'')); });
+  $('sbCls').innerHTML = sch ? (L.length ? '<option value="">수업을 고르세요 ('+L.length+'개)</option>'+L.map(function(r){ var k=subsRunRank(r); return '<option value="'+esc(r.id)+'">'+(k===0?'[운영 중] ':k===1?'[예정] ':'[종료] ')+esc(subsClsLabel(r))+'</option>'; }).join('') : '<option value="">운영현황에 이 학교 수업이 없습니다 · 직접 입력</option>') : '<option value="">출강 학교를 먼저 고르세요</option>';
   /* 학교 담당자: 저장된 연락처 → 운영현황 담당자 */
   var c=contacts[sch]||{}, oc=(L.filter(function(r){ return r.contact && (r.contact.name||r.contact.email||r.contact.tel); })[0]||{}).contact||{};
   if(sch){ if(!$('sbCName').value) $('sbCName').value=c.name||oc.name||''; if(!$('sbCTel').value) $('sbCTel').value=c.tel||oc.tel||''; if(!$('sbCMail').value) $('sbCMail').value=c.email||oc.email||''; } }
 function subsClsPick(){ var id=$('sbCls').value, r=subsOpsRows().filter(function(x){ return x.id===id; })[0]; if(!r) return;
   $('sbProg').value=(r.field?'['+r.field+'] ':'')+(r.program||'');
-  if(!$('sbFrom').value && r.start) $('sbFrom').value=r.start; if(!$('sbTo').value && r.end) $('sbTo').value=r.end;
+  /* 수업 일정은 고른 수업으로 채움(고칠 수 있음). 대체 기간은 비어 있을 때만: 오늘이 수업 기간 안이면 오늘부터 */
+  $('sbDays').value=r.days||''; $('sbTime').value=r.time||''; $('sbRoom').value=r.room||''; $('sbSes').value=r.total||'';
+  var t0=today(); if(!$('sbFrom').value) $('sbFrom').value=(r.start && r.start<t0 && (!r.end || r.end>=t0)) ? t0 : (r.start||''); if(!$('sbTo').value && r.end) $('sbTo').value=r.end;
   if(r.contact){ if(!$('sbCName').value && r.contact.name) $('sbCName').value=r.contact.name; if(!$('sbCTel').value && r.contact.tel) $('sbCTel').value=r.contact.tel; if(!$('sbCMail').value && r.contact.email) $('sbCMail').value=r.contact.email; } }
 function subsWho(){ var n=$('sbName').value.replace(/\s/g,''), p=n ? personBy(n) : null, el=$('sbWho');
+  var fl=$('sbFlow'), pf=$('sbPhoneF'); if(fl) fl.hidden=true; if(pf) pf.classList.remove('hl');
   if(!n){ el.innerHTML=''; return null; }
+  if(!p && !subsEdit){ if(pf) pf.classList.add('hl'); if(fl){ fl.hidden=false; fl.innerHTML='<b>처음 함께하는 강사입니다.</b> 추가하면 이렇게 진행됩니다.<br>① 이름·휴대폰으로 강사 등록 → ② 「제출 링크 문자」로 링크 발송 (대체 학교·기간이 링크 화면에 들어감) → ③ 강사가 인적사항·서류 제출 → ④ 서류 검토에서 확인·보완 요청 → ⑤ 서류 생성 후 학교로 메일 발송'; } }
   if(p){ var x=rosterInfo(p); el.innerHTML='<b>등록 강사</b> · '+(x.ok ? '<span style="color:var(--ok)">서류 구비 완료 · 바로 다운로드 가능</span>' : '<span style="color:var(--danger)">미구비 '+(x.miss.length+x.fix.length)+'종 · 추가 후 서류 요청</span>'); $('sbRole').value=p.role||'주강사'; }
-  else el.innerHTML='<b>신규 강사</b> · 추가하면 강사로 등록되고, 제출 링크 문자로 서류를 받습니다';
+  else el.innerHTML='<b>신규 강사</b> · 휴대폰을 넣고 아래 절차대로 진행';
   return p; }
+/* 대체 강의 진행 단계: 서류가 처음부터 있던 강사는 추가 → 학교 발송, 처음 함께하는 강사는 5단계 */
+function subsStage(p, r){ var x=rosterInfo(p), lg=smsLog[p.id], sub=p.lsub && p.lsub.at, fresh=!!(p.regNew || lg || sub);
+  var s={ ok:x.ok, fresh:fresh, sent:lg ? (lg.date||'') : '', subAt:sub ? p.lsub.at : 0, miss:x.miss.length+x.fix.length };
+  s.now = r.mailAt ? 6 : x.ok ? 5 : sub ? 4 : lg ? 3 : 2; return s; }
+function subsSteps(p, r){ var s=subsStage(p, r), i=function(n, t){ return '<i class="'+(s.now>n?'d':s.now===n?'n':'')+'">'+t+'</i>'; }, md=function(d){ d=new Date(d); return isNaN(d) ? '' : (d.getMonth()+1)+'.'+d.getDate()+' '; };
+  var h = s.fresh ? i(1,'① 추가')+i(2, s.sent ? '② '+md(s.sent)+'문자' : '② 제출 링크 문자')+i(3, s.subAt ? '③ '+md(s.subAt)+'제출' : '③ 강사 제출')+i(4,'④ 검토')+i(5, r.mailAt ? '⑤ '+md(r.mailAt)+'발송' : '⑤ 학교 발송')
+                  : i(1,'① 추가')+'<i class="d">서류 구비 완료</i>'+i(5, r.mailAt ? '② '+md(r.mailAt)+'발송' : '② 학교 발송');
+  var nx = s.now===6 ? '완료 · 학교에 서류를 보냈습니다' : s.now===5 ? '다음: 서류를 만들어 학교로 보내세요' : s.now===4 ? '다음: 서류 검토에서 확인하세요'+(s.miss?' · 미구비 '+s.miss+'종':'') : s.now===3 ? '강사 제출을 기다리는 중 · 미구비 '+s.miss+'종' : '다음: 제출 링크 문자를 보내세요';
+  return '<div class="sbst">'+h+'</div><div class="sbnext">'+nx+'</div>'; }
+function subsBtns(p, r){ var s=subsStage(p, r), k=esc(p.id)+'|'+esc(r.id);
+  var main = s.now>=5 ? '<button type="button" class="'+(s.now===5?'save':'ghost')+' sm" data-sbmail="'+k+'" title="학교 담당자에게 호서 웹메일로 서류를 보냅니다">'+(s.now===6?'다시 메일 발송':'학교로 메일 발송')+'</button> <button type="button" class="ghost sm" data-sbdl="'+k+'">서류 다운로드</button>'
+    : s.now===4 ? '<button type="button" class="save sm" data-sbrv="'+esc(p.id)+'">서류 검토</button>'
+    : s.now===3 ? '<button type="button" class="ghost sm" data-sbreq="'+esc(p.id)+'">다시 요청 문자</button>'
+    : '<button type="button" class="save sm" data-sbreq="'+esc(p.id)+'">제출 링크 문자</button>';
+  return main+' <button type="button" class="ghost sm" data-sbopen="'+esc(p.id)+'">강사 서류 보기</button> <button type="button" class="ghost sm" data-sbedit="'+k+'">수정</button> <button type="button" class="ghost sm" data-sbdel="'+k+'">삭제</button>'; }
 function renderSubs(){
   $('sbPeople').innerHTML=people.filter(function(p){ return (p.name||'').trim(); }).map(function(p){ return '<option value="'+esc(p.name)+'">'+esc(p.role||'')+'</option>'; }).join('');
   try{ var sm={}; subsOpsRows().forEach(function(r){ if(r.school) sm[r.school]=(sm[r.school]||0)+1; }); $('sbSchools').innerHTML=Object.keys(sm).sort(natSort).map(function(k){ return '<option value="'+esc(k)+'">수업 '+sm[k]+'개</option>'; }).join(''); }catch(e){}
   if(!$('sbDate').value) $('sbDate').value=today();
   var L=subsAll(); $('sbInfo').textContent=L.length ? L.length+'건' : '';
-  $('sbTable').innerHTML='<tr><th>강사</th><th>출강 학교 · 프로그램</th><th>대체 기간</th><th>서류 발송일</th><th>서류</th><th style="width:300px"></th></tr>'+(L.length ? L.map(function(o){ var p=o.p, r=o.r, x=rosterInfo(p);
-    var st=x.ok ? '<span class="badge ok">구비 완료</span>' : '<span class="badge no">미구비 '+(x.miss.length+x.fix.length)+'종</span>'+(lsubWait(p)?' <span class="badge sent">강사 제출 · 검토 대기</span>':'');
+  $('sbTable').innerHTML='<tr><th>강사</th><th>출강 학교 · 프로그램</th><th>대체 기간 · 수업 일정</th><th>서류 발송일</th><th style="width:34%">진행</th><th style="width:330px"></th></tr>'+(L.length ? L.map(function(o){ var p=o.p, r=o.r;
     return '<tr><td class="nm"><b>'+esc(p.name)+'</b><small>'+esc(p.role||'')+(p.regNew && !(p.pdfs&&Object.keys(p.pdfs).length) ? ' · 신규' : '')+'</small></td>'+
       '<td>'+esc(r.school)+'<small style="display:block;color:var(--mute)">'+esc(r.prog||'')+(r.cls&&r.cls.inst?' · 기존 강사 '+esc(r.cls.inst):'')+(r.cName||r.cMail ? ' · 담당 '+esc([r.cName,r.cTel,r.cMail].filter(Boolean).join(' · ')) : '')+'</small></td>'+
-      '<td class="nw">'+(r.from ? dotDate(r.from) : '')+(r.to ? ' ~ '+dotDate(r.to) : '')+'</td><td class="nw">'+(r.date ? dotDate(r.date) : '')+'</td><td>'+st+(r.mailAt ? '<small style="display:block;color:var(--ok)">'+dotDate(r.mailAt)+' 학교 발송 완료</small>' : '')+(r.dl ? '<small style="display:block;color:var(--mute)">'+dotDate(r.dl)+' 다운로드</small>' : '')+'</td>'+
-      '<td class="nw" style="text-align:right">'+(x.ok ? '<button type="button" class="save sm" data-sbmail="'+esc(p.id)+'|'+esc(r.id)+'" title="학교 담당자에게 호서 웹메일로 서류를 보냅니다">학교로 메일 발송</button> <button type="button" class="ghost sm" data-sbdl="'+esc(p.id)+'|'+esc(r.id)+'">서류 다운로드</button>' : '<button type="button" class="save sm" data-sbreq="'+esc(p.id)+'">서류 요청 문자</button>')+
-      ' <button type="button" class="ghost sm" data-sbopen="'+esc(p.id)+'">강사 서류 보기</button> <button type="button" class="ghost sm" data-sbdel="'+esc(p.id)+'|'+esc(r.id)+'">삭제</button></td></tr>'; }).join('')
+      '<td class="nw">'+(r.from ? dotDate(r.from) : '')+(r.to ? ' ~ '+dotDate(r.to) : '')+(subsSched(r) ? '<small style="display:block;color:var(--mute)">'+esc(subsSched(r))+'</small>' : '')+'</td><td class="nw">'+(r.date ? dotDate(r.date) : '')+(r.dl ? '<small style="display:block;color:var(--mute)">'+dotDate(r.dl)+' 다운로드</small>' : '')+'</td>'+
+      '<td>'+subsSteps(p, r)+'</td><td class="nw" style="text-align:right">'+subsBtns(p, r)+'</td></tr>'; }).join('')
     : '<tr><td colspan="6" class="hint" style="text-align:center;padding:14px">아직 대체 강의가 없습니다. 위에서 추가해 주세요</td></tr>');
   var nb=$('nbSubs'), nw=L.filter(function(o){ return !rosterInfo(o.p).ok; }).length; if(nb){ nb.textContent=nw||''; nb.className='nb'+(nw?' r':''); nb.title=nw?'서류가 아직 준비되지 않은 대체 강사 '+nw+'명':''; }
   each('[data-sbdl]', function(b){ b.onclick=function(){ var a=b.dataset.sbdl.split('|'); subsDownload(a[0], a[1], b); }; }, $('sbTable'));
@@ -2270,33 +2308,51 @@ function renderSubs(){
     /* 이미 제출 링크가 있으면 링크 화면의 수업 정보를 대체 학교로 갱신 (기간 14일 연장) */
     if(p && linkOk(p) && typeof syReady==='function' && syReady()){ try{ await linkCall(p, false); }catch(e){} }
     smsPick={}; smsPick[b.dataset.sbreq]=1; go('sms', false, true); toast('보낼 문자에 대체 강사를 골라 두었습니다. 내용을 확인하고 「문자 보내기」를 눌러 주세요'); }; }, $('sbTable'));
+  each('[data-sbrv]', function(b){ b.onclick=function(){ var p=people.filter(function(y){ return y.id===b.dataset.sbrv; })[0]; if(!p) return; rvF='all'; go('review', false, true); $('rvQ').value=p.name; renderReview(); setTimeout(function(){ var i=rvList.findIndex(function(x){ return x.p===p; }); if(i>=0) rvOpen(i, ''); }, 0); }; }, $('sbTable'));
+  each('[data-sbedit]', function(b){ b.onclick=function(){ var a=b.dataset.sbedit.split('|'); subsEditStart(a[0], a[1]); }; }, $('sbTable'));
   each('[data-sbopen]', function(b){ b.onclick=function(){ select(b.dataset.sbopen); personOpen=true; go('info', false, true); }; }, $('sbTable'));
   each('[data-sbdel]', function(b){ b.onclick=function(){ var a=b.dataset.sbdel.split('|'), p=people.filter(function(y){ return y.id===a[0]; })[0]; if(!p || !confirm('이 대체 강의 기록을 지울까요? (강사 자료는 그대로 둡니다)')) return; p.subs=(p.subs||[]).filter(function(r){ return r.id!==a[1]; }); p.updated=Date.now(); dbPut(p); renderSubs(); renderList(); }; }, $('sbTable'));
 }
+/* 수업 일정 한 줄: 요일 시간 · 교실 · 차시 */
+function subsSched(r){ return [[r.days, r.time].filter(Boolean).join(' '), r.room, r.ses ? r.ses+'차시' : ''].filter(Boolean).join(' · '); }
+var subsEdit=null;
+var SB_IDS=['sbName','sbPhone','sbSchool','sbProg','sbDays','sbTime','sbRoom','sbSes','sbFrom','sbTo','sbCName','sbCTel','sbCMail'];
+function subsFormReset(){ SB_IDS.forEach(function(id){ $(id).value=''; }); $('sbWho').innerHTML=''; subsEdit=null; $('sbName').disabled=false; $('sbEditBar').hidden=true; $('sbCancel').hidden=true; $('sbAdd').textContent='대체 강의 추가'; $('sbFormT').textContent='대체 강의 추가'; $('sbFlow').hidden=true; $('sbPhoneF').classList.remove('hl'); subsSchoolPick(); }
+function subsEditStart(pid, rid){ var p=people.filter(function(y){ return y.id===pid; })[0]; if(!p) return; var r=(p.subs||[]).filter(function(y){ return y.id===rid; })[0]; if(!r) return;
+  subsFormReset(); subsEdit={ pid:pid, rid:rid };
+  $('sbName').value=p.name; $('sbName').disabled=true; $('sbRole').value=p.role||'주강사'; $('sbSchool').value=r.school||''; subsSchoolPick(); $('sbProg').value=r.prog||'';
+  $('sbDays').value=r.days||''; $('sbTime').value=r.time||''; $('sbRoom').value=r.room||''; $('sbSes').value=r.ses||''; $('sbFrom').value=r.from||''; $('sbTo').value=r.to||''; $('sbDate').value=r.date||today();
+  $('sbCName').value=r.cName||''; $('sbCTel').value=r.cTel||''; $('sbCMail').value=r.cMail||'';
+  $('sbFormT').textContent='대체 강의 수정'; $('sbEditBar').hidden=false; $('sbEditBar').textContent=p.name+' 강사 · '+(r.school||'')+' 대체 강의를 고치는 중입니다. 강사를 바꾸려면 삭제 후 새로 추가해 주세요.';
+  $('sbAdd').textContent='수정 저장'; $('sbCancel').hidden=false; $('sbFormT').scrollIntoView({ behavior:'smooth', block:'start' }); }
 function subsAdd(){
   var name=$('sbName').value.trim(), school=$('sbSchool').value.trim();
   if(!name){ toast('강사 이름을 넣어 주세요'); $('sbName').focus(); return; }
   if(!school){ toast('출강 학교를 넣어 주세요'); $('sbSchool').focus(); return; }
   if(!$('sbDate').value){ toast('서류 발송일을 골라 주세요'); $('sbDate').focus(); return; }
+  var oc=subsOpsRows().filter(function(x){ return x.id===$('sbCls').value; })[0];
+  var F={ school:school, prog:$('sbProg').value.trim(), days:$('sbDays').value.trim(), time:$('sbTime').value.trim(), room:$('sbRoom').value.trim(), ses:$('sbSes').value.trim(), from:$('sbFrom').value, to:$('sbTo').value, date:$('sbDate').value,
+    cName:$('sbCName').value.trim(), cTel:$('sbCTel').value.trim(), cMail:$('sbCMail').value.trim() };
+  if(oc) F.cls={ sigi:oc.sigi||'', grade:oc.grade||'', start:oc.start||'', end:oc.end||'', inst:(oc.people||[]).filter(function(x){ return x.role==='주강사'; }).map(function(x){ return x.name; }).join(', ') };
+  if(subsEdit){ var pe=people.filter(function(y){ return y.id===subsEdit.pid; })[0], re=pe && (pe.subs||[]).filter(function(y){ return y.id===subsEdit.rid; })[0];
+    if(!re){ subsFormReset(); return; } Object.assign(re, F, { edAt:Date.now(), edBy:(typeof sy!=='undefined' && sy.me)||'' }); pe.updated=Date.now(); dbPut(pe); subsFormReset(); renderSubs(); renderList(); toast(pe.name+' 강사 대체 강의를 고쳤습니다'); return; }
   var p=personBy(name.replace(/\s/g,'')), isNew=!p;
   if(isNew){ var ph=$('sbPhone').value.replace(/\D/g,''); if(ph.length<10){ toast('신규 강사는 휴대폰 번호를 넣어 주세요 (제출 링크 문자를 보냅니다)'); $('sbPhone').focus(); return; }
     p=blank(); p.name=name; p.role=$('sbRole').value; p.phone=Forms.fmtPhone(ph); p.schools=[school]; p.programs=$('sbProg').value.trim(); p.regNew=1; people.push(p); }
-  var oc=subsOpsRows().filter(function(x){ return x.id===$('sbCls').value; })[0];
-  var r={ id:'s'+Date.now().toString(36), school:school, prog:$('sbProg').value.trim(), cls:oc ? { sigi:oc.sigi||'', grade:oc.grade||'', start:oc.start||'', end:oc.end||'', inst:(oc.people||[]).filter(function(x){ return x.role==='주강사'; }).map(function(x){ return x.name; }).join(', ') } : null, from:$('sbFrom').value, to:$('sbTo').value, date:$('sbDate').value,
-    cName:$('sbCName').value.trim(), cTel:$('sbCTel').value.trim(), cMail:$('sbCMail').value.trim(), at:Date.now(), by:(typeof sy!=='undefined' && sy.me)||'' };
+  var r=Object.assign({ id:'s'+Date.now().toString(36), cls:null }, F, { at:Date.now(), by:(typeof sy!=='undefined' && sy.me)||'' });
   p.subs=(p.subs||[]).concat([r]); p.updated=Date.now(); dbPut(p);
   if(r.cName||r.cTel||r.cMail){ var c=contacts[school]=contacts[school]||{}; if(r.cName && !c.name) c.name=r.cName; if(r.cTel && !c.tel) c.tel=r.cTel; if(r.cMail && !c.email) c.email=r.cMail; kvPut('contacts', contacts); }
-  ['sbName','sbPhone','sbSchool','sbProg','sbFrom','sbTo','sbCName','sbCTel','sbCMail'].forEach(function(id){ $(id).value=''; }); $('sbWho').innerHTML=''; subsSchoolPick();
+  subsFormReset();
   renderSubs(); renderList();
   toast(isNew ? name+' 강사를 신규 등록했습니다. 「서류 요청 문자」로 제출 링크를 보내 주세요' : rosterInfo(p).ok ? name+' 강사 대체 강의를 추가했습니다. 「서류 다운로드」로 '+school+' 서류를 받으세요' : name+' 강사는 서류가 아직 모자랍니다. 「서류 요청 문자」로 요청해 주세요');
 }
 /* 대체 강의 메일 양식 (mailCfg.subSubject / subBody) */
-var SUB_PH=[['학교명','출강 학교'],['담당자','학교 담당자 (없으면 「담당」)'],['강사','대체 강사'],['구분','주강사·보조강사'],['프로그램','프로그램'],['대체기간','대체 기간'],['기존강사','원래 강사'],['발송일','서류 발송일'],['첨부파일','ZIP 파일 이름'],['보내는사람','보내는 사람'],['보내는사람연락처','보내는 사람 연락처'],['보내는사람이메일','보내는 사람 이메일']];
+var SUB_PH=[['학교명','출강 학교'],['담당자','학교 담당자 (없으면 「담당」)'],['강사','대체 강사'],['구분','주강사·보조강사'],['프로그램','프로그램'],['대체기간','대체 기간'],['수업일정','요일 · 시간 · 교실'],['기존강사','원래 강사'],['발송일','서류 발송일'],['첨부파일','ZIP 파일 이름'],['보내는사람','보내는 사람'],['보내는사람연락처','보내는 사람 연락처'],['보내는사람이메일','보내는 사람 이메일']];
 var DEFAULT_SUB_MAIL={ subject:'[대체 강의] {학교명} 대체 강사 서류 송부 ({강사})',
-  body:'{담당자} 선생님께\n\n안녕하십니까. 호서대학교 앵커늘봄총괄센터 {보내는사람}입니다.\n{학교명} 대체 강의를 맡을 강사의 서류를 보내드립니다.\n\n■ 대체 강의\n  - 강사: {강사} ({구분})\n  - 프로그램: {프로그램}\n  - 대체 기간: {대체기간}\n  - 기존 강사: {기존강사}\n\n■ 첨부 파일\n  - {첨부파일}\n\n확인 부탁드립니다. 감사합니다.\n\n{보내는사람} 드림\n{보내는사람연락처} · {보내는사람이메일}' };
+  body:'{담당자} 선생님께\n\n안녕하십니까. 호서대학교 앵커늘봄총괄센터 {보내는사람}입니다.\n{학교명} 대체 강의를 맡을 강사의 서류를 보내드립니다.\n\n■ 대체 강의\n  - 강사: {강사} ({구분})\n  - 프로그램: {프로그램}\n  - 대체 기간: {대체기간}\n  - 수업 일정: {수업일정}\n  - 기존 강사: {기존강사}\n\n■ 첨부 파일\n  - {첨부파일}\n\n확인 부탁드립니다. 감사합니다.\n\n{보내는사람} 드림\n{보내는사람연락처} · {보내는사람이메일}' };
 function subTpl(){ return { subject:(mailCfg&&mailCfg.subSubject)||DEFAULT_SUB_MAIL.subject, body:(mailCfg&&mailCfg.subBody)||DEFAULT_SUB_MAIL.body }; }
 function subVals(p, r){ var c=contacts[r.school]||{}, sd=(mailCfg&&mailCfg.sender)||{};
-  return { '학교명':r.school, '담당자':c.name||r.cName||'담당', '강사':p.name, '구분':p.role||'주강사', '프로그램':r.prog||p.programs||'', '대체기간':(r.from?dotDate(r.from):'')+(r.to?' ~ '+dotDate(r.to):''), '기존강사':(r.cls&&r.cls.inst)||'',
+  return { '학교명':r.school, '담당자':c.name||r.cName||'담당', '강사':p.name, '구분':p.role||'주강사', '프로그램':r.prog||p.programs||'', '대체기간':(r.from?dotDate(r.from):'')+(r.to?' ~ '+dotDate(r.to):''), '수업일정':subsSched(r), '기존강사':(r.cls&&r.cls.inst)||'',
     '발송일':r.date?dotDate(r.date):'', '첨부파일':cleanFile('대체_'+r.school+'_'+p.name)+'.zip', '보내는사람':sd.name||'담당자', '보내는사람연락처':sd.tel||'', '보내는사람이메일':sd.email||'' }; }
 /* 값이 모두 빈 자리표시자가 든 줄은 지우고 채움 */
 function subFill(t, v){ return String(t||'').split('\n').filter(function(l){ var ks=l.match(/\{([^{}]+)\}/g); if(!ks) return true; return ks.some(function(k){ var x=v[k.slice(1,-1)]; return x==null || String(x).trim(); }); }).join('\n').replace(/\{([^{}]+)\}/g, function(m,k){ return v[k]!=null ? v[k] : m; }).replace(/[ \t]*·[ \t]*$/gm,'').replace(/^([ \t]*)·[ \t]*/gm,'$1'); }
@@ -2671,7 +2727,7 @@ function smsCsv(){
   var csv='﻿'+rows.map(function(r){ return r.map(q).join(','); }).join('\r\n');
   saveBlob(new Blob([csv], {type:'text/csv;charset=utf-8'}), '서류보완요청_'+pk.length+'명_'+today()+'.csv');
 }
-function bindSubs(){ bindSubTpl(); $('sbAdd').onclick=subsAdd; ['input','change'].forEach(function(ev){ $('sbSchool').addEventListener(ev, subsSchoolPick); }); $('sbCls').onchange=subsClsPick; $('sbName').addEventListener('input', subsWho); $('sbName').addEventListener('change', subsWho); }
+function bindSubs(){ bindSubTpl(); $('sbAdd').onclick=subsAdd; ['input','change'].forEach(function(ev){ $('sbSchool').addEventListener(ev, subsSchoolPick); }); $('sbCls').onchange=subsClsPick; $('sbName').addEventListener('input', subsWho); $('sbName').addEventListener('change', subsWho); $('sbCancel').onclick=subsFormReset; }
 function bindSms(){
   $('xClose').onclick=function(){ $('xDlg').classList.remove('on'); };
   $('smSchool').onchange=renderSms; $('smItem').onchange=renderSms;
