@@ -627,6 +627,10 @@ table.mtt td{vertical-align:top}
 .jr .c-act{text-align:right}
 .jr .mob{display:none}
 .lnk{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--fg);cursor:pointer;text-align:left}
+.trb{border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:0 10px 10px 0;background:var(--surface);padding:12px 14px;font-size:13.5px;line-height:1.55}.trb.warn{border-left-color:#B26A00}.trb.bad{border-left-color:#B42318}.trb.ok{border-left-color:#1E7B4F}
+.trb-tag{font-size:11.5px;padding:2px 8px;border-radius:8px;font-weight:600;white-space:nowrap}.trb-tag.warn{background:#FFF4E0;color:#8A5300}.trb-tag.bad{background:#FDECEC;color:#B42318}.trb-tag.ok{background:#E7F5EC;color:#1E7B4F}
+.trb-num{margin:6px 0 4px}.trb-num b{font-size:22px}.trb-bar{height:6px;border-radius:3px;background:var(--line);margin-bottom:8px;overflow:hidden}.trb-bar i{display:block;height:100%;background:#B26A00}.trb.bad .trb-bar i{background:#B42318}
+.trb-t{width:100%;border-collapse:collapse;font-size:13px}.trb-t th,.trb-t td{background:none!important;border:0!important;position:static}.trb-t th{width:70px;text-align:left;font-weight:400;color:var(--muted);padding:3px 0;vertical-align:top;font-size:13px}.trb-t td{padding:3px 0}.trb-no{color:#B42318;font-size:12.5px}
 .cmpl{font-size:11.5px;color:var(--muted);margin:0 0 4px}.cmpl .lnk{font-weight:600;color:var(--accent);text-decoration:underline;text-underline-offset:2px}.cmpl .lnk.on{text-decoration:none}
 .lnk:hover{color:var(--accent-ink);text-decoration:underline}
 .star{border:0;background:none;font-size:17px;line-height:1;color:color-mix(in srgb,var(--muted) 45%,transparent);cursor:pointer;padding:4px 6px}
@@ -2371,7 +2375,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.165';
+const LIB_VER = '11.166';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -3751,7 +3755,8 @@ function pcRowsOut(list){ return list.map(p=>{ const c=progCard(p)||{}; return [
 function tsPanel(){ const Z=tsSet(), u=S.ui, T=S.instructors, n=T.filter(t=>!trainOk(t)).length, num=(id,v,w)=>`<input id="${id}" data-ts="${id}" type="number" min="0" value="${esc(v)}" style="width:${w||70}px">`;
   return `<div class="panel stack"><div class="row" style="gap:6px;align-items:center"><h3>강사 평가 · 연수 <span class="chip sm">사업 공통</span></h3>${qt(['배치 때 강사를 비교하는 점수·등급 기준','100점 = 경력 + 연수 + 운영 평가 + 배치 실적 + 분야 − 이슈 감점','강사 명단 「평가·이력」에서 연수·민원·운영 평가 입력','검토 · 매칭 후보 강사·신청 강사 칩에 등급·점수 표시'])}</div>
    <div class="conds"><div class="conds-h"><span>연수 요건</span>${trainOn()?`<span class="${n?'lv-warn':'lv-ok'}">미충족 ${n}명 / ${T.length}명</span>`:''}</div><div style="padding:10px 12px" class="stack">
-    <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><span class="small">인정 기간</span><input type="date" id="ts-from" data-ts="ts-from" value="${esc(Z.train.from)}"> ~ <input type="date" id="ts-to" data-ts="ts-to" value="${esc(Z.train.to)}"><span class="small">과정</span><input id="ts-course" data-ts="ts-course" value="${esc(Z.train.course)}" style="width:90px" placeholder="공통"><span class="small">필요</span>${num('ts-need',Z.train.need)}<span class="small">차시 이상</span></div>
+    ${(()=>{ const D=u.trDraft||{}, v=k=>D[k]!=null?D[k]:Z.train[k], dirty=Object.keys(D).some(k=>String(D[k])!==String(Z.train[k]??''));
+      return `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><span class="small">인정 기간</span><input type="date" id="ts-from" data-trd="from" value="${esc(v('from'))}"> ~ <input type="date" id="ts-to" data-trd="to" value="${esc(v('to'))}"><span class="small">과정</span><input id="ts-course" data-trd="course" value="${esc(v('course'))}" style="width:90px" placeholder="공통"><span class="small">필요</span><input id="ts-need" data-trd="need" type="number" min="0" value="${esc(v('need'))}" style="width:70px"><span class="small">차시 이상</span><button class="btn sm ${dirty?'pri':''}" data-act="trdsave" ${dirty?'':'disabled'}>저장</button>${dirty?'<button class="btn sm" data-act="trdcancel">취소</button><span class="small lv-warn">저장하지 않은 수정이 있습니다</span>':''}</div>`; })()}
     <div class="row" style="gap:8px;align-items:center"><span class="small">미충족 강사</span><span class="st-seg"><button class="${Z.train.mode!=='block'?'on':''}" data-act="tsmode" data-v="warn">경고만 (신청 가능)</button><button class="${Z.train.mode==='block'?'on':''}" data-act="tsmode" data-v="block">주강사 신청 막기</button></span>${qt(['예: 2026년 실적(2026-01-01~2026-12-31)으로 2027년 배치 참여 판단','과정 칸 글자가 연수 이력의 과정에 들어 있으면 인정 (예: 공통)','「주강사 신청 막기」면 미충족 강사는 주강사 신청 불가(서버도 거절)'])}</div>
     <div class="row" style="gap:8px;flex-wrap:wrap"><label class="btn sm" for="trfile">연수 이수 명단 엑셀 업로드</label><input id="trfile" type="file" accept=".xlsx,.xls,.csv" hidden><button class="btn sm" data-act="trtpl">양식 다운로드</button><span class="small muted">열: 이름, 연락처, 연수명, 이수일, 차시, 과정</span></div>
     ${u.trPend?'<div class="small lv-info">연수 이력 미리 보기는 「5 강사 명단」 칸에 있습니다</div>':''}</div></div>
@@ -3777,8 +3782,15 @@ function trParse(buf,file){ const head=new TextDecoder('utf-8').decode(new Uint8
   return {file,list:out,dup}; }
 /* 같은 학급 후보 강사 비교 */
 /* 강사 화면: 본인 연수 이수 현황 (요건이 설정된 경우만) */
-function tTrainBanner(t){ if(!trainOn()) return ''; const Z=tsSet().train, h=trainHours(t), ok=h>=Z.need, rng=`${Z.from?ymd(Z.from):''} ~ ${Z.to?ymd(Z.to):''}`;
-  return `<div class="notice ${ok?'':Z.mode==='block'?'bad':''} small"><b>연수 이수 현황</b> · 인정 기간 ${esc(rng)} ${esc(Z.course||'')}과정 <b>${h}</b> / ${Z.need}차시 ${ok?'<span class="lv-ok">충족</span>':Z.mode==='block'?'<span class="lv-crit">미충족 · 주강사 신청 불가</span>':'<span class="lv-warn">미충족 · 배치 때 참고됩니다</span>'} ${qt(['연 '+Z.need+'차시 이상 공통과정 연수 이수 실적이 있어야 다음 해 강사 배치에 참여할 수 있습니다','연수 이력이 빠져 있으면 운영 담당자에게 알려 주세요'])}</div>`; }
+function tTrainBanner(t){ if(!trainOn()) return ''; const Z=tsSet().train, h=trainHours(t), need=+Z.need||0, ok=h>=need, pct=need?Math.min(100,Math.round(h/need*100)):100;
+  const d=v=>{ const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})/); return m?`${+m[1]}. ${+m[2]}. ${+m[3]}.`:''; }, rng=`${d(Z.from)} ~ ${d(Z.to)}`, crs=Z.course||'공통';
+  const isCommon=/공통/.test(crs), scope=isCommon?'역량 강화 공통 과정':`「${crs}」 과정`;
+  const tag=ok?'<span class="trb-tag ok">충족</span>':Z.mode==='block'?'<span class="trb-tag bad">미충족 · 주강사 신청 불가</span>':'<span class="trb-tag warn">미충족 · 배치 때 참고</span>';
+  if(ok) return `<div class="trb ok"><div class="row between" style="gap:8px"><span><b>연수 이수 현황</b> <span class="muted">${h} / ${need}차시</span></span>${tag}</div><div class="small muted" style="margin-top:3px">${esc(rng)} · ${esc(scope)}만 인정${isCommon?' (프로그램별 내용 연수(과목별) 제외)':''}</div></div>`;
+  return `<div class="trb ${Z.mode==='block'?'bad':'warn'}"><div class="row between" style="gap:8px;align-items:center"><b>연수 이수 현황</b>${tag}</div>
+   <div class="trb-num"><b>${h}</b> <span class="muted">/ ${need}차시 이수</span></div><div class="trb-bar"><i style="width:${pct}%"></i></div>
+   <table class="trb-t"><tr><th>인정 기간</th><td>${esc(rng)}</td></tr><tr><th>인정 범위</th><td><b>${esc(scope)}</b> 연수만 인정${isCommon?'<div class="trb-no">프로그램별 내용 연수(과목별)는 포함되지 않습니다</div>':''}</td></tr></table>
+   <div class="small muted" style="margin-top:6px">이수 이력이 빠져 있으면 운영 담당자에게 알려 주세요.</div></div>`; }
 function tCompareHtml2(r, ids0, mode){ const AS=mode==='asst', ids=ids0||Object.keys(S.ui.cmpSel||{}).filter(k=>S.ui.cmpSel[k]); if(ids.length<2) return '';
   const asCl=t=>(t.id===r.inst?[{hard:true}]:[]).concat(conflictsFor(t.id,r,true).filter(x=>x.hard)), sibOf=t=>!asApps(r).some(a=>a.tid===t.id)&&(r.status==='final'?asSibApps(r):[]).find(a=>a.tid===t.id);
   const L=ids.map(id=>S.instructors.find(t=>t.id===id)).filter(Boolean).map(t=>({t,s:tScoreOf(t,r),cl:AS?asCl(t):teacherClash(t.id,r)})).sort((a,b)=>b.s.total-a.s.total), best=L[0].s.total;
@@ -8194,6 +8206,11 @@ document.addEventListener('click',async e=>{
       if(a==='isdel'){ const x=(t.issues||[]).find(z=>z.id===v); if(x){ if(x.auto) x.del=true; else t.issues=t.issues.filter(z=>z.id!==v); } }
       if(a==='isnopen'){ const x=(t.issues||[]).find(z=>z.id===v); if(x) x.noPen=!x.noPen; }
       break; }
+    case 'trdcancel': S.ui.trDraft=null; toast('연수 요건 수정을 취소했습니다'); break;
+    case 'trdsave': { const D=S.ui.trDraft||{}, Z=tsSet(), T={...Z.train,...D};
+      if(T.from&&T.to&&T.from>T.to){ toast('인정 기간 시작일이 끝나는 날보다 늦습니다'); return; }
+      if(!(+T.need>0)){ toast('필요 차시를 입력해 주세요'); return; }
+      Z.train=T; S.tScore=Z; S.ui.trDraft=null; save(); toast(`연수 요건을 저장했습니다 · ${T.from?ymd(T.from):''} ~ ${T.to?ymd(T.to):''} · ${T.course||'전체'} 과정 ${T.need}차시`); break; }
     case 'tsmode': S.tScore={...tsSet(),train:{...tsSet().train,mode:el.dataset.v}}; break;
     case 'tsreset': S.tScore={...tsSet(),w:{...TS_DEF.w},pen:{...TS_DEF.pen},grade:{...TS_DEF.grade}}; toast('배점·감점·등급을 기본값으로 바꿨습니다'); break;
     case 'trtpl': { const ws=XLSX.utils.aoa_to_sheet([['이름','연락처','연수명','이수일','차시','과정'],['홍길동','010-0000-0000','2026 늘봄 강사 공통과정 1차','2026-07-15',5,'공통']]); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'연수 이수'); saveXlsx(wb,'강사 연수 이수 명단 양식.xlsx'); return; }
@@ -8514,6 +8531,7 @@ document.addEventListener('change',e=>{
   if(t.dataset.altpl!=null){ S.ops={...S.ops,alarmTpl:{...((S.ops||{}).alarmTpl||{}),[t.dataset.altpl]:t.value}}; save(); toast(`${bizName()} 알람 문구를 저장했습니다`); return; }
   if(t.id==='jsel-all'){ u.jSel=u.jSel||{}; joinReqs().filter(q=>q.status==='approved').forEach(q=>u.jSel[q.id]=t.checked); render(); return; }
   if(t.dataset.org){ const o=t.dataset.org, a=activeOrgs().filter(x=>x!==o); if(t.checked) a.push(o); S.activeOrgs=ORGS.filter(x=>a.includes(x)); save(); render(); toast(t.checked?`${orgShort(o)}를 참여 대학에 넣었습니다`:`${orgShort(o)}를 참여 대학에서 뺐습니다`); return; }
+  if(t.dataset.trd){ const k=t.dataset.trd; S.ui.trDraft={...(S.ui.trDraft||{}),[k]:k==='need'?(t.value===''?'':+t.value):t.value.trim()}; render(); return; }
   if(t.dataset.ts){ const id=t.dataset.ts, Z=tsSet(), v=t.type==='number'?(t.value===''?'':+t.value):t.value.trim();
     if(id.startsWith('ts-')) Z.train[{'ts-from':'from','ts-to':'to','ts-course':'course','ts-need':'need'}[id]]=v; else { const [g0,k]=id.split('-'); ({w:Z.w,p:Z.pen,g:Z.grade})[g0][k]=v; }
     S.tScore=Z; render(); return; }
@@ -8928,7 +8946,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.165';
+const APP_VER = '11.166';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
