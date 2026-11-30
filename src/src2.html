@@ -2268,11 +2268,11 @@ const ROUTES = {admin:[['setup','<span class="tno">1</span>기준정보'],['boar
 /* 보조강사 신청 페이지(?r=asst): 주강사 신청 페이지와 완전히 분리. 강사 DB에 없는 사람도 가입해 보조강사 신청 */
 const tRoleA = () => ((document.body&&document.body.dataset.trole)||new URLSearchParams(location.search).get('r')||'')==='asst';
 /* 타대학 관리자에게 보일 탭: 기본값 + 대학별 따로(S.orgTabs = {def:{탭:bool}, orgs:{대학:{탭:bool}}}). 서버도 같은 기준으로 자료를 보내지 않음 */
-const ORG_TAB_DEF = {setup:false,board:false,joinadm:false,match:false,export:false,stats:true,dev:false,kit:false,docs:false,cons:true};
+const ORG_TAB_DEF = {setup:false,board:false,joinadm:false,match:false,export:false,stats:true,dev:false,kit:false,docs:true,cons:true};
 const ORG_TAB_INIT = () => ({def:{...ORG_TAB_DEF},orgs:{'상명대학교':{board:true,match:true,dev:true}}});
 const orgTabsCfg = () => S.orgTabs||ORG_TAB_INIT();
 function orgTabOk(k,org){ org=org||S.adminOrg; if(!org) return true; const c=orgTabsCfg(), o=(c.orgs||{})[org]||{}; if(o[k]!=null) return !!o[k]; const d=(c.def||{})[k]; return d!=null?!!d:!!ORG_TAB_DEF[k]; }
-const routesOf = role => ROUTES[role].filter(x=>!(role==='admin'&&S.adminOrg&&!orgTabOk(x[0]))&&!(role==='admin'&&x[0]==='docs'&&(!window.ON_PAGES||S.adminOrg))).map(x=>role==='teacher'&&tRoleA()&&x[0]==='teacher'?['teacher','보조강사 모집']:x);
+const routesOf = role => ROUTES[role].filter(x=>!(role==='admin'&&S.adminOrg&&!orgTabOk(x[0]))&&!(role==='admin'&&x[0]==='docs'&&!window.ON_PAGES)).map(x=>role==='teacher'&&tRoleA()&&x[0]==='teacher'?['teacher','보조강사 모집']:x);
 function route(){ const h=location.hash.slice(1), ok=routesOf(S.ui.role).map(x=>x[0]); return ok.includes(h)?h:homeView(S.ui.role); }
 function homeView(role){ const ok=routesOf(role).map(x=>x[0]); if(role==='admin'&&S.adminOrg&&ok.includes('cons')) return 'cons'; return ok.includes('board')?'board':ok[0]||ROUTES[role][0][0]; }
 let RENDER_EPOCH=0;
@@ -2366,7 +2366,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.184';
+const LIB_VER = '11.185';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -4320,7 +4320,7 @@ function orgTabsPanel(){ const c=orgTabsCfg(), U=ORGS.filter(o=>o!=='미지정'&
    <div class="tw"><table class="va-m"><thead><tr><th>탭</th><th class="nowrap">모든 대학</th>${U.map(o=>`<th class="nowrap">${esc(orgShort(o))}</th>`).join('')}</tr></thead><tbody>
    ${T.map(([k,l])=>`<tr><td class="nowrap">${esc(l)}</td><td><label class="row small" style="gap:4px"><input type="checkbox" data-otd="${k}" ${dv(k)?'checked':''}> 공개</label></td>${U.map(o=>{ const v=st(k,o), eff=orgTabOk(k,o); return `<td><select data-oto="${esc(o)}" data-otk="${k}" class="${eff?'ot-on':'ot-off'}"><option value="" ${v===''?'selected':''}>기본 (${dv(k)?'공개':'비공개'})</option><option value="on" ${v==='on'?'selected':''}>공개</option><option value="off" ${v==='off'?'selected':''}>비공개</option></select></td>`; }).join('')}</tr>`).join('')}
    </tbody></table></div>
-   <div class="small muted">9 강사서류는 공개로 바꿔도 타대학 화면에는 열리지 않습니다(개인정보).</div></div>`; }
+   <div class="small muted">9 강사서류: 대학 계정은 그 대학 학급에 배치된 강사를 기본으로 보고, 검토 · 학교 발송 기록에 대학 이름이 남습니다.</div></div>`; }
 function setupTabs(html){ const parts=html.split(/<!--§(\w+)-->/), head=parts[0], sec={}, order=[]; let tail='';
   for(let i=1;i<parts.length;i+=2){ const k=parts[i], v=parts[i+1]||''; if(k==='end'){ tail=v; continue; } sec[k]=v; order.push(k); }
   const has=k=>k==='all'||(sec[k]&&sec[k].replace(/<!--[\s\S]*?-->/g,'').trim());
