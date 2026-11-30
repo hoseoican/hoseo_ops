@@ -2366,7 +2366,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.177';
+const LIB_VER = '11.178';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -6724,8 +6724,10 @@ function csProg(o,q){ q=Math.min(q,csMileQ()); const M=csOrgR(o).mile||{}, need=
 function csGoal(o,q){ const J=((S.consJudge||{})[q]||{})[o]||{}, R=((csOrgR(o).rep||{})[q])||{};
   const t=+(stTarget1(csYear(),o).cls)||0, L=csAutoCls(o), auto=L&&t?csPct(L.length,t):null;
   const v=J.goal!=null&&J.goal!==''?+J.goal:R.goal!=null&&R.goal!==''?+R.goal:auto; return {p:v,auto,kpi:t,n:L?L.length:null,src:J.goal!=null&&J.goal!==''?'위원회 수정':R.goal!=null&&R.goal!==''?'대학 입력':auto!=null?'자동':'' }; }
-/* 예산은 원 단위(budWon). 예전에 천원 단위로 넣은 보고는 1,000을 곱해 원으로 봄 */
-function csBudW(R){ R=R||{}; const B=R.bud||{}, m=R.budWon?1:1000, o={}; CS_BUD.forEach(k=>{ const x=B[k]||{}; o[k]={...x,b:x.b===''||x.b==null?x.b:(+x.b||0)*m,s:x.s===''||x.s==null?x.s:(+x.s||0)*m}; }); return o; }
+/* 예산은 원 단위(budWon). 예전에 천원 단위로 넣은 보고는 1,000을 곱해 원으로 봄.
+   단, 표시가 없어도 합계가 천만 이상이면(천원으로 보면 100억 이상) 이미 원 단위로 넣은 것으로 봄 */
+function csBudM(R){ R=R||{}; if(R.budWon) return 1; const B=R.bud||{}; let t=0; CS_BUD.forEach(k=>{ const x=B[k]||{}; t=Math.max(t,+x.b||0,+x.s||0); }); return t>=1e7?1:1000; }
+function csBudW(R){ R=R||{}; const B=R.bud||{}, m=csBudM(R), o={}; CS_BUD.forEach(k=>{ const x=B[k]||{}; o[k]={...x,b:x.b===''||x.b==null?x.b:Math.round((+x.b||0)*m),s:x.s===''||x.s==null?x.s:Math.round((+x.s||0)*m)}; }); return o; }
 function csBud(o,q){ const B=csBudW(((csOrgR(o).rep||{})[q])||{}); let b=0,s=0; CS_BUD.forEach(k=>{ b+=+((B[k]||{}).b)||0; s+=+((B[k]||{}).s)||0; }); return {b,s,p:b?csPct(s,b):null}; }
 /* 성실도: 100점에서 감점(공문 회신 기한 지남 · 점검표 마감 지남 · 협의회 불참) + 수기 조정 */
 function csMileDueOf(m){ const c=csCfg(); return c.mileDue[m]||`${m}-${String(c.mileDay||25).padStart(2,'0')}`; }
