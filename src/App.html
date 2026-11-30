@@ -91,6 +91,8 @@ function run(fn, ...args) {
   return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args));
 }
 const errMsg = e => { const m = (e && e.message) ? e.message.replace(/^Exception:\s*/, '') : String(e); return /is not a function/.test(m) ? '서버 코드가 이 화면보다 예전 버전입니다. Code.gs가 최신인지, 「배포 관리 → 연필 → 새 버전」으로 같은 배포에 올렸는지, 이 주소가 그 배포 주소인지 확인해 주세요.' : m; };
+/* 서버가 부가 자료 일부를 못 읽었을 때(나머지는 정상) */
+function loadWarnShow(d) { if (d && d.loadWarn && d.loadWarn.length) toast('일부 자료를 불러오지 못했습니다 · ' + d.loadWarn.join(' / ')); }
 function setSave(t, bad, why) { const el = document.getElementById('saveState'); el.textContent = t; el.className = 'savestate' + (bad ? ' bad' : ''); el.title = why || ''; }
 function fatal(e) { const box = document.createElement('div'); box.className = 'notice bad'; box.style.marginTop = '24px'; box.textContent = '열 수 없습니다. ' + ((e && e.message) || String(e)); const app = document.getElementById('app'); app.innerHTML = ''; app.appendChild(box); }
 function typing() { const a = document.activeElement; return a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); }
@@ -349,7 +351,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.181';
+const APP_VER = '11.182';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -413,7 +415,7 @@ function adminBoot() {
     const first = aUse(d, false);
     S.ui.view = startView(); S.ui.scope = ''; S.ui.loadH = d.h || '';
     render(); setSave('불러옴 · ' + now());
-    showMissing(d.missing); admCachePut(d);
+    showMissing(d.missing); admCachePut(d); loadWarnShow(d);
     if (first) { toast('처음 실행입니다. 기본 설정을 저장했습니다. [교육청 목록 업로드]와 기준정보의 [강사 DB 업로드]로 시작하세요'); adminPersist(); }
     tick();
   };
@@ -437,7 +439,7 @@ function adminBoot() {
       const keep = saving || dirtyPayload() || typing() || S.ui.drawer;
       if (keep) { admCachePut(d); tick(); setSave('지난 내용 표시 중 · 곧 최신 내용으로 바뀝니다'); return; }
       /* 지난 자료를 보는 동안 옮겨 간 메뉴·하위 탭·필터를 그대로 두고 자료만 바꿈 */
-      { const fk = formKeep(); aUse(d, true); S.ui.loadH = d.h || ''; render(); formRestore(fk); } setSave('불러옴 · ' + now()); showMissing(d.missing); admCachePut(d); tick();
+      { const fk = formKeep(); aUse(d, true); S.ui.loadH = d.h || ''; render(); formRestore(fk); } setSave('불러옴 · ' + now()); showMissing(d.missing); admCachePut(d); loadWarnShow(d); tick();
     }).catch(e => {
       if (/만료/.test(errMsg(e))) { try { sessionStorage.removeItem(ADM_SS); sessionStorage.removeItem(ADM_CACHE); } catch (_) {} ADMIN_KEY = ''; S = null; document.getElementById('app').innerHTML = ''; adminAskLogin(adminBoot); return; }
       if (shown) { const w = [15, 45, 120][tries++]; if (w == null) { setSave('최신 내용을 불러오지 못했습니다 · 새로 고침해 주세요', true, errMsg(e)); toast(errMsg(e)); tick(); return; }
