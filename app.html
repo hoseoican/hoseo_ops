@@ -2377,7 +2377,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.176';
+const LIB_VER = '11.177';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -6679,12 +6679,14 @@ function csDevAuto(o){ const u=orgShort(o)||o, hs=u===(orgShort(MY_ORG)||'호서
 const csDevSig = L => { const t=JSON.stringify(L||[]); let h=0; for(let i=0;i<t.length;i++) h=(h*31+t.charCodeAt(i))|0; return String(L.length)+'.'+(h>>>0).toString(36); };
 /* 지문은 목록 구성(프로그램명 · 구분)만 봄: 진행 상태 · 메모가 바뀌어도 검토가 풀리지 않게. 7번 자료를 아직 못 불러왔으면 판단하지 않음 */
 const csDevSig2 = L => csDevSig((L||[]).map(x=>[x.name,x.kind]));
+/* 제출 때 고정한 목록: 비어 있으면(7번 자료를 못 불러온 채 제출) 고정으로 보지 않고 지금 7번 탭 내용을 씀 */
+const csSnapOn = R => !!(R&&R.subAt&&Array.isArray(R.devSnap)&&R.devSnap.length);
 function csDevOkState(o,q){ const R=((csOrgR(o).rep||{})[q])||{}, k=R.devOk;
-  if(R.subAt&&Array.isArray(R.devSnap)) return {ok:true,k:k&&k.at?k:{at:R.subAt,by:'제출 때'}};
+  if(csSnapOn(R)) return {ok:true,k:k&&k.at?k:{at:R.subAt,by:'제출 때'}};
   if(!k||!k.at) return {ok:false};
   const D=kitDB(); if(!D.loaded||D.cached||k.v!==2) return {ok:true,k};
   const ch=k.sig!==csDevSig2(csDevAuto(o)); return {ok:!ch,k,changed:ch}; }
-function csDevOf(o,q){ const R=((csOrgR(o).rep||{})[q])||{}; return R.subAt&&Array.isArray(R.devSnap)?R.devSnap:csDevAuto(o); }
+function csDevOf(o,q){ const R=((csOrgR(o).rep||{})[q])||{}; return csSnapOn(R)?R.devSnap:csDevAuto(o); }
 const kitEnsure = () => new Promise(res=>{ const ok=()=>kitDB().loaded&&!kitDB().cached; if(ok()) return res(); kitLoad(); let n=0; const t=setInterval(()=>{ if(ok()||++n>150){ clearInterval(t); res(); } },100); });
 const CS_SIG = {g:['Green 정상','cs-g'],y:['Yellow 주의','cs-y'],r:['Red 지원','cs-r'],n:['판정 전','cs-n']};
 const CS_GKINDS = {univ:[['meet','협의회 참석 요청'],['perf','운영 실적 입력 요청'],['work','업무 진행 협조'],['sub','제출 협조 요청'],['etc','기타']],school:[['op','운영 협조 요청'],['sat','만족도 조사 협조'],['att','출석부 제출 협조'],['etc','기타']]};
@@ -7222,7 +7224,7 @@ function csRep(){ const o=csPickOrg(), q=S.ui.csRq||csQNow(), R=((csOrgR(o).rep|
     const tg=['in','out'].reduce((a,k)=>a+(+(T[k]||{}).goal||0),0), tt=['in','out'].reduce((a,k)=>a+(+(T[k]||{}).got||0),0), tp=csPct(tt,tg);
     body=`<div class="tw"><table><thead><tr><th>순</th><th>구분</th><th>목표 인원(명)</th><th>참여 인원(명)</th><th>비율</th></tr></thead><tbody>${[['in','내부'],['out','외부']].map(([k,l],i)=>{ const x=T[k]||{}; const p=csPct(+x.got||0,+x.goal||0); return `<tr><td>${i+1}</td><td>${l}</td><td>${inp(`train.${k}.goal`,x.goal)}</td><td>${inp(`train.${k}.got`,x.got)}</td><td class="${csRateC(p)}">${p==null?'-':p+'%'}</td></tr>`; }).join('')}<tr class="cs-qh"><td colspan="2">합계</td><td>${tg}</td><td>${tt}</td><td>${tp==null?'-':tp+'%'}</td></tr></tbody></table></div>`; }
   if(sec==='dev'){ if(!kitDB().loaded) kitLoad();
-    const L=kitDB().loaded?csDevOf(o,q):null, snap=R.subAt&&Array.isArray(R.devSnap), mine=orgShort(o)||o;
+    const L=kitDB().loaded?csDevOf(o,q):null, snap=csSnapOn(R), mine=orgShort(o)||o;
     body=`<div class="notice stack" style="gap:4px"><b>프로그램 개발 현황은 「7. 프로그램 개발」 탭에서 입력합니다.</b><div class="small">그 탭에서 ${esc(mine)} 프로그램마다 <b>유형(기존·고도화·신규) · 단계 · 자료(계획서·차시별 지도안·PPT)</b>를 먼저 입력해 주세요. 입력한 내용이 이 표에 자동으로 채워지며, 여기서는 고칠 수 없습니다.${snap?' 이 보고는 제출할 때의 내용으로 고정되어 있습니다.':' 보고를 제출하면 그때 내용으로 고정됩니다.'}</div><div><button class="btn sm pri" data-act="csgodev">7. 프로그램 개발 탭으로 가기</button></div></div>
      ${kitDB().err?`<div class="notice bad small">7번 탭 자료를 불러오지 못했습니다: ${esc(kitDB().err)} · 7번 탭이 공개되어 있는지 호서대에 확인해 주세요.</div>`:''}
      ${!L?'<div class="small muted">7번 탭 자료를 불러오는 중…</div>':!L.length?`<div class="notice small lv-warn">7번 탭에 ${esc(mine)} 프로그램이 아직 없습니다. 7번 탭에서 먼저 입력해 주세요.</div>`:
@@ -7410,7 +7412,7 @@ function csAct(a,el){ const o=el.dataset.o, U=S.ui;
     case 'csaskno': U.csAsk=null; return true;
     case 'csaskgo': { const A=U.csAsk; if(!A) return false; U.csAsk=null; const st=kstNow().replace('T',' ');
       if(A.k==='mile'){ const ym=U.csYm||csYm(), D0=csOrgR(A.o), was=csMileFirst(D0,ym)||(D0.sub||{})[ym]; if(!(D0.subFirst||{})[ym]){ csSet(`consOrg.${A.o}.subFirst.${ym}`,was||st); csStamp(`consOrg.${A.o}.subFirst`); } csLogAdd(`consOrg.${A.o}.subLog.${ym}`,{k:was?'resub':'sub',at:st}); csStamp(`consOrg.${A.o}.subLog`); csSet(`consOrg.${A.o}.sub.${ym}`,st); csStamp(`consOrg.${A.o}.sub`); if(!csMine()&&A.o===MY_ORG){ csLogAdd(`consOrg.${A.o}.subLog.${ym}`,{k:'ok',at:st}); csSet(`consOrg.${A.o}.subOk.${ym}`,{at:st,by:S.adminName||'호서대'}); csStamp(`consOrg.${A.o}.subOk`); } toast(`${+ym.slice(5)}월 마일스톤 점검표를 제출했습니다${!csMine()&&A.o===MY_ORG?' (주관 대학이라 바로 확인 완료)':''}`); }
-      else { const p=`consOrg.${A.o}.rep.${A.q}`; csRepClear(p); const was=csGet(p+'.first')||csGet(p+'.subAt'); if(!csGet(p+'.first')) csSet(p+'.first',was||st); csLogAdd(p+'.log',{k:was?'resub':'sub',at:st}); csSet(p+'.devSnap',csDevAuto(A.o)); csSet(p+'.subAt',st); csSet(p+'.ok',!csMine()&&A.o===MY_ORG?st:''); if(!csMine()&&A.o===MY_ORG) csLogAdd(p+'.log',{k:'ok',at:st}); csStamp(p); toast(`분기 운영 보고를 제출했습니다${!csMine()&&A.o===MY_ORG?' (주관 대학이라 바로 확인 완료)':''}`); }
+      else { const p=`consOrg.${A.o}.rep.${A.q}`; csRepClear(p); const was=csGet(p+'.first')||csGet(p+'.subAt'); if(!csGet(p+'.first')) csSet(p+'.first',was||st); csLogAdd(p+'.log',{k:was?'resub':'sub',at:st}); { const ds=kitDB().loaded&&!kitDB().err?csDevAuto(A.o):[]; if(ds.length) csSet(p+'.devSnap',ds); } csSet(p+'.subAt',st); csSet(p+'.ok',!csMine()&&A.o===MY_ORG?st:''); if(!csMine()&&A.o===MY_ORG) csLogAdd(p+'.log',{k:'ok',at:st}); csStamp(p); toast(`분기 운영 보고를 제출했습니다${!csMine()&&A.o===MY_ORG?' (주관 대학이라 바로 확인 완료)':''}`); }
       return true; }
     case 'csmok': { if(csMine()) return false; const ym=U.csYm||csYm(); csLogAdd(`consOrg.${o}.subLog.${ym}`,{k:el.dataset.v?'ok':'okx',at:kstNow().replace('T',' ')}); csStamp(`consOrg.${o}.subLog`); csSet(`consOrg.${o}.subOk.${ym}`,el.dataset.v?{at:kstNow().replace('T',' '),by:S.adminName||'호서대'}:''); csStamp(`consOrg.${o}.subOk`); toast(el.dataset.v?'제출 완료로 확인했습니다':'확인을 취소했습니다'); return true; }
     case 'csmfix': { if(csMine()) return false; const ym=U.csYm||csYm(), why=prompt(`${orgShort(o)} ${+ym.slice(5)}월 점검표 보완 요청\n대학 화면에 보일 보완 사유를 적어 주세요.`,''); if(why===null) return false; if(!why.trim()){ toast('보완 사유를 적어 주세요'); return false; }
@@ -9066,7 +9068,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.176';
+const APP_VER = '11.177';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
