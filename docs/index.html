@@ -1428,7 +1428,7 @@ if(EMBED) document.documentElement.classList.add('embed');
 <script src="certtpl.js"></script>
 <script>
 // 버전: 고칠 때마다 날짜(와 같은 날 여러 번이면 -2, -3)를 바꿔 주세요
-var APP_VERSION = '2026.11.30-8';
+var APP_VERSION = '2026.11.30-9';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -2975,6 +2975,12 @@ function renderPerBar(){
   var out=[]; outF.forEach(function(f){ var m=/\d{4}/.exec(f), g={}; sigiList(f).forEach(function(v){ (g[v]=g[v]||[]).push(v); });
     Object.keys(g).forEach(function(t){ var R=g[t], on=per.indexOf(f)>=0 && (!ps[f] || R.some(function(v){ return ps[f].indexOf(v)>=0; })); out.push({ k:'s', f:f, t:t, y:m?m[0]:'', R:R, on:on }); }); });
   out.sort(pbSort);
+  /* 기본값: 운영현황을 새로 불러올 때마다 가장 최근 학기 자동 선택(학교 + 같은 학기 학교밖). 직접 바꾸면 다음 불러오기 전까지 그대로 */
+  if(fl.length && ops.perAutoFor!==ops.loadedAt){ var ky=function(c){ var x=PB_ORDER.indexOf(c.t); return (c.y||'0000')+'-'+(x<0?9:x); }, keys=sch.concat(out).filter(function(c){ return c.t!=='시기 미기재' && c.t!=='집합'; }).map(ky).sort(), top=keys[keys.length-1];
+    ops.perAutoFor=ops.loadedAt;
+    if(top){ var P2=[], S2={}; sch.forEach(function(c){ if(ky(c)===top) P2.push(c.f); }); out.forEach(function(c){ if(ky(c)===top){ if(P2.indexOf(c.f)<0) P2.push(c.f); (S2[c.f]=S2[c.f]||[]).push.apply(S2[c.f], c.R); } });
+      Object.keys(S2).forEach(function(f){ if(S2[f].length===sigiList(f).length) delete S2[f]; });
+      if(P2.length){ ops.per=P2.length===fl.length?null:P2; ops.perSigi=S2; opsChanged(); setTimeout(function(){ go(page, true); }, 0); return; } } else opsChanged(); }
   var chips=sch.length+out.length;
   el.hidden = !PER_PAGES[page]; if(el.hidden) return;
   var chip=function(c, i){ var lab=(multiY&&c.y?c.y+' ':'')+c.t; return '<label class="'+(c.on?'on':'')+'"><input type="checkbox" data-pbi="'+i+'"'+(c.on?' checked':'')+'>'+esc(lab)+'</label>'; };
@@ -3023,7 +3029,7 @@ function navApply(){ var G=navGroups(), many=G.reduce(function(n, g){ return n+g
   G.forEach(function(g){ var here=g.items.some(function(l){ return l.dataset.page===page; }), shut=many && !here && !!navShut[g.head.dataset.g];
     g.head.classList.toggle('shut', shut); if(many) g.head.setAttribute('aria-expanded', shut ? 'false' : 'true');
     g.items.forEach(function(l){ l.classList.toggle('gshut', shut); }); }); }
-function go(p, fromHistory, viaNav){
+function go(p, fromHistory, viaNav){ if(p!=='mail') mailUserPick=false;
   // 브라우저 뒤로가기: 메뉴를 옮길 때마다 기록해 두고, 뒤로가기 하면 이전 메뉴로
   if(!fromHistory && page !== p){ try{ history.pushState({ page: p }, '', '#'+p); }catch(e){} }
   page = p; try{ localStorage.setItem('lecDocsPage', p); }catch(e){}
@@ -3582,7 +3588,7 @@ function renderOps(){
   var bind=function(){
     each('[data-opopen]', function(b){ b.onclick=function(){ select(b.dataset.opopen); go('out'); }; }, $('opsTable'));
     each('[data-opreg]', function(b){ b.onclick=function(){ var o=opsPersonOf(b.dataset.opreg); if(!o) return; if(!confirm(o.name+' 강사는 아직 등록되지 않았습니다. 운영현황의 연락처·배치 학교·프로그램으로 등록할까요?')) return; var t=registerUnreg(o); renderAll(); select(t.id); go('info'); toast(o.name+' 강사를 등록했습니다. 인적사항과 제출서류를 넣어 주세요'); }; }, $('opsTable'));
-    each('[data-mail]', function(b){ b.onclick=function(){ mailSchool=b.dataset.mail; go('mail'); }; }, $('opsTable'));
+    each('[data-mail]', function(b){ b.onclick=function(){ mailSchool=b.dataset.mail; mailUserPick=true; go('mail'); }; }, $('opsTable'));
     each('[data-ecls]', function(b){ b.onclick=function(){ openClass(b.dataset.ecls); }; }, $('opsTable'));
     each('[data-acls]', function(b){ b.onclick=function(){ openClass(null, b.dataset.acls); }; }, $('opsTable'));
     each('[data-esch]', function(b){ b.onclick=function(){ openSchool(b.dataset.esch); }; }, $('opsTable'));
@@ -3769,7 +3775,7 @@ function renderStatus(){
   each('[data-send]', function(b){ b.onclick=function(){ var k=b.dataset.send.split('|'); markSent(k[0], [k[1]], true); renderStatus(); toast(k[1]+' · '+k[0]+' 발송 완료 처리했습니다'); }; }, $('stTable'));
   each('[data-unsend]', function(b){ b.onclick=function(){ var k=b.dataset.unsend.split('|'); markSent(k[0], [k[1]], false); renderStatus(); }; }, $('stTable'));
   each('[data-stopen]', function(b){ b.onclick=function(){ select(b.dataset.stopen); go('out'); }; }, $('stTable'));
-  each('[data-stmail]', function(b){ b.onclick=function(){ mailSchool=b.dataset.stmail; go('mail'); }; }, $('stTable'));
+  each('[data-stmail]', function(b){ b.onclick=function(){ mailSchool=b.dataset.stmail; mailUserPick=true; go('mail'); }; }, $('stTable'));
   each('[data-stnew]', function(b){ b.onclick=function(){ var op=opsPersonOf(b.dataset.stnew), t=blank(); if(op) applyOpsPerson(t, op, false); else { t.name=b.dataset.stnew; dbPut(t); people.push(t); } cur=t; renderAll(); go('info'); toast(t.name+' 강사를 추가했습니다. 나머지 정보를 넣어 주세요'); }; }, $('stTable'));
   var ca={ all:all.length, sent:0, notready:0, none:0 }; all.forEach(function(x){ if(ca[x.st]!=null) ca[x.st]++; });
   var dot=document.querySelector('#nav .st[data-sec="status"]'); if(dot) dot.className='st '+(!ca.all?'':ca.sent===ca.all?'ok':ca.notready||ca.none?'err':'warn');
@@ -3958,12 +3964,19 @@ var DEFAULT_MAIL = {
   sender: { name: '', tel: '041-423-2427', email: '' }
 };
 var PLACEHOLDERS = [['학교명','받는 학교·기관 이름'],['담당자','담당자 이름 (없으면 「담당」)'],['강사수','고른 강사 수'],['강사목록','강사·구분·프로그램·기간 목록'],['첨부목록','ZIP 파일 이름과 강사 폴더'],['계약안내','보조강사가 있을 때만: 주강사만 계약 · 보조강사 운영대학 지급'],['출근부안내','보조강사가 있을 때만: 매월 강사출근부 회신 안내'],['날짜','오늘 날짜'],['보내는사람','발신자 이름·직함'],['보내는사람연락처','발신자 연락처'],['보내는사람이메일','발신자 이메일']];
+/* 학교별 발송 상태: send = 서류가 갖춰졌는데 아직 안 보낸 강사 수, sent = 보낸 강사 수, wait = 서류 준비 중 */
+function mailSchoolState(s){ var L=mailPeopleOf(s), o={ n:L.length, send:0, sent:0, wait:0, last:'' };
+  L.forEach(function(x){ var sd=sentOf(s, x.name); if(sd){ o.sent++; if((sd.date||'')>o.last) o.last=sd.date||''; } else if(readyOf(x.person).lv==='ok') o.send++; else o.wait++; }); return o; }
 function mailSchoolList(){
   var m={};
   opsSchools().forEach(function(s){ m[s.school]=1; });
   people.forEach(function(p){ listSchools(p).forEach(function(s){ m[s]=1; }); });
-  return Object.keys(m).sort(function(a,b){ return a.localeCompare(b,'ko'); });
+  /* 보낼 차례인 학교 → 서류 준비 중 → 모두 보낸 학교 순 */
+  var st={}; Object.keys(m).forEach(function(s){ st[s]=mailSchoolState(s); }); mailStateCache=st;
+  var rk=function(s){ var o=st[s]; return o.send ? 0 : o.wait ? 1 : 2; };
+  return Object.keys(m).sort(function(a,b){ return rk(a)-rk(b) || a.localeCompare(b,'ko'); });
 }
+var mailStateCache={}, mailUserPick=false;
 function mailPeopleOf(school){
   // 운영현황의 그 학교 강사 + 강사 목록에서 그 학교를 배치 학교로 넣은 사람
   var out=[], seen={}, os=opsSchools().filter(function(s){ return s.school===school; })[0];
@@ -4000,14 +4013,18 @@ function mailValues(school, picked){
 function renderMail(){
   $('mlSetup').innerHTML=setupBar('mail'); setupBind($('mlSetup'));
   var list=mailSchoolList();
-  if(!mailSchool || list.indexOf(mailSchool)<0) mailSchool = list.filter(function(s){ return schoolsOf(cur).map(function(x){return x.replace(/\s/g,'');}).indexOf(s)>=0; })[0] || list[0] || '';
-  $('mSchool').innerHTML = list.length ? list.map(function(s){ var n=mailPeopleOf(s).length; return '<option value="'+esc(s)+'"'+(s===mailSchool?' selected':'')+'>'+esc(s)+' ('+n+'명)</option>'; }).join('') : '<option value="">운영현황을 넣거나 강사의 배치 학교를 적어 주세요</option>';
+  /* 직접 고른 학교가 아니면 보낼 차례인 학교부터 */
+  if(!mailSchool || list.indexOf(mailSchool)<0 || (!mailUserPick && !(mailStateCache[mailSchool]||{}).send)) mailSchool = list[0] || '';
+  var stx=function(o){ return o.send ? o.send+'명 보낼 차례' : o.wait ? '서류 준비 중 '+o.wait+'명' : o.sent ? '발송 완료 '+fmtSent({date:o.last}) : ''; };
+  $('mSchool').innerHTML = list.length ? list.map(function(s){ var o=mailStateCache[s]||{n:0}; return '<option value="'+esc(s)+'"'+(s===mailSchool?' selected':'')+'>'+(o.send?'● ':o.wait?'':'✓ ')+esc(s)+' ('+o.n+'명'+(stx(o)?' · '+stx(o):'')+')</option>'; }).join('') : '<option value="">운영현황을 넣거나 강사의 배치 학교를 적어 주세요</option>';
   var c=contacts[mailSchool]||{};
   $('mName').value=c.name||''; $('mTel').value=c.tel||''; $('mMail').value=c.email||'';
   var sd=mailCfg.sender||{}; $('sName').value=sd.name||''; $('sTel').value=sd.tel||''; $('sMail').value=sd.email||'';
   var mo=mailOut(mailSchool); $('tSubj').value=mailSubjOf(mailSchool); $('tBody').value=mailBodyOf(mailSchool); $('tKind').textContent=mo ? '학교밖 기관용 (범죄경력조회 동의서만)' : '초등학교용 (서류 전체)';
   var mp=mailPeopleOf(mailSchool);
-  mp.forEach(function(x){ var k=mailSchool+'|'+x.name; if(mailPick[k]==null) mailPick[k] = readyOf(x.person).lv==='ok'; });
+  mp.forEach(function(x){ var k=mailSchool+'|'+x.name; if(mailPick[k]==null) mailPick[k] = readyOf(x.person).lv==='ok' && !sentOf(mailSchool, x.name); });   /* 이미 보낸 강사는 체크하지 않음(다시 보낼 때만 체크) */
+  var ms=mailStateCache[mailSchool]||mailSchoolState(mailSchool);
+  $('mlSetup').insertAdjacentHTML('beforeend', ms.n && !ms.send && !ms.wait ? '<div class="setupbar" style="background:#EAF3DE;color:#27500A"><span><b>'+esc(mailSchool)+'는 '+fmtSent({date:ms.last})+'에 모두 보냈습니다.</b> 다시 보내려면 아래에서 강사를 체크하세요.</span></div>' : '');
   $('mPeople').innerHTML = mp.length ? mp.map(function(x){ var rd=readyOf(x.person), k=mailSchool+'|'+x.name;
     return '<li><input type="checkbox" data-mp="'+esc(x.name)+'" '+(mailPick[k]?'checked':'')+(rd.lv==='no'?' disabled':'')+'><div><b>'+esc(x.name)+'</b> <span class="tag">'+x.role+'</span>'+
       '<small>'+esc(x.classes.map(function(cl){ return (cl.field?'['+cl.field+'] ':'')+cl.program; }).filter(function(v,j,a){return a.indexOf(v)===j;}).join(', ') || (x.person&&x.person.programs) || '')+'</small></div>'+
@@ -4108,7 +4125,7 @@ function bindOpsMail(){
   var clearArm=false;
   $('btnOpsClear').onclick=function(){ if(!clearArm){ clearArm=true; toast('한 번 더 누르면 운영현황을 지웁니다 (강사 목록은 그대로)'); setTimeout(function(){ clearArm=false; },3000); return; } clearArm=false; ops={files:[],loadedAt:'',rows:[]}; opsChanged(); renderOps(); refresh(); };
   $('btnMyOps').onclick=function(){ var p=opsPersonOf(cur.name); if(!p) return; var got=applyOpsPerson(cur, p, true); renderForm(); refresh(); renderMyOps(); toast(got.length?'채웠습니다: '+got.join(', '):'바꿀 것이 없습니다'); };
-  $('mSchool').onchange=function(){ mailSchool=$('mSchool').value; renderMail(); };
+  $('mSchool').onchange=function(){ mailSchool=$('mSchool').value; mailUserPick=true; renderMail(); };
   [['mName','name'],['mTel','tel'],['mMail','email']].forEach(function(x){ $(x[0]).addEventListener('input', function(){ var c=contacts[mailSchool]=contacts[mailSchool]||{}; c[x[1]]=$(x[0]).value.trim(); kvPut('contacts', contacts); renderMailPreview(); }); });
   [['sName','name'],['sTel','tel'],['sMail','email']].forEach(function(x){ $(x[0]).addEventListener('input', function(){ mailCfg.sender=mailCfg.sender||{}; mailCfg.sender[x[1]]=$(x[0]).value.trim(); kvPut('mailCfg', mailCfg); renderMailPreview(); }); });
   $('tSubj').addEventListener('input', function(){ mailCfg[mailOut(mailSchool)?'subjectOut':'subject']=$('tSubj').value; kvPut('mailCfg', mailCfg); renderMailPreview(); });
