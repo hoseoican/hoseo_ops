@@ -1425,7 +1425,7 @@ if(EMBED) document.documentElement.classList.add('embed');
 <script src="certtpl.js"></script>
 <script>
 // 버전: 고칠 때마다 날짜(와 같은 날 여러 번이면 -2, -3)를 바꿔 주세요
-var APP_VERSION = '2026.11.30-6';
+var APP_VERSION = '2026.11.30-7';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -1681,7 +1681,7 @@ function rvMatch(x, f, q){
   if(f==='unreg') return !!x.unreg;
   if(f==='main') return roleKind(x)!=='sub';
   if(f==='sub') return roleKind(x)!=='main';
-  if(f==='lsub') return !x.unreg && lsubWait(x.p);
+  if(f==='lsub') return !x.unreg && lsubWait(x.p) && !rvHold(x.p);   /* 보류한 강사는 보류로 옮김(강사가 다시 내면 돌아옴) */
   if(x.unreg) return f==='todo' || f==='miss';
   var st=rvState(x.p);
   if(f==='todo') return st!=='done';
@@ -3041,7 +3041,7 @@ function flowCounts(){ var P=[]; try{ P=statusPairs(); }catch(e){}
   c.missN=Object.keys(c.missP).length; return c; }
 function flowCur(){ return page==='sms' ? 'req' : page==='mail' ? 'send' : page==='sdone' ? 'notice' : (stFilter==='sent' ? 'done' : 'check'); }
 function renderFlow(){ var fb=$('flowBar'); if(!fb) return; var c=flowCounts();
-  var nr=$('nbReview'); if(nr){ var nw=people.filter(lsubWait).length; nr.textContent=nw||''; nr.className='nb'+(nw?' r':''); nr.title=nw?'강사가 제출 링크로 다시 낸 서류 · 검토 대기 '+nw+'명':''; }
+  var nr=$('nbReview'); if(nr){ var nw=people.filter(function(p){ return lsubWait(p) && !rvHold(p); }).length; nr.textContent=nw||''; nr.className='nb'+(nw?' r':''); nr.title=nw?'강사가 제출 링크로 다시 낸 서류 · 검토 대기 '+nw+'명':''; }
   var nb=$('nbStatus'); if(nb){ nb.textContent = c.ready ? c.ready : ''; nb.className='nb'+(c.ready?' r':''); nb.title = c.ready ? '구비 완료 · 미발송 '+c.ready+'건' : ''; }
   if(!FLOW_PAGES[page] || (typeof personOpen!=='undefined' && $('pick') && !$('pick').hidden)){ fb.hidden=true; return; }
   var cur=flowCur(), D=[
