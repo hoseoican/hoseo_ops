@@ -1984,7 +1984,10 @@ function teacherContact(r){
   const via=orgOfRow(r)===MY_ORG?`<div><b>${esc(S.ops.name||'')}</b>${S.ops.pos?' '+esc(S.ops.pos):''} <span class="muted">(${esc(S.ops.title||'')})</span>${S.ops.phone?`<div class="mono">${esc(S.ops.phone)}</div>`:''}${S.ops.email?`<div>${esc(S.ops.email)}</div>`:''}</div>`:`<div><b>${esc(orgAsk(r))}</b> · ${orgContactHtml(orgOfRow(r))}</div>`;
   return `${rep}${known&&(c.rep||c.consent==='no')?'<div class="small lv-warn" style="margin:3px 0">학교에서 담당자 개인정보(연락처) 제공에 동의하지 않았습니다.</div>':''}${via}<div class="muted">학교 담당자 연락이 필요하면 이 수업의 운영 대학 담당자를 통해 주세요</div>`;
 }
-const canAssign = r => gate(r) && ['fixed','recruit','final'].includes(r.status) && !(S.adminOrg&&r.hsPub);
+/* 호서대(총괄)가 대신 강사 화면에 공개한 학급(hsPub)도 운영 대학이 계속 관리 · 배정. 호서대도 배정 가능.
+   여러 대학 학급을 한 강사에게 묶은 교차 묶음(hsPubBy 'bundle')만 호서대가 배정 */
+const hsOnly = r => !!(S.adminOrg&&r.hsPub&&r.hsPubBy==='bundle');
+const canAssign = r => gate(r) && ['fixed','recruit','final'].includes(r.status) && !hsOnly(r);
 const digits = v => String(v??'').replace(/\D/g,'');
 const nname = v => String(v??'').replace(/\s/g,'');
 /* 연락처 정규화(서버 normPhone_와 같은 기준): 앞자리 0 빠진 번호·+82 번호 보정 */
@@ -2191,7 +2194,7 @@ const bunRows = r => { if(!r||!r.bundle||!r.bundle.id) return [r]; const g=S.row
 const bunKit = r => !!(r&&r.bundle&&r.bundle.kind==='kit');
 const bunWhy = r => (r.bundle&&r.bundle.why)||(bunKit(r)?'교구 수량 부족: 한 강사가 교구를 같이 씀':'학교 요청: 한 강사가 모두 진행');
 const bunTag = r => { const g=bunRows(r); if(g.length<2) return ''; const k=bunKit(r), orgs=new Set(g.map(orgOfRow));
-  return `<span class="chip bun${k?' kit':''}" title="${esc(bunWhy(r))}">${k?'교구 공유':'한 강사 묶음'}${r.bundle.name?' '+esc(r.bundle.name):''} · ${g.length}학급${orgs.size>1?` · ${orgs.size}개 대학`:''}</span>${S.adminOrg&&r.hsPub?' <span class="chip warn" title="총괄(호서대)이 강사 화면 공개와 배정을 맡은 학급입니다">호서대가 배정</span>':''}`; };
+  return `<span class="chip bun${k?' kit':''}" title="${esc(bunWhy(r))}">${k?'교구 공유':'한 강사 묶음'}${r.bundle.name?' '+esc(r.bundle.name):''} · ${g.length}학급${orgs.size>1?` · ${orgs.size}개 대학`:''}</span>${hsOnly(r)?' <span class="chip warn" title="여러 대학 학급을 묶은 교차 묶음이라 총괄(호서대)이 배정합니다">호서대가 배정</span>':''}`; };
 const bunEditOk = r => { const g=bunRows(r); return new Set(g.map(orgOfRow)).size<2||hsPubOk(); };
 const bunBad = r => { const g=bunRows(r); return g.length>1&&new Set(g.map(x=>x.inst||'')).size>1; };
 /* 묶음 학급에 같은 주강사를 맞춤 (배정·해제·변경 때) */
@@ -2240,7 +2243,7 @@ function bundleBox(r,act){ act=act||'mopen';
       ${bunBad(r)?'<div class="lv-crit"><b>묶음 학급의 주강사가 서로 다릅니다.</b> 한 강사로 맞춰 주세요.</div>':''}
       <div>묶음 전체에 신청한 강사: ${all.length?all.map(t=>`<b>${esc(t.name)}</b>`).join(', '):'<span class="muted">아직 없음</span>'}</div></div></div>`; }
   if(['cancel','final'].includes(r.status)) return '';
-  if(S.adminOrg&&r.hsPub) return '';
+  if(hsOnly(r)) return '';
   if(S.ui.bunEdit!==r.id) return `<div class="row" style="gap:6px"><button class="btn sm" data-act="bunopen" data-id="${r.id}" data-v="school">같은 학교 수업과 한 강사 묶음 생성…</button><button class="btn sm" data-act="bunopen" data-id="${r.id}" data-v="kit">같은 프로그램 수업과 묶기 (교구 공유)…</button></div>`;
   if(S.ui.bunMode==='kit'){ const C=bunKitCands(r), X=hsPubOk(), lab={self:'',ok:'<span class="lv-ok">가능</span>',tight:'',clash:'<span class="lv-crit">시간 겹침</span>'};
     return `<div class="conds bunbox"><div class="conds-h"><span>교구 공유 묶음 생성 · ${esc(prog(r.prog).name)}</span></div><div style="padding:8px 12px" class="stack small">
@@ -2377,7 +2380,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.188';
+const LIB_VER = '11.189';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -3174,7 +3177,8 @@ function matchDetail(r){
    <div class="row between"><div><h3>${esc(r.school)} · ${esc(clsName(r))}</h3>
     <div class="muted small">${esc(p.name)} · ${esc(rowGrade(r))} · ${esc(r.sc.count||r.expected)}명 · ${daysTxt(r.days)} ${hm(r.ts)}~${hm(r.te)} · ${md(r.start)}~${md(r.end)} (${d.length}일)</div></div>${stPill(r.status)}</div>
    ${why?`<div class="notice bad"><b>진행할 수 없습니다.</b> ${esc(why)} <button class="btn sm" data-act="open" data-id="${r.id}">조건 확인하기</button></div>`:''}
-   ${!why&&!g?`<div class="notice"><b>검토 단계입니다.</b> ${r.status==='confirmed'?'학교가 확인 제출을 마쳤습니다. 검토하고 이상이 없으면 강사 배치로 넘기세요.':r.status==='fixed'?'검토를 마쳤고 강사 화면 공개 전입니다.':r.status==='proposed'?'학교가 운영안을 검토하고 있습니다.':r.status==='change'?'학교가 운영안 조정을 요청했습니다. 학급 상세에서 협의 내용을 반영한 뒤 다시 보내 주세요.':''} 검토 완료 뒤 강사를 배정할 수 있습니다.
+   ${!why&&!g&&hsOnly(r)?`<div class="notice"><b>호서대(총괄)가 배정하는 학급입니다.</b> 여러 대학 학급을 한 강사에게 묶은 교차 묶음이라 배정은 총괄 관리자가 합니다.</div>`:''}
+   ${!why&&!g&&!hsOnly(r)?`<div class="notice"><b>검토 단계입니다.</b> ${r.status==='confirmed'?'학교가 확인 제출을 마쳤습니다. 검토하고 이상이 없으면 강사 배치로 넘기세요.':r.status==='fixed'?'검토를 마쳤고 강사 화면 공개 전입니다.':r.status==='proposed'?'학교가 운영안을 검토하고 있습니다.':r.status==='change'?'학교가 운영안 조정을 요청했습니다. 학급 상세에서 협의 내용을 반영한 뒤 다시 보내 주세요.':''} 검토 완료 뒤 강사를 배정할 수 있습니다.
      <div class="row" style="margin-top:8px">${['confirmed','fixed','proposed','change'].includes(r.status)?`<button class="btn sm pri" data-act="open" data-id="${r.id}">검토하기</button>`:''}${r.status==='change'&&!r.reopen?`<button class="btn sm pri" data-act="republish" data-id="${r.id}">조정 반영해서 다시 보내기</button>`:''}<button class="btn sm" data-act="open" data-id="${r.id}">학급 상세</button></div></div>`:''}
    ${condState(r).has&&g?`<div class="small lv-ok">운영 조건 ${condState(r).list.length}개 통과 (학교 체크${condState(r).list.some(x=>x.c.verify)?' + 운영기관 재확인':''})</div>`:''}
    <div class="row small">${tags.map(t=>`<span class="chip">요청: ${t}</span>`).join('')}${r.sc.reqEtc?`<span class="chip">${esc(r.sc.reqEtc)}</span>`:''}${r.memo?`<span class="chip">내부 메모: ${esc(r.memo)}</span>`:''}</div>
@@ -9186,7 +9190,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.188';
+const APP_VER = '11.189';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
