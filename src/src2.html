@@ -2385,7 +2385,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.199';
+const LIB_VER = '11.200';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -2600,7 +2600,7 @@ function viewBoard(){
        <td class="c-prog">${esc(p.name)}${r.prog!==r.origProg?`<div class="small lv-info">변경: ${esc(prog(r.origProg).name)}에서</div>`:''}${p.conds.length?`<div class="small muted">운영 조건 ${p.conds.length}개</div>`:''}</td>
        ${hrsCell(r)}<td class="mono nowrap" data-l="기간">${md(r.start)} ~ ${md(r.end)}</td><td class="nowrap" data-l="요일·시간">${daysTxt(r.days)}${r.edited.days||r.edited.time||r.edited.date?' <span class="chip">학교 수정</span>':''}<div class="mono muted">${hm(r.ts)}~${hm(r.te)}</div></td>
        <td class="nowrap" data-l="강사">${r.inst?esc(instName(r.inst)):r.apps.length?`<span class="chip app">신청 ${r.apps.length}명</span>`:'<span class="muted">-</span>'}${asstCell(r)}</td>
-       <td class="c-st">${stPill(r.status)}</td><td class="c-iss" style="min-width:200px">${issList(is,3)}${is.length>3?`<div class="muted small">외 ${is.length-3}건</div>`:''}</td></tr>`;}).join('')).join('')||`<tr><td colspan="12" class="muted">조건에 맞는 학급이 없습니다.</td></tr>`}</tbody></table></div>`}
+       <td class="c-st">${stPill(r.status)}${grChip(r)?`<div>${grChip(r)}</div>`:''}</td><td class="c-iss" style="min-width:200px">${issList(is,3)}${is.length>3?`<div class="muted small">외 ${is.length-3}건</div>`:''}</td></tr>`;}).join('')).join('')||`<tr><td colspan="12" class="muted">조건에 맞는 학급이 없습니다.</td></tr>`}</tbody></table></div>`}
   </div></section>
   </div>`;
 }
@@ -3009,7 +3009,7 @@ function matchTable(all,opt){
         const sr=sibRows(r).filter(x=>canAssign(x)&&x.status!=='final');
         return `${own.length>=2?`<div class="cmpl">신청 ${own.length}명 · <button class="lnk ${S.ui.mCmp===r.id?'on':''}" data-act="mcmp" data-id="${r.id}">${S.ui.mCmp===r.id?'비교 닫기':'비교'}</button></div>`:''}<div class="achips">${own.map(tid=>`<span class="achip-g">${asgChip(r,tid,ix,esc(instName(tid)))}${sr.map(x=>`<button class="amove ${x.inst===tid?'on':''}" data-act="qasg" data-id="${x.id}" data-t="${tid}" title="${x.inst===tid?`${esc(sibLetter(x))} 가배치 해제`:`같은 시간 분반 ${esc(sibLetter(x))}에 이 강사로 가배치`}">${x.inst===tid?'✓':'→'}${esc(sibLetter(x))}</button>`).join('')}</span>`).join('')}</div>`; })()}</td>
       <td class="nowrap" data-l="주강사">${r.inst?`${esc(instName(r.inst))}${r.status!=='final'?' <span class="chip warn">가배치</span>':''}`:r.wish&&r.status!=='final'?`<span class="muted small">${esc(orgShort(r.wish.by||orgOfRow(r)))} 희망: ${esc(r.wish.name||instName(r.wish.tid))}</span>`:'<span class="muted">미정</span>'}${asstCell(r)}</td>
-      <td data-l="상태">${stPill(r.status)}${r.status==='final'&&r.schPend?'<div class="small lv-warn">학교 미공개</div>':''}${!g&&r.status!=='wait'?'<div class="small lv-crit">조건 미충족</div>':''}${worst(issues(r))==='crit'&&r.inst?'<div class="small lv-crit">일정 겹침</div>':''}</td></tr>${S.ui.mCmp===r.id?mCmpRow(r):''}`; }).join('')||`<tr><td colspan="12" class="muted">${all.length?'조건에 맞는 학급이 없습니다.':'아직 학교 확인이 끝난 학급이 없습니다.'}</td></tr>`}
+      <td data-l="상태">${stPill(r.status)}${grChip(r)?`<div>${grChip(r)}</div>`:''}${r.status==='final'&&r.schPend?'<div class="small lv-warn">학교 미공개</div>':''}${!g&&r.status!=='wait'?'<div class="small lv-crit">조건 미충족</div>':''}${worst(issues(r))==='crit'&&r.inst?'<div class="small lv-crit">일정 겹침</div>':''}</td></tr>${S.ui.mCmp===r.id?mCmpRow(r):''}`; }).join('')||`<tr><td colspan="12" class="muted">${all.length?'조건에 맞는 학급이 없습니다.':'아직 학교 확인이 끝난 학급이 없습니다.'}</td></tr>`}
    </tbody></table></div>`}</div>`; }
 /* 신청자 비교: 표 맨 아래가 아니라 그 학급 바로 밑 줄에 펼침 */
 function mCmpRow(r){ const ids=r.apps.map(a=>a.tid); if(r.inst&&!ids.includes(r.inst)) ids.push(r.inst); const h=tCompareHtml2(r, ids, 'main'); return h?`<tr class="cmprow"><td colspan="12" style="padding:6px 8px 12px;background:var(--sunk)">${h}</td></tr>`:''; }
@@ -3118,6 +3118,56 @@ function hsPubPanel(){ const L=otherFixRows(); if(!L.length) return ''; const se
     <button class="btn sm pri" data-act="hspub" ${n?'':'disabled'}>선택 ${n}학급 강사 화면에 공개</button></div>
    ${Object.entries(by).map(([o,R])=>`<div class="stack" style="gap:4px"><div class="row small" style="gap:8px"><b>${esc(orgShort(o)||o)}</b> <span class="muted">${R.length}학급</span><button class="lnk" data-act="hpsel" data-o="${esc(o)}" data-v="1">모두</button><button class="lnk" data-act="hpsel" data-o="${esc(o)}" data-v="0">해제</button></div>
     <div class="tw"><table class="small"><tbody>${R.map(r=>`<tr><td style="width:28px"><input type="checkbox" data-act="hpone" data-id="${r.id}" ${on(r)?'checked':''} aria-label="공개"></td><td class="nowrap"><b>${esc(shortSch(r.school))}</b> · ${esc(clsName(r))}</td><td>${esc(prog(r.prog).name)}</td><td class="nowrap">${daysTxt(r.days)} ${r.ts!=null?hm(r.ts)+'~'+hm(r.te):''}</td><td class="nowrap muted">${esc(String(r.start||'').slice(5).replace('-','.'))}~${esc(String(r.end||'').slice(5).replace('-','.'))}</td></tr>`).join('')}</tbody></table></div></div>`).join('')}</div>`; }
+/* 사업별 운영 조건 · 비용 · 계약 안내(학교 화면). 범죄경력 조회는 모든 사업 학교 진행(대학은 조회 권한 없음).
+   앵커늘봄 · 방학집중형: 강사 계약서 · 경력 조회 · 강사료 학교 진행, 강사 모집 · 배치 · 교구재 준비는 센터 진행.
+   소외지역형: 1~2학년 학급 전액 무상(강사 계약 · 강사료 · 교구재 센터), 3~6학년 학급 수익자 부담(강사 계약 · 강사료 학교, 교구재 센터). 혼합학년 기준은 정해지면 추가.
+   방학집중형: 3~6학년 대상, 1~2학년은 학급 인원의 50% 미만. 수업 개시 7일 전부터 학교가 확정 학생의 학년별 인원(숫자)을 입력. 미충족이면 운영 불가(운영하면 환수 대상) → 제출은 받되 경고하고 운영 기관에 알림 */
+const grToday = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const grDays = (a,b) => Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5);
+const BIZ_RULE = { vac:{grade:{lo:[1,2],max:50,days:7}} };
+const bizRule = () => BIZ_RULE[curBiz()]||{};
+const orgFullName = o => { o=String(o||'').trim(); return !o||o==='미지정'?'':/대학교$/.test(o)?o:o.replace(/대학?$/,'')+'대학교'; };
+function centerOf(rs){ const b=bizOf(curBiz()), os=[...new Set((rs||[]).map(r=>orgFullName(orgOfRow(r))).filter(Boolean))], o=os[0]||'호서대학교';
+  return /호서/.test(o)?`호서대학교${b.center?' '+b.center:''}`:o; }
+function costItems(){ const k=curBiz(), L=[];
+  if(k==='rural') L.push(['split','1~2학년 학급은 전액 무상(센터 진행)이고, 3~6학년 학급은 강사 계약서 작성과 강사료 지급을 학교에서 진행합니다']);
+  else { L.push(['contract','강사 계약서 작성은 학교에서 진행합니다']); L.push(['pay','강사료 지급은 학교에서 진행합니다']); }
+  L.push(['crime','성범죄 · 아동학대 경력 조회는 학교에서 진행합니다']);
+  const g=bizRule().grade; if(g) L.unshift(['grade',`3~6학년 대상 사업입니다. 1~2학년이 학급 인원의 ${g.max}% 이상이면 운영할 수 없습니다(운영하면 환수 대상). 수업 개시 ${g.days}일 전에 학년별 인원을 입력합니다`]);
+  return L; }
+const costAckOf = c => ((c&&c.costAck)||{})[curBiz()]||{};
+const costOk = c => { const a=costAckOf(c); return costItems().every(([k])=>a[k]); };
+function costCard(rs,open){ const c=contactOf(S.ui.school), a=costAckOf(c), cn=centerOf(rs), k=curBiz(), g=bizRule().grade, ok=costOk(c);
+  const S1='background:#FFF4E0;color:#8A5300;font-weight:600', O1='background:#E8F4EC;color:#1E6B3C;font-weight:600';
+  const tbl=(rows,head)=>`<table class="noenh" style="width:100%;font-size:13px"><thead><tr><th style="width:44%">항목</th>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([n,...v])=>`<tr><td>${n}</td>${v.map(x=>`<td style="${x==='학교 진행'?S1:x?O1:''}">${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const body=k==='rural'
+    ?`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px"><div><div class="small muted" style="margin-bottom:4px"><b>1~2학년 학급</b> · 전액 무상</div>${tbl([['강사 모집 · 배치','센터 진행'],['교구재 준비','센터 진행'],['강사 계약서 작성','센터 진행'],['강사료 지급','센터 진행'],['성범죄 · 아동학대 경력 조회','학교 진행']],['진행'])}</div>
+       <div><div class="small muted" style="margin-bottom:4px"><b>3~6학년 학급</b> · 수익자 부담</div>${tbl([['강사 모집 · 배치','센터 진행'],['교구재 준비','센터 진행'],['강사 계약서 작성','학교 진행'],['강사료 지급','학교 진행'],['성범죄 · 아동학대 경력 조회','학교 진행']],['진행'])}</div></div>`
+    :tbl([['강사 모집 · 배치','','센터 진행'],['교구재 준비','','센터 진행'],['강사 계약서 작성','학교 진행',''],['성범죄 · 아동학대 경력 조회','학교 진행',''],['강사료 지급','학교 진행','']],['학교',`운영 기관 (${esc(cn)})`]);
+  const rule=g?`<div class="notice" style="margin:0"><b>이 사업의 운영 조건</b> · 3~6학년 대상 사업입니다. 1~2학년은 학급 전체 인원의 <b>${g.max}% 미만</b>이어야 하며, 넘으면 운영할 수 없습니다(운영하면 환수 대상). 학생 모집이 끝난 뒤 수업 개시 <b>${g.days}일 전</b>에 학년별 인원을 입력해 주세요.</div>`:'';
+  const checks=costItems().map(([key,t])=>`<label class="row small" style="gap:8px;align-items:flex-start;flex-wrap:nowrap;padding:6px 0;border-top:1px solid var(--line)"><input type="checkbox" data-cack="${key}" ${a[key]?'checked':''} ${open?'':'disabled'} style="flex:none;margin-top:2px"> <span style="flex:1">${esc(t)}</span></label>`).join('');
+  const inner=`<div class="small">이 학급은 <b>${esc(cn)}</b>가 운영을 맡습니다. 센터가 강사를 모집 · 배치하고 교구재를 준비합니다.</div>${rule}${body}<div>${checks}</div>`;
+  if(open) return `<div class="panel stack" style="gap:10px"><div class="row between" style="align-items:center"><h3>운영 조건 · 비용 · 계약 안내 <span class="lv-crit small">*</span></h3>${ok?'<span class="lv-ok small">모두 확인함</span>':'<span class="lv-warn small">제출 전에 모두 확인해 주세요</span>'}</div>${inner}</div>`;
+  const todo=k==='rural'?'성범죄 · 아동학대 경력 조회 (3~6학년 학급은 강사 계약서 작성 · 강사료 지급도)':'강사 계약서 작성 · 성범죄 · 아동학대 경력 조회 · 강사료 지급';
+  return `<details class="panel"><summary class="row between" style="cursor:pointer;list-style:none;align-items:center"><span><b style="color:var(--ink,#222)">학교에서 하실 일</b> <span class="small muted">· ${esc(todo)}</span></span><span class="small" style="color:#89171A;font-weight:600;white-space:nowrap">운영 조건 · 비용 안내 ▾</span></summary><div class="stack" style="gap:10px;margin-top:10px">${inner}</div></details>`; }
+/* 방학집중형 학년 비율: 수업 개시 7일 전부터(시작 뒤에도 입력 전이면) 학교가 학년별 인원 입력. r.sc.gr = {1..6: 숫자}, r.sc.grAt */
+const grRows = rs => { const g=bizRule().grade; if(!g) return []; const t=grToday(); return rs.filter(r=>['confirmed','proposed','fixed','recruit','final'].includes(r.status)&&r.start&&grDays(t,r.start)<=g.days); };
+const grStat = gr => { const g=bizRule().grade||{lo:[1,2],max:50}; let lo=0, all=0; for(let i=1;i<=6;i++){ const n=+((gr||{})[i])||0; all+=n; if(g.lo.includes(i)) lo+=n; } const pct=all?Math.round(lo/all*1000)/10:0; return {lo,all,pct,bad:!!all&&pct>=g.max}; };
+function grPanel(rs){ const L=grRows(rs); if(!L.length) return ''; const g=bizRule().grade, D=S.ui.grDraft=S.ui.grDraft||{};
+  return `<div class="panel stack" style="gap:10px;border-color:#EFD9A8"><div><h3>학년 비율 확인</h3><div class="small muted">확정된 학생 수를 학년별로 숫자만 입력해 주세요. 이름은 받지 않습니다. 1~2학년이 ${g.max}% 이상이면 운영할 수 없습니다(운영하면 환수 대상).</div></div>
+   ${L.map(r=>{ const cur=D[r.id]||r.sc.gr||{}, st=grStat(cur), dd=grDays(grToday(),r.start);
+     return `<div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px"><div class="row between" style="gap:8px;flex-wrap:wrap"><b>${esc(clsName(r))}</b><span class="small ${r.sc.grAt?'muted':'lv-warn'}">${md(r.start)} 수업 개시 · ${dd>0?'D-'+dd:dd===0?'오늘':'시작함'}${r.sc.grAt?` · ${esc(String(r.sc.grAt).slice(5,16))} 입력함`:' · 입력 전'}</span></div>
+      <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:8px 0">${[1,2,3,4,5,6].map(i=>`<label class="small" style="text-align:center;${g.lo.includes(i)?'color:#A32D2D':''}">${i}학년<input data-grr="${r.id}" data-gi="${i}" type="text" inputmode="numeric" maxlength="3" autocomplete="off" value="${esc(cur[i]??'')}" style="width:100%;text-align:center"></label>`).join('')}</div>
+      <div class="row between" style="gap:8px;flex-wrap:wrap"><span class="small" id="grs-${r.id}">${st.all?`1~2학년 <b>${st.lo}명</b> / 전체 ${st.all}명 = <b>${st.pct}%</b> ${st.bad?'<span class="lv-crit">· 운영 불가 기준</span>':'<span class="lv-ok">· 조건 충족</span>'}`:'<span class="muted">학년별 인원을 입력해 주세요</span>'}</span><button class="btn sm pri" data-act="grsave" data-id="${r.id}">저장</button></div></div>`; }).join('')}</div>`; }
+const grUpd = id => { const el=document.getElementById('grs-'+id); if(!el) return; const st=grStat((S.ui.grDraft||{})[id]); el.innerHTML=st.all?`1~2학년 <b>${st.lo}명</b> / 전체 ${st.all}명 = <b>${st.pct}%</b> ${st.bad?'<span class="lv-crit">· 운영 불가 기준</span>':'<span class="lv-ok">· 조건 충족</span>'}`:'<span class="muted">학년별 인원을 입력해 주세요</span>'; };
+let schoolRatioCall = list => Promise.resolve({ok:true});
+/* 관리자: 학년 비율 칩(검토 · 매칭 · 운영현황)과 상단 알림 */
+function grChip(r){ const g=bizRule().grade; if(!g||r.status==='cancel'||!r.start) return ''; const gr=r.sc&&r.sc.gr;
+  if(gr&&r.sc.grAt){ const st=grStat(gr); return st.bad?`<span class="chip x" title="1~2학년 ${st.lo}명 / ${st.all}명 · 운영 불가 기준(${g.max}% 이상)">학년 ${st.pct}% 미충족</span>`:`<span class="chip ok" title="1~2학년 ${st.lo}명 / ${st.all}명">학년 ${st.pct}%</span>`; }
+  const dd=grDays(grToday(),r.start); return grRows([r]).length&&dd<=g.days?`<span class="chip warn">학년 비율 미입력 · ${dd>0?'D-'+dd:'시작함'}</span>`:''; }
+function grAlert(M){ const g=bizRule().grade; if(!g) return ''; const bad=M.filter(r=>r.status!=='cancel'&&r.sc&&r.sc.grAt&&grStat(r.sc.gr).bad&&!r.sc.grOk), miss=M.filter(r=>grRows([r]).length&&!(r.sc&&r.sc.grAt));
+  if(!bad.length&&!miss.length) return '';
+  return `<div class="notice ${bad.length?'bad':''}">${bad.length?`<b>학년 비율 미충족 ${bad.length}학급</b> · 1~2학년 ${g.max}% 이상은 운영할 수 없습니다(운영하면 환수 대상). 학교와 조정해 주세요: ${bad.map(r=>`<button class="lnk" data-act="mopen" data-id="${r.id}">${esc(shortSch(r.school))} ${esc(clsName(r))} (${grStat(r.sc.gr).pct}%)</button>`).join(', ')}`:''}${bad.length&&miss.length?'<br>':''}${miss.length?`<span class="small">학년 비율 미입력 ${miss.length}학급 (수업 개시 ${g.days}일 이내): ${miss.slice(0,8).map(r=>esc(shortSch(r.school)+' '+clsName(r))).join(', ')}${miss.length>8?' 외':''}</span>`:''}</div>`; }
 function viewMatch(){
   const u=S.ui, M=matchRows(), role=(u.rsw||{}).match||'main';
   const list=M.filter(r=>r.status!=='cancel'&&(u.showWait||!['wait'].includes(r.status)));
@@ -3170,6 +3220,7 @@ function viewMatch(){
   const alerts=[cxPanel(),placeClashes().length?placeClashHtml():'',blocked?`<div class="notice bad">운영 조건 미충족 ${blocked}학급 ${qt(['「전체」에서 단계 필터 「진행 불가」로 확인','조건 재확인 또는 프로그램 변경'])}</div>`:''].filter(Boolean).join('');
   return `<div class="stack" style="gap:16px">
    ${pageHead(season().name,'검토 · 매칭',roleSeg('match',[['main','주강사',M.filter(r=>r.status!=='cancel').length],['asst','보조강사',aOpenN]],role)+qt(['학교 제출 → 검토 → 강사 화면 공개 → 강사 배정 → 배치 확정 → 학교 알림 → 강사 알림','가배치는 운영기관만 보임','보조강사는 배치 확정된 학급 중 필요한 학급만 모집']))}
+   ${grAlert(M)}
    ${stageBar(G,DEF,cur)}
    ${alerts}
    ${stageCard(o)}
@@ -3327,9 +3378,11 @@ function viewSchool(){
    </div>`}
    ${(()=>{ const c=contactOf(S.ui.school), W=schIsOut()?'기관(센터)':'학교', nf=c.nameFix&&c.nameFix!==S.ui.school; return `<div class="panel stack" style="gap:6px"><h3>${W} 이름</h3><input id="c-namefix" data-c="nameFix" value="${esc(c.nameFix||S.ui.school)}" ${open?'':'disabled'} aria-label="${W} 이름">${nf?`<div class="small muted">수정 요청: ${esc(S.ui.school)} → ${esc(c.nameFix)} · 운영기관 확인 후 반영됩니다</div>`:''}</div>`; })()}
    ${schIsOut()?(()=>{ const c=contactOf(S.ui.school); return `<div class="panel stack" style="gap:6px"><h3>기관 주소 <span class="lv-crit small">*</span></h3>${addrFields(c,!open)}${c.addr&&!addrOk(c)?`<div class="small muted">예전에 입력한 주소: ${esc(c.addr)}</div>`:''}</div>`; })():''}
+   ${grPanel(rs)}
    <div><h3><span class="stepno">2</span>학급별 운영 정보 확인 <span class="muted small" style="font-weight:400">· ${rs.length}학급</span></h3><div class="muted small" style="margin-top:2px">${open?`학급마다 인원·교실·일정 확인, 운영 조건에 답하기 ${qt(['예: 태블릿 제공 여부','입력한 내용은 자동으로 임시 저장'])}`:`제출한 내용과 진행 상황 ${qt('강사 배치가 끝나면 학급 카드 아래에 확정 내용과 배치 강사가 나옴')}`}</div></div>
    ${props.length?`<div class="notice"><b>운영안이 도착했습니다.</b> 학급별로 프로그램, 기간, 요일·시간, 인원을 보고 수락하거나 조정을 요청해 주세요. 수락하면 운영이 확정되고 강사 배치가 시작됩니다.</div>`:''}
    ${rs.map((r,i)=>schoolCard(r,i+1,rs.length)).join('')}
+   ${costCard(rs,open)}
    ${open?(()=>{ const FC=fcSch(), c=contactOf(S.ui.school), wr=rs.filter(r=>(r.status==='wait'||r.reopen)), bad=wr.filter(r=>ruleRow(r)&&!outCx(r)&&outBad(r));
       return `<div class="panel stack"><div class="row between" style="align-items:center"><div><h3><span class="stepno">3</span>${esc(FC.texts.submitTitle||'확인 완료 제출')}</h3>${FC.texts.submitHelp?`<div class="muted small" style="margin-top:2px">${esc(FC.texts.submitHelp)}</div>`:''}</div><button class="btn pri" data-act="submit">${esc(FC.texts.submitTitle||'확인 완료 제출')}</button></div>
        ${bad.length&&FC.texts.warn?`<div class="notice bad small">${esc(FC.texts.warn).replace('{n}',bad.length).replace('{목록}',bad.map(x=>esc(clsName(x))).join(', '))}</div>`:''}
@@ -8370,6 +8423,10 @@ document.addEventListener('click',async e=>{
       else { r.sc.off.splice(i,1); r.offLog=r.offLog.filter(x=>x.d!==d); r.thread.push({who:'학교',text:`휴강 취소: ${lab} 수업 진행`,at:now()}); toast(`${lab} 휴강을 취소했습니다`); }
       S.ui.offAsk=null; break; }
     case 'toff': { const d=el.dataset.d, i=r.sc.off.indexOf(d); i<0?r.sc.off.push(d):r.sc.off.splice(i,1); break; }
+    case 'grsave': { const id=el.dataset.id, x=R(id); if(!x) return; const cur={...(x.sc.gr||{}),...((S.ui.grDraft||{})[id]||{})}, gr={}; for(let i=1;i<=6;i++) gr[i]=String(+cur[i]||0); const st=grStat(gr), g=bizRule().grade||{max:50};
+      if(!st.all){ toast('학년별 인원을 입력해 주세요'); return; }
+      if(st.bad&&!confirm(`1~2학년이 ${st.lo}명 / 전체 ${st.all}명(${st.pct}%)으로 ${g.max}% 이상입니다.\n\n이 사업은 1~2학년이 ${g.max}% 이상이면 운영할 수 없고, 운영하면 환수 대상입니다. 학생 구성을 조정할 수 없으면 운영이 불가합니다.\n\n그래도 이대로 제출할까요? 제출하면 운영 기관 담당자에게 알림이 갑니다.`)) return;
+      el.disabled=true; schoolRatioCall([{id,gr}]).then(()=>{ x.sc.gr=gr; x.sc.grAt=now(); x.thread=x.thread||[]; x.thread.push({who:'학교',text:`학년 비율 입력: 1~2학년 ${st.lo}명 / 전체 ${st.all}명 (${st.pct}%)${st.bad?' · 운영 불가 기준':''}`,at:now()}); if(S.ui.grDraft) delete S.ui.grDraft[id]; toast(st.bad?'제출했습니다. 운영 기관 담당자가 확인 후 연락드립니다':'학년 비율을 저장했습니다'); }).catch(e=>toast(e&&e.message||String(e))).finally(()=>render()); return; }
     case 'gfill': { const rsF=liveRows().filter(x=>x.school===S.ui.school), L=fillRows(rsF), F=S.ui.fill||{};
       if(fillAddrNeed(rsF)){ const d=S.ui.fillAddr||{}; if(!addrOk(d)){ toast(!d.addrDo?'기관 주소의 시·도를 골라 주세요':!d.addrSi?'기관 주소의 시·군·구를 골라 주세요':'기관 주소의 나머지 주소를 입력해 주세요'); return; }
         const c=contactOf(S.ui.school); c.addrDo=d.addrDo; c.addrSi=d.addrSi; c.addrRest=String(d.addrRest).trim(); c.addr=addrJoin(c); delete c.example; S.ui.fillAddr=null; save(); if(!L.length){ toast('기관 주소를 저장했습니다'); break; } }
@@ -8377,6 +8434,7 @@ document.addEventListener('click',async e=>{
       const list=L.map(x=>({id:x.id,sc:{gk:F[x.id].gk,ga:F[x.id].gk==='mix'?F[x.id].ga:'',gb:F[x.id].gk==='mix'?F[x.id].gb:''}}));
       el.disabled=true; schoolFillCall(list).then(()=>{ list.forEach(d=>{ const x=R(d.id); if(!x) return; Object.assign(x.sc,d.sc); gradeApply(x); delete F[d.id]; }); save(); toast(`${list.length}개 학년 정보를 저장했습니다`); }).catch(e=>toast(e&&e.message||String(e))).finally(()=>render()); return; }
     case 'submit': { const c=contactOf(S.ui.school);
+      if(!costOk(c)){ toast('「운영 조건 · 비용 · 계약 안내」의 확인 항목에 모두 체크해 주세요'); const b=document.querySelector('[data-cack]'); if(b) b.scrollIntoView({behavior:'smooth',block:'center'}); return; }
       if(needArea()&&!areaOk(c)){ toast(String(c.area||'').trim()?'지역2(시·군·구)를 골라 주세요':'지역 구분을 골라 주세요'); return; }
       if(!c.consent){ toast('개인정보 수집·이용 동의 여부를 골라 주세요'); return; }
       const okMail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((c.email||'').trim());
@@ -8784,6 +8842,7 @@ document.addEventListener('input',e=>{
   if(t.id==='nsbody'){ nsPvUpdate(); return; }
   if(t.classList&&t.classList.contains('pdtpl')){ S.ui.pdDraft={...(S.ui.pdDraft||{}),[t.dataset.k]:t.value}; return; }
   if(t.id==='gcbody'){ S.ui.gcDraft={...(S.ui.gcDraft||{}),[t.dataset.k]:t.value}; return; }
+  if(t.dataset&&t.dataset.grr){ const v=String(t.value).replace(/\D/g,'').slice(0,3); if(t.value!==v) t.value=v; const D=S.ui.grDraft=S.ui.grDraft||{}, x=R(t.dataset.grr); D[t.dataset.grr]={...((x&&x.sc.gr)||{}),...(D[t.dataset.grr]||{}),[t.dataset.gi]:v}; grUpd(t.dataset.grr); return; }
   if(t.id==='adj-why'&&S.ui.adj){ S.ui.adj.why=t.value; return; }
   if(t.id==='adj-q'&&S.ui.adj){ S.ui.adj.q=t.value; clearTimeout(window.__adjT); window.__adjT=setTimeout(()=>{ renderLayer(); const i=document.getElementById('adj-q'); if(i){ i.focus(); i.setSelectionRange(i.value.length,i.value.length); } },400); return; }
   if(t.id==='mwf-find'){ const box=document.getElementById('mwf-found'); if(box) box.innerHTML=mwFindHtml(t.value); return; }
@@ -8914,6 +8973,7 @@ document.addEventListener('change',e=>{
   if((t.id&&t.id.startsWith('ie-'))||t.dataset.ief!=null) return; /* 강사 수정 칸: 저장 버튼을 누를 때 읽음 */
   if(['if-region','if-field','if-kind','if-pin'].includes(t.id)){ S.ui.if={...(S.ui.if||{}),[t.id.slice(3)]:t.value}; render(); return; }
   if(t.id==='mts'){ S.ui.mts=t.value; render(); return; }
+  if(t.dataset&&t.dataset.cack){ const c=contactOf(S.ui.school), b=curBiz(), A={...(c.costAck||{})}; A[b]={...(A[b]||{}),[t.dataset.cack]:t.checked,at:now()}; c.costAck=A; save(); render(); return; }
   if(t.dataset&&t.dataset.trc!=null&&S.ui.trPend){ const P=S.ui.trPend; P.cmap={...(P.cmap||{}),[t.dataset.trc]:t.value}; return; }   /* 다시 그리지 않음: 목록 스크롤 · 순서를 그대로 두고 값만 기억(반영할 때 씀) */
   if(t.dataset&&t.dataset.adj&&S.ui.adj){ const d=S.ui.adj.d[t.dataset.adj]=S.ui.adj.d[t.dataset.adj]||{}; d[t.dataset.k]=t.value; renderLayer(); return; }
   if(t.id==='adj-why'&&S.ui.adj){ S.ui.adj.why=t.value; return; }
