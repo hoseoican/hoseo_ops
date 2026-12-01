@@ -72,7 +72,11 @@
   .card.hl { box-shadow: 0 0 0 3px rgba(137,23,26,.25); }
   .done { text-align: center; padding: 24px 12px; } .done b { font-size: 18px; color: var(--ok); display: block; margin-bottom: 6px; }
   .sdocs { text-align: left; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 0 0 10px; background: #FCFAF9; }
-  .sdocs .sdh { font-weight: 600; font-size: 13.5px; margin-bottom: 4px; }
+  .sdocs .sdh { font-weight: 600; font-size: 13.5px; }
+  .sdocs .sdl > summary { list-style: none; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+  .sdocs .sdl > summary::-webkit-details-marker { display: none; }
+  .sdocs .sdm { font-size: 12.5px; color: var(--hs); font-weight: 600; } .sdocs .sdm::after { content: ' ▾'; } .sdocs .sdl[open] .sdm::after { content: ' ▴'; }
+  .sdocs .sdl[open] > summary { margin-bottom: 6px; }
   .sdocs ul { list-style: none; margin: 0; padding: 0; font-size: 13px; }
   .sdocs li { padding: 3px 0; border-top: 1px solid var(--line); } .sdocs li:first-child { border-top: 0; }
   .sdocs .no { display: inline-block; min-width: 22px; color: var(--mute); font-size: 12px; }
@@ -467,9 +471,10 @@ var SIGN_DOCS = [['0', '범죄경력조회 · 행정정보 이용 동의서'], [
 function signDocs(){ var a = asstOnly(); return SIGN_DOCS.filter(function(x){ return !(a && x[2]); }); }
 function dateTxt(t){ var d = new Date(t); return d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.'; }
 function signBox(){
-  return '<div class="sdocs"><div class="sdh">이 서명은 아래 서류의 서명란에 들어갑니다</div><ul>' + signDocs().map(function(x){ return '<li><span class="no">' + x[0] + '</span>' + esc(x[1]) + (x[2] ? ' <small>(해당 시)</small>' : '') + '</li>'; }).join('') + '</ul>' +
+  var L = signDocs();
+  return '<div class="sdocs"><details class="sdl"><summary><span class="sdh">이 서명이 들어가는 서류 ' + L.length + '가지</span><span class="sdm">보기</span></summary><ul>' + L.map(function(x){ return '<li><span class="no">' + x[0] + '</span>' + esc(x[1]) + (x[2] ? ' <small>(해당 시)</small>' : '') + '</li>'; }).join('') + '</ul>' +
     '<div class="acts" style="margin:8px 0 0"><button type="button" class="ghost sm" id="signPrev" style="flex:1">내 정보로 만든 서류 미리 받기</button></div>' +
-    '<p class="hint" style="margin:6px 0 0">입력한 인적사항과 올린 서명 · 사진이 들어간 한글(.hwp) 파일을 받습니다.</p>' +
+    '<p class="hint" style="margin:6px 0 0">입력한 인적사항과 서명 · 사진이 들어간 한글(.hwp) 파일입니다. 한글 앱 또는 PC에서 열 수 있습니다.</p></details>' +
     (me.signAgree ? '<p class="agreed">서명 사용에 동의함 · ' + dateTxt(me.signAgree.at) + '</p>' : '<label class="agree"><input type="checkbox" id="signAgreeCk"> 위 서류의 서명란에 내 서명을 쓰는 데 동의합니다</label>' + (has('sign') ? '<div class="acts" style="margin:6px 0 0"><button type="button" class="sm" id="signAgreeBtn" style="flex:1">동의 저장</button></div>' : '')) + '</div>';
 }
 async function agreeSave(){ afterSave(await call('lput', { data: { signAgree: 1 } })); }
