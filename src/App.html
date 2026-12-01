@@ -351,7 +351,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.190';
+const APP_VER = '11.191';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -591,6 +591,15 @@ function resultSend(sch) {
       return [{ name: m.xlsxName, type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', data: buf }].concat((pf || []).map(f => ({ name: f.name, type: f.mime || '', data: f.b64 }))); },
     done: () => run('adminResultMark', ADMIN_KEY, sch, m.to, names).then(r => { S.resultSent = r.resultSent || {}; render(); toast(`${shortSch(sch)} 배치 완료 메일을 보내고 기록했습니다`); }) }]);
   return Promise.resolve(ok ? 'q' : false);
+}
+/* 배치 조정 학교 알림: 학급 기록(학교 화면)은 이미 남김. 담당자 메일은 호서 웹메일 연동으로 보냄. 연동이 없거나 메일 주소가 없으면 기록만 */
+function adjNotify(sch, lines, why) {
+  const c = (S.contacts || {})[sch] || {}, to = String(c.email || '').trim(), who = S.adminOrg ? orgShort(S.adminOrg) : '호서대';
+  if (!to) { toast(`${shortSch(sch)} 담당자 메일 주소가 없어 학교 화면 기록으로만 알렸습니다`); return; }
+  if (typeof mbOn === 'function' && !mbOn()) { toast(`메일 연동이 없어 ${shortSch(sch)} 학교 화면 기록으로만 알렸습니다`); return; }
+  const name = c.consent === 'yes' && c.name ? c.name + ' 선생님' : '담당 선생님';
+  const body = `${name}께\n\n안녕하십니까. ${who} 앵커늘봄 담당자입니다.\n요청하신 내용(${why})에 따라 ${sch}의 강사 배치를 아래와 같이 조정했습니다.\n\n${lines.map(l => '- ' + l).join('\n')}\n\n바뀐 내용은 학교 담당자 화면에도 바로 반영되어 있습니다.\n감사합니다.`;
+  mbEnqueue([{ kind: 'adjust', label: `배치 조정 안내 · ${shortSch(sch)}`, school: sch, to, toName: c.name || '', subject: `[앵커늘봄] ${sch} 강사 배치 조정 안내`, body, done: () => toast(`${shortSch(sch)} 배치 조정 안내 메일을 보냈습니다`) }]);
 }
 /* 운영기관: 최근 강사 확인 실패 기록 (서버가 원인 추정) */
 /* 운영 통계 자료: 서버 「통계자료」 탭 */
