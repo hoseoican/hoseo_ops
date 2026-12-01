@@ -461,7 +461,7 @@ async function imgsToPdf(files){
 }
 
 /* ---------- 서명 사용 동의 · 학교에 보내는 서류 미리 받기 ----------
- * 서명은 아래 서류의 서명란에 들어간다(강사서류 생성 규칙과 같음: 보조강사는 11·12번 없음, 11·12번은 센터가 요청할 때만). 학교 밖 기관은 0번만.
+ * 서명은 아래 서류의 서명란에 들어간다(강사서류 생성 규칙과 같음: 보조강사는 11·12번 없음, 11·12번은 센터가 요청할 때만).
  * 서명을 저장하거나 기존 서명을 쓰려면 동의해야 하고, 이미 서명을 낸 강사도 동의 기록이 없으면 한 번 받는다. */
 var SIGN_DOCS = [['0', '범죄경력조회 · 행정정보 이용 동의서'], ['1', '이력서'], ['3', '개인정보 수집·이용 및 제3자 제공 동의서'], ['7', '청렴서약서'], ['8', '성범죄 및 아동학대 수사여부 부존재 확인 서약서'], ['9', '개인정보 보안서약서(수탁자)'], ['10', '교육의 중립성 준수 서약서'], ['11', '안전관리 서약서', 1], ['12', '강사 서약서', 1]];
 function signDocs(){ var a = asstOnly(); return SIGN_DOCS.filter(function(x){ return !(a && x[2]); }); }
@@ -469,7 +469,7 @@ function dateTxt(t){ var d = new Date(t); return d.getFullYear() + '. ' + (d.get
 function signBox(){
   return '<div class="sdocs"><div class="sdh">이 서명은 아래 서류의 서명란에 들어갑니다</div><ul>' + signDocs().map(function(x){ return '<li><span class="no">' + x[0] + '</span>' + esc(x[1]) + (x[2] ? ' <small>(해당 시)</small>' : '') + '</li>'; }).join('') + '</ul>' +
     '<div class="acts" style="margin:8px 0 0"><button type="button" class="ghost sm" id="signPrev" style="flex:1">내 정보로 만든 서류 미리 받기</button></div>' +
-    '<p class="hint" style="margin:6px 0 0">입력한 인적사항과 올린 서명 · 사진이 들어간 한글(.hwp) 파일을 받습니다. 학교 밖 기관에는 0번만 보냅니다.</p>' +
+    '<p class="hint" style="margin:6px 0 0">입력한 인적사항과 올린 서명 · 사진이 들어간 한글(.hwp) 파일을 받습니다.</p>' +
     (me.signAgree ? '<p class="agreed">서명 사용에 동의함 · ' + dateTxt(me.signAgree.at) + '</p>' : '<label class="agree"><input type="checkbox" id="signAgreeCk"> 위 서류의 서명란에 내 서명을 쓰는 데 동의합니다</label>' + (has('sign') ? '<div class="acts" style="margin:6px 0 0"><button type="button" class="sm" id="signAgreeBtn" style="flex:1">동의 저장</button></div>' : '')) + '</div>';
 }
 async function agreeSave(){ afterSave(await call('lput', { data: { signAgree: 1 } })); }
