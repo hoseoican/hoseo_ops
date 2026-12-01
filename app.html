@@ -2396,7 +2396,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.197';
+const LIB_VER = '11.198';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -5469,10 +5469,10 @@ function renderLayer0(){
    <div class="fgrid"><label class="f">학급 이름<input id="d-label" value="${esc(r.label)}"></label><label class="f">일별 차시<input id="d-perday" type="number" min="1" value="${r.perDay}"></label>${r.ext||S.adminOrg?'':`<label class="f">운영 대학 ${qt(['이 학급을 실제로 운영하는 대학','목록 파일 「운영기관」 값이 기본','프로그램 담당 대학(개발 대학)과 다를 수 있음'])}<select id="d-org">${[...new Set([orgOfRow(r),...ORGS.filter(o=>o!=='미지정')])].map(o=>`<option value="${esc(o)}" ${o===orgOfRow(r)?'selected':''}>${esc(o)}${!r.org&&o===orgOfRow(r)?' (프로그램 담당 대학)':''}</option>`).join('')}</select></label>`}</div>
    <div class="small"><b>학교 담당자</b> ${c.phone?`${esc(c.name||'(대표번호)')} · <span class="mono">${esc(cPhones(c))}</span> ${esc(c.email||'')}${c.example?' <span class="ex">예시</span>':''}<br><span class="muted">수집·이용 ${c.consent==='yes'?'동의':'미동의'}${c.consentAt?' ('+esc(c.consentAt)+')':''} · 강사 제공 ${c.share==='yes'?'동의':'미동의'} · 카톡방 ${c.kakao?'입장':'미입장'}</span>`:'<span class="muted">아직 입력 전</span>'} ${sc.at?`<span class="muted">· 확인 ${esc(sc.at)}</span>`:''}</div>
    ${sc.changeReq?`<div class="notice">학교 변경 요청: ${esc(sc.changeReq)}</div>`:''}
-   ${['confirmed','recruit','proposed','change','fixed','final','blocked'].includes(r.status)&&sc.at?`<div class="edbox stack" style="gap:10px">
-    <div class="row between"><h3>제출 후 수정</h3></div>
+   ${['confirmed','recruit','proposed','change','fixed','final','blocked'].includes(r.status)&&(sc.at||curBiz()!=='anchor')?`<div class="edbox stack" style="gap:10px">
+    <div class="row between"><h3>${sc.at?'제출 후 수정':'학급 정보 수정'}</h3></div>
     ${r.reopen?`<div class="notice">학교에 수정 요청 중: ${esc(r.reopen.why)} <span class="muted small">${esc(r.reopen.at)}</span> <button class="btn sm" data-act="reopen-cancel" data-id="${r.id}">요청 철회</button></div>`:''}
-    ${!S.ui.edit||S.ui.edit.id!==r.id?`<div class="row"><button class="btn sm pri" data-act="ed-start" data-id="${r.id}">협의한 내용으로 직접 수정</button><button class="btn sm" data-act="reopen-ask" data-id="${r.id}" ${r.reopen?'disabled':''}>학교에 수정 요청 (다시 열기)</button></div>
+    ${!S.ui.edit||S.ui.edit.id!==r.id?`<div class="row"><button class="btn sm pri" data-act="ed-start" data-id="${r.id}">협의한 내용으로 직접 수정</button>${sc.at?`<button class="btn sm" data-act="reopen-ask" data-id="${r.id}" ${r.reopen?'disabled':''}>학교에 수정 요청 (다시 열기)</button>`:''}</div>
       
       ${S.ui.reopenAsk===r.id?`<div class="stack" style="gap:6px"><textarea id="reopen-why" placeholder="학교에 보낼 수정 요청 내용 (예: 태블릿 수량을 다시 확인해 주세요)"></textarea><div class="row"><button class="btn sm pri" data-act="reopen-ok" data-id="${r.id}">수정 요청 보내기</button><button class="btn sm" data-act="reopen-no">취소</button></div></div>`:''}`
     :(()=>{const e=S.ui.edit;return `<div class="fgrid">
@@ -9290,7 +9290,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.197';
+const APP_VER = '11.198';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
