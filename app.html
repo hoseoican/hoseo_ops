@@ -2391,7 +2391,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.191';
+const LIB_VER = '11.192';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -3921,20 +3921,30 @@ function tsPanel(){ const Z=tsSet(), u=S.ui, T=S.instructors, n=T.filter(t=>!tra
     <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">배점: 경력 ${num('w-years',Z.w.years,60)} (${num('w-yearsFull',Z.w.yearsFull,50)}년 이상 만점) · 연수 ${num('w-train',Z.w.train,60)} · 운영 평가 ${num('w-eval',Z.w.eval,60)} · 배치 실적 ${num('w-place',Z.w.place,60)} (${num('w-placeFull',Z.w.placeFull,50)}회 이상 만점) · 분야 ${num('w-field',Z.w.field,60)} · 서류 제출 ${num('w-docs',Z.w.docs,60)} (미제출 1건당 −1) <span class="${Z.w.years+Z.w.train+Z.w.eval+Z.w.place+Z.w.field+(+Z.w.docs||0)===100?'muted':'lv-warn'}">합계 ${(+Z.w.years)+(+Z.w.train)+(+Z.w.eval)+(+Z.w.place)+(+Z.w.field)+(+Z.w.docs||0)}</span></div>
     <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">감점: 대체강사 −${num('p-sub',Z.pen.sub,50)}/회 · 배정 후 취소 −${num('p-cancel',Z.pen.cancel,50)}/회 · 민원 등 경미 −${num('p-c1',Z.pen.c1,50)} · 중대 −${num('p-c2',Z.pen.c2,50)} · 심각 −${num('p-c3',Z.pen.c3,50)} · 최근 ${num('p-years',Z.pen.years,50)}년</div>
     <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">등급: S ${num('g-S',Z.grade.S,55)}점 이상 · A ${num('g-A',Z.grade.A,55)} · B ${num('g-B',Z.grade.B,55)} · C ${num('g-C',Z.grade.C,55)} · 나머지 D <button class="btn sm" data-act="tsreset">기본값으로</button></div></div></details></div>`; }
-function trPendHtml(){ const P=S.ui.trPend; return `<div class="notice stack" style="gap:6px"><div><b>${esc(P.file)}</b> · ${P.list.length}건 읽음 · 강사 연결 ${P.list.filter(x=>x.tid).length}건 ${P.list.some(x=>!x.tid)?`<span class="lv-warn">· 명단에 없는 ${P.list.filter(x=>!x.tid).length}건 (반영 안 함)</span>`:''} ${P.dup?`<span class="muted">· 이미 있는 이력 ${P.dup}건 건너뜀</span>`:''}</div>
-   ${(()=>{ const cm=P.list.filter(x=>trainCourseOk(x,tsSet().train)).length, G={}; P.list.forEach(x=>{ const k=x.name+'|'+digits(x.phone), g=G[k]=G[k]||{n:0,cnt:0}; g.n++; if(x.sum&&x.sum.count) g.cnt=x.sum.count; }); const ppl=Object.keys(G).length, short=Object.values(G).filter(g=>g.cnt&&g.n<g.cnt).length;
-      return `<div class="small">강사 ${ppl}명 · 「${esc(tsSet().train.course||'전체')}」 과정 ${cm}건${short?` `:''}</div>`; })()}
-   ${P.list.some(x=>!x.tid)?`<details><summary class="small">명단에 없는 사람 보기</summary><div class="small">${P.list.filter(x=>!x.tid).map(x=>`${esc(x.name)} ${esc(x.phone)} · ${esc(x.tname)}`).join('<br>')}</div></details>`:''}
-   <div class="row"><button class="btn sm pri" data-act="trapply">${P.list.filter(x=>x.tid&&!x.dup).length}건 반영하기</button><button class="btn sm" data-act="trno">취소</button></div></div>`; }
+function trPendHtml(){ const P=S.ui.trPend, L=P.list, nNew=L.filter(x=>x.tid&&!x.dup&&!x.upd).length, nUpd=L.filter(x=>x.tid&&x.upd).length, nNo=L.filter(x=>!x.tid).length;
+  const names={}; L.forEach(x=>{ const g=names[x.tname]=names[x.tname]||{n:0,auto:x.auto}; g.n++; }); const auto=Object.values(names).some(g=>g.auto);
+  const progs=[...new Set((S.programs||[]).map(p=>p.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko'));
+  const rowsC=Object.keys(names).sort((a,b)=>{ const ca=trCourseOf(P,{tname:a,course:L.find(x=>x.tname===a).course}), cb=trCourseOf(P,{tname:b,course:L.find(x=>x.tname===b).course}); return (ca==='공통')-(cb==='공통')||a.localeCompare(b,'ko'); }).map(nm=>{ const cur=trCourseOf(P,L.find(x=>x.tname===nm));
+    return `<tr><td>${esc(nm)}</td><td class="num">${names[nm].n}</td><td>${names[nm].auto?`<select data-trc="${esc(nm)}" aria-label="${esc(nm)} 과정 구분"><option value="공통" ${cur==='공통'?'selected':''}>공통과정</option>${progs.map(p=>`<option value="${esc(p)}" ${cur===p?'selected':''}>${esc(p)} (프로그램)</option>`).join('')}</select>`:esc(cur)}</td></tr>`; }).join('');
+  return `<div class="notice stack" style="gap:8px"><div><b>${esc(P.file)}</b> · ${L.length}건 읽음 · 강사 ${new Set(L.map(x=>x.name+'|'+digits(x.phone))).size}명</div>
+   <div class="row small" style="gap:12px;flex-wrap:wrap"><span>새로 넣을 이력 <b>${nNew}</b>건</span><span>시간 · 과정이 바뀐 이력 <b>${nUpd}</b>건 (고쳐 넣음)</span><span class="muted">같은 이력 ${P.dup||0}건 (건너뜀)</span>${nNo?`<span class="lv-warn">명단에 없는 ${nNo}건 (반영 안 함)</span>`:''}</div>
+   ${auto?`<details open><summary class="small"><b>연수명별 과정 구분</b> · 우리 프로그램 이름이면 그 프로그램 연수, 나머지는 공통과정으로 골랐습니다. 다르면 바꿔 주세요.</summary><div class="tw" style="max-height:320px;overflow:auto;margin-top:6px"><table class="noenh"><thead><tr><th>연수명</th><th class="num">건수</th><th style="width:230px">과정 구분</th></tr></thead><tbody>${rowsC}</tbody></table></div></details>`:''}
+   ${nNo?`<details><summary class="small">명단에 없는 사람 보기</summary><div class="small">${L.filter(x=>!x.tid).map(x=>`${esc(x.name)} ${esc(x.phone)} · ${esc(x.tname)}`).join('<br>')}</div></details>`:''}
+   <div class="row"><button class="btn sm pri" data-act="trapply" ${nNew+nUpd?'':'disabled'}>${nNew+nUpd}건 반영하기</button><button class="btn sm" data-act="trno">취소</button></div></div>`; }
+/* 연수 과정 구분: 연수명이 우리 프로그램 이름이면 그 프로그램(과목별) 연수, 아니면 공통과정. 미리 보기에서 연수명별로 바꿀 수 있음(P.cmap) */
+function trCourseGuess(tname){ const nz=v=>String(v||'').replace(/\([^)]*\)|[\s·!?.,'"]/g,'').toLowerCase(), t=nz(tname); if(!t) return '공통';
+  const P=(S.programs||[]).filter(p=>p&&p.name&&nz(p.name).length>=3); const hit=P.find(p=>nz(p.name)===t)||P.find(p=>t.includes(nz(p.name))||nz(p.name).includes(t)); return hit?hit.name:'공통'; }
+const trCourseOf = (P,x) => (P.cmap&&P.cmap[x.tname]!=null)?P.cmap[x.tname]:x.course;
 function trParse(buf,file){ const head=new TextDecoder('utf-8').decode(new Uint8Array(buf).slice(0,2000));
   if(/Excel Workbook Frameset/i.test(head)) throw new Error('이 파일은 웹페이지 형식(.xls)이라 내용이 따로 저장된 폴더가 있어야 열립니다. 엑셀에서 연 뒤 「다른 이름으로 저장 → Excel 통합 문서(.xlsx)」로 저장해서 올려 주세요.');
   const wb=XLSX.read(buf,{type:'array',cellDates:true}), out=[]; let dup=0;
   wb.SheetNames.forEach(sn=>{ const A=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:''}); let hr=A.findIndex(r=>r.some(c=>['이름','성명','강사명'].includes(hKey(c)))); if(hr<0) return; const H=A[hr].map(hKey), col=(...k)=>{ for(const x of k){ const i=H.indexOf(hKey(x)); if(i>=0) return i; } return -1; };
-    const C={n:col('이름','성명','강사명'),p:col('연락처','휴대폰','휴대폰번호','전화번호'),t:col('연수명','참여연수명','과정명','교육명'),d:col('이수일','참여연수날짜','이수일자','교육일','일자','날짜'),h:col('차시','참여연수시간','이수차시','시간','이수시간'),c:col('과정','연수분야구분','과정구분','구분'),ty:col('연수유형구분','연수유형'),tot:col('전체연수시간'),cnt:col('연수참여수'),last:col('최근연수참여일')};
+    const C={n:col('이름','성명','강사명'),p:col('연락처','휴대폰','휴대폰번호','전화번호'),t:col('연수명','참여연수명','과정명','교육명'),d:col('이수일','참여연수날짜','이수일자','교육일','일자','날짜'),h:col('차시','참여연수시간','연수시간','이수차시','시간','이수시간'),c:col('과정','연수분야구분','과정구분','구분'),ty:col('연수유형구분','연수유형'),tot:col('전체연수시간','연수시간 합계','연수시간합계'),cnt:col('연수참여수'),last:col('최근연수참여일')};
     A.slice(hr+1).forEach(a=>{ const name=String(a[C.n]||'').trim(); if(!name) return; const phone=String(C.p>=0?a[C.p]:'').trim(), d=xIso(C.d>=0?a[C.d]:'')||'', hours=+String(C.h>=0?a[C.h]:'').replace(/[^\d.]/g,'')||0;
       const nn=v=>String(v??'').replace(/\([^)]*\)/g,'').replace(/\s|강사$|선생님$/g,''), t=S.instructors.find(x=>nn(x.name)===nn(name)&&(!phone||phonesOf(x.phone).some(p=>phonesOf(phone).includes(p))));
-      const tname=String(C.t>=0?a[C.t]:'').trim()||'공통과정 연수', course=String(C.c>=0?a[C.c]:'').trim()||'공통', isDup=!!(t&&(t.trainings||[]).some(z=>z.name===tname&&z.date===d)); if(isDup) dup++;
-      out.push({name,phone,tid:t?t.id:'',tname,date:d,hours,course,type:C.ty>=0?String(a[C.ty]||'').trim():'',dup:isDup,sum:C.tot>=0?{hours:+String(a[C.tot]).replace(/[^\d.]/g,'')||0,count:C.cnt>=0?+String(a[C.cnt]).replace(/\D/g,'')||0:0,last:C.last>=0?xIso(a[C.last])||'':''}:null}); }); });
+      const tname=String(C.t>=0?a[C.t]:'').trim()||'공통과정 연수', cRaw=String(C.c>=0?a[C.c]:'').trim(), course=cRaw||trCourseGuess(tname), z=t&&(t.trainings||[]).find(z=>z.name===tname&&z.date===d);
+      const isDup=!!z&&(+z.hours||0)===hours&&(z.course||'')===course, upd=!!z&&!isDup; if(isDup) dup++;
+      out.push({name,phone,tid:t?t.id:'',tname,date:d,hours,course,auto:!cRaw,type:C.ty>=0?String(a[C.ty]||'').trim():'',dup:isDup,upd,sum:C.tot>=0?{hours:+String(a[C.tot]).replace(/[^\d.]/g,'')||0,count:C.cnt>=0?+String(a[C.cnt]).replace(/\D/g,'')||0:0,last:C.last>=0?xIso(a[C.last])||'':''}:null}); }); });
   if(!out.length) throw new Error('「이름」(또는 강사명) 머리글이 있는 연수 명단을 찾지 못했습니다.');
   return {file,list:out,dup}; }
 /* 같은 학급 후보 강사 비교 */
@@ -8519,7 +8529,9 @@ document.addEventListener('click',async e=>{
     case 'tsmode': S.tScore={...tsSet(),train:{...tsSet().train,mode:el.dataset.v}}; break;
     case 'tsreset': S.tScore={...tsSet(),w:{...TS_DEF.w},pen:{...TS_DEF.pen},grade:{...TS_DEF.grade}}; toast('배점·감점·등급을 기본값으로 바꿨습니다'); break;
     case 'trtpl': { const ws=XLSX.utils.aoa_to_sheet([['이름','연락처','연수명','이수일','차시','과정'],['홍길동','010-0000-0000','2026 늘봄 강사 공통과정 1차','2026-07-15',5,'공통']]); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'연수 이수'); saveXlsx(wb,'강사 연수 이수 명단 양식.xlsx'); return; }
-    case 'trapply': { const P=S.ui.trPend; if(!P) return; let n=0; P.list.forEach(x=>{ if(!x.tid||x.dup) return; const t=S.instructors.find(z=>z.id===x.tid); (t.trainings=t.trainings||[]).push({id:'tr'+Date.now().toString(36)+n,date:x.date,name:x.tname,course:x.course,type:x.type||'',hours:x.hours,src:'엑셀 '+P.file,at:now()}); n++; }); P.list.forEach(x=>{ if(!x.tid||!x.sum) return; const t=S.instructors.find(z=>z.id===x.tid); t.trainSum={...x.sum,file:P.file,at:now()}; }); S.ui.trPend=null; toast(`연수 이력 ${n}건을 반영했습니다`); break; }
+    case 'trapply': { const P=S.ui.trPend; if(!P) return; let n=0, u=0; P.list.forEach(x=>{ if(!x.tid) return; const t=S.instructors.find(z=>z.id===x.tid); if(!t) return; const course=trCourseOf(P,x), L=t.trainings=t.trainings||[], z=L.find(z=>z.name===x.tname&&z.date===x.date);
+        if(z){ if((+z.hours||0)!==x.hours||(z.course||'')!==course){ z.hours=x.hours; z.course=course; z.src='엑셀 '+P.file; z.at=now(); u++; } return; }
+        L.push({id:'tr'+Date.now().toString(36)+n,date:x.date,name:x.tname,course,type:x.type||'',hours:x.hours,src:'엑셀 '+P.file,at:now()}); n++; }); P.list.forEach(x=>{ if(!x.tid||!x.sum) return; const t=S.instructors.find(z=>z.id===x.tid); t.trainSum={...x.sum,file:P.file,at:now()}; }); S.ui.trPend=null; toast(`연수 이력 ${n}건을 새로 넣고 ${u}건을 고쳤습니다`); break; }
     case 'trno': S.ui.trPend=null; break;
     case 'cmpclear': S.ui.cmpSel={}; break;
     case 'cmpapps': { S.ui.cmpSel={}; r.apps.forEach(a=>S.ui.cmpSel[a.tid]=true); if(r.inst) S.ui.cmpSel[r.inst]=true; break; }
@@ -8887,6 +8899,7 @@ document.addEventListener('change',e=>{
   if((t.id&&t.id.startsWith('ie-'))||t.dataset.ief!=null) return; /* 강사 수정 칸: 저장 버튼을 누를 때 읽음 */
   if(['if-region','if-field','if-kind','if-pin'].includes(t.id)){ S.ui.if={...(S.ui.if||{}),[t.id.slice(3)]:t.value}; render(); return; }
   if(t.id==='mts'){ S.ui.mts=t.value; render(); return; }
+  if(t.dataset&&t.dataset.trc!=null&&S.ui.trPend){ const P=S.ui.trPend; P.cmap={...(P.cmap||{}),[t.dataset.trc]:t.value}; render(); return; }
   if(t.dataset&&t.dataset.adj&&S.ui.adj){ const d=S.ui.adj.d[t.dataset.adj]=S.ui.adj.d[t.dataset.adj]||{}; d[t.dataset.k]=t.value; renderLayer(); return; }
   if(t.id==='adj-why'&&S.ui.adj){ S.ui.adj.why=t.value; return; }
   if(t.id==='aw-kind'){ S.ui.awKind=t.value; S.ui.awDraft=null; render(); return; }
@@ -9262,7 +9275,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.191';
+const APP_VER = '11.192';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
