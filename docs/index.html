@@ -1437,7 +1437,7 @@ if(EMBED) document.documentElement.classList.add('embed');
 <script src="certtpl.js"></script>
 <script>
 // 버전: 고칠 때마다 날짜(와 같은 날 여러 번이면 -2, -3)를 바꿔 주세요
-var APP_VERSION = '2026.12.01-1';
+var APP_VERSION = '2026.12.01-2';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -3154,7 +3154,9 @@ function flowCounts(){ var P=[]; try{ P=statusPairs(); }catch(e){}
   c.missN=Object.keys(c.missP).length; return c; }
 function flowCur(){ return page==='sms' ? 'req' : page==='mail' ? 'send' : page==='sdone' ? 'notice' : (stFilter==='sent' ? 'done' : 'check'); }
 function renderFlow(){ var fb=$('flowBar'); if(!fb) return; var c=flowCounts();
-  var nr=$('nbReview'); if(nr){ var nw=people.filter(function(p){ return lsubWait(p) && !rvHold(p); }).length; nr.textContent=nw||''; nr.className='nb'+(nw?' r':''); nr.title=nw?'강사가 제출 링크로 다시 낸 서류 · 검토 대기 '+nw+'명':''; }
+  /* 서류 검토 숫자: 검토 화면 「검토할 것 › 강사가 낸 것」과 같은 기준(지금 보는 대학 · 적용 학기). 숫자를 누르면 그 목록으로 */
+  var nr=$('nbReview'); if(nr){ var nw; try{ nw=rvBuild().filter(function(x){ return rvMatch(x, 'lsub', ''); }).length; }catch(e){ nw=people.filter(function(p){ return lsubWait(p) && !rvHold(p); }).length; }
+    nr.textContent=nw||''; nr.className='nb'+(nw?' r':''); nr.title=nw?'강사가 제출 링크로 낸 서류 · 아직 확인 안 함 '+nw+'명 (누르면 「검토할 것 › 강사가 낸 것」)':''; nr.onclick=function(){ rvF='need'; rvSub='lsub'; }; }
   var nb=$('nbStatus'); if(nb){ nb.textContent = c.ready ? c.ready : ''; nb.className='nb'+(c.ready?' r':''); nb.title = c.ready ? '구비 완료 · 미발송 '+c.ready+'건' : ''; }
   if(!FLOW_PAGES[page] || (typeof personOpen!=='undefined' && $('pick') && !$('pick').hidden)){ fb.hidden=true; return; }
   var cur=flowCur(), D=[
