@@ -2366,7 +2366,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.187';
+const LIB_VER = '11.188';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -3503,11 +3503,43 @@ function asstSignupRead(){ const g=S.ui.tSignup, v=id=>((document.getElementById
   if(!g.agree) return {err:'개인정보 수집·이용에 동의해 주세요'};
   return {info:{name:g.name,phone:g.phone,email:g.email,region:g.region,years:+g.years,car:g.car,job:g.job,jobSchool:g.jobSchool,jobMajor:g.jobMajor,jobFields:g.job==='전문강사'?g.jobFields:[],jobEtc:g.jobEtc,pin,pin2,consent:true}}; }
 /* 보조강사 신청 페이지 본문: 보조강사 모집만 */
+/* 신청 페이지 「제출 서류 · 비용 안내」(주강사 · 보조강사): 배정 뒤 낼 서류, 그 정보 · 서명으로 만들어 학교에 보내는 서류(빈 양식 보기), 검진비 등 본인 부담.
+   시기마다 첫 신청 때 한 번 확인받고(tdoc), 신청 기록에 확인 시각(dc)을 남김. 확인한 뒤에는 한 줄로 접힘 */
+const TDOC_SUB=[['인적사항 · 이력 · 서명 · 증명사진'],['신분증 · 통장 사본'],['채용신체검사서','비용','건강검진결과서 대체 가능, 출강일 기준 1년 이내 유효'],['잠복결핵검사결과서','비용','유효기간 없음, 피검사'],['최종학력 졸업증명서','수수료'],['자격증 사본 · 경력증명서','해당자']];
+const TDOC_GEN=[['0','범죄경력조회 · 행정정보 이용 동의서','hwp'],['1','이력서','hwp'],['3','개인정보 수집 · 이용 및 제3자 제공 동의서','hwp'],['7','청렴서약서','hwp'],['8','성범죄 · 아동학대 수사여부 부존재 확인 서약서','hwp'],['9','개인정보 보안서약서(수탁자)','hwp'],['10','교육의 중립성 준수 서약서','hwpx'],['11','안전관리 서약서','hwp',1],['12','강사 서약서','hwp',1]];
+const tDocKey = () => 'tdoc:'+curBiz()+':'+season().name+':'+S.ui.teacher;
+function tDocAt(){ let v=0; try{ v=+localStorage.getItem(tDocKey())||0; }catch(e){} if(v) return v;
+  const t=S.ui.teacher, a=tLive().flatMap(r=>[...(r.apps||[]),...(r.aApps||[])]).find(a=>a.tid===t&&a.dc); return a?a.dc:0; }
+function tDocSet(){ const v=Date.now(); try{ localStorage.setItem(tDocKey(),String(v)); }catch(e){} S.ui.tdocOpen=false; return v; }
+function tDocsNotice(A){ const at=tDocAt(), open=S.ui.tdocOpen!=null?S.ui.tdocOpen:!at, pg=!!window.ON_PAGES;
+  if(!open) return `<div class="panel row small" style="gap:8px;padding:8px 12px;flex-wrap:wrap"><b>제출 서류 · 비용 안내</b><span class="muted">배정되면 강사 서류 제출 · 검진비 등은 본인 부담${at?` · ${md(new Date(at).toISOString().slice(0,10))} 확인함`:''}</span><button class="lnk" data-act="tdocopen" style="margin-left:auto">펼치기</button></div>`;
+  const tag=(t,c)=>`<span style="font-size:11px;padding:1px 6px;border-radius:6px;margin-left:4px;${c==='g'?'background:#F1EFE8;color:#5F5E5A':'background:#FCEBEB;color:#A32D2D'}">${t}</span>`;
+  const sub=TDOC_SUB.map((x,i)=>{ const g=x[0].indexOf('졸업')>=0&&A; return `<li style="padding:4px 0;border-top:${i?'1px solid #F1E4C8':'0'}"><span class="muted" style="display:inline-block;min-width:18px">${i+1}</span>${esc(x[0])}${g?tag('보조강사는 선택','g'):x[1]?tag(x[1],x[1]==='해당자'?'g':''):''}${x[2]?`<div class="small muted" style="margin-left:18px">${esc(x[2])}</div>`:''}</li>`; }).join('');
+  const gen=TDOC_GEN.filter(x=>!(A&&x[3])).map((x,i)=>`<li class="row" style="gap:6px;padding:4px 0;border-top:${i?'1px solid #EEE':'0'}"><span class="muted" style="display:inline-block;min-width:18px">${x[0]}</span><span style="flex:1">${esc(x[1])}${x[3]?' <span class="small muted">(해당 시)</span>':''}</span>${pg?`<a class="lnk small" href="docs/blank/f${x[0]}.${x[2]}" download="${x[0]}. ${esc(x[1])}.${x[2]}">양식 보기</a>`:''}</li>`).join('');
+  return `<div class="panel" style="padding:12px 14px">
+   <div class="row" style="justify-content:space-between;gap:8px;margin-bottom:8px"><b>제출 서류 · 비용 안내</b>${at?`<button class="lnk small" data-act="tdocclose">접기</button>`:''}</div>
+   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">
+    <div style="border:1px solid #EFD9A8;background:#FFF8EA;border-radius:10px;padding:10px 12px"><b style="color:#854F0B">배정되면 내야 하는 서류</b><ul style="list-style:none;margin:6px 0 0;padding:0;font-size:13px">${sub}</ul>
+     <div class="small" style="margin-top:8px;line-height:1.6">검진비 · 발급 수수료 등 서류 준비에 드는 <b>비용은 본인 부담</b>이며, 사업단에서 따로 지원하지 않습니다. 서류를 모두 낼 수 있는 분만 신청해 주세요.</div></div>
+    <div style="border:1px solid #E5E5E5;border-radius:10px;padding:10px 12px"><b>학교에 보내는 서류</b> <span class="small muted">· 제출하신 정보와 서명으로 만듭니다</span><ul style="list-style:none;margin:6px 0 0;padding:0;font-size:13px">${gen}</ul>
+     <div class="small muted" style="margin-top:6px">학교 밖 기관에는 0번만 보냅니다.${pg?' 양식은 한글(.hwp) 파일입니다.':''} 내 정보가 들어간 서류는 서류 제출 페이지에서 미리 받아 볼 수 있습니다.</div></div>
+   </div></div>`; }
+function tDocAsk(el){ const box=document.createElement('div');
+  box.setAttribute('style','position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9000;padding:16px');
+  box.innerHTML=`<div role="dialog" aria-modal="true" aria-label="신청 전 확인" style="background:#fff;border-radius:12px;max-width:440px;width:100%;padding:18px 18px 14px">
+   <b style="font-size:16px">신청 전에 확인해 주세요</b>
+   <p style="font-size:14px;line-height:1.7;margin:8px 0 12px">배정되면 강사 서류를 제출해야 합니다. 채용신체검사서 · 잠복결핵검사결과서 등 검사비와 발급 수수료는 <b>본인 부담</b>이며 사업단에서 지원하지 않습니다.</p>
+   <label class="row" style="gap:8px;font-size:14px;padding:10px 12px;border:1px solid #DDD;border-radius:8px;margin-bottom:12px"><input type="checkbox" id="tdoc-ck"> 비용을 직접 내고 서류를 모두 제출하겠습니다</label>
+   <div class="row" style="justify-content:flex-end;gap:6px"><button class="btn sm" data-x="0">취소</button><button class="btn sm pri" data-x="1">확인하고 신청</button></div></div>`;
+  document.body.appendChild(box);
+  box.addEventListener('click',e=>{ const x=e.target.closest('[data-x]'); if(!x){ if(e.target===box) box.remove(); return; } if(x.dataset.x==='0'){ box.remove(); return; }
+    if(!box.querySelector('#tdoc-ck').checked){ toast('확인란에 체크해 주세요'); return; } tDocSet(); box.remove(); el.click(); }); }
 function viewTeacherAsst(){ const t=S.instructors.find(x=>x.id===S.ui.tAuth), pan=tAsstPanel(t), A=tLive().filter(r=>(r.aApps||[]).some(a=>a.tid===t.id)), mine=tLive().filter(r=>fa(r)===t.id&&r.status!=='cancel');
   return `<div class="stack tpage ${tMulti()?bzCls(curBiz()):''}">${tHead(t)}${tBizTabs(t)}${tOffBanner(t)}
    <ol class="tflow" aria-label="신청 진행 단계"><li class="on"><div><b><span class="tno">1</span>보조강사 수업 신청</b><span>모집 ${tLive().filter(r=>tInBiz(r)&&asOk(r)&&r.aOpen&&fi(r)!==t.id&&fa(r)!==t.id).length}개</span></div></li>
     <li><button data-act="tgo" data-v="tmine"><b><span class="tno">2</span>결과 기다리는 중</b><span>${A.filter(r=>fa(r)!==t.id&&r.aOpen).length}개 · 내 신청 보기 ›</span></button></li>
     <li><button data-act="tgo" data-v="tmine"><b><span class="tno">3</span>배치 확정 · 일정</b><span>${mine.length}개 · 일정 보기 ›</span></button></li></ol>
+   ${tDocsNotice(true)}
    ${pan||`<div class="panel stack"><b>지금 모집 중인 보조강사 수업이 없습니다.</b></div>`}
    ${tHelp(true)}</div>`; }
 function teacherDenied(){
@@ -4001,6 +4033,7 @@ function viewTeacher(){
    ${tBizTabs(t)}
    ${flow}
    ${tApplyBanner()}
+   ${tDocsNotice(false)}
    ${tTrainBanner(t)}
    ${tOffBanner(t)}
    <div class="hintbar">ⓘ <b>신청 방법</b> · 「자세히 · 신청」 → 수업일 확인 체크 → 「신청」 ${qt(['학교 이름을 눌러도 수업 정보가 열림','수업일에 모두 참여할 수 있어야 신청 가능','결과는 「내 신청 · 일정」에서 확인'])}</div>
@@ -8427,7 +8460,7 @@ document.addEventListener('click',async e=>{
     case 'tinfo-reset': { const x=S.instructors.find(t=>t.id==='t-info'); if(x){ x.email=''; x.progs=[]; delete x.fieldsSelf; delete x.fieldsReviewed; S.rows.forEach(r=>{ r.apps=r.apps.filter(a=>a.tid!=='t-info'); }); } toast('예시 강사 정보를 비웠습니다'); break; }
     case 'tfreview': { const t=S.instructors.find(x=>x.id===el.dataset.t); if(t){ t.fieldsReviewed=true; toast(t.name+' 강사 분야를 확인했습니다'); } break; }
     case 'taask': S.ui.taAsk=el.dataset.id||''; break;
-    case 'aapply': { const tid=S.ui.teacher; if(!canAsstNow()){ toast('지금은 보조강사 신청 기간이 아닙니다'); render(); return; } if(!r||!asOk(r)||!r.aOpen){ toast('지금은 신청할 수 없는 수업입니다'); render(); return; } const c=document.getElementById('asc-'+r.id); if(!c||!c.checked){ toast('수업일 참여 확인에 체크해 주세요'); return; } const cx=document.getElementById('asx-'+r.id); if(cx&&!cx.checked){ toast('배치 취소 안내 확인에 체크해 주세요'); return; } if(fi(r)===tid){ toast('이 수업의 주강사입니다'); return; } const cl=teacherClash(tid,r,true); if(cl.length){ toast(`${shortSch(cl[0].x.school)} ${clsName(cl[0].x)} 수업과 시간이 겹쳐 신청할 수 없습니다`); return; } r.aApps=r.aApps||[]; if(!r.aApps.some(a=>a.tid===tid)) r.aApps.push({tid,at:now(),note:((document.getElementById('asn-'+r.id)||{}).value||'').trim().slice(0,200)}); S.ui.taAsk=''; toast('보조강사로 신청했습니다'); break; }
+    case 'aapply': { const tid=S.ui.teacher; if(!canAsstNow()){ toast('지금은 보조강사 신청 기간이 아닙니다'); render(); return; } if(!r||!asOk(r)||!r.aOpen){ toast('지금은 신청할 수 없는 수업입니다'); render(); return; } const c=document.getElementById('asc-'+r.id); if(!c||!c.checked){ toast('수업일 참여 확인에 체크해 주세요'); return; } const cx=document.getElementById('asx-'+r.id); if(cx&&!cx.checked){ toast('배치 취소 안내 확인에 체크해 주세요'); return; } if(fi(r)===tid){ toast('이 수업의 주강사입니다'); return; } const cl=teacherClash(tid,r,true); if(cl.length){ toast(`${shortSch(cl[0].x.school)} ${clsName(cl[0].x)} 수업과 시간이 겹쳐 신청할 수 없습니다`); return; } if(!tDocAt()){ tDocAsk(el); return; } r.aApps=r.aApps||[]; if(!r.aApps.some(a=>a.tid===tid)) r.aApps.push({tid,at:now(),dc:tDocAt(),note:((document.getElementById('asn-'+r.id)||{}).value||'').trim().slice(0,200)}); S.ui.taAsk=''; toast('보조강사로 신청했습니다'); break; }
     case 'aunapply': { const tid=S.ui.teacher; if(!r) return; if(!canAsstNow()){ toast('보조강사 신청 기간이 아니라 신청을 취소할 수 없습니다'); render(); return; } if(fa(r)===tid){ toast('이미 배정된 수업입니다. 해당 수업의 운영 대학 담당자에게 문의해 주세요'); return; } r.aApps=(r.aApps||[]).filter(a=>a.tid!==tid); if(r.asst===tid){ r.asst=''; delete r.asstPend; } toast('보조강사 신청을 취소했습니다'); break; }
     case 'accadd': { const g=id=>(document.getElementById(id)||{}).value||'', d={biz:g('acc-biz'),org:g('acc-biz')==='anchor'?g('acc-org'):'',name:g('acc-name').trim(),pw:g('acc-pw'),pos:g('acc-pos').trim(),phone:g('acc-phone').trim(),chat:g('acc-chat').trim(),asOps:!!(document.getElementById('acc-ops')||{}).checked}; if(!d.name){ toast('관리자 이름을 적어 주세요'); return; } if(!d.pw) d.init=true; else if(d.pw.length<8){ toast('비밀번호는 8자 이상으로 정해 주세요 (비워 두면 최초 비밀번호 '+ADM_INIT_PW+')'); return; } if(d.chat&&!/^https?:[/][/]/.test(d.chat)){ toast('오픈채팅 링크는 https 주소로 넣어 주세요'); return; } adminAcc('add',d).then(()=>{ accOpsLocal(d); toast(`${bizOf(d.biz).name} 관리자 「${d.name}」 계정을 만들었습니다${d.init?` · 최초 비밀번호 ${ADM_INIT_PW}`:''}${d.asOps?' · 운영 담당자 연락처에도 넣었습니다':''}`); }).catch(()=>{}); return; }
     case 'accinfo': S.ui.accInfo=el.dataset.id||''; break;
@@ -8438,12 +8471,14 @@ document.addEventListener('click',async e=>{
     case 'accdel': S.ui.accDel=el.dataset.id; break;
     case 'accdelok': S.ui.accDel=''; adminAcc('del',{id:el.dataset.id}).then(()=>toast('계정을 지웠습니다')).catch(()=>{}); return;
     case 'tbiz': S.ui.tBiz=el.dataset.v; S.ui.tDetail=''; break;
+    case 'tdocopen': S.ui.tdocOpen=true; break;
+    case 'tdocclose': S.ui.tdocOpen=false; break;
     case 'tdetail': if(S.ui.tDetail!==el.dataset.id){ S.ui.tcxOpen=''; S.ui.unapAsk=''; } S.ui.tDetail=el.dataset.id; S.ui.tCompare=false; break;
     case 'tcompare': S.ui.tCompare=true; S.ui.tDetail=''; break;
     case 'tgo': S.ui.tDetail=''; S.ui.tCompare=false; goView(el.dataset.v); break;
     case 'trefresh': toast('최신 내용입니다'); break;
     case 'apply': { if(!canApplyNow(r)){ toast('지금은 강사 신청 기간이 아닙니다'); render(); return; } if(![...document.querySelectorAll('.aachk')].every(x=>x.checked)){ toast('신청 확인 문항에 모두 체크해 주세요'); return; } const bI=new Set(bunRows(r).map(x=>x.id)), cl=bunRows(r).flatMap(x=>teacherClash(S.ui.teacher,x).filter(o=>!bI.has(o.x.id))); if(cl.length){ toast(`${shortSch(cl[0].x.school)} ${clsName(cl[0].x)} 수업과 ${md(cl[0].days[0])} 등 ${cl[0].days.length}일 시간이 겹쳐 신청할 수 없습니다`); render(); return; }
-      if(r.apps.some(a=>a.tid===S.ui.teacher)) return; const note=(document.getElementById('an-'+r.id)||{}).value||''; const bg=bunRows(r); bg.forEach(x=>{ if(!x.apps.some(a=>a.tid===S.ui.teacher)) x.apps.push({tid:S.ui.teacher,at:now(),note:note.trim(),allDays:true,round:(S.applyWin||{}).round||'',bundle:bg.length>1?r.bundle.id:''}); }); toast(bg.length>1?`묶음 ${bg.length}개 수업을 함께 신청했습니다`:'수업을 신청했습니다'); break; }
+      if(r.apps.some(a=>a.tid===S.ui.teacher)) return; if(!tDocAt()){ tDocAsk(el); return; } const note=(document.getElementById('an-'+r.id)||{}).value||''; const bg=bunRows(r); bg.forEach(x=>{ if(!x.apps.some(a=>a.tid===S.ui.teacher)) x.apps.push({tid:S.ui.teacher,at:now(),dc:tDocAt(),note:note.trim(),allDays:true,round:(S.applyWin||{}).round||'',bundle:bg.length>1?r.bundle.id:''}); }); toast(bg.length>1?`묶음 ${bg.length}개 수업을 함께 신청했습니다`:'수업을 신청했습니다'); break; }
     case 'awedit': S.ui.awEdit=true; S.ui.awDraft=null; break;
     case 'awcancel': S.ui.awEdit=false; S.ui.awDraft=null; break;
     case 'awnext-old': { const w=awObj(), m=/^(\d+)차$/.exec(w.round||''); S.ui.awEdit=true; S.ui.awDraft={round:m?`${+m[1]+1}차`:'2차',from:'',to:'',onlyOpen:true}; break; }
