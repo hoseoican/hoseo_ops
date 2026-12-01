@@ -2385,7 +2385,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.196';
+const LIB_VER = '11.197';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -3575,7 +3575,7 @@ function asstSignupRead(){ const g=S.ui.tSignup, v=id=>((document.getElementById
 /* 신청 페이지 「제출 서류 · 비용 안내」(주강사 · 보조강사): 배정 뒤 낼 서류, 그 정보 · 서명으로 만들어 학교에 보내는 서류(빈 양식 보기), 검진비 등 본인 부담.
    시기마다 첫 신청 때 한 번 확인받고(tdoc), 신청 기록에 확인 시각(dc)을 남김. 확인한 뒤에는 한 줄로 접힘 */
 const TDOC_SUB=[['인적사항 · 이력 · 서명 · 증명사진'],['신분증 · 통장 사본'],['채용신체검사서','비용','건강검진결과서 대체 가능, 출강일 기준 1년 이내 유효'],['잠복결핵검사결과서','비용','유효기간 없음, 피검사'],['최종학력 졸업증명서','수수료'],['자격증 사본 · 경력증명서','해당자']];
-const TDOC_GEN=[['0','범죄경력조회 · 행정정보 이용 동의서','hwp'],['1','이력서','hwp'],['3','개인정보 수집 · 이용 및 제3자 제공 동의서','hwp'],['7','청렴서약서','hwp'],['8','성범죄 · 아동학대 수사여부 부존재 확인 서약서','hwp'],['9','개인정보 보안서약서(수탁자)','hwp'],['10','교육의 중립성 준수 서약서','hwpx'],['11','안전관리 서약서','hwp',1],['12','강사 서약서','hwp',1]];
+const TDOC_GEN=[['0','범죄경력조회 · 행정정보 이용 동의서','pdf'],['1','이력서','pdf'],['3','개인정보 수집 · 이용 및 제3자 제공 동의서','pdf'],['7','청렴서약서','pdf'],['8','성범죄 · 아동학대 수사여부 부존재 확인 서약서','pdf'],['9','개인정보 보안서약서(수탁자)','pdf'],['10','교육의 중립성 준수 서약서','pdf'],['11','안전관리 서약서','pdf',1],['12','강사 서약서','pdf',1]];
 const tDocKey = () => 'tdoc:'+curBiz()+':'+season().name+':'+S.ui.teacher;
 function tDocAt(){ let v=0; try{ v=+localStorage.getItem(tDocKey())||0; }catch(e){} if(v) return v;
   const t=S.ui.teacher, a=tLive().flatMap(r=>[...(r.apps||[]),...(r.aApps||[])]).find(a=>a.tid===t&&a.dc); return a?a.dc:0; }
@@ -3584,14 +3584,14 @@ function tDocsNotice(A){ const at=tDocAt(), open=S.ui.tdocOpen!=null?S.ui.tdocOp
   if(!open) return `<div class="panel row small" style="gap:8px;padding:8px 12px;flex-wrap:wrap"><b>제출 서류 · 비용 안내</b><span class="muted">배정되면 강사 서류 제출 · 검진비 등은 본인 부담${at?` · ${md(new Date(at).toISOString().slice(0,10))} 확인함`:''}</span><button class="lnk" data-act="tdocopen" style="margin-left:auto">펼치기</button></div>`;
   const tag=(t,c)=>`<span style="font-size:11px;padding:1px 6px;border-radius:6px;margin-left:4px;${c==='g'?'background:#F1EFE8;color:#5F5E5A':'background:#FCEBEB;color:#A32D2D'}">${t}</span>`;
   const sub=TDOC_SUB.map((x,i)=>{ const g=x[0].indexOf('졸업')>=0&&A; return `<li style="padding:4px 0;border-top:${i?'1px solid #F1E4C8':'0'}"><span class="muted" style="display:inline-block;min-width:18px">${i+1}</span>${esc(x[0])}${g?tag('보조강사는 선택','g'):x[1]?tag(x[1],x[1]==='해당자'?'g':''):''}${x[2]?`<div class="small muted" style="margin-left:18px">${esc(x[2])}</div>`:''}</li>`; }).join('');
-  const gen=TDOC_GEN.filter(x=>!(A&&x[3])).map((x,i)=>`<li class="row" style="gap:6px;padding:4px 0;border-top:${i?'1px solid #EEE':'0'}"><span class="muted" style="display:inline-block;min-width:18px">${x[0]}</span><span style="flex:1">${esc(x[1])}${x[3]?' <span class="small muted">(해당 시)</span>':''}</span>${pg?`<a class="lnk small" href="docs/blank/f${x[0]}.${x[2]}" download="${x[0]}. ${esc(x[1])}.${x[2]}">양식 보기</a>`:''}</li>`).join('');
+  const gen=TDOC_GEN.filter(x=>!(A&&x[3])).map((x,i)=>`<li class="row" style="gap:6px;padding:4px 0;border-top:${i?'1px solid #EEE':'0'}"><span class="muted" style="display:inline-block;min-width:18px">${x[0]}</span><span style="flex:1">${esc(x[1])}${x[3]?' <span class="small muted">(해당 시)</span>':''}</span>${pg?`<a class="lnk small" href="docs/blank/f${x[0]}.${x[2]}" target="_blank" rel="noopener">양식 보기</a>`:''}</li>`).join('');
   return `<div class="panel" style="padding:12px 14px">
    <div class="row" style="justify-content:space-between;gap:8px;margin-bottom:8px"><b>제출 서류 · 비용 안내</b>${at?`<button class="lnk small" data-act="tdocclose">접기</button>`:''}</div>
    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">
     <div style="border:1px solid #EFD9A8;background:#FFF8EA;border-radius:10px;padding:10px 12px"><b style="color:#854F0B">배정되면 내야 하는 서류</b><ul style="list-style:none;margin:6px 0 0;padding:0;font-size:13px">${sub}</ul>
      <div class="small" style="margin-top:8px;line-height:1.6">검진비 · 발급 수수료 등 서류 준비에 드는 <b>비용은 본인 부담</b>이며, 사업단에서 따로 지원하지 않습니다. 서류를 모두 낼 수 있는 분만 신청해 주세요.</div></div>
     <details style="border:1px solid #E5E5E5;border-radius:10px;padding:10px 12px;align-self:start"><summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b style="color:var(--ink,#222)">학교에 보내는 서류 ${TDOC_GEN.filter(x=>!(A&&x[3])).length}가지</b> <span class="small muted">· 제출하신 정보와 서명으로 만듭니다</span></span><span class="small" style="color:#89171A;font-weight:600;white-space:nowrap">보기 ▾</span></summary><ul style="list-style:none;margin:6px 0 0;padding:0;font-size:13px">${gen}</ul>
-     <div class="small muted" style="margin-top:6px">${pg?'양식은 한글(.hwp) 파일입니다. ':''}내 정보가 들어간 서류는 서류 제출 페이지에서 미리 받아 볼 수 있습니다.</div></details>
+     <div class="small muted" style="margin-top:6px">${pg?'「양식 보기」는 빈 양식(PDF)입니다. ':''}내 정보가 들어간 서류는 서류 제출 페이지에서 미리 받아 볼 수 있습니다.</div></details>
    </div></div>`; }
 function tDocAsk(el){ const box=document.createElement('div');
   box.setAttribute('style','position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9000;padding:16px');
