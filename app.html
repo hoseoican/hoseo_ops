@@ -2396,7 +2396,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.200';
+const LIB_VER = '11.201';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -3668,6 +3668,7 @@ function viewTeacherAsst(){ const t=S.instructors.find(x=>x.id===S.ui.tAuth), pa
     <li><button data-act="tgo" data-v="tmine"><b><span class="tno">2</span>결과 기다리는 중</b><span>${A.filter(r=>fa(r)!==t.id&&r.aOpen).length}개 · 내 신청 보기 ›</span></button></li>
     <li><button data-act="tgo" data-v="tmine"><b><span class="tno">3</span>배치 확정 · 일정</b><span>${mine.length}개 · 일정 보기 ›</span></button></li></ol>
    ${tDocsNotice(true)}
+   ${tTrainBanner(t)}
    ${pan||`<div class="panel stack"><b>지금 모집 중인 보조강사 수업이 없습니다.</b></div>`}
    ${tHelp(true)}</div>`; }
 function teacherDenied(){
@@ -4174,7 +4175,7 @@ function viewTeacher(){
     <li class="on"><div><b><span class="tno">1</span>수업 선택 · 신청</b><span>${canApplyNow()?`지금 신청할 수 있는 수업 ${can}개${all.length!==can?` · 모집 중 ${all.length}개`:''}`:`${applyState().st==='before'?'신청 기간 전':'신청 마감'} · 모집 수업 ${all.length}개`}</span></div></li>
     <li><button data-act="tgo" data-v="tmine"><b><span class="tno">2</span>결과 기다리는 중</b><span>${waiting}개 · 내 신청 보기 ›</span></button></li>
     <li><button data-act="tgo" data-v="tmine"><b><span class="tno">3</span>배정 확정 · 수업 일정</b><span>${assigned.length}개 · 일정 보기 ›</span></button></li></ol>`;
-  if(!all.length) return `<div class="stack tpage ${tMulti()?bzCls(curBiz()):''}">${tHead(t)}${tBizTabs(t)}${tOffBanner(t)}${flow}
+  if(!all.length) return `<div class="stack tpage ${tMulti()?bzCls(curBiz()):''}">${tHead(t)}${tBizTabs(t)}${tOffBanner(t)}${flow}${tTrainBanner(t)}
    <div class="panel stack"><b>지금 모집 중인 수업이 없습니다.</b>${applied.length||assigned.length?'<div><button class="btn sm" data-act="tgo" data-v="tmine">내 신청 · 일정 보기</button></div>':''}</div></div>`;
   return `<div class="stack tpage ${tMulti()?bzCls(curBiz()):''}">
    ${tHead(t)}
@@ -9354,7 +9355,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.200';
+const APP_VER = '11.201';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
