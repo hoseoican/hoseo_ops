@@ -2396,7 +2396,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.193';
+const LIB_VER = '11.194';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -8914,7 +8914,7 @@ document.addEventListener('change',e=>{
   if((t.id&&t.id.startsWith('ie-'))||t.dataset.ief!=null) return; /* 강사 수정 칸: 저장 버튼을 누를 때 읽음 */
   if(['if-region','if-field','if-kind','if-pin'].includes(t.id)){ S.ui.if={...(S.ui.if||{}),[t.id.slice(3)]:t.value}; render(); return; }
   if(t.id==='mts'){ S.ui.mts=t.value; render(); return; }
-  if(t.dataset&&t.dataset.trc!=null&&S.ui.trPend){ const P=S.ui.trPend; P.cmap={...(P.cmap||{}),[t.dataset.trc]:t.value}; render(); return; }
+  if(t.dataset&&t.dataset.trc!=null&&S.ui.trPend){ const P=S.ui.trPend; P.cmap={...(P.cmap||{}),[t.dataset.trc]:t.value}; return; }   /* 다시 그리지 않음: 목록 스크롤 · 순서를 그대로 두고 값만 기억(반영할 때 씀) */
   if(t.dataset&&t.dataset.adj&&S.ui.adj){ const d=S.ui.adj.d[t.dataset.adj]=S.ui.adj.d[t.dataset.adj]||{}; d[t.dataset.k]=t.value; renderLayer(); return; }
   if(t.id==='adj-why'&&S.ui.adj){ S.ui.adj.why=t.value; return; }
   if(t.id==='aw-kind'){ S.ui.awKind=t.value; S.ui.awDraft=null; render(); return; }
@@ -9290,7 +9290,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.193';
+const APP_VER = '11.194';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
