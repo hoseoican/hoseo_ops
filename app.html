@@ -2396,7 +2396,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.198';
+const LIB_VER = '11.199';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -3289,7 +3289,7 @@ function fillPanel(rs){
    ${L.length?`<div class="tw"><table><thead><tr><th>${W}</th><th>프로그램 · 기간</th><th>학년 *</th></tr></thead><tbody>${L.map(r=>{ const d=F[r.id], bad=d.gk==='mix'&&d.ga&&d.gb&&gradeMiss(d);
      return `<tr><td><b>${esc(clsName(r))}</b>${r.gradeSrc||r.grade?`<div class="small muted">신청 내용: ${esc(r.gradeSrc!=null?r.gradeSrc:r.grade)||'-'}</div>`:''}</td><td class="small">${esc(prog(r.prog).name)}<div class="muted">${md(r.start)}~${md(r.end)} ${daysTxt(r.days)}</div></td>
       <td><div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><select data-gf="gk" data-r="${r.id}" aria-label="${esc(clsName(r))} 학년"><option value="">골라 주세요</option>${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${String(d.gk)===String(n)?'selected':''}>${n}학년</option>`).join('')}<option value="mix" ${d.gk==='mix'?'selected':''}>혼합학년</option></select>
-       ${d.gk==='mix'?`<span class="row" style="gap:4px;align-items:center;white-space:nowrap"><input data-gf="ga" data-r="${r.id}" type="number" inputmode="numeric" min="1" max="5" value="${esc(d.ga)}" placeholder="1" style="width:56px" aria-label="시작 학년">학년 ~<input data-gf="gb" data-r="${r.id}" type="number" inputmode="numeric" min="2" max="6" value="${esc(d.gb)}" placeholder="3" style="width:56px" aria-label="끝 학년">학년</span>`:''}</div>${bad?'<div class="small lv-warn">앞 학년이 뒤 학년보다 작게 입력해 주세요</div>':''}</td></tr>`; }).join('')}</tbody></table></div>`:''}
+       ${d.gk==='mix'?`<span class="row" style="gap:4px;align-items:center;white-space:nowrap"><input data-gf="ga" data-r="${r.id}" type="text" inputmode="numeric" maxlength="1" autocomplete="off" min="1" max="5" value="${esc(d.ga)}" placeholder="1" style="width:56px" aria-label="시작 학년">학년 ~<input data-gf="gb" data-r="${r.id}" type="text" inputmode="numeric" maxlength="1" autocomplete="off" min="2" max="6" value="${esc(d.gb)}" placeholder="3" style="width:56px" aria-label="끝 학년">학년</span>`:''}</div>${bad?'<div class="small lv-warn">앞 학년이 뒤 학년보다 작게 입력해 주세요</div>':''}</td></tr>`; }).join('')}</tbody></table></div>`:''}
    <div class="row"><button class="btn pri sm" data-act="gfill">입력 내용 저장</button></div></div>`;
 }
 function viewSchool(){
@@ -3471,7 +3471,7 @@ function schoolCard(r,idx,tot){
       ${FF.label.on?`<label class="f">${L('label')}<input id="${id('label')}" data-r="${r.id}" data-top="label" value="${esc(r.label)}" placeholder="예: 돌봄1반" ${lock?'disabled':''}></label>`:''}
       ${FF.room.on?`<label class="f">${L('room')}<input id="${id('room')}" data-r="${r.id}" data-f="room" value="${esc(sc.room)}" placeholder="${esc(r.room)}" ${lock?'disabled':''}></label>`:''}
       ${FF.grade&&FF.grade.on?`<label class="f">${L('grade')}<select id="${id('gk')}" data-r="${r.id}" data-g="gk" ${lock?'disabled':''}><option value="">골라 주세요</option>${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${String(sc.gk)===String(n)?'selected':''}>${n}학년</option>`).join('')}<option value="mix" ${sc.gk==='mix'?'selected':''}>혼합학년</option></select></label>
-      ${sc.gk==='mix'?`<label class="f">혼합학년 범위${FF.grade.req?' *':''}<span class="row" style="gap:6px;align-items:center;flex-wrap:nowrap;white-space:nowrap"><input id="${id('ga')}" data-r="${r.id}" data-g="ga" type="number" inputmode="numeric" min="1" max="5" step="1" value="${esc(sc.ga??'')}" placeholder="1" style="width:64px" aria-label="시작 학년" ${lock?'disabled':''}><span style="white-space:nowrap">학년 ~</span><input id="${id('gb')}" data-r="${r.id}" data-g="gb" type="number" inputmode="numeric" min="2" max="6" step="1" value="${esc(sc.gb??'')}" placeholder="3" style="width:64px" aria-label="끝 학년" ${lock?'disabled':''}><span>학년</span></span>${sc.ga&&sc.gb&&gradeMiss(sc)?'<span class="small lv-warn">1~6 사이 숫자로, 앞 학년이 뒤 학년보다 작게 입력해 주세요</span>':''}</label>`:''}`:''}
+      ${sc.gk==='mix'?`<label class="f">혼합학년 범위${FF.grade.req?' *':''}<span class="row" style="gap:6px;align-items:center;flex-wrap:nowrap;white-space:nowrap"><input id="${id('ga')}" data-r="${r.id}" data-g="ga" type="text" inputmode="numeric" maxlength="1" autocomplete="off" min="1" max="5" step="1" value="${esc(sc.ga??'')}" placeholder="1" style="width:64px" aria-label="시작 학년" ${lock?'disabled':''}><span style="white-space:nowrap">학년 ~</span><input id="${id('gb')}" data-r="${r.id}" data-g="gb" type="text" inputmode="numeric" maxlength="1" autocomplete="off" min="2" max="6" step="1" value="${esc(sc.gb??'')}" placeholder="3" style="width:64px" aria-label="끝 학년" ${lock?'disabled':''}><span>학년</span></span>${sc.ga&&sc.gb&&gradeMiss(sc)?'<span class="small lv-warn">1~6 사이 숫자로, 앞 학년이 뒤 학년보다 작게 입력해 주세요</span>':''}</label>`:''}`:''}
       ${FF.count.on?`<label class="f">${L('count')}<input id="${id('count')}" data-r="${r.id}" data-f="count" type="number" min="0" value="${esc(sc.count)}" placeholder="${r.expected}" ${lock?'disabled':''}></label>`:''}
       ${FF.multi.on?`<label class="f">${L('multi')}<input id="${id('multi')}" data-r="${r.id}" data-f="multi" type="number" min="0" value="${esc(sc.multi)}" ${lock?'disabled':''}></label>`:''}
       ${FF.sp.on?`<label class="f">${L('sp')}<select id="${id('spYn')}" data-r="${r.id}" data-f="spYn" ${lock?'disabled':''}><option value="">골라 주세요</option><option value="no" ${sc.spYn==='no'?'selected':''}>없음</option><option value="yes" ${sc.spYn==='yes'?'selected':''}>있음</option></select></label>
@@ -8771,6 +8771,8 @@ document.addEventListener('click',async e=>{
   }
   render();
 });
+/* 혼합학년 칸: 누르면 글자가 선택돼서 새 숫자를 치면 바로 바뀜 */
+document.addEventListener('focusin',e=>{ const t=e.target; if(t&&t.dataset&&(t.dataset.g==='ga'||t.dataset.g==='gb'||t.dataset.gf==='ga'||t.dataset.gf==='gb')&&t.select) setTimeout(()=>{ try{ t.select(); }catch(_){} },0); });
 document.addEventListener('input',e=>{
   if(e.target&&e.target.id==='jf-find'){ const q=e.target.value.replace(/\s/g,''), box=document.getElementById('jf-found'); if(!box) return;
     if(q.length<1){ box.innerHTML=''; return; }
@@ -8793,8 +8795,8 @@ document.addEventListener('input',e=>{
   if(t.dataset.c&&/^addr(Do|Si|Rest)$/.test(t.dataset.c)){ const c=contactOf(S.ui.school), k=t.dataset.c; c[k]=t.value; if(k==='addrDo') c.addrSi=t.value==='세종특별자치시'?'세종시':''; c.addr=addrJoin(c); delete c.addrFrom; delete c.example; if(needArea()){ const sh=DO_SHORT[c.addrDo]; if(sh&&(AREA_MAP[sh]||[]).includes(c.addrSi)){ c.area=sh+' '+c.addrSi; delete c.areaEtc; } } save(); if(t.tagName==='SELECT') render(); return; }
   if(t.dataset.fa){ const k=t.dataset.fa, d=S.ui.fillAddr=S.ui.fillAddr||{}; d[k]=t.value; if(k==='addrDo') d.addrSi=t.value==='세종특별자치시'?'세종시':''; if(t.tagName==='SELECT') render(); return; }
   if(t.dataset.c&&t.type!=='radio'&&t.type!=='checkbox'){ const c=contactOf(S.ui.school); c[t.dataset.c]=t.value; if(t.dataset.c==='nameFix'){ const v=t.value.replace(/\s+/g,' ').trim(); c.nameFix=v&&v!==S.ui.school?v:''; } delete c.example; save(); return; }
-  if(t.dataset.gf&&t.tagName!=='SELECT'){ const v=String(t.value).replace(/\D/g,'').slice(0,1); if(t.value!==v) t.value=v; ((S.ui.fill=S.ui.fill||{})[t.dataset.r]=S.ui.fill[t.dataset.r]||{})[t.dataset.gf]=v; return; }
-  if(t.dataset.r&&t.dataset.g&&t.tagName!=='SELECT'){ const x=R(t.dataset.r), v=String(t.value).replace(/\D/g,'').slice(0,1); if(t.value!==v) t.value=v; x.sc[t.dataset.g]=v; gradeApply(x); save(); return; }
+  if(t.dataset.gf&&t.tagName!=='SELECT'){ const v=String(t.value).replace(/[^1-6]/g,'').slice(-1); if(t.value!==v) t.value=v; ((S.ui.fill=S.ui.fill||{})[t.dataset.r]=S.ui.fill[t.dataset.r]||{})[t.dataset.gf]=v; return; }
+  if(t.dataset.r&&t.dataset.g&&t.tagName!=='SELECT'){ const x=R(t.dataset.r), v=String(t.value).replace(/[^1-6]/g,'').slice(-1); if(t.value!==v) t.value=v; x.sc[t.dataset.g]=v; gradeApply(x); save(); return; }
   if(t.dataset.r&&t.dataset.f&&t.tagName!=='SELECT'){ R(t.dataset.r).sc[t.dataset.f]=t.value; save(); return; }
   if(t.dataset.treg&&S.ui.tReg){ S.ui.tReg[t.dataset.treg]=t.value; return; }
   if(t.dataset.jf&&t.type!=='radio'&&t.type!=='checkbox'){ (S.ui.jf=S.ui.jf||{})[t.dataset.jf]=t.value; return; }
@@ -8962,8 +8964,10 @@ document.addEventListener('change',e=>{
   else if(r&&t.dataset.ver){ r.verified[t.dataset.ver]=t.checked; }
   else if(r&&t.dataset.sch){ const k=t.dataset.sch; if(k==='start'||k==='end'){ r[k]=t.value; r.edited.date=true; } else { const m=toMin(t.value); if(m!=null){ r[k]=m; r.edited.time=true; } } }
   else if(r&&t.dataset.dow){ const d=+t.dataset.dow; r.days=t.type==='radio'?[d]:t.checked?[...new Set([...r.days,d])].sort():r.days.filter(x=>x!==d); r.edited.days=true; }
-  else if(t.dataset.gf){ const d=((S.ui.fill=S.ui.fill||{})[t.dataset.r]=S.ui.fill[t.dataset.r]||{}), k=t.dataset.gf; d[k]=k==='gk'?t.value:String(t.value).replace(/\D/g,'').slice(0,1); if(k==='gk'&&t.value!=='mix'){ d.ga=''; d.gb=''; } }
-  else if(r&&t.dataset.g){ const k=t.dataset.g; r.sc[k]=k==='gk'?t.value:String(t.value).replace(/\D/g,'').slice(0,1); if(k==='gk'&&t.value!=='mix'){ r.sc.ga=''; r.sc.gb=''; } gradeApply(r); }
+  else if(t.dataset.gf&&t.dataset.gf!=='gk'){ return; }   /* 혼합학년 숫자 칸: 입력 때 이미 저장. 여기서 다시 그리면 옆 칸을 누른 것이 사라짐 */
+  else if(r&&t.dataset.g&&t.dataset.g!=='gk'){ save(); return; }
+  else if(t.dataset.gf){ const d=((S.ui.fill=S.ui.fill||{})[t.dataset.r]=S.ui.fill[t.dataset.r]||{}), k=t.dataset.gf; d[k]=k==='gk'?t.value:String(t.value).replace(/[^1-6]/g,'').slice(-1); if(k==='gk'&&t.value!=='mix'){ d.ga=''; d.gb=''; } }
+  else if(r&&t.dataset.g){ const k=t.dataset.g; r.sc[k]=k==='gk'?t.value:String(t.value).replace(/[^1-6]/g,'').slice(-1); if(k==='gk'&&t.value!=='mix'){ r.sc.ga=''; r.sc.gb=''; } gradeApply(r); }
   else if(r&&t.dataset.f){ r.sc[t.dataset.f]=t.value; }
   else if(r&&t.dataset.q){ r.sc.req[t.dataset.q]=t.checked; }
   else if(r&&t.dataset.top){ r.label=t.value; }
@@ -9290,7 +9294,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.198';
+const APP_VER = '11.199';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
