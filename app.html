@@ -638,6 +638,10 @@ table.mtt td{vertical-align:top}
 .ackb-done{font-size:13px;color:#b45309}
 .ack{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
 .ack.ok{background:#e7f6ec;color:#15803d}.ack.bad{background:#fdecec;color:#b91c1c}.ack.warn{background:#fff4e0;color:#b45309}.ack.mute{background:#eef0f3;color:#5b6472}
+.ackbar button.ack{border:1px solid transparent;cursor:pointer;font:inherit;font-size:12px;font-weight:700}
+.ackbar button.ack:hover{border-color:currentColor}
+.ackbar button.ack.on{border-color:currentColor;box-shadow:0 0 0 1px currentColor inset}
+.ack.all{background:#fff;color:#374151;border-color:var(--line)!important}.ack.all.on{background:#1f2937;color:#fff;box-shadow:none}
 .ack-note{font-size:12px;color:#b91c1c;margin-top:2px}
 .ackbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
 .trb{border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:0 10px 10px 0;background:var(--surface);padding:12px 14px;font-size:13.5px;line-height:1.55}.trb.warn{border-left-color:#B26A00}.trb.bad{border-left-color:#B42318}.trb.ok{border-left-color:#1E7B4F}
@@ -2407,7 +2411,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.204';
+const LIB_VER = '11.205';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -3109,7 +3113,7 @@ function instSmsBody(kind){ const k=kind==='asst'?'asst':'main', kk=k==='asst'?'
    ${S.ui.smsTpl===k?smsTplPanel():''}
    ${ackBar(k)}
    ${L.length?`<div class="row small" style="gap:6px"><button class="lnk" data-act="issel" data-k="${k}" data-v="un">보낼 차례만 선택</button><button class="lnk" data-act="issel" data-k="${k}" data-v="all">모두 선택</button><button class="lnk" data-act="issel" data-k="${k}" data-v="none">선택 해제</button></div>
-   <div class="tw" style="max-height:440px;overflow:auto"><table><thead><tr><th style="width:30px"><input type="checkbox" data-act="issel" data-k="${k}" data-v="${P.length===L.length?'none':'all'}" ${P.length===L.length?'checked':''} aria-label="모두 선택"></th><th>강사</th><th>휴대폰</th><th>배치 학급</th><th>문자</th><th>강사 확인</th></tr></thead><tbody>${L.map(x=>{ const s=smsSentOf(key(x))||ackSentLab(x), on=isOn(kk,x); return `<tr class="${on?'':'muted'}"><td><input type="checkbox" data-act="isone" data-k="${k}" data-v="${esc(x.t.id)}" ${on?'checked':''} aria-label="${esc(x.t.name)} 받는 사람"></td><td class="nowrap"><b>${esc(x.t.name)}</b></td><td class="mono small">${esc(mobileOf(x.t.phone)||'없음')}</td><td class="small">${x.items.map(({r})=>`${esc(shortSch(r.school))} ${esc(clsName(r))}`).join(', ')}</td><td class="small">${s?`<span class="lv-ok">보냄 ${esc(s)}</span>`:'<span class="lv-crit">보낼 차례</span>'}</td><td class="small">${ackCell(x,k)}</td></tr>`; }).join('')}</tbody></table></div>`:`<div class="muted small">${k==='asst'?'확정된 보조강사가 아직 없습니다.':'배치 확정된 강사가 아직 없습니다.'}</div>`}`; }
+   <div class="tw" style="max-height:440px;overflow:auto"><table><thead><tr><th style="width:30px"><input type="checkbox" data-act="issel" data-k="${k}" data-v="${P.length===L.length?'none':'all'}" ${P.length===L.length?'checked':''} aria-label="모두 선택"></th><th>강사</th><th>휴대폰</th><th>배치 학급</th><th>문자</th><th>강사 확인</th></tr></thead><tbody>${ackShown(k,L).length?'':`<tr><td colspan="6" class="muted small">이 조건에 맞는 강사가 없습니다.</td></tr>`}${ackShown(k,L).map(x=>{ const s=smsSentOf(key(x))||ackSentLab(x), on=isOn(kk,x); return `<tr class="${on?'':'muted'}"><td><input type="checkbox" data-act="isone" data-k="${k}" data-v="${esc(x.t.id)}" ${on?'checked':''} aria-label="${esc(x.t.name)} 받는 사람"></td><td class="nowrap"><b>${esc(x.t.name)}</b></td><td class="mono small">${esc(mobileOf(x.t.phone)||'없음')}</td><td class="small">${x.items.map(({r})=>`${esc(shortSch(r.school))} ${esc(clsName(r))}`).join(', ')}</td><td class="small">${s?`<span class="lv-ok">보냄 ${esc(s)}</span>`:'<span class="lv-crit">보낼 차례</span>'}</td><td class="small">${ackCell(x,k)}</td></tr>`; }).join('')}</tbody></table></div>`:`<div class="muted small">${k==='asst'?'확정된 보조강사가 아직 없습니다.':'배치 확정된 강사가 아직 없습니다.'}</div>`}`; }
 /* 강사 단톡방 안내 문구: 열려 있거나 예정된 신청 기간 · 시기 · 주/보조 구분 · 모집 학급 · 신청 링크를 넣은 공지 글. 복사하거나 .txt로 다운로드 */
 function gcInfo(role){ const A=role==='asst', w=A?(S.asstWin||{}):awObj(), st=A?asstState().st:winSt(w).st;
   const rec=A?matchRows().filter(r=>r.aOpen&&!fa(r)&&r.status!=='cancel'):matchRows().filter(r=>r.status==='recruit'&&!r.inst);
@@ -4184,6 +4188,9 @@ function ackCell(x,k){ const s=ackX(x), id=esc(x.t.id), rb=lab=>`<button class="
   if(s.k==='resend') return `<span class="ack warn">재안내 필요</span> <span class="muted">${s.h}시간${reN}</span> ${rb('재안내')}`;
   return `<span class="ack bad">전화 필요</span> <span class="muted">${s.h}시간${reN}</span> ${rb('재안내')}`;
 }
+const ACK_F = {ok:['ok'],un:['pre','wait','resend','call'],no:['no'],call:['call'],resend:['resend']};
+const ackF = k => ACK_F[(S.ui.ackF||{})[k]] ? (S.ui.ackF||{})[k] : '';
+const ackShown = (k,L) => { const f=ackF(k); return f?L.filter(x=>ACK_F[f].includes(ackX(x).k)):L; };
 const ackNeed = k => instSmsList(k==='asst'?'asst':undefined).filter(x=>['wait','resend','call'].includes(ackX(x).k));
 function ackReText(x,kind){ const L=x.items.filter(i=>ackLive(i.r)&&ackOf(i.r,x.t.id).v!=='ok').map(({r})=>`- ${r.school} ${clsName(r)} (${md(r.start)}~)`).join('\n');
   const url=S.webAppUrl?S.webAppUrl+(kind==='asst'?'?r=asst':'?r=teacher')+(curBiz()!=='anchor'?'&b='+curBiz():''):'';
@@ -4198,8 +4205,9 @@ async function ackReXlsx(k,list){ await orgNotesLoad(true); const A=k==='asst', 
   if(okd){ list.forEach(x=>ackMark(x.t.id,x.items.map(i=>i.r),true)); render(); } }
 function ackBar(k){ const L=instSmsList(k==='asst'?'asst':undefined); if(!L.length) return '';
   const st=L.map(ackX), c=kk=>st.filter(s=>s.k===kk).length, need=ackNeed(k);
-  const pill=(kk,lab,cls)=>c(kk)?`<span class="ack ${cls}">${lab} ${c(kk)}</span>`:'';
-  return `<div class="ackbar"><b>강사 확인</b> ${pill('ok','확인','ok')}${pill('no','일정 불가','bad')}${pill('call','전화 필요','bad')}${pill('resend','재안내 필요','warn')}${pill('wait','미확인','mute')}${pill('pre','안내 전','mute')}
+  const f=ackF(k), n=kk=>st.filter(s=>ACK_F[kk].includes(s.k)).length;
+  const pill=(kk,lab,cls)=>n(kk)?`<button class="ack ${cls}${f===kk?' on':''}" data-act="ackf" data-k="${k}" data-v="${kk}" aria-pressed="${f===kk}">${lab} ${n(kk)}</button>`:'';
+  return `<div class="ackbar"><b>강사 확인</b> <button class="ack all${f?'':' on'}" data-act="ackf" data-k="${k}" data-v="" aria-pressed="${!f}">전체 ${L.length}</button>${pill('ok','확인','ok')}${pill('un','미확인','mute')}${pill('no','일정 불가','bad')}${pill('call','전화 필요','bad')}${pill('resend','재안내 필요','warn')}
     <span style="margin-left:auto" class="row" ><button class="btn sm" data-act="ackrexl" data-k="${k}" ${need.length?'':'disabled'}>미확인 재안내 엑셀 (${need.length}명)</button>${smsBrBtn('ackresms',need.length,`미확인 재안내 문자 (${need.length}명)`,`data-k="${k}"`)}</span></div>`; }
 /* 매칭 화면 상단 알림: 일정 불가 · 전화 필요 */
 function ackAlert(){ const bad=[], call=[]; ['main','asst'].forEach(k=>instSmsList(k==='asst'?'asst':undefined).forEach(x=>{ const s=ackX(x); if(s.k==='no') bad.push([k,x,s]); else if(s.k==='call') call.push([k,x,s]); }));
@@ -8272,12 +8280,13 @@ document.addEventListener('click',async e=>{
     case 'jxls': joinXlsx(); return;
     case 'instsms': instSmsXlsx(); return;
     case 'isone': { const k=el.dataset.k; S.ui.isSel={...(S.ui.isSel||{}),[k+':'+el.dataset.v]:el.checked}; break; }
-    case 'issel': { const k=el.dataset.k, kk=k==='asst'?'asst':undefined, v=el.dataset.v, M={...(S.ui.isSel||{})}; instSmsList(kk).forEach(x=>{ M[k+':'+x.t.id]=v==='all'?true:v==='none'?false:!smsSentOf(isKey(kk,x.t.id)); }); S.ui.isSel=M; break; }
+    case 'issel': { const k=el.dataset.k, kk=k==='asst'?'asst':undefined, v=el.dataset.v, M={...(S.ui.isSel||{})}; ackShown(k,instSmsList(kk)).forEach(x=>{ M[k+':'+x.t.id]=v==='all'?true:v==='none'?false:!smsSentOf(isKey(kk,x.t.id)); }); S.ui.isSel=M; break; }
     case 'smsjoin': { const q=joinCur(joinReqs().find(x=>x.id===el.dataset.id)); if(q) smsBrSend([joinSmsJob(q)],'접속 승인'); return; }
     case 'smsjoinsel': smsBrSend(joinLatest(true).filter(q=>smsTo(q)).map(joinSmsJob),'접속 승인'); return;
     case 'ackre1': case 'ackpre': { const k=el.dataset.k==='asst'?'asst':'', x=instSmsList(k||undefined).find(y=>y.t.id===el.dataset.v); if(!x) return;
       if(a==='ackpre'){ ackMark(x.t.id,x.items.map(i=>i.r)); toast(`${x.t.name} 강사를 배치 안내함으로 표시했습니다`); break; }
       if(SMS_BR.on&&!S.adminOrg){ smsBrSend(ackReJobs(k,[x]),'배치 확인 재안내'); return; } ackReXlsx(k,[x]); return; }
+    case 'ackf': { const k=el.dataset.k, v=el.dataset.v||''; S.ui.ackF={...(S.ui.ackF||{}),[k]:ackF(k)===v?'':v}; break; }
     case 'ackrexl': { const k=el.dataset.k==='asst'?'asst':''; ackReXlsx(k,ackNeed(k)); return; }
     case 'ackresms': { const k=el.dataset.k==='asst'?'asst':''; smsBrSend(ackReJobs(k,ackNeed(k)),'배치 확인 재안내'); return; }
     case 'smsinst': { const k=el.dataset.k==='asst'?'asst':''; docRosterLoad().then(()=>smsBrSend(instSmsJobs(k),k?'보조강사 배치':'강사 배치')); return; }
@@ -9449,7 +9458,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.204';
+const APP_VER = '11.205';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
