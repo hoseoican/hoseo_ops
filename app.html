@@ -2479,7 +2479,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.229';
+const LIB_VER = '11.230';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -3176,12 +3176,12 @@ function cdPanel(fin){ const u=S.ui, f=u.cdF||'due', q=String(u.cdQ||'').trim(),
    ${L.length?`<div class="tw" style="max-height:560px;overflow:auto"><table class="noenh"><thead><tr><th>학교 · 학급</th><th>주강사</th><th>구분</th><th>수업 기간</th>${CDOCS.map(([,l])=>`<th class="nowrap">${l}</th>`).join('')}<th>제출</th></tr></thead><tbody>${L.map(r=>{ const need=cdNeed(r), D=r.cdocs||{}, got=need.filter(k=>D[k]).length, due=cdDue(r);
      return `<tr><td><b>${esc(shortSch(r.school))}</b> ${esc(clsName(r))}<div class="small muted">${esc((prog(r.prog)||{}).name||'')}</div></td><td class="nowrap">${esc(instName(r.inst))}</td><td class="nowrap">${rowVac(r)?'방학 중':'학기 중'}</td><td class="nowrap mono small">${md(r.start)}~${md(r.end)}${due?'':'<div class="muted">진행 중</div>'}</td>${CDOCS.map(([k,l])=>need.includes(k)?`<td><label class="row" style="gap:4px;margin:0"><input type="checkbox" data-act="cdtog" data-id="${r.id}" data-k="${k}" ${D[k]?'checked':''} aria-label="${esc(l)} 제출">${D[k]?`<span class="small muted">${esc(md(D[k]))}</span>`:''}</label></td>`:'<td class="muted">-</td>').join('')}<td class="nowrap"><span class="${got===need.length?'lv-ok':due?'lv-crit':'muted'}">${got}/${need.length}</span>${got<need.length&&need.length>1?` <button class="lnk small" data-act="cdall" data-id="${r.id}">모두 제출</button>`:''}</td></tr>`; }).join('')}</tbody></table></div>`:'<div class="muted small">조건에 맞는 학급이 없습니다.</div>'}</div>`; }
 /* 강사 알림(배치 안내 문자) 받는 사람 목록 */
-function instSmsBody(kind){ const k=kind==='asst'?'asst':'main', kk=k==='asst'?'asst':undefined, L=instSmsList(kk), key=x=>`inst:${k}:${x.t.id}`, un=L.filter(x=>!smsSentOf(key(x))&&!ackSentLab(x)), P=L.filter(x=>isOn(kk,x)), pn=P.filter(x=>mobileOf(x.t.phone)).length;
+function instSmsBody(kind){ const k=kind==='asst'?'asst':'main', kk=k==='asst'?'asst':undefined, L=instSmsList(kk), key=x=>`inst:${k}:${x.t.id}`, un=L.filter(x=>!isDone(kk,x)), P=L.filter(x=>isOn(kk,x)), pn=P.filter(x=>mobileOf(x.t.phone)).length;
   return `<div class="row" style="gap:6px;flex-wrap:wrap">${sfBtn(k==='asst'?'asstsms':'instsms',P.length,pn)}${smsBrBtn('smsinst',pn,`배치 안내 문자 보내기 (${pn}명)`,`data-k="${k==='asst'?'asst':''}"`)}<button class="btn sm" data-act="smstpl" data-k="${k}">${S.ui.smsTpl===k?'문구 닫기':'문구 수정'}</button><span class="small muted" style="margin-left:auto">선택 ${P.length}명 · 보낼 차례 ${un.length}명 · 보냄 ${L.length-un.length}명</span></div>
    ${S.ui.smsTpl===k?smsTplPanel():''}
    ${ackBar(k)}
    ${L.length?`<div class="row small" style="gap:6px"><button class="lnk" data-act="issel" data-k="${k}" data-v="un">보낼 차례만 선택</button><button class="lnk" data-act="issel" data-k="${k}" data-v="all">모두 선택</button><button class="lnk" data-act="issel" data-k="${k}" data-v="none">선택 해제</button></div>
-   <div class="tw" style="max-height:440px;overflow:auto"><table><thead><tr><th style="width:30px"><input type="checkbox" data-act="issel" data-k="${k}" data-v="${P.length===L.length?'none':'all'}" ${P.length===L.length?'checked':''} aria-label="모두 선택"></th><th>강사</th><th>휴대폰</th><th>배치 학급</th><th>문자</th><th>강사 확인</th></tr></thead><tbody>${ackShown(k,L).length?'':`<tr><td colspan="6" class="muted small">이 조건에 맞는 강사가 없습니다.</td></tr>`}${ackShown(k,L).map(x=>{ const s=smsSentOf(key(x))||ackSentLab(x), on=isOn(kk,x); return `<tr class="${on?'':'muted'}"><td><input type="checkbox" data-act="isone" data-k="${k}" data-v="${esc(x.t.id)}" ${on?'checked':''} aria-label="${esc(x.t.name)} 받는 사람"></td><td class="nowrap"><b>${esc(x.t.name)}</b></td><td class="mono small">${esc(mobileOf(x.t.phone)||'없음')}</td><td class="small">${x.items.map(({r})=>`${esc(shortSch(r.school))} ${esc(clsName(r))}`).join(', ')}</td><td class="small">${s?`<span class="lv-ok">보냄 ${esc(s)}</span>`:'<span class="lv-crit">보낼 차례</span>'}</td><td class="small">${ackCell(x,k)}</td></tr>`; }).join('')}</tbody></table></div>`:`<div class="muted small">${k==='asst'?'확정된 보조강사가 아직 없습니다.':'배치 확정된 강사가 아직 없습니다.'}</div>`}`; }
+   <div class="tw" style="max-height:440px;overflow:auto"><table><thead><tr><th style="width:30px"><input type="checkbox" data-act="issel" data-k="${k}" data-v="${P.length===L.length?'none':'all'}" ${P.length===L.length?'checked':''} aria-label="모두 선택"></th><th>강사</th><th>휴대폰</th><th>배치 학급</th><th>문자</th><th>강사 확인</th></tr></thead><tbody>${ackShown(k,L).length?'':`<tr><td colspan="6" class="muted small">이 조건에 맞는 강사가 없습니다.</td></tr>`}${ackShown(k,L).map(x=>{ const s=smsSentOf(key(x))||ackSentLab(x), on=isOn(kk,x); return `<tr class="${on?'':'muted'}"><td><input type="checkbox" data-act="isone" data-k="${k}" data-v="${esc(x.t.id)}" ${on?'checked':''} aria-label="${esc(x.t.name)} 받는 사람"></td><td class="nowrap"><b>${esc(x.t.name)}</b></td><td class="mono small">${esc(mobileOf(x.t.phone)||'없음')}</td><td class="small">${x.items.map(({r})=>`${esc(shortSch(r.school))} ${esc(clsName(r))}`).join(', ')}</td><td class="small">${s?`<span class="lv-ok">보냄 ${esc(s)}</span>`:isAnswered(x)?'<span class="muted">보낼 필요 없음</span>':'<span class="lv-crit">보낼 차례</span>'}</td><td class="small">${ackCell(x,k)}</td></tr>`; }).join('')}</tbody></table></div>`:`<div class="muted small">${k==='asst'?'확정된 보조강사가 아직 없습니다.':'배치 확정된 강사가 아직 없습니다.'}</div>`}`; }
 /* 강사 단톡방 안내 문구: 열려 있거나 예정된 신청 기간 · 시기 · 주/보조 구분 · 모집 학급 · 신청 링크를 넣은 공지 글. 복사하거나 .txt로 다운로드 */
 function gcInfo(role){ const A=role==='asst', w=A?(S.asstWin||{}):awObj(), st=A?asstState().st:winSt(w).st;
   const rec=A?matchRows().filter(r=>r.aOpen&&!fa(r)&&r.status!=='cancel'):matchRows().filter(r=>r.status==='recruit'&&!r.inst);
@@ -3270,7 +3270,7 @@ function viewMatch(){
   const nRev=M.filter(toReview).length, nOpen=M.filter(toOpen).length, fin=M.filter(r=>r.status==='final');
   const unassigned=M.filter(r=>['fixed','recruit'].includes(r.status)&&canAssign(r)&&!r.inst).length, ready=afReady().length, wish=M.filter(r=>r.wish&&r.inst!==r.wish.tid&&r.status!=='final'&&canAssign(r)).length;
   const nSp=spReady().length, R=resultSchools().ready, un=R.filter(x=>!resultSentMap()[x.school]).length;
-  const smsUn=k=>instSmsList(k==='asst'?'asst':undefined).filter(x=>!smsSentOf(`inst:${k}:${x.t.id}`)).length;
+  const smsUn=k=>instSmsList(k==='asst'?'asst':undefined).filter(x=>!isDone(k==='asst'?'asst':undefined,x)).length;
   const A=asRows(), aReq=A.filter(r=>r.sc.req.assist&&!r.aOpen&&!r.asst).length, aApp=A.filter(r=>asApps(r).some(a=>!asCx(r,a.tid))&&!r.asst).length, aPend=A.filter(r=>asState(r)==='pend').length, aFin=A.filter(r=>asState(r)==='fin').length, aOpenN=A.filter(r=>r.aOpen||r.asst).length;
   const st=(n,done)=>n?'now':done?'done':'';
   const DEF=role==='asst'?[
@@ -6314,7 +6314,9 @@ function smsBrSend(jobs,label){
 const joinSmsJob = q => ({key:'join:'+q.id,name:q.name||'',phone:smsTo(q),title:'접속 승인 안내',body:joinSmsOf(q)});
 /* 배치 안내 받는 사람 지정: 기본은 아직 안 보낸 강사만 체크. 직접 바꾼 것은 S.ui.isSel[kind:id]에 */
 const isKey = (kind,id) => `inst:${kind||'main'}:${id}`;
-const isOn = (kind,x) => { const v=(S.ui.isSel||{})[(kind||'main')+':'+x.t.id]; return v!=null ? v : !smsSentOf(isKey(kind,x.t.id))&&!ackSentLab(x); };
+const isAnswered = x => ['ok','no'].includes(ackX(x).k);
+const isDone = (kind,x) => !!(smsSentOf(isKey(kind,x.t.id))||ackSentLab(x)||isAnswered(x));
+const isOn = (kind,x) => { const v=(S.ui.isSel||{})[(kind||'main')+':'+x.t.id]; return v!=null ? v : !isDone(kind,x); };
 const instSmsPicked = kind => instSmsList(kind).filter(x=>isOn(kind,x));
 const instSmsJobs = kind => instSmsPicked(kind).map(x=>({key:`inst:${kind||'main'}:${x.t.id}`,name:x.t.name,phone:mobileOf(x.t.phone),title:kind==='asst'?'보조강사 배치 안내':'강사 배치 안내',body:instSmsText(x,null,kind)}));
 /* ===== 미배치 안내 문자: 이번 시기에 신청했지만 배치되지 않은 주강사 · 보조강사에게 결과 안내 =====
@@ -8990,7 +8992,7 @@ document.addEventListener('click',async e=>{
     case 'jxls': joinXlsx(); return;
     case 'instsms': instSmsXlsx(); return;
     case 'isone': { const k=el.dataset.k; S.ui.isSel={...(S.ui.isSel||{}),[k+':'+el.dataset.v]:el.checked}; break; }
-    case 'issel': { const k=el.dataset.k, kk=k==='asst'?'asst':undefined, v=el.dataset.v, M={...(S.ui.isSel||{})}; ackShown(k,instSmsList(kk)).forEach(x=>{ M[k+':'+x.t.id]=v==='all'?true:v==='none'?false:!smsSentOf(isKey(kk,x.t.id)); }); S.ui.isSel=M; break; }
+    case 'issel': { const k=el.dataset.k, kk=k==='asst'?'asst':undefined, v=el.dataset.v, M={...(S.ui.isSel||{})}; ackShown(k,instSmsList(kk)).forEach(x=>{ M[k+':'+x.t.id]=v==='all'?true:v==='none'?false:!isDone(kk,x); }); S.ui.isSel=M; break; }
     case 'smsjoin': { const q=joinCur(joinReqs().find(x=>x.id===el.dataset.id)); if(q) smsBrSend([joinSmsJob(q)],'접속 승인'); return; }
     case 'smsjoinsel': smsBrSend(joinLatest(true).filter(q=>smsTo(q)).map(joinSmsJob),'접속 승인'); return;
     case 'ackre1': case 'ackpre': { const k=el.dataset.k==='asst'?'asst':'', x=instSmsList(k||undefined).find(y=>y.t.id===el.dataset.v); if(!x) return;
@@ -10168,7 +10170,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.229';
+const APP_VER = '11.230';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
