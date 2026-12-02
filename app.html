@@ -2461,7 +2461,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.219';
+const LIB_VER = '11.220';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -7351,9 +7351,10 @@ const ivSee = o => !S.adminOrg||o.org===S.adminOrg;
 function ivDB(){ return S.ivDB||(S.ivDB={list:[],loaded:false}); }
 function ivLoad(fresh){ const D=ivDB(); if((D.loaded&&!fresh)||D.loading) return;
   if(!kitOnGas()){ if(!D.loaded){ S.ivDB={list:ivDemo(),loaded:true}; } return; }
-  D.loading=true;
-  run('adminIvLoad',ADMIN_KEY).then(d=>{ S.ivDB={list:(d&&d.list)||[],loaded:true}; bgRender(); })
-    .catch(e=>{ const X=ivDB(); X.loading=false; X.loaded=true; X.err=typeof errMsg==='function'?errMsg(e):String(e&&e.message||e); render(); }); }
+  const t0=Date.now(); D.loading=true; D.t0=t0;
+  setTimeout(()=>{ const X=ivDB(); if(X.loading&&X.t0===t0){ X.loading=false; if(!X.loaded){ X.loaded=true; X.list=X.list||[]; } X.err='서버가 30초 넘게 답하지 않습니다. 운영관리 Code.gs를 최신으로 배포했는지 확인하고 「다시 불러오기」를 눌러 주세요.'; render(); } },30000);
+  run('adminIvLoad',ADMIN_KEY).then(d=>{ if(ivDB().t0!==t0&&ivDB().loaded&&!ivDB().loading) return; S.ivDB={list:(d&&d.list)||[],loaded:true}; bgRender(); })
+    .catch(e=>{ const X=ivDB(); if(X.t0!==t0) return; X.loading=false; X.loaded=true; X.list=X.list||[]; X.err='면접 자료를 불러오지 못했습니다: '+(typeof errMsg==='function'?errMsg(e):String(e&&e.message||e)); render(); }); }
 const ivAll = k => ivDB().list.filter(o=>o.kind===k&&ivSee(o));
 const ivRounds = () => ivAll('round').sort((a,b)=>String(b.from||'').localeCompare(String(a.from||'')));
 const ivForms = () => { const L=ivAll('form'); return L.length?L:[{...IV_FORM_DEF(),org:ivMyOrg()}]; };
@@ -7391,9 +7392,9 @@ function ivDemo(){ const d=new Date(); d.setDate(d.getDate()+14); const D=d.toIS
 /* ===== 관리자 화면 ===== */
 function viewIv(){ ivLoad(); const D=ivDB(), U=S.ui, tab=['apps','round','form','score'].includes(U.ivTab)?U.ivTab:'apps';
   const head=pageHead(S.adminOrg?orgShort(S.adminOrg):'호서대학교 · 앵커늘봄 · 방학집중형 · 소외지역형','강사 면접');
-  if(!D.loaded) return `<div class="stack">${head}<div class="panel muted">면접 자료를 불러오는 중…</div></div>`;
+  if(!D.loaded) return `<div class="stack">${head}<div class="panel row between" style="gap:8px"><span class="muted">면접 자료를 불러오는 중…</span><button class="btn sm" data-act="ivreload">다시 불러오기</button></div></div>`;
   const R=ivRounds(), seg=`<div class="seg ivseg">${[['apps',`신청자 ${ivAll('app').filter(a=>R.some(r=>r.id===a.rid)).length}`],['round',`회차 · 일정표 ${R.length}`],['form','심사표 양식'],['score','기존 강사 점수']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-act="ivtab" data-v="${k}">${l}</button>`).join('')}</div>`;
-  const err=D.err?`<div class="notice bad">${esc(D.err)}</div>`:'';
+  const err=D.err?`<div class="notice bad row between" style="gap:8px"><span>${esc(D.err)}</span><button class="btn sm" data-act="ivreload">다시 불러오기</button></div>`:'';
   return `<div class="stack">${head}${err}${seg}${tab==='round'?ivRoundView():tab==='form'?ivFormView():tab==='score'?ivScoreView():ivAppView()}${ivScoreModal()}</div>`; }
 
 /* 회차 · 일정표 */
@@ -7498,6 +7499,7 @@ function ivPick(){ const U=S.ui, R=ivRounds(), r=R.find(x=>x.id===U.ivRid)||R[0]
 function ivAct(a,el){ const U=S.ui;
   switch(a){
     case 'ivcfg': { const c=ivDB().list.find(o=>o.kind==='cfg')||{kind:'cfg',id:'ivcfg',org:MY_ORG}; ivPut({...c,noScoreNotice:el.checked},el.checked?'강사 화면에 면접 점수 없음 안내를 띄웁니다':'면접 점수 없음 안내를 껐습니다'); return true; }
+    case 'ivreload': S.ivDB={list:(S.ivDB&&S.ivDB.list)||[],loaded:false}; ivLoad(true); return true;
     case 'ivtab': U.ivTab=el.dataset.v; U.ivEdit=null; U.ivFEdit=null; return true;
     case 'ivnew': U.ivEdit=ivRoundNew(); return true;
     case 'ivedit': { const r=ivFind(el.dataset.v); if(r) U.ivEdit=JSON.parse(JSON.stringify(r)); return true; }
@@ -9964,7 +9966,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.219';
+const APP_VER = '11.220';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
