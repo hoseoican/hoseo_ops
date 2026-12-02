@@ -20,7 +20,7 @@
   ::selection { background: rgba(137,23,26,.18); }
   .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 10px; font-size: 14px; }
   .row label { display: flex; gap: 6px; align-items: center; }
-  input[type=text], input[type=date], input[type=email], input[type=tel], input[type=number], select {
+  input[type=text], input[type=search], input[type=date], input[type=email], input[type=tel], input[type=number], select {
     padding: 6px 8px; font: inherit; font-size: 14px; border: 1px solid #D6CCCB; border-radius: 6px; background: #fff; color: var(--ink); transition: border-color .15s, box-shadow .15s; }
   input:focus, select:focus { outline: none; border-color: var(--hs); box-shadow: 0 0 0 3px rgba(137,23,26,.12); }
   input[type=checkbox], input[type=radio] { accent-color: var(--hs); }
@@ -851,7 +851,7 @@ if(EMBED) document.documentElement.classList.add('embed');
   <div class="sidebox">
     <div class="sidecap">강사 목록 <span style="display:flex;gap:4px"><button type="button" id="btnFromOps" title="운영 관리 강사 명단에서 골라 이름·연락처·이메일을 채웁니다">운영 관리에서</button><button type="button" id="btnNew">강사 등록</button></span></div>
     <div class="sidetools">
-      <input type="text" id="pq" placeholder="이름·학교 찾기" autocomplete="off">
+      <input type="search" id="pq" name="p-find" placeholder="이름·학교 찾기" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')">
       <select id="pf" title="걸러 보기"><option value="all">전체</option><option value="miss">미구비</option><option value="ok">구비 완료</option><option value="unsent">미발송</option><option value="main">주강사</option><option value="sub">보조강사</option><option value="dual">겸임</option></select>
       <select id="ps" title="정렬"><option value="recent">최근 수정순</option><option value="name">이름순</option><option value="miss">미구비 먼저</option></select>
     </div>
@@ -936,7 +936,7 @@ if(EMBED) document.documentElement.classList.add('embed');
       <div id="olBar" class="olbar"></div>
       <div class="row" style="margin:0 0 10px;gap:8px;justify-content:space-between;align-items:center">
         <div class="fchips" id="rsFilter" style="margin:0"></div>
-        <div class="row" style="margin:0;gap:6px"><select id="rsSort" title="정렬"><option value="miss">미구비 먼저</option><option value="name">이름순</option><option value="recent">최근 수정순</option></select><input type="text" id="rsQ" placeholder="이름·학교 찾기" autocomplete="off" style="width:220px"></div>
+        <div class="row" style="margin:0;gap:6px"><select id="rsSort" title="정렬"><option value="miss">미구비 먼저</option><option value="name">이름순</option><option value="recent">최근 수정순</option></select><input type="search" id="rsQ" placeholder="이름·학교 찾기" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" style="width:220px"></div>
       </div>
       <div class="bulkbar"><span id="rsSelInfo"></span><button type="button" class="ghost sm" id="rsAll">보이는 강사 전체 선택</button><button type="button" class="ghost sm" id="rsNone">선택 해제</button><span style="flex:1"></span><button type="button" class="ghost sm" id="rsReg" hidden>선택 강사 등록</button><button type="button" class="ghost sm" id="rsTerm" hidden title="고른 강사의 배치 학교(새 학교 추가·지난 학기 학교 빼기)·프로그램명·첫 출강일을 지금 고른 학기의 운영현황에 맞춥니다">운영현황 반영</button><button type="button" class="ghost sm" id="rsCareer" title="고른 강사의 경력 사항을 「보완 필요」로 표시합니다. 보완 요청 문자에 함께 들어가고, 강사가 제출 링크에서 경력을 고치면 표시가 자동으로 풀립니다">경력 업데이트 요청</button><button type="button" class="ghost sm" id="rsSms">서류 제출·보완 요청</button><button type="button" class="ghost sm" id="rsDrive" title="고른 강사의 서류를 만들어 공유 폴더의 「생성서류 › 강사별」에 저장합니다">공유드라이브에 저장</button><button type="button" class="sm" id="rsZip">선택 강사 서류 다운로드</button><button type="button" class="del sm" id="rsDel">선택 강사 삭제</button></div>
       <div class="gview"><table class="stt" id="rsTable"></table></div>
@@ -949,7 +949,7 @@ if(EMBED) document.documentElement.classList.add('embed');
       <h3>배치 강사 서류 <small id="rvBasis"></small></h3>
       <div class="row" style="margin:0 0 10px;gap:8px;justify-content:space-between;align-items:center">
         <div class="fchips" id="rvFilter" style="margin:0"></div>
-        <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><select id="rvSea" title="배치 시기" aria-label="배치 시기"></select><select id="rvKind" title="출강 기관" aria-label="출강 기관"><option value="">학교 · 학교밖 전체</option><option value="school">학교</option><option value="out">학교밖</option></select><input type="text" id="rvQ" placeholder="이름·학교 찾기" autocomplete="off" style="width:180px"></div>
+        <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><select id="rvSea" title="배치 시기" aria-label="배치 시기"></select><select id="rvKind" title="출강 기관" aria-label="출강 기관"><option value="">학교 · 학교밖 전체</option><option value="school">학교</option><option value="out">학교밖</option></select><input type="search" id="rvQ" placeholder="이름·학교 찾기" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" style="width:180px"></div>
       </div>
       <div class="rvwrap"><table class="rvt" id="rvTable"></table></div>
     </div>
@@ -970,7 +970,7 @@ if(EMBED) document.documentElement.classList.add('embed');
         <div class="stseg" id="stSub"></div>
         <span style="flex:1"></span>
         <button type="button" class="ghost sm" id="stCopySent" title="지금 보이는 범위에서 모든 강사를 발송 완료한 학교·기관 이름 (한 줄에 하나)">발송 완료 학교 명단 복사</button>
-        <input type="text" id="stQ" placeholder="강사·학교·프로그램 찾기" autocomplete="off" style="width:220px">
+        <input type="search" id="stQ" name="st-find" placeholder="강사·학교·프로그램 찾기" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" style="width:220px">
       </div>
       <div id="stFilter" hidden></div><div id="stTerm" hidden></div>
       <div class="gview"><table class="stt" id="stTable"></table></div>
@@ -1026,7 +1026,7 @@ if(EMBED) document.documentElement.classList.add('embed');
     </div>
     <div class="card" id="opsTableCard" hidden>
       <h3>운영 현황 <small id="opsCount"></small> <span class="hint tip" tabindex="0"><i class="ti">i</i><span class="tipbody">줄에 마우스를 올리면 <b>수정</b>가 보입니다.<br>학교 이름 옆 수정: 학교·기관 이름과 담당자(이름·연락처·이메일)를 고칩니다. 이름을 바꾸면 그 학교의 모든 수업이 옮겨지고, 강사 목록의 배치 학교 이름도 함께 바꿀 수 있습니다.<br>수업 줄 옆 수정: 프로그램명·분야·시기·학년·기간·주강사·보조강사를 고치거나 수업을 지웁니다. 「수업 추가」로 새 수업을 넣습니다.<br>고친 수업에는 「고침」이 붙습니다. 엑셀을 다시 불러오면 고친 내용은 엑셀 내용으로 바뀝니다.</span></span></h3>
-      <div class="row" style="margin:0 0 8px;gap:8px;align-items:center;flex-wrap:wrap"><div class="fchips" id="opsView" style="margin:0"><button type="button" data-ov="school">학교별</button><button type="button" data-ov="person">강사별</button></div><span class="sep" style="width:1px;height:22px;background:var(--line)"></span><div class="fchips" id="opsFilter" style="margin:0"></div><span style="flex:1"></span><select id="opsRole" title="구분" hidden><option value="">주강사·보조강사 전체</option><option value="주강사">주강사</option><option value="보조강사">보조강사</option></select><input type="text" id="opsQ" placeholder="학교·프로그램·강사 이름으로 찾기" autocomplete="off" style="width:260px" title="강사 이름을 누르면 그 강사를 엽니다(미등록이면 등록)"></div>
+      <div class="row" style="margin:0 0 8px;gap:8px;align-items:center;flex-wrap:wrap"><div class="fchips" id="opsView" style="margin:0"><button type="button" data-ov="school">학교별</button><button type="button" data-ov="person">강사별</button></div><span class="sep" style="width:1px;height:22px;background:var(--line)"></span><div class="fchips" id="opsFilter" style="margin:0"></div><span style="flex:1"></span><select id="opsRole" title="구분" hidden><option value="">주강사·보조강사 전체</option><option value="주강사">주강사</option><option value="보조강사">보조강사</option></select><input type="search" id="opsQ" placeholder="학교·프로그램·강사 이름으로 찾기" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" style="width:260px" title="강사 이름을 누르면 그 강사를 엽니다(미등록이면 등록)"></div>
       <div class="legend" style="margin:0 0 8px"><span style="--c:#3E9B63">서류 구비 완료</span><span style="--c:#E58A80">미구비</span><span style="--c:#CFC6C5">미등록</span><span style="--c:#E9B44C">배치 예정</span></div>
       <div class="opsscroll"><table class="ops" id="opsTable"></table></div>
     </div>
@@ -1040,7 +1040,7 @@ if(EMBED) document.documentElement.classList.add('embed');
       <div class="card">
         <h3>강사·수업 선택 <small id="ctBasis"></small>
           <span class="hint tip" tabindex="0"><i class="ti">i</i><span class="tipbody">운영현황(쓰는 시트, 기본 「호서대」)에서 강사가 <b>강사명</b> 또는 <b>보조강사</b> 칸에 들어간 수업을 보여 줍니다. 「새로나 보조」는 대상이 아닙니다.<br>고른 수업으로 실적(근무 장소·프로그램명·교육 대상·직급·시수)과 근무기간을 채웁니다. 모두 종료된 수업이면 경력증명서, 진행 중인 수업이 있으면 출강증명서로 정합니다.<br><b>확인 필요</b>: 운영현황 이름 칸에 메모(교체·일부 기간 등)가 섞인 수업입니다. 시수와 기간을 확인해 주세요.</span></span></h3>
-        <input type="text" id="ctQ" placeholder="강사 이름 찾기" autocomplete="off" style="width:100%">
+        <input type="search" id="ctQ" placeholder="강사 이름 찾기" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" style="width:100%">
         <div class="fchips" id="ctPeople" style="margin:10px 0 0"></div>
         <div id="ctTel" class="hint" hidden style="margin-top:8px"></div>
         <div id="ctClasses"></div>
@@ -1246,7 +1246,7 @@ if(EMBED) document.documentElement.classList.add('embed');
         <div class="smtabs" id="smTabs"></div><div class="smsub" id="smSub"></div>
         <input type="hidden" id="smReq" value="send"><input type="hidden" id="smSort" value="smart">
         <div class="row" style="margin:0 0 8px;gap:6px;flex-wrap:wrap;align-items:center">
-          <input type="text" id="smQ" placeholder="이름 찾기" autocomplete="off" style="flex:1 1 140px">
+          <input type="search" id="smQ" placeholder="이름 찾기" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" style="flex:1 1 140px">
           <details class="smcond" id="smCond"><summary>조건<b id="smCondN"></b></summary><div class="inner"><label class="fld"><span>배치 학교</span><select id="smSchool"></select></label><label class="fld"><span>부족 서류</span><select id="smItem"></select></label></div></details>
         </div>
         <div class="smhead"><label><input type="checkbox" id="smAllCk"> 보이는 강사 모두 선택</label><span class="hint" id="smCount"></span><button type="button" id="smAll" hidden></button><button type="button" id="smNone" hidden></button></div>
@@ -1411,7 +1411,7 @@ if(EMBED) document.documentElement.classList.add('embed');
 <div class="modal" id="drvDlg"><div class="box wide">
   <h3>공유드라이브에서 제출서류 불러오기</h3>
   <p class="note">강사가 보낸 ZIP이나 강사별 폴더를 체크하고 불러오기를 누르세요. 강사 이름을 넣고 Enter(또는 「전체 폴더에서 찾기」)를 누르면 대학별 폴더까지 모두 찾습니다. 여러 개를 한꺼번에 고를 수 있습니다. 폴더 이름을 누르면 안으로 들어갑니다. 「등록됨」은 이미 강사 목록에 있는 이름입니다.</p>
-  <div class="row" style="margin:0 0 8px;gap:8px"><span id="drvPath" class="hint" style="font-size:13px"></span><input type="text" id="drvQ" placeholder="이름으로 찾기" autocomplete="off" style="margin-left:auto;width:200px"><label class="hint" style="font-size:12.5px;color:var(--ink)"><input type="checkbox" id="drvNew"> 안 불러온 것만</label><button type="button" class="ghost sm" id="drvAll" title="강사서류 폴더 전체(호서대·상명대·유원대·연암대·단국대·전체 강사 서류)에서 찾기">전체 폴더에서 찾기</button></div>
+  <div class="row" style="margin:0 0 8px;gap:8px"><span id="drvPath" class="hint" style="font-size:13px"></span><input type="search" id="drvQ" placeholder="이름으로 찾기" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" style="margin-left:auto;width:200px"><label class="hint" style="font-size:12.5px;color:var(--ink)"><input type="checkbox" id="drvNew"> 안 불러온 것만</label><button type="button" class="ghost sm" id="drvAll" title="강사서류 폴더 전체(호서대·상명대·유원대·연암대·단국대·전체 강사 서류)에서 찾기">전체 폴더에서 찾기</button></div>
   <div class="pscroll" id="drvList"></div>
   <div class="act"><button type="button" class="ghost" id="drvClose">닫기</button><button type="button" id="drvGo" disabled>불러오기</button></div>
 </div></div>
@@ -1437,7 +1437,7 @@ if(EMBED) document.documentElement.classList.add('embed');
 <script src="certtpl.js"></script>
 <script>
 // 버전: 고칠 때마다 날짜(와 같은 날 여러 번이면 -2, -3)를 바꿔 주세요
-var APP_VERSION = '2026.12.02-1';
+var APP_VERSION = '2026.12.03-1';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
