@@ -1989,10 +1989,13 @@ const bizContactTable = () => { const L=(S.bizInfo||[]).filter(b=>b.ops&&(b.ops.
 /* 문의 안내: 사업별로 묶음. 앵커늘봄 = 총괄센터 담당자 + 매칭·수업은 학급 운영 대학(호서대·상명대·유원대·단국대·연암대), 그 밖의 사업 = 그 사업 담당자 */
 const tHelpOps = o => o&&(o.name||o.phone)?`<b>${esc(o.name||'')}</b>${o.pos?` ${esc(o.pos)}`:''}${o.phone?` · <span class="mono">${esc(o.phone)}</span>`:''}${o.chat?` · <a href="${esc(o.chat)}" target="_blank" rel="noopener">오픈채팅</a>`:''}`:'<span class="muted">담당자 정보 준비 중</span>';
 const tHelp = (compact,inst,orgs) => { if(!(S.bizInfo||[]).length&&!S._bizAsk&&typeof google!=='undefined'&&google.script&&google.script.run){ S._bizAsk=1; google.script.run.withSuccessHandler(L=>{ if(L&&L.length){ S.bizInfo=L; render(); } }).withFailureHandler(()=>{}).bizContacts(); }
+  if(!(S.bizInfo||[]).length&&S.ui.role==='teacher') return `<div class="helpbox small${compact?' compact':''}"><b>문의 안내</b><span class="muted">담당자 정보를 불러오는 중입니다…</span></div>`;
   const L=(S.bizInfo||[]).length?S.bizInfo:[{k:curBiz(),name:bizOf(curBiz()).name||'앵커늘봄',center:bizOf(curBiz()).center||'',ops:S.ops}], cur=(S.ui.role==='teacher'||inst)?curBiz():'';
   let sorted=L.slice().sort((a,b)=>(b.k===cur)-(a.k===cur));
   /* 학교·기관 담당자 화면: 이 기관 수업을 관리하는 사업(과 운영 대학)만 */
   if(inst){ const only=sorted.filter(b=>b.k===curBiz()); if(only.length) sorted=only; }
+  /* 사업 공지 주소(?b=사업)로 들어온 강사 로그인 화면: 그 사업 문의처만 */
+  if(S.ui.role==='teacher'&&!S.ui.tAuth&&cur!=='anchor'){ const only=sorted.filter(b=>b.k===cur); if(only.length) sorted=only; }
   const og=inst&&orgs&&orgs.filter(o=>ORG_CONTACTS[o]).length?orgs.filter(o=>ORG_CONTACTS[o]):null;
   return `<div class="helpbox small${compact?' compact':''}"><b>문의 안내</b>
   <span class="muted">${inst?'우리 기관 수업을 관리하는 담당자입니다. 아래 담당자에게 문의해 주세요.':'사업마다 문의처가 다릅니다. 수업이 속한 사업의 담당자에게 문의해 주세요.'}</span>
@@ -2340,7 +2343,7 @@ function render(){ RENDER_EPOCH++; if(S&&S.ui&&S.ui.role==='admin'&&typeof mwLoa
   let body=V[cur](); const rn=['teacher','school','univ'].includes(S.ui.role)?renameNotice(renameKeysFor()):'';
   if((sc&&scopeOut())||(S.ui.role==='school'&&schIsOut())||(S.ui.role==='join'&&S.ui.jType==='out')) body=outWords(body);
   if((S.ui.role==='school'&&S.ui.school&&!fcSch().kakao)||(S.ui.role==='join'&&!formCfg(S.ui.jType==='out'?'out':'school').kakao)) body=noKakaoWords(body);
-  body=S.ui.role==='teacher'&&(S.bizInfo||[]).length>1?body.replace(/충남 1권역 앵커늘봄/g,'호서대학교 초등방과후 프로그램'):bizWords(body);
+  body=S.ui.role==='teacher'&&S.ui.tAuth&&(S.bizInfo||[]).length>1?body.replace(/충남 1권역 앵커늘봄/g,'호서대학교 초등방과후 프로그램'):bizWords(body);
   if(['school','join'].includes(S.ui.role)&&curBiz()!=='anchor') body=body.replace(/도교육청|교육청/g,'늘봄허브');
   document.getElementById('app').innerHTML=(S.ui.role==='admin'&&cur!=='stats'&&cur!=='docs'?seasonBar(sc):(sc?scopeBar():''))+(S.ui.role==='admin'&&cur!=='docs'?adminQuickNav():'')+brUpdHtml()+pinReqHtml()+rn+body;
   enhanceTables(cur); renderLayer(); save(); if(typeof afterRender==='function') afterRender();
@@ -2411,7 +2414,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.207';
+const LIB_VER = '11.208';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -9458,7 +9461,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.207';
+const APP_VER = '11.208';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
