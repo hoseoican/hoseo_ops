@@ -2476,7 +2476,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.224';
+const LIB_VER = '11.225';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -8405,8 +8405,8 @@ function kitBudgetPanel(){ const U=S.ui, R=kbRows(), {c,L,total,std}=R, pre=c.wh
     <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><span class="st-seg"><button class="${U.kbOut?'':'on'}" data-act="kbout" data-v="">학교</button><button class="${U.kbOut?'on':''}" data-act="kbout" data-v="1">학교밖</button></span>
      <label class="ftog">학급 인원 ${inN('data-kb="stu"',c.stu,56)}명</label><label class="ftog">1인 1차시 기준 단가 ${inN('data-kb="std"',c.std,80)}원</label></div>
     <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><span class="small muted">시점</span><span class="st-seg">${seg('when','pre','매칭 전 · 추정')}${seg('when','post','강사 배치 후 · 확정')}</span>
-     <span class="small muted">방식</span><span class="st-seg">${seg('mode','total','전체 예산')}${seg('mode','prog','프로그램별 예산')}</span>
-     ${mode==='total'?`<label class="ftog">전체 예산 ${inN('data-kb="total"',c.total?kbW(kbN(c.total)):'',130)}원</label><span class="small muted">배분</span><span class="st-seg">${seg('basis','prog','프로그램별 비율')}${seg('basis','field','분야별 비율')}</span>`:''}</div>
+     <span class="small muted">예산 기준</span><span class="st-seg">${seg('mode','total','전체 예산')}${seg('mode','prog','프로그램별 예산')}</span>
+     ${mode==='total'?`<label class="ftog">전체 예산 ${inN('data-kb="total"',c.total?kbW(kbN(c.total)):'',130)}원</label><span class="small muted">배분 기준</span><span class="st-seg">${seg('basis','prog','프로그램별 비율')}${seg('basis','field','분야별 비율')}</span>`:''}</div>
     ${mode==='total'&&field?`<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><span class="small muted">분야별 비율(%)</span>${fields.map(f=>`<label class="ftog">${esc(f)} ${inN(`data-kbf="${esc(f)}"`,c.fratio[f]??'',52)}</label>`).join('')}<span class="small ${R.S0.sum&&R.S0.sum!==100?'lv-warn':'muted'}">합계 ${R.S0.sum||'비움 = 똑같이'}${R.S0.sum&&R.S0.sum!==100?' · 100이 아니어도 비율대로 나눔':''}</span></div>`:''}
     <div class="small muted">${pre?'매칭 전: 강사를 모르니 학급마다 반납 품목 세트까지 새로 사는 것으로 계산합니다.':'강사 배치 후: 같은 강사가 맡은 학급은 반납 세트를 한 번만 셉니다(구매 견적과 같은 방식). 소모품은 학급 수만큼.'} 1인 1차시 = 학급당 교구재 ÷ 학급 인원 ÷ 운영 차시</div></div>`;
   if(!L.length) return head+`<div class="panel muted">이 사업 · 시기에 교구재 기준표가 있는 프로그램이 없습니다. 「교구재 기준표」에서 품목을 먼저 올려 주세요.</div>`;
@@ -10080,7 +10080,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.224';
+const APP_VER = '11.225';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
