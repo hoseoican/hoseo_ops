@@ -684,6 +684,10 @@ button.ivtc.pick{display:flex;flex-direction:column;gap:2px;text-align:left;font
 .ivdcs{display:flex;flex-wrap:wrap;gap:4px}
 .ivdc{font:inherit;display:inline-flex;flex-direction:column;align-items:center;min-width:62px;padding:5px 6px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}.ivdc b{font-size:13px}.ivdc i{font-style:normal;font-size:11px;color:var(--muted)}
 .ivdc.on{background:#e1f5ee;color:#085041;border-color:#0f6e56;box-shadow:0 0 0 1px #0f6e56 inset}.ivdc.full{background:#eef0f3;color:#9aa1ab;cursor:default}.ivdc.nav{justify-content:center;font-size:12px;color:var(--muted)}
+.ivmsf{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}.ivms{position:relative;color:var(--fg)}.ivms summary{list-style:none;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:9px 30px 9px 10px;background:#fff;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
+.ivms summary::-webkit-details-marker{display:none}.ivms summary::after{content:'▾';position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.ivms[open] summary{border-color:#0f6e56}.ivms-l{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:6px;display:flex;flex-direction:column}
+.ivms-l label{display:flex;gap:8px;align-items:center;padding:7px 8px;border-radius:6px;font-size:14px;cursor:pointer}.ivms-l label:hover{background:#f3f5f7}
 .trb{border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:0 10px 10px 0;background:var(--surface);padding:12px 14px;font-size:13.5px;line-height:1.55}.trb.warn{border-left-color:#B26A00}.trb.bad{border-left-color:#B42318}.trb.ok{border-left-color:#1E7B4F}
 .trb-tag{font-size:11.5px;padding:2px 8px;border-radius:8px;font-weight:600;white-space:nowrap}.trb-tag.warn{background:#FFF4E0;color:#8A5300}.trb-tag.bad{background:#FDECEC;color:#B42318}.trb-tag.ok{background:#E7F5EC;color:#1E7B4F}
 .trs{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:10px;font-size:12.5px}.trs>summary{list-style:none;cursor:pointer}.trs>summary::-webkit-details-marker{display:none}
@@ -2454,7 +2458,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.215';
+const LIB_VER = '11.216';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -7546,6 +7550,8 @@ function ivPubLoad(force){ const P=S.ivPub||(S.ivPub={}); if((P.loaded&&!force)|
 const ivTRounds = () => ivTOn()?(S.iv.rounds||[]):((S.ivMine&&S.ivMine.rounds)||((S.ivPub||{}).rounds)||[]);
 const ivTApps = () => ivTOn()?(S.iv.apps||[]):((S.ivMine&&S.ivMine.apps)||[]);
 const IV_LIVE = ['applied','sent','ok','chg','wait'];
+const IV_FIELDS = ['창의과학','문화예술','체육','교과교육','기후환경','학교적응정서','인문사회'];
+const ivFldTxt = L => (L&&L.length)?L.join(', '):'고르세요 (여러 개 가능)';
 const ivNeedMode = (r,reg) => !!(r&&(r.near||[]).length&&reg&&!(r.near||[]).includes(reg));
 function ivSlotPick(r,cur,act){ const tk=new Set(r.taken||[]), nk=ivNowKey(), D=ivSlots(r).map(x=>({...x,list:x.list.filter(s=>s.key>nk)})).filter(x=>x.list.length);
   if(!D.length) return '<div class="small muted">열린 면접 시간이 없습니다.</div>';
@@ -7565,7 +7571,7 @@ function ivTAppCard(a){ const st=ivSt(a.status), live=IV_LIVE.includes(a.status)
     <div style="margin-top:6px">${when}</div><div class="small" style="margin-top:4px">${esc(IV_TMSG[a.status]||'')}</div>${a.note&&['chg','applied'].includes(a.status)?`<div class="small muted">${esc(a.note)}</div>`:''}
     ${live&&U.ivChg!==a.id?`<div class="row" style="gap:6px;margin-top:8px">${a.mode!=='local'&&['applied','sent','chg'].includes(a.status)?`<button class="btn pri sm" data-act="ivaok" data-v="${esc(a.id)}">참석합니다</button>`:''}<button class="btn sm" data-act="ivchg" data-v="${esc(a.id)}">${a.mode==='local'?'호서대 대면 면접으로 바꾸기':'일정 변경 요청'}</button><button class="btn sm" data-act="ivacancel" data-v="${esc(a.id)}">신청 취소</button></div>`:''}${chg}</div>`; }
 /* 신청서 */
-function ivTForm(){ const P=ivpS(), f=P.f, R=ivTRounds().filter(r=>!ivTApps().some(a=>a.rid===r.id&&a.status!=='cancel')), t=ivTOn()?S.instructors.find(x=>x.id===S.ui.tAuth):null;
+function ivTForm(){ const P=ivpS(); if(ivTOn()&&!P.f._pre){ const t0=S.instructors.find(x=>x.id===S.ui.tAuth); if(t0){ P.f={...P.f,_pre:1,fields:(typeof fieldsOf==='function'?fieldsOf(t0):[]).filter(x=>IV_FIELDS.includes(x)),years:t0.years!=null&&t0.years!==''?String(t0.years):''}; } } const f=P.f, R=ivTRounds().filter(r=>!ivTApps().some(a=>a.rid===r.id&&a.status!=='cancel')), t=ivTOn()?S.instructors.find(x=>x.id===S.ui.tAuth):null;
   if(!R.length) return ivTRounds().length?'':`<div class="panel muted">지금 신청할 수 있는 면접 회차가 없습니다. 면접 일정이 열리면 이 화면에서 신청할 수 있습니다.</div>`;
   const r=R.find(x=>x.id===P.rid)||R[0], need=ivNeedMode(r,f.region), mode=need?(P.mode||''):'slot';
   const fld=(k,l,x)=>`<label class="f">${l}<input data-ivp="${k}" value="${esc(f[k]??'')}" ${x||''}></label>`;
@@ -7573,7 +7579,9 @@ function ivTForm(){ const P=ivpS(), f=P.f, R=ivTRounds().filter(r=>!ivTApps().so
    ${R.length>1?`<div class="ivrsel">${R.map(x=>`<button class="ivtc pick ${x.id===r.id?'on':''}" data-act="ivprid" data-v="${esc(x.id)}"><b>${esc(x.title)}</b><span class="small muted">${esc(orgShort(x.org))} · ${esc(x.place||'')} · 신청 ~${esc(x.to?md(x.to):'')}</span></button>`).join('')}</div>`:`<div class="small muted"><b style="color:var(--ink)">${esc(r.title)}</b> · ${esc(orgShort(r.org))} · ${esc(r.place||'')} · 신청 기간 ${esc(r.from?md(r.from):'')} ~ ${esc(r.to?md(r.to):'')} · 면접 ${IV_LEN}분</div>`}
    <div class="ivgrid">${t?`<label class="f">이름<input value="${esc(t.name)}" disabled></label><label class="f">휴대폰<input value="${esc(t.phone||'')}" disabled></label>`:`${fld('name','이름','autocomplete="name"')}${fld('phone','휴대폰','inputmode="tel" placeholder="010-0000-0000" autocomplete="tel"')}${fld('email','이메일 (선택)','inputmode="email" autocomplete="email"')}`}
     <label class="f">활동 지역<select data-ivp="region"><option value="">고르세요</option>${IV_REGIONS.map(x=>`<option ${x===f.region?'selected':''}>${x}</option>`).join('')}</select></label>
-    ${fld('field','희망 분야','placeholder="예: 로봇 코딩, 미술"')}${fld('years','교육 경력(년)','inputmode="numeric" maxlength="2"')}</div>
+    <div class="f ivmsf"><span>희망 분야</span><details class="ivms"><summary id="ivms-sum">${esc(ivFldTxt(f.fields))}</summary><div class="ivms-l">${IV_FIELDS.map(x=>`<label><input type="checkbox" data-ivfld="${x}" ${(f.fields||[]).includes(x)?'checked':''}> ${x}</label>`).join('')}</div></details></div>
+    ${fld('years','교육 경력(년)','inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="숫자만"')}</div>
+   <div class="small muted">교육 경력은 추후 경력 증빙 자료를 요청할 수 있습니다.</div>
    ${need?`<div class="ivnote">${esc(f.region)}은(는) 추후 해당 지역에서 강사 연수를 진행할 때 강사 면접을 함께 진행할 예정입니다. 그때 참여 신청을 하셔도 되고, 미리 사전 등록을 원하시면 <b>호서대 대면 면접</b>으로도 신청할 수 있습니다.</div>
      <label class="ivradio"><input type="radio" name="ivmode" data-ivmode="local" ${mode==='local'?'checked':''}><span><b>지역 연수 때 면접 볼게요</b><span class="small muted">사전 등록만 하고, 지역 면접 일정이 정해지면 담당자가 안내합니다</span></span></label>
      <label class="ivradio"><input type="radio" name="ivmode" data-ivmode="slot" ${mode==='slot'?'checked':''}><span><b>호서대 대면 면접으로 신청할게요</b><span class="small muted">아래 일정표에서 시간을 고릅니다${r.place?` · 장소 ${esc(r.place)}`:''}</span></span></label>`:''}
@@ -7608,7 +7616,9 @@ function ivTInfo(){ const P=ivpS(), f=P.f, t=ivTOn()?S.instructors.find(x=>x.id=
   if(!f.region) return {err:'활동 지역을 골라 주세요'};
   if(!mode) return {err:'면접 방법(지역 연수 때 / 호서대 대면 면접)을 골라 주세요'};
   if(mode==='slot'&&!P.slot) return {err:'면접 시간을 골라 주세요'};
-  const info={rid:r.id,mode,slot:mode==='slot'?P.slot:'',region:f.region,field:f.field||'',years:f.years||''};
+  if(!(f.fields||[]).length) return {err:'희망 분야를 하나 이상 골라 주세요'};
+  if(f.years!==''&&f.years!=null&&!/^\d{1,2}$/.test(String(f.years))) return {err:'교육 경력은 숫자(년)로만 적어 주세요'};
+  const info={rid:r.id,mode,slot:mode==='slot'?P.slot:'',region:f.region,field:(f.fields||[]).join(', '),years:f.years||''};
   if(!t){ const p1=(document.getElementById('ivp-pin')||{}).value||'', p2=(document.getElementById('ivp-pin2')||{}).value||''; if(!/^\d{6,12}$/.test(p1)) return {err:'비밀번호를 숫자 6~12자리로 정해 주세요'}; if(p1!==p2) return {err:'두 번 입력한 비밀번호가 다릅니다'}; if(!f.agree) return {err:'개인정보 수집 · 이용에 동의해 주세요'};
     Object.assign(info,{name:f.name.trim(),phone:f.phone,email:f.email||'',agree:true,pin:p1}); }
   return {info}; }
@@ -7639,7 +7649,9 @@ function ivTAct(a,el){ const U=S.ui, P=ivpS();
       ivMineAct(id,act,note,slot); return; }
   }
   return null; }
+document.addEventListener('input',e=>{ const t=e.target; if(t&&t.dataset&&t.dataset.ivp==='years'){ const v=t.value.replace(/\D/g,'').slice(0,2); if(v!==t.value) t.value=v; } });
 document.addEventListener('change',e=>{ const t=e.target, U=S&&S.ui; if(!t||!U||U.role!=='teacher') return;
+  if(t.dataset.ivfld){ const P=ivpS(), L=new Set(P.f.fields||[]); if(t.checked) L.add(t.dataset.ivfld); else L.delete(t.dataset.ivfld); P.f={...P.f,fields:IV_FIELDS.filter(x=>L.has(x))}; const sm=document.getElementById('ivms-sum'); if(sm) sm.textContent=ivFldTxt(P.f.fields); return; }
   if(t.dataset.ivp){ const P=ivpS(), k=t.dataset.ivp; P.f={...P.f,[k]:t.type==='checkbox'?t.checked:t.value}; if(k==='region'){ P.mode=''; } if(t.tagName==='SELECT') render(); return; }
   if(t.dataset.ivmode){ ivpS().mode=t.dataset.ivmode; render(); return; }
 });
@@ -9930,7 +9942,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.215';
+const APP_VER = '11.216';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
