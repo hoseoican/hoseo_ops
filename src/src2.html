@@ -673,6 +673,7 @@ button.ivtc.pick{display:flex;flex-direction:column;gap:2px;text-align:left;font
 .ivqs{font-size:11.5px;color:var(--muted);line-height:1.55;margin-top:6px}
 .ivimp{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg2,#f8f9fb)}
 .ivjr{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}.ivjr .b{font-weight:800;color:#085041}
+.ivjs{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:1px 4px 1px 8px;margin:2px 2px 2px 0;background:#fff}.ivjx{font:inherit;font-size:11px;border:0;background:#fdecec;color:#b91c1c;border-radius:999px;padding:1px 7px;cursor:pointer}
 .trb{border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:0 10px 10px 0;background:var(--surface);padding:12px 14px;font-size:13.5px;line-height:1.55}.trb.warn{border-left-color:#B26A00}.trb.bad{border-left-color:#B42318}.trb.ok{border-left-color:#1E7B4F}
 .trb-tag{font-size:11.5px;padding:2px 8px;border-radius:8px;font-weight:600;white-space:nowrap}.trb-tag.warn{background:#FFF4E0;color:#8A5300}.trb-tag.bad{background:#FDECEC;color:#B42318}.trb-tag.ok{background:#E7F5EC;color:#1E7B4F}
 .trs{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:10px;font-size:12.5px}.trs>summary{list-style:none;cursor:pointer}.trs>summary::-webkit-details-marker{display:none}
@@ -2436,7 +2437,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.212';
+const LIB_VER = '11.213';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -7630,7 +7631,7 @@ function ivScOpenManual(t){ const F=ivForms()[0]; S.ui.ivSc={mode:'manual',tid:t
 function ivScoreModal(){ const D=S.ui.ivSc; if(!D) return ''; const F=ivForms().find(f=>f.id===D.fid)||ivFormOf(null), max=ivFormMax(F), tot=D.items.reduce((n,v)=>n+(+v||0),0), left=D.items.filter(v=>v===''||v==null).length;
   let who='', others='';
   if(D.mode==='app'){ const a=ivFind(D.aid)||{}, v=ivAppAvg(a), O=Object.values(a.scores||{}); who=`<b>${esc(a.name||'')}</b> <span class="small muted">${esc(ivSlotLab(a.slot))}</span>`;
-    others=`<div class="ivjr"><label class="f" style="max-width:200px">심사위원<input data-ivsc="judge" value="${esc(D.judge||'')}" placeholder="이름"></label><div class="small">${O.length?`입력한 심사위원 ${O.length}명: ${O.map(x=>`<span class="${x.by===D.judge?'b':''}">${esc(x.by)} ${esc(x.total)}점</span>`).join(' · ')} → <b>평균 ${v.avg}점</b>`:'아직 입력한 심사위원이 없습니다'} <button class="lnk" data-act="ivscre">새로 고침</button></div></div><div class="small muted">면접관이 각자 자기 기기에서 같은 신청자의 심사표를 열고 자기 이름으로 저장하면, 점수는 심사위원별로 따로 쌓이고 평균이 면접 점수가 됩니다.</div>`; }
+    others=`<div class="ivjr"><label class="f" style="max-width:200px">심사위원<input data-ivsc="judge" value="${esc(D.judge||'')}" placeholder="이름"></label><div class="small">${O.length?`입력한 심사위원 ${O.length}명: ${O.map(x=>`<span class="ivjs ${x.by===D.judge?'b':''}">${esc(x.by)} ${esc(x.total)}점<button class="ivjx" data-act="ivscdel" data-v="${esc(x.by)}" title="${esc(x.by)} 점수 지우기" aria-label="${esc(x.by)} 점수 지우기">지우기</button></span>`).join(' ')} → <b>평균 ${v.avg}점</b>`:'아직 입력한 심사위원이 없습니다'} <button class="lnk" data-act="ivscre">새로 고침</button></div></div><div class="small muted">면접관이 각자 자기 기기에서 같은 신청자의 심사표를 열고 자기 이름으로 저장하면, 점수는 심사위원별로 따로 쌓이고 평균이 면접 점수가 됩니다.</div>`; }
   else { const t=S.instructors.find(x=>x.id===D.tid)||{}; who=`<b>${esc(t.name||'')}</b> <span class="small muted">기존 강사 면접 점수 직접 입력</span>`; }
   return `<div class="cs-modal" role="dialog" aria-modal="true" aria-label="면접 심사표"><div class="cs-mbox stack ivscm">
    <div class="row between" style="gap:8px"><div>${who}</div><div class="row" style="gap:8px;align-items:center"><span class="ivtot">${tot} <span class="small muted">/ ${max}</span></span><button class="btn sm" data-act="ivscx">닫기</button></div></div>
@@ -7681,6 +7682,10 @@ function ivSAct(a,el){ const U=S.ui, D=U.ivSc;
     case 'ivsc': { const x=ivFind(el.dataset.v); if(x) ivScOpenApp(x); return true; }
     case 'ivsman': { const t=S.instructors.find(x=>x.id===el.dataset.t); if(!t) return; ivScOpenManual(t); U.ivTab='score'; if(route()!=='iv') goView('iv'); return true; }
     case 'ivscx': U.ivSc=null; return true;
+    case 'ivscdel': { if(!D||D.mode!=='app') return; const x=ivFind(D.aid), k=el.dataset.v; if(!x||!(x.scores||{})[k]) return; if(!confirm(`${x.name} · 심사위원 「${k}」 점수(${x.scores[k].total}점)를 지울까요?\n평균은 남은 심사위원 점수로 다시 계산됩니다.`)) return;
+      D.memo=(document.getElementById('ivsc-memo')||{}).value??D.memo; const sc={...x.scores}; delete sc[k]; const o={...x,scores:sc,scoreDel:[k]};
+      ivPut(o,`심사위원 「${k}」 점수를 지웠습니다`).then(()=>{ const y=ivFind(x.id); if(y) delete y.scoreDel; ivLoad(true); });
+      if(String(D.judge||'').trim()===k){ D.items=D.items.map(()=>''); D.memo=''; } return true; }
     case 'ivscre': if(D) D.memo=(document.getElementById('ivsc-memo')||{}).value??D.memo; ivLoad(true); toast('심사위원 점수를 새로 불러옵니다'); return true;
     case 'ivlv': { if(!D) return; const i=+el.dataset.i, p=+el.dataset.p; D.items[i]=String(D.items[i])===String(p)?'':p; D.memo=(document.getElementById('ivsc-memo')||{}).value??D.memo; return true; }
     case 'ivscsave': { if(!D) return; D.memo=((document.getElementById('ivsc-memo')||{}).value||'').trim(); const tot=D.items.reduce((n,v)=>n+(+v||0),0);
