@@ -2478,7 +2478,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.227';
+const LIB_VER = '11.228';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -5852,7 +5852,7 @@ function pdFill(tpl,sch){ const c=S.contacts[sch]||{}, rs=resultRowsOf(sch), ids
     const nm=x=>`${x.name} ${fmtPhone(mobileOf(x.phone)||x.phone||'')}`.trim();
     return `- ${shortSch(r.school)} ${clsName(r)}\n  ${(prog(r.prog)||{}).name||''} : ${t?nm(t):'미배정'}${a?` / 보조 ${nm(a)}`:''}`; }).join('\n');
   const link=schoolLinkOf(sch)||'';
-  const m={학교:shortSch(sch),담당자:c.name||'',시즌:season().name,강사목록:list,강사수:ids.size,접속링크:link,운영담당자:S.ops.name||'',운영연락처:S.ops.phone||'',운영메일:S.ops.email||''};
+  const m={학교:shortSch(sch),기관:shortSch(sch),센터:shortSch(sch),담당자:c.name||'',시즌:season().name,강사목록:list,강사수:ids.size,접속링크:link,운영담당자:S.ops.name||'',운영연락처:S.ops.phone||'',운영메일:S.ops.email||''};
   const t0=link?String(tpl||''):String(tpl||'').replace(/^[ \t]*\{접속링크\}[ \t]*\n?/m,'');
   const out=t0.replace(/\{([^{}\s]+)\}/g,(all,k)=>k in m?m[k]:all);
   return bizWords(out.split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n{3,}/g,'\n\n').trim()); }
@@ -5884,7 +5884,8 @@ function pdMailSend(L){ const ok=L.filter(x=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(S
   mbEnqueue(ok.map(x=>{ const c=S.contacts[x.school]||{}; return {kind:'pdone',label:`배치 완료 안내 · ${shortSch(x.school)}`,school:x.school,to:String(c.email).trim(),toName:c.name||'',subject:pdFill(pdTpl('pdSubj'),x.school).replace(/\s+/g,' '),body:pdFill(pdTpl('pdMail'),x.school),
     done:()=>{ smsSentMark(pdKey('mail',x.school)); toast(`${shortSch(x.school)} 배치 완료 안내 메일을 보내고 기록했습니다`); render(); }}; }));
   if(ok.length<L.length) toast(`메일 주소가 없는 ${L.length-ok.length}곳은 건너뜁니다`); }
-async function pdXlsx(L){ const J=pdSmsJobs(L); const aoa=[['연락처','받는 사람','문자 내용','바이트','구분']].concat(J.map(j=>{ const n=smsBytes(j.body); return [digits(j.phone||''),j.name,j.body,n,smsKind(n)]; }));
+async function pdXlsx(L){ const J=pdSmsJobs(L); await orgNotesLoad(true); if(smsForm()){ const F=J.filter(j=>/^01\d{8,9}$/.test(digits(j.phone||''))).map(j=>({phone:digits(j.phone),name:j.name,body:j.body})); if(!F.length){ toast('휴대폰 번호가 있는 곳이 없습니다'); return; } if(F.length<J.length) toast(`휴대폰 번호가 없는 ${J.length-F.length}곳은 빠집니다`); await sfDown(smsForm(),F,`${season().name} 배치 완료 안내 문자_${myOrgS()} 양식 (${F.length}곳)`,{set textContent(v){ toast(v); }}); return; }
+  const aoa=[['연락처','받는 사람','문자 내용','바이트','구분']].concat(J.map(j=>{ const n=smsBytes(j.body); return [digits(j.phone||''),j.name,j.body,n,smsKind(n)]; }));
   const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=[14,20,80,8,12].map(w=>({wch:w})); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'문자 발송');
   await saveXlsx(wb,`${season().name} 학교 배치 완료 안내 문자 (${J.length}곳).xlsx`,{set textContent(v){ toast(v); }}); }
 function pdAct(a,el){ const U=S.ui;
@@ -6504,7 +6505,8 @@ async function joinXlsx(){
   const list=joinLatest(true);
   if(!list.length){ msg.textContent='선택한 승인 학교가 없습니다.'; return; }
   const withNo=list.filter(q=>smsTo(q)), noNo=list.filter(q=>!smsTo(q));
-  const sms=[['수신번호','받는 사람','학교','문자 내용','바이트','구분']].concat(withNo.map(q=>{ const t=joinSmsOf(q), n=smsBytes(t); return [smsTo(q),q.name,q.school,t,n,smsKind(n)]; }));
+  await orgNotesLoad(true); const SF=smsForm();
+  const sms=SF?sfAoa(SF,withNo.map(q=>({phone:digits(smsTo(q)),name:q.name,body:joinSmsOf(q)}))):[['수신번호','받는 사람','학교','문자 내용','바이트','구분']].concat(withNo.map(q=>{ const t=joinSmsOf(q), n=smsBytes(t); return [smsTo(q),q.name,q.school,t,n,smsKind(n)]; }));
   const mail=[['받는 사람 메일','제목','본문','학교','담당자']].concat(list.map(q=>{ const m=joinMailOf(q); return [m.to,m.subject,m.body,q.school,q.name]; }));
   const links=[['학교','담당자','내선번호','휴대폰','메일 주소','승인 시각','확인 링크','문자 발송']].concat(list.map(q=>[q.school,q.name,q.phone,q.mobile||'',q.email,q.decidedAt||'',schoolLinkOf(q.school),smsTo(q)?'문자 발송 시트에 있음':'휴대폰 없음 · 메일로 보내기']));
   const sheet=(aoa,cols)=>{ const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=cols.map(w=>({wch:w})); return ws; };
@@ -10154,7 +10156,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.227';
+const APP_VER = '11.228';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
