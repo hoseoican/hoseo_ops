@@ -636,6 +636,8 @@ table.mtt td{vertical-align:top}
 .ackb-l li{padding:8px 10px;border-radius:8px;background:var(--bg2,#f5f6f8)}
 .ackb textarea{width:100%;box-sizing:border-box}
 .ackb-done{font-size:13px;color:#b45309}
+.ackb.okd{border-color:#bfe3cf;border-left-color:#17694b;background:#f3faf6;padding:10px 14px}
+.ackb-ok{font-size:14px;color:#17694b}
 .ack{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
 .ack.ok{background:#e7f6ec;color:#15803d}.ack.bad{background:#fdecec;color:#b91c1c}.ack.warn{background:#fff4e0;color:#b45309}.ack.mute{background:#eef0f3;color:#5b6472}
 .ackbar button.ack{border:1px solid transparent;cursor:pointer;font:inherit;font-size:12px;font-weight:700}
@@ -2479,7 +2481,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.232';
+const LIB_VER = '11.233';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -4286,16 +4288,18 @@ function ackAlert(){ const bad=[], call=[]; ['main','asst'].forEach(k=>instSmsLi
   return `<div class="notice ${bad.length?'bad':''}">${bad.length?`<b>배치 일정 불가 ${bad.length}명</b> · 강사가 일정이 안 된다고 알렸습니다. 배치 조정이 필요합니다: ${bad.map(nm).join(', ')}`:''}${bad.length&&call.length?'<br>':''}${call.length?`<b>배치 확인 ${ACK_H.call}시간 넘게 없음 ${call.length}명</b> · 전화로 확인해 주세요: ${call.map(nm).join(', ')}`:''}</div>`; }
 /* 강사 화면: 확인하지 않은 배치 */
 function tAckBanner(t){ if(!t) return ''; const R=tLive().filter(r=>(fi(r)===t.id||fa(r)===t.id)&&ackLive(r)), pend=R.filter(r=>!ackOf(r,t.id).v), no=R.filter(r=>ackOf(r,t.id).v==='no');
-  if(!pend.length&&!no.length) return '';
+  const ok=R.filter(r=>ackOf(r,t.id).v==='ok'), okAt=ok.map(r=>ackOf(r,t.id).ts||'').filter(Boolean).sort().pop()||'', okTxt=okAt?ackLab(okAt):(ok.map(r=>ackOf(r,t.id).at||'').filter(Boolean).sort().pop()||'');
+  const okBox=ok.length?`<div class="ackb-ok"><b>배치 확인 완료</b> · ${okTxt?`${esc(okTxt)}에 `:''}확인했습니다 <span class="muted">(수업 ${ok.length}개)</span></div>`:'';
+  if(!pend.length&&!no.length) return ok.length?`<div class="ackb okd">${okBox}</div>`:'';
   const li=r=>{ const p=prog(r.prog); return `<li><b>${esc(r.school)}</b> ${esc(clsName(r))}${fa(r)===t.id&&fi(r)!==t.id?' <span class="small muted">(보조강사)</span>':''}<div class="small muted">${esc(p.name||'')} · ${esc(md(r.start))} ~ ${esc(md(r.end))} · ${esc(daysTxt(r.days))} ${hm(r.ts)}~${hm(r.te)}</div></li>`; };
   const noBox=no.length?`<div class="ackb-done">일정이 안 된다고 알린 수업 ${no.length}개 · 운영기관이 확인 후 연락드립니다.</div>`:'';
-  if(!pend.length) return `<div class="ackb sent">${noBox}</div>`;
+  if(!pend.length) return `<div class="ackb sent">${okBox}${noBox}</div>`;
   const ask=S.ui.tAckNo;
   return `<div class="ackb"><div class="ackb-h">배치 확인 요청</div><div class="small">아래 수업에 배치되었습니다. 일정을 확인하고 하나를 눌러 주세요.</div>
     <ul class="ackb-l">${pend.map(li).join('')}</ul>
     ${ask?`<textarea id="tack-note" rows="2" maxlength="300" placeholder="어떤 일정이 어려운지 적어 주세요 (예: 12/8 수업 불가)"></textarea>
       <div class="row" style="gap:6px"><button class="btn danger" data-act="tack" data-v="no">운영기관에 알리기</button><button class="btn" data-act="tackx">돌아가기</button></div>`
-     :`<div class="row" style="gap:6px"><button class="btn pri" data-act="tack" data-v="ok">확인했습니다</button><button class="btn" data-act="tackno">일정이 안 돼요</button></div>`}${noBox}</div>`; }
+     :`<div class="row" style="gap:6px"><button class="btn pri" data-act="tack" data-v="ok">확인했습니다</button><button class="btn" data-act="tackno">일정이 안 돼요</button></div>`}${okBox}${noBox}</div>`; }
 /* 보조강사 모집: 운영기관이 고른 배치 확정 학급. 다른 강사의 신청 수는 보여 주지 않음 */
 function tAsstBox(r,t,inTable){
   const d=aDaysOf(r), ap=(r.aApps||[]).find(a=>a.tid===t.id), cl=teacherClash(t.id,r,true);
@@ -10191,7 +10195,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.232';
+const APP_VER = '11.233';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
