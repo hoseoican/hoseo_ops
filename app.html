@@ -2407,7 +2407,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.203';
+const LIB_VER = '11.204';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -6343,7 +6343,10 @@ function orgNotePut(k,v){ ORGN.map=ORGN.map||{}; const key=k+myOrgS(); if(v) ORG
 const smsForm = () => { const f=orgNote('f:'); return f&&Array.isArray(f.head)&&f.map?f:null; };
 const smsWho = () => { const m=S.adminMe||{}; return S.adminOrg&&m.name?[myOrgS(),m.name,m.pos].filter(Boolean).join(' '):(S.ops.name||''); };
 const smsTel = () => { const m=S.adminMe||{}; return S.adminOrg&&m.phone?m.phone:(S.ops.phone||''); };
-const sfAoa = (f,jobs) => (f.pre||[]).map(r=>r.slice()).concat([f.head.slice()],jobs.map(j=>f.head.map((h,i)=>{ const m=f.map[i]; return m==='phone'?j.phone:m==='name'?j.name:m==='text'?j.body:m==='fix'?String((f.fix||{})[i]||''):''; })));
+/* 학번·교번·사번 칸: 호서대 개별 문자 양식은 이 칸이 비면 올라가지 않아, 파일 안에서 겹치지 않는 8자리 숫자를 무작위로 넣음 */
+const sfRid = n => { const s=new Set(); while(s.size<n) s.add(String(10000000+Math.floor(Math.random()*90000000))); return [...s]; };
+const sfMapOf = (f,i) => { const m=f.map[i]||''; return m||(/학번|교번|사번/.test(String(f.head[i]||'').replace(/\s/g,''))?'rid':''); };
+const sfAoa = (f,jobs) => { const ids=sfRid(jobs.length); return (f.pre||[]).map(r=>r.slice()).concat([f.head.slice()],jobs.map((j,k)=>f.head.map((h,i)=>{ const m=sfMapOf(f,i); return m==='phone'?j.phone:m==='name'?j.name:m==='text'?j.body:m==='rid'?ids[k]:m==='fix'?String((f.fix||{})[i]||''):''; }))); };
 async function sfDown(f,jobs,base,msg){ const aoa=sfAoa(f,jobs), name=base+'.'+(f.ext||'xlsx'); let blob;
   if(f.ext==='csv') blob=new Blob(['\ufeff'+aoa.map(r=>r.map(v=>{ v=String(v??''); return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }).join(',')).join('\r\n')],{type:'text/csv'});
   else { const ws=XLSX.utils.aoa_to_sheet(aoa); aoa.forEach((r,i)=>f.head.forEach((h,c)=>{ const x=ws[XLSX.utils.encode_cell({r:i,c})]; if(x){ x.t='s'; x.z='@'; } })); ws['!cols']=f.head.map((h,i)=>({wch:f.map[i]==='text'?60:14})); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,f.sheet||'Sheet1'); blob=new Blob([XLSX.write(wb,{type:'array',bookType:f.ext==='xls'?'biff8':'xlsx',bookSST:true})]); }
@@ -9446,7 +9449,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.203';
+const APP_VER = '11.204';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;

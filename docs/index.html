@@ -1437,7 +1437,7 @@ if(EMBED) document.documentElement.classList.add('embed');
 <script src="certtpl.js"></script>
 <script>
 // 버전: 고칠 때마다 날짜(와 같은 날 여러 번이면 -2, -3)를 바꿔 주세요
-var APP_VERSION = '2026.12.01-2';
+var APP_VERSION = '2026.12.02-1';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -2684,10 +2684,10 @@ function smsIndBook(jobs){
   ws['!cols']=[{wch:10},{wch:10},{wch:14},{wch:60}]; var wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Sheet'); return wb; }
 function smsIndCheck(jobs){ var big=jobs.filter(function(j){ return smsBytes(j.body)>2000; }); if(big.length){ toast('2,000바이트를 넘는 문자가 있습니다: '+big.map(function(j){ return j.name; }).join(', ')+' · 문자 양식을 줄여 주세요'); return false; } return true; }
 /* 대학별 문자 발송 양식: 대학 문자 시스템의 업로드 양식을 한 번 올려 두면 그 머리글 그대로 엑셀을 만듦. 공유 기록(o:f:대학)으로 대학 안에서 함께 씀 */
-var SF_OPTS=[['','비워 둠'],['phone','휴대폰 번호'],['name','강사 이름'],['text','문자 내용'],['fix','고정 값']], sfDraft=null;
+var SF_OPTS=[['','비워 둠'],['phone','휴대폰 번호'],['name','강사 이름'],['text','문자 내용'],['rid','무작위 8자리 번호'],['fix','고정 값']], sfDraft=null;
 function sfKey(){ return 'f:'+meOrg(); }
 function sfGet(){ var f=orgCfg[sfKey()]; return f && f.head ? f : null; }
-function sfGuess(h){ h=String(h||'').replace(/\s/g,''); if(/학번|교번|사번/.test(h)) return ''; if(/휴대|핸드폰|전화|연락처|수신번호|번호/.test(h)) return 'phone'; if(/이름|성명|수신자|받는/.test(h)) return 'name'; if(/내용|메시지|메세지|문자|본문/.test(h)) return 'text'; return ''; }
+function sfGuess(h){ h=String(h||'').replace(/\s/g,''); if(/학번|교번|사번/.test(h)) return 'rid'; if(/휴대|핸드폰|전화|연락처|수신번호|번호/.test(h)) return 'phone'; if(/이름|성명|수신자|받는/.test(h)) return 'name'; if(/내용|메시지|메세지|문자|본문/.test(h)) return 'text'; return ''; }
 async function sfParse(file){
   var buf=await file.arrayBuffer(), wb=XLSX.read(buf,{type:'array'}), sn=wb.SheetNames[0], aoa=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,defval:''});
   var cnt=function(r){ return (r||[]).filter(function(v){ return String(v).trim(); }).length; }, hr=-1, i;
@@ -2700,7 +2700,9 @@ async function sfParse(file){
   return { file:file.name, sheet:sn, ext:ext, hr:hr, pre:aoa.slice(0,hr).slice(0,10).map(function(r){ return head.map(function(h,j){ return String(r[j]==null?'':r[j]); }); }), head:head, map:map, fix:{} };
 }
 function sfOk(f){ return !!f && f.map.indexOf('phone')>=0 && f.map.indexOf('text')>=0; }
-function sfAoa(f, jobs){ return f.pre.map(function(r){ return r.slice(); }).concat([f.head.slice()], jobs.map(function(j){ return f.head.map(function(h,i){ var m=f.map[i]; return m==='phone' ? j.phone : m==='name' ? j.name : m==='text' ? smsSafeKr(j.body) : m==='fix' ? String((f.fix||{})[i]||'') : ''; }); })); }
+function sfRid(n){ var s={}, out=[]; while(out.length<n){ var v=String(10000000+Math.floor(Math.random()*90000000)); if(!s[v]){ s[v]=1; out.push(v); } } return out; }
+function sfMapOf(f, i){ var m=f.map[i]||''; return m || (/학번|교번|사번/.test(String(f.head[i]||'').replace(/\s/g,'')) ? 'rid' : ''); }
+function sfAoa(f, jobs){ var ids=sfRid(jobs.length); return f.pre.map(function(r){ return r.slice(); }).concat([f.head.slice()], jobs.map(function(j,k){ return f.head.map(function(h,i){ var m=sfMapOf(f,i); return m==='phone' ? j.phone : m==='name' ? j.name : m==='text' ? smsSafeKr(j.body) : m==='rid' ? ids[k] : m==='fix' ? String((f.fix||{})[i]||'') : ''; }); })); }
 function sfSave(f, jobs, base){
   var aoa=sfAoa(f, jobs), name=cleanFile(base)+'.'+f.ext;
   if(f.ext==='csv'){ var csv=aoa.map(function(r){ return r.map(function(v){ v=String(v==null?'':v); return /[",\n\r]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }).join(','); }).join('\r\n'); return saveBlob(new Blob(['﻿'+csv], {type:'text/csv'}), name); }
@@ -2710,7 +2712,7 @@ function sfSave(f, jobs, base){
   return saveBlob(new Blob([out], {type: f.ext==='xls' ? 'application/vnd.ms-excel' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), name);
 }
 function sfBasic(jobs, base){ var aoa=[['연락처','이름','문자 내용']].concat(jobs.map(function(j){ return [j.phone, j.name, smsSafeKr(j.body)]; })), ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=[{wch:14},{wch:10},{wch:60}]; var wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, '문자 발송'); var out=XLSX.write(wb,{bookType:'xlsx',type:'array'}); return saveBlob(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), cleanFile(base)+'.xlsx'); }
-function sfPrev(m, f, i, org){ return m==='phone'?'01012345678':m==='name'?'김하늘':m==='text'?'['+org+' 앵커늘봄] 김하늘 강사님…':m==='fix'?((f.fix||{})[i]||''):''; }
+function sfPrev(m, f, i, org){ return m==='rid'?'48213907':m==='phone'?'01012345678':m==='name'?'김하늘':m==='text'?'['+org+' 앵커늘봄] 김하늘 강사님…':m==='fix'?((f.fix||{})[i]||''):''; }
 function renderSmForm(){
   var box=$('smFormIn'); if(!box) return; var f=sfGet(), d=sfDraft, org=meOrg(), show=d||f;
   $('smFormSum').textContent = f ? org+' 양식 · '+f.file : (isHQ() ? 'i-ONE 개별 문자 양식(기본)' : org+' 양식 미등록');
@@ -2718,8 +2720,8 @@ function renderSmForm(){
     +(d ? esc(d.file)+' · 머리글 '+(d.hr+1)+'행 · 저장 전' : f ? esc(f.file)+' · '+esc(f.by||'')+' '+esc(f.at||'')+' 등록' : (isHQ() ? '등록하지 않으면 i-ONE 개별 문자 양식으로 받습니다.' : '대학 문자 시스템의 업로드 양식을 한 번 올려 두면 문자 엑셀을 그 양식으로 받습니다.'))+'</span></div>';
   if(show){
     h+='<div class="gview"><table class="stt sftab"><tr><th>양식 칸</th>'+show.head.map(function(x){ return '<th>'+esc(x||'(빈 칸)')+'</th>'; }).join('')+'</tr><tr><th>넣을 값</th>'
-      +show.head.map(function(x,i){ var m=show.map[i]||''; return '<td><select data-sfm="'+i+'"'+(d?'':' disabled')+'>'+SF_OPTS.map(function(o){ return '<option value="'+o[0]+'"'+(o[0]===m?' selected':'')+'>'+o[1]+'</option>'; }).join('')+'</select>'+(m==='fix' ? '<input type="text" data-sff="'+i+'" value="'+esc((show.fix||{})[i]||'')+'"'+(d?'':' disabled')+' style="margin-top:4px;width:100%">' : '')+'</td>'; }).join('')
-      +'</tr><tr><th>미리보기</th>'+show.head.map(function(x,i){ return '<td class="hint">'+esc(sfPrev(show.map[i], show, i, org))+'</td>'; }).join('')+'</tr></table></div>';
+      +show.head.map(function(x,i){ var m=sfMapOf(show,i); return '<td><select data-sfm="'+i+'"'+(d?'':' disabled')+'>'+SF_OPTS.map(function(o){ return '<option value="'+o[0]+'"'+(o[0]===m?' selected':'')+'>'+o[1]+'</option>'; }).join('')+'</select>'+(m==='fix' ? '<input type="text" data-sff="'+i+'" value="'+esc((show.fix||{})[i]||'')+'"'+(d?'':' disabled')+' style="margin-top:4px;width:100%">' : '')+'</td>'; }).join('')
+      +'</tr><tr><th>미리보기</th>'+show.head.map(function(x,i){ return '<td class="hint">'+esc(sfPrev(sfMapOf(show,i), show, i, org))+'</td>'; }).join('')+'</tr></table></div>';
     if(d && !sfOk(d)) h+='<p class="hint" style="color:#A32D2D;margin:6px 0 0">휴대폰 번호와 문자 내용 칸을 골라 주세요.</p>';
   }
   h+='<div class="row" style="margin:8px 0 0;gap:8px">'+(d ? '<button type="button" class="save sm" id="sfSave">저장</button><button type="button" class="ghost sm" id="sfCancel">취소</button>' : f ? '<button type="button" class="ghost sm" id="sfEdit">칸 다시 고르기</button><button type="button" class="ghost sm" id="sfDel">양식 지우기</button>' : '')+'</div>';
