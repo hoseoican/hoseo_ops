@@ -2454,7 +2454,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.214';
+const LIB_VER = '11.215';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -7563,7 +7563,7 @@ function ivTAppCard(a){ const st=ivSt(a.status), live=IV_LIVE.includes(a.status)
      <div class="row" style="gap:6px"><button class="btn pri" data-act="ivachg" data-v="${esc(a.id)}">${U.ivChgSlot?'이 시간으로 바꾸기':'변경 요청 보내기'}</button><button class="btn" data-act="ivchgx">돌아가기</button></div></div>`:'';
   return `<div class="ivtc ${live?'':'end'}"><div class="row between" style="gap:8px"><div><b>${esc(a.title||'강사 면접')}</b> <span class="small muted">${esc(orgShort(a.org||''))}</span></div><span class="ivp ${st[2]}">${st[1]}</span></div>
     <div style="margin-top:6px">${when}</div><div class="small" style="margin-top:4px">${esc(IV_TMSG[a.status]||'')}</div>${a.note&&['chg','applied'].includes(a.status)?`<div class="small muted">${esc(a.note)}</div>`:''}
-    ${live&&U.ivChg!==a.id?`<div class="row" style="gap:6px;margin-top:8px">${a.mode!=='local'&&['applied','sent','chg'].includes(a.status)?`<button class="btn pri sm" data-act="ivaok" data-v="${esc(a.id)}">참석합니다</button>`:''}<button class="btn sm" data-act="ivchg" data-v="${esc(a.id)}">${a.mode==='local'?'KTX캠퍼스 면접으로 바꾸기':'일정 변경 요청'}</button><button class="btn sm" data-act="ivacancel" data-v="${esc(a.id)}">신청 취소</button></div>`:''}${chg}</div>`; }
+    ${live&&U.ivChg!==a.id?`<div class="row" style="gap:6px;margin-top:8px">${a.mode!=='local'&&['applied','sent','chg'].includes(a.status)?`<button class="btn pri sm" data-act="ivaok" data-v="${esc(a.id)}">참석합니다</button>`:''}<button class="btn sm" data-act="ivchg" data-v="${esc(a.id)}">${a.mode==='local'?'호서대 대면 면접으로 바꾸기':'일정 변경 요청'}</button><button class="btn sm" data-act="ivacancel" data-v="${esc(a.id)}">신청 취소</button></div>`:''}${chg}</div>`; }
 /* 신청서 */
 function ivTForm(){ const P=ivpS(), f=P.f, R=ivTRounds().filter(r=>!ivTApps().some(a=>a.rid===r.id&&a.status!=='cancel')), t=ivTOn()?S.instructors.find(x=>x.id===S.ui.tAuth):null;
   if(!R.length) return ivTRounds().length?'':`<div class="panel muted">지금 신청할 수 있는 면접 회차가 없습니다. 면접 일정이 열리면 이 화면에서 신청할 수 있습니다.</div>`;
@@ -7574,9 +7574,9 @@ function ivTForm(){ const P=ivpS(), f=P.f, R=ivTRounds().filter(r=>!ivTApps().so
    <div class="ivgrid">${t?`<label class="f">이름<input value="${esc(t.name)}" disabled></label><label class="f">휴대폰<input value="${esc(t.phone||'')}" disabled></label>`:`${fld('name','이름','autocomplete="name"')}${fld('phone','휴대폰','inputmode="tel" placeholder="010-0000-0000" autocomplete="tel"')}${fld('email','이메일 (선택)','inputmode="email" autocomplete="email"')}`}
     <label class="f">활동 지역<select data-ivp="region"><option value="">고르세요</option>${IV_REGIONS.map(x=>`<option ${x===f.region?'selected':''}>${x}</option>`).join('')}</select></label>
     ${fld('field','희망 분야','placeholder="예: 로봇 코딩, 미술"')}${fld('years','교육 경력(년)','inputmode="numeric" maxlength="2"')}</div>
-   ${need?`<div class="ivnote">${esc(f.region)}은(는) 추후 해당 지역에서 강사 연수를 진행할 때 강사 면접을 함께 진행할 예정입니다. 그때 참여 신청을 하셔도 되고, 미리 사전 등록을 원하시면 <b>호서대 KTX캠퍼스 대면 면접</b>으로도 신청할 수 있습니다.</div>
+   ${need?`<div class="ivnote">${esc(f.region)}은(는) 추후 해당 지역에서 강사 연수를 진행할 때 강사 면접을 함께 진행할 예정입니다. 그때 참여 신청을 하셔도 되고, 미리 사전 등록을 원하시면 <b>호서대 대면 면접</b>으로도 신청할 수 있습니다.</div>
      <label class="ivradio"><input type="radio" name="ivmode" data-ivmode="local" ${mode==='local'?'checked':''}><span><b>지역 연수 때 면접 볼게요</b><span class="small muted">사전 등록만 하고, 지역 면접 일정이 정해지면 담당자가 안내합니다</span></span></label>
-     <label class="ivradio"><input type="radio" name="ivmode" data-ivmode="slot" ${mode==='slot'?'checked':''}><span><b>KTX캠퍼스 대면 면접으로 신청할게요</b><span class="small muted">아래 일정표에서 시간을 고릅니다</span></span></label>`:''}
+     <label class="ivradio"><input type="radio" name="ivmode" data-ivmode="slot" ${mode==='slot'?'checked':''}><span><b>호서대 대면 면접으로 신청할게요</b><span class="small muted">아래 일정표에서 시간을 고릅니다${r.place?` · 장소 ${esc(r.place)}`:''}</span></span></label>`:''}
    ${mode==='slot'&&f.region?`<div><b>면접 시간</b> <span class="small muted">한 칸에 한 명 · 면접 ${IV_LEN}분</span>${ivSlotPick(r,P.slot||'','ivpslot')}</div>`:!f.region?'<div class="small muted">활동 지역을 고르면 면접 시간을 고를 수 있습니다.</div>':''}
    ${t?'':`<div class="ivgrid"><label class="f">비밀번호 (숫자 6~12자리)<input id="ivp-pin" type="password" inputmode="numeric" maxlength="12" autocomplete="new-password" value="${esc(IVPIN.a)}"></label><label class="f">비밀번호 확인<input id="ivp-pin2" type="password" inputmode="numeric" maxlength="12" autocomplete="new-password" value="${esc(IVPIN.b)}"></label></div>
     <div class="small muted">같은 화면 「신청 확인」에서 이 비밀번호로 신청 내용을 보고, 참석 확정 · 일정 변경 · 취소를 합니다.</div>
@@ -7606,7 +7606,7 @@ function ivTInfo(){ const P=ivpS(), f=P.f, t=ivTOn()?S.instructors.find(x=>x.id=
   const need=ivNeedMode(r,f.region), mode=need?P.mode:'slot';
   if(!t){ if(!String(f.name||'').trim()) return {err:'이름을 적어 주세요'}; if(!/^010\d{8}$/.test(digits(f.phone))) return {err:'휴대폰 번호(010)를 정확히 적어 주세요'}; }
   if(!f.region) return {err:'활동 지역을 골라 주세요'};
-  if(!mode) return {err:'면접 방법(지역 연수 때 / KTX캠퍼스)을 골라 주세요'};
+  if(!mode) return {err:'면접 방법(지역 연수 때 / 호서대 대면 면접)을 골라 주세요'};
   if(mode==='slot'&&!P.slot) return {err:'면접 시간을 골라 주세요'};
   const info={rid:r.id,mode,slot:mode==='slot'?P.slot:'',region:f.region,field:f.field||'',years:f.years||''};
   if(!t){ const p1=(document.getElementById('ivp-pin')||{}).value||'', p2=(document.getElementById('ivp-pin2')||{}).value||''; if(!/^\d{6,12}$/.test(p1)) return {err:'비밀번호를 숫자 6~12자리로 정해 주세요'}; if(p1!==p2) return {err:'두 번 입력한 비밀번호가 다릅니다'}; if(!f.agree) return {err:'개인정보 수집 · 이용에 동의해 주세요'};
@@ -9930,7 +9930,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.214';
+const APP_VER = '11.215';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
