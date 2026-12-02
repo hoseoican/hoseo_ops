@@ -702,6 +702,7 @@ button.ivtc.pick{display:flex;flex-direction:column;gap:2px;text-align:left;font
 .kbk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.kbm{background:var(--surface,#fff);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.kbm span{font-size:12px;color:var(--muted)}.kbm b{font-size:18px}.kbm i{font-style:normal;font-size:11.5px;color:var(--muted)}.kbm.bad b{color:#b91c1c}
 .kbt td,.kbt th{text-align:right;white-space:nowrap}.kbt td:first-child,.kbt th:first-child,.kbt td:nth-child(2),.kbt th:nth-child(2){text-align:left}.kbsum td{border-top:2px solid var(--line)}
 @media (max-width:760px){.kbk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kbpick{border:1px solid var(--line);border-radius:10px;padding:8px 12px}.kbpick summary{cursor:pointer}.kbpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 12px}.kbpl label{display:flex;gap:6px;align-items:center;font-size:13px}
 .trb{border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:0 10px 10px 0;background:var(--surface);padding:12px 14px;font-size:13.5px;line-height:1.55}.trb.warn{border-left-color:#B26A00}.trb.bad{border-left-color:#B42318}.trb.ok{border-left-color:#1E7B4F}
 .trb-tag{font-size:11.5px;padding:2px 8px;border-radius:8px;font-weight:600;white-space:nowrap}.trb-tag.warn{background:#FFF4E0;color:#8A5300}.trb-tag.bad{background:#FDECEC;color:#B42318}.trb-tag.ok{background:#E7F5EC;color:#1E7B4F}
 .trs{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:10px;font-size:12.5px}.trs>summary{list-style:none;cursor:pointer}.trs>summary::-webkit-details-marker{display:none}
@@ -2465,7 +2466,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.225';
+const LIB_VER = '11.226';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -8370,7 +8371,7 @@ function csGXlsx(g){ const names=new Set((g.rc||[]).map(r=>r.name)), F=matchRows
 /* ===== 교구재 예산 산정: 사업 · 시기 · 학교/학교밖마다 따로 저장 (S.kitBudget[사업|시기|대상])
  * 매칭 전(추정): 학급마다 반납 품목 세트까지 새로 사는 것으로 · 강사 배치 후(확정): 반납 세트는 프로그램별 강사 수, 소모품은 학급 수
  * 방식: 프로그램별 예산 직접 입력 / 전체 예산 + 배분 비율(프로그램별 또는 분야별, 비우면 똑같이) */
-const KB_DEF = () => ({total:'',stu:20,std:'',when:'pre',mode:'total',basis:'prog',ratio:{},fratio:{},alloc:{}});
+const KB_DEF = () => ({total:'',stu:20,std:'',when:'pre',mode:'total',basis:'prog',ratio:{},fratio:{},alloc:{},excl:{}});
 const kbKey = () => `${curBiz()}|${curSK()}|${S.ui.kbOut?'out':'school'}`;
 const kbCfg = () => ({...KB_DEF(),...(((S.kitBudget||{})[kbKey()])||{})});
 function kbSet(patch){ const k=kbKey(), c={...kbCfg(),...patch}; S.kitBudget={...(S.kitBudget||{}),[k]:c}; try{ save(); }catch(_){} }
@@ -8388,8 +8389,8 @@ function kbShares(P,c){ const sh={};
   if(c.basis==='field'){ const F=[...new Set(P.map(x=>x.field))], fr=F.map(f=>kbN(c.fratio[f])), fs=fr.reduce((a,b)=>a+b,0);
     F.forEach((f,i)=>{ const inF=P.filter(x=>x.field===f), w=fs?fr[i]/fs:1/F.length; inF.forEach(x=>sh[x.pk]=w/inF.length); }); return {sh,sum:fs,keys:F}; }
   const r=P.map(x=>kbN(c.ratio[x.pk])), s=r.reduce((a,b)=>a+b,0); P.forEach((x,i)=>sh[x.pk]=s?r[i]/s:1/P.length); return {sh,sum:s,keys:P.map(x=>x.pk)}; }
-function kbRows(){ const c=kbCfg(), stu=Math.max(1,kbN(c.stu)||20), P=kbProgs(stu), total=kbN(c.total), S0=kbShares(P,c), std=kbN(c.std);
-  return {c,stu,P,total,std,S0,L:P.map(x=>{ const alloc=c.mode==='prog'?kbN(c.alloc[x.pk]):total*S0.sh[x.pk], unit=x.per&&x.ses?x.per/stu/x.ses:0;
+function kbRows(){ const c=kbCfg(), stu=Math.max(1,kbN(c.stu)||20), A=kbProgs(stu), ex=c.excl||{}, P=A.filter(x=>!ex[x.pk]), total=kbN(c.total), S0=P.length?kbShares(P,c):{sh:{},sum:0,keys:[]}, std=kbN(c.std);
+  return {c,stu,P,A,total,std,S0,off:A.filter(x=>ex[x.pk]),L:P.map(x=>{ const alloc=c.mode==='prog'?kbN(c.alloc[x.pk]):total*S0.sh[x.pk], unit=x.per&&x.ses?x.per/stu/x.ses:0;
     const fix=x.ret*x.insts+x.con*x.asg, est=x.per*x.asg;
     return {...x,alloc,unit,can:x.per?Math.floor(alloc/x.per):0,fix,est,over:std&&unit>std}; })}; }
 function kitBudgetPanel(){ const U=S.ui, R=kbRows(), {c,L,total,std}=R, pre=c.when!=='post', mode=c.mode, field=c.basis==='field';
@@ -8405,8 +8406,12 @@ function kitBudgetPanel(){ const U=S.ui, R=kbRows(), {c,L,total,std}=R, pre=c.wh
      <span class="small muted">예산 기준</span><span class="st-seg">${seg('mode','total','전체 예산')}${seg('mode','prog','프로그램별 예산')}</span>
      ${mode==='total'?`<label class="ftog">전체 예산 ${inN('data-kb="total"',c.total?kbW(kbN(c.total)):'',130)}원</label><span class="small muted">배분 기준</span><span class="st-seg">${seg('basis','prog','프로그램별 비율')}${seg('basis','field','분야별 비율')}</span>`:''}</div>
     ${mode==='total'&&field?`<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><span class="small muted">분야별 비율(%)</span>${fields.map(f=>`<label class="ftog">${esc(f)} ${inN(`data-kbf="${esc(f)}"`,c.fratio[f]??'',52)}</label>`).join('')}<span class="small ${R.S0.sum&&R.S0.sum!==100?'lv-warn':'muted'}">합계 ${R.S0.sum||'비움 = 똑같이'}${R.S0.sum&&R.S0.sum!==100?' · 100이 아니어도 비율대로 나눔':''}</span></div>`:''}
+    <details class="kbpick" ${U.kbPick?'open':''}><summary data-act="kbpick"><b>산출할 프로그램</b> <span class="small muted">${R.P.length} / ${R.A.length}개 선택${R.off.length?` · 뺀 프로그램: ${R.off.map(x=>esc(x.name)).join(', ')}`:''}</span></summary>
+     <div class="row small" style="gap:8px;margin:6px 0"><button class="lnk" data-act="kbex" data-v="all">모두 선택</button><button class="lnk" data-act="kbex" data-v="none">모두 해제</button>${[...new Set(R.A.map(x=>x.field))].map(f=>`<button class="lnk" data-act="kbex" data-v="f:${esc(f)}">${esc(f)}만</button>`).join('')}</div>
+     <div class="kbpl">${R.A.map(x=>`<label><input type="checkbox" data-kbex="${esc(x.pk)}" ${(c.excl||{})[x.pk]?'':'checked'}> ${esc(x.name)} <span class="small muted">${esc(x.field)} · 운영 ${x.rows}학급</span></label>`).join('')}</div></details>
     <div class="small muted">${pre?'매칭 전: 강사를 모르니 학급마다 반납 품목 세트까지 새로 사는 것으로 계산합니다.':'강사 배치 후: 같은 강사가 맡은 학급은 반납 세트를 한 번만 셉니다(구매 견적과 같은 방식). 소모품은 학급 수만큼.'} 1인 1차시 = 학급당 교구재 ÷ 학급 인원 ÷ 운영 차시</div></div>`;
-  if(!L.length) return head+`<div class="panel muted">이 사업 · 시기에 교구재 기준표가 있는 프로그램이 없습니다. 「교구재 기준표」에서 품목을 먼저 올려 주세요.</div>`;
+  if(!R.A.length) return head+`<div class="panel muted">이 사업 · 시기에 교구재 기준표가 있는 프로그램이 없습니다. 「교구재 기준표」에서 품목을 먼저 올려 주세요.</div>`;
+  if(!L.length) return head+`<div class="panel muted">산출할 프로그램을 하나 이상 골라 주세요.</div>`;
   const kpi=pre?[['이번 시기 운영 학급',`${sumRows}학급`,'운영안 학급 수(취소 제외)'],['필요 교구재(추정)',`${kbW(L.reduce((a,x)=>a+x.per*x.rows,0))}원`,'학급당 × 운영 학급'],['예산',budget?`${kbW(budget)}원`:'-',mode==='prog'?'프로그램별 예산 합계':'전체 예산'],['예산으로 가능한 학급',`${sumCan}학급`,`운영 학급 대비 ${sumCan-sumRows>=0?'+':''}${sumCan-sumRows}`]]
     :[['배치된 학급 · 강사',`${sumAsg}학급 · ${sumIns}명`,'강사가 정해진 학급'],['확정 금액',`${kbW(sumFix)}원`,`매칭 전 추정 ${kbW(sumEst)}원`],['절감',`${kbW(sumEst-sumFix)}원`,'반납 세트를 강사별로 한 번만 산 효과'],['예산 대비',budget?`${budget-sumFix>=0?'':'−'}${kbW(Math.abs(budget-sumFix))}원 ${budget-sumFix>=0?'남음':'넘음'}`:'-',budget?`${Math.round(sumFix/budget*100)}% 사용`:'예산을 넣어 주세요']];
   const kpis=`<div class="kbk">${kpi.map(([a,b,d],i)=>`<div class="kbm ${!pre&&i===3&&budget&&budget<sumFix?'bad':''}"><span>${a}</span><b>${b}</b><i>${d}</i></div>`).join('')}</div>`;
@@ -8425,11 +8430,14 @@ function kbAct(a,el){ const U=S.ui;
   switch(a){
     case 'kbset': kbSet({[el.dataset.k]:el.dataset.v}); return true;
     case 'kbout': U.kbOut=!!el.dataset.v; return true;
+    case 'kbpick': U.kbPick=!U.kbPick; return;
+    case 'kbex': { const R=kbRows(), v=el.dataset.v, ex={}; if(v==='none') R.A.forEach(x=>ex[x.pk]=true); else if(v.startsWith('f:')) R.A.forEach(x=>{ if(x.field!==v.slice(2)) ex[x.pk]=true; }); kbSet({excl:ex}); U.kbPick=true; return true; }
     case 'kbxls': kbXlsx(); return false;
   }
   return null; }
 document.addEventListener('change',e=>{ const t=e.target, U=S&&S.ui; if(!t||!U||U.role!=='admin') return;
   if(t.dataset.kb){ kbSet({[t.dataset.kb]:t.dataset.kb==='total'?String(kbN(t.value)||''):t.value.replace(/[^\d.]/g,'')}); render(); return; }
+  if(t.dataset.kbex){ const c=kbCfg(), ex={...(c.excl||{})}; if(t.checked) delete ex[t.dataset.kbex]; else ex[t.dataset.kbex]=true; kbSet({excl:ex}); U.kbPick=true; render(); return; }
   if(t.dataset.kbr){ const c=kbCfg(); kbSet({ratio:{...c.ratio,[t.dataset.kbr]:t.value.replace(/[^\d.]/g,'')}}); render(); return; }
   if(t.dataset.kbf){ const c=kbCfg(); kbSet({fratio:{...c.fratio,[t.dataset.kbf]:t.value.replace(/[^\d.]/g,'')}}); render(); return; }
   if(t.dataset.kba){ const c=kbCfg(); kbSet({alloc:{...c.alloc,[t.dataset.kba]:String(kbN(t.value)||'')}}); render(); return; }
