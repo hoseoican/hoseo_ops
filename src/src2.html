@@ -2468,7 +2468,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.230';
+const LIB_VER = '11.231';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -8461,10 +8461,31 @@ function baDlPanel(){ const D=S.ui.baDl; if(!D) return ''; const P=baProgs(), se
    <div class="row" style="gap:6px;flex-wrap:wrap">${P.map(p=>`<button class="chip ${sel[p.k]?'on':''}" data-act="badlp" data-k="${esc(p.k)}">${esc(p.name)} <span class="small muted">${p.n}학급${p.un&&p.un<p.n?` · 미배치 ${p.un}`:''}</span></button>`).join('')||'<span class="small muted">배치할 학급이 없습니다</span>'}</div>
    <div class="row" style="gap:6px"><button class="btn pri" data-act="baxls" ${n?'':'disabled'}>${on.length}개 프로그램 · ${n}학급 양식 받기</button></div></div>`; }
 async function baXls(){ const sel=(S.ui.baDl||{}).sel||{}, L=baPool().filter(r=>sel[r.prog]); if(!L.length){ toast('프로그램을 골라 주세요'); return; }
-  const ph=id=>{ const t=id&&S.instructors.find(x=>x.id===id); return t?[t.name||'',t.phone||'']:['','']; };
-  const aoa=[BA_HEAD].concat(L.map(r=>{ const p=prog(r.prog)||{}, m=ph(r.inst), a=ph(r.asst); return [r.id,r.school||'',clsName(r)||'',p.name||'',daysTxt(r.days||[]),r.ts!=null?`${hm(r.ts)}~${hm(r.te)}`:'',[r.start,r.end].filter(Boolean).join(' ~ '),m[0],m[1],a[0],a[1],''] }));
-  const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=[{wch:12},{wch:22},{wch:10},{wch:22},{wch:12},{wch:13},{wch:24},{wch:12},{wch:15},{wch:12},{wch:15},{wch:20}];
-  const wb=XLSX.utils.book_new(); const pn=[...new Set(L.map(r=>(prog(r.prog)||{}).name||''))]; XLSX.utils.book_append_sheet(wb,ws,'배치 요청'); await saveXlsx(wb,`타기관 배치 요청 양식_${pn[0]}${pn.length>1?` 외 ${pn.length-1}`:''} (${L.length}학급).xlsx`,{set textContent(v){ toast(v); }}); }
+  if(!window.ExcelJS||!ExcelJS.Workbook){ toast('엑셀 도구를 불러오는 중입니다. 잠시 후 다시 눌러 주세요.'); return; }
+  const ph=id=>{ const t=id&&S.instructors.find(x=>x.id===id); return t?[t.name||'',t.phone||'']:['','']; }, md=d=>String(d||'').slice(5).replace('-','.');
+  const pn=[...new Set(L.map(r=>(prog(r.prog)||{}).name||''))], org=myOrgS(), cont=[S.ops.name,S.ops.phone].filter(Boolean).join(' ');
+  const wb=new ExcelJS.Workbook(), ws=wb.addWorksheet('배치 요청',{properties:{defaultRowHeight:20}});
+  ws.columns=[10,24,12,22,10,13,16,12,15,12,15,22].map(w=>({width:w}));
+  const N=12, thin=c=>({style:'thin',color:{argb:c}}), box=c=>({top:thin(c),left:thin(c),bottom:thin(c),right:thin(c)}), fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}}), F='맑은 고딕';
+  ws.mergeCells(1,1,1,N); const t=ws.getCell(1,1); t.value=bizWords(`${season().name} 강사 배치 요청 · ${org}`); t.font={name:F,size:15,bold:true,color:{argb:'FF791F1F'}}; t.alignment={vertical:'middle'}; ws.getRow(1).height=30;
+  ws.mergeCells(2,1,2,N); const g=ws.getCell(2,1); g.value=`노란 칸에 강사 이름과 휴대폰만 적어 보내 주세요. 회색 칸(학급 정보)은 고칠 수 없습니다.  ·  ${pn[0]}${pn.length>1?` 외 ${pn.length-1}`:''} · ${L.length}학급${cont?`  ·  문의 ${cont}`:''}`; g.font={name:F,size:10,color:{argb:'FF5F5E5A'}}; g.alignment={vertical:'middle',wrapText:true}; ws.getRow(2).height=22;
+  const band=[[1,7,'학급 정보','FFF1EFE8','FF444441'],[8,9,'주강사','FFFAC775','FF633806'],[10,11,'보조강사 (필요한 학급만)','FFFAEEDA','FF633806'],[12,12,'비고','FFF1EFE8','FF444441']];
+  band.forEach(([c1,c2,l,bg,fg])=>{ if(c2>c1) ws.mergeCells(3,c1,3,c2); const c=ws.getCell(3,c1); c.value=l; c.font={name:F,size:10,bold:true,color:{argb:fg}}; c.fill=fill(bg); c.alignment={horizontal:'center',vertical:'middle'}; for(let k=c1;k<=c2;k++){ ws.getCell(3,k).border=box('FFB4B2A9'); ws.getCell(3,k).fill=fill(bg); } });
+  ws.getRow(3).height=22;
+  const H=ws.getRow(4); BA_HEAD.forEach((h,i)=>{ const c=H.getCell(i+1); c.value=h; c.font={name:F,size:10,bold:true,color:{argb:'FFFFFFFF'}}; c.fill=fill(i>=7&&i<=10?'FFA32D2D':'FF791F1F'); c.alignment={horizontal:'center',vertical:'middle'}; c.border=box('FF501313'); }); H.height=24;
+  L.forEach((r,j)=>{ const p=prog(r.prog)||{}, m=ph(r.inst), a=ph(r.asst), row=ws.getRow(5+j), odd=j%2===1;
+    [r.id,r.school||'',clsName(r)||'',p.name||'',daysTxt(r.days||[]),r.ts!=null?`${hm(r.ts)}~${hm(r.te)}`:'',[md(r.start),md(r.end)].filter(Boolean).join(' ~ '),m[0],m[1],a[0],a[1],''].forEach((v,i)=>{ const c=row.getCell(i+1); c.value=v; c.font={name:F,size:10,color:{argb:i===0?'FF888780':'FF2C2C2A'}}; if(i===0) c.font.size=9;
+      const inp=i>=7&&i<=11; c.numFmt='@'; c.alignment={vertical:'middle',horizontal:[1,3,11].includes(i)?'left':'center',indent:[1,3,11].includes(i)?1:0,wrapText:i===11};
+      c.border=box(inp&&i<11?'FFBA7517':'FFD3D1C7'); c.fill=fill(i===7||i===8?'FFFFF4D6':i===9||i===10?'FFFFFAEB':odd?'FFF7F6F2':'FFFFFFFF'); if(inp) c.protection={locked:false}; });
+    row.height=22; });
+  ws.views=[{state:'frozen',xSplit:3,ySplit:4,showGridLines:false}];
+  ws.autoFilter={from:{row:4,column:1},to:{row:4+L.length,column:N}};
+  ws.pageSetup={paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:'3:4',margins:{left:0.4,right:0.4,top:0.5,bottom:0.5,header:0.2,footer:0.2}};
+  await ws.protect('',{selectLockedCells:true,selectUnlockedCells:true,autoFilter:true,sort:true,formatColumns:true,formatRows:true});
+  const buf=await wb.xlsx.writeBuffer(), name=`${season().name} 강사 배치 요청_${pn[0]}${pn.length>1?` 외 ${pn.length-1}`:''} (${L.length}학급).xlsx`, blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), msg={set textContent(v){ toast(v); }};
+  if(typeof downloadBlob==='function') return downloadBlob(blob,name,msg);
+  const dl=window.claude?await window.claude.use('downloads'):null; if(!dl){ msg.textContent='이 화면에서는 파일 저장을 쓸 수 없습니다.'; return; }
+  try{ await dl.save({filename:bizWords(name),data:blob}); msg.textContent='저장했습니다.'; }catch(e){ msg.textContent=e&&e.code==='declined'?'저장을 취소했습니다.':'저장하지 못했습니다. 잠시 후 다시 눌러 주세요.'; } }
 function baRead(buf,file){ const wb=XLSX.read(buf,{type:'array'}); let hit=null;
   wb.SheetNames.some(sn=>{ const aoa=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,defval:''}); for(let i=0;i<Math.min(10,aoa.length);i++){ const h=(aoa[i]||[]).map(v=>String(v).replace(/\s/g,'')); if(h.includes('학급ID')){ hit={aoa,hr:i,h}; return true; } } return false; });
   if(!hit) throw new Error('시스템에서 받은 「타기관 배치 요청 양식」이 아닙니다. 양식을 받아 강사만 채운 뒤 올려 주세요.');
