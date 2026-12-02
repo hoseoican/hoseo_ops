@@ -703,6 +703,9 @@ button.ivtc.pick{display:flex;flex-direction:column;gap:2px;text-align:left;font
 @media (max-width:860px){.ivjg{grid-template-columns:1fr}.ivjl{position:static}.ivjlist{max-height:none}}
 .ivjg .ivscm{max-height:none;overflow:visible;width:auto}.ivscm>.row.between>div:first-child{flex:1;min-width:0;font-size:16px}
 .ivjl input{width:100%;box-sizing:border-box}.ivjl .ivgrid{grid-template-columns:1fr 1fr!important}
+.kbk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.kbm{background:var(--surface,#fff);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.kbm span{font-size:12px;color:var(--muted)}.kbm b{font-size:18px}.kbm i{font-style:normal;font-size:11.5px;color:var(--muted)}.kbm.bad b{color:#b91c1c}
+.kbt td,.kbt th{text-align:right;white-space:nowrap}.kbt td:first-child,.kbt th:first-child,.kbt td:nth-child(2),.kbt th:nth-child(2){text-align:left}.kbsum td{border-top:2px solid var(--line)}
+@media (max-width:760px){.kbk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .trb{border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:0 10px 10px 0;background:var(--surface);padding:12px 14px;font-size:13.5px;line-height:1.55}.trb.warn{border-left-color:#B26A00}.trb.bad{border-left-color:#B42318}.trb.ok{border-left-color:#1E7B4F}
 .trb-tag{font-size:11.5px;padding:2px 8px;border-radius:8px;font-weight:600;white-space:nowrap}.trb-tag.warn{background:#FFF4E0;color:#8A5300}.trb-tag.bad{background:#FDECEC;color:#B42318}.trb-tag.ok{background:#E7F5EC;color:#1E7B4F}
 .trs{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:10px;font-size:12.5px}.trs>summary{list-style:none;cursor:pointer}.trs>summary::-webkit-details-marker{display:none}
@@ -1569,7 +1572,7 @@ function defaultSettings(){
     seasons:[{k:'2026-1',name:'2026 1학기',link:''},{k:'2026-s',name:'2026 여름방학',link:''},{k:'2026-2',name:'2026 2학기',link:''},{k:'2026-w',name:'2026 겨울방학',link:WINTER_LINK}],
     season:'2026-w',retention:'해당 차수 운영 종료 후 1년',ops:{...DEFAULT_OPS},recruitLink:RECRUIT_LINK,addr:{...DEFAULT_ADDR},file:'',webAppUrl:'',joinMail:null,joinSms:null,activeOrgs:['호서대학교'],applyWin:{},asstWin:{},fileOut:'',kpi:{targets:{}},joinAutoMail:true,mailFromName:'충남 1권역 앵커늘봄(호서대학교)',mailReplyTo:'iniini@hoseo.edu',resultMail:null,tScore:null,applyWinOrg:null,outRules:null,formCfg:null,consCfg:null,consOrg:null,gongmun:null,consJudge:null,orgTabs:null};
 }
-const SETTING_KEYS=['programs','holidays','seasons','season','retention','ops','recruitLink','addr','file','webAppUrl','joinMail','joinSms','activeOrgs','joinAutoMail','joinMbAuto','bizKpi','mailFromName','mailReplyTo','resultMail','applyWin','asstWin','fileOut','kpi','tScore','applyWinOrg','outRules','formCfg','consCfg','consOrg','gongmun','consJudge','orgTabs'];
+const SETTING_KEYS=['programs','holidays','seasons','season','retention','ops','recruitLink','addr','file','webAppUrl','joinMail','joinSms','activeOrgs','joinAutoMail','joinMbAuto','bizKpi','mailFromName','mailReplyTo','resultMail','applyWin','asstWin','fileOut','kpi','tScore','applyWinOrg','outRules','formCfg','consCfg','consOrg','gongmun','consJudge','orgTabs','kitBudget'];
 /* 배정 취소: 강사가 직접 취소(by='강사')하거나 운영기관이 배치 취소(by='운영기관'). 기록은 학급에 남기고 그 강사의 신청은 지움 */
 function instCancel(r,tid,why,by){ const wasFinal=r.status==='final';
   (r.instCancels=r.instCancels||[]).push({tid,name:instName(tid),at:now(),why,by,wasFinal,prev:r.status,seen:by==='운영기관'});
@@ -2473,7 +2476,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.223';
+const LIB_VER = '11.224';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -6828,7 +6831,8 @@ const KIT_BL=Object.fromEntries(KIT_BASIS);
 const DEV_STAGES=['미착수','개발 중','개발 완료','삭제'];
 const DEV_DOCS=[['plan','계획서'],['lesson','차시별 지도안'],['ppt','PPT'],['sheet','활동지'],['final','완료본']];
 const KIT_UNITS='개|세트|set|권|장|대|봉지|봉|매|팩|통|묶음|박스|box|롤|켤레|쌍|부|자루|병|ea|kit|키트|판|포|m';
-const KIT_TABS=[['kits','교구재 기준표'],['quote','구매 견적 · 규격서']];
+const KIT_TABS=[['kits','교구재 기준표'],['quote','구매 견적 · 규격서'],['budget','예산 산정']];
+const kitTabs = () => KIT_TABS.filter(([k])=>!(k==='budget'&&S.adminOrg));
 /* 프로그램 이름 비교용 키: 띄어쓰기·문장부호·「고도화」를 빼고 비교 (시트 이름과 프로그램 이름이 조금 달라도 이어 줌) */
 const progLK = s => String(s??'').normalize('NFC').replace(/\[[^\]]*\]/g,'').replace(/고도화/g,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
 const kitOnGas = () => stOnGas();
@@ -8366,13 +8370,80 @@ function csGXlsx(g){ const names=new Set((g.rc||[]).map(r=>r.name)), F=matchRows
   const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=[{wch:4},{wch:18},{wch:12},{wch:8},{wch:22},{wch:10},{wch:11},{wch:11},{wch:8},{wch:12},{wch:6},{wch:6},{wch:8},{wch:8}];
   const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'운영 확정 목록'); saveXlsx(wb,`${season().name} 운영 확정 목록 (${names.size}곳).xlsx`,{set textContent(v){ toast(v); }}); }
 
+/* ===== 교구재 예산 산정: 사업 · 시기 · 학교/학교밖마다 따로 저장 (S.kitBudget[사업|시기|대상])
+ * 매칭 전(추정): 학급마다 반납 품목 세트까지 새로 사는 것으로 · 강사 배치 후(확정): 반납 세트는 프로그램별 강사 수, 소모품은 학급 수
+ * 방식: 프로그램별 예산 직접 입력 / 전체 예산 + 배분 비율(프로그램별 또는 분야별, 비우면 똑같이) */
+const KB_DEF = () => ({total:'',stu:20,std:'',when:'pre',mode:'total',basis:'prog',ratio:{},fratio:{},alloc:{}});
+const kbKey = () => `${curBiz()}|${curSK()}|${S.ui.kbOut?'out':'school'}`;
+const kbCfg = () => ({...KB_DEF(),...(((S.kitBudget||{})[kbKey()])||{})});
+function kbSet(patch){ const k=kbKey(), c={...kbCfg(),...patch}; S.kitBudget={...(S.kitBudget||{}),[k]:c}; try{ save(); }catch(_){} }
+const kbN = v => { const n=+String(v??'').replace(/[^\d.]/g,''); return isFinite(n)?n:0; };
+const kbW = n => Math.round(n).toLocaleString();
+function kbProgs(stu){ const IT=kitItems(), by={}; IT.forEach(x=>{ (by[x.pk]=by[x.pk]||[]).push(x); });
+  const out=S.ui.kbOut;
+  return Object.keys(by).map(pk=>{ const p=progInSeason(pk); if(!p) return null; const L=by[pk].filter(x=>kitBuyOn(x,p)), one=x=>(+x.price||0)*Math.ceil(kitNeedOne(x,stu)/(+x.pack||1));
+    const ret=L.filter(x=>x.ret).reduce((a,x)=>a+one(x),0), con=L.filter(x=>!x.ret).reduce((a,x)=>a+one(x),0);
+    const sel=kitSel(p), ses=sel?sel.size:Math.max(0,...by[pk].map(x=>Math.max(0,...(kitSesNums(x.ses)||[0])))), rows=matchRows().filter(r=>r.prog===p.key&&r.status!=='cancel'&&isOut(r)===!!out);
+    const asg=rows.filter(r=>r.inst), insts=new Set(asg.map(r=>r.inst));
+    return {pk,p,name:p.name,field:p.field||'기타',ret,con,per:ret+con,ses,rows:rows.length,asg:asg.length,insts:insts.size,noPrice:by[pk].some(x=>kitBuyOn(x,p)&&(x.price===''||x.price==null))}; }).filter(Boolean).sort((a,b)=>String(a.field).localeCompare(b.field,'ko')||a.name.localeCompare(b.name,'ko')); }
+/* 전체 예산 배분: 프로그램별 비율 또는 분야별 비율(분야 안 프로그램은 똑같이). 비어 있으면 똑같이 */
+function kbShares(P,c){ const sh={};
+  if(c.basis==='field'){ const F=[...new Set(P.map(x=>x.field))], fr=F.map(f=>kbN(c.fratio[f])), fs=fr.reduce((a,b)=>a+b,0);
+    F.forEach((f,i)=>{ const inF=P.filter(x=>x.field===f), w=fs?fr[i]/fs:1/F.length; inF.forEach(x=>sh[x.pk]=w/inF.length); }); return {sh,sum:fs,keys:F}; }
+  const r=P.map(x=>kbN(c.ratio[x.pk])), s=r.reduce((a,b)=>a+b,0); P.forEach((x,i)=>sh[x.pk]=s?r[i]/s:1/P.length); return {sh,sum:s,keys:P.map(x=>x.pk)}; }
+function kbRows(){ const c=kbCfg(), stu=Math.max(1,kbN(c.stu)||20), P=kbProgs(stu), total=kbN(c.total), S0=kbShares(P,c), std=kbN(c.std);
+  return {c,stu,P,total,std,S0,L:P.map(x=>{ const alloc=c.mode==='prog'?kbN(c.alloc[x.pk]):total*S0.sh[x.pk], unit=x.per&&x.ses?x.per/stu/x.ses:0;
+    const fix=x.ret*x.insts+x.con*x.asg, est=x.per*x.asg;
+    return {...x,alloc,unit,can:x.per?Math.floor(alloc/x.per):0,fix,est,over:std&&unit>std}; })}; }
+function kitBudgetPanel(){ const U=S.ui, R=kbRows(), {c,L,total,std}=R, pre=c.when!=='post', mode=c.mode, field=c.basis==='field';
+  const seg=(k,v,l)=>`<button class="${c[k]===v?'on':''}" data-act="kbset" data-k="${k}" data-v="${v}">${l}</button>`;
+  const sumAlloc=L.reduce((a,x)=>a+x.alloc,0), sumRows=L.reduce((a,x)=>a+x.rows,0), sumCan=L.reduce((a,x)=>a+x.can,0), sumFix=L.reduce((a,x)=>a+x.fix,0), sumEst=L.reduce((a,x)=>a+x.est,0), sumAsg=L.reduce((a,x)=>a+x.asg,0), sumIns=L.reduce((a,x)=>a+x.insts,0);
+  const budget=mode==='prog'?sumAlloc:total, unitTd=x=>`<td class="${x.over?'lv-crit':''}">${x.unit?kbW(x.unit):'-'}</td>`;
+  const inN=(attr,v,w)=>`<input ${attr} value="${esc(v===''||v==null?'':v)}" inputmode="numeric" style="width:${w||110}px;text-align:right">`;
+  const fields=[...new Set(L.map(x=>x.field))];
+  const head=`<div class="panel stack"><div class="row between" style="gap:8px;flex-wrap:wrap"><div><h3>교구재 예산 산정</h3><div class="small muted">${esc(bizName())} · ${esc(season().name)} · 사업과 시기는 맨 위에서 바꿉니다. 설정은 사업 · 시기 · 학교/학교밖마다 따로 저장됩니다.</div></div><button class="btn sm" data-act="kbxls">엑셀 내려받기</button></div>
+    <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><span class="st-seg"><button class="${U.kbOut?'':'on'}" data-act="kbout" data-v="">학교</button><button class="${U.kbOut?'on':''}" data-act="kbout" data-v="1">학교밖</button></span>
+     <label class="ftog">학급 인원 ${inN('data-kb="stu"',c.stu,56)}명</label><label class="ftog">1인 1차시 기준 단가 ${inN('data-kb="std"',c.std,80)}원</label></div>
+    <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><span class="small muted">시점</span><span class="st-seg">${seg('when','pre','매칭 전 · 추정')}${seg('when','post','강사 배치 후 · 확정')}</span>
+     <span class="small muted">방식</span><span class="st-seg">${seg('mode','total','전체 예산')}${seg('mode','prog','프로그램별 예산')}</span>
+     ${mode==='total'?`<label class="ftog">전체 예산 ${inN('data-kb="total"',c.total?kbW(kbN(c.total)):'',130)}원</label><span class="small muted">배분</span><span class="st-seg">${seg('basis','prog','프로그램별 비율')}${seg('basis','field','분야별 비율')}</span>`:''}</div>
+    ${mode==='total'&&field?`<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><span class="small muted">분야별 비율(%)</span>${fields.map(f=>`<label class="ftog">${esc(f)} ${inN(`data-kbf="${esc(f)}"`,c.fratio[f]??'',52)}</label>`).join('')}<span class="small ${R.S0.sum&&R.S0.sum!==100?'lv-warn':'muted'}">합계 ${R.S0.sum||'비움 = 똑같이'}${R.S0.sum&&R.S0.sum!==100?' · 100이 아니어도 비율대로 나눔':''}</span></div>`:''}
+    <div class="small muted">${pre?'매칭 전: 강사를 모르니 학급마다 반납 품목 세트까지 새로 사는 것으로 계산합니다.':'강사 배치 후: 같은 강사가 맡은 학급은 반납 세트를 한 번만 셉니다(구매 견적과 같은 방식). 소모품은 학급 수만큼.'} 1인 1차시 = 학급당 교구재 ÷ 학급 인원 ÷ 운영 차시</div></div>`;
+  if(!L.length) return head+`<div class="panel muted">이 사업 · 시기에 교구재 기준표가 있는 프로그램이 없습니다. 「교구재 기준표」에서 품목을 먼저 올려 주세요.</div>`;
+  const kpi=pre?[['이번 시기 운영 학급',`${sumRows}학급`,'운영안 학급 수(취소 제외)'],['필요 교구재(추정)',`${kbW(L.reduce((a,x)=>a+x.per*x.rows,0))}원`,'학급당 × 운영 학급'],['예산',budget?`${kbW(budget)}원`:'-',mode==='prog'?'프로그램별 예산 합계':'전체 예산'],['예산으로 가능한 학급',`${sumCan}학급`,`운영 학급 대비 ${sumCan-sumRows>=0?'+':''}${sumCan-sumRows}`]]
+    :[['배치된 학급 · 강사',`${sumAsg}학급 · ${sumIns}명`,'강사가 정해진 학급'],['확정 금액',`${kbW(sumFix)}원`,`매칭 전 추정 ${kbW(sumEst)}원`],['절감',`${kbW(sumEst-sumFix)}원`,'반납 세트를 강사별로 한 번만 산 효과'],['예산 대비',budget?`${budget-sumFix>=0?'':'−'}${kbW(Math.abs(budget-sumFix))}원 ${budget-sumFix>=0?'남음':'넘음'}`:'-',budget?`${Math.round(sumFix/budget*100)}% 사용`:'예산을 넣어 주세요']];
+  const kpis=`<div class="kbk">${kpi.map(([a,b,d],i)=>`<div class="kbm ${!pre&&i===3&&budget&&budget<sumFix?'bad':''}"><span>${a}</span><b>${b}</b><i>${d}</i></div>`).join('')}</div>`;
+  const tbl=pre?`<table class="noenh kbt"><thead><tr><th>프로그램</th><th>분야</th><th>운영 차시</th><th>학급당 교구재</th><th>1인 1차시</th><th>운영 학급</th>${mode==='total'&&!field?'<th>비율(%)</th>':''}<th>${mode==='prog'?'배정 예산(입력)':'배분 예산'}</th><th>가능 학급</th></tr></thead><tbody>
+     ${L.map(x=>`<tr><td><b>${esc(x.name)}</b>${x.noPrice?' <span class="small lv-warn">단가 없는 품목</span>':''}</td><td class="small">${esc(x.field)}</td><td>${x.ses||'-'}</td><td>${kbW(x.per)}</td>${unitTd(x)}<td>${x.rows}</td>${mode==='total'&&!field?`<td>${inN(`data-kbr="${esc(x.pk)}"`,c.ratio[x.pk]??'',56)}</td>`:''}<td>${mode==='prog'?inN(`data-kba="${esc(x.pk)}"`,c.alloc[x.pk]?kbW(kbN(c.alloc[x.pk])):'',120):kbW(x.alloc)}</td><td class="${x.rows&&x.can<x.rows?'lv-crit':x.can>x.rows?'lv-ok':''}"><b>${x.can}</b>${x.rows?` <span class="small">(${x.can-x.rows>=0?'+':''}${x.can-x.rows})</span>`:''}</td></tr>`).join('')}
+     <tr class="kbsum"><td><b>합계</b></td><td></td><td></td><td></td><td></td><td><b>${sumRows}</b></td>${mode==='total'&&!field?`<td class="small ${R.S0.sum&&R.S0.sum!==100?'lv-warn':'muted'}">${R.S0.sum||'똑같이'}</td>`:''}<td><b>${kbW(sumAlloc)}</b>${mode==='total'&&total?` <span class="small muted">/ ${kbW(total)}</span>`:''}</td><td><b>${sumCan}</b></td></tr></tbody></table>`
+    :`<table class="noenh kbt"><thead><tr><th>프로그램</th><th>배치 학급</th><th>강사</th><th>반납 세트 (강사 수)</th><th>소모품 (학급 수)</th><th>확정 금액</th><th>매칭 전 추정</th><th>1인 1차시</th>${budget?'<th>배정 예산</th><th>예산 대비</th>':''}</tr></thead><tbody>
+     ${L.filter(x=>x.asg||x.alloc).map(x=>{ const d=x.alloc-x.fix, cut=d<0&&x.con?Math.ceil(-d/x.con):0; return `<tr><td><b>${esc(x.name)}</b></td><td>${x.asg}</td><td>${x.insts}</td><td>${x.ret?`${x.insts} × ${kbW(x.ret)}`:'-'}</td><td>${x.asg} × ${kbW(x.con)}</td><td><b>${kbW(x.fix)}</b></td><td class="muted">${kbW(x.est)}</td><td>${x.asg&&x.ses?kbW(x.fix/x.asg/R.stu/x.ses):'-'}</td>${budget?`<td>${kbW(x.alloc)}</td><td class="${d<0?'lv-crit':'lv-ok'}">${d<0?`−${kbW(-d)}${cut?` <span class="small">(약 ${cut}학급 줄여야)</span>`:''}`:`${kbW(d)} 남음`}</td>`:''}</tr>`; }).join('')||`<tr><td colspan="10" class="muted small">아직 강사가 배치된 학급이 없습니다.</td></tr>`}
+     <tr class="kbsum"><td><b>합계</b></td><td><b>${sumAsg}</b></td><td><b>${sumIns}</b></td><td></td><td></td><td><b>${kbW(sumFix)}</b></td><td class="muted">${kbW(sumEst)}</td><td></td>${budget?`<td><b>${kbW(budget)}</b></td><td class="${budget<sumFix?'lv-crit':'lv-ok'}"><b>${budget<sumFix?'−':''}${kbW(Math.abs(budget-sumFix))}</b></td>`:''}</tr></tbody></table>`;
+  return head+kpis+`<div class="panel"><div class="tw">${tbl}</div><div class="small muted" style="margin-top:6px">${pre?'가능 학급 = 배분(배정) 예산 ÷ 학급당 교구재(소수점 버림) · 괄호는 운영 학급 대비 · 학급당 교구재는 교구재 기준표의 「이번 시기 구매」 품목과 운영 차시로 계산':'예산 대비가 모자라면 소모품 기준으로 줄여야 할 학급 수를 대략 보여 줍니다(강사가 빠지면 반납 세트만큼 더 줄어듦)'}</div></div>`; }
+function kbXlsx(){ const R=kbRows(), pre=R.c.when!=='post', H=pre?['프로그램','분야','운영 차시','학급당 교구재','1인 1차시','운영 학급','배분 예산','가능 학급']:['프로그램','배치 학급','강사','반납 세트 단가','소모품 단가','확정 금액','매칭 전 추정','배정 예산','예산 대비'];
+  const rows=R.L.map(x=>pre?[x.name,x.field,x.ses,Math.round(x.per),Math.round(x.unit),x.rows,Math.round(x.alloc),x.can]:[x.name,x.asg,x.insts,Math.round(x.ret),Math.round(x.con),Math.round(x.fix),Math.round(x.est),Math.round(x.alloc),Math.round(x.alloc-x.fix)]);
+  const wb=XLSX.utils.book_new(), ws=XLSX.utils.aoa_to_sheet([[`${bizName()} · ${season().name} · ${S.ui.kbOut?'학교밖':'학교'} · ${pre?'매칭 전 추정':'강사 배치 후 확정'} · 학급 인원 ${R.stu}명`],H].concat(rows)); ws['!cols']=H.map((h,i)=>({wch:i?14:22}));
+  XLSX.utils.book_append_sheet(wb,ws,'예산 산정'); saveXlsx(wb,`교구재 예산 산정_${bizName()}_${season().name}_${S.ui.kbOut?'학교밖':'학교'}.xlsx`,{set textContent(v){ toast(v); }}); }
+function kbAct(a,el){ const U=S.ui;
+  switch(a){
+    case 'kbset': kbSet({[el.dataset.k]:el.dataset.v}); return true;
+    case 'kbout': U.kbOut=!!el.dataset.v; return true;
+    case 'kbxls': kbXlsx(); return false;
+  }
+  return null; }
+document.addEventListener('change',e=>{ const t=e.target, U=S&&S.ui; if(!t||!U||U.role!=='admin') return;
+  if(t.dataset.kb){ kbSet({[t.dataset.kb]:t.dataset.kb==='total'?String(kbN(t.value)||''):t.value.replace(/[^\d.]/g,'')}); render(); return; }
+  if(t.dataset.kbr){ const c=kbCfg(); kbSet({ratio:{...c.ratio,[t.dataset.kbr]:t.value.replace(/[^\d.]/g,'')}}); render(); return; }
+  if(t.dataset.kbf){ const c=kbCfg(); kbSet({fratio:{...c.fratio,[t.dataset.kbf]:t.value.replace(/[^\d.]/g,'')}}); render(); return; }
+  if(t.dataset.kba){ const c=kbCfg(); kbSet({alloc:{...c.alloc,[t.dataset.kba]:String(kbN(t.value)||'')}}); render(); return; }
+});
 function viewKit(){ const D=kitDB(); if(!D.loaded){ kitLoad(); return `<div class="panel">프로그램 · 교구재 자료를 불러오는 중…</div>`; }
   kitAutoFix();
-  const cur=KIT_TABS.some(([k])=>k===S.ui.kitTab)?S.ui.kitTab:'kits';
+  const cur=kitTabs().some(([k])=>k===S.ui.kitTab)?S.ui.kitTab:'kits';
   return `<div class="stack">${kitCacheNote()}<div class="row" style="gap:6px;align-items:center"><h2>교구재</h2>${qt(['교구재 기준표: 프로그램별 품목 · 산정 기준 · 단가 · 반납 지정','구매 견적 · 규격서: 매칭 정보로 필요 수량 계산','사업(센터)별로 따로 저장, 시기와 상관없이 이어서 씀','프로그램 개발 현황은 「프로그램 개발」 탭'])}</div>
    ${D.err?`<div class="notice bad">자료를 불러오지 못했습니다: ${esc(D.err)} <button class="btn sm" data-act="kitreload">다시 불러오기</button></div>`:''}
-   <nav class="settabs" role="tablist" aria-label="교구재 메뉴">${KIT_TABS.map(([k,l])=>`<button role="tab" aria-selected="${cur===k}" class="${cur===k?'on':''}" data-act="kittab" data-v="${k}">${l}</button>`).join('')}</nav>
-   ${cur==='quote'?quotePanel():kitPanel()}</div>`; }
+   <nav class="settabs" role="tablist" aria-label="교구재 메뉴">${kitTabs().map(([k,l])=>`<button role="tab" aria-selected="${cur===k}" class="${cur===k?'on':''}" data-act="kittab" data-v="${k}">${l}</button>`).join('')}</nav>
+   ${cur==='quote'?quotePanel():cur==='budget'?kitBudgetPanel():kitPanel()}</div>`; }
 function progInSeason(lk){ return (S.programs||[]).find(p=>progLK(p.name)===lk||(p.aliases||[]).some(a=>progLK(a)===lk)); }
 /* ===== 7 프로그램 개발: 대시보드 · 이번 시기 운영 프로그램 · 목록 ===== */
 /* 프로그램 이름의 「고도화」는 기록 편의용 → 화면에서는 떼고 칩으로 구분 */
@@ -8793,6 +8864,7 @@ document.addEventListener('click',async e=>{
   { const ia=ivAct(a,el); if(ia===false) return; if(ia===true){ render(); return; } }
   { const it=ivTAct(a,el); if(it===false) return; if(it===true){ render(); return; } }
   { const is=ivSAct(a,el); if(is===false) return; if(is===true){ render(); return; } }
+  { const kb=kbAct(a,el); if(kb===false) return; if(kb===true){ render(); return; } }
   { const na=nsAct(a,el); if(na===false) return; if(na===true){ render(); return; } }
   { const pa=pdAct(a,el); if(pa===false) return; if(pa===true){ render(); return; } }
   { const fa=frameAct(a,el); if(fa===false) return; if(fa===true){ render(); return; } }
@@ -10008,7 +10080,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.223';
+const APP_VER = '11.224';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
