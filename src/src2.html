@@ -674,6 +674,12 @@ button.ivtc.pick{display:flex;flex-direction:column;gap:2px;text-align:left;font
 .ivimp{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg2,#f8f9fb)}
 .ivjr{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}.ivjr .b{font-weight:800;color:#085041}
 .ivjs{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:1px 4px 1px 8px;margin:2px 2px 2px 0;background:#fff}.ivjx{font:inherit;font-size:11px;border:0;background:#fdecec;color:#b91c1c;border-radius:999px;padding:1px 7px;cursor:pointer}
+.ivsec{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.ivdw{font:inherit;font-size:12px;width:32px;height:30px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer}.ivdw.on{background:#e1f5ee;color:#085041;border-color:#0f6e56;font-weight:700}
+.ivexc{display:inline-flex;align-items:center;gap:2px;font-size:12px;background:#eef0f3;color:#5b6472;border-radius:999px;padding:2px 4px 2px 9px;text-decoration:line-through}.ivexc button{font:inherit;border:0;background:none;cursor:pointer;color:#5b6472;text-decoration:none;padding:0 4px}
+.ivdcs{display:flex;flex-wrap:wrap;gap:4px}
+.ivdc{font:inherit;display:inline-flex;flex-direction:column;align-items:center;min-width:62px;padding:5px 6px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}.ivdc b{font-size:13px}.ivdc i{font-style:normal;font-size:11px;color:var(--muted)}
+.ivdc.on{background:#e1f5ee;color:#085041;border-color:#0f6e56;box-shadow:0 0 0 1px #0f6e56 inset}.ivdc.full{background:#eef0f3;color:#9aa1ab;cursor:default}.ivdc.nav{justify-content:center;font-size:12px;color:var(--muted)}
 .trb{border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:0 10px 10px 0;background:var(--surface);padding:12px 14px;font-size:13.5px;line-height:1.55}.trb.warn{border-left-color:#B26A00}.trb.bad{border-left-color:#B42318}.trb.ok{border-left-color:#1E7B4F}
 .trb-tag{font-size:11.5px;padding:2px 8px;border-radius:8px;font-weight:600;white-space:nowrap}.trb-tag.warn{background:#FFF4E0;color:#8A5300}.trb-tag.bad{background:#FDECEC;color:#B42318}.trb-tag.ok{background:#E7F5EC;color:#1E7B4F}
 .trs{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:10px;font-size:12.5px}.trs>summary{list-style:none;cursor:pointer}.trs>summary::-webkit-details-marker{display:none}
@@ -2437,7 +2443,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.213';
+const LIB_VER = '11.214';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -7355,7 +7361,14 @@ function ivDel(ids,msg){ const D=ivDB(); D.list=D.list.filter(o=>!ids.includes(o
 const ivMin = s => { const m=String(s||'').match(/(\d{1,2}):?(\d{2})/); return m?(+m[1])*60+(+m[2]):null; };
 const ivHm = m => String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 function ivSpans(sp){ return String(sp||'').split(/[,\n/]+/).map(x=>x.split(/[-~–]/)).map(([a,b])=>[ivMin(a),ivMin(b)]).filter(([a,b])=>a!=null&&b!=null&&b>a); }
-function ivSlots(r){ return (r.days||[]).filter(x=>x.d).slice().sort((a,b)=>a.d.localeCompare(b.d)).map(x=>{ const L=[]; ivSpans(x.sp).forEach(([a,b])=>{ for(let m=a;m+IV_STEP<=b;m+=IV_STEP) L.push({t:ivHm(m),key:x.d+' '+ivHm(m)}); }); return {d:x.d,list:L}; }); }
+const IV_DOWS_DEF = [1,2,3,4,5];
+function ivDays(r){ const m=new Map(), hol=new Set(r.hol||S.holidays||[]), R=r.range;
+  if(R&&R.from&&R.to&&ivSpans(R.sp).length){ const dw=(R.dows&&R.dows.length)?R.dows:IV_DOWS_DEF, ex=new Set(R.ex||[]); for(let d=R.from,k=0; d<=R.to&&k<400; d=addDay(d,1),k++){ if(dw.includes(dowOf(d))&&!ex.has(d)&&!hol.has(d)) m.set(d,R.sp); } }
+  (r.days||[]).filter(x=>x.d).forEach(x=>m.set(x.d,x.sp));
+  return [...m.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([d,sp])=>({d,sp})); }
+const ivNowKey = () => { const d=new Date(); return grToday()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
+const ivRangeTxt = r => { const R=r.range; const a=R&&R.from&&R.to?`${md(R.from)} ~ ${md(R.to)} (${((R.dows&&R.dows.length)?R.dows:IV_DOWS_DEF).slice().sort().map(d=>DOWS[d]).join('·')})`:''; const b=(r.days||[]).filter(x=>x.d).map(x=>ivDayLab(x.d)).join(', '); return [a,b].filter(Boolean).join(' + ')||'-'; };
+function ivSlots(r){ return ivDays(r).map(x=>{ const L=[]; ivSpans(x.sp).forEach(([a,b])=>{ for(let m=a;m+IV_STEP<=b;m+=IV_STEP) L.push({t:ivHm(m),key:x.d+' '+ivHm(m)}); }); return {d:x.d,list:L}; }); }
 const ivDayLab = d => { const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m?`${+m[2]}/${+m[3]}(${DOWS[dowOf(d)]})`:String(d||''); };
 const ivSlotLab = k => { const [d,t]=String(k||'').split(' '); return d?`${ivDayLab(d)} ${t||''}`:''; };
 const ivHalf = t => ivMin(t)<12*60?'오전':'오후';
@@ -7378,13 +7391,13 @@ function ivRoundView(){ const U=S.ui, E=U.ivEdit, R=ivRounds();
   if(E) return ivRoundEdit(E);
   const card=r=>{ const st=ivState(r), sl=ivSlots(r).reduce((n,x)=>n+x.list.filter(s=>!(r.off||{})[s.key]).length,0), A=ivAppsOf(r.id).filter(a=>!['cancel'].includes(a.status));
     return `<div class="ivrc"><div class="row between" style="gap:8px"><div><b>${esc(r.title||'(제목 없음)')}</b> <span class="ivp ${st[1]}">${st[0]}</span>${S.adminOrg?'':` <span class="small muted">${esc(orgShort(r.org))}</span>`}</div><div class="row" style="gap:6px"><button class="btn sm" data-act="ivopen" data-v="${esc(r.id)}">${r.open?'신청 닫기':'신청 열기'}</button><button class="btn sm" data-act="ivedit" data-v="${esc(r.id)}">수정</button></div></div>
-      <div class="small muted" style="margin-top:4px">신청 기간 ${esc(r.from?md(r.from):'-')} ~ ${esc(r.to?md(r.to):'-')} · 면접 ${(r.days||[]).filter(x=>x.d).map(x=>ivDayLab(x.d)).join(', ')||'-'} · ${esc(r.place||'')}</div>
+      <div class="small muted" style="margin-top:4px">신청 기간 ${esc(r.from?md(r.from):'-')} ~ ${esc(r.to?md(r.to):'-')} · 면접 ${esc(ivRangeTxt(r))} · ${esc(r.place||'')}</div>
       <div class="small" style="margin-top:4px">빈칸 ${Math.max(0,sl-A.filter(a=>a.mode!=='local'&&a.slot).length)} / ${sl}칸 · 신청 ${A.length}명${A.some(a=>a.mode==='local')?` (지역 면접 대기 ${A.filter(a=>a.mode==='local').length})`:''}</div></div>`; };
   return `<div class="panel stack"><div class="row between"><h3>면접 회차</h3><button class="btn sm pri" data-act="ivnew">새 회차</button></div>
     ${S.adminOrg?'':(()=>{ const c=ivDB().list.find(o=>o.kind==='cfg')||{}; return `<label class="ivradio ivcfg"><input type="checkbox" data-act="ivcfg" ${c.noScoreNotice?'checked':''}><span><b>강사 화면에 「면접 점수 없음」 안내 띄우기</b><span class="small muted">기존 강사 면접 점수를 다 등록한 뒤 켜 주세요. 점수가 없는 강사에게 면접 신청 또는 면접 본 기관에 점수 등록 요청을 안내합니다.</span></span></label>`; })()}
     <div class="small muted">회차마다 신청 기간과 면접 날짜 · 시간을 정하면 ${IV_STEP}분 칸(면접 ${IV_LEN}분 + 교대 ${IV_STEP-IV_LEN}분)이 만들어지고, 강사는 빈칸 하나를 골라 신청합니다.</div>
     ${R.length?R.map(card).join(''):'<div class="muted">아직 연 회차가 없습니다. 「새 회차」를 눌러 주세요.</div>'}</div>`; }
-function ivRoundNew(){ const d=new Date(); d.setDate(d.getDate()+14); return {kind:'round',id:ivId('ivr'),org:ivMyOrg(),title:'',place:ivMyOrg()===MY_ORG?'호서대학교 KTX캠퍼스':'',from:grToday(),to:'',open:false,fid:(ivForms()[0]||{}).id||'',days:[{d:d.toISOString().slice(0,10),sp:'10:00-12:00, 13:00-17:00'}],off:{},_new:true}; }
+function ivRoundNew(){ const d=new Date(); d.setDate(d.getDate()+14); return {kind:'round',id:ivId('ivr'),org:ivMyOrg(),title:'',place:ivMyOrg()===MY_ORG?'호서대학교 KTX캠퍼스':'',from:grToday(),to:'',open:false,fid:(ivForms()[0]||{}).id||'',range:{from:d.toISOString().slice(0,10),to:addDay(d.toISOString().slice(0,10),30),dows:IV_DOWS_DEF.slice(),sp:'10:00-12:00, 13:00-17:00',ex:[]},days:[],off:{},_new:true}; }
 function ivRoundEdit(E){ const F=ivForms(), sl=ivSlots(E), A=ivAppsOf(E.id), taken={}; A.forEach(a=>{ if(a.slot&&a.status!=='cancel') taken[a.slot]=a; });
   const n=sl.reduce((k,x)=>k+x.list.filter(s=>!(E.off||{})[s.key]).length,0);
   return `<div class="panel stack"><div class="row between"><h3>${E._new?'새 회차':'회차 수정'}</h3><button class="btn sm" data-act="ivedx">닫기</button></div>
@@ -7397,11 +7410,17 @@ function ivRoundEdit(E){ const F=ivForms(), sl=ivSlots(E), A=ivAppsOf(E.id), tak
     <label class="f">심사표 양식<select data-ivf="fid">${F.map(f=>`<option value="${esc(f.id)}" ${f.id===E.fid?'selected':''}>${esc(f.name)}</option>`).join('')}</select></label>
     <label class="f ivchk"><span>강사 화면 공개</span><span><input type="checkbox" data-ivf="open" ${E.open?'checked':''}> 신청 기간 동안 일정표를 공개</span></label>
    </div>
-   <div><div class="row between"><b>면접 날짜 · 시간</b><button class="btn sm" data-act="ivday">날짜 추가</button></div>
-    <div class="small muted">시간은 「10:00-12:00, 13:00-17:00」처럼 적습니다. 점심시간처럼 빼야 할 칸은 아래 일정표에서 눌러 닫습니다.</div>
+   ${(()=>{ const R=E.range||{}, dw=(R.dows&&R.dows.length)?R.dows:IV_DOWS_DEF; return `<div class="ivsec"><div><b>면접 진행 기간</b> <span class="small muted">이 기간 동안 상시로 신청을 받습니다. 기준정보 휴일은 자동으로 뺍니다.</span></div>
+    <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><input type="date" data-ivr="from" value="${esc(R.from||'')}" aria-label="면접 시작일"> ~ <input type="date" data-ivr="to" value="${esc(R.to||'')}" aria-label="면접 종료일"></div>
+    <div class="row" style="gap:4px;flex-wrap:wrap;align-items:center"><span class="small muted" style="min-width:34px">요일</span>${[0,1,2,3,4,5,6].map(k=>`<button class="ivdw ${dw.includes(k)?'on':''}" data-act="ivdow" data-v="${k}" aria-pressed="${dw.includes(k)}">${DOWS[k]}</button>`).join('')}</div>
+    <label class="f">하루 운영 시간<input data-ivr="sp" value="${esc(R.sp||'')}" placeholder="10:00-12:00, 13:00-17:00"></label>
+    <div class="row" style="gap:4px;flex-wrap:wrap;align-items:center"><span class="small muted">빼는 날</span>${(R.ex||[]).slice().sort().map(d=>`<span class="ivexc">${esc(ivDayLab(d))}<button data-act="ivexx" data-v="${esc(d)}" aria-label="${esc(ivDayLab(d))} 다시 넣기">×</button></span>`).join('')}<input type="date" id="iv-ex-add" aria-label="빼는 날 추가"></div></div>`; })()}
+   <div class="ivsec"><div class="row between"><div><b>따로 넣는 날</b> <span class="small muted">기간 밖의 날이나 시간이 다른 날 (기간과 겹치면 이 시간이 우선)</span></div><button class="btn sm" data-act="ivday">날짜 하나 추가</button></div>
     ${(E.days||[]).map((x,i)=>`<div class="row ivday"><input type="date" data-ivd="${i}" data-k="d" value="${esc(x.d||'')}"><input data-ivd="${i}" data-k="sp" value="${esc(x.sp||'')}" placeholder="10:00-12:00, 13:00-17:00" style="flex:1"><button class="btn sm" data-act="ivdayx" data-v="${i}" aria-label="이 날짜 지우기">지우기</button></div>`).join('')}</div>
-   <div><b>일정표 미리보기</b> <span class="small muted">열린 칸 ${n}개 · 칸을 누르면 닫기/열기</span>
-    ${sl.length?sl.map(x=>`<div class="ivdayg"><div class="ivdl">${esc(ivDayLab(x.d))}</div><div>${x.list.map(s=>{ const off=(E.off||{})[s.key], a=taken[s.key]; return `<button class="ivsl ${a?'tk':off?'off':''}" data-act="ivoff" data-v="${esc(s.key)}" ${a?`disabled title="${esc(a.name)} 신청"`:''}>${s.t}${a?`<i>${esc(a.name)}</i>`:''}</button>`; }).join('')||'<span class="small muted">시간을 확인해 주세요</span>'}</div></div>`).join(''):'<div class="small muted">날짜와 시간을 넣으면 칸이 보입니다.</div>'}</div>
+   ${(()=>{ if(!sl.length) return '<div class="small muted">기간과 시간을 넣으면 일정표가 보입니다.</div>'; const U=S.ui, pv=sl.find(x=>x.d===U.ivPvD)||sl[0], openN=x=>x.list.filter(s=>!(E.off||{})[s.key]).length;
+     return `<div class="ivsec"><div><b>일정표 미리보기</b> <span class="small muted">면접일 ${sl.length}일 · 열린 칸 ${n}개 · 날짜를 고르면 그날 칸이 보이고, 칸을 누르면 닫기/열기</span></div>
+      <div class="ivdcs">${sl.map(x=>{ const k=x.list.filter(s=>taken[s.key]).length; return `<button class="ivdc ${x.d===pv.d?'on':''}" data-act="ivpvd" data-v="${esc(x.d)}"><b>${esc(ivDayLab(x.d).replace(/\(.\)/,''))}</b><i>${DOWS[dowOf(x.d)]} · ${openN(x)}${k?` · 신청 ${k}`:''}</i></button>`; }).join('')}</div>
+      <div class="ivdayg"><div class="ivdl">${esc(ivDayLab(pv.d))}</div><div>${pv.list.map(s=>{ const off=(E.off||{})[s.key], a=taken[s.key]; return `<button class="ivsl ${a?'tk':off?'off':''}" data-act="ivoff" data-v="${esc(s.key)}" ${a?`disabled title="${esc(a.name)} 신청"`:''}>${s.t}${a?`<i>${esc(a.name)}</i>`:''}</button>`; }).join('')}</div></div></div>`; })()}
    <div class="row" style="gap:6px"><button class="btn pri" data-act="ivsave">저장</button><button class="btn" data-act="ivedx">취소</button>${E._new?'':`<button class="btn danger" data-act="ivrdel" style="margin-left:auto" ${A.length?'disabled title="신청자가 있는 회차는 지울 수 없습니다"':''}>회차 지우기</button>`}</div></div>`; }
 
 /* 심사표 양식 */
@@ -7471,10 +7490,13 @@ function ivAct(a,el){ const U=S.ui;
     case 'ivedit': { const r=ivFind(el.dataset.v); if(r) U.ivEdit=JSON.parse(JSON.stringify(r)); return true; }
     case 'ivedx': U.ivEdit=null; return true;
     case 'ivopen': { const r=ivFind(el.dataset.v); if(!r) return; ivPut({...r,open:!r.open},r.open?'신청을 닫았습니다':'신청을 열었습니다 · 신청 기간 동안 강사 화면에 일정표가 보입니다'); return true; }
-    case 'ivday': { const E=U.ivEdit; if(!E) return; const last=(E.days||[]).slice(-1)[0]; let d=''; if(last&&last.d){ const x=new Date(last.d); x.setDate(x.getDate()+1); d=x.toISOString().slice(0,10); } (E.days=E.days||[]).push({d,sp:last?last.sp:'10:00-12:00, 13:00-17:00'}); return true; }
+    case 'ivday': { const E=U.ivEdit; if(!E) return; const last=(E.days||[]).slice(-1)[0]; let d=''; if(last&&last.d){ const x=new Date(last.d); x.setDate(x.getDate()+1); d=x.toISOString().slice(0,10); } (E.days=E.days||[]).push({d,sp:last?last.sp:((E.range||{}).sp||'10:00-12:00, 13:00-17:00')}); return true; }
     case 'ivdayx': { const E=U.ivEdit; if(!E) return; E.days.splice(+el.dataset.v,1); return true; }
+    case 'ivdow': { const E=U.ivEdit; if(!E) return; const R=E.range=E.range||{}, k=+el.dataset.v, dw=((R.dows&&R.dows.length)?R.dows:IV_DOWS_DEF).slice(); const i=dw.indexOf(k); if(i>=0) dw.splice(i,1); else dw.push(k); if(!dw.length){ toast('요일을 하나 이상 골라 주세요'); return; } R.dows=dw.sort(); return true; }
+    case 'ivexx': { const E=U.ivEdit; if(!E||!E.range) return; E.range.ex=(E.range.ex||[]).filter(d=>d!==el.dataset.v); return true; }
+    case 'ivpvd': U.ivPvD=el.dataset.v; return true;
     case 'ivoff': { const E=U.ivEdit; if(!E) return; const k=el.dataset.v, o={...(E.off||{})}; if(o[k]) delete o[k]; else o[k]=1; E.off=o; return true; }
-    case 'ivsave': { const E=U.ivEdit; if(!E) return; if(!String(E.title||'').trim()){ toast('회차 이름을 적어 주세요'); return; } if(!(E.days||[]).some(x=>x.d&&ivSpans(x.sp).length)){ toast('면접 날짜와 시간을 넣어 주세요'); return; } if(E.from&&E.to&&E.to<E.from){ toast('신청 마감이 시작보다 빠릅니다'); return; }
+    case 'ivsave': { const E=U.ivEdit; if(!E) return; if(!String(E.title||'').trim()){ toast('회차 이름을 적어 주세요'); return; } if(!ivDays(E).length){ toast('면접 진행 기간(또는 날짜)과 시간을 넣어 주세요'); return; } if(E.range&&E.range.from&&E.range.to&&E.range.to<E.range.from){ toast('면접 종료일이 시작일보다 빠릅니다'); return; } if(E.from&&E.to&&E.to<E.from){ toast('신청 마감이 시작보다 빠릅니다'); return; }
       const o=JSON.parse(JSON.stringify(E)); delete o._new; ivPut(o,'회차를 저장했습니다'); U.ivEdit=null; return true; }
     case 'ivrdel': { const E=U.ivEdit; if(!E||ivAppsOf(E.id).length) return; if(!confirm(`「${E.title||'이 회차'}」를 지울까요?`)) return; ivDel([E.id],'회차를 지웠습니다'); U.ivEdit=null; return true; }
     case 'ivfnew': U.ivFEdit={...IV_FORM_DEF(),id:ivId('ivf'),org:ivMyOrg(),name:'새 심사표 양식',_new:true}; return true;
@@ -7498,6 +7520,8 @@ function ivAct(a,el){ const U=S.ui;
   return null; }
 document.addEventListener('change',e=>{ const t=e.target, U=S&&S.ui; if(!t||!U||U.role!=='admin') return;
   if(t.dataset.ivf&&U.ivEdit){ U.ivEdit[t.dataset.ivf]=t.type==='checkbox'?t.checked:t.value; if(t.type==='checkbox'||t.tagName==='SELECT') render(); return; }
+  if(t.dataset.ivr&&U.ivEdit){ const R=U.ivEdit.range=U.ivEdit.range||{}; R[t.dataset.ivr]=t.value; render(); return; }
+  if(t.id==='iv-ex-add'&&U.ivEdit&&t.value){ const R=U.ivEdit.range=U.ivEdit.range||{}; R.ex=[...new Set([...(R.ex||[]),t.value])]; render(); return; }
   if(t.dataset.ivd!=null&&U.ivEdit){ const x=U.ivEdit.days[+t.dataset.ivd]; if(x){ x[t.dataset.k]=t.value; render(); } return; }
   if(t.dataset.ivff&&U.ivFEdit){ U.ivFEdit[t.dataset.ivff]=t.value; return; }
   if(t.dataset.ivfi!=null&&U.ivFEdit){ const it=U.ivFEdit.items[+t.dataset.ivfi], k=t.dataset.k; if(!it) return; it[k]=k==='lv'?ivLvRead(t.value):k==='qs'?t.value.split('\n').map(s=>s.trim()).filter(Boolean):t.value; if(k==='lv') render(); return; }
@@ -7520,10 +7544,14 @@ const ivTRounds = () => ivTOn()?(S.iv.rounds||[]):((S.ivMine&&S.ivMine.rounds)||
 const ivTApps = () => ivTOn()?(S.iv.apps||[]):((S.ivMine&&S.ivMine.apps)||[]);
 const IV_LIVE = ['applied','sent','ok','chg','wait'];
 const ivNeedMode = (r,reg) => !!(r&&(r.near||[]).length&&reg&&!(r.near||[]).includes(reg));
-function ivSlotPick(r,cur,act){ const tk=new Set(r.taken||[]), sl=ivSlots(r);
-  if(!sl.length) return '<div class="small muted">열린 면접 시간이 없습니다.</div>';
-  return sl.map(x=>{ const half=[...new Set(x.list.map(s=>ivHalf(s.t)))];
-    return half.map(h=>{ const L=x.list.filter(s=>ivHalf(s.t)===h); return `<div class="ivdayg"><div class="ivdl">${esc(ivDayLab(x.d))} <span class="small muted">${h}</span></div><div>${L.map(s=>{ const off=(r.off||{})[s.key], t=tk.has(s.key)&&s.key!==cur, on=s.key===cur; return `<button class="ivsl ${on?'tk':off||t?'off':''}" data-act="${act}" data-v="${esc(s.key)}" ${off||t?'disabled':''} aria-pressed="${on}">${s.t}</button>`; }).join('')}</div></div>`; }).join(''); }).join(''); }
+function ivSlotPick(r,cur,act){ const tk=new Set(r.taken||[]), nk=ivNowKey(), D=ivSlots(r).map(x=>({...x,list:x.list.filter(s=>s.key>nk)})).filter(x=>x.list.length);
+  if(!D.length) return '<div class="small muted">열린 면접 시간이 없습니다.</div>';
+  const free=x=>x.list.filter(s=>!(r.off||{})[s.key]&&(!tk.has(s.key)||s.key===cur)).length, U=S.ui, dk='ivd_'+r.id+'_'+act, per=10;
+  let sel=U[dk]||(cur?cur.split(' ')[0]:''); if(!D.some(x=>x.d===sel)) sel=(D.find(x=>free(x))||D[0]).d;
+  const idx=D.findIndex(x=>x.d===sel), pg=U[dk+'p']!=null?Math.max(0,Math.min(U[dk+'p'],Math.ceil(D.length/per)-1)):Math.floor(idx/per), P=D.slice(pg*per,pg*per+per), day=D[idx];
+  const chips=`<div class="ivdcs">${pg>0?`<button class="ivdc nav" data-act="ivdpg" data-k="${dk}" data-v="${pg-1}">← 이전</button>`:''}${P.map(x=>{ const f=free(x); return `<button class="ivdc ${x.d===sel?'on':''} ${f?'':'full'}" data-act="ivday1" data-k="${dk}" data-v="${esc(x.d)}" ${f||x.d===sel?'':'disabled'}><b>${esc(ivDayLab(x.d).replace(/\(.\)/,''))}</b><i>${DOWS[dowOf(x.d)]} · ${f?`빈칸 ${f}`:'마감'}</i></button>`; }).join('')}${(pg+1)*per<D.length?`<button class="ivdc nav" data-act="ivdpg" data-k="${dk}" data-v="${pg+1}">다음 →</button>`:''}</div>`;
+  const half=[...new Set(day.list.map(s=>ivHalf(s.t)))];
+  return chips+half.map(h=>{ const L=day.list.filter(s=>ivHalf(s.t)===h); return `<div class="ivdayg"><div class="ivdl">${esc(ivDayLab(day.d))} <span class="small muted">${h}</span></div><div>${L.map(s=>{ const off=(r.off||{})[s.key], t=tk.has(s.key)&&s.key!==cur, on=s.key===cur; return `<button class="ivsl ${on?'tk':off||t?'off':''}" data-act="${act}" data-v="${esc(s.key)}" ${off||t?'disabled':''} aria-pressed="${on}">${s.t}</button>`; }).join('')}</div></div>`; }).join(''); }
 const IV_TMSG = {applied:'신청이 접수되었습니다. 담당자가 면접 안내 문자를 보내면 일정을 확인하고 「참석합니다」를 눌러 주세요.',sent:'면접 안내 문자를 보냈습니다. 일정을 확인하고 「참석합니다」를 눌러 주세요.',ok:'참석이 확정되었습니다. 면접 당일 시간에 맞춰 와 주세요.',chg:'일정 변경 요청을 보냈습니다. 담당자가 확인 후 연락드립니다.',wait:'지역 연수 때 면접을 보는 사전 등록입니다. 지역 면접 일정이 정해지면 담당자가 직접 안내합니다.',done:'면접을 마쳤습니다. 결과는 담당자가 안내합니다.',noshow:'면접에 참석하지 않은 것으로 기록되었습니다. 문의는 면접을 연 대학 담당자에게 해 주세요.',cancel:'취소한 신청입니다.',pass:'합격하셨습니다. 강사 명단에 등록되어 강사 배치 신청을 할 수 있습니다.',hold:'결과를 검토하고 있습니다. 담당자가 안내합니다.',fail:'이번 면접 결과 선발되지 않았습니다.'};
 function ivTAppCard(a){ const st=ivSt(a.status), live=IV_LIVE.includes(a.status), U=S.ui, r=ivTRounds().find(x=>x.id===a.rid);
   const when=a.mode==='local'?`<b>지역 면접 대기</b> · ${esc(a.region)}`:`<b>${esc(ivSlotLab(a.slot))}</b> · ${esc(a.place||'')}`;
@@ -7587,6 +7615,8 @@ function ivTAct(a,el){ const U=S.ui, P=ivpS();
   switch(a){
     case 'ivgo': { const g=U.tDenied; if(g){ P.f={...P.f,name:g.name,phone:g.phone}; U.tDenied=null; } P.done=null; goView('tiv'); return true; }
     case 'ivback': goView('teacher'); return true;
+    case 'ivday1': U[el.dataset.k]=el.dataset.v; return true;
+    case 'ivdpg': U[el.dataset.k+'p']=+el.dataset.v; return true;
     case 'ivorgs': U.ivOrgs=!U.ivOrgs; return true;
     case 'ivprid': P.rid=el.dataset.v; P.slot=''; return true;
     case 'ivpslot': P.slot=P.slot===el.dataset.v?'':el.dataset.v; return true;
