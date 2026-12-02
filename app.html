@@ -708,6 +708,7 @@ button.ivtc.pick{display:flex;flex-direction:column;gap:2px;text-align:left;font
 @media (max-width:760px){.kbk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kbpick{border:1px solid var(--line);border-radius:10px;padding:8px 12px}.kbpick summary{cursor:pointer}.kbpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 12px}.kbpl label{display:flex;gap:6px;align-items:center;font-size:13px}
 .baw select{font-size:12px;max-width:260px}
+.baw .chip{cursor:pointer;opacity:.6}.baw .chip.on{opacity:1;background:color-mix(in srgb,var(--accent) 10%,var(--surface));border-color:var(--accent);color:var(--accent);font-weight:600}.baw .chip.on .muted{color:inherit;opacity:.75}
 .trb{border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:0 10px 10px 0;background:var(--surface);padding:12px 14px;font-size:13.5px;line-height:1.55}.trb.warn{border-left-color:#B26A00}.trb.bad{border-left-color:#B42318}.trb.ok{border-left-color:#1E7B4F}
 .trb-tag{font-size:11.5px;padding:2px 8px;border-radius:8px;font-weight:600;white-space:nowrap}.trb-tag.warn{background:#FFF4E0;color:#8A5300}.trb-tag.bad{background:#FDECEC;color:#B42318}.trb-tag.ok{background:#E7F5EC;color:#1E7B4F}
 .trs{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:10px;font-size:12.5px}.trs>summary{list-style:none;cursor:pointer}.trs>summary::-webkit-details-marker{display:none}
@@ -2478,7 +2479,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.228';
+const LIB_VER = '11.229';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -3296,7 +3297,7 @@ function viewMatch(){
     if(cur==='all'){ o.title='전체 학급'; o.desc='모든 학급의 배치 상태입니다. 위에서 단계를 고르면 그 단계에서 할 일만 남습니다.'; o.body=MT(list,{load:true}); }
     else if(cur==='review'){ const rs=M.filter(toReview), ok=rs.filter(reviewOk).length; o.desc='학교가 제출한 운영안을 확인하고 검토 완료 처리합니다.'; o.acts=btn('review-all',`검토 통과 ${ok}학급 검토 완료`,true,!ok); o.body=rs.length?MT(rs):done(); }
     else if(cur==='open'){ const rs=M.filter(toOpen), n=rs.filter(opOn).length; o.desc='공개할 학급을 골라 강사 화면에 올립니다. 체크를 끈 학급은 공개하지 않고 남겨 둡니다. 신청 기간도 여기서 정합니다.'; o.acts=btn('recruit',`선택한 ${n}학급 강사 화면에 공개`,true,!n); o.body=applyWinPanel()+gcPanel('main')+(rs.length?opPickHtml(rs):done())+hsPubPanel(); }
-    else if(cur==='assign'){ const rs=M.filter(r=>['fixed','recruit'].includes(r.status)&&canAssign(r)&&r.status!=='cancel'); o.desc='신청 강사 이름을 누르면 가배치됩니다. 가배치는 운영기관에만 보입니다. 업체가 배치하는 경우 「업체 배치 양식 받기」로 학급 목록을 내려받아 업체에 보내고, 강사를 채워 받은 파일을 「업체 배치 양식 올리기」로 올리면 한꺼번에 가배치됩니다.'; BA_RS=rs; o.acts=btn('baxls','업체 배치 양식 받기',false,!rs.length)+`<label class="btn" for="ba-file" title="업체가 강사를 채운 배치 양식을 올립니다">업체 배치 양식 올리기</label><input id="ba-file" type="file" accept=".xlsx,.xls,.csv" hidden>`+(wish?btn('wishall',`대학 희망대로 가배치 (${wish})`):'')+btn('auto','자동 추천',false,!unassigned)+btn('stgsw','확정할 학급 보기 →',!!ready&&!unassigned,!ready,`data-g="${G}" data-v="confirm"`); o.body=(S.ui.ba?baPanel():'')+(rs.length?MT(rs):done()); }
+    else if(cur==='assign'){ const rs=M.filter(r=>['fixed','recruit'].includes(r.status)&&canAssign(r)&&r.status!=='cancel'); o.desc='신청 강사 이름을 누르면 가배치됩니다. 가배치는 운영기관에만 보입니다. 다른 기관에 배치를 맡기는 경우 「타기관 배치 요청 양식」을 프로그램별로 받아 보내고, 강사를 채워 받은 파일을 「타기관 배치 양식 올리기」로 올리면 한꺼번에 가배치됩니다.'; BA_RS=rs; o.acts=btn('badl','타기관 배치 요청 양식',!!S.ui.baDl,!rs.length)+`<label class="btn" for="ba-file" title="강사를 채워 받은 배치 요청 양식을 올립니다">타기관 배치 양식 올리기</label><input id="ba-file" type="file" accept=".xlsx,.xls,.csv" hidden>`+(wish?btn('wishall',`대학 희망대로 가배치 (${wish})`):'')+btn('auto','자동 추천',false,!unassigned)+btn('stgsw','확정할 학급 보기 →',!!ready&&!unassigned,!ready,`data-g="${G}" data-v="confirm"`); o.body=baDlPanel()+(S.ui.ba?baPanel():'')+(rs.length?MT(rs):done()); }
     else if(cur==='confirm'){ o.desc='확정하면 강사 화면에 배치 결과가 공개됩니다.'; o.acts=btn('afask',S.ui.afAsk?'확정 창 닫기':`${ready}학급 배치 확정…`,true,!ready); o.body=(S.ui.afAsk?afPanel():'')+(ready?MT(afReady()):done()); }
     else if(cur==='school'){ o.desc='배치 결과를 학교 담당자 화면에 공개하고, 학교마다 배치 완료 메일을 보냅니다.'; o.acts=btn('spask',S.ui.spAsk?'공개 창 닫기':`${nSp}학급 학교에 공개…`,!!nSp,!nSp); o.body=(S.ui.spAsk?spPanel():'')+(()=>{ const tk=u.scTab||'mail', nd=resultSchools().ready.filter(x=>!pdSentAny(x.school)).length; return `<div class="ssub">${[['mail',`배치 결과 메일 (첨부) ${resultSchools().ready.filter(x=>!resultSentMap()[x.school]).length}곳`],['done',`배치 완료 안내 (문자·메일) ${nd}곳`]].map(([k,l])=>`<button class="${tk===k?'on':''}" data-act="sctab" data-v="${k}">${l}</button>`).join('')}</div>`+(tk==='done'?pdPanel():(R.length||nSp?resultPanel():done())); })(); }
     else if(cur==='docs'){ o.desc='수업이 끝난 학급마다 주강사가 낸 서류를 체크합니다. 미제출 1건마다 강사 평가 「서류 제출」에서 1점씩 빠집니다.'; o.body=cdPanel(fin); }
@@ -8448,19 +8449,26 @@ document.addEventListener('change',e=>{ const t=e.target, U=S&&S.ui; if(!t||!U||
   if(t.dataset.kbf){ const c=kbCfg(); kbSet({fratio:{...c.fratio,[t.dataset.kbf]:t.value.replace(/[^\d.]/g,'')}}); render(); return; }
   if(t.dataset.kba){ const c=kbCfg(); kbSet({alloc:{...c.alloc,[t.dataset.kba]:String(kbN(t.value)||'')}}); render(); return; }
 });
-/* ===== 업체 배치 명단 일괄 등록: 업체가 보낸 아무 양식 엑셀 → 열 맞추기 → 학급 · 강사 맞춰 보기 → 가배치
- * 학급: 학급ID → 학교 + 프로그램 + 학급 + 요일·시간으로 좁힘(여러 개면 고르기). 강사: 휴대폰 → 이름. 명단에 없으면 업체 강사로 새로 등록
+/* ===== 타기관 배치 요청 양식: 프로그램 골라 양식 받기 → 강사 채워 올리기 → 학급ID로 맞춰 가배치
+ * 학급은 학급ID로만 찾음. 강사: 휴대폰 → 이름. 명단에 없으면 타기관 강사로 새로 등록
  * 반영은 가배치(배치 확정 단계에서 관리자가 확인 후 확정). 새로 등록한 강사는 이름 · 휴대폰으로 강사 페이지에 로그인(처음 비밀번호 설정) */
 let BA_RS = [];
 const BA_HEAD = ['학급ID','학교 · 기관','학급','프로그램','요일','시간','기간','주강사 이름','주강사 휴대폰','보조강사 이름','보조강사 휴대폰','비고'];
-async function baXls(){ const L=(BA_RS||[]).filter(r=>r.status!=='cancel'); if(!L.length){ toast('배치할 학급이 없습니다'); return; }
+const baPool = () => (BA_RS||[]).filter(r=>r.status!=='cancel');
+function baProgs(){ const m={}; baPool().forEach(r=>{ (m[r.prog]=m[r.prog]||{k:r.prog,name:(prog(r.prog)||{}).name||r.prog,n:0,un:0}).n++; if(!r.inst) m[r.prog].un++; }); return Object.values(m).sort((x,y)=>x.name.localeCompare(y.name,'ko')); }
+function baDlPanel(){ const D=S.ui.baDl; if(!D) return ''; const P=baProgs(), sel=D.sel||{}, on=P.filter(p=>sel[p.k]), n=on.reduce((a,p)=>a+p.n,0);
+  return `<div class="panel stack baw"><div class="row between"><b>타기관 배치 요청 양식 받기</b><button class="btn sm" data-act="badlx">닫기</button></div>
+   <div class="row" style="gap:6px;align-items:center"><span class="small muted">요청할 프로그램</span><button class="btn sm" data-act="badlall">${on.length===P.length?'모두 해제':'모두 선택'}</button></div>
+   <div class="row" style="gap:6px;flex-wrap:wrap">${P.map(p=>`<button class="chip ${sel[p.k]?'on':''}" data-act="badlp" data-k="${esc(p.k)}">${esc(p.name)} <span class="small muted">${p.n}학급${p.un&&p.un<p.n?` · 미배치 ${p.un}`:''}</span></button>`).join('')||'<span class="small muted">배치할 학급이 없습니다</span>'}</div>
+   <div class="row" style="gap:6px"><button class="btn pri" data-act="baxls" ${n?'':'disabled'}>${on.length}개 프로그램 · ${n}학급 양식 받기</button></div></div>`; }
+async function baXls(){ const sel=(S.ui.baDl||{}).sel||{}, L=baPool().filter(r=>sel[r.prog]); if(!L.length){ toast('프로그램을 골라 주세요'); return; }
   const ph=id=>{ const t=id&&S.instructors.find(x=>x.id===id); return t?[t.name||'',t.phone||'']:['','']; };
   const aoa=[BA_HEAD].concat(L.map(r=>{ const p=prog(r.prog)||{}, m=ph(r.inst), a=ph(r.asst); return [r.id,r.school||'',clsName(r)||'',p.name||'',daysTxt(r.days||[]),r.ts!=null?`${hm(r.ts)}~${hm(r.te)}`:'',[r.start,r.end].filter(Boolean).join(' ~ '),m[0],m[1],a[0],a[1],''] }));
   const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=[{wch:12},{wch:22},{wch:10},{wch:22},{wch:12},{wch:13},{wch:24},{wch:12},{wch:15},{wch:12},{wch:15},{wch:20}];
-  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'업체 배치'); await saveXlsx(wb,`업체 배치 양식 (${L.length}학급).xlsx`,{set textContent(v){ toast(v); }}); }
+  const wb=XLSX.utils.book_new(); const pn=[...new Set(L.map(r=>(prog(r.prog)||{}).name||''))]; XLSX.utils.book_append_sheet(wb,ws,'배치 요청'); await saveXlsx(wb,`타기관 배치 요청 양식_${pn[0]}${pn.length>1?` 외 ${pn.length-1}`:''} (${L.length}학급).xlsx`,{set textContent(v){ toast(v); }}); }
 function baRead(buf,file){ const wb=XLSX.read(buf,{type:'array'}); let hit=null;
   wb.SheetNames.some(sn=>{ const aoa=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,defval:''}); for(let i=0;i<Math.min(10,aoa.length);i++){ const h=(aoa[i]||[]).map(v=>String(v).replace(/\s/g,'')); if(h.includes('학급ID')){ hit={aoa,hr:i,h}; return true; } } return false; });
-  if(!hit) throw new Error('시스템에서 받은 「업체 배치 양식」이 아닙니다. 양식을 받아 강사만 채운 뒤 올려 주세요.');
+  if(!hit) throw new Error('시스템에서 받은 「타기관 배치 요청 양식」이 아닙니다. 양식을 받아 강사만 채운 뒤 올려 주세요.');
   const key={'학급ID':'id','주강사이름':'mn','주강사휴대폰':'mp','보조강사이름':'an','보조강사휴대폰':'ap','비고':'note','학교·기관':'school','학급':'cls','프로그램':'prog'}, map=hit.h.map(h=>key[h]||'');
   const data=hit.aoa.slice(hit.hr+1).filter(r=>r.some(v=>String(v).trim()));
   return {file,head:hit.h,map,data,step:'match',vendor:'',mkNew:true,inclWarn:false,pick:{}}; }
@@ -8484,27 +8492,31 @@ const BA_ST = {ok:['배치','ok'],note:['배치','ok'],new:['새 강사 + 배치
 const baGo = (o,B) => o.r&&!['nf','bad'].includes(o.st)&&(o.st!=='warn'||B.inclWarn)&&(o.M.t||(o.mn&&B.mkNew)||!o.mn);
 function baPanel(){ const B=S.ui.ba; if(!B) return '';
   const L=baBuild(B), go=L.filter(o=>baGo(o,B)), cnt=k=>L.filter(o=>o.st===k).length, nNew=go.filter(o=>o.mn&&!o.M.t).length+go.filter(o=>o.an&&!o.A.t).length;
-  return `<div class="panel stack baw"><div class="row between"><b>업체 배치 양식 미리 보기 · ${esc(B.file)}</b><button class="btn sm" data-act="bax">닫기</button></div>
+  return `<div class="panel stack baw"><div class="row between"><b>타기관 배치 양식 미리 보기 · ${esc(B.file)}</b><button class="btn sm" data-act="bax">닫기</button></div>
    <div class="small">${L.length}줄 · 반영 <b>${go.length}</b> · 새 강사 ${nNew}명 · <span class="${cnt('chg')?'lv-warn':'muted'}">강사 바꿈 ${cnt('chg')}</span> · <span class="${cnt('warn')+cnt('amb')?'lv-warn':'muted'}">확인 필요 ${cnt('warn')+cnt('amb')}</span> · <span class="${cnt('nf')+cnt('bad')?'lv-crit':'muted'}">학급 없음 · 불가 ${cnt('nf')+cnt('bad')}</span></div>
    <div class="tw" style="max-height:460px;overflow:auto"><table class="noenh"><thead><tr><th>학급</th><th>주강사</th><th>보조강사</th><th>결과</th></tr></thead><tbody>
    ${L.map(o=>{ const s=BA_ST[o.st]; return `<tr class="${baGo(o,B)?'':'muted'}"><td class="small">${o.r?`${esc(shortSch(o.r.school))} ${esc(clsName(o.r))} <span class="muted">· ${esc((prog(o.r.prog)||{}).name||'')}</span>`:esc(o.src||'-')}</td>
      <td>${esc(o.mn||'-')} ${o.mn?`<span class="small muted">${o.M.t?'명단 일치':'명단에 없음'}</span>`:''}</td><td>${esc(o.an||'-')} ${o.an?`<span class="small muted">${o.A.t?'명단 일치':'명단에 없음'}</span>`:''}</td>
      <td><span class="ivp ${s[1]}">${s[0]}</span>${o.msg?` <span class="small muted">${esc(o.msg)}</span>`:''}</td></tr>`; }).join('')}</tbody></table></div>
-   <div class="row" style="gap:12px;flex-wrap:wrap;align-items:center"><label class="ivradio"><input type="checkbox" data-baopt="mkNew" ${B.mkNew?'checked':''}><span>명단에 없는 강사는 새로 등록 <span class="small muted">(유형 업체 강사 · 배치 확정 뒤 강사 페이지 로그인 · 서류 제출)</span></span></label>
-    <label class="f" style="flex-direction:row;align-items:center;gap:6px">업체명 <input data-baopt="vendor" value="${esc(B.vendor||'')}" placeholder="예: ○○에듀" style="width:140px"></label>
+   <div class="row" style="gap:12px;flex-wrap:wrap;align-items:center"><label class="ivradio"><input type="checkbox" data-baopt="mkNew" ${B.mkNew?'checked':''}><span>명단에 없는 강사는 새로 등록 <span class="small muted">(유형 타기관 강사 · 배치 확정 뒤 강사 페이지 로그인 · 서류 제출)</span></span></label>
+    <label class="f" style="flex-direction:row;align-items:center;gap:6px">기관명 <input data-baopt="vendor" value="${esc(B.vendor||'')}" placeholder="예: ○○에듀" style="width:140px"></label>
     <label class="ivradio"><input type="checkbox" data-baopt="inclWarn" ${B.inclWarn?'checked':''}><span>확인 필요(겹침 등) 줄도 반영</span></label></div>
    <div class="row" style="gap:6px"><button class="btn pri" data-act="baapply" ${go.length?'':'disabled'}>${go.length}학급 가배치</button><span class="small muted">반영하면 가배치로 들어갑니다. 「확정할 학급 보기」에서 확인한 뒤 배치 확정해 주세요.</span></div></div>`; }
-function baApply(){ const B=S.ui.ba; if(!B) return; const L=baBuild(B).filter(o=>baGo(o,B)); if(B.mkNew&&L.some(o=>(o.mn&&!o.M.t)||(o.an&&!o.A.t))&&!String(B.vendor||'').trim()){ toast('새로 등록할 강사의 업체명을 적어 주세요'); return; }
-  const made={}, mk=(nm,ph,r)=>{ const k=normName(nm)+'|'+digits(ph); if(made[k]) return made[k]; const t={id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:nm,phone:/^01\d{8,9}$/.test(digits(ph))?fmtPhone(digits(ph)):String(ph||''),email:'',region:'',fields:[],progs:[r.prog],kind:'업체 강사',vendor:String(B.vendor||'').trim(),src:'업체 배치 명단',joinedAt:now(),note:`${String(B.vendor||'').trim()} 배치 명단으로 등록`}; S.instructors.push(t); made[k]=t; return t; };
+function baApply(){ const B=S.ui.ba; if(!B) return; const L=baBuild(B).filter(o=>baGo(o,B)); if(B.mkNew&&L.some(o=>(o.mn&&!o.M.t)||(o.an&&!o.A.t))&&!String(B.vendor||'').trim()){ toast('새로 등록할 강사의 기관명을 적어 주세요'); return; }
+  const made={}, mk=(nm,ph,r)=>{ const k=normName(nm)+'|'+digits(ph); if(made[k]) return made[k]; const t={id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:nm,phone:/^01\d{8,9}$/.test(digits(ph))?fmtPhone(digits(ph)):String(ph||''),email:'',region:'',fields:[],progs:[r.prog],kind:'타기관 강사',vendor:String(B.vendor||'').trim(),src:'타기관 배치 요청',joinedAt:now(),note:`${String(B.vendor||'').trim()} 배치 요청 양식으로 등록`}; S.instructors.push(t); made[k]=t; return t; };
   let n=0, nn=0;
   L.forEach(o=>{ const r=o.r; if(o.mn){ const t=o.M.t||mk(o.mn,o.mp,r); if(!o.M.t) nn++; const prev=r.inst; r.inst=t.id; if(r.asst===t.id) r.asst=''; if(prev&&prev!==t.id&&typeof reopenFinal==='function') reopenFinal(r); if(!(t.progs||[]).includes(r.prog)) t.progs=[...(t.progs||[]),r.prog]; }
     if(o.an){ const a=o.A.t||mk(o.an,o.ap,r); if(!o.A.t) nn++; if(a.id!==r.inst){ r.asst=a.id; r.asstPend=true; } }
-    (r.thread=r.thread||[]).push({who:'운영기관',text:`업체 배치 명단(${B.file})으로 가배치`,at:now()}); n++; });
-  S.ui.ba=null; try{ save(); }catch(_){} toast(`${n}학급 가배치${nn?` · 업체 강사 ${nn}명 새로 등록`:''} · 「확정할 학급 보기」에서 확인 후 배치 확정해 주세요`); }
+    (r.thread=r.thread||[]).push({who:'운영기관',text:`타기관 배치 양식(${B.file})으로 가배치`,at:now()}); n++; });
+  S.ui.ba=null; try{ save(); }catch(_){} toast(`${n}학급 가배치${nn?` · 타기관 강사 ${nn}명 새로 등록`:''} · 「확정할 학급 보기」에서 확인 후 배치 확정해 주세요`); }
 function baAct(a,el){ const U=S.ui;
   switch(a){
     case 'bax': U.ba=null; return true;
     case 'baxls': baXls(); return true;
+    case 'badl': U.baDl=U.baDl?null:{sel:Object.fromEntries(baProgs().map(p=>[p.k,true]))}; return true;
+    case 'badlx': U.baDl=null; return true;
+    case 'badlp': { const D=U.baDl||(U.baDl={sel:{}}), k=el.dataset.k; D.sel={...D.sel,[k]:!D.sel[k]}; return true; }
+    case 'badlall': { const D=U.baDl||(U.baDl={sel:{}}), P=baProgs(), all=P.every(p=>D.sel[p.k]); D.sel=Object.fromEntries(P.map(p=>[p.k,!all])); return true; }
     case 'baapply': baApply(); return true;
   }
   return null; }
@@ -10156,7 +10168,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.228';
+const APP_VER = '11.229';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
