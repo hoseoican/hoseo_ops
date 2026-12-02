@@ -687,6 +687,12 @@ button.ivtc.pick{display:flex;flex-direction:column;gap:2px;text-align:left;font
 .ivask{border:1px solid #0f6e56;background:#effaf5;border-radius:10px;padding:10px 12px;margin-top:8px;font-size:14px}.ivask .small{color:#3b5b50;margin-top:2px}
 .ivtc.ask{border-color:#0f6e56}
 .btn.busy{opacity:.75;cursor:progress}
+.ivflow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ivfs{font:inherit;text-align:left;display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:0;border-right:1px solid var(--line);background:#fff;cursor:pointer;min-width:0}.ivfs:last-child{border-right:0}
+.ivfs b{font-size:13px}.ivfs .ivn{font-size:16px;font-weight:800}.ivfs .ivd{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ivfs.go{background:#fff8eb}.ivfs.on{box-shadow:inset 0 -3px 0 #1f2937;background:#f3f5f7}.ivfs.go.on{background:#fdeccc}
+.ivw{align-self:flex-start;font-size:11px;font-weight:700;padding:0 7px;border-radius:999px}.ivw.a{background:#eeedfe;color:#3c3489}.ivw.t{background:#e1f5ee;color:#085041}
+@media (max-width:760px){.ivflow{grid-template-columns:repeat(2,minmax(0,1fr))}.ivfs{border-bottom:1px solid var(--line)}}
 .trb{border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:0 10px 10px 0;background:var(--surface);padding:12px 14px;font-size:13.5px;line-height:1.55}.trb.warn{border-left-color:#B26A00}.trb.bad{border-left-color:#B42318}.trb.ok{border-left-color:#1E7B4F}
 .trb-tag{font-size:11.5px;padding:2px 8px;border-radius:8px;font-weight:600;white-space:nowrap}.trb-tag.warn{background:#FFF4E0;color:#8A5300}.trb-tag.bad{background:#FDECEC;color:#B42318}.trb-tag.ok{background:#E7F5EC;color:#1E7B4F}
 .trs{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:10px;font-size:12.5px}.trs>summary{list-style:none;cursor:pointer}.trs>summary::-webkit-details-marker{display:none}
@@ -2450,7 +2456,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.220';
+const LIB_VER = '11.221';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -7457,7 +7463,13 @@ const IV_SMS_DEF = '[{대학}] {이름}님, 강사 면접 일정을 안내드립
 const ivSmsTpl = r => (r&&r.sms&&String(r.sms).trim())?r.sms:IV_SMS_DEF;
 function ivSmsText(a,r){ const url=S.webAppUrl?S.webAppUrl+'?r=teacher':'';
   return smsSafe(String(ivSmsTpl(r)).replace(/\{([^{}\s]+)\}/g,(all,k)=>({대학:orgShort(r.org||MY_ORG),이름:a.name,일시:ivSlotLab(a.slot),장소:r.place||'',주소:r.addr||'',접속주소:url,담당자:smsWho(),담당자전화:smsTel(),회차:r.title||''}[k]??all)).replace(/\n{3,}/g,'\n\n').trim()); }
-const IV_F = [['','전체',()=>true],['applied','접수 (일정 확인 전)',a=>a.status==='applied'],['sent','강사 응답 대기',a=>a.status==='sent'],['ok','참석 확정',a=>a.status==='ok'],['chg','변경 요청',a=>a.status==='chg'],['wait','지역 면접 대기',a=>a.mode==='local'],['end','면접 후',a=>['done','noshow','pass','hold','fail'].includes(a.status)],['cancel','취소',a=>a.status==='cancel']];
+const IV_F = [['','전체',()=>true],['s1','신청',a=>a.mode!=='local'&&a.status!=='cancel'],['need','일정 확인 차례',a=>a.mode!=='local'&&['applied','chg'].includes(a.status)],['sent','강사 응답 대기',a=>a.status==='sent'],['ok','참석 확정 · 면접 전',a=>a.status==='ok'],['done','면접 완료 · 결과 전',a=>a.status==='done'],['res','결과',a=>['pass','hold','fail'].includes(a.status)],['wait','지역 면접 대기',a=>a.mode==='local'&&a.status!=='cancel'],['cancel','취소 · 불참',a=>['cancel','noshow'].includes(a.status)]];
+/* 신청자 화면 맨 위 한 줄 절차: 강사 · 관리자가 번갈아 확인. 숫자를 누르면 그 단계만 */
+const IV_FLOW = [['s1','강사','① 신청','일정표에서 시간 선택',false],['need','관리자','② 일정 확인','「일정 확인」 + 안내 문자',true],['sent','강사','③ 참석합니다','응답 대기 · 24시간 재안내',false],['ok','관리자','④ 면접 · 심사표','면접관마다 입력 → 평균',true],['done','관리자','⑤ 결과','합격 = 강사 명단 등록',true]];
+function ivFlowBar(all,cur,extra){ const n=k=>all.filter((IV_F.find(x=>x[0]===k)||IV_F[0])[2]).length;
+  const side=[['res','결과'],['wait','지역 면접 대기'],['cancel','취소 · 불참']].map(([k,l])=>n(k)?`<button class="ivp ${cur===k?'on':''}" data-act="ivf" data-v="${k}">${l} ${n(k)}</button>`:'').join('');
+  return `<div class="ivflow" role="group" aria-label="면접 진행 단계">${IV_FLOW.map(([k,who,t,d,adm])=>{ const c=n(k); return `<button class="ivfs ${adm&&c?'go':''} ${cur===k?'on':''}" data-act="ivf" data-v="${cur===k?'':k}" aria-pressed="${cur===k}"><span class="ivw ${adm?'a':'t'}">${who}</span><span><b>${t}</b> <span class="ivn">${c}</span></span><span class="ivd">${d}</span></button>`; }).join('')}</div>
+   <div class="ivbar small"><span class="muted">노란 칸 = 관리자가 처리할 차례 · 숫자를 누르면 그 단계만 · 변경 요청이 오면 ②로 돌아옵니다</span>${side}${cur?`<button class="ivp all" data-act="ivf" data-v="">전체 보기 ${all.length}</button>`:''}${extra||''}</div>`; }
 function ivAckCell(a){ if(a.status==='ok') return `<span class="ivp ok">강사 참석 확정</span> <span class="small muted">${esc(a.ack||'')}</span>`;
   if(a.status==='chg') return `<span class="ivp bad">변경 요청</span>${a.note?`<div class="small lv-crit">${esc(a.note)}</div>`:''}`;
   if(a.status==='applied'&&a.mode!=='local'&&a.slot) return `<button class="btn sm pri" data-act="ivconf" data-v="${esc(a.id)}">일정 확인</button>`;
@@ -7468,12 +7480,12 @@ function ivAppView(){ const U=S.ui, R=ivRounds(); if(!R.length) return `<div cla
   const r=R.find(x=>x.id===U.ivRid)||R[0], all=ivAppsOf(r.id).sort((a,b)=>(a.mode==='local')-(b.mode==='local')||String(a.slot||'').localeCompare(String(b.slot||''))), f=IV_F.find(x=>x[0]===(U.ivF||''))||IV_F[0], q=String(U.ivQ||'').trim();
   const L=all.filter(f[2]).filter(a=>!q||[a.name,a.phone,a.region,a.field].join(' ').includes(q)), sel=U.ivSel||{}, P=L.filter(a=>sel[a.id]);
   const sendable=P.filter(a=>a.mode!=='local'&&a.slot&&mobileOf(a.phone)&&!['cancel','done','noshow','pass','hold','fail'].includes(a.status));
-  const chips=IV_F.map(([k,l,fn])=>{ const n=all.filter(fn).length; return k&&!n?'':`<button class="ivp ${k===f[0]?'on':''} ${k?'':'all'}" data-act="ivf" data-v="${k}">${l} ${n}</button>`; }).join('');
+  const chips=ivFlowBar(all,f[0],`<input id="iv-q" value="${esc(U.ivQ||'')}" placeholder="이름 · 휴대폰 · 지역 찾기" style="margin-left:auto;min-width:200px">`);
   const stSel=a=>`<select data-ivst="${esc(a.id)}" aria-label="${esc(a.name)} 상태">${IV_ST.filter(s=>a.mode==='local'||s[0]!=='wait').map(s=>`<option value="${s[0]}" ${s[0]===a.status?'selected':''}>${s[1]}</option>`).join('')}</select>`;
   return `<div class="panel stack">
    <div class="row between" style="gap:8px;flex-wrap:wrap"><label class="f" style="min-width:260px">회차<select id="iv-rid">${R.map(x=>`<option value="${esc(x.id)}" ${x.id===r.id?'selected':''}>${esc(x.title||'(제목 없음)')}${S.adminOrg?'':' · '+esc(orgShort(x.org))}</option>`).join('')}</select></label>
     <div class="small muted">${esc(r.place||'')} · 신청 ${esc(r.from?md(r.from):'-')} ~ ${esc(r.to?md(r.to):'-')} · <span class="ivp ${ivState(r)[1]}">${ivState(r)[0]}</span></div></div>
-   <div class="ivbar">${chips}<input id="iv-q" value="${esc(U.ivQ||'')}" placeholder="이름 · 휴대폰 · 지역 찾기" style="margin-left:auto;min-width:180px"></div>
+   ${chips}
    <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm pri" data-act="ivsmsx" ${sendable.length?'':'disabled'}>안내 문자 엑셀 받기 (${sendable.length}명)</button>${smsBrBtn('ivsms',sendable.length,`안내 문자 보내기 (${sendable.length}명)`)}<button class="btn sm" data-act="ivsent" ${sendable.length?'':'disabled'}>일정 확인 처리</button><button class="btn sm" data-act="ivtpl">${U.ivTpl?'문구 닫기':'문구 수정'}</button><span class="small muted" style="margin-left:auto">선택 ${P.length}명 · 안내 문자는 시간을 고른 신청자에게만 갑니다</span></div>
    ${U.ivTpl?`<div class="ivtpl"><textarea id="iv-sms" rows="7">${esc(ivSmsTpl(r))}</textarea><div class="small muted">넣을 수 있는 말: {이름} {일시} {장소} {주소} {회차} {대학} {접속주소} {담당자} {담당자전화}</div><div class="row" style="gap:6px"><button class="btn sm pri" data-act="ivtplsave">문구 저장</button><button class="btn sm" data-act="ivtpldef">기본 문구로</button></div><div class="ivpv">${esc(L[0]?ivSmsText(L[0],r):ivSmsText({name:'김하늘',slot:''},r))}</div></div>`:''}
    <div class="tw" style="max-height:560px;overflow:auto"><table class="noenh"><thead><tr><th style="width:30px"><input type="checkbox" data-act="ivselall" ${L.length&&P.length===L.length?'checked':''} aria-label="모두 선택"></th><th>면접 일시</th><th>이름</th><th>휴대폰</th><th>지역</th><th>희망 분야 · 경력</th><th>심사</th><th>상태</th><th>안내 · 확인</th></tr></thead><tbody>
