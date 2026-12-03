@@ -34,7 +34,7 @@ rep("function route(){ const h=location.hash.slice(1), ok=routesOf(S.ui.role).ma
 rep("""  document.getElementById('tabs').innerHTML=routesOf(S.ui.role).map(([k,t])=>`<a href="#${k}" class="${cur===k?'on':''}">${t}${tabBadge(k)}</a>`).join('');
   ['admin','school','teacher'].forEach(k=>document.getElementById('role-'+k).classList.toggle('on',S.ui.role===k));""",
 """  const tabs=routesOf(S.ui.role); document.getElementById('tabs').innerHTML=tabs.length>1?tabs.map(([k,t])=>`<button class="tabbtn ${cur===k?'on':''}" data-act="tab" data-v="${k}">${t}${tabBadge(k)}</button>`).join(''):'';""")
-rep("  enhanceTables(cur); renderLayer(); save();\n}","  enhanceTables(cur); renderLayer(); save(); if(typeof afterRender==='function') afterRender();\n}")
+rep("  enhanceTables(cur); scrollBack(document.getElementById('app'),scSnap); renderLayer(); save();\n}","  enhanceTables(cur); scrollBack(document.getElementById('app'),scSnap); renderLayer(); save(); if(typeof afterRender==='function') afterRender();\n}")
 # board: demo notice removal + setup link
 a=js.index("  ${S.demo?`<div class=\"notice\">"); b=js.index("  ${u.pending",a)
 keep="".join(l+"\n" for l in js[a:b].split("\n") if "S.ui.manual&&" in l)  # 학급 직접 추가 자리는 남김

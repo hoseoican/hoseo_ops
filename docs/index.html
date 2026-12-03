@@ -1463,7 +1463,7 @@ if(EMBED) document.documentElement.classList.add('embed');
   function sweep(){ var L=document.querySelectorAll('input:not([data-af])'); for(var i=0;i<L.length;i++){ L[i].setAttribute('data-af',''); off(L[i]); } }
   try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
   sweep(); })();
-var APP_VERSION = '2026.12.03-7';
+var APP_VERSION = '2026.12.04-1';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -5268,6 +5268,23 @@ openDb().then(async function(){
   if(gasOn()) gasPing(true).then(function(ok){ if(ok && !syReady()) olKick(false); if(ok) syStart(); if(ok && gas.auto!==false) loadOpsLinks(true); else if(page==='cert') renderCert(); });
 });
 getDownloads();
+})();
+</script>
+<script>
+/* 목록 · 표 안쪽 스크롤 위치 지키기: 화면을 다시 그려도(자동 맞추기 · 저장 후) 보던 자리 유지.
+   스크롤할 때 자리를 기억하고, 화면이 바뀐 뒤 같은 자리의 목록이 맨 위로 돌아가 있으면 되돌림 */
+(function(){
+  var mem = {}, queued = false;
+  function sig(x){ return x.tagName + '.' + String(x.className && x.className.baseVal != null ? x.className.baseVal : x.className || '').trim().split(/\s+/).sort().join('.'); }
+  function key(el){ var P = [], x = el;
+    while(x && x !== document.body){ if(x.id){ P.unshift('#' + x.id); break; } var s = sig(x), n = 0, y = x.previousElementSibling; while(y){ if(sig(y) === s) n++; y = y.previousElementSibling; } P.unshift(s + ':' + n); x = x.parentElement; }
+    return location.hash + '|' + P.join('>'); }
+  document.addEventListener('scroll', function(e){ var el = e.target; if(!el || !el.tagName || el === document.documentElement || el === document.body) return; mem[key(el)] = { t: el.scrollTop, l: el.scrollLeft }; }, true);
+  function restore(){ queued = false; var ks = Object.keys(mem); if(!ks.length) return;
+    var els = document.body.querySelectorAll('*');
+    for(var i = 0; i < els.length; i++){ var el = els[i]; if(el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1) continue; if(el.scrollTop || el.scrollLeft) continue;
+      var m = mem[key(el)]; if(m && (m.t || m.l)){ el.scrollTop = m.t; el.scrollLeft = m.l; } } }
+  new MutationObserver(function(){ if(!queued){ queued = true; requestAnimationFrame(restore); } }).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
 </body>

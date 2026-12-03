@@ -2433,9 +2433,18 @@ function render(){ RENDER_EPOCH++; if(S&&S.ui&&S.ui.role==='admin'&&typeof mwLoa
   if((S.ui.role==='school'&&S.ui.school&&!fcSch().kakao)||(S.ui.role==='join'&&!formCfg(S.ui.jType==='out'?'out':'school').kakao)) body=noKakaoWords(body);
   body=S.ui.role==='teacher'&&S.ui.tAuth&&(S.bizInfo||[]).length>1?body.replace(/충남 1권역 앵커늘봄/g,'호서대학교 초등방과후 프로그램'):bizWords(body);
   if(['school','join'].includes(S.ui.role)&&curBiz()!=='anchor') body=body.replace(/도교육청|교육청/g,'늘봄허브');
+  const scSnap=scrollSnap(document.getElementById('app'));
   document.getElementById('app').innerHTML=(S.ui.role==='admin'&&cur!=='stats'&&cur!=='docs'?seasonBar(sc):(sc?scopeBar():''))+(S.ui.role==='admin'&&cur!=='docs'?adminQuickNav():'')+brUpdHtml()+pinReqHtml()+rn+body;
-  enhanceTables(cur); renderLayer(); save(); if(typeof afterRender==='function') afterRender();
+  enhanceTables(cur); scrollBack(document.getElementById('app'),scSnap); renderLayer(); save(); if(typeof afterRender==='function') afterRender();
 }
+/* 다시 그릴 때 목록 · 표 안쪽 스크롤 위치를 지킴 (자동 새로고침 · 저장 후에도 풀리지 않게)
+   열쇠 = 가장 가까운 id + 거기서 내려오는 태그 · 클래스 경로(같은 모양 형제 중 몇 번째) */
+function scrollKey(el,root){ const P=[]; let x=el;
+  while(x&&x!==root){ if(x.id){ P.unshift('#'+x.id); break; } const sig=x.tagName+'.'+String(x.className||'').trim().split(/\s+/).sort().join('.'); let n=0, y=x.previousElementSibling; while(y){ if(y.tagName+'.'+String(y.className||'').trim().split(/\s+/).sort().join('.')===sig) n++; y=y.previousElementSibling; } P.unshift(sig+':'+n); x=x.parentElement; }
+  return P.join('>'); }
+function scrollSnap(root){ const out=[]; if(!root) return out; try{ root.querySelectorAll('*').forEach(el=>{ if(el.scrollTop>0||el.scrollLeft>0) out.push({k:scrollKey(el,root),t:el.scrollTop,l:el.scrollLeft}); }); }catch(e){} return out; }
+function scrollBack(root,snap){ if(!root||!snap||!snap.length) return; try{ const want={}; snap.forEach(s=>{ want[s.k]=s; });
+  root.querySelectorAll('*').forEach(el=>{ if(el.scrollHeight<=el.clientHeight+1&&el.scrollWidth<=el.clientWidth+1) return; const s=want[scrollKey(el,root)]; if(s){ el.scrollTop=s.t; el.scrollLeft=s.l; } }); }catch(e){} }
 
 /* 운영 화면 표: 정렬(머리글 클릭) · 검색 · 4개 이상이면 접기/펼치기. 자체 정렬·필터가 있는 주 목록(학급 목록·매칭표·후보표)과 통계는 제외 */
 const TBL_ST = {};
@@ -2502,7 +2511,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.261';
+const LIB_VER = '11.262';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -6155,11 +6164,15 @@ function planPanel(){
   return `<div class="panel stack" id="planpanel"><div class="row" style="gap:6px;align-items:center"><h3>프로그램 계획안</h3>${qt(['프로그램별 · 운영 대학별 차시표(수업 개요)','기본안: 개발 대학 작성 차시표','운영안: 기본안 적용 · 직접 등록 · 타 대학 운영안 공동 사용 중 선택','각 대학은 소속 대학 운영안만 수정 가능'])}</div>
    <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><label class="row" style="gap:6px;align-items:center"><span class="small muted">프로그램</span><select id="plan-prog" style="min-width:220px" aria-label="프로그램">${planGroups(ps).map(([f,xs])=>`<optgroup label="${esc(f)}">${xs.map(x=>`<option value="${esc(x.key)}" ${x.key===p.key?'selected':''}>${esc(x.name)}${planOwn(x.key,x.org)?'':' (기본안 없음)'}</option>`).join('')}</optgroup>`).join('')}</select></label></div>${tabs}
    <div style="border:1px solid var(--line);border-radius:12px;padding:12px 14px">
+    ${rec&&!pend?pcPanel(p,o,rec,can,true):''}
+    <div ${rec&&!pend?'style="margin-top:16px;border-top:1px dashed var(--line);padding-top:12px"':''}>
+    ${rec&&!pend?'<div class="small muted" style="margin-bottom:6px">등록된 차시표</div>':''}
     <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap"><div><div><b>${base?'기본안':esc(planOS(o))+' 운영안'}</b>${!ops.length?` <span class="small muted">(${esc(planOS(p.org))} 개발${devOps?'·운영':''})</span>`:''}${st}</div><div class="small muted" style="margin-top:3px">${info}${users.length&&rec?` · <span class="lv-ok">${users.map(planOS).map(esc).join(', ')} 공동 사용 중</span>`:''}</div>${!can?`<div class="small muted" style="margin-top:3px">${esc(planOS(o))}만 수정할 수 있습니다.</div>`:''}</div>
      <div class="row" style="gap:6px">${btns.join('')}</div></div>
     ${modeSeg}${askBox}${pendBox}
     ${U.planView&&rec&&!pend?planLessonTable(rec):''}
-    ${pend?'':pcPanel(p,o,rec,can)}
+    ${pend||rec?'':pcPanel(p,o,rec,can)}
+    </div>
    </div>
    ${p.plan?`<div class="small muted">이전 방식 메일 첨부 파일: ${p.plan.url?`<a href="${esc(p.plan.url)}" target="_blank" rel="noopener">${esc(p.plan.name)}</a>`:esc(p.plan.name)} · 학급별 계획안 만들기가 준비되면 이 파일 대신 학급별 계획안이 첨부됩니다</div>`:''}
   </div>`;
@@ -6197,7 +6210,7 @@ function planAct(a,el){ const U=S.ui;
       else run1(planPut({prog:x.prog,org:x.org,mode:x.v,from:x.v==='share'?x.f:''}),()=>{ U.planAsk=null; toast(`${planOS(x.org)} 운영안을 「${x.label}」으로 바꿨습니다`); });
       return false; }
     case 'plansave': { const x=U.planPend; if(!x) return false;
-      run1(planPut({prog:x.prog,org:x.org,mode:'own',from:'',src:{name:x.name},meta:x.d.meta||{},lessons:x.d.lessons}),()=>{ U.planPend=null; U.planOwnPick=''; U.planView=true; toast(`${planOS(x.org)} 차시표를 저장했습니다 (${x.d.lessons.length}회)`); }); return false; }
+      run1(planPut({prog:x.prog,org:x.org,mode:'own',from:'',src:{name:x.name},meta:x.d.meta||{},lessons:x.d.lessons}),()=>{ U.planPend=null; U.planOwnPick=''; U.planView=false; toast(`${planOS(x.org)} 차시표를 저장했습니다 (${x.d.lessons.length}회)`); }); return false; }
   }
 }
 /* ===== 계획안 2 · 3단계: 시기 구성과 학급별 한글 계획안 (지금 운영 시기 · 학교 / 학교밖 따로 · 운영안별)
@@ -6250,7 +6263,7 @@ function pcD(p,o,r,rec,c){ const m=(rec&&rec.meta)||{}, h=pcHrs(r), sl=pcSlots(c
   return d; }
 const pcFile = (p,r) => `${shortSch(r.school)}_${clsName(r)}_${p.name}_계획안.hwp`.replace(/[\\/:*?"<>|]/g,'_');
 async function pcBuildOne(p,o,r,rec,c){ const E=await planEngine(); return E.build(pcD(p,o,r,rec,c)); }
-function pcPanel(p,o,rec,can){ const U=S.ui, sc=U.pcScope==='out'?'out':'in';
+function pcPanel(p,o,rec,can,first){ const U=S.ui, sc=U.pcScope==='out'?'out':'in';
   const nIn=pcRows(p,o,'in').length, nOut=pcRows(p,o,'out').length;
   if(!nIn&&!nOut) return `<div class="small muted" style="margin-top:12px">이번 시기에 ${esc(planOS(o))} 운영안을 쓰는 학급이 없습니다.</div>`;
   if(!rec) return `<div class="small muted" style="margin-top:12px">차시표가 등록되면 이번 시기 구성을 정할 수 있습니다.</div>`;
@@ -6275,7 +6288,7 @@ function pcPanel(p,o,rec,can){ const U=S.ui, sc=U.pcScope==='out'?'out':'in';
         :`<b>${esc(shortSch(r.school))} ${esc(clsName(r))} 공통과정을 제외할까요?</b><span>빈 차시는 프로그램 차시로 채웁니다.</span><span class="row" style="gap:6px;align-items:center">사유 <select id="pc-why"><option>학교 요청</option><option>대학 판단</option><option>기타</option></select><button class="btn sm pri" data-act="pqoffok" data-id="${r.id}">제외</button><button class="btn sm" data-act="pqoffno">취소</button></span>`}</div>`:''}
       ${op?`<div style="background:var(--sunk);border-radius:10px;padding:10px;margin-top:8px"><div class="small muted" style="margin-bottom:6px">이 학급만의 프로그램 차시 ${cx.pick?'':'(지금은 묶음 지정을 따름)'}</div><div class="row" style="gap:6px">${L.map((x,i)=>{ const on=sl.some(s=>s.key==='p:'+i); return `<button type="button" class="chip ${on?'on':''}" title="${esc(String(x.topic||'').split('\n')[0])}" style="cursor:pointer;${on?'background:var(--accent);color:var(--on-accent);border-color:transparent':''}" data-act="pqclsp" data-id="${r.id}" data-v="${i}" ${dis}>${pcLab(i)}</button>`; }).join('')}</div>
         <div class="small" style="margin-top:6px">${sl.map((s,i)=>`${pcLab(i)}차시 ${esc(s.title)}${s.kind==='c'?' <span class="muted">(공통)</span>':''}`).join(' · ')}</div>${cx.pick&&can?`<button class="btn sm" style="margin-top:6px" data-act="pqclsreset" data-id="${r.id}">묶음 지정으로 되돌리기</button>`:''}</div>`:''}</div>`; };
-  return `<div style="margin-top:14px;border-top:1px dashed var(--line);padding-top:14px" class="stack" id="pcpanel">
+  return `<div style="${first?'':'margin-top:14px;border-top:1px dashed var(--line);padding-top:14px'}" class="stack" id="pcpanel">
    <div class="row between" style="align-items:center"><b>${esc(season().name)} 구성 ${dirty?'<span class="chip warn" style="font-size:11px;padding:0 6px">저장 안 됨</span>':saved?`<span class="small muted" style="font-weight:400">저장 ${esc(String(saved.at||'').slice(5,16))}</span>`:''}</b>
     <div class="row" style="gap:8px;align-items:center"><span class="small muted">차시표 ${L.length*2}차시 (${L.length}회)</span><div class="seg">${nIn?`<button type="button" class="${sc2==='in'?'on':''}" data-act="pqscope" data-v="in">학교 ${nIn}</button>`:''}${nOut?`<button type="button" class="${sc2==='out'?'on':''}" data-act="pqscope" data-v="out">학교밖 ${nOut}</button>`:''}</div></div></div>
    <div><div class="row between" style="align-items:center"><b class="small">① 공통과정</b><div class="seg"><button type="button" class="${c.on?'on':''}" data-act="pqon" data-v="1" ${dis}>넣기</button><button type="button" class="${c.on?'':'on'}" data-act="pqon" data-v="0" ${dis}>빼기</button></div></div>
@@ -11010,7 +11023,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.261';
+const APP_VER = '11.262';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
