@@ -767,6 +767,18 @@
     button.sm, .ghost.sm { padding: 7px 10px; }
     #toast { left: 10px !important; right: 10px !important; bottom: 80px !important; transform: none !important; max-width: none !important; }
   }
+  #flowBar.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  #flowBar .fl2{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;font:inherit}
+  #flowBar .fl2 .ft{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}#flowBar .fl2 .fd{color:var(--mute)}
+  #flowBar .fl2 .fn{font-size:24px;font-weight:800;line-height:1.1}#flowBar .fl2 .fn small{font-size:12px;font-weight:600;margin-left:2px}
+  #flowBar .fl2 .fs{font-size:11.5px;color:var(--mute)}
+  #flowBar .fl2.bad .fn{color:#B3261E}#flowBar .fl2.warn .fn{color:#8A5300}#flowBar .fl2.ok .fn{color:#17694b}
+  #flowBar .fl2.on{border:1.5px solid var(--hs);background:#FBF1F1}
+  #flowBar .flbar{grid-column:1/-1;display:flex;height:8px;border-radius:4px;overflow:hidden;background:#EEE}
+  #flowBar .flbar i{display:block;height:100%}
+  .sthd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sthd b{font-size:15px}.sthd .hint{margin-left:auto}
+  .orgsel{font-size:13px;padding:4px 8px;border-radius:8px}
+  @media (max-width:760px){ #flowBar.flow{grid-template-columns:repeat(2,minmax(0,1fr))} }
 </style>
 <script>
 /* 운영 관리 화면 안에 들어 있으면(같은 주소의 틀) 머리글을 감추고 틀과 맞춘다 */
@@ -962,14 +974,12 @@ if(EMBED) document.documentElement.classList.add('embed');
   </section>
   <section data-sec="status" hidden>
     <div class="card" id="stEmpty" hidden><h3>운영현황이 없습니다</h3></div>
+
     <div class="card" style="max-width:1180px">
-      <h3>현황 요약 <small id="stBasis"></small>
+      <h3 hidden>현황 요약 <small id="stBasis"></small>
         <span class="hint tip" tabindex="0"><i class="ti">i</i><span class="tipbody">운영현황(쓰는 시트)의 <b>강사 × 배치 학교</b>마다 한 줄입니다. 한 강사가 두 학교에 나가면 두 줄입니다(학교마다 따로 보내기 때문).<br><b>서류 구비</b>: 구비 완료 = 빨간 항목 없음 · 미구비 = 빨간 항목 남음(주민번호·서명·사진 등) · 미등록 = 강사 목록에 아직 없음<br><b>발송</b>: 「학교별 발송」에서 「발송 완료 처리」를 누르거나, 이 화면에서 직접 표시합니다. 날짜와 함께 이 브라우저에 기억됩니다.</span></span></h3>
-      <div class="stats" id="stStats"></div>
+      <div id="stStats" style="margin-bottom:10px"></div>
       <div class="bar" id="stBar"></div>
-      <div class="legend"><span style="--c:var(--ok)">발송 완료</span><span style="--c:#E9B44C">구비 완료·미발송</span><span style="--c:#E58A80">미구비</span><span style="--c:#D8CFCE">미등록</span></div>
-    </div>
-    <div class="card" style="max-width:1180px">
       <div class="sttool">
         <div class="modes" id="stView"><label data-v="school" class="on">기관별</label><label data-v="person">강사별</label></div>
         <div class="stseg" id="stSub"></div>
@@ -979,6 +989,7 @@ if(EMBED) document.documentElement.classList.add('embed');
       </div>
       <div id="stFilter" hidden></div><div id="stTerm" hidden></div>
       <div class="gview"><table class="stt" id="stTable"></table></div>
+      <div class="row" id="stAct" style="margin:10px 0 0;gap:6px;justify-content:flex-end"></div>
     </div>
   </section>
 
@@ -1452,7 +1463,7 @@ if(EMBED) document.documentElement.classList.add('embed');
   function sweep(){ var L=document.querySelectorAll('input:not([data-af])'); for(var i=0;i<L.length;i++){ L[i].setAttribute('data-af',''); off(L[i]); } }
   try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
   sweep(); })();
-var APP_VERSION = '2026.12.03-5';
+var APP_VERSION = '2026.12.03-6';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -3084,7 +3095,7 @@ function renderPerBar(){
   var oc={}, ocAll={}; if(fl.length){ opsRowsAll().forEach(function(r){ (r.people||[]).forEach(function(q){ var o=rowOrg(r); (oc[o]=oc[o]||{})[q.name]=1; ocAll[q.name]=1; }); }); }
   var on1=function(o){ return Object.keys(oc[o]||{}).length; }, nAll=Object.keys(ocAll).length;
   var orgBar = !fl.length ? '' : isHQ()
-    ? '<span class="orgseg">'+[['','전체 '+nAll]].concat(ORG_DEFS.filter(function(d){ return on1(d[0]); }).map(function(d){ return [d[0], orgDot(d[0])+' '+d[0]+' '+on1(d[0])]; })).map(function(x){ return '<button type="button" data-orgv="'+x[0]+'" class="'+(orgView===x[0]?'on':'')+'">'+x[1]+'</button>'; }).join('')+'</span>'
+    ? '<select class="orgsel" aria-label="대학 보기" title="대학 보기">'+[['','전체 대학 · 강사 '+nAll+'명']].concat(ORG_DEFS.filter(function(d){ return on1(d[0]); }).map(function(d){ return [d[0], d[0]+' · 강사 '+on1(d[0])+'명']; })).map(function(x){ return '<option value="'+x[0]+'"'+(orgView===x[0]?' selected':'')+'>'+esc(x[1])+'</option>'; }).join('')+'</select>'
     : '<b style="white-space:nowrap">'+orgDot(meOrg())+' '+esc(meOrg())+'학교</b><span class="orgseg"><button type="button" data-orgv="'+esc(meOrg())+'" class="'+(orgView?'on':'')+'">우리 대학 '+on1(meOrg())+'</button><button type="button" data-orgv="" class="'+(!orgView?'on':'')+'">전체 '+nAll+'</button></span>';
   var head=orgBar+(orgBar?'<span style="width:1px;height:18px;background:var(--line);margin:0 4px"></span>':'')+'<b>기준 운영현황</b><span class="pbsum">'+esc(sumTxt)+'</span>'+(ops.loadedAt?'<small class="hint" style="white-space:nowrap">'+esc(ops.loadedAt)+' 불러옴</small>':'')+(chips>1?'<button type="button" class="ghost sm" id="pbTog">'+(perBarOpen?'접기':'바꾸기')+'</button>':'')+'<button type="button" class="ghost sm" id="pbReload" title="운영현황을 새로 불러옵니다">'+(fl.length?'다시 불러오기':'불러오기')+'</button>';
   el.innerHTML=head+(chips>1&&perBarOpen?'<div class="pbchips" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center">'+(sch.length?'<span class="pbg"><i>학교</i>'+sch.map(function(c){ return chip(c, all.indexOf(c)); }).join('')+'</span>':'')+(out.length?'<span class="pbg"><i>학교밖(집합형)</i>'+out.map(function(c){ return chip(c, all.indexOf(c)); }).join('')+'</span>':'')+'</div>':'')
@@ -3092,6 +3103,7 @@ function renderPerBar(){
   if($('pbX')) $('pbX').onclick=function(){ renderX(); $('xDlg').classList.add('on'); };
   if($('pbTog')) $('pbTog').onclick=function(){ perBarOpen=!perBarOpen; renderPerBar(); };
   each('[data-orgv]', function(b){ b.onclick=function(){ setOrgView(b.dataset.orgv); var y0=window.scrollY; go(page, true); window.scrollTo(0, y0); }; }, el);
+  each('.orgsel', function(sl){ sl.onchange=function(){ setOrgView(sl.value); var y0=window.scrollY; go(page, true); window.scrollTo(0, y0); }; }, el);
   if($('pbReload')) $('pbReload').onclick=function(){ go('ops'); };
   each('[data-pbi]', function(cb){ cb.onchange=function(){ var c=all[+cb.dataset.pbi], P=(ops.per||fl).slice(), S=ops.perSigi=ops.perSigi||{}, on=cb.checked;
     var addF=function(f){ if(P.indexOf(f)<0) P.push(f); }, delF=function(f){ var k=P.indexOf(f); if(k>=0) P.splice(k,1); };
@@ -3172,8 +3184,12 @@ var FLOW_PAGES = { status:1, sms:1, mail:1, sdone:1 };
 function flowCounts(){ var P=[]; try{ P=statusPairs(); }catch(e){}
   var c={ all:P.length, miss:0, missP:{}, ready:0, sent:0 };
   P.forEach(function(x){ if(x.st==='notready'||x.st==='none'){ c.miss++; c.missP[x.name]=1; } else if(x.st==='sent') c.sent++; else c.ready++; });
-  c.missN=Object.keys(c.missP).length; return c; }
-function flowCur(){ return page==='sms' ? 'req' : page==='mail' ? 'send' : page==='sdone' ? 'notice' : (stFilter==='sent' ? 'done' : 'check'); }
+  c.missN=Object.keys(c.missP).length;
+  /* 기관(학교) 단위: 남은 강사 중 미구비가 있으면 미구비, 모두 구비면 발송 대기, 모두 보냈으면 발송 완료 */
+  var g={}; P.forEach(function(x){ (g[x.school]=g[x.school]||[]).push(x); }); c.S={all:0,miss:0,ready:0,sent:0}; c.SP={miss:{},ready:{},sent:{}};
+  Object.keys(g).forEach(function(k){ var xs=g[k], un=xs.filter(function(x){ return x.st!=='sent'; }), st=!un.length?'sent':un.some(function(x){ return x.st==='notready'||x.st==='none'; })?'miss':'ready'; c.S.all++; c.S[st]++; xs.forEach(function(x){ if(st==='sent'||x.st!=='sent') c.SP[st][x.name]=1; }); });
+  return c; }
+function flowCur(){ return page==='sms' ? 'check' : page==='mail' ? 'send' : page==='sdone' ? 'notice' : stFilter==='sent' ? 'done' : stFilter==='ready' ? 'send' : (stFilter==='miss'||stFilter==='notready'||stFilter==='none') ? 'check' : ''; }
 /* 운영관리(상위 화면)에 학교별 서류 메일 발송 현황을 알림 → 운영관리 「기관 안내 ③ 강사 서류 발송」 대상 */
 var sdPushKey='';
 function sdPushTop(){ if(!EMBED) return; try{ if(!window.top.opsDocsSent) return; var m={}; sdSchools().forEach(function(o){ m[o.school]={ date:o.last, count:o.sent, all:o.all }; });
@@ -3184,18 +3200,19 @@ function renderFlow(){ setTimeout(sdPushTop, 0); var fb=$('flowBar'); if(!fb) re
     nr.textContent=nw||''; nr.className='nb'+(nw?' r':''); nr.title=nw?'강사가 제출 링크로 낸 서류 · 아직 확인 안 함 '+nw+'명 (누르면 「검토할 것 › 강사가 낸 것」)':''; nr.onclick=function(){ rvF='need'; rvSub='lsub'; }; }
   var nb=$('nbStatus'); if(nb){ nb.textContent = c.ready ? c.ready : ''; nb.className='nb'+(c.ready?' r':''); nb.title = c.ready ? '구비 완료 · 미발송 '+c.ready+'건' : ''; }
   if(!FLOW_PAGES[page] || (typeof personOpen!=='undefined' && $('pick') && !$('pick').hidden)){ fb.hidden=true; return; }
-  var cur=flowCur(), D=[
-    { k:'check', g:'현황', t:'서류 구비 확인', n:c.miss, u:'건 미구비', st:c.all&&!c.miss?'done':c.miss?'now':'' },
-    { k:'req', g:'강사', t:'보완 요청', n:smsSendN(), u:'명 보낼 사람', st:!smsSendN()?'done':'now' },
-    { k:'send', g:'학교 · 기관', t:'학교 발송', n:c.ready, u:'건 대기', st:c.all&&!c.ready&&!c.miss?'done':c.ready?'now':'' },
-    { k:'done', g:'완료', t:'발송 완료', n:c.sent, u:'/ '+c.all+'건', st:'' },
-    (function(){ var L=sdSchools(), un=L.filter(sdDue).length, ops=false; try{ ops=EMBED&&!!window.top.opsGoMs; }catch(e){} if(ops) return { k:'notice', g:'학교 · 기관', t:'발송 완료 안내', n:L.length, u:'곳 · 운영관리에서 안내', st:'' }; return { k:'notice', g:'학교 · 기관', t:'발송 완료 안내', n:un, u:'곳', st:L.length&&!un?'done':un?'now':'' }; })() ];
+  var cur=flowCur(), N=function(o){ return Object.keys(o).length; }, ops=false; try{ ops=EMBED&&!!window.top.opsGoMs; }catch(e){}
+  var L5=sdSchools(), un5=L5.filter(sdDue).length, D=[
+    { k:'check', t:'서류 미구비', n:c.S.miss, sub:c.S.miss?'강사 '+N(c.SP.miss)+'명 · 보완 요청':'모두 구비', cls:c.S.miss?'bad':'' },
+    { k:'send', t:'발송 대기', n:c.S.ready, sub:c.S.ready?'구비 완료 · 학교별 발송':'보낼 곳 없음', cls:c.S.ready?'warn':'' },
+    { k:'done', t:'발송 완료', n:c.S.sent, sub:'강사 '+N(c.SP.sent)+'명', cls:'ok' },
+    { k:'notice', t:'기관 안내', n:L5.length, sub:ops?'운영관리에서 문자 · 확인':(un5?'안내할 곳 '+un5:'안내 완료'), cls:'' } ];
   fb.hidden=false;
-  fb.innerHTML=D.map(function(d, i){ var done=d.st==='done';
-    return '<button type="button" role="tab" aria-selected="'+(d.k===cur)+'" data-flow="'+d.k+'" class="'+(d.k===cur?'on ':'')+(done?'done ':'')+(d.st==='now'?'now':'')+'"><span class="fg">'+d.g+'</span><span class="ft"><span class="fd">'+(done?'✓':(i+1))+'</span>'+d.t+'</span><span class="fn">'+(done?'완료':d.n+'<small>'+d.u+'</small>')+'</span></button>'; }).join('');
+  fb.innerHTML=D.map(function(d, i){ return '<button type="button" role="tab" aria-selected="'+(d.k===cur)+'" data-flow="'+d.k+'" class="fl2 '+d.cls+(d.k===cur?' on':'')+'"><span class="ft"><span class="fd">'+(i+1)+'</span>'+d.t+'</span><span class="fn">'+d.n+'<small>곳</small></span><span class="fs">'+esc(d.sub)+'</span></button>'; }).join('')
+    +'<div class="flbar" title="발송 완료 · 발송 대기 · 미구비"><i style="width:'+(c.S.all?c.S.sent/c.S.all*100:0)+'%;background:var(--ok)"></i><i style="width:'+(c.S.all?c.S.ready/c.S.all*100:0)+'%;background:#E9B44C"></i><i style="width:'+(c.S.all?c.S.miss/c.S.all*100:0)+'%;background:#E58A80"></i></div>';
   each('[data-flow]', function(b){ b.onclick=function(){ var k=b.dataset.flow;
-    if(k==='req') go('sms', false, true); else if(k==='send') go('mail', false, true); else if(k==='notice') go('sdone', false, true);
-    else { stFilter = k==='done' ? 'sent' : 'all'; if(page==='status'){ renderStatus(); window.scrollTo(0,0); } else go('status', false, true); } }; }, fb); }
+    if(k==='notice'){ go('sdone', false, true); return; }
+    var f=k==='check'?'miss':k==='send'?'ready':'sent'; stFilter=(page==='status'&&stFilter===f)?'all':f; stView='school';
+    if(page==='status'){ renderStatus(); } else go('status', false, true); }; }, fb); }
 
 /* ---------- 확인 목록 ---------- */
 // 학교밖(초등학교 이외 기관): 운영현황 「학교밖」 파일에 있는 기관, 운영현황에 없으면 이름이 초등학교가 아닌 곳
@@ -3825,7 +3842,7 @@ function statusPairs(){
   return out;
 }
 var ST_FILTERS = [['all','전체'],['ready','구비 완료·미발송'],['hold','구비·같은 곳 강사 대기'],['notready','미구비'],['none','미등록'],['sent','발송 완료'],['|'],['unsent','미발송 전체']];
-function stMatch(x, f){ return f==='all' || (f==='unsent' ? x.st!=='sent' : x.st===f); }
+function stMatch(x, f){ return f==='all' || (f==='unsent' ? x.st!=='sent' : f==='miss' ? (x.st==='notready'||x.st==='none') : x.st===f); }
 function renderStatus(){
   var all=statusPairs(), q=($('stQ').value||'').replace(/\s/g,'');
   /* 1차: 강사별 / 기관별 · 2차: 배치·미배치 / 학교·학교밖 · 시기 */
@@ -3864,15 +3881,17 @@ function renderStatus(){
   var nP={}, nS={}; pairs.forEach(function(x){ nP[x.name]=1; nS[x.school]=1; });
   var stCards=[['all','전체 배치 (강사 '+Object.keys(nP).length+'명 · '+Object.keys(nS).length+'곳)', cnt.all, ''], ['sent','발송 완료', cnt.sent, 'ok'], ['ready','구비 완료·미발송', cnt.ready, 'warn']].concat(bySch?[]:[['hold','구비·같은 곳 강사 대기', cnt.hold, '']]).concat([['notready','미구비', cnt.notready, 'err'], ['none','미등록', cnt.none, ''], ['unsent','미발송 전체', cnt.unsent, '']]);
   var plc = stView==='person' && stPSub==='unplaced';
-  $('stStats').innerHTML=stCards.map(function(x){
+  var FL={all:'전체',miss:'서류 미구비',notready:'서류 미구비',none:'미등록',ready:'발송 대기',hold:'구비 완료 · 같은 곳 강사 대기',sent:'발송 완료',unsent:'미발송'}, fN=stFilter==='miss'?cnt.notready+cnt.none:stFilter==='unsent'?cnt.unsent:(cnt[stFilter]!=null?cnt[stFilter]:cnt.all);
+  $('stStats').innerHTML='<div class="sthd"><b>'+esc(FL[stFilter]||'전체')+' '+fN+(bySch?'곳':'건')+'</b>'+(stFilter!=='all'?' <button type="button" class="ghost sm" data-sf="all">전체 보기 ('+cnt.all+(bySch?'곳':'건')+')</button>':'')+'<span class="hint">위 단계 카드를 누르면 바뀝니다 · 전체 '+Object.keys(nP).length+'명 · '+Object.keys(nS).length+'곳'+(cnt.none?' · 미등록 '+cnt.none:'')+'</span></div>';
+  if(false) $('stStats').innerHTML=stCards.map(function(x){
     return '<button type="button" class="st2 '+x[3]+(stFilter===x[0]&&!plc?' on':'')+'" data-sf="'+x[0]+'"'+(plc?' disabled':'')+'><b>'+x[2]+(bySch?'<small style="font-size:.55em;font-weight:600;margin-left:2px">곳</small>':'')+'</b><span>'+x[1]+(cnt.all&&x[0]!=='all'?' · '+Math.round(x[2]/cnt.all*100)+'%':'')+'</span><span class="pk">표에 보는 중</span></button>'; }).join('');
   each('[data-sf]', function(b){ b.onclick=function(){ stFilter=b.dataset.sf; renderStatus(); }; }, $('stStats'));
-  var t=cnt.all||1;
+  var t=cnt.all||1; $('stBar').hidden=true;
   $('stBar').innerHTML='<i class="b1" style="width:'+(cnt.sent/t*100)+'%"></i><i class="b2" style="width:'+((cnt.ready+cnt.hold)/t*100)+'%"></i><i class="b3" style="width:'+(cnt.notready/t*100)+'%"></i><i class="b4" style="width:'+(cnt.none/t*100)+'%"></i>';
 
   each('label', function(l){ l.classList.toggle('on', l.dataset.v===stView); }, $('stView'));
 
-  var list=pairs.filter(function(x){ return (bySch ? (stFilter==='all' || (stFilter==='unsent' ? schSt[x.school]!=='sent' : schSt[x.school]===stFilter)) : stMatch(x, stFilter)) && (!q || x.name.indexOf(q)>=0 || x.school.indexOf(q)>=0 || x.classes.some(function(c){ return c.program.replace(/\s/g,'').indexOf(q)>=0; })); });
+  var list=pairs.filter(function(x){ return (bySch ? (stFilter==='all' || (stFilter==='unsent' ? schSt[x.school]!=='sent' : stFilter==='miss' ? (schSt[x.school]==='notready'||schSt[x.school]==='none') : schSt[x.school]===stFilter)) : stMatch(x, stFilter)) && (!q || x.name.indexOf(q)>=0 || x.school.indexOf(q)>=0 || x.classes.some(function(c){ return c.program.replace(/\s/g,'').indexOf(q)>=0; })); });
   var rdBadge=function(x){ return x.st==='none' ? '<span class="badge no">미등록</span>' : x.rd.lv==='ok' ? '<span class="badge ok">구비 완료</span>'+(x.st==='hold'?'<div class="miss w">같은 곳 대기: '+esc(x.holdBy.join(', '))+'</div>':'') : '<span class="badge err">미구비</span>'; };
   var sendCell=function(x){ return '<div class="sendcell">'+(x.sent ? '<span class="badge sent">'+fmtSent(x.sent)+' 발송</span><button type="button" class="ghost" data-unsend="'+esc(sentKey(x.school,x.name))+'">취소</button>' : '<span class="badge wait">미발송</span>'+(x.person?'<button type="button" class="ghost" data-send="'+esc(sentKey(x.school,x.name))+'">발송 완료 처리</button>':''))+'</div>'; };
   if(stView==='person' && stPSub==='unplaced'){
@@ -3911,6 +3930,8 @@ function renderStatus(){
   var ca={ all:all.length, sent:0, notready:0, none:0 }; all.forEach(function(x){ if(ca[x.st]!=null) ca[x.st]++; });
   var dot=document.querySelector('#nav .st[data-sec="status"]'); if(dot) dot.className='st '+(!ca.all?'':ca.sent===ca.all?'ok':ca.notready||ca.none?'err':'warn');
   if(typeof renderFlow==='function') renderFlow();
+  var sa=$('stAct'); if(sa){ var nS2=smsSendN(); sa.innerHTML=(stFilter==='miss'||stFilter==='notready'?'<button type="button" class="save" id="stGoSms">보완 요청 보내기'+(nS2?' ('+nS2+'명)':'')+' →</button>':'')+(stFilter==='ready'?'<button type="button" class="save" id="stGoMail">학교별 발송 →</button>':'')+(stFilter==='sent'?'<button type="button" class="ghost" id="stGoNotice">기관 안내 →</button>':'');
+    if($('stGoSms')) $('stGoSms').onclick=function(){ go('sms', false, true); }; if($('stGoMail')) $('stGoMail').onclick=function(){ go('mail', false, true); }; if($('stGoNotice')) $('stGoNotice').onclick=function(){ go('sdone', false, true); }; }
 }
 
 /* ---------- 운영현황 편집 ---------- */
