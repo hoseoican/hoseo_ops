@@ -1583,12 +1583,12 @@ function instCancel(r,tid,why,by){ const wasFinal=r.status==='final';
   (r.instCancels=r.instCancels||[]).push({tid,name:instName(tid),at:now(),why,by,wasFinal,prev:r.status,seen:by==='운영기관'});
   r.inst=''; r.apps=r.apps.filter(a=>a.tid!==tid);
   if(by==='강사'){ if(wasFinal) r.status='fixed'; r.thread.push({who:'시스템',text:'배정된 강사의 사정으로 강사 배치를 다시 진행합니다.',at:now()}); }
-  else r.thread.push({who:'호서대',text:'강사 배치를 다시 진행합니다.',at:now()}); }
+  else r.thread.push({who:actWho(r),text:'강사 배치를 다시 진행합니다.',at:now()}); }
 /* 배치 확정된 학급의 강사를 바꾸거나 해제하면 다시 「배치 확정」과 「학교 공개」를 거치게 함 */
-function reopenFinal(r){ if(r.status==='final'){ r.status=r.apps.length?'recruit':'fixed'; if(!r.schPend) r.thread.push({who:'호서대',text:'강사 배치를 다시 조정합니다.',at:now()}); delete r.schPend; } }
+function reopenFinal(r){ if(r.status==='final'){ r.status=r.apps.length?'recruit':'fixed'; if(!r.schPend) r.thread.push({who:actWho(r),text:'강사 배치를 다시 조정합니다.',at:now()}); delete r.schPend; } }
 /* 학교 화면에 배치 결과가 보이는지: 배치 확정 + 학교 공개까지 마친 학급 */
 const schFin = r => r.status==='final'&&!r.schPend;
-function changeProgram(r,key,reason,who='호서대',at=now()){
+function changeProgram(r,key,reason,who=actWho(r),at=now()){
   const from=prog(r.prog).name, to=prog(key).name;
   r.prog=key; r.changeReason=reason; r.cond={}; r.verified={}; r.inst=''; r.asst=''; r.apps=[]; r.sc.altWish=''; delete r.reviewedAt; delete r.openedAt;
   r.thread.push({who,text:`프로그램을 ${from}에서 ${to}(으)로 바꿨습니다.${reason?` 사유: ${reason}`:''}`,at});
@@ -2007,7 +2007,7 @@ function notesHtml(r,compact,skip){
 /* 학교가 적은 그 밖의 요청: 강사 화면에는 보조강사 관련 내용을 빼고 보여 줌 */
 function tEtc(r){ const etc=String(r.sc.reqEtc||'').trim(); if(!etc) return []; const sub=refineNote(etc).filter(x=>x.text!==T_ASSIST&&!/보조\s*강사/.test(x.text)).map(x=>x.text); if(sub.length) return sub; return /보조\s*강사/.test(etc)?[]:[etc]; }
 function reqList(r){ return reqLabels(r,true).map(l=>l+' 희망'); }
-const ainfo = a => a.cdate?`${md(a.cdate)} ${a.cway||'전화'} · 학교 ${a.cwho}${a.cours?` · 호서대 ${a.cours}`:''}`:'';
+const ainfo = a => a.cdate?`${md(a.cdate)} ${a.cway||'전화'} · 학교 ${a.cwho}${a.cours?` · ${a.org||'호서대'} ${a.cours}`:''}`:'';
 const opsLabel = () => `${S.ops.name} (${S.ops.title})`;
 /* 강사 문의 안내(이원화): 시스템 관련 → 호서대 운영 담당자 / 매칭·수업 관련 → 그 학급의 운영 대학 담당자(연락처는 기존 공지) */
 const T_SYS = '호서대 운영 담당자';
@@ -2067,7 +2067,8 @@ const tHelp = (compact,inst,orgs) => { if(!(S.bizInfo||[]).length&&!S._bizAsk&&t
   return `<div class="helpbox small${compact?' compact':''}"><b>문의 안내</b>
   <span class="muted">${inst?'우리 기관 수업을 관리하는 담당자입니다. 아래 담당자에게 문의해 주세요.':'사업마다 문의처가 다릅니다. 수업이 속한 사업의 담당자에게 문의해 주세요.'}</span>
   <div class="hb-grid">${sorted.map((b,i)=>`<section class="hb-card hb-c${bzIdx(b.k)}"><div class="hb-head"><span class="hb-tag">사업</span><b>${esc(b.name)}</b><span class="hb-ctr">${esc(b.center||'')}</span></div><div class="hb-body">
-    ${b.k==='anchor'?`<div class="hb-row"><span class="hb-l">운영 · 시스템</span><span>${tHelpOps(b.ops)}</span></div>
+    ${b.k==='anchor'&&inst&&og&&!og.includes('호서대학교')?`<div class="hb-row"><span class="hb-l">문의처</span><span><b>이 기관 수업을 맡은 운영 대학 담당자</b> <span class="muted">(프로그램·수업 정보, 강사 배치, 수업 운영, 화면 이용)</span></span></div>${orgContactTable(og)}`
+    :b.k==='anchor'?`<div class="hb-row"><span class="hb-l">운영 · 시스템</span><span>${tHelpOps(b.ops)}</span></div>
      <div class="hb-row"><span class="hb-l">매칭 · 수업</span><span><b>해당 학급의 운영 대학 담당자</b> <span class="muted">${inst?'(프로그램·학급 정보, 강사 배치, 수업 운영)':'(프로그램·학급 정보, 강사 선발·등록, 배치, 수업 운영 · 강사 선발·등록은 면접을 본 대학)'}</span></span></div>
      ${og?orgContactTable(og):compact?`<details class="orgct-d"><summary>운영 대학별 문의처 (호서대 · 상명대 · 유원대 · 단국대 · 연암대)</summary>${orgContactTable()}</details>`:orgContactTable()}`
     :`<div class="hb-row"><span class="hb-l">사업 관련 문의</span><span>${tHelpOps(b.ops)} <span class="muted">(${esc(b.name)} 운영·매칭·수업)</span></span></div>`}</div></section>`).join('')}</div></div>`; };
@@ -2379,6 +2380,10 @@ function autoAssign(silent){
 /* ---------- render ---------- */
 const stPill = s => { const [t,c]=ST[s]; return `<span class="pill st-${c}">${t}</span>`; };
 const issList = (list,max=9) => list.slice(0,max).map(i=>`<span class="iss lv-${i.lv}"><i>${i.lv==='crit'?'!':i.lv==='warn'?'△':'i'}</i>${esc(i.t)}</span>`).join('<br>');
+/* 기록 남긴 쪽: 타대학 관리자 = 그 대학, 호서대(총괄)가 타대학 관리 학급을 처리하면 「호서대 (대신 처리)」 */
+const actWho = r => { if(S.adminOrg) return orgShort(S.adminOrg)||S.adminOrg; const o=r?orgOfRow(r):''; return o&&o!=='미지정'&&o!==MY_ORG&&activeOrgs().includes(o)?'호서대 (대신 처리)':'호서대'; };
+const rOrgS = r => { const o=r?orgOfRow(r):''; return o&&o!=='미지정'?(orgShort(o)||o):'호서대'; };
+const rsOrgS = rs => { const L=[...new Set((rs||[]).map(rOrgS))]; return L.length===1?L[0]:'운영 대학교'; };
 const thread = r => r.thread.length?`<div class="thread">${r.thread.map(m=>`<div class="msg"><b>${esc(m.who)}</b>${esc(m.text)} <span class="muted small">${esc(m.at)}</span></div>`).join('')}</div>`:'';
 const ROUTES = {admin:[['setup','<span class="tno">1</span>기준정보'],['board','<span class="tno">2</span>운영현황'],['joinadm','<span class="tno">3</span>접속 승인'],['match','<span class="tno">4</span>검토 · 매칭'],['iv','<span class="tno">5</span>강사 면접'],['export','<span class="tno">6</span>운영현황 내보내기'],['stats','<span class="tno">7</span>운영 통계'],['dev','<span class="tno">8</span>프로그램 개발'],['kit','<span class="tno">9</span>교구재'],['docs','<span class="tno">10</span>강사서류'],['cons','<span class="tno">11</span>운영 점검']],school:[['school','우리 학교 확인']],univ:[['univ','희망 강사 선택']],teacher:[['teacher','수업 찾기'],['tmine','내 신청 · 일정'],['tiv','면접']],join:[['join','접속 신청']],stats:[['stats','운영 통계']]};
 /* 보조강사 신청 페이지(?r=asst): 주강사 신청 페이지와 완전히 분리. 강사 DB에 없는 사람도 가입해 보조강사 신청 */
@@ -2481,7 +2486,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.235';
+const LIB_VER = '11.236';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -3226,26 +3231,28 @@ const bizRule = () => BIZ_RULE[curBiz()]||{};
 const orgFullName = o => { o=String(o||'').trim(); return !o||o==='미지정'?'':/대학교$/.test(o)?o:o.replace(/대학?$/,'')+'대학교'; };
 function centerOf(rs){ const b=bizOf(curBiz()), os=[...new Set((rs||[]).map(r=>orgFullName(orgOfRow(r))).filter(Boolean))], o=os[0]||'호서대학교';
   return /호서/.test(o)?`호서대학교${b.center?' '+b.center:''}`:o; }
-function costItems(){ const k=curBiz(), L=[];
-  if(k==='rural') L.push(['split','1~2학년 학급은 전액 무상(센터 진행)이고, 3~6학년 학급은 강사 계약서 작성과 강사료 지급을 학교에서 진행합니다']);
+function costItems(){ const k=curBiz(), L=[], O=schIsOut();
+  if(O) {}
+  else if(k==='rural') L.push(['split','1~2학년 학급은 전액 무상(센터 진행)이고, 3~6학년 학급은 강사 계약서 작성과 강사료 지급을 학교에서 진행합니다']);
   else { L.push(['contract','강사 계약서 작성은 학교에서 진행합니다']); L.push(['pay','강사료 지급은 학교에서 진행합니다']); }
   L.push(['crime','성범죄 · 아동학대 경력 조회는 학교에서 진행합니다']);
   const g=bizRule().grade; if(g) L.unshift(['grade',`3~6학년 대상 사업입니다. 1~2학년이 학급 인원의 ${g.max}% 이상이면 운영할 수 없습니다(운영하면 환수 대상). 수업 개시 ${g.days}일 전에 학년별 인원을 입력합니다`]);
   return L; }
 const costAckOf = c => ((c&&c.costAck)||{})[curBiz()]||{};
 const costOk = c => { const a=costAckOf(c); return costItems().every(([k])=>a[k]); };
-function costCard(rs,open){ const c=contactOf(S.ui.school), a=costAckOf(c), cn=centerOf(rs), k=curBiz(), g=bizRule().grade, ok=costOk(c);
+function costCard(rs,open){ const c=contactOf(S.ui.school), a=costAckOf(c), cn=centerOf(rs), k=curBiz(), g=bizRule().grade, ok=costOk(c), O=schIsOut();
   const S1='background:#FFF4E0;color:#8A5300;font-weight:600', O1='background:#E8F4EC;color:#1E6B3C;font-weight:600';
   const tbl=(rows,head)=>`<table class="noenh" style="width:100%;font-size:13px"><thead><tr><th style="width:44%">항목</th>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([n,...v])=>`<tr><td>${n}</td>${v.map(x=>`<td style="${x==='학교 진행'?S1:x?O1:''}">${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   const body=k==='rural'
     ?`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px"><div><div class="small muted" style="margin-bottom:4px"><b>1~2학년 학급</b> · 전액 무상</div>${tbl([['강사 모집 · 배치','센터 진행'],['교구재 준비','센터 진행'],['강사 계약서 작성','센터 진행'],['강사료 지급','센터 진행'],['성범죄 · 아동학대 경력 조회','학교 진행']],['진행'])}</div>
        <div><div class="small muted" style="margin-bottom:4px"><b>3~6학년 학급</b> · 수익자 부담</div>${tbl([['강사 모집 · 배치','센터 진행'],['교구재 준비','센터 진행'],['강사 계약서 작성','학교 진행'],['강사료 지급','학교 진행'],['성범죄 · 아동학대 경력 조회','학교 진행']],['진행'])}</div></div>`
+    :O?tbl([['강사 모집 · 배치','','센터 진행'],['교구재 준비','','센터 진행'],['강사 계약서 작성','','센터 진행'],['성범죄 · 아동학대 경력 조회','학교 진행',''],['강사료 지급','','센터 진행']],['기관 <span class="muted" style="font-weight:400">(학&#8203;교, 다함께돌봄센터 등)</span>',`운영 기관 (${esc(cn)})`])
     :tbl([['강사 모집 · 배치','','센터 진행'],['교구재 준비','','센터 진행'],['강사 계약서 작성','학교 진행',''],['성범죄 · 아동학대 경력 조회','학교 진행',''],['강사료 지급','학교 진행','']],['학교',`운영 기관 (${esc(cn)})`]);
   const rule=g?`<div class="notice" style="margin:0"><b>이 사업의 운영 조건</b> · 3~6학년 대상 사업입니다. 1~2학년은 학급 전체 인원의 <b>${g.max}% 미만</b>이어야 하며, 넘으면 운영할 수 없습니다(운영하면 환수 대상). 학생 모집이 끝난 뒤 수업 개시 <b>${g.days}일 전</b>에 학년별 인원을 입력해 주세요.</div>`:'';
   const checks=costItems().map(([key,t])=>`<label class="row small" style="gap:8px;align-items:flex-start;flex-wrap:nowrap;padding:6px 0;border-top:1px solid var(--line)"><input type="checkbox" data-cack="${key}" ${a[key]?'checked':''} ${open?'':'disabled'} style="flex:none;margin-top:2px"> <span style="flex:1">${esc(t)}</span></label>`).join('');
-  const inner=`<div class="small">이 학급은 <b>${esc(cn)}</b>가 운영을 맡습니다. 센터가 강사를 모집 · 배치하고 교구재를 준비합니다.</div>${rule}${body}<div>${checks}</div>`;
+  const inner=`<div class="small">이 학급은 <b>${esc(cn)}</b>가 운영을 맡습니다. 센터가 강사를 모집 · 배치하고 교구재를 준비합니다.${O?' 강사 계약서 작성과 강사료 지급도 운영 기관이 진행합니다.':''}</div>${rule}${body}<div>${checks}</div>`;
   if(open) return `<div class="panel stack" style="gap:10px"><div class="row between" style="align-items:center"><h3>운영 조건 · 비용 · 계약 안내 <span class="lv-crit small">*</span></h3>${ok?'<span class="lv-ok small">모두 확인함</span>':'<span class="lv-warn small">제출 전에 모두 확인해 주세요</span>'}</div>${inner}</div>`;
-  const todo=k==='rural'?'성범죄 · 아동학대 경력 조회 (3~6학년 학급은 강사 계약서 작성 · 강사료 지급도)':'강사 계약서 작성 · 성범죄 · 아동학대 경력 조회 · 강사료 지급';
+  const todo=O?'성범죄 · 아동학대 경력 조회':k==='rural'?'성범죄 · 아동학대 경력 조회 (3~6학년 학급은 강사 계약서 작성 · 강사료 지급도)':'강사 계약서 작성 · 성범죄 · 아동학대 경력 조회 · 강사료 지급';
   return `<details class="panel"><summary class="row between" style="cursor:pointer;list-style:none;align-items:center"><span><b style="color:var(--ink,#222)">학교에서 하실 일</b> <span class="small muted">· ${esc(todo)}</span></span><span class="small" style="color:#89171A;font-weight:600;white-space:nowrap">운영 조건 · 비용 안내 ▾</span></summary><div class="stack" style="gap:10px;margin-top:10px">${inner}</div></details>`; }
 /* 방학집중형 학년 비율: 수업 개시 7일 전부터(시작 뒤에도 입력 전이면) 학교가 학년별 인원 입력. r.sc.gr = {1..6: 숫자}, r.sc.grAt */
 const grRows = rs => { const g=bizRule().grade; if(!g) return []; const t=grToday(); return rs.filter(r=>['confirmed','proposed','fixed','recruit','final'].includes(r.status)&&r.start&&grDays(t,r.start)<=g.days); };
@@ -3493,9 +3500,9 @@ function viewSchool(){
 const STEPS=['학교 확인','운영 조건 확인','호서대 검토','운영 확정 · 강사 모집','강사 배치'];
 function stepOf(r){
   if(r.status==='wait') return [0,'입력 중'];
-  if(r.reopen) return [0,'호서대 수정 요청 · 고친 뒤 다시 제출해 주세요'];
+  if(r.reopen) return [0,`${rOrgS(r)} 수정 요청 · 고친 뒤 다시 제출해 주세요`];
   if(r.status==='blocked') return [1,'조건 미충족 · 대체 프로그램 안내 예정'];
-  if(r.status==='confirmed') return gate(r)?[2,'호서대가 제출 내용 검토 중']:[1,'호서대가 운영 조건 확인 중'];
+  if(r.status==='confirmed') return gate(r)?[2,`${rOrgS(r)}가 제출 내용 검토 중`]:[1,`${rOrgS(r)}가 운영 조건 확인 중`];
   if(r.status==='proposed') return [2,'운영안 도착 · 수락 또는 조정 요청 필요'];
   if(r.status==='change') return [2,'조정 요청 검토 중'];
   if(r.status==='fixed') return [3,'운영 확정 · 강사 모집 준비 중'];
@@ -3509,12 +3516,12 @@ function progressPanel(sch,rs){
   const at=done.map(r=>r.sc.at).sort().slice(-1)[0], just=S.ui.justSubmitted===sch;
   const open=rs.filter(r=>r.status==='wait'||r.reopen).length, prop=rs.filter(r=>r.status==='proposed').length, bl=rs.filter(r=>r.status==='blocked').length, fin=rs.every(r=>(schFin(r)||r.status==='cancel'));
   const unseen=rs.filter(r=>(r.adminEdits||[]).some(a=>!a.seen)).length, reo=rs.filter(r=>r.reopen).length;
-  const fixedN=rs.filter(r=>['fixed','recruit'].includes(r.status)).length;
-  const next = reo ? `<b>호서대가 ${reo}개 학급에 수정을 요청했습니다.</b> 학급 카드의 요청 내용을 보고 고친 뒤 다시 제출해 주세요.` : unseen ? `<b>호서대가 협의 후 수정한 내용이 있습니다.</b> 학급 카드에서 확인하고 '수정 내용 확인했습니다'를 눌러 주세요.` : prop ? `<b>운영안이 도착했습니다.</b> 아래 학급 카드에서 운영 내용을 보고 <b>수락</b> 또는 <b>조정 요청</b>을 눌러 주세요.`
+  const ON=rsOrgS(rs), fixedN=rs.filter(r=>['fixed','recruit'].includes(r.status)).length;
+  const next = reo ? `<b>${ON}가 ${reo}개 학급에 수정을 요청했습니다.</b> 학급 카드의 요청 내용을 보고 고친 뒤 다시 제출해 주세요.` : unseen ? `<b>${ON}가 협의 후 수정한 내용이 있습니다.</b> 학급 카드에서 확인하고 '수정 내용 확인했습니다'를 눌러 주세요.` : prop ? `<b>운영안이 도착했습니다.</b> 아래 학급 카드에서 운영 내용을 보고 <b>수락</b> 또는 <b>조정 요청</b>을 눌러 주세요.`
     : fin ? '모든 학급의 강사 배치가 끝났습니다. 배치 강사 연락처는 아래 표에서 바로 확인할 수 있습니다. 휴강이 생기면 학급 카드 달력에 표시하고, <b>배치 강사와 운영 대학 담당자에게도 꼭 직접 연락해 알려 주세요.</b>'
-    : fixedN&&!open ? `운영이 확정되었습니다. 호서대가 강사를 배치하고 있으며, <b>배치가 끝나면 단체 카톡방과 이메일로 알려 드립니다.</b>`
+    : fixedN&&!open ? `운영이 확정되었습니다. ${ON}가 강사를 배치하고 있으며, <b>배치가 끝나면 단체 카톡방과 이메일로 알려 드립니다.</b>`
     : open ? '아직 제출하지 않은 학급이 있습니다. 아래에서 입력을 마치고 확인 완료 제출을 눌러 주세요.'
-    : '호서대가 제출 내용과 운영 조건을 검토하고 있습니다. <b>운영이 확정되고 강사 배치가 끝나면 단체 카톡방과 이메일로 알려 드립니다.</b> 이 화면은 같은 링크로 언제든 다시 열어 볼 수 있습니다.';
+    : `${ON}가 제출 내용과 운영 조건을 검토하고 있습니다. <b>운영이 확정되고 강사 배치가 끝나면 단체 카톡방과 이메일로 알려 드립니다.</b> 이 화면은 같은 링크로 언제든 다시 열어 볼 수 있습니다.`;
   return `<div class="panel stack progress ${just?'just':''}">
    ${just?`<div class="donebox"><span class="emb-w" role="img" aria-label="호서대학교"></span><div><b>✓ 확인 완료 제출이 접수되었습니다.</b><div class="sub">${esc(at)} 제출 · 호서대 담당자 화면에 바로 반영되었습니다.</div></div></div>`:`<div class="row between"><h3>진행 상황</h3><span class="muted small">마지막 제출 ${esc(at)}</span></div>`}
    ${bl&&schIsOut()?`<div class="notice bad">운영 조건을 충족하지 못한 학급이 ${bl}개 있습니다. 호서대가 확인한 뒤 연락드립니다. 조건을 맞출 수 없으면 학급 카드에서 「운영 취소」를 알려 주세요.</div>`:''}   ${bl&&!schIsOut()?`<div class="notice bad">운영 조건을 충족하지 못한 학급이 ${bl}개 있습니다. 호서대에서 대체 프로그램을 안내드립니다. 학급 카드에서 희망 대체 프로그램을 골라 두시면 더 빨리 진행됩니다.</div>`:''}
@@ -3593,8 +3600,8 @@ function schoolCard(r,idx,tot){
   const id=f=>`f-${r.id}-${f}`, tag=noteTags(r.note), cs=condState(r), F=fcOf(r);
   return `<div class="card ${r.status==='blocked'?'blocked':''}"><div class="card-h"><span class="cls">학급 ${idx}/${tot}</span><h3>${esc(clsName(r))}</h3><span>${esc(p.name)}</span>${r.reopen?'<span class="pill st-change">호서대 수정 요청</span>':stPill(r.status)}</div>
    ${schFin(r)&&r.inst?`<div class="instband">${schInstLine(r.inst,'배치 강사')}${r.asst?schInstLine(r.asst,'보조강사'):''}</div>`:''}
-   ${r.reopen?`<div class="notice bad" style="margin:12px 16px 0"><b>호서대 수정 요청</b> · ${esc(r.reopen.why)} <span class="muted small">${esc(r.reopen.at)}</span><div class="small" style="margin-top:4px">이 학급 입력이 다시 열렸습니다. 고친 뒤 아래 <b>확인 완료 제출</b>을 눌러 주세요.</div></div>`:''}
-   ${(r.adminEdits||[]).length?`<div class="adminedit" style="margin:12px 16px 0"><b>호서대가 협의 후 수정한 내용</b>${r.adminEdits.map(a=>`<div style="margin-top:4px">${esc(a.at)} · ${esc(a.changes.join(', '))}<div class="muted">${a.cdate?`협의: ${esc(ainfo(a))}<br>`:''}협의 내용: ${esc(a.why)}</div></div>`).join('')}${r.adminEdits.some(a=>!a.seen)?`<div style="margin-top:6px"><button class="btn sm pri" data-act="edseen" data-id="${r.id}">수정 내용 확인했습니다</button> </div>`:'<div class="lv-ok" style="margin-top:4px">확인 완료</div>'}</div>`:''}
+   ${r.reopen?`<div class="notice bad" style="margin:12px 16px 0"><b>${esc(rOrgS(r))} 수정 요청</b> · ${esc(r.reopen.why)} <span class="muted small">${esc(r.reopen.at)}</span><div class="small" style="margin-top:4px">이 학급 입력이 다시 열렸습니다. 고친 뒤 아래 <b>확인 완료 제출</b>을 눌러 주세요.</div></div>`:''}
+   ${(r.adminEdits||[]).length?`<div class="adminedit" style="margin:12px 16px 0"><b>${esc(rOrgS(r))}가 협의 후 수정한 내용</b>${r.adminEdits.map(a=>`<div style="margin-top:4px">${esc(a.at)} · ${esc(a.changes.join(', '))}<div class="muted">${a.cdate?`협의: ${esc(ainfo(a))}<br>`:''}협의 내용: ${esc(a.why)}</div></div>`).join('')}${r.adminEdits.some(a=>!a.seen)?`<div style="margin-top:6px"><button class="btn sm pri" data-act="edseen" data-id="${r.id}">수정 내용 확인했습니다</button> </div>`:'<div class="lv-ok" style="margin-top:4px">확인 완료</div>'}</div>`:''}
    <div class="card-b">
     <div><div class="small muted" style="margin-bottom:8px">${isOut(r)?'신청 내용':'교육청 신청 내용'}</div>
      <dl class="kv"><dt>프로그램</dt><dd>${esc(op.name)}${r.prog!==r.origProg?`<div class="small lv-info">→ ${esc(p.name)} (${esc(r.changeReason)})</div>`:''}</dd>
@@ -9103,13 +9110,13 @@ document.addEventListener('click',async e=>{
       r.condWaive={ids:[...new Set([...((r.condWaive||{}).ids||[]),...bad.map(x=>x.c.id)])],texts:[...new Set([...((r.condWaive||{}).texts||[]),...bad.map(x=>x.c.text)])],why,at:now(),by:(typeof ADMIN_WHO!=='undefined'&&ADMIN_WHO)||'운영기관'};
       const cs=condState(r); cs.list.forEach(x=>{ if(x.c.verify&&x.met) r.verified[x.c.id]=true; });
       r.status='fixed'; r.reviewedAt=now(); r.condBy='운영기관'; r.reopen=null; if(!r.sc.at) r.sc.at=now(); r.sc.altWish=''; S.ui.condProxy='';
-      r.thread.push({who:'호서대',text:`운영 조건 예외 승인: ${bad.map(x=>x.c.text).join(', ')} (${why}). 운영을 확정했습니다.`,at:now()});
+      r.thread.push({who:actWho(r),text:`운영 조건 예외 승인: ${bad.map(x=>x.c.text).join(', ')} (${why}). 운영을 확정했습니다.`,at:now()});
       toast('예외 승인하고 운영 확정으로 바꿨습니다. 「검토 · 매칭」에서 강사 화면에 공개하세요'); break; }
-    case 'waiveoff': { delete r.condWaive; r.thread.push({who:'호서대',text:'운영 조건 예외 승인을 취소했습니다.',at:now()}); if(r.status==='fixed'&&!condState(r).ok){ r.status='blocked'; r.reviewedAt=''; } toast('예외 승인을 취소했습니다'); break; }
+    case 'waiveoff': { delete r.condWaive; r.thread.push({who:actWho(r),text:'운영 조건 예외 승인을 취소했습니다.',at:now()}); if(r.status==='fixed'&&!condState(r).ok){ r.status='blocked'; r.reviewedAt=''; } toast('예외 승인을 취소했습니다'); break; }
     case 'admfix': { const cs=condState(r); if(!cs.ok){ toast('필수 운영 조건을 먼저 모두 충족해 주세요'); return; }
       cs.list.forEach(x=>{ if(x.c.verify&&x.met) r.verified[x.c.id]=true; });
       r.status='fixed'; r.reviewedAt=now(); r.condBy='운영기관'; r.reopen=null; if(!r.sc.at) r.sc.at=now(); r.sc.altWish=''; S.ui.condProxy='';
-      r.thread.push({who:'호서대',text:'학교와 확인한 내용으로 운영 조건을 체크하고 운영을 확정했습니다.',at:now()});
+      r.thread.push({who:actWho(r),text:'학교와 확인한 내용으로 운영 조건을 체크하고 운영을 확정했습니다.',at:now()});
       toast('운영 확정으로 바꿨습니다. 「검토 · 매칭」에서 강사 화면에 공개하세요'); break; }
     case 'kakaoset': { const sch=el.dataset.s, c=contactOf(sch), on=el.dataset.v==='1'; c.kakao=on; c.kakaoAt=on?now():''; if(on) c.kakaoBy='운영기관'; else delete c.kakaoBy; delete c.example; toast(on?`${shortSch(sch)} 카톡방 입장으로 바꿨습니다`:`${shortSch(sch)} 카톡방 입장을 취소했습니다`); break; }
     case 'bfclr': { const k=el.dataset.k; if(k==='org') S.ui.orgs=[]; else if(k==='prog') S.ui.bprog=''; else if(k==='region') S.ui.region=''; else if(k==='prob') S.ui.probOnly=false; else if(k==='st') S.ui.st=''; break; }
@@ -9172,10 +9179,10 @@ document.addEventListener('click',async e=>{
     case 'mgmode': S.ui.pending.mode=el.dataset.v; break;
     case 'mgopen': S.ui.mgOpen=el.dataset.v; break;
     case 'up-merge': mgApply(); break;
-    case 'srcapply': { const T=r.srcChg&&r.srcChg.toRow; if(!T) return; ['start','end','days','ts','te','total','expected','room','grade','perDay'].forEach(f=>{ r[f]=T[f]; }); if(T.daysList) r.daysList=T.daysList; else delete r.daysList; r.src=r.srcChg.to||r.src; r.thread.push({who:'호서대',text:`원본 변경 반영: ${(r.srcChg.diff||[]).map(x=>`${x.l} ${x.from} → ${x.to}`).join(', ')}`,at:now()}); delete r.srcChg; toast('원본대로 고쳤습니다'); break; }
-    case 'srckeep': { r.thread.push({who:'호서대',text:`원본 변경 확인 · 지금 값 유지 (${(r.srcChg&&r.srcChg.fields||[]).join(', ')})`,at:now()}); delete r.srcChg; toast('지금 값을 유지합니다'); break; }
-    case 'srcgonecx': { r.status='cancel'; delete r.srcGone; r.thread.push({who:'호서대',text:'목록에서 빠져 운영 취소',at:now()}); toast('운영 취소로 바꿨습니다'); break; }
-    case 'srcgonekeep': { delete r.srcGone; r.thread.push({who:'호서대',text:'목록에서 빠졌지만 계속 운영',at:now()}); toast('계속 운영합니다'); break; }
+    case 'srcapply': { const T=r.srcChg&&r.srcChg.toRow; if(!T) return; ['start','end','days','ts','te','total','expected','room','grade','perDay'].forEach(f=>{ r[f]=T[f]; }); if(T.daysList) r.daysList=T.daysList; else delete r.daysList; r.src=r.srcChg.to||r.src; r.thread.push({who:actWho(r),text:`원본 변경 반영: ${(r.srcChg.diff||[]).map(x=>`${x.l} ${x.from} → ${x.to}`).join(', ')}`,at:now()}); delete r.srcChg; toast('원본대로 고쳤습니다'); break; }
+    case 'srckeep': { r.thread.push({who:actWho(r),text:`원본 변경 확인 · 지금 값 유지 (${(r.srcChg&&r.srcChg.fields||[]).join(', ')})`,at:now()}); delete r.srcChg; toast('지금 값을 유지합니다'); break; }
+    case 'srcgonecx': { r.status='cancel'; delete r.srcGone; r.thread.push({who:actWho(r),text:'목록에서 빠져 운영 취소',at:now()}); toast('운영 취소로 바꿨습니다'); break; }
+    case 'srcgonekeep': { delete r.srcGone; r.thread.push({who:actWho(r),text:'목록에서 빠졌지만 계속 운영',at:now()}); toast('계속 운영합니다'); break; }
     case 'msel': case 'mopen': S.ui.sel=el.dataset.id; S.ui.mDrawer=el.dataset.id; S.ui.drawer=''; S.ui.bunEdit=''; S.ui.acx=''; break;
     case 'mview': S.ui.mview=el.dataset.v; break;
     case 'asview': S.ui.asView=el.dataset.v; break;
@@ -9193,19 +9200,19 @@ document.addEventListener('click',async e=>{
     case 'hpone': S.ui.hpSel={...(S.ui.hpSel||{}),[el.dataset.id]:el.checked}; break;
     case 'hpsel': { const M={...(S.ui.hpSel||{})}; otherFixRows().filter(r=>orgOfRow(r)===el.dataset.o).forEach(r=>{ M[r.id]=el.dataset.v==='1'; }); S.ui.hpSel=M; break; }
     case 'hspub': { const sel=S.ui.hpSel||{}, rs=otherFixRows().filter(r=>sel[r.id]!==false); if(!rs.length) return; if(!confirm(`타대학 ${rs.length}학급을 강사 화면에 공개합니다.\n공개한 학급은 이 「검토 · 매칭」에서 신청 강사를 배치합니다. 계속할까요?`)) return;
-      rs.forEach(r=>{ r.hsPub=true; r.status='recruit'; r.openedAt=now(); r.thread=r.thread||[]; r.thread.push({who:'호서대',text:'강사 화면에 공개했습니다 (호서대)',at:now()}); }); S.ui.hpSel={}; toast(`타대학 ${rs.length}학급을 강사 화면에 공개했습니다`); break; }
+      rs.forEach(r=>{ r.hsPub=true; r.status='recruit'; r.openedAt=now(); r.thread=r.thread||[]; r.thread.push({who:actWho(r),text:'강사 화면에 공개했습니다 (호서대)',at:now()}); }); S.ui.hpSel={}; toast(`타대학 ${rs.length}학급을 강사 화면에 공개했습니다`); break; }
     case 'opone': { const O={...(S.ui.opOff||{})}; if(el.checked) delete O[el.dataset.id]; else O[el.dataset.id]=true; S.ui.opOff=O; break; }
     case 'opsel': { const O={...(S.ui.opOff||{})}; matchRows().filter(toOpen).filter(r=>rgMatch(r,S.ui.oprg)).forEach(r=>{ if(el.dataset.v==='all') delete O[r.id]; else O[r.id]=true; }); S.ui.opOff=O; break; }
     case 'recruit': { const rs=matchRows().filter(toOpen).filter(opOn); if(!rs.length){ toast('공개할 학급을 골라 주세요'); return; } rs.forEach(r=>{ r.status='recruit'; r.openedAt=now(); bunRows(r).forEach(x=>{ if(x.status==='fixed'&&!x.inst){ x.status='recruit'; x.openedAt=now(); } }); }); toast(`${rs.length}학급을 강사 화면에 공개했습니다`); break; }
     case 'recone': if(r.status==='fixed'&&gate(r)){ const g=bunRows(r).filter(x=>x.status==='fixed'&&!x.inst); g.forEach(x=>{ x.status='recruit'; x.openedAt=now(); }); if(!g.includes(r)){ r.status='recruit'; r.openedAt=now(); } toast(g.length>1?`묶음 ${g.length}학급을 함께 강사 화면에 공개했습니다`:'이 학급을 강사 화면에 공개했습니다'); } break;
     case 'recclose': if(r.status==='recruit'){ bunRows(r).forEach(x=>{ if(x.status==='recruit') x.status='fixed'; }); r.status='fixed'; toast('강사 화면에서 내렸습니다. 이미 받은 신청은 그대로 남습니다'); } break;
-    case 'publish': { const rs=myRows().filter(r=>r.status==='confirmed'&&gate(r)); rs.forEach(r=>{ r.status='proposed'; r.thread.push({who:'호서대',text:'운영안을 보냈습니다. 확인해 주세요.',at:now()}); }); toast(`${new Set(rs.map(r=>r.school)).size}개 학교(${rs.length}학급)에 운영안을 보냈습니다`); break; }
+    case 'publish': { const rs=myRows().filter(r=>r.status==='confirmed'&&gate(r)); rs.forEach(r=>{ r.status='proposed'; r.thread.push({who:actWho(r),text:'운영안을 보냈습니다. 확인해 주세요.',at:now()}); }); toast(`${new Set(rs.map(r=>r.school)).size}개 학교(${rs.length}학급)에 운영안을 보냈습니다`); break; }
     case 'review-ok': { if(!reviewOk(r)){ toast('검토 항목 중 해결되지 않은 것이 있습니다'); return; }
-      r.status='fixed'; r.reviewedAt=now(); r.thread.push({who:'호서대',text:'제출 내용 검토를 마쳤습니다. 운영을 확정합니다. 강사 배치가 끝나면 다시 안내드립니다.',at:now()});
+      r.status='fixed'; r.reviewedAt=now(); r.thread.push({who:actWho(r),text:'제출 내용 검토를 마쳤습니다. 운영을 확정합니다. 강사 배치가 끝나면 다시 안내드립니다.',at:now()});
       toast('검토 완료 · 운영 확정. 아직 강사 화면에는 보이지 않습니다. 「강사 화면에 공개」를 눌러 모집을 여세요'); break; }
-    case 'review-all': { const rs=matchRows().filter(x=>toReview(x)&&reviewOk(x)); rs.forEach(x=>{ x.status='fixed'; x.reviewedAt=now(); x.thread.push({who:'호서대',text:'제출 내용 검토를 마쳤습니다. 운영을 확정합니다. 강사 배치가 끝나면 다시 안내드립니다.',at:now()}); });
+    case 'review-all': { const rs=matchRows().filter(x=>toReview(x)&&reviewOk(x)); rs.forEach(x=>{ x.status='fixed'; x.reviewedAt=now(); x.thread.push({who:actWho(x),text:'제출 내용 검토를 마쳤습니다. 운영을 확정합니다. 강사 배치가 끝나면 다시 안내드립니다.',at:now()}); });
       toast(`${rs.length}학급 검토 완료 · 운영 확정. 「강사 화면에 공개」를 누르면 모집이 열립니다`); break; }
-    case 'pubone': r.status='proposed'; r.thread.push({who:'호서대',text:'운영안을 보냈습니다. 확인해 주세요.',at:now()}); toast('운영안을 보냈습니다'); break;
+    case 'pubone': r.status='proposed'; r.thread.push({who:actWho(r),text:'운영안을 보냈습니다. 확인해 주세요.',at:now()}); toast('운영안을 보냈습니다'); break;
     case 'asopen': S.ui.asOpen=!S.ui.asOpen; break;
     case 'asf': S.ui.asF=el.dataset.v; break;
     case 'asselclr': S.ui.asSel={}; break;
@@ -9246,7 +9253,7 @@ document.addEventListener('click',async e=>{
       if(fin){ const why=prompt(`${instName(prev)} 보조강사의 확정된 배치를 취소합니다.\n취소 사유를 적어 주세요 (신청 목록에 「배치 취소함」으로 남습니다).`,'개인 사정'); if(why===null) return; (r.aCancels=r.aCancels||[]).push({tid:prev,name:instName(prev),at:now(),why:why.trim(),by:'운영기관',wasFinal:true}); }
       r.asst=''; delete r.asstPend; toast(`${instName(prev)} 보조강사 배치를 ${fin?'취소':'해제'}했습니다`); break; }
     case 'ascxmark': { const tid=el.dataset.t; if(!r||!tid) return; const why=prompt(`${instName(tid)} 강사를 이 학급(${clsName(r)})에 배치됐다가 취소한 강사로 표시합니다.\n사유를 적어 주세요.`,'개인 사정'); if(why===null) return; (r.aCancels=r.aCancels||[]).push({tid,name:instName(tid),at:now(),why:why.trim(),by:'운영기관',wasFinal:true,manual:true}); toast(`${instName(tid)}: 배치 취소함으로 표시했습니다`); break; }
-    case 'asfin': { const rs=asRows().filter(x=>asState(x)==='pend'); rs.forEach(x=>{ delete x.asstPend; x.asstAt=now(); delete x.aOpen; if(!x.schPend) x.thread.push({who:'호서대',text:`보조강사 배치: ${instName(x.asst)} 강사`,at:now()}); }); const nf=rs.filter(x=>x.status!=='final').length; toast(`${rs.length}학급 보조강사를 확정했습니다. `+(nf?`강사 화면에 공개되었습니다 (주강사 확정 전인 ${nf}학급은 주강사 확정 후 공개)`:'강사 화면에 공개되었습니다')); break; }
+    case 'asfin': { const rs=asRows().filter(x=>asState(x)==='pend'); rs.forEach(x=>{ delete x.asstPend; x.asstAt=now(); delete x.aOpen; if(!x.schPend) x.thread.push({who:actWho(x),text:`보조강사 배치: ${instName(x.asst)} 강사`,at:now()}); }); const nf=rs.filter(x=>x.status!=='final').length; toast(`${rs.length}학급 보조강사를 확정했습니다. `+(nf?`강사 화면에 공개되었습니다 (주강사 확정 전인 ${nf}학급은 주강사 확정 후 공개)`:'강사 화면에 공개되었습니다')); break; }
     case 'afask': S.ui.afAsk=!S.ui.afAsk; S.ui.afSel={}; break;
     case 'assignfinal': { const rs=afReady().filter(afOn); S.ui.afAsk=false; S.ui.afSel={}; rs.forEach(r=>{ r.status='final'; r.schPend=true; r.finalAt=now(); }); toast(`${rs.length}학급 배치를 확정했습니다. 강사 화면에 공개되었고, 학교에는 「5. 학교 공개」 후 보입니다`); break; }
     case 'smstpl': { const k=el.dataset.k==='asst'?'asst':'main'; S.ui.smsTpl=S.ui.smsTpl&&smsK()===k?false:k; S.ui.smsDraft=null; break; }
@@ -9256,8 +9263,8 @@ document.addEventListener('click',async e=>{
     case 'smsdef': S.ui.smsDraft={...(smsK()==='asst'?SMS_TPL_DEF_A:SMS_TPL_DEF)}; toast('기본 문구를 불러왔습니다. 「저장」을 눌러야 반영됩니다'); break;
     case 'smskey': { const ta=document.getElementById(el.dataset.f); if(!ta) return; const k=`{${el.dataset.k}}`, a=ta.selectionStart??ta.value.length, b=ta.selectionEnd??a; ta.value=ta.value.slice(0,a)+k+ta.value.slice(b); const d=S.ui.smsDraft||(S.ui.smsDraft={...smsTpl(smsK())}); d[el.dataset.f==='smsbody'?'body':'item']=ta.value; smsPvUpdate(); ta.focus(); ta.selectionStart=ta.selectionEnd=a+k.length; return; }
     case 'spask': S.ui.spAsk=!S.ui.spAsk; S.ui.spSel={}; break;
-    case 'schpub': { const rs=spReady().filter(spOn); S.ui.spAsk=false; S.ui.spSel={}; rs.forEach(r=>{ delete r.schPend; r.schPubAt=now(); r.thread.push({who:'호서대',text:`강사 배치: ${instName(r.inst)} 강사${r.asst?`, 보조 ${instName(r.asst)}`:''}`,at:now()}); }); toast(`${rs.length}학급 배치 결과를 학교 화면에 공개했습니다`); break; }
-    case 'republish': r.status='proposed'; r.thread.push({who:'호서대',text:'요청하신 내용을 반영한 운영안을 다시 보냈습니다. 확인해 주세요.',at:now()}); break;
+    case 'schpub': { const rs=spReady().filter(spOn); S.ui.spAsk=false; S.ui.spSel={}; rs.forEach(r=>{ delete r.schPend; r.schPubAt=now(); r.thread.push({who:actWho(r),text:`강사 배치: ${instName(r.inst)} 강사${r.asst?`, 보조 ${instName(r.asst)}`:''}`,at:now()}); }); toast(`${rs.length}학급 배치 결과를 학교 화면에 공개했습니다`); break; }
+    case 'republish': r.status='proposed'; r.thread.push({who:actWho(r),text:'요청하신 내용을 반영한 운영안을 다시 보냈습니다. 확인해 주세요.',at:now()}); break;
     case 'assign': if(!canAssign(r)){ toast(gateReason(r)||'운영 확정 뒤에 강사를 배치할 수 있습니다'); return; } { const prev=r.inst; r.inst=el.dataset.t; if(r.asst===r.inst) r.asst=''; if(prev&&prev!==r.inst){ reopenFinal(r); toast(`주강사를 ${instName(prev)}에서 ${instName(r.inst)}(으)로 바꿨습니다`); } const bn=bunSync(r); if(bn) toast(`한 강사 묶음이라 ${bn+1}학급 모두 ${instName(r.inst)} 강사로 배정했습니다`); else if(S.ui.mtPick&&S.ui.mtPick.r===r.id) toast(`${shortSch(r.school)} ${clsName(r)}에 ${instName(r.inst)} 강사를 가배치했습니다`); if(S.ui.mtPick&&S.ui.mtPick.r===r.id) S.ui.mtPick=null; } break;
     case 'uninst': { if(r.status==='final'&&!confirm(`${shortSch(r.school)} ${clsName(r)}\n확정된 주강사 ${instName(r.inst)} 배치를 해제할까요?\n\n배치 확정이 풀리고, 학교·강사 화면에서도 빠집니다.`)) return; const prev=r.inst; r.inst=''; reopenFinal(r); const bn=bunSync(r); toast(bn?`한 강사 묶음 ${bn+1}학급 모두 ${instName(prev)} 주강사를 해제했습니다`:`${instName(prev)} 주강사 선택을 해제했습니다. 다른 강사를 골라 주세요`); break; }
     case 'unasst': { const prev=r.asst; r.asst=''; delete r.asstPend; toast(`${instName(prev)} 보조강사 선택을 해제했습니다`); break; }
@@ -9345,15 +9352,15 @@ document.addEventListener('click',async e=>{
       [['exp','경력 강사'],['assist','보조강사'],['same','같은 강사']].forEach(([k,t])=>set(t+' 요청',r.sc.req[k]?'예':'아니오',e.req[k]?'예':'아니오',()=>r.sc.req[k]=e.req[k]));
       set('그 밖의 요청',r.sc.reqEtc,e.reqEtc,()=>r.sc.reqEtc=e.reqEtc);
       if(!ch.length){ toast('바뀐 내용이 없습니다'); return; }
-      const cinfo=`${md(e.cdate)} ${e.cway} · 학교 ${e.cwho.trim()}${e.cours.trim()?` · 호서대 ${e.cours.trim()}`:''}`; S.ui.lastOurs=e.cours.trim();
-      r.adminEdits=(r.adminEdits||[]).concat({at:now(),changes:ch,why:e.why.trim(),cdate:e.cdate,cwho:e.cwho.trim(),cway:e.cway,cours:e.cours.trim(),seen:false});
-      r.thread.push({who:'호서대',text:`협의 후 수정: ${ch.join(', ')} (${cinfo} · ${e.why.trim()})`,at:now()});
+      const cinfo=`${md(e.cdate)} ${e.cway} · 학교 ${e.cwho.trim()}${e.cours.trim()?` · ${myOrgS()} ${e.cours.trim()}`:''}`; S.ui.lastOurs=e.cours.trim();
+      r.adminEdits=(r.adminEdits||[]).concat({at:now(),org:myOrgS(),by:actWho(r),changes:ch,why:e.why.trim(),cdate:e.cdate,cwho:e.cwho.trim(),cway:e.cway,cours:e.cours.trim(),seen:false});
+      r.thread.push({who:actWho(r),text:`협의 후 수정: ${ch.join(', ')} (${cinfo} · ${e.why.trim()})`,at:now()});
       S.ui.edit=null; toast('수정했습니다. 학교 화면에 수정 내역이 표시됩니다'); break; }
     case 'reopen-ask': S.ui.reopenAsk=r.id; break;
     case 'reopen-no': S.ui.reopenAsk=''; break;
     case 'reopen-ok': { const v=document.getElementById('reopen-why').value.trim(); if(!v){ toast('수정 요청 내용을 적어 주세요'); return; }
-      r.reopen={why:v,at:now(),prev:r.status}; r.status='change'; r.thread.push({who:'호서대',text:`수정 요청: ${v}`,at:now()}); S.ui.reopenAsk=''; toast('학교에 수정 요청을 보냈습니다. 학교가 다시 제출하면 알 수 있습니다'); break; }
-    case 'reopen-cancel': { r.status=r.reopen.prev||'confirmed'; r.thread.push({who:'호서대',text:'수정 요청을 철회했습니다.',at:now()}); r.reopen=null; break; }
+      r.reopen={why:v,at:now(),prev:r.status}; r.status='change'; r.thread.push({who:actWho(r),text:`수정 요청: ${v}`,at:now()}); S.ui.reopenAsk=''; toast('학교에 수정 요청을 보냈습니다. 학교가 다시 제출하면 알 수 있습니다'); break; }
+    case 'reopen-cancel': { r.status=r.reopen.prev||'confirmed'; r.thread.push({who:actWho(r),text:'수정 요청을 철회했습니다.',at:now()}); r.reopen=null; break; }
     case 'ne-start': S.ui.nEdit=r.id; break;
     case 'ne-done': { const ed=r?noteEd(r):null; S.ui.nEdit=''; if(ed) ed.added=ed.added.filter(a=>a.text.trim()); toast('강사 화면에 반영했습니다'); break; }
     case 'ne-hide': { const o=decodeURIComponent(el.dataset.o), ed=noteEd(r); if(!ed.hidden.includes(o)) ed.hidden.push(o); break; }
@@ -9365,13 +9372,13 @@ document.addEventListener('click',async e=>{
     case 'accept': r.status='fixed'; r.thread.push({who:'학교',text:'운영안을 수락했습니다 (운영 확정).',at:now()}); toast('수락했습니다. 운영이 확정되었습니다'); break;
     case 'askchg': S.ui.ask=S.ui.ask===r.id?'':r.id; break;
     case 'sendchg': { const v=document.getElementById('ask-'+r.id).value.trim(); if(!v){ toast('바꾸고 싶은 내용을 적어 주세요'); return; } r.status='change'; r.thread.push({who:'학교',text:v,at:now()}); S.ui.ask=''; toast('조정 요청을 보냈습니다'); break; }
-    case 'dmsg': { const v=document.getElementById('d-msg').value.trim(); if(!v) return; r.thread.push({who:'호서대',text:v,at:now()}); break; }
+    case 'dmsg': { const v=document.getElementById('d-msg').value.trim(); if(!v) return; r.thread.push({who:actWho(r),text:v,at:now()}); break; }
     case 'chprog': { const k=document.getElementById('d-newprog').value, why=document.getElementById('d-newreason').value.trim(); if(!k){ toast('바꿀 프로그램을 골라 주세요'); return; } changeProgram(r,k,why); S.ui.chOpen=false; toast(prog(k).conds.length?'프로그램을 바꿨습니다. 학교가 새 운영 조건을 체크하고 다시 제출해야 합니다':'프로그램을 바꿨습니다. 검토 단계로 들어갑니다'); break; }
     case 'cancelask': S.ui.cancelAsk=r.id; break;
     case 'cancelno': S.ui.cancelAsk=''; break;
     case 'cancelrow': { if(!(document.getElementById('cancel-ok-'+r.id)||{}).checked){ toast('확인 문항에 체크해야 운영을 취소할 수 있습니다'); return; }
       const why=r.status==='blocked'?'운영 조건 미충족으로 이 학급 운영을 취소했습니다.':'이 학급 운영을 취소했습니다.';
-      r.status='cancel'; r.inst=''; r.asst=''; r.thread.push({who:'호서대',text:why,at:now()}); S.ui.cancelAsk=''; toast(`${clsName(r)} 학급 운영을 취소했습니다`); break; }
+      r.status='cancel'; r.inst=''; r.asst=''; r.thread.push({who:actWho(r),text:why,at:now()}); S.ui.cancelAsk=''; toast(`${clsName(r)} 학급 운영을 취소했습니다`); break; }
     case 'split': { const i=S.rows.indexOf(r), copy=JSON.parse(JSON.stringify(r)); copy.id='r'+Date.now().toString(36); copy.inst=''; copy.asst=''; copy.apps=[]; copy.thread=[]; copy.splitFrom=r.id; copy.autoLabel=false; copy.srcIdx=srcIdx(r)+0.5;
       if(!r.label){ r.label='1학급'; r.autoLabel=true; }
       const sib=S.rows.filter(x=>x.school===r.school&&x.origProg===r.origProg).map(x=>x.label);
@@ -9512,7 +9519,7 @@ document.addEventListener('click',async e=>{
       bunRows(r).filter(x=>x===r||(fi(x)===S.ui.teacher&&x.status==='final')).forEach(x=>instCancel(x,S.ui.teacher,why,'강사')); S.ui.tDetail=''; toast('배정을 취소했습니다. 운영기관에 알림이 남았습니다'); break; }
     case 'cxundo': { const L=r.instCancels||[], x=L[L.length-1]; if(!x||x.by!=='운영기관'||r.inst) return;
       const cl=teacherClash(x.tid,r), msg=`${x.name} 강사의 배치 취소를 되돌릴까요?\n취소 전 상태(${x.wasFinal?'배치 확정':'가배치'})로 돌아가고 취소 기록은 지워집니다.`+(cl.length?`\n\n주의: 그 사이 이 강사가 겹치는 수업 ${cl.length}개에 신청·배치되어 있습니다.`:'');
-      if(!confirm(msg)) return; r.inst=x.tid; r.status=x.prev||(x.wasFinal?'final':'recruit'); r.instCancels=L.slice(0,-1); r.thread.push({who:'호서대',text:'배치 취소를 되돌렸습니다.',at:now()}); toast(`${x.name} 강사 배치를 되돌렸습니다`); break; }
+      if(!confirm(msg)) return; r.inst=x.tid; r.status=x.prev||(x.wasFinal?'final':'recruit'); r.instCancels=L.slice(0,-1); r.thread.push({who:actWho(r),text:'배치 취소를 되돌렸습니다.',at:now()}); toast(`${x.name} 강사 배치를 되돌렸습니다`); break; }
     case 'admcxl': { const why=((document.getElementById('acx-why-'+r.id)||{}).value||'').trim(); if(!why){ toast('배치 취소 사유를 적어 주세요'); return; } instCancel(r,r.inst,why,'운영기관'); r.status='recruit'; r.openedAt=now(); S.ui.acx=''; toast('배치를 취소하고 강사 모집을 다시 열었습니다'); break; }
     case 'acxopen': S.ui.acx=S.ui.acx===r.id?'':r.id; break;
     case 'cxlseen': (r.instCancels||[]).forEach(x=>x.seen=true); toast('처리 완료로 표시했습니다'); break;
@@ -10205,7 +10212,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.235';
+const APP_VER = '11.236';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
