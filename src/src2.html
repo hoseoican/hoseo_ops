@@ -2491,7 +2491,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.260';
+const LIB_VER = '11.261';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -6275,7 +6275,7 @@ function pcPanel(p,o,rec,can){ const U=S.ui, sc=U.pcScope==='out'?'out':'in';
      ${c.type==='topic'?`<div class="row" style="gap:6px;align-items:center">${lab('모듈')}${PC_MODS.map((m,i)=>chip(c.mod===i,'pqmod',i,m)).join('')}</div>
       <div class="row" style="gap:6px;align-items:center">${lab('회수')}${[2,3,4].map(n=>chip(c.n===n,'pqn',n,`${n}회 (${n*2}차시)`)).join('')}</div>`
      :`<div class="row" style="gap:6px;align-items:center">${lab('학년')}${chip(c.grade===0,'pqgrade',0,'저학년 (1~2)')}${chip(c.grade===1,'pqgrade',1,'고학년 (3~6)')}</div>
-      <div class="row" style="gap:6px;align-items:flex-start">${lab('활동')}<div class="row" style="gap:6px;flex:1">${((artsMods[c.grade]||{}).items||[]).map((it,i)=>chip((c.acts||[]).includes(i),'pqact',i,`${i+1}. ${esc(pcCt(it,'arts'))}`)).join('')}</div></div>
+      <div class="row" style="gap:6px;align-items:flex-start">${lab('활동')}<div class="row" style="gap:6px;flex:1">${((artsMods[c.grade]||{}).items||[]).map((it,i)=>chip((c.acts||[]).includes(i),'pqact',i,pcLab(i),`title="${esc(pcCt(it,'arts'))}"`)).join('')}</div></div>
       <div class="small muted" style="margin-left:50px">2~4개를 고릅니다 · 지금 ${(c.acts||[]).length}개 (${(c.acts||[]).length*2}차시)</div>`}</div>`:''}</div>
    <div style="border-top:1px solid var(--line);padding-top:10px"><b class="small">② 학급 차시 수별 진행 차시 지정</b>
     ${H.length?`<div class="seg" style="margin-top:8px;flex-wrap:wrap">${H.map(h=>`<button type="button" class="${h===g?'on':''}" data-act="pqg" data-v="${h}">${h}차시 · ${rows.filter(r=>pcHrs(r)===h).length}곳 ${gOk(h)?'<span class="lv-ok">✓</span>':'<span class="lv-warn">!</span>'}</button>`).join('')}</div>
