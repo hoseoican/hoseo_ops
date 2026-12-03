@@ -2500,7 +2500,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.262';
+const LIB_VER = '11.263';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -3628,6 +3628,7 @@ function viewSchoolDone(o){ const {sch,rs,c,cFilled,orgBlock,kakaoBlock,headBloc
     <div class="sdexp">${schExports(rs)}</div></div>
    ${org}
    ${costCard(rs,false)}
+   ${plSchPanel(sch,rs)}
    ${inqPanel(sch,rs)}
    ${S.ui.role==='school'?tHelp(false,true,[...new Set(rs.map(orgOfRow))]):''}
    <div class="small muted" style="text-align:center"><button class="lnk" data-act="schfull" data-v="1">예전 화면(모든 칸 펼쳐 보기)</button></div>
@@ -3698,6 +3699,7 @@ function viewSchool(){
        ${bad.length&&FC.texts.warn?`<div class="notice bad small">${esc(FC.texts.warn).replace('{n}',bad.length).replace('{목록}',bad.map(x=>esc(clsName(x))).join(', '))}</div>`:''}
        ${FC.texts.agree?`<label class="row small" style="gap:6px;align-items:flex-start"><input type="checkbox" data-c="orAgree" ${c.orAgree?'checked':''}> <span>${esc(FC.texts.agree)}</span></label>`:''}</div>`; })():''}
    ${kakaoBlock}
+   ${plSchPanel(sch,rs)}
    ${inqPanel(sch,rs)}
    ${S.ui.role==='school'?tHelp(false,true,[...new Set(rs.map(orgOfRow))]):''}
   </div>`;
@@ -4739,6 +4741,7 @@ function teacherLayer(){
    ${(()=>{ const etcs=tEtc(r), etc=etcs.join(' · '), room=r.sc.room||r.room;
      return `<div class="panel"><dl class="kv tkv">
     <dt>대상</dt><dd>${esc(rowGrade(r)||'-')} · ${esc(r.sc.count||r.expected||'-')}명</dd>
+    ${r.planPub&&(r.inst===t.id||r.asst===t.id)?`<dt>수업 계획안</dt><dd><button class="btn sm" data-act="plpubdl" data-id="${r.id}">계획안 받기</button></dd>`:''}
     ${room?`<dt>수업 교실</dt><dd>${esc(room)}</dd>`:''}
     ${tAsView(r,t)?(()=>{ const a=aDaysOf(r), f=a[0]||r.start, l=a[a.length-1]||r.end; return `<dt>보조 참여 기간</dt><dd>${md(f)}(${DOWS[dowOf(f)]}) ~ ${md(l)}(${DOWS[dowOf(l)]}) · 총 ${a.length}회 ${a.length*r.perDay}차시</dd><dt>보조 참여일</dt><dd class="small">${byMonth(a)}</dd>`; })():`<dt>운영 기간</dt><dd>${md(r.start)}(${DOWS[dowOf(r.start)]}) ~ ${md(r.end)}(${DOWS[dowOf(r.end)]}) · 총 ${j.n}회 ${j.n*r.perDay}차시</dd>`}
     <dt>요일 · 시간</dt><dd>${dowDots(r.days)} <span class="mono">${hm(r.ts)}~${hm(r.te)}</span></dd>
@@ -6004,7 +6007,9 @@ function resultSchools(){
 }
 function resultPlans(sch){
   const seen=new Set(), plans=[], missing=[];
-  resultRowsOf(sch).forEach(r=>{ const p=prog(r.prog); if(!p||seen.has(p.key)) return; seen.add(p.key); if(p.plan&&p.plan.id) plans.push({...p.plan,prog:p.name}); else missing.push(p.name); });
+  resultRowsOf(sch).forEach(r=>{ const p=prog(r.prog); if(!p) return;
+    if(r.planPub&&r.planPub.d){ plans.push({gen:true,row:r.id,d:r.planPub.d,name:`${shortSch(r.school)}_${clsName(r)}_${p.name}_계획안.hwp`.replace(/[\\/:*?"<>|]/g,'_'),prog:p.name}); return; }
+    if(seen.has(p.key)) return; seen.add(p.key); if(p.plan&&p.plan.id) plans.push({...p.plan,prog:p.name}); else missing.push(p.name); });
   return {plans,missing};
 }
 function resultFill(tpl,sch){
@@ -6152,7 +6157,7 @@ function planPanel(){
     ${rec&&src.via==='own'?`<span class="small lv-warn">저장하면 지금 차시표(${planLen(rec)}회)를 이 파일 내용으로 바꿉니다${users.length?` · 공동 사용 중인 ${users.map(planOS).map(esc).join(', ')}에도 반영`:''}.</span>`:''}
     ${planLessonTable(pend.d)}
     <span class="row" style="gap:6px"><button class="btn sm pri" data-act="plansave" ${busy?'disabled':''}>${busy?'저장 중…':rec&&src.via==='own'?'교체 저장':'차시표 저장'}</button><button class="btn sm" data-act="plancancel" ${busy?'disabled':''}>취소</button></span></div>`:'';
-  return `<div class="panel stack" id="planpanel"><div class="row" style="gap:6px;align-items:center"><h3>프로그램 계획안</h3>${qt(['프로그램별 · 운영 대학별 차시표(수업 개요)','기본안: 개발 대학 작성 차시표','운영안: 기본안 적용 · 직접 등록 · 타 대학 운영안 공동 사용 중 선택','각 대학은 소속 대학 운영안만 수정 가능'])}</div>
+  return `${pubBar()}<div class="panel stack" id="planpanel"><div class="row" style="gap:6px;align-items:center"><h3>프로그램 계획안</h3>${qt(['프로그램별 · 운영 대학별 차시표(수업 개요)','기본안: 개발 대학 작성 차시표','운영안: 기본안 적용 · 직접 등록 · 타 대학 운영안 공동 사용 중 선택','각 대학은 소속 대학 운영안만 수정 가능'])}</div>
    <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><label class="row" style="gap:6px;align-items:center"><span class="small muted">프로그램</span><select id="plan-prog" style="min-width:220px" aria-label="프로그램">${planGroups(ps).map(([f,xs])=>`<optgroup label="${esc(f)}">${xs.map(x=>`<option value="${esc(x.key)}" ${x.key===p.key?'selected':''}>${esc(x.name)}${planOwn(x.key,x.org)?'':' (기본안 없음)'}</option>`).join('')}</optgroup>`).join('')}</select></label></div>${tabs}
    <div style="border:1px solid var(--line);border-radius:12px;padding:12px 14px">
     ${rec&&!pend?pcPanel(p,o,rec,can,true):''}
@@ -6347,6 +6352,46 @@ function pcAct(a,el){ const U=S.ui; if(!/^pq/.test(a)) return; const x=pcCtx(); 
   }
 }
 function pcTitleSet(c,inp){ const k=inp.dataset.pctitle, v=inp.value.trim(), x=pcCtx(); if(!x) return; const all=pcCommonItems(c).concat((x.L||[]).map((L0,i)=>({key:'p:'+i,def:String(L0.topic||'').split('\n')[0].trim()}))); const s=all.find(y=>y.key===k); if(!s) return; if(!v||v===s.def) delete c.titles[k]; else c.titles[k]=v; }
+/* ===== 계획안 4단계: 공개 (지금 운영 시기 · 학교 / 학교밖 따로) =====
+   공개 = 학급 r.planPub = {d 계획안 내용, at, by}. 자동 저장으로 서버에 남고, 기관 화면 · 강사 화면(배치된 수업) · 배치 완료 메일 첨부에 쓰임
+   공개 후 구성 · 차시표를 고치면 「수정됨」 → 「다시 공개」로 반영 (학교가 보는 내용이 모르게 바뀌지 않게) */
+const pubSc = r => isOut(r)?'out':'in';
+function pubComp(p,o,sc){ const s0=pcSaved(p,o,sc)||{}, c={...pcDef(),...JSON.parse(JSON.stringify(s0))}; ['grp','titles','cls'].forEach(k=>{ c[k]=c[k]||{}; }); return c; }
+function pubD(r){ const p=prog(r.prog); if(!p||!p.key) return null; const o=orgOfRow(r); if(!o||o==='미지정') return null; const rec=planSrc(p,o).rec; if(!rec) return null;
+  const c=pubComp(p,o,pubSc(r)); if(!pcOk(c,rec,r)) return null; return pcD(p,o,r,rec,c); }
+const pubRows = sc => S.rows.filter(r=>r.status!=='cancel'&&pubSc(r)===sc);
+function pubStat(sc){ const R=pubRows(sc), st={all:R.length,pub:0,ready:0,chg:0};
+  R.forEach(r=>{ const d=pubD(r); if(d) st.ready++; if(r.planPub){ st.pub++; if(!d||JSON.stringify(d)!==JSON.stringify(r.planPub.d)) st.chg++; } }); return st; }
+function pubBar(){ const U=S.ui; if(!pcCourse()){ planEngine().then(()=>render()).catch(()=>{}); return ''; }
+  const can=!S.adminOrg, ask=U.pubAsk;
+  const card=(sc,t)=>{ const s=pubStat(sc), on=s.pub>0;
+    return `<div style="flex:1 1 280px;border:1px solid var(--line);border-radius:12px;padding:10px 12px"><div class="row between" style="align-items:center"><b>${t} 계획안</b>
+      ${can?`<button type="button" data-act="pubask" data-v="${sc}" data-on="${on?0:1}" style="all:unset;cursor:pointer;display:flex;gap:6px;align-items:center"><span style="display:inline-block;width:38px;height:22px;border-radius:11px;background:${on?'#2e8b57':'var(--line)'};position:relative"><i style="position:absolute;top:3px;left:${on?'19px':'3px'};width:16px;height:16px;border-radius:50%;background:#fff"></i></span><span class="small">${on?'공개':'비공개'}</span></button>`:`<span class="small ${on?'lv-ok':'muted'}">${on?'공개':'비공개'}</span>`}</div>
+      <div class="small muted" style="margin-top:4px">${on?`공개 ${s.pub}학급 · `:''}준비 ${s.ready} / 전체 ${s.all}학급${s.ready<s.all?' · 차시가 맞지 않거나 차시표가 없는 학급은 공개되지 않음':''}</div>
+      ${on&&s.chg?`<div class="row between" style="align-items:center;margin-top:6px"><span class="small lv-warn">수정됨 ${s.chg}학급 · 다시 공개해야 반영됩니다</span>${can?`<button class="btn sm" data-act="pubask" data-v="${sc}" data-on="2">다시 공개</button>`:''}</div>`:''}
+      ${ask&&ask.sc===sc?`<div class="notice small stack" style="gap:6px;margin:8px 0 0"><b>${ask.on===0?`${t} 계획안을 비공개로 바꿀까요?`:ask.on===2?`${t} 계획안을 지금 구성으로 다시 공개할까요?`:`${t} 계획안 ${s.ready}학급을 공개할까요?`}</b><span>${ask.on===0?'기관 · 강사 화면에서 계획안이 사라집니다. 이미 받은 파일은 그대로 남습니다.':'기관 화면과 배치된 강사 화면에서 바로 보이고, 배치 완료 메일에 첨부됩니다.'}</span><span class="row" style="gap:6px"><button class="btn sm ${ask.on===0?'danger':'pri'}" data-act="pubok" ${U.pubBusy?'disabled':''}>${U.pubBusy?'처리 중…':ask.on===0?'비공개로 변경':ask.on===2?'다시 공개':'공개'}</button><button class="btn sm" data-act="pubno">취소</button></span></div>`:''}</div>`; };
+  return `<div class="stack" style="gap:6px"><div class="row" style="gap:6px;align-items:center"><b>${esc(season().name)} 계획안 공개</b>${qt(['학교 · 학교밖을 따로 공개','공개하면 기관 화면 · 배치된 강사 화면에서 받을 수 있고, 배치 완료 메일에 학급별 계획안이 첨부됨','공개 후 고친 내용은 「다시 공개」를 눌러야 반영','공개 · 비공개는 호서대(총괄)만 바꿀 수 있음'])}</div><div class="row" style="gap:10px;align-items:stretch">${card('in','학교')}${card('out','학교밖')}</div></div>`; }
+function pubAct(a,el){ const U=S.ui;
+  switch(a){
+    case 'pubask': if(S.adminOrg) return false; U.pubAsk={sc:el.dataset.v,on:+el.dataset.on}; return true;
+    case 'pubno': U.pubAsk=null; return true;
+    case 'pubok': { const x=U.pubAsk; if(!x||S.adminOrg) return false; U.pubBusy=true; render();
+      planEngine().then(()=>{ const R=pubRows(x.sc), at=new Date(Date.now()+324e5).toISOString().replace('T',' ').slice(0,19), by=S.adminName||'운영자'; let n=0, skip=0;
+        R.forEach(r=>{ if(x.on===0){ if(r.planPub){ delete r.planPub; n++; } return; } const d=pubD(r); if(d){ r.planPub={d,at,by}; n++; } else { if(r.planPub) delete r.planPub; skip++; } });
+        U.pubBusy=false; U.pubAsk=null; save(); render();
+        toast(x.on===0?`${x.sc==='out'?'학교밖':'학교'} 계획안을 비공개로 바꿨습니다 (${n}학급)`:`${x.sc==='out'?'학교밖':'학교'} 계획안 ${n}학급을 공개했습니다${skip?` · 준비 안 된 ${skip}학급 제외`:''}`); })
+       .catch(e=>{ U.pubBusy=false; render(); toast(e.message||String(e)); }); return false; }
+    case 'plpubdl': { const r=S.rows.find(y=>y.id===el.dataset.id); if(!r||!r.planPub) return false; const nm=`${shortSch(r.school)}_${clsName(r)}_${(prog(r.prog)||{}).name||''}_계획안.hwp`.replace(/[\\/:*?"<>|]/g,'_');
+      el.disabled=true; const t0=el.textContent; el.textContent='만드는 중…';
+      planEngine().then(E=>E.build(r.planPub.d)).then(u=>saveBinaryBuf(u.buffer.slice(u.byteOffset,u.byteOffset+u.byteLength),nm,'계획안을 다운로드했습니다')).then(()=>{ try{ localStorage.setItem('plSeen:'+r.school,String(r.planPub.at)); }catch(_){} })
+       .catch(e=>toast(e.message||String(e))).finally(()=>{ el.disabled=false; el.textContent=t0; if(S.ui.role==='school') render(); }); return false; }
+  }
+}
+/* 기관 화면: 수업 계획안 */
+function plSchNew(sch,rs){ const at=rs.filter(r=>r.planPub).map(r=>String(r.planPub.at)).sort().pop(); if(!at) return false; let s0=''; try{ s0=localStorage.getItem('plSeen:'+sch)||''; }catch(_){} return at>s0; }
+function plSchPanel(sch,rs){ const L=rs.filter(r=>r.planPub&&r.status!=='cancel'); if(!L.length) return '';
+  return `<div class="panel stack" id="plpanel" style="gap:8px"><div class="row between" style="align-items:center"><h3>수업 계획안 ${plSchNew(sch,rs)?'<span class="chip warn" style="font-size:12px">새 계획안</span>':''}</h3><span class="small muted">${L.length}개</span></div>
+   ${L.map(r=>`<div class="row between" style="align-items:center;border-top:1px solid var(--line);padding-top:8px"><span><b>${esc((prog(r.prog)||{}).name||'')}</b> <span class="small muted">${esc(clsName(r))} · ${esc(String((r.planPub.d||{}).sessions||'').replace(/\s*\(.*$/,''))}</span></span><button class="btn sm" data-act="plpubdl" data-id="${r.id}">계획안 받기</button></div>`).join('')}</div>`; }
 /* ===== 문의 · 요청: 기관(학교 · 학교밖) ↔ 운영 대학 =====
    S.inqs = {기관: [{id, cat, rows, labels, text, coord, want, orgs, st(new 접수 | ing 확인 중 | done 답변 완료), at, by, upd, seenS, msgs:[{who: school|univ, org, name, text, at}]}]}
    서버 schoolInq(기관) · adminInq(대학). 일정 · 시간 변경을 운영 확정 전 학급에 보내면 그 학급은 「조정 검토 중」 (예전 「조정 요청」을 대신함) */
@@ -6606,6 +6651,7 @@ function schTodoItems(sch,rs,c,cFilled){ const live=rs.filter(r=>r.status!=='can
   if(!cFilled){ const ms=cMissing(c); T.push(['#cpanel','담당자 정보',ms.length?`${ms.join(' · ')} 입력이 필요합니다`:`담당자 · ${schIsOut()?'기관':'학교'} 주소 · 개인정보 동의를 입력해 주세요`]); }
   const fl=fillRows(rs).length, fa=fillAddrNeed(rs); if(fl||fa) T.push(['#fillbox','빠진 정보 입력',[fa?`${schIsOut()?'기관':'학교'} 주소`:'',fl?`${W} ${fl}개 학년`:''].filter(Boolean).join(' · ')]);
   if(!wt&&!costOk(c)) T.push(['#costcard','운영 조건 · 비용 안내 확인','새로 추가된 안내 항목에 체크해 주세요']);
+  if(plSchNew(sch,rs)) T.push(['#plpanel','새 수업 계획안','수업 계획안이 올라왔습니다. 내려받아 확인해 주세요']);
   const iu=inqList(sch).filter(inqUnread).length; if(iu) T.push(['#inqpanel','문의 · 요청 답변',`답변 ${iu}건이 도착했습니다. 내용을 확인해 주세요`]);
   const gr=grRows(rs).filter(r=>!cntDone(r)).length; if(gr) T.push(['#grpanel','확정 인원 입력',`${W} ${gr}개 · 운영 직전 확정된 학생 수를 학년별로 입력해 주세요`]);
   return T; }
@@ -9795,6 +9841,7 @@ document.addEventListener('click',async e=>{
   { const fa2=finAct(a,el); if(fa2===false) return; if(fa2===true){ render(); return; } }
   { const pl=planAct(a,el); if(pl===false) return; if(pl===true){ render(); return; } }
   { const pq=pcAct(a,el); if(pq===false) return; if(pq===true){ render(); return; } }
+  { const pb=pubAct(a,el); if(pb===false) return; if(pb===true){ render(); return; } }
   { const fa=frameAct(a,el); if(fa===false) return; if(fa===true){ render(); return; } }
   switch(a){
     case 'role': S.ui.role=el.dataset.v; S.ui.drawer=''; location.hash=homeView(S.ui.role); break;

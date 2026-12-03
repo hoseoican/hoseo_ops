@@ -354,7 +354,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.262';
+const APP_VER = '11.263';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -603,8 +603,10 @@ function resultSend(sch) {
   if (!m.to) { toast(`${sch} 담당자 메일 주소가 없습니다`); return Promise.resolve(false); }
   const names = [m.xlsxName, ...m.plans.map(x => x.name)];
   const ok = mbEnqueue([{ kind: 'result', label: `배치 완료 메일 · ${shortSch(sch)}`, school: sch, to: m.to, toName: m.name || '', subject: m.subject, body: m.body,
-    files: async () => { const buf = await resultXlsxBuf(sch), pf = m.plans.length ? await run('adminPlanFiles', ADMIN_KEY, m.plans.map(x => x.id)) : [];
-      return [{ name: m.xlsxName, type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', data: buf }].concat((pf || []).map(f => ({ name: f.name, type: f.mime || '', data: f.b64 }))); },
+    files: async () => { const buf = await resultXlsxBuf(sch), old = m.plans.filter(x => !x.gen && x.id), gen = m.plans.filter(x => x.gen), pf = old.length ? await run('adminPlanFiles', ADMIN_KEY, old.map(x => x.id)) : [];
+      const E = gen.length ? await planEngine() : null, gf = [];
+      for (const x of gen) { const u = await E.build(x.d); gf.push({ name: x.name, type: 'application/x-hwp', data: u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength) }); }
+      return [{ name: m.xlsxName, type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', data: buf }].concat(gf, (pf || []).map(f => ({ name: f.name, type: f.mime || '', data: f.b64 }))); },
     done: () => run('adminResultMark', ADMIN_KEY, sch, m.to, names).then(r => { S.resultSent = r.resultSent || {}; if (typeof msMarkOne === 'function') msMarkOne('place', sch, 'mail'); render(); toast(`${shortSch(sch)} 배치 완료 메일을 보내고 기록했습니다`); }) }]);
   return Promise.resolve(ok ? 'q' : false);
 }
