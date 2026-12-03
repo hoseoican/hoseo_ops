@@ -2487,7 +2487,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.246';
+const LIB_VER = '11.247';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -3459,7 +3459,7 @@ function schSteps(sch,live){ const N=live.length; if(!N) return '';
     {l:'운영 확정',done:nFix===N,a:ack('fix'),txt:nFix===N?'완료':nFix?`${nFix}/${N}${schIsOut()?'개':'학급'}`:'검토 중'},
     {l:'강사 배치',done:nPl===N,a:ack('place'),txt:nPl===N?'완료':nPl?`${nPl}/${N}${schIsOut()?'개':'학급'}`:'모집 중'},
     (()=>{ const nC=live.filter(cntDone).length, askd=!!msOf(sch,'cnt'); return {l:'확정 인원',done:nC===N,a:askd&&nC<N?'ask':'',txt:nC===N?'입력 완료':nC?`${nC}/${N}${schIsOut()?'개':'학급'}`:askd?'입력 필요':'운영 전 요청'}; })(),
-    {l:'강사 서류',done:!!msOf(sch,'docs'),a:ack('docs'),txt:msOf(sch,'docs')?'발송':'준비 중'},
+    (()=>{ const ds=((S.contacts||{})[sch]||{}).docsSent, m=msOf(sch,'docs'), dt=(ds&&ds.date)||(m&&(m.date||m.sig))||''; return {l:'강사 서류',done:!!(ds||m),a:ack('docs'),txt:dt?`발송 ${sdMd(dt)||''}`.trim():(ds||m)?'발송 완료':'준비 중'}; })(),
     {l:'수업 진행',done:st0!=='9999'&&st0<=today,txt:st0==='9999'?'-':st0<=today?'진행 중':`${sdMd(st0)}~`}];
   return `<div class="panel stack" style="gap:8px"><h3>진행 단계</h3><div class="sdsteps">${S5.map(x=>{ const cls=x.a==='ask'?'now':x.done?'done':/^\d+\/\d+(학급|개)$/.test(x.txt)?'part':'';
     return `<div class="sds ${cls}"><span>${esc(x.l)}</span><b>${x.a==='ask'?(x.l==='확정 인원'?'입력해 주세요':'확인해 주세요'):esc(x.a&&x.done?x.a:x.txt)}</b></div>`; }).join('')}</div></div>`; }
@@ -5965,7 +5965,7 @@ function msList(st){ const by={}; myRows().filter(r=>r.status!=='cancel').forEac
   const out=[]; Object.keys(by).sort((a,b)=>a.localeCompare(b,'ko')).forEach(s=>{ const rs=by[s];
     if((st==='fix'||st==='cnt')&&rs.every(r=>MS_FIX.includes(r.status))) out.push({school:s,rows:rs});
     if(st==='place'&&rs.every(r=>r.status==='final'&&r.inst&&!r.schPend)) out.push({school:s,rows:rs});
-    if(st==='docs'){ const d=((S.docsSent||{})[curBiz()]||{})[s], m=msOf(s,'docs'); if(d||m) out.push({school:s,rows:rs,docs:d||{date:m.date||m.sig,count:m.count||''}}); } });
+    if(st==='docs'){ const d=((S.docsSent||{})[curBiz()]||{})[s]||((S.contacts||{})[s]||{}).docsSent, m=msOf(s,'docs'); if(d||m) out.push({school:s,rows:rs,docs:d||{date:m.date||m.sig,count:m.count||''}}); } });
   return out; }
 function msState(x,st){ const m=msOf(x.school,st); if(!m) return 'due';
   const sg=st==='docs'?String((x.docs||{}).date||m.sig):msSig(st,x.rows); if(m.sig!==sg) return 'chg';

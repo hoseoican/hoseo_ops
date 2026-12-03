@@ -351,7 +351,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.246';
+const APP_VER = '11.247';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -866,7 +866,13 @@ if (MODE === 'admin') msMark = function (st, list, how) {
 };
 /* 강사서류 화면이 서류 메일 발송 현황(학교별 발송일 · 강사 수)을 알려 줌 → 「기관 안내 ③ 강사 서류 발송」 대상 */
 if (MODE === 'admin') window.opsGoMs = st => { S.ui.view = 'match'; S.ui.stg = { ...(S.ui.stg || {}), match_main: 'school' }; S.ui.msTab = st || 'fix'; try { goView('match'); } catch (e) {} render(); };
-if (MODE === 'admin') window.opsDocsSent = (biz, map) => { try { S.docsSent = { ...(S.docsSent || {}), [biz || 'anchor']: map || {} }; } catch (e) {} };
+let DOCS_SENT_T = null;
+if (MODE === 'admin') window.opsDocsSent = (biz, map) => { try { S.docsSent = { ...(S.docsSent || {}), [biz || 'anchor']: map || {} };
+  if ((biz || 'anchor') !== curBiz()) return;
+  const ch = {}; Object.entries(map || {}).forEach(([k, d]) => { const c = (S.contacts || {})[k]; if (!c) return; const p = c.docsSent || {}; if (d && d.date && (p.date !== d.date || +p.count !== +d.count || +p.all !== +d.all)) ch[k] = d; });
+  if (!Object.keys(ch).length) return;
+  clearTimeout(DOCS_SENT_T); DOCS_SENT_T = setTimeout(() => run('adminDocsSent', ADMIN_KEY, ch).then(r => { Object.entries((r && r.contacts) || {}).forEach(([k, c]) => { S.contacts[k] = c; if (SAVED && SAVED.contacts) SAVED.contacts[k] = JSON.stringify(c); }); render(); }).catch(() => {}), 1500);
+} catch (e) {} };
 if (MODE === 'admin') window.opsSchoolContacts = () => { try { const o = {}; Object.entries(S.contacts || {}).forEach(([k, c]) => { o[k] = { name: c.name || '', phone: c.phone || '', mobile: c.mobile || '', email: c.email || '' }; }); return o; } catch (e) { return {}; } };
 if (MODE === 'admin') window.opsBizGo = b => bizGo(b); /* 9번 강사서류에서 사업을 바꿀 때 */
 const docsBizNotify = () => setTimeout(() => { try { const f = document.getElementById('docsFrame'); if (f && f.contentWindow && f.contentWindow.bizFromTop) f.contentWindow.bizFromTop(); } catch (e) {} }, 0);

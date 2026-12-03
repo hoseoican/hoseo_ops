@@ -2498,7 +2498,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.246';
+const LIB_VER = '11.247';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -3469,7 +3469,7 @@ function schSteps(sch,live){ const N=live.length; if(!N) return '';
     {l:'운영 확정',done:nFix===N,a:ack('fix'),txt:nFix===N?'완료':nFix?`${nFix}/${N}${schIsOut()?'개':'학급'}`:'검토 중'},
     {l:'강사 배치',done:nPl===N,a:ack('place'),txt:nPl===N?'완료':nPl?`${nPl}/${N}${schIsOut()?'개':'학급'}`:'모집 중'},
     (()=>{ const nC=live.filter(cntDone).length, askd=!!msOf(sch,'cnt'); return {l:'확정 인원',done:nC===N,a:askd&&nC<N?'ask':'',txt:nC===N?'입력 완료':nC?`${nC}/${N}${schIsOut()?'개':'학급'}`:askd?'입력 필요':'운영 전 요청'}; })(),
-    {l:'강사 서류',done:!!msOf(sch,'docs'),a:ack('docs'),txt:msOf(sch,'docs')?'발송':'준비 중'},
+    (()=>{ const ds=((S.contacts||{})[sch]||{}).docsSent, m=msOf(sch,'docs'), dt=(ds&&ds.date)||(m&&(m.date||m.sig))||''; return {l:'강사 서류',done:!!(ds||m),a:ack('docs'),txt:dt?`발송 ${sdMd(dt)||''}`.trim():(ds||m)?'발송 완료':'준비 중'}; })(),
     {l:'수업 진행',done:st0!=='9999'&&st0<=today,txt:st0==='9999'?'-':st0<=today?'진행 중':`${sdMd(st0)}~`}];
   return `<div class="panel stack" style="gap:8px"><h3>진행 단계</h3><div class="sdsteps">${S5.map(x=>{ const cls=x.a==='ask'?'now':x.done?'done':/^\d+\/\d+(학급|개)$/.test(x.txt)?'part':'';
     return `<div class="sds ${cls}"><span>${esc(x.l)}</span><b>${x.a==='ask'?(x.l==='확정 인원'?'입력해 주세요':'확인해 주세요'):esc(x.a&&x.done?x.a:x.txt)}</b></div>`; }).join('')}</div></div>`; }
@@ -5974,7 +5974,7 @@ function msList(st){ const by={}; myRows().filter(r=>r.status!=='cancel').forEac
   const out=[]; Object.keys(by).sort((a,b)=>a.localeCompare(b,'ko')).forEach(s=>{ const rs=by[s];
     if((st==='fix'||st==='cnt')&&rs.every(r=>MS_FIX.includes(r.status))) out.push({school:s,rows:rs});
     if(st==='place'&&rs.every(r=>r.status==='final'&&r.inst&&!r.schPend)) out.push({school:s,rows:rs});
-    if(st==='docs'){ const d=((S.docsSent||{})[curBiz()]||{})[s], m=msOf(s,'docs'); if(d||m) out.push({school:s,rows:rs,docs:d||{date:m.date||m.sig,count:m.count||''}}); } });
+    if(st==='docs'){ const d=((S.docsSent||{})[curBiz()]||{})[s]||((S.contacts||{})[s]||{}).docsSent, m=msOf(s,'docs'); if(d||m) out.push({school:s,rows:rs,docs:d||{date:m.date||m.sig,count:m.count||''}}); } });
   return out; }
 function msState(x,st){ const m=msOf(x.school,st); if(!m) return 'due';
   const sg=st==='docs'?String((x.docs||{}).date||m.sig):msSig(st,x.rows); if(m.sig!==sg) return 'chg';
@@ -10499,7 +10499,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.246';
+const APP_VER = '11.247';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -11014,7 +11014,13 @@ if (MODE === 'admin') msMark = function (st, list, how) {
 };
 /* 강사서류 화면이 서류 메일 발송 현황(학교별 발송일 · 강사 수)을 알려 줌 → 「기관 안내 ③ 강사 서류 발송」 대상 */
 if (MODE === 'admin') window.opsGoMs = st => { S.ui.view = 'match'; S.ui.stg = { ...(S.ui.stg || {}), match_main: 'school' }; S.ui.msTab = st || 'fix'; try { goView('match'); } catch (e) {} render(); };
-if (MODE === 'admin') window.opsDocsSent = (biz, map) => { try { S.docsSent = { ...(S.docsSent || {}), [biz || 'anchor']: map || {} }; } catch (e) {} };
+let DOCS_SENT_T = null;
+if (MODE === 'admin') window.opsDocsSent = (biz, map) => { try { S.docsSent = { ...(S.docsSent || {}), [biz || 'anchor']: map || {} };
+  if ((biz || 'anchor') !== curBiz()) return;
+  const ch = {}; Object.entries(map || {}).forEach(([k, d]) => { const c = (S.contacts || {})[k]; if (!c) return; const p = c.docsSent || {}; if (d && d.date && (p.date !== d.date || +p.count !== +d.count || +p.all !== +d.all)) ch[k] = d; });
+  if (!Object.keys(ch).length) return;
+  clearTimeout(DOCS_SENT_T); DOCS_SENT_T = setTimeout(() => run('adminDocsSent', ADMIN_KEY, ch).then(r => { Object.entries((r && r.contacts) || {}).forEach(([k, c]) => { S.contacts[k] = c; if (SAVED && SAVED.contacts) SAVED.contacts[k] = JSON.stringify(c); }); render(); }).catch(() => {}), 1500);
+} catch (e) {} };
 if (MODE === 'admin') window.opsSchoolContacts = () => { try { const o = {}; Object.entries(S.contacts || {}).forEach(([k, c]) => { o[k] = { name: c.name || '', phone: c.phone || '', mobile: c.mobile || '', email: c.email || '' }; }); return o; } catch (e) { return {}; } };
 if (MODE === 'admin') window.opsBizGo = b => bizGo(b); /* 9번 강사서류에서 사업을 바꿀 때 */
 const docsBizNotify = () => setTimeout(() => { try { const f = document.getElementById('docsFrame'); if (f && f.contentWindow && f.contentWindow.bizFromTop) f.contentWindow.bizFromTop(); } catch (e) {} }, 0);
