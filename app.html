@@ -2498,7 +2498,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.253';
+const LIB_VER = '11.254';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -6113,6 +6113,10 @@ function planDrop(prog,org){ S.plans=(S.plans||[]).filter(x=>!(x.prog===prog&&x.
 function planLessonTable(rec){
   return `<div class="tw noenh" style="margin-top:8px;max-height:420px;overflow:auto"><table class="va-t"><thead><tr><th style="width:44px">회</th><th style="width:70px">차시</th><th style="width:30%">주제</th><th>활동 내용</th></tr></thead><tbody>${(rec.lessons||[]).map((L,i)=>`<tr><td class="nowrap"><b>${i+1}회</b></td><td class="nowrap small muted">${i*2+1}~${i*2+2}차시</td><td class="small" style="white-space:pre-wrap">${esc(L.topic||'')}</td><td class="small" style="white-space:pre-wrap">${esc(L.acts||'')}</td></tr>`).join('')}</tbody></table></div>`;
 }
+/* 프로그램 고르기: 분야별로 묶고 이름순 */
+function planGroups(ps){ const m=new Map(), k=x=>String(x.field||'').trim()||'분야 없음';
+  ps.slice().sort((a,b)=>{ const fa=k(a), fb=k(b); if(fa!==fb){ if(fa==='분야 없음') return 1; if(fb==='분야 없음') return -1; return fa.localeCompare(fb,'ko'); } return String(a.name).localeCompare(String(b.name),'ko'); }).forEach(x=>{ const f=k(x); if(!m.has(f)) m.set(f,[]); m.get(f).push(x); });
+  return [...m]; }
 function planPanel(){
   const U=S.ui, ps=S.programs.filter(p=>p&&p.key);
   if(!ps.length) return `<div class="panel"><h3>프로그램 계획안</h3><div class="muted small">먼저 「프로그램 · 운영 조건」에서 프로그램을 등록해 주세요.</div></div>`;
@@ -6140,7 +6144,7 @@ function planPanel(){
     ${planLessonTable(pend.d)}
     <span class="row" style="gap:6px"><button class="btn sm pri" data-act="plansave" ${busy?'disabled':''}>${busy?'저장 중…':rec&&src.via==='own'?'교체 저장':'차시표 저장'}</button><button class="btn sm" data-act="plancancel" ${busy?'disabled':''}>취소</button></span></div>`:'';
   return `<div class="panel stack" id="planpanel"><div class="row" style="gap:6px;align-items:center"><h3>프로그램 계획안</h3>${qt(['프로그램마다 운영 대학별 차시표(수업 개요)','기본: 개발 대학이 올린 차시표','운영 대학은 기본을 쓰거나, 직접 올리거나, 다른 대학 것을 같이 씀','각 대학은 자기 대학 줄만 바꿀 수 있음'])}</div>
-   <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between"><label class="row" style="gap:6px;align-items:center"><span class="small muted">프로그램</span><select id="plan-prog" style="min-width:220px" aria-label="프로그램">${ps.map(x=>`<option value="${esc(x.key)}" ${x.key===p.key?'selected':''}>${esc(x.name)}${planOwn(x.key,x.org)?'':' (기본 없음)'}</option>`).join('')}</select></label>${tabs}</div>
+   <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between"><label class="row" style="gap:6px;align-items:center"><span class="small muted">프로그램</span><select id="plan-prog" style="min-width:220px" aria-label="프로그램">${planGroups(ps).map(([f,xs])=>`<optgroup label="${esc(f)}">${xs.map(x=>`<option value="${esc(x.key)}" ${x.key===p.key?'selected':''}>${esc(x.name)}${planOwn(x.key,x.org)?'':' (기본 없음)'}</option>`).join('')}</optgroup>`).join('')}</select></label>${tabs}</div>
    <div style="border:1px solid var(--line);border-radius:12px;padding:12px 14px">
     <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap"><div><div><b>${base?'기본 차시표':esc(planOS(o))+' 차시표'}</b>${st}</div><div class="small muted" style="margin-top:3px">${info}${users.length&&rec?` · <span class="lv-ok">${users.map(planOS).map(esc).join(', ')} 같이 쓰는 중</span>`:''}</div>${!can?`<div class="small muted" style="margin-top:3px">${esc(planOS(o))}만 바꿀 수 있습니다</div>`:''}</div>
      <div class="row" style="gap:6px">${btns.join('')}</div></div>
@@ -10735,7 +10739,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.253';
+const APP_VER = '11.254';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
