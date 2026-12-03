@@ -2490,7 +2490,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.238';
+const LIB_VER = '11.239';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -4276,9 +4276,21 @@ const ACK_F = {ok:['ok'],un:['pre','wait','resend','call'],no:['no'],call:['call
 const ackF = k => ACK_F[(S.ui.ackF||{})[k]] ? (S.ui.ackF||{})[k] : '';
 const ackShown = (k,L) => { const f=ackF(k); return f?L.filter(x=>ACK_F[f].includes(ackX(x).k)):L; };
 const ackNeed = k => instSmsList(k==='asst'?'asst':undefined).filter(x=>['wait','resend','call'].includes(ackX(x).k));
-function ackReText(x,kind){ const L=x.items.filter(i=>ackLive(i.r)&&ackOf(i.r,x.t.id).v!=='ok').map(({r})=>`- ${r.school} ${clsName(r)} (${md(r.start)}~)`).join('\n');
+/* 미확인 재안내 문구: S.ops.ackRe (관리자 수정). 자리표시자 {기관} {강사명} {역할} {수업목록} {접속주소} {문의} */
+const ACKRE_DEF='[{기관}] {강사명} {역할}님, 아래 수업 배치를 아직 확인하지 않으셨습니다.\n{수업목록}\n\n강사 페이지에 접속해 「확인했습니다」를 눌러 주세요. 일정이 어려우면 「일정이 안 돼요」를 누르고 사유를 남겨 주세요.\n{접속주소}\n{문의}';
+const ACKRE_KEYS=['기관','강사명','역할','수업목록','접속주소','문의'];
+const ackReTpl = () => { const t=(S.ops||{}).ackRe; return t&&String(t).trim()?String(t):ACKRE_DEF; };
+function ackReText(x,kind,tpl){ const L=x.items.filter(i=>ackLive(i.r)&&ackOf(i.r,x.t.id).v!=='ok').map(({r})=>`- ${r.school} ${clsName(r)} (${md(r.start)}~)`).join('\n');
   const url=S.webAppUrl?S.webAppUrl+(kind==='asst'?'?r=asst':'?r=teacher')+(curBiz()!=='anchor'?'&b='+curBiz():''):'';
-  return bizWords(smsSafe(`[${myOrgS()}] ${x.t.name} ${kind==='asst'?'보조강사':'강사'}님, 아래 수업 배치를 아직 확인하지 않으셨습니다.\n${L}\n\n강사 페이지에 접속해 「확인했습니다」를 눌러 주세요. 일정이 어려우면 「일정이 안 돼요」를 누르고 사유를 남겨 주세요.${url?'\n'+url:''}${smsTel()?`\n문의 ${smsWho()} ${smsTel()}`:''}`)); }
+  const v={기관:myOrgS(),강사명:x.t.name,역할:kind==='asst'?'보조강사':'강사',수업목록:L,접속주소:url,문의:smsTel()?`문의 ${smsWho()} ${smsTel()}`:''};
+  const t=String(tpl!=null?tpl:ackReTpl()).split('\n').filter(l=>{ const ks=l.match(/\{[^{}\s]+\}/g); return !ks||l.replace(/\{[^{}\s]+\}/g,'').trim()!==''||ks.some(k=>v[k.slice(1,-1)]); }).join('\n');
+  return bizWords(smsSafe(t.replace(/\{([^{}\s]+)\}/g,(all,k)=>k in v?v[k]:all).replace(/\n{3,}/g,'\n\n').trim())); }
+function ackReEditor(k){ const u=S.ui; if(u.ackReEd!==(k||'main')) return ''; const L=ackNeed(k), x0=L[0]||instSmsList(k==='asst'?'asst':undefined)[0], d=u.ackReDraft!=null?u.ackReDraft:ackReTpl(), pv=x0?ackReText(x0,k,d):'', nb=pv?smsBytes(pv):0;
+  return `<div class="panel stack" style="gap:8px;margin-top:8px"><div class="row between"><b>미확인 재안내 문구</b><button class="btn sm" data-act="ackreed" data-k="${k}">닫기</button></div>
+   <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px"><div class="stack" style="gap:6px"><textarea class="ackretpl" rows="10" style="width:100%;font-family:inherit">${esc(d)}</textarea>
+    <div class="small">${ACKRE_KEYS.map(t=>`<button class="chip" data-act="ackreins" data-t="{${t}}">{${t}}</button>`).join(' ')}</div>
+    <div class="row" style="gap:6px"><button class="btn sm pri" data-act="ackresave">저장</button><button class="btn sm" data-act="ackredef">기본 문구로 되돌리기</button>${(S.ops||{}).ackReAt?`<span class="small muted">마지막 수정 ${esc(S.ops.ackReAt)}</span>`:''}</div></div>
+   <div class="stack" style="gap:6px"><div class="small"><b>미리보기</b> <span class="muted">${x0?esc(x0.t.name)+' · ':''}${nb}바이트 · ${smsKind(nb)}</span></div><pre style="white-space:pre-wrap;background:var(--sunk);border-radius:8px;padding:10px;margin:0;font-family:inherit;font-size:13px">${esc(pv||'미리 볼 강사가 없습니다')}</pre></div></div></div>`; }
 const ackReJobs = (k,list) => list.map(x=>({key:`ackre:${k||'main'}:${x.t.id}`,name:x.t.name,phone:mobileOf(x.t.phone),title:'배치 확인 재안내',body:ackReText(x,k)}));
 async function ackReXlsx(k,list){ await orgNotesLoad(true); const A=k==='asst', J=list.map(x=>({phone:digits(mobileOf(x.t.phone)||''),name:x.t.name,body:ackReText(x,k)})).filter(j=>/^01\d{8,9}$/.test(j.phone)), msg={set textContent(v){ toast(v); }};
   if(!J.length){ toast('휴대폰 번호가 있는 강사가 없습니다'); return; }
@@ -4292,7 +4304,7 @@ function ackBar(k){ const L=instSmsList(k==='asst'?'asst':undefined); if(!L.leng
   const f=ackF(k), n=kk=>st.filter(s=>ACK_F[kk].includes(s.k)).length;
   const pill=(kk,lab,cls)=>n(kk)?`<button class="ack ${cls}${f===kk?' on':''}" data-act="ackf" data-k="${k}" data-v="${kk}" aria-pressed="${f===kk}">${lab} ${n(kk)}</button>`:'';
   return `<div class="ackbar"><b>강사 확인</b> <button class="ack all${f?'':' on'}" data-act="ackf" data-k="${k}" data-v="" aria-pressed="${!f}">전체 ${L.length}</button>${pill('ok','확인','ok')}${pill('un','미확인','mute')}${pill('no','일정 불가','bad')}${pill('call','전화 필요','bad')}${pill('resend','재안내 필요','warn')}
-    <span style="margin-left:auto" class="row" ><button class="btn sm" data-act="ackrexl" data-k="${k}" ${need.length?'':'disabled'}>미확인 재안내 엑셀 (${need.length}명)</button>${smsBrBtn('ackresms',need.length,`미확인 재안내 문자 (${need.length}명)`,`data-k="${k}"`)}</span></div>`; }
+    <span style="margin-left:auto" class="row" ><button class="btn sm" data-act="ackreed" data-k="${k}">${S.ui.ackReEd===(k||'main')?'재안내 문구 닫기':'재안내 문구'}</button><button class="btn sm" data-act="ackrexl" data-k="${k}" ${need.length?'':'disabled'}>미확인 재안내 엑셀 (${need.length}명)</button>${smsBrBtn('ackresms',need.length,`미확인 재안내 문자 (${need.length}명)`,`data-k="${k}"`)}</span></div>${ackReEditor(k)}`; }
 /* 매칭 화면 상단 알림: 일정 불가 · 전화 필요 */
 function ackAlert(){ const bad=[], call=[]; ['main','asst'].forEach(k=>instSmsList(k==='asst'?'asst':undefined).forEach(x=>{ const s=ackX(x); if(s.k==='no') bad.push([k,x,s]); else if(s.k==='call') call.push([k,x,s]); }));
   if(!bad.length&&!call.length) return '';
@@ -9187,6 +9199,10 @@ document.addEventListener('click',async e=>{
       if(a==='ackpre'){ ackMark(x.t.id,x.items.map(i=>i.r)); toast(`${x.t.name} 강사를 배치 안내함으로 표시했습니다`); break; }
       if(SMS_BR.on&&!S.adminOrg){ smsBrSend(ackReJobs(k,[x]),'배치 확인 재안내'); return; } ackReXlsx(k,[x]); return; }
     case 'ackf': { const k=el.dataset.k, v=el.dataset.v||''; S.ui.ackF={...(S.ui.ackF||{}),[k]:ackF(k)===v?'':v}; break; }
+    case 'ackreed': { const k=el.dataset.k==='asst'?'asst':'main'; if(S.ui.ackReEd===k){ S.ui.ackReEd=''; S.ui.ackReDraft=null; } else { S.ui.ackReEd=k; S.ui.ackReDraft=ackReTpl(); } break; }
+    case 'ackreins': { const f=document.querySelector('.ackretpl'); if(!f) return; const a0=f.selectionStart??f.value.length, b0=f.selectionEnd??a0, tg=el.dataset.t; f.value=f.value.slice(0,a0)+tg+f.value.slice(b0); S.ui.ackReDraft=f.value; break; }
+    case 'ackredef': S.ui.ackReDraft=ACKRE_DEF; toast('기본 문구를 불러왔습니다. 「저장」을 눌러야 반영됩니다'); break;
+    case 'ackresave': { const v=String(S.ui.ackReDraft??ackReTpl()); if(!v.trim()){ toast('문구를 입력해 주세요'); return; } if(!/\{수업목록\}/.test(v)){ toast('{수업목록}을 넣어 주세요. 확인하지 않은 수업이 들어갑니다'); return; } S.ops={...S.ops,ackRe:v===ACKRE_DEF?'':v,ackReAt:now()}; S.ui.ackReEd=''; S.ui.ackReDraft=null; save(); toast('미확인 재안내 문구를 저장했습니다'); break; }
     case 'ackrexl': { const k=el.dataset.k==='asst'?'asst':''; ackReXlsx(k,ackNeed(k)); return; }
     case 'ackresms': { const k=el.dataset.k==='asst'?'asst':''; smsBrSend(ackReJobs(k,ackNeed(k)),'배치 확인 재안내'); return; }
     case 'smsinst': { const k=el.dataset.k==='asst'?'asst':''; docRosterLoad().then(()=>smsBrSend(instSmsJobs(k),k?'보조강사 배치':'강사 배치')); return; }
@@ -9847,6 +9863,8 @@ document.addEventListener('input',e=>{
   /* 검색칸: 값은 바로 저장하고, 화면 다시 그리기는 입력이 멈춘 뒤에만(한글 조합이 끊기지 않게) */
   if(t.id==='nsbody'){ nsPvUpdate(); return; }
   if(t.classList&&t.classList.contains('pdtpl')){ S.ui.pdDraft={...(S.ui.pdDraft||{}),[t.dataset.k]:t.value}; return; }
+  if(t.classList&&t.classList.contains('mstpl')){ S.ui.msDraft={...(S.ui.msDraft||{}),[t.dataset.k]:t.value}; return; }
+  if(t.classList&&t.classList.contains('ackretpl')){ S.ui.ackReDraft=t.value; const k=S.ui.ackReEd==='asst'?'asst':'', L=ackNeed(k), x0=L[0]||instSmsList(k||undefined)[0], pre=t.closest('.panel')&&t.closest('.panel').querySelector('pre'); if(pre&&x0) pre.textContent=ackReText(x0,k,t.value); return; }
   if(t.id==='gcbody'){ S.ui.gcDraft={...(S.ui.gcDraft||{}),[t.dataset.k]:t.value}; return; }
   if(t.dataset&&t.dataset.grr){ const v=String(t.value).replace(/\D/g,'').slice(0,3); if(t.value!==v) t.value=v; const D=S.ui.grDraft=S.ui.grDraft||{}, x=R(t.dataset.grr); D[t.dataset.grr]={...((x&&x.sc.gr)||{}),...(D[t.dataset.grr]||{}),[t.dataset.gi]:v}; grUpd(t.dataset.grr); return; }
   if(t.id==='adj-why'&&S.ui.adj){ S.ui.adj.why=t.value; return; }
@@ -10358,7 +10376,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.238';
+const APP_VER = '11.239';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
