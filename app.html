@@ -2490,7 +2490,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.239';
+const LIB_VER = '11.240';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -3237,7 +3237,7 @@ function centerOf(rs){ const b=bizOf(curBiz()), os=[...new Set((rs||[]).map(r=>o
   return /호서/.test(o)?`호서대학교${b.center?' '+b.center:''}`:o; }
 function costItems(){ const k=curBiz(), L=[], O=schIsOut();
   if(O) {}
-  else if(k==='rural') L.push(['split','1~2학년 학급은 전액 무상(센터 진행)이고, 3~6학년 학급은 강사 계약서 작성과 강사료 지급을 학교에서 진행합니다']);
+  else if(k==='rural') L.push(['split','1~2학년 학급은 전액 무상(대학 진행)이고, 3~6학년 학급은 강사 계약서 작성과 강사료 지급을 학교에서 진행합니다']);
   else { L.push(['contract','강사 계약서 작성은 학교에서 진행합니다']); L.push(['pay','강사료 지급은 학교에서 진행합니다']); }
   L.push(['crime','성범죄 · 아동학대 경력 조회는 학교에서 진행합니다']);
   const g=bizRule().grade; if(g) L.unshift(['grade',`3~6학년 대상 사업입니다. 1~2학년이 학급 인원의 ${g.max}% 이상이면 운영할 수 없습니다(운영하면 환수 대상). 수업 개시 ${g.days}일 전에 학년별 인원을 입력합니다`]);
@@ -3248,13 +3248,13 @@ function costCard(rs,open){ const c=contactOf(S.ui.school), a=costAckOf(c), cn=c
   const S1='background:#FFF4E0;color:#8A5300;font-weight:600', O1='background:#E8F4EC;color:#1E6B3C;font-weight:600';
   const tbl=(rows,head)=>`<table class="noenh" style="width:100%;font-size:13px"><thead><tr><th style="width:44%">항목</th>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([n,...v])=>`<tr><td>${n}</td>${v.map(x=>`<td style="${x==='학교 진행'?S1:x?O1:''}">${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   const body=k==='rural'
-    ?`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px"><div><div class="small muted" style="margin-bottom:4px"><b>1~2학년 학급</b> · 전액 무상</div>${tbl([['강사 모집 · 배치','센터 진행'],['교구재 준비','센터 진행'],['강사 계약서 작성','센터 진행'],['강사료 지급','센터 진행'],['성범죄 · 아동학대 경력 조회','학교 진행']],['진행'])}</div>
-       <div><div class="small muted" style="margin-bottom:4px"><b>3~6학년 학급</b> · 수익자 부담</div>${tbl([['강사 모집 · 배치','센터 진행'],['교구재 준비','센터 진행'],['강사 계약서 작성','학교 진행'],['강사료 지급','학교 진행'],['성범죄 · 아동학대 경력 조회','학교 진행']],['진행'])}</div></div>`
-    :O?tbl([['강사 모집 · 배치','','센터 진행'],['교구재 준비','','센터 진행'],['강사 계약서 작성','','센터 진행'],['성범죄 · 아동학대 경력 조회','학교 진행',''],['강사료 지급','','센터 진행']],['기관 <span class="muted" style="font-weight:400">(학&#8203;교, 다함께돌봄센터 등)</span>',`운영 기관 (${esc(cn)})`])
-    :tbl([['강사 모집 · 배치','','센터 진행'],['교구재 준비','','센터 진행'],['강사 계약서 작성','학교 진행',''],['성범죄 · 아동학대 경력 조회','학교 진행',''],['강사료 지급','학교 진행','']],['학교',`운영 기관 (${esc(cn)})`]);
+    ?`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px"><div><div class="small muted" style="margin-bottom:4px"><b>1~2학년 학급</b> · 전액 무상</div>${tbl([['강사 모집 · 배치','대학 진행'],['교구재 준비','대학 진행'],['강사 계약서 작성','대학 진행'],['강사료 지급','대학 진행'],['성범죄 · 아동학대 경력 조회','학교 진행']],['진행'])}</div>
+       <div><div class="small muted" style="margin-bottom:4px"><b>3~6학년 학급</b> · 수익자 부담</div>${tbl([['강사 모집 · 배치','대학 진행'],['교구재 준비','대학 진행'],['강사 계약서 작성','학교 진행'],['강사료 지급','학교 진행'],['성범죄 · 아동학대 경력 조회','학교 진행']],['진행'])}</div></div>`
+    :O?tbl([['강사 모집 · 배치','','대학 진행'],['교구재 준비','','대학 진행'],['강사 계약서 작성','','대학 진행'],['성범죄 · 아동학대 경력 조회','학교 진행',''],['강사료 지급','','대학 진행']],['기관 <span class="muted" style="font-weight:400">(학&#8203;교, 다함께돌봄센터 등)</span>',`운영 대학 (${esc(cn)})`])
+    :tbl([['강사 모집 · 배치','','대학 진행'],['교구재 준비','','대학 진행'],['강사 계약서 작성','학교 진행',''],['성범죄 · 아동학대 경력 조회','학교 진행',''],['강사료 지급','학교 진행','']],['학교',`운영 대학 (${esc(cn)})`]);
   const rule=g?`<div class="notice" style="margin:0"><b>이 사업의 운영 조건</b> · 3~6학년 대상 사업입니다. 1~2학년은 학급 전체 인원의 <b>${g.max}% 미만</b>이어야 하며, 넘으면 운영할 수 없습니다(운영하면 환수 대상). 학생 모집이 끝난 뒤 수업 개시 <b>${g.days}일 전</b>에 학년별 인원을 입력해 주세요.</div>`:'';
   const checks=costItems().map(([key,t])=>`<label class="row small" style="gap:8px;align-items:flex-start;flex-wrap:nowrap;padding:6px 0;border-top:1px solid var(--line)"><input type="checkbox" data-cack="${key}" ${a[key]?'checked':''} ${open?'':'disabled'} style="flex:none;margin-top:2px"> <span style="flex:1">${esc(t)}</span></label>`).join('');
-  const inner=`<div class="small">이 학급은 <b>${esc(cn)}</b>가 운영을 맡습니다. 센터가 강사를 모집 · 배치하고 교구재를 준비합니다.${O?' 강사 계약서 작성과 강사료 지급도 운영 기관이 진행합니다.':''}</div>${rule}${body}<div>${checks}</div>`;
+  const inner=`<div class="small">이 학급은 <b>${esc(cn)}</b>가 운영을 맡습니다. 운영 대학이 강사를 모집 · 배치하고 교구재를 준비합니다.${O?' 강사 계약서 작성과 강사료 지급도 운영 대학이 진행합니다.':''}</div>${rule}${body}<div>${checks}</div>`;
   if(open) return `<div class="panel stack" style="gap:10px"><div class="row between" style="align-items:center"><h3>운영 조건 · 비용 · 계약 안내 <span class="lv-crit small">*</span></h3>${ok?'<span class="lv-ok small">모두 확인함</span>':'<span class="lv-warn small">제출 전에 모두 확인해 주세요</span>'}</div>${inner}</div>`;
   const todo=O?'성범죄 · 아동학대 경력 조회':k==='rural'?'성범죄 · 아동학대 경력 조회 (3~6학년 학급은 강사 계약서 작성 · 강사료 지급도)':'강사 계약서 작성 · 성범죄 · 아동학대 경력 조회 · 강사료 지급';
   return `<details class="panel"><summary class="row between" style="cursor:pointer;list-style:none;align-items:center"><span><b style="color:var(--ink,#222)">학교에서 하실 일</b> <span class="small muted">· ${esc(todo)}</span></span><span class="small" style="color:#89171A;font-weight:600;white-space:nowrap">운영 조건 · 비용 안내 ▾</span></summary><div class="stack" style="gap:10px;margin-top:10px">${inner}</div></details>`; }
@@ -10376,7 +10376,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.239';
+const APP_VER = '11.240';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
