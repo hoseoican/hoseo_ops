@@ -2487,7 +2487,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.252';
+const LIB_VER = '11.253';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -4833,9 +4833,9 @@ function instFilterBar(){ const f=S.ui.if||{}, T=S.instructors, regions=[...new 
    ${fActive(T.length,instView().length,Object.keys(lab).filter(k=>f[k]).map(k=>[lab[k],show(k,f[k]),'ifclr',k]),'ifreset','명')}</div>`; }
 function setupLinksPanel(){ return ''; }
 /* 기준정보 가로 메뉴: 칸이 많아 한 번에 한 칸씩 (「전체 보기」로 예전처럼) */
-const SET_TABS=[['cycle','차수 · 카톡방'],['univ','대학별 관리'],['prog','프로그램 · 운영 조건'],['hol','공휴일 · 미운영일'],['inst','강사 명단'],['eval','강사 평가 · 연수'],['ops','운영 담당자'],['form','학교·기관 입력 항목'],['acc','관리자 계정'],['ext','타대학 공동 운영 수업'],['links','웹앱 주소 · 링크'],['all','전체 보기']];
-const SET_GROUPS=[['운영 설정',['cycle','hol']],['참여 대학',['univ','ext']],['프로그램',['prog']],['강사',['inst','eval']],['담당자 · 계정',['ops','form','acc','links']]];
-const LM_IC={univ:'<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/>',orgtabs:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',cycle:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',hol:'<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',orgs:'<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/>',ext:'<path d="M4 7h16M4 12h16M4 17h10"/>',prog:'<path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2zM8 7h6"/>',inst:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',eval:'<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>',ops:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',form:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',acc:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',links:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',all:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'};
+const SET_TABS=[['cycle','차수 · 카톡방'],['univ','대학별 관리'],['prog','프로그램 · 운영 조건'],['plan','프로그램 계획안'],['hol','공휴일 · 미운영일'],['inst','강사 명단'],['eval','강사 평가 · 연수'],['ops','운영 담당자'],['form','학교·기관 입력 항목'],['acc','관리자 계정'],['ext','타대학 공동 운영 수업'],['links','웹앱 주소 · 링크'],['all','전체 보기']];
+const SET_GROUPS=[['운영 설정',['cycle','hol']],['참여 대학',['univ','ext']],['프로그램',['prog','plan']],['강사',['inst','eval']],['담당자 · 계정',['ops','form','acc','links']]];
+const LM_IC={plan:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',univ:'<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/>',orgtabs:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',cycle:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',hol:'<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',orgs:'<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/>',ext:'<path d="M4 7h16M4 12h16M4 17h10"/>',prog:'<path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2zM8 7h6"/>',inst:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',eval:'<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>',ops:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',form:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',acc:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',links:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',all:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'};
 const lmIcon = k => LM_IC[k]?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LM_IC[k]}</svg>`:'';
 /* 대학별 접속 링크(운영자 링크 + &uj=토큰): 담당자가 처음 한 번 직접 등록 → 이후 로그인. 서버 adminUnivJoin */
 let univJoinCall = (org,regen) => { const m=S.univJoin=S.univJoin||{}; if(org&&(regen||!m[org])) m[org]=Math.random().toString(36).slice(2,12); return Promise.resolve(m); };
@@ -4945,12 +4945,12 @@ function viewSetupAll(){
   <div class="panel"><h3><span class="stepno">3</span>프로그램 · 운영 조건</h3>${qt(['공급 대학 · 공급 학급수 · 운영 조건','「1권역 늘봄학교 프로그램 카드(2026-동계)」 기준','필수 조건을 학급마다 충족해야 강사 모집·배정이 열림'])}
    <div class="row" style="gap:8px;margin-bottom:10px;flex-wrap:wrap"><label class="btn pri sm" for="pcfile">프로그램 카드 업로드 (엑셀 · 한글)</label><input id="pcfile" type="file" accept=".xlsx,.xls,.csv,.hwp,.hwpx" hidden><button class="btn sm" data-act="pctpl">프로그램 카드 양식 다운로드</button><button class="btn sm" data-act="pcexport">지금 프로그램 목록 다운로드</button>${qt(['이 사업 · 이 시기의 프로그램 기준정보를 엑셀로 한 번에 셋팅','「1권역 늘봄학교 프로그램 카드」 한글 파일(hwp · hwpx)도 그대로 올릴 수 있음 (요청사항 → 운영 조건)','열: 프로그램명 · 분야 · 운영기관 · 공급 학급수 · 대상 학년 · 주요 활동 · 교구재 · 수업 공간 · 신규 · 필수 조건 · 선택 조건','주요 활동·조건은 한 칸에 줄바꿈(또는 ;)으로 여러 개','같은 이름 프로그램은 내용을 바꾸고, 없던 프로그램은 새로 추가','「지금 프로그램 목록 다운로드」로 받은 파일을 고쳐 다시 올려도 됨'],'r')}</div>
    ${S.ui.pcPend?pcPendHtml():''}
-   <div class="tw"><table><thead><tr><th>프로그램</th><th>분야</th><th>담당 대학 ${qt(['프로그램을 개발한 담당 대학','실제 운영 대학은 학급마다 목록 파일 「운영기관」을 따름','목록 파일에 운영기관이 없으면 이 대학으로 봄'])}</th><th>운영 / 공급 학급</th><th>운영 조건</th><th>계획안 (메일 첨부)</th></tr></thead><tbody>
+   <div class="tw"><table><thead><tr><th>프로그램</th><th>분야</th><th>담당 대학 ${qt(['프로그램을 개발한 담당 대학','실제 운영 대학은 학급마다 목록 파일 「운영기관」을 따름','목록 파일에 운영기관이 없으면 이 대학으로 봄'])}</th><th>운영 / 공급 학급</th><th>운영 조건</th><th>계획안</th></tr></thead><tbody>
    ${S.programs.map((p,i)=>{const n=S.rows.filter(r=>r.prog===p.key&&r.status!=='cancel').length, orig=S.rows.filter(r=>r.origProg===p.key).length, over=p.cap&&n>p.cap;const pc=progCard(p); return `<tr><td>${esc(p.name)}${newTag(p)}${p.renamedFrom?`<div class="small lv-warn">이전 이름: ${esc(p.renamedFrom)}</div>`:''}${p.aliases.length?`<div class="muted small">같은 이름: ${p.aliases.map(esc).join(', ')}</div>`:''}<div class="small ${pc&&(pc.acts||[]).length?'muted':'lv-warn'}" style="margin-top:4px">강사용 소개: ${pc&&(pc.acts||[]).length?`활동 ${pc.acts.length}개${pc.kit?' · 교구재':''}${p.card&&(p.card.acts||[]).length?' (수정함)':''}`:'없음'}</div><button class="btn sm" style="margin-top:4px" data-act="pcedit" data-k="${p.key}">${S.ui.pcEdit===p.key?'닫기':'소개 편집'}</button></td>
     <td><input id="pf-${i}" data-p="${i}" data-pf="field" value="${esc(p.field)}" style="width:110px" aria-label="분야"></td>
     <td class="nowrap">${uDot(p.org)}<select id="po-${i}" data-p="${i}" data-pf="org" aria-label="담당 대학">${ORGS.map(o=>`<option ${p.org===o?'selected':''}>${o}</option>`).join('')}</select></td>
     <td class="nowrap"><span class="mono ${over?'lv-crit':''}">${n} / </span><input id="pc-${i}" data-p="${i}" data-pf="cap" type="number" min="0" value="${esc(p.cap??'')}" style="width:58px" aria-label="공급 학급수"><div class="small muted">${curBiz()!=='anchor'?'늘봄허브 신청':'교육청 신청'} ${orig}</div>${over?`<div class="small lv-crit">${n-p.cap}학급 초과</div>`:''}</td>
-    <td><div class="small">${p.conds.map(c=>`· ${esc(c.text)} <span class="muted">(${COND_KINDS[c.kind]}${c.required?'':', 선택'}${c.verify?', 재확인':''})</span>`).join('<br>')||'<span class="muted">없음</span>'}</div><button class="btn sm" style="margin-top:4px" data-act="condedit" data-k="${p.key}">${S.ui.condEdit===p.key?'닫기':'조건 편집'}</button></td><td style="min-width:180px">${planCell(p,i)}</td></tr>`}).join('')}</tbody></table></div>
+    <td><div class="small">${p.conds.map(c=>`· ${esc(c.text)} <span class="muted">(${COND_KINDS[c.kind]}${c.required?'':', 선택'}${c.verify?', 재확인':''})</span>`).join('<br>')||'<span class="muted">없음</span>'}</div><button class="btn sm" style="margin-top:4px" data-act="condedit" data-k="${p.key}">${S.ui.condEdit===p.key?'닫기':'조건 편집'}</button></td><td style="min-width:180px">${planCellNew(p)}</td></tr>`}).join('')}</tbody></table></div>
    ${(()=>{ const q=S.ui.pcEdit&&prog(S.ui.pcEdit); if(!q) return ''; const c=progCard(q)||{acts:[],kit:'',place:''};
      return `<div class="panel stack" style="margin-top:12px"><h3>${esc(q.name)} · 강사용 프로그램 소개</h3>
       <label class="f">주요 활동 (한 줄에 하나, 3개 정도)<textarea id="pc-acts" rows="4">${esc((c.acts||[]).join('\n'))}</textarea></label>
@@ -4969,6 +4969,8 @@ function viewSetupAll(){
      <div class="row" style="margin-top:10px"><input id="ce-new" placeholder="새 조건 (예: 학생용 개인 노트북 지참)" style="flex:1 1 260px" aria-label="새 조건"><select id="ce-newkind" aria-label="새 조건 방식">${Object.entries(COND_KINDS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><button class="btn" data-act="condadd">조건 추가</button></div>
      <div class="small muted" style="margin-top:8px">조건을 바꾸면 체크 결과를 다시 계산 ${qt('새 조건이 생기면 이미 확인한 학급도 「학교 체크 전」으로 표시')}</div></div>`:''}
   </div>
+  <!--§plan-->
+  ${planPanel()}
   <!--§hol-->
   <div class="panel"><h3><span class="stepno">4</span>공휴일 · 미운영일</h3>
    <div class="row">${S.holidays.slice().sort().map(d=>`<span class="chip mono">${ymd(d)} <button class="btn sm" style="padding:0 5px;border:0" data-act="delhol" data-d="${d}" aria-label="${d} 삭제">×</button></span>`).join('')}
@@ -6055,6 +6057,125 @@ function planCell(p,i){
    <div class="row" style="gap:4px"><label class="btn sm" for="planup-${i}">${p.plan?'바꾸기':'파일 업로드'}</label><input id="planup-${i}" type="file" data-planup="${i}" accept=".hwp,.hwpx,.pdf,.doc,.docx" hidden>
    <button class="btn sm" data-act="planlinkopen" data-p="${i}">드라이브 링크</button>${p.plan?`<button class="btn sm" data-act="plandel" data-p="${i}">제외</button>`:''}</div>
    ${L?`<div class="row" style="gap:4px"><input id="planurl-${i}" placeholder="드라이브 파일 링크 붙여 넣기" style="flex:1 1 160px;min-width:0" aria-label="드라이브 파일 링크"><button class="btn sm pri" data-act="planlink" data-p="${i}">연결</button></div>`:''}</div>`;
+}
+/* ===== 프로그램 계획안 (기준정보 → 프로그램 계획안) =====
+   차시표 = 계획안 한글 파일에서 읽은 수업 개요(1행 = 1회 = 2차시). 운영 대학마다 한 줄: 기본(개발 대학 것) · 직접 올리기 · 다른 대학 것 같이 쓰기.
+   저장: S.plans = [{prog, org, mode, from, src, meta, lessons, at, by}] (서버 adminPlanSave · adminPlanDel). 개발 대학(p.org)의 own 줄이 「기본」.
+   한글 읽기·만들기 엔진(plan_engine.js)은 처음 쓸 때만 불러옴 */
+let PLAN_ENG=null;
+function planEngine(){
+  if(window.PlanEngine) return Promise.resolve(window.PlanEngine);
+  if(PLAN_ENG) return PLAN_ENG;
+  const local=/github\.io$/.test(location.hostname)||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const src=local?'plan_engine.js?v='+LIB_VER:'https:'+'/'+'/hoseoican.github.io/hoseo_ops/plan_engine.js?v='+LIB_VER;
+  PLAN_ENG=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=src; s.onload=()=>window.PlanEngine?ok(window.PlanEngine):no(new Error('계획안 엔진을 불러오지 못했습니다')); s.onerror=()=>{ PLAN_ENG=null; no(new Error('계획안 엔진을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요')); }; document.head.appendChild(s); });
+  return PLAN_ENG;
+}
+const planRec = (k,o) => (S.plans||[]).find(x=>x&&x.prog===k&&x.org===o)||null;
+const planOwn = (k,o) => { const r=planRec(k,o); return r&&r.mode==='own'&&(r.lessons||[]).length?r:null; };
+const planCan = o => !S.adminOrg||S.adminOrg===o;
+/* 이 프로그램을 운영하는 대학(개발 대학 제외): 학급 목록 기준 + 이미 줄이 있는 대학 */
+function planOps(p){ const s=new Set();
+  S.rows.forEach(r=>{ if(r.prog!==p.key||r.status==='cancel') return; const o=orgOfRow(r); if(o&&o!=='미지정') s.add(o); });
+  (S.plans||[]).forEach(x=>{ if(x&&x.prog===p.key&&x.org) s.add(x.org); });
+  s.delete(p.org); return [...s].sort((a,b)=>ORGS.indexOf(a)-ORGS.indexOf(b)); }
+/* 대학 o가 실제로 쓰는 차시표: {rec, via: own|share|base|none, from} */
+function planSrc(p,o){
+  if(o===p.org){ const r=planOwn(p.key,o); return {rec:r,via:r?'own':'none'}; }
+  const r=planRec(p.key,o);
+  if(r&&r.mode==='own'){ const x=planOwn(p.key,o); return {rec:x,via:x?'own':'none'}; }
+  if(r&&r.mode==='share'&&r.from){ return {rec:planOwn(p.key,r.from),via:'share',from:r.from}; }
+  return {rec:planOwn(p.key,p.org),via:'base'};
+}
+/* 대학 o의 차시표를 같이 쓰는 대학 */
+function planUsers(p,o){ return planOps(p).filter(x=>x!==o&&(()=>{ const s=planSrc(p,x); return (s.via==='share'&&s.from===o)||(o===p.org&&s.via==='base'); })()); }
+const planOS = o => orgShort(o)||o;
+const planLen = rec => (rec&&rec.lessons||[]).length;
+function planSum(p){
+  const b=planOwn(p.key,p.org), ops=planOps(p);
+  const seg=[b?`<span class="lv-ok">기본 ${planLen(b)}회</span>`:'<span class="lv-warn">기본 없음</span>'];
+  ops.forEach(o=>{ const s=planSrc(p,o); seg.push(`${esc(planOS(o))} ${s.via==='own'?'직접':s.via==='share'?esc(planOS(s.from))+' 것':'기본'}${s.rec?'':' <span class="lv-warn">(없음)</span>'}`); });
+  return seg.join(' · ');
+}
+function planCellNew(p){ return `<div class="small" style="line-height:1.6">${planSum(p)}</div><button class="btn sm" style="margin-top:4px" data-act="planopen" data-k="${p.key}">계획안 열기</button>`; }
+/* 서버 저장 (시연: 화면에만) · App.html이 서버 호출로 바꿈 */
+function planPut(rec){ const o={...rec,at:now(),by:S.adminName||'운영자'}; S.plans=(S.plans||[]).filter(x=>!(x.prog===o.prog&&x.org===o.org)).concat([o]); return Promise.resolve(true); }
+function planDrop(prog,org){ S.plans=(S.plans||[]).filter(x=>!(x.prog===prog&&x.org===org)); return Promise.resolve(true); }
+function planLessonTable(rec){
+  return `<div class="tw noenh" style="margin-top:8px;max-height:420px;overflow:auto"><table class="va-t"><thead><tr><th style="width:44px">회</th><th style="width:70px">차시</th><th style="width:30%">주제</th><th>활동 내용</th></tr></thead><tbody>${(rec.lessons||[]).map((L,i)=>`<tr><td class="nowrap"><b>${i+1}회</b></td><td class="nowrap small muted">${i*2+1}~${i*2+2}차시</td><td class="small" style="white-space:pre-wrap">${esc(L.topic||'')}</td><td class="small" style="white-space:pre-wrap">${esc(L.acts||'')}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function planPanel(){
+  const U=S.ui, ps=S.programs.filter(p=>p&&p.key);
+  if(!ps.length) return `<div class="panel"><h3>프로그램 계획안</h3><div class="muted small">먼저 「프로그램 · 운영 조건」에서 프로그램을 등록해 주세요.</div></div>`;
+  const p=ps.find(x=>x.key===U.planP)||ps[0], ops=planOps(p);
+  let o=U.planO&&(U.planO===p.org||ops.includes(U.planO))?U.planO:p.org;
+  const base=o===p.org, src=planSrc(p,o), rec=src.rec, can=planCan(o), users=planUsers(p,o), pend=U.planPend&&U.planPend.prog===p.key&&U.planPend.org===o?U.planPend:null, ask=U.planAsk||null, busy=U.planBusy;
+  const tag=(t,c)=>`<span class="chip ${c||''}" style="margin-left:6px">${t}</span>`;
+  const st=src.via==='own'?tag('직접 등록','ok'):src.via==='share'?tag(esc(planOS(src.from))+' 것 같이 쓰기'):src.via==='base'?tag('기본 사용'):tag('차시표 없음','warn');
+  const shareFrom=ops.concat([]).filter(x=>x!==o&&planOwn(p.key,x));
+  const tabs=`<div class="seg" role="tablist">${[p.org].concat(ops).map(x=>`<button type="button" class="${x===o?'on':''}" data-act="plantab" data-o="${esc(x)}">${x===p.org?`기본 · ${esc(planOS(x))} 개발`:esc(planOS(x))+' 운영'}</button>`).join('')}</div>`;
+  const modeSeg=!base&&can?`<div class="row" style="gap:8px;margin-top:10px;align-items:center"><span class="small muted" style="width:56px">차시표</span><div class="seg">
+    <button type="button" class="${src.via==='base'&&U.planOwnPick!==p.key+'@'+o?'on':''}" data-act="planmode" data-v="base">기본 사용</button>
+    <button type="button" class="${(planRec(p.key,o)||{}).mode==='own'||U.planOwnPick===p.key+'@'+o?'on':''}" data-act="planmode" data-v="own">직접 올리기</button>
+    ${shareFrom.map(x=>`<button type="button" class="${src.via==='share'&&src.from===x?'on':''}" data-act="planmode" data-v="share" data-f="${esc(x)}">${esc(planOS(x))} 것 같이 쓰기</button>`).join('')}</div></div>`:'';
+  const pick=U.planOwnPick===p.key+'@'+o, ownNow=base||(planRec(p.key,o)||{}).mode==='own'||pick;
+  const info=rec?`${rec.src&&rec.src.name?esc(rec.src.name)+' · ':''}${planLen(rec)*2}차시(${planLen(rec)}회)${rec.at?` · ${esc(String(rec.at).slice(5,16))} ${esc(rec.by||'')}`:''}`:(src.via==='base'?'개발 대학이 아직 기본 차시표를 올리지 않았습니다':src.via==='share'?`${esc(planOS(src.from))}에 아직 차시표가 없습니다`:'계획안 한글 파일(hwp · hwpx)을 올리면 수업 개요를 차시표로 읽습니다');
+  const btns=[];
+  if(rec) btns.push(`<button class="btn sm" data-act="planview">${U.planView?'접기':'차시표 보기'}</button>`);
+  if(can&&ownNow) btns.push(`<label class="btn sm ${rec?'':'pri'}" for="plan-file">${rec&&src.via==='own'?'차시표 교체':'한글 파일 올리기'}</label><input id="plan-file" type="file" accept=".hwp,.hwpx" hidden>`);
+  if(can&&src.via==='own'&&rec) btns.push(`<button class="btn sm danger" data-act="planaskdel">삭제…</button>`);
+  const askBox=ask&&ask.prog===p.key&&ask.org===o?`<div class="notice ${ask.kind==='del'?'bad':''} stack" style="gap:8px;margin-top:10px"><b>${ask.kind==='del'?`${esc(planOS(o))} 차시표를 삭제할까요?`:`${esc(planOS(o))} 차시표를 「${esc(ask.label)}」로 바꿀까요?`}</b><span class="small">${ask.kind==='del'?(users.length?`같이 쓰는 대학(${users.map(planOS).map(esc).join(', ')})도 차시표가 없어집니다. `:'')+'되돌릴 수 없습니다.':'지금 직접 올린 차시표는 지워집니다.'+(users.length?` 같이 쓰는 대학(${users.map(planOS).map(esc).join(', ')})도 차시표가 없어집니다.`:'')}</span><span class="row" style="gap:6px"><button class="btn sm ${ask.kind==='del'?'danger':'pri'}" data-act="planaskok" ${busy?'disabled':''}>${busy?'처리 중…':ask.kind==='del'?'삭제':'바꾸기'}</button><button class="btn sm" data-act="planaskno">취소</button></span></div>`:'';
+  const pendBox=pend?`<div class="notice stack" style="gap:8px;margin-top:10px"><b>${esc(pend.name)}에서 수업 ${pend.d.lessons.length}회(${pend.d.lessons.length*2}차시)를 읽었습니다</b>
+    ${pend.d.name?`<span class="small">계획안 프로그램명: ${esc(String(pend.d.name).split('\n')[0])}${nkl(String(pend.d.name).split('\n')[0])!==nkl(p.name)?' <span class="lv-warn">(이 프로그램 이름과 다릅니다. 파일을 확인해 주세요)</span>':''}</span>`:''}
+    ${rec&&src.via==='own'?`<span class="small lv-warn">저장하면 지금 차시표(${planLen(rec)}회)를 이 파일 내용으로 바꿉니다${users.length?` · 같이 쓰는 ${users.map(planOS).map(esc).join(', ')}에도 반영`:''}.</span>`:''}
+    ${planLessonTable(pend.d)}
+    <span class="row" style="gap:6px"><button class="btn sm pri" data-act="plansave" ${busy?'disabled':''}>${busy?'저장 중…':rec&&src.via==='own'?'교체 저장':'차시표 저장'}</button><button class="btn sm" data-act="plancancel" ${busy?'disabled':''}>취소</button></span></div>`:'';
+  return `<div class="panel stack" id="planpanel"><div class="row" style="gap:6px;align-items:center"><h3>프로그램 계획안</h3>${qt(['프로그램마다 운영 대학별 차시표(수업 개요)','기본: 개발 대학이 올린 차시표','운영 대학은 기본을 쓰거나, 직접 올리거나, 다른 대학 것을 같이 씀','각 대학은 자기 대학 줄만 바꿀 수 있음'])}</div>
+   <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between"><label class="row" style="gap:6px;align-items:center"><span class="small muted">프로그램</span><select id="plan-prog" style="min-width:220px" aria-label="프로그램">${ps.map(x=>`<option value="${esc(x.key)}" ${x.key===p.key?'selected':''}>${esc(x.name)}${planOwn(x.key,x.org)?'':' (기본 없음)'}</option>`).join('')}</select></label>${tabs}</div>
+   <div style="border:1px solid var(--line);border-radius:12px;padding:12px 14px">
+    <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap"><div><div><b>${base?'기본 차시표':esc(planOS(o))+' 차시표'}</b>${st}</div><div class="small muted" style="margin-top:3px">${info}${users.length&&rec?` · <span class="lv-ok">${users.map(planOS).map(esc).join(', ')} 같이 쓰는 중</span>`:''}</div>${!can?`<div class="small muted" style="margin-top:3px">${esc(planOS(o))}만 바꿀 수 있습니다</div>`:''}</div>
+     <div class="row" style="gap:6px">${btns.join('')}</div></div>
+    ${modeSeg}${askBox}${pendBox}
+    ${U.planView&&rec&&!pend?planLessonTable(rec):''}
+   </div>
+   ${p.plan?`<div class="small muted">이전 방식 메일 첨부 파일: ${p.plan.url?`<a href="${esc(p.plan.url)}" target="_blank" rel="noopener">${esc(p.plan.name)}</a>`:esc(p.plan.name)} · 학급별 계획안 만들기가 준비되면 이 파일 대신 학급별 계획안이 첨부됩니다</div>`:''}
+  </div>`;
+}
+async function planRead(file){
+  const U=S.ui, p=S.programs.find(x=>x.key===U.planP)||S.programs[0]; if(!p) return;
+  const o=U.planO||p.org;
+  if(!/\.(hwp|hwpx)$/i.test(file.name)){ toast('한글 파일(hwp, hwpx)만 올릴 수 있습니다'); return; }
+  toast('계획안을 읽는 중…');
+  try{ const E=await planEngine(), d=await E.read(await file.arrayBuffer());
+    const ls=(d&&d.lessons||[]).filter(L=>!L.spare&&((L.topic||'').trim()||(L.acts||'').trim())).map(L=>({topic:(L.topic||'').trim(),acts:(L.acts||'').trim()}));
+    if(!ls.length){ toast('이 파일에서 수업 개요 표를 찾지 못했습니다. 계획안 양식의 한글 파일인지 확인해 주세요'); return; }
+    const meta={}; ['name','field','keywords','region','grade','sessions','people','partner','partnerType','summary','budget','materials','requests','contact'].forEach(k=>{ if(d[k]) meta[k]=String(d[k]); });
+    U.planPend={prog:p.key,org:o,name:file.name,d:{name:d.name||'',lessons:ls,meta}}; U.planAsk=null; render();
+  }catch(e){ toast(e.message||'계획안을 읽지 못했습니다'); }
+}
+function planAct(a,el){ const U=S.ui;
+  const p=S.programs.find(x=>x.key===U.planP)||S.programs[0], o=p?(U.planO&&(U.planO===p.org||planOps(p).includes(U.planO))?U.planO:p.org):'';
+  const run1=(pr,ok)=>{ U.planBusy=true; render(); pr.then(()=>{ U.planBusy=false; ok&&ok(); render(); }).catch(e=>{ U.planBusy=false; toast(e.message||String(e)); render(); }); };
+  switch(a){
+    case 'planopen': U.planP=el.dataset.k; U.planO=''; U.planPend=null; U.planAsk=null; U.planView=false; U.setTab='plan'; try{ localStorage.setItem('anchorSetTab','plan'); }catch(_){} return true;
+    case 'plantab': U.planOwnPick=''; U.planO=el.dataset.o; U.planPend=null; U.planAsk=null; U.planView=false; return true;
+    case 'planview': U.planView=!U.planView; return true;
+    case 'plancancel': U.planPend=null; return true;
+    case 'planaskno': U.planAsk=null; return true;
+    case 'planaskdel': U.planAsk={prog:p.key,org:o,kind:'del'}; U.planPend=null; return true;
+    case 'planmode': { if(!p||!planCan(o)) return false; const v=el.dataset.v, f=el.dataset.f||'', cur=planRec(p.key,o)||{};
+      if(v==='own'){ if(cur.mode!=='own'){ U.planPend=null; U.planAsk=null; U.planOwnPick=U.planOwnPick===p.key+'@'+o?'':p.key+'@'+o; } return true; }
+      if(cur.mode===v&&(v!=='share'||cur.from===f)) return false;
+      const label=v==='base'?'기본 사용':planOS(f)+' 것 같이 쓰기';
+      if(cur.mode==='own'&&planOwn(p.key,o)){ U.planAsk={prog:p.key,org:o,kind:'mode',v,f,label}; return true; }
+      run1(planPut({prog:p.key,org:o,mode:v,from:v==='share'?f:''}),()=>toast(`${planOS(o)} 차시표를 「${label}」로 바꿨습니다`)); return false; }
+    case 'planaskok': { const x=U.planAsk; if(!x) return false;
+      if(x.kind==='del') run1(planDrop(x.prog,x.org),()=>{ U.planAsk=null; U.planView=false; toast(`${planOS(x.org)} 차시표를 삭제했습니다`); });
+      else run1(planPut({prog:x.prog,org:x.org,mode:x.v,from:x.v==='share'?x.f:''}),()=>{ U.planAsk=null; toast(`${planOS(x.org)} 차시표를 「${x.label}」로 바꿨습니다`); });
+      return false; }
+    case 'plansave': { const x=U.planPend; if(!x) return false;
+      run1(planPut({prog:x.prog,org:x.org,mode:'own',from:'',src:{name:x.name},meta:x.d.meta||{},lessons:x.d.lessons}),()=>{ U.planPend=null; U.planOwnPick=''; U.planView=true; toast(`${planOS(x.org)} 차시표를 저장했습니다 (${x.d.lessons.length}회)`); }); return false; }
+  }
 }
 const rmSelected = s => !(S.ui.rmSel&&S.ui.rmSel[s]===false);
 const rmSentTxt = s => { const x=resultSentMap()[s]; return x?`<span class="lv-ok">보냄 ${esc(String(x.at).slice(5,16))}${x.count>1?` (${x.count}회)`:''}</span>`:'<span class="muted">아직 안 보냄</span>'; };
@@ -9388,6 +9509,7 @@ document.addEventListener('click',async e=>{
   { const pa=pdAct(a,el); if(pa===false) return; if(pa===true){ render(); return; } }
   { const ma=msAct(a,el); if(ma===false) return; if(ma===true){ render(); return; } }
   { const fa2=finAct(a,el); if(fa2===false) return; if(fa2===true){ render(); return; } }
+  { const pl=planAct(a,el); if(pl===false) return; if(pl===true){ render(); return; } }
   { const fa=frameAct(a,el); if(fa===false) return; if(fa===true){ render(); return; } }
   switch(a){
     case 'role': S.ui.role=el.dataset.v; S.ui.drawer=''; location.hash=homeView(S.ui.role); break;
@@ -10203,6 +10325,8 @@ document.addEventListener('change',e=>{
   if(t.dataset.jf||t.dataset.jm||t.dataset.rm) return;
   if(t.dataset.rmsel!=null){ (u.rmSel=u.rmSel||{})[t.dataset.rmsel]=t.checked; render(); return; }
   if(t.dataset.rmall!=null){ u.rmSel=u.rmSel||{}; resultSchools().ready.forEach(x=>u.rmSel[x.school]=t.checked); render(); return; }
+  if(t.id==='plan-file'){ const f=t.files[0]; t.value=''; if(f) planRead(f); return; }
+  if(t.id==='plan-prog'){ S.ui.planP=t.value; S.ui.planO=''; S.ui.planPend=null; S.ui.planAsk=null; S.ui.planView=false; S.ui.planOwnPick=''; render(); return; }
   if(t.dataset.planup!=null){ const f=t.files[0]; t.value=''; if(f) planUpload(+t.dataset.planup,f); return; }
   if(t.id&&t.id.startsWith('cancel-ok-')){ const b=document.querySelector(`[data-act=cancelrow][data-id="${t.id.slice(10)}"]`); if(b) b.disabled=!t.checked; return; }
   if(t.classList&&t.classList.contains('aachk')){ const id=t.id.slice(3), ok=[...document.querySelectorAll('.aachk')].every(x=>x.checked); const b=document.querySelector(`[data-act=apply][data-id="${id}"]`); if(b) b.disabled=!ok; const h=document.getElementById('aa-hint'); if(h) h.style.visibility=ok?'hidden':'visible'; return; }

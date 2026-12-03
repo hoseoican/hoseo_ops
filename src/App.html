@@ -204,6 +204,7 @@ function aUse(d, keepUi) {
   S = { ...base(set), rows: d.rows || [], contacts: d.contacts || {}, instructors: d.instructors || [], schoolLinks: d.schoolLinks || [], joinReqs: d.joinReqs || [], univLinks: d.univLinks || [], statsLink: d.statsLink || '', mailInfo: d.mailInfo || null, adminLinkUrl: d.adminLinkUrl || '', adminOrg: d.adminOrg || '', ctxSeason: d.ctxSeason || set.season || '', yearFiles: d.yearFiles || {}, biz: d.biz || 'anchor', bizList: d.bizList || [], isMaster: !!d.isMaster, adminName: d.adminName || '', adminMe: d.adminMe || {}, admins: d.admins || [], extBusy: d.extBusy || [], pinReqs: d.pinReqs || [], ui, stats: keepUi && S ? S.stats : undefined, kitDB: keepUi && S ? S.kitDB : undefined, mwDB: keepUi && S ? S.mwDB : undefined };
   if (prevS) Object.keys(prevS).forEach(k => { if (k !== 'ui' && !(k in S) && prevS[k] != null) S[k] = prevS[k]; });
   S.serverVer = d.serverVer || '';
+  S.plans = d.plans || (prevS && prevS.plans) || [];
   MY_ORG = S.adminOrg || '호서대학교';
   if (S.adminOrg) { const sc = new Set(S.rows.filter(r => mine(r)).map(r => r.school)); S.joinReqs = S.joinReqs.filter(q => sc.has(q.school)); }
   if (!keepUi && S && S.ui) S.ui.stLoaded = false;
@@ -351,7 +352,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.252';
+const APP_VER = '11.253';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -576,6 +577,9 @@ function planUpload(i, file) {
   rd.onerror = () => toast('파일을 읽지 못했습니다');
   rd.readAsDataURL(file);
 }
+/* 계획안 차시표: 운영 대학별 한 줄 (서버 adminPlanSave · adminPlanDel) */
+function planPut(rec) { return run('adminPlanSave', ADMIN_KEY, rec).then(r => { S.plans = (r && r.plans) || S.plans; return true; }); }
+function planDrop(prog, org) { return run('adminPlanDel', ADMIN_KEY, prog, org).then(r => { S.plans = (r && r.plans) || S.plans; return true; }); }
 function planLink(i, url) {
   const p = S.programs[i]; if (!p) return;
   run('adminPlanLink', ADMIN_KEY, p.key, url).then(info => { p.plan = info; S.ui.planLink = null; render(); toast(`${p.name} 계획안을 연결했습니다`); }).catch(err => toast(errMsg(err)));
