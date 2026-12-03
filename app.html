@@ -2497,7 +2497,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.242';
+const LIB_VER = '11.243';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -3449,19 +3449,19 @@ function fillPanel(rs){
    <div class="row"><button class="btn pri sm" data-act="gfill">입력 내용 저장</button></div></div>`;
 }
 /* ===== 기관 화면(제출 뒤): 지금 할 일 → 진행 단계 → 우리 수업 → 기관 정보 → 운영 조건 → 문의. 같은 정보는 한 곳에만 ===== */
-const sdMd = iso => iso?`${+String(iso).slice(5,7)}/${+String(iso).slice(8,10)}`:'';
+const sdMd = v => { const t=String(v||'').trim(); let m=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if(m) return `${+m[2]}/${+m[3]}`; m=t.match(/^(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})/); if(m) return `${+m[2]}/${+m[3]}`; m=t.match(/^(\d{1,2})\/(\d{1,2})/); if(m) return `${+m[1]}/${+m[2]}`; return ''; };
 function schBadge(r){ if((r.adminEdits||[]).some(a=>!a.seen)) return ['수정 내용 확인','lv-crit'];
   if(r.status==='proposed') return ['운영안 확인 필요','lv-crit']; if(r.status==='blocked') return ['조건 미충족','lv-crit'];
   if(schFin(r)) return ['배치 완료','lv-ok']; if(['fixed','recruit','final'].includes(r.status)) return ['강사 모집 중','lv-warn'];
   if(['confirmed','change'].includes(r.status)) return ['검토 중','muted']; return [stepOf(r)[1],'muted']; }
 const schNeedOpen = r => r.status==='proposed'||(r.adminEdits||[]).some(a=>!a.seen);
 function schSteps(sch,live){ const N=live.length; if(!N) return '';
-  const ack=k=>{ const m=msOf(sch,k), a=msAckOf(sch,k); return !m?'':(a&&a.sig===m.sig)?`확인 ${sdMd(String(a.at).slice(0,10))}`:'ask'; };
+  const ack=k=>{ const m=msOf(sch,k), a=msAckOf(sch,k); return !m?'':(a&&a.sig===m.sig)?`확인${sdMd(a.at)?' '+sdMd(a.at):'함'}`:'ask'; };
   const nSub=live.filter(r=>r.sc&&r.sc.at).length, at=live.map(r=>(r.sc||{}).at||'').filter(Boolean).sort().pop()||'';
   const nFix=live.filter(r=>MS_FIX.includes(r.status)).length, nPl=live.filter(r=>schFin(r)&&r.inst).length;
   const st0=live.map(r=>r.start||'9999').sort()[0], today=grToday();
   const S5=[
-    {l:'제출',done:nSub===N,txt:nSub===N?(at?sdMd(String(at).slice(0,10).replace(/\./g,'-'))||'완료':'완료'):`${nSub}/${N}${schIsOut()?'개':'학급'}`},
+    {l:'제출',done:nSub===N,txt:nSub===N?(sdMd(at)||'완료'):`${nSub}/${N}${schIsOut()?'개':'학급'}`},
     {l:'운영 확정',done:nFix===N,a:ack('fix'),txt:nFix===N?'완료':nFix?`${nFix}/${N}${schIsOut()?'개':'학급'}`:'검토 중'},
     {l:'강사 배치',done:nPl===N,a:ack('place'),txt:nPl===N?'완료':nPl?`${nPl}/${N}${schIsOut()?'개':'학급'}`:'모집 중'},
     {l:'강사 서류',done:!!msOf(sch,'docs'),a:ack('docs'),txt:msOf(sch,'docs')?'발송':'준비 중'},
@@ -6102,7 +6102,7 @@ function msBanner(sch,rs,onlyCur){ const live=msLive(rs); if(!live.length) retur
   const x={school:sch,rows:live}, st0=MS_ST.map(([k,l])=>{ const m=msOf(sch,k), a=msAckOf(sch,k); return {k,l,m,a,ok:!!(m&&a&&a.sig===m.sig),ask:!!(m&&!(a&&a.sig===m.sig))}; });
   if(!st0.some(s=>s.m)) return '';
   const cur=st0.filter(s=>s.ask).pop(), W=schIsOut()?'수업':'학급', O=rsOrgS(live);
-  const strip=`<div class="msstrip">${st0.map((s,i)=>`<div class="mss ${s.ok?'ok':s.ask?'on':''}"><span>${i+1} ${esc(s.l)}</span><b>${s.ok?`확인함 ${esc(String(s.a.at).slice(5,10).replace('-','/'))}`:s.ask?'확인해 주세요':'준비 중'}</b></div>`).join('')}</div>`;
+  const strip=`<div class="msstrip">${st0.map((s,i)=>`<div class="mss ${s.ok?'ok':s.ask?'on':''}"><span>${i+1} ${esc(s.l)}</span><b>${s.ok?`확인함 ${esc(sdMd(s.a.at))}`:s.ask?'확인해 주세요':'준비 중'}</b></div>`).join('')}</div>`;
   const insL=r=>{ const t=S.instructors.find(y=>y.id===r.inst); return t?`<b>${esc(t.name)} 강사</b> <span class="mono">${esc(fmtPhone(mobileOf(t.phone)||t.phone||''))}</span>`:''; };
   const lines=rs0=>onlyCur?`<div class="small muted" style="margin:2px 0 6px">아래 「우리 ${W}」 표에서 ${cur&&cur.k==='place'?'배치 강사와 ':''}일정을 확인해 주세요.</div>`:`<ul class="msl">${rs0.map(r=>`<li><b>${esc(clsName(r))}</b> · ${esc((prog(r.prog)||{}).name||'')} · ${esc(md(r.start))}~${esc(md(r.end))} · ${esc(daysTxt(r.days))} ${r.ts!=null?hm(r.ts)+'~'+hm(r.te):''}${cur&&cur.k==='place'?` · ${insL(r)}`:''}</li>`).join('')}</ul>`;
   const body=!cur?'':cur.k==='fix'?`<b class="msh">운영이 확정되었습니다</b>${lines(live)}<div>강사 배치가 끝나면 다시 안내드립니다. <b>강사 배치 이후에는 일정 변경이 어려울 수 있으니</b>, 바꿔야 할 일정이 있으면 지금 ${esc(O)} 담당자에게 알려 주세요.</div>`
@@ -10483,7 +10483,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.242';
+const APP_VER = '11.243';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
