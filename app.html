@@ -2401,7 +2401,7 @@ const actWho = r => { if(S.adminOrg) return orgShort(S.adminOrg)||S.adminOrg; co
 const rOrgS = r => { const o=r?orgOfRow(r):''; return o&&o!=='미지정'?(orgShort(o)||o):'호서대'; };
 const rsOrgS = rs => { const L=[...new Set((rs||[]).map(rOrgS))]; return L.length===1?L[0]:'운영 대학교'; };
 const thread = r => r.thread.length?`<div class="thread">${r.thread.map(m=>`<div class="msg"><b>${esc(m.who)}</b>${esc(m.text)} <span class="muted small">${esc(m.at)}</span></div>`).join('')}</div>`:'';
-const ROUTES = {admin:[['setup','<span class="tno">1</span>기준정보'],['board','<span class="tno">2</span>운영현황'],['inq','<span class="tno">3</span>문의 · 요청'],['joinadm','<span class="tno">4</span>접속 승인'],['match','<span class="tno">5</span>검토 · 매칭'],['iv','<span class="tno">6</span>강사 면접'],['export','<span class="tno">7</span>운영현황 내보내기'],['stats','<span class="tno">8</span>운영 통계'],['dev','<span class="tno">9</span>프로그램 개발'],['kit','<span class="tno">10</span>교구재'],['docs','<span class="tno">11</span>강사서류'],['cons','<span class="tno">12</span>운영 점검']],school:[['school','우리 학교 확인']],univ:[['univ','희망 강사 선택']],teacher:[['teacher','수업 찾기'],['tmine','내 신청 · 일정'],['tiv','면접']],join:[['join','접속 신청']],stats:[['stats','운영 통계']]};
+const ROUTES = {admin:[['setup','<span class="tno">1</span>기준정보'],['dev','<span class="tno">2</span>프로그램 개발'],['board','<span class="tno">3</span>운영현황'],['joinadm','<span class="tno">4</span>접속 승인'],['iv','<span class="tno">5</span>강사 면접'],['match','<span class="tno">6</span>검토 · 매칭'],['docs','<span class="tno">7</span>강사서류'],['kit','<span class="tno">8</span>교구재'],['inq','<span class="tno">9</span>문의 · 요청'],['cons','<span class="tno">10</span>운영 점검'],['export','<span class="tno">11</span>현황 내려받기'],['stats','<span class="tno">12</span>운영 통계']],school:[['school','우리 학교 확인']],univ:[['univ','희망 강사 선택']],teacher:[['teacher','수업 찾기'],['tmine','내 신청 · 일정'],['tiv','면접']],join:[['join','접속 신청']],stats:[['stats','운영 통계']]};
 /* 보조강사 신청 페이지(?r=asst): 주강사 신청 페이지와 완전히 분리. 강사 DB에 없는 사람도 가입해 보조강사 신청 */
 const tRoleA = () => ((document.body&&document.body.dataset.trole)||new URLSearchParams(location.search).get('r')||'')==='asst';
 /* 타대학 관리자에게 보일 탭: 기본값 + 대학별 따로(S.orgTabs = {def:{탭:bool}, orgs:{대학:{탭:bool}}}). 서버도 같은 기준으로 자료를 보내지 않음 */
@@ -2502,7 +2502,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.258';
+const LIB_VER = '11.259';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -2680,7 +2680,7 @@ function viewBoard(){
      <label class="row small" style="margin-top:6px"><input type="checkbox" id="up-fixed" ${curBiz()!=='anchor'?'checked':''}> <b>이미 확정된 운영현황</b>입니다 · 학교 확인 단계 없이 바로 「운영 확정」(강사 배치 단계)으로 ${qt(['학교 확인·제출·검토를 건너뜀','검토 · 매칭에서 바로 강사 화면에 공개할 수 있음','학교 링크·접속 승인은 나중에도 쓸 수 있음'])}</label>
      <label class="row small" style="margin-top:6px"><input type="checkbox" id="up-reset" ${u.pending.resetContacts!==false?'checked':''}> ${u.pending.out?'기관':'학교'} 담당자 정보(연락처·동의·카톡방 입장)도 비우기 (새 차수라면 권장)</label>
      <div class="row" style="margin-top:8px"><button class="btn pri sm" data-act="up-ok">${u.pending.out?'학교밖 목록 바꾸기':'새로 시작'}</button><button class="btn sm" data-act="up-no">취소</button></div></div>`:''}
-  ${pageHead(`${season().name}${O?' · 학교밖':''} · 호서대 운영 ${rows.length}학급 · 학교 ${schools.length}곳${others?` · 타대학 배분 ${others}건`:''}${(O?S.fileOut:S.file)?` · 원본 ${O?S.fileOut:S.file}`:''}`,'운영현황',(S.adminOrg&&!O?'':`<label class="btn" for="up">${O?'학교밖 운영현황 업로드':curBiz()==='anchor'?'교육청 목록 업로드':'운영현황 업로드'}</label><input id="up" type="file" accept=".xlsx,.xls" hidden><button class="btn" data-act="man-open" data-out="${O?1:0}">학급 직접 추가</button>`)+`<button class="btn ${u.finOpen?'pri':''}" data-act="finopen">최종 인원</button>`+qt([(O?'학교밖 운영현황':curBiz()==='anchor'?'교육청 목록':'운영현황')+' 업로드 → 접속 승인 · 링크 전달 → 학교 확인 · 제출 → 검토 · 매칭','링크 전달: 「4 접속 승인」 또는 「학교 확인 대기」 단계의 확인 요청','학교가 제출하면 「5 검토 · 매칭」에서 검토']))}
+  ${pageHead(`${season().name}${O?' · 학교밖':''} · 호서대 운영 ${rows.length}학급 · 학교 ${schools.length}곳${others?` · 타대학 배분 ${others}건`:''}${(O?S.fileOut:S.file)?` · 원본 ${O?S.fileOut:S.file}`:''}`,'운영현황',(S.adminOrg&&!O?'':`<label class="btn" for="up">${O?'학교밖 운영현황 업로드':curBiz()==='anchor'?'교육청 목록 업로드':'운영현황 업로드'}</label><input id="up" type="file" accept=".xlsx,.xls" hidden><button class="btn" data-act="man-open" data-out="${O?1:0}">학급 직접 추가</button>`)+`<button class="btn ${u.finOpen?'pri':''}" data-act="finopen">최종 인원</button>`+qt([(O?'학교밖 운영현황':curBiz()==='anchor'?'교육청 목록':'운영현황')+' 업로드 → 접속 승인 · 링크 전달 → 학교 확인 · 제출 → 검토 · 매칭','링크 전달: 「4 접속 승인」 또는 「학교 확인 대기」 단계의 확인 요청','학교가 제출하면 「6 검토 · 매칭」에서 검토']))}
   ${u.finOpen?finPanel(O):''}
   ${O||noScope()?outRulesPanel():''}
   ${!SR.length?sheetPeekPanel(O):''}
@@ -2690,7 +2690,7 @@ function viewBoard(){
     const D=[{k:'all',t:'전체',n:rows.length,u:'학급',st:''}].concat(ST_ORDER.filter(x=>!['proposed','change'].includes(x)||cnt[x]||u.st===x).map(x=>{ const i=ST_ORDER.indexOf(x), act=['wait','blocked','confirmed','proposed','change'].includes(x);
       return {k:x,t:({confirmed:'검토 대기',final:'배치 완료',blocked:'조건 미충족'})[x]||ST[x][0],g:G[x],n:cnt[x],u:'학급',st:act?(cnt[x]?'now':later(i)?'done':''):''}; }));
     const cur=u.st&&D.some(d=>d.k===u.st)?u.st:'all', d=D.find(x=>x.k===cur), [bt,bc]=stageBadge(d);
-    const DESC={all:'올린 목록과 직접 추가한 학급 전체입니다. 단계를 고르면 그 단계의 학급만 남습니다.',wait:'학교가 아직 운영안을 확인하지 않은 학급입니다. 확인 요청을 보내 재촉합니다.',blocked:'운영 조건이 맞지 않는 학급입니다. 조건을 다시 확인하거나 프로그램을 바꿉니다.',confirmed:'학교가 제출한 학급입니다. 검토는 「5 검토 · 매칭」에서 합니다.',proposed:'운영안을 다시 보낸 학급입니다.',change:'학교가 조정을 요청한 학급입니다.',fixed:'검토를 마친 학급입니다. 강사 공개는 「5 검토 · 매칭」에서 합니다.',recruit:'강사 화면에 공개되어 신청을 받는 학급입니다.',final:'강사 배치까지 끝난 학급입니다.',cancel:'취소된 학급입니다.'};
+    const DESC={all:'올린 목록과 직접 추가한 학급 전체입니다. 단계를 고르면 그 단계의 학급만 남습니다.',wait:'학교가 아직 운영안을 확인하지 않은 학급입니다. 확인 요청을 보내 재촉합니다.',blocked:'운영 조건이 맞지 않는 학급입니다. 조건을 다시 확인하거나 프로그램을 바꿉니다.',confirmed:'학교가 제출한 학급입니다. 검토는 「6 검토 · 매칭」에서 합니다.',proposed:'운영안을 다시 보낸 학급입니다.',change:'학교가 조정을 요청한 학급입니다.',fixed:'검토를 마친 학급입니다. 강사 공개는 「6 검토 · 매칭」에서 합니다.',recruit:'강사 화면에 공개되어 신청을 받는 학급입니다.',final:'강사 배치까지 끝난 학급입니다.',cancel:'취소된 학급입니다.'};
     const ACT={wait:`<button class="btn pri" data-act="remind" ${pend.length?'':'disabled'}>확인 요청 보내기 (${pend.length}곳)</button>`,confirmed:'<a class="btn pri" href="#match">4 검토 · 매칭에서 검토 →</a>',fixed:'<a class="btn" href="#match">4 검토 · 매칭으로 →</a>'};
     return stageBar('board',D,cur)+`<section class="scard"><div class="scard-h"><div style="min-width:0"><h2>${esc(cur==='all'?'전체 학급':d.t)}<span class="sbadge ${bc}">${esc(bt)}</span></h2><div class="scard-d">${DESC[cur]||''}</div></div>${ACT[cur]?`<div class="scard-a">${ACT[cur]}</div>`:''}</div><div class="scard-b">`; })()}
   <div class="row small"><span class="iss lv-warn"><i>△</i>확인이 필요한 학급 ${probs}</span><span class="iss lv-crit"><i>!</i>운영 조건이 있는 학급 ${condRows.length} (학교 체크 전 ${condUnchecked})</span><span class="iss lv-info"><i>i</i>날짜 자동 보정 ${fixed}건</span><span class="iss lv-info"><i>i</i>카톡방 입장 ${schools.filter(x=>(S.contacts[x]||{}).kakao).length}/${schools.length}개교</span></div>
@@ -2966,7 +2966,7 @@ function extPanel(){
     return `<div class="notice stack" style="gap:8px"><b>${esc(P.file)}에서 타대학 학급 ${P.rows.length}개를 읽었습니다.</b>
      <div class="tw"><table><thead><tr><th>대학</th><th>읽은 학급</th><th>기존 학급과 연결</th><th>새로 추가</th><th>강사명 기재(희망 강사)</th><th>새 프로그램</th></tr></thead><tbody>${Object.entries(by).map(([o,v])=>`<tr><td><b>${esc(orgShort(o))}</b></td><td class="mono">${v.n}</td><td class="mono">${v.m}</td><td class="mono">${v.a}</td><td class="mono">${v.w}</td><td class="small">${[...v.np].map(esc).join(', ')||'-'}</td></tr>`).join('')}</tbody></table></div>
      ${P.skipped.length?`<div class="small lv-warn">건너뜀 ${P.skipped.length}건: ${P.skipped.slice(0,5).map(esc).join(' / ')}${P.skipped.length>5?' …':''}</div>`:''}
-     <div class="small muted">반영하면 「운영 확정」으로 들어옵니다 ${qt(['「5 검토 · 매칭」에서 호서대 학급과 함께 공개·배치','이미 모집·배치 중인 학급은 일정만 갱신'])}</div>
+     <div class="small muted">반영하면 「운영 확정」으로 들어옵니다 ${qt(['「6 검토 · 매칭」에서 호서대 학급과 함께 공개·배치','이미 모집·배치 중인 학급은 일정만 갱신'])}</div>
      <div class="row"><button class="btn pri" data-act="extok">반영하기</button><button class="btn" data-act="extno">취소</button></div></div>`; })():'';
   const L=org=>(S.univLinks||[]).find(x=>x.org===org)||null;
   return `<div class="panel stack"><div class="row" style="gap:6px;align-items:center"><h3><span class="stepno">2+</span>타대학 공동 운영 수업</h3>${qt(['각 대학 「운영현황」 엑셀을 그대로 업로드','대학별 시트 또는 「운영기관」 열로 대학 구분, 호서대 시트는 건너뜀','타대학 연구원은 「희망 강사 선택 링크」에서 희망 강사만 고름','확정은 호서대가 함'])}</div>
@@ -4942,7 +4942,7 @@ function accOpsLocal(d){ if(d.biz!==curBiz()) return; if(S.ops.accId&&S.ops.accI
 function viewSetup(){ return setupTabs(viewSetupAll()); }
 function viewSetupAll(){
   const ed=S.programs.find(p=>p.key===S.ui.condEdit);
-  return `<div class="stack">${pageHead(season().name,'기준정보',qt(['「프로그램 · 운영 조건」 설정대로 교육청 목록이 대학별로 나뉨','그래서 목록을 업로드 전에 맞춰 두기','다 마치면 「2 운영현황」에서 목록 업로드']))}
+  return `<div class="stack">${pageHead(season().name,'기준정보',qt(['「프로그램 · 운영 조건」 설정대로 교육청 목록이 대학별로 나뉨','그래서 목록을 업로드 전에 맞춰 두기','다 마치면 「3 운영현황」에서 목록 업로드']))}
   <!--§cycle-->
   <div class="panel stack"><div class="row" style="gap:6px;align-items:center"><h3><span class="stepno">1</span>차수 · 카톡방</h3>${qt(['차수별 학교 · 학교밖(기관) 담당자 단체 카톡방','학교 화면과 확인 요청 문구에 입장 안내로 나감','학교밖 기관 화면에는 학교밖 카톡방이 나감(비어 있으면 안내 없음)','공지 전용: 카톡방 설정에서 방장만 메시지 보내기'])}</div>
    <div class="row" style="align-items:flex-end"><label class="f"><span class="flab">학교·강사 공개 시기 ${qt(['학교 접속 신청 화면과 강사 신청 화면에 보이는 시기','운영 화면 위 「시기」에서 다른 시기도 관리 가능'])}</span><select id="curSeason" style="min-width:180px">${S.seasons.map(x=>`<option value="${x.k}" ${S.season===x.k?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
@@ -5730,13 +5730,13 @@ function viewExport(){
   stCss();
   const rows=myRows(), crit=rows.filter(r=>worst(issues(r))==='crit').length, notConf=rows.filter(r=>r.status==='wait').length, VB=curBiz()!=='anchor', F0=S.ui.xfmt||(VB?'ops':'ours'), F=VB?(['ops','found'].includes(F0)?F0:'ops'):(['ours','edu'].includes(F0)?F0:'ours');
   const tabs=`<div class="xfmt" role="tablist">${(curBiz()!=='anchor'?[['ops','실무자용 운영시트','학교 확인을 마친 학급 → 운영시트(신청자 정보·실적 제출용·강사 매칭·수업 일자)'],['found','재단 보고용 목록','매칭 실적(한 행 = 한 학급) → 재단 제출 양식']]:[['ours','앵커 운영현황 양식','시스템 학급 → 앵커 운영현황(58개 열)'],['edu','도교육청 보고 양식','교육청 양식 + 정리된 엑셀 → 교육청 방식 목록']]).map(([k,t,d])=>`<button role="tab" class="${F===k?'on':''}" data-act="x-fmt" data-v="${k}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>`;
-  if(F==='edu') return `<div class="stack"><div><h2>운영현황 내보내기</h2></div>${tabs}${eduPanel()}</div>`;
-  if(F==='ops') return `<div class="stack"><div><h2>운영현황 내보내기</h2></div>${allBizBar()}${tabs}${opsSheetPanel()}</div>`;
-  if(F==='found') return `<div class="stack"><div><h2>운영현황 내보내기</h2></div>${allBizBar()}${tabs}${foundPanel()}</div>`;
+  if(F==='edu') return `<div class="stack"><div><h2>현황 내려받기</h2></div>${tabs}${eduPanel()}</div>`;
+  if(F==='ops') return `<div class="stack"><div><h2>현황 내려받기</h2></div>${allBizBar()}${tabs}${opsSheetPanel()}</div>`;
+  if(F==='found') return `<div class="stack"><div><h2>현황 내려받기</h2></div>${allBizBar()}${tabs}${foundPanel()}</div>`;
   const RG=allBizOk()&&S.ui.xrng==='all'?'all':'cur';
   const rgSeg=allBizOk()?`<div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><span class="small"><b>범위</b></span><div class="seg2" role="tablist">${[['cur',`이번 시기 · ${esc(season().name)}`],['all','사업 · 시기 · 대학 선택']].map(([k,l])=>`<button class="${RG===k?'on':''}" data-act="xrng" data-v="${k}" role="tab">${l}</button>`).join('')}</div>${qt(['이번 시기: 지금 보고 있는 사업·시기 학급','사업 · 시기 · 대학 선택: 총괄관리자만 · 여러 사업·시기를 한 파일로(전체 + 사업·시기별 시트)'])}</div>`:'';
-  if(RG==='all') return `<div class="stack"><div><h2>운영현황 내보내기</h2></div>${tabs}<div class="panel stack">${rgSeg}${allBizBar(true)}</div></div>`;
-  return `<div class="stack"><div><h2>운영현황 내보내기</h2></div>${tabs}
+  if(RG==='all') return `<div class="stack"><div><h2>현황 내려받기</h2></div>${tabs}<div class="panel stack">${rgSeg}${allBizBar(true)}</div></div>`;
+  return `<div class="stack"><div><h2>현황 내려받기</h2></div>${tabs}
   <div class="panel stack">${rgSeg}<div class="row">${notConf?`<span class="iss lv-warn"><i>△</i>학교 확인 전 ${notConf}학급은 교육청 원본 값으로 채웁니다</span>`:''}${crit?`<span class="iss lv-crit"><i>!</i>조건 미충족·겹침 ${crit}학급</span>`:''}</div>
    <div class="stack" style="gap:6px"><div class="small"><b>① 학급</b></div>
     <div class="yn">${[['all',`전체 ${rows.length}학급`],['sub',`학교 제출 완료 학급만 ${rows.filter(r=>r.sc.at).length}학급`],['school','특정 학교만']].map(([k,t])=>`<label><input type="radio" name="xscope" id="xscope-${k}" data-xscope="${k}" ${(S.ui.xscope||'all')===k?'checked':''}>${t}</label>`).join('')}
@@ -6982,7 +6982,7 @@ function viewJoinAdmin(){
     {k:'s4',t:AL_ST[4][0],g:'완료',n:c(4),u:'곳',st:''},
     {k:'rej',t:'반려 · 취소',g:'기타',n:n('rejected')+n('revoked'),u:'건',st:''}];
   const G='join', cur=stgCur(G,D), d=D.find(x=>x.k===cur), [bt,bc]=stageBadge(d);
-  const DESC={all:'운영 학급이 있는 기관 전체의 진행 단계입니다. 단계를 고르면 그 단계의 기관만 남습니다.',s0:'목록에는 있지만 아직 접속 신청을 하지 않은 기관입니다. 알람 문자로 신청을 안내합니다.',s1:'학교 담당자가 보낸 접속 신청입니다. 확인하고 승인하면 확인 링크가 만들어지고 안내 메일이 나갑니다.',s2:'승인됐지만 수업 정보를 아직 고치지 않은 기관입니다.',s3:'일부 입력했지만 「확인 완료 제출」 전인 기관입니다.',s4:'모든 수업을 제출한 기관입니다. 검토는 「5 검토 · 매칭」에서 합니다.',rej:'반려하거나 취소한 신청입니다.'};
+  const DESC={all:'운영 학급이 있는 기관 전체의 진행 단계입니다. 단계를 고르면 그 단계의 기관만 남습니다.',s0:'목록에는 있지만 아직 접속 신청을 하지 않은 기관입니다. 알람 문자로 신청을 안내합니다.',s1:'학교 담당자가 보낸 접속 신청입니다. 확인하고 승인하면 확인 링크가 만들어지고 안내 메일이 나갑니다.',s2:'승인됐지만 수업 정보를 아직 고치지 않은 기관입니다.',s3:'일부 입력했지만 「확인 완료 제출」 전인 기관입니다.',s4:'모든 수업을 제출한 기관입니다. 검토는 「6 검토 · 매칭」에서 합니다.',rej:'반려하거나 취소한 신청입니다.'};
   if(cur.startsWith('s')||cur==='all') u.alSt=cur==='all'?'':cur.slice(1);
   const alarm=['all','s0','s2','s3','s4'].includes(cur);
   const acts=alarm?`<button class="btn" data-act="aledit">${u.alEdit?'알람 문구 닫기':'알람 문구 수정'}</button>`:cur==='s4'?'':'';
@@ -10972,7 +10972,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.258';
+const APP_VER = '11.259';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -11468,7 +11468,7 @@ document.addEventListener('click', e => {
 }, true);
 
 /* 총괄 관리자: 사업 바꾸기 */
-/* 「9 강사서류」 화면이 이 로그인으로 강사서류 접근 코드를 받아 감 */
+/* 「7 강사서류」 화면이 이 로그인으로 강사서류 접근 코드를 받아 감 */
 if (MODE === 'admin') window.opsDocsAuth = () => ADMIN_KEY ? run('docsCode', ADMIN_KEY) : Promise.reject(new Error('운영 관리에 먼저 로그인해 주세요.'));
 /* 강사서류 「운영 관리에서」: 이미 불러온 강사 명단을 바로 씀 (서버 요청 없음) */
 /* 타대학 관리자 화면 미리보기: 받아 둔 자료를 그 대학 관리자처럼 보여 줌. 저장·자동 새로고침은 멈추고, 끝내면 서버에서 다시 불러옴 */
