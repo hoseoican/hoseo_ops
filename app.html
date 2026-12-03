@@ -715,7 +715,8 @@ button.ivtc.pick{display:flex;flex-direction:column;gap:2px;text-align:left;font
 .sdsteps{display:flex;gap:6px}.sds{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:8px 6px;text-align:center;display:flex;flex-direction:column;gap:2px}.sds span{font-size:12px;color:var(--mute,#777)}.sds b{font-size:13px;color:var(--mute,#777)}
 .sds.done{background:#EEF7F0;border-color:#BFE3CF}.sds.done span,.sds.done b{color:#17694b}.sds.now{background:#FCEBEB;border:1.5px solid #A32D2D}.sds.now span,.sds.now b{color:#791F1F}.sds.part{background:#FFF7E8;border-color:#EFD9A8}.sds.part span,.sds.part b{color:#8A5300}
 .sdnow.has{border-color:#E7B4B4;border-left:5px solid #A32D2D;border-radius:0 12px 12px 0}.sdsum{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px}
-.sdtbl tr.need td{background:#FFF8F8}.sdtbl tr.sddet>td{padding:0 0 12px;background:transparent}.sdtbl tr.sddet .card{margin:0}.sdgrp{border:1px solid var(--line);border-radius:10px;padding:8px 10px}.sdgrp+.sdgrp{margin-top:8px}.sdgrp summary{cursor:pointer}.sdexp{display:flex;flex-direction:column;gap:6px}
+.sdtbl tr.need td{background:#FFF8F8}.sdtbl tr.sddet>td{padding:0 0 12px;background:transparent}.sdtbl tr.sddet .card{margin:0}.sdfold{display:flex;justify-content:center;margin-top:10px}.sdfold .btn{min-width:160px}#costcard .cc-arr::after{content:'▾'}#costcard[open] .cc-arr::after{content:'▴'}
+.sdgrp{border:1px solid var(--line);border-radius:10px;padding:8px 10px}.sdgrp+.sdgrp{margin-top:8px}.sdgrp summary{cursor:pointer}.sdexp{display:flex;flex-direction:column;gap:6px}
 @media (max-width:640px){.sdsteps{flex-wrap:wrap}.sds{flex:1 1 30%}}
 .msstrip{display:flex;gap:8px}.mss{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}.mss span{font-size:12px;color:var(--mute,#777)}.mss b{font-size:14px;color:var(--mute,#777)}
 .mss.ok{background:#EEF7F0;border-color:#BFE3CF}.mss.ok span,.mss.ok b{color:#17694b}.mss.on{background:#FCEBEB;border:1.5px solid #A32D2D}.mss.on span,.mss.on b{color:#791F1F}
@@ -2497,7 +2498,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.243';
+const LIB_VER = '11.244';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -3264,7 +3265,7 @@ function costCard(rs,open){ const c=contactOf(S.ui.school), a=costAckOf(c), cn=c
   const inner=`<div class="small">이 학급은 <b>${esc(cn)}</b>가 운영을 맡습니다. 운영 대학이 강사를 모집 · 배치하고 교구재를 준비합니다.${O?' 강사 계약서 작성과 강사료 지급도 운영 대학이 진행합니다.':''}</div>${rule}${body}<div>${checks}</div>`;
   if(open) return `<div class="panel stack" id="costcard" style="gap:10px"><div class="row between" style="align-items:center"><h3>운영 조건 · 비용 · 계약 안내 <span class="lv-crit small">*</span></h3>${ok?'<span class="lv-ok small">모두 확인함</span>':'<span class="lv-warn small">제출 전에 모두 확인해 주세요</span>'}</div>${inner}</div>`;
   const todo=O?'성범죄 · 아동학대 경력 조회':k==='rural'?'성범죄 · 아동학대 경력 조회 (3~6학년 학급은 강사 계약서 작성 · 강사료 지급도)':'강사 계약서 작성 · 성범죄 · 아동학대 경력 조회 · 강사료 지급';
-  return `<details class="panel" id="costcard" ${ok?'':'open'}><summary class="row between" style="cursor:pointer;list-style:none;align-items:center"><span><b style="color:var(--ink,#222)">학교에서 하실 일</b>${ok?'':' <span class="lv-crit small">확인 필요</span>'} <span class="small muted">· ${esc(todo)}</span></span><span class="small" style="color:#89171A;font-weight:600;white-space:nowrap">운영 조건 · 비용 안내 ▾</span></summary><div class="stack" style="gap:10px;margin-top:10px">${inner}</div></details>`; }
+  return `<details class="panel" id="costcard" ${(S.ui.costOpen!=null?S.ui.costOpen:!ok)?'open':''}><summary class="row between" style="cursor:pointer;list-style:none;align-items:center"><span><b style="color:var(--ink,#222)">학교에서 하실 일</b>${ok?'':' <span class="lv-crit small">확인 필요</span>'} <span class="small muted">· ${esc(todo)}</span></span><span class="small" style="color:#89171A;font-weight:600;white-space:nowrap">운영 조건 · 비용 안내 <span class="cc-arr"></span></span></summary><div class="stack" style="gap:10px;margin-top:10px">${inner}<div class="sdfold"><button class="btn sm" data-act="costfold">접기 ▴</button></div></div></details>`; }
 /* 방학집중형 학년 비율: 수업 개시 7일 전부터(시작 뒤에도 입력 전이면) 학교가 학년별 인원 입력. r.sc.gr = {1..6: 숫자}, r.sc.grAt */
 const grRows = rs => { const g=bizRule().grade; if(!g) return []; const t=grToday(); return rs.filter(r=>['confirmed','proposed','fixed','recruit','final'].includes(r.status)&&r.start&&grDays(t,r.start)<=g.days); };
 const grStat = gr => { const g=bizRule().grade||{lo:[1,2],max:50}; let lo=0, all=0; for(let i=1;i<=6;i++){ const n=+((gr||{})[i])||0; all+=n; if(g.lo.includes(i)) lo+=n; } const pct=all?Math.round(lo/all*1000)/10:0; return {lo,all,pct,bad:!!all&&pct>=g.max}; };
@@ -3476,7 +3477,7 @@ function schClassTable(live){ const O=S.ui.schOpen=S.ui.schOpen||{}, W=schIsOut(
      <td class="pinst small">${schFin(r)&&r.inst?`${schInstLine(r.inst,'강사')}${r.asst?schInstLine(r.asst,'보조'):''}`:'<span class="muted">배치 전</span>'}</td>
      <td class="small nowrap"><span class="${bc}">${esc(bt)}</span></td>
      <td class="nowrap"><button class="btn sm" data-act="schrow" data-id="${r.id}" aria-expanded="${op}">${op?'접기 ▴':'자세히 ▾'}</button></td></tr>
-     ${op?`<tr class="sddet"><td colspan="5">${schoolCard(r,i+1,live.length)}</td></tr>`:''}`; };
+     ${op?`<tr class="sddet"><td colspan="5">${schoolCard(r,i+1,live.length)}<div class="sdfold"><button class="btn sm" data-act="schrow" data-id="${r.id}" data-fold="1">${esc(clsName(r))} 접기 ▴</button></div></td></tr>`:''}`; };
   const head=`<thead><tr><th>${W}</th><th>일정</th><th>강사</th><th>상태</th><th></th></tr></thead>`;
   if(live.length<=8) return `<div class="tw"><table class="sdtbl">${head}<tbody>${live.map(row).join('')}</tbody></table></div>`;
   const G={}, Gk=S.ui.schGrp=S.ui.schGrp||{}; live.forEach(r=>{ const k=(prog(r.prog)||{}).name||'기타'; (G[k]=G[k]||[]).push(r); });
@@ -3492,9 +3493,9 @@ function viewSchoolDone(o){ const {sch,rs,c,cFilled,orgBlock,kakaoBlock,headBloc
     ${cur}${T.length?`<div class="stack" style="gap:6px">${schTodoBtns(T,cur?1:0)}</div>`:''}
     ${bl?`<div class="notice bad small" style="margin:0">운영 조건을 충족하지 못한 ${W}이 ${bl}개 있습니다. ${esc(rsOrgS(live))}가 확인한 뒤 연락드립니다.</div>`:''}
     ${!nTodo?`<div class="small">지금 하실 일은 없습니다. ${schNextMsg(rs)}</div>`:''}</div>`;
-  const orgOpen=!cFilled||S.ui.cEdit||S.ui.orgOpen;
+  const orgOpen=S.ui.orgOpen!=null?S.ui.orgOpen:(!cFilled||S.ui.cEdit);
   const sumTxt=[c.consent==='yes'?`담당자 ${c.name||'-'}`:'대표 연락처',fmtPhone(c.mobile||c.phone||''),c.addr||addrJoin(c),fcSch().kakao?(c.kakao?'카톡방 입장함':'카톡방 입장 전'):''].filter(Boolean).join(' · ');
-  const org=orgOpen?`<div class="stack" style="gap:10px">${cFilled?`<div class="row between" style="align-items:center"><h3>기관 정보</h3><button class="btn sm" data-act="orginfo" data-v="0">접기</button></div>`:''}${orgBlock}${kakaoBlock}</div>`
+  const org=orgOpen?`<div class="stack sdorg" id="sdorg" style="gap:10px"><div class="row between" style="align-items:center"><h3>기관 정보${cFilled?'':' <span class="lv-crit small">입력 필요</span>'}</h3><button class="btn sm" data-act="orginfo" data-v="0">접기 ▴</button></div>${orgBlock}${kakaoBlock}<div class="sdfold"><button class="btn sm" data-act="orginfo" data-v="0">기관 정보 접기 ▴</button></div></div>`
     :`<div class="panel sdsum"><span><b>기관 정보</b> <span class="small muted">${esc(sumTxt)}</span></span><button class="btn sm" data-act="orginfo" data-v="1">보기 · 수정</button></div>${fcSch().kakao&&!c.kakao?kakaoBlock:''}`;
   return `<div class="stack">${headBlock}${S.ui.schFull?'<div class="small" style="text-align:right"><button class="lnk" data-act="schfull" data-v="0">간단히 보기</button></div>':''}
    <div class="row between" style="align-items:flex-end"><div class="titled"><span class="emb" role="img" aria-label="호서대학교"></span><div><h2>${esc(sch)}</h2><div class="muted small">${esc(season().name)} 앵커늘봄 · 운영 대학 ${esc(orgs.join(' · ')||'호서대학교')} · ${live.length}${schIsOut()?'개 수업':'학급'}</div></div></div>
@@ -3512,7 +3513,7 @@ function viewSchoolDone(o){ const {sch,rs,c,cFilled,orgBlock,kakaoBlock,headBloc
    ${S.ui.role==='school'?tHelp(false,true,[...new Set(rs.map(orgOfRow))]):''}
    <div class="small muted" style="text-align:center"><button class="lnk" data-act="schfull" data-v="1">예전 화면(모든 칸 펼쳐 보기)</button></div>
   </div>`; }
-document.addEventListener('toggle',e=>{ const d=e.target; if(d&&d.classList&&d.classList.contains('sdgrp')){ (S.ui.schGrp=S.ui.schGrp||{})[d.dataset.grp]=d.open; } },true);
+document.addEventListener('toggle',e=>{ const d=e.target; if(d&&d.classList&&d.classList.contains('sdgrp')){ (S.ui.schGrp=S.ui.schGrp||{})[d.dataset.grp]=d.open; } if(d&&d.id==='costcard') S.ui.costOpen=d.open; },true);
 function viewSchool(){
   const rows=liveRows(), schools=[...new Set(rows.map(r=>r.school))].sort((a,b)=>a.localeCompare(b,'ko'));
   const sch=S.ui.school;
@@ -6064,10 +6065,11 @@ function msAct(a,el){ const U=S.ui, st=U.msTab||'fix';
       S.ops={...S.ops,ms:{...((S.ops||{}).ms||{}),[s0]:{sms:D.sms,subj:D.subj,mail:D.mail,at:now()}}}; U.msEdit=''; U.msDraft=null; save(); toast(`${msName(s0)} 안내 문구를 저장했습니다`); return true; }
     case 'msxls': msXlsx(msList(el.dataset.v).filter(x=>msOn(x,el.dataset.v)),el.dataset.v); return false;
     case 'msdocs': S.ui.view='docs'; if(typeof goView==='function') goView('docs'); return true;
-    case 'schrow': { const id=el.dataset.id, r=S.rows.find(x=>x.id===id); if(!r) return false; const O=S.ui.schOpen=S.ui.schOpen||{}, cur=O[id]!=null?O[id]:schNeedOpen(r); O[id]=!cur; return true; }
-    case 'orginfo': S.ui.orgOpen=el.dataset.v==='1'; if(el.dataset.v!=='1') S.ui.cEdit=false; return true;
+    case 'schrow': { const id=el.dataset.id, r=S.rows.find(x=>x.id===id); if(!r) return false; const O=S.ui.schOpen=S.ui.schOpen||{}, cur=O[id]!=null?O[id]:schNeedOpen(r); O[id]=!cur; if(cur) setTimeout(()=>{ const b=document.querySelector(`[data-act="schrow"][data-id="${id}"]`); if(b) b.closest('tr').scrollIntoView({block:'center'}); },0); return true; }
+    case 'costfold': S.ui.costOpen=false; setTimeout(()=>{ const d=document.getElementById('costcard'); if(d) d.scrollIntoView({block:'center'}); },0); return true;
+    case 'orginfo': S.ui.orgOpen=el.dataset.v==='1'; if(el.dataset.v!=='1'){ S.ui.cEdit=false; setTimeout(()=>{ const x=document.querySelector('.sdsum'); if(x) x.scrollIntoView({block:'center'}); },0); } return true;
     case 'schfull': S.ui.schFull=el.dataset.v==='1'; window.scrollTo(0,0); return true;
-    case 'todogo': { const g=el.dataset.go, t=g&&document.querySelector(g); if(!t){ toast('해당 칸을 찾지 못했습니다'); return false; } const d=t.closest('details')||(t.tagName==='DETAILS'?t:null); if(d) d.open=true; if(g==='#cpanel'&&S.ui.cEdit===false){ S.ui.cEdit=true; render(); setTimeout(()=>{ const x=document.querySelector('#cpanel'); if(x) x.scrollIntoView({behavior:'smooth',block:'start'}); },50); return false; } t.scrollIntoView({behavior:'smooth',block:'center'}); t.classList.add('flash'); setTimeout(()=>t.classList.remove('flash'),1600); return false; }
+    case 'todogo': { const g=el.dataset.go, t=g&&document.querySelector(g); if(!t&&g==='#cpanel'){ S.ui.orgOpen=true; S.ui.cEdit=true; render(); setTimeout(()=>{ const x=document.querySelector('#cpanel'); if(x) x.scrollIntoView({behavior:'smooth',block:'start'}); },50); return false; } if(!t){ toast('해당 칸을 찾지 못했습니다'); return false; } const d=t.closest('details')||(t.tagName==='DETAILS'?t:null); if(d) d.open=true; if(g==='#cpanel'&&S.ui.cEdit===false){ S.ui.cEdit=true; render(); setTimeout(()=>{ const x=document.querySelector('#cpanel'); if(x) x.scrollIntoView({behavior:'smooth',block:'start'}); },50); return false; } t.scrollIntoView({behavior:'smooth',block:'center'}); t.classList.add('flash'); setTimeout(()=>t.classList.remove('flash'),1600); return false; }
     case 'msask': { const b=document.querySelector('.helpbox'); if(b) b.scrollIntoView({behavior:'smooth',block:'start'}); return false; }
     case 'msack': { const s0=el.dataset.v, sch=S.ui.school||(S.rows[0]||{}).school, c=S.contacts[sch]||{}, m=(c.ms||{})[s0]; if(!m) return false; c.msAck={...(c.msAck||{}),[s0]:{at:now(),sig:m.sig}}; toast('확인했습니다'); return true; }
     case 'mssend': { const s0=el.dataset.v; if(U.msEdit){ toast('문구 수정을 먼저 저장하거나 취소해 주세요'); return false; } const L=msList(s0).filter(x=>msOn(x,s0)), h=msHow(); if(!L.length) return false;
@@ -10483,7 +10485,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.243';
+const APP_VER = '11.244';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
