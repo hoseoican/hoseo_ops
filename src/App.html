@@ -245,7 +245,7 @@ function showUnivLogin(g, UJ, after) {
   const ok = r => { ADMIN_KEY = r.key; ADM_PRELOAD = r.data || null; try { sessionStorage.setItem(ADM_SS, r.key); } catch (e) {} try { if (!location.hash) location.hash = 'cons'; } catch (e) {} box.remove(); if (after) after(); };
   const draw = () => {
     const short = String(g.org).replace(/학교$/, '');
-    box.innerHTML = `<form class="admcard stack" autocomplete="on">
+    box.innerHTML = `<form class="admcard stack" autocomplete="on" data-login>
     <span class="logo-h" role="img" aria-label="호서대학교"></span>
     <div><h2>${esc(g.org)} 운영 점검</h2><div class="small muted" style="margin-top:4px">충남 1권역 앵커늘봄 컨소시엄 · ${esc(short)} 담당자 전용 접속</div></div>
     ${mode === 'in' ? `<label class="f">담당자<select id="uj-name">${g.admins.map(n => `<option>${esc(n)}</option>`).join('')}</select></label>
@@ -293,7 +293,7 @@ function showAdminLogin(pwSet, after, bizL) {
     /* 관리자 이름: 접속 링크 이름 → 이 컴퓨터에서 이 사업에 마지막으로 들어간 사람 → 목록 첫 사람 */
     let last = ''; try { last = localStorage.getItem('anc_admname_' + who) || ''; } catch (e) {}
     const pickN = b && b.admins.includes(AN) ? AN : b && b.admins.includes(last) ? last : '';
-    box.innerHTML = `<form class="admcard stack" autocomplete="on">
+    box.innerHTML = `<form class="admcard stack" autocomplete="on" data-login>
     <span class="logo-h" role="img" aria-label="호서대학교"></span>
     <div><h2>초등방과후 프로그램 운영 관리</h2></div>
     <label class="f">접속 구분<select id="adm-who">${pwSet || !master ? '' : ''}<option value="" ${master ? 'selected' : ''}>총괄 관리자 (모든 사업)</option>${bizL.map(x => `<option value="${x.k}" ${x.k === who ? 'selected' : ''}>${x.center} · ${x.name}</option>`).join('')}</select></label>
@@ -351,7 +351,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.233';
+const APP_VER = '11.234';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;

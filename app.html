@@ -2481,7 +2481,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.233';
+const LIB_VER = '11.234';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -3666,7 +3666,7 @@ function teacherGate(){
      <section class="ag-card ag-new"><div class="ag-badge">처음 오셨나요?</div><h3>보조강사 가입이 먼저 필요합니다</h3>
       <ul class="small"><li>이 페이지에 <b>처음</b> 들어오셨다면 가입부터 해 주세요</li><li>주강사 선발 명단에 없어도 가입할 수 있습니다</li><li>가입하면 바로 보조강사 수업에 신청할 수 있습니다</li></ul>
       <button class="btn pri ag-go" data-act="tsignup">처음이에요 · 보조강사 가입하기 →</button></section>
-     <section class="ag-card ag-old"><div class="ag-badge alt">가입한 적이 있나요?</div><h3>로그인</h3><div class="small muted">보조강사로 가입했거나 <b>주강사 명단</b>에 있는 분</div>
+     <section class="ag-card ag-old" data-login><div class="ag-badge alt">가입한 적이 있나요?</div><h3>로그인</h3><div class="small muted">보조강사로 가입했거나 <b>주강사 명단</b>에 있는 분</div>
       <label class="f">이름<input id="tl-name" value="${esc(S.ui.tlName||'')}" autocomplete="name"></label><label class="f">휴대폰번호<input id="tl-phone" value="${esc(S.ui.tlPhone||'')}" placeholder="010-0000-0000" inputmode="tel" autocomplete="tel"></label>
       <label class="f">비밀번호<input id="tl-pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="숫자 6자리 이상"></label>
       ${tPinReqNote()}<div class="row" style="gap:6px"><button class="btn" data-act="tlogin">로그인</button><button class="btn" data-act="tpinreq">비밀번호 초기화 요청</button></div><div class="small muted">명단에 없는 정보면 가입 화면으로 넘어갑니다. 비밀번호를 잊었으면 이름·휴대폰번호를 입력하고 「비밀번호 초기화 요청」을 눌러 주세요. 업무 시간(평일 9시~18시) 외에는 초기화 승인이 늦어질 수 있습니다.</div></section>
@@ -4694,7 +4694,7 @@ function accountsPanel(fo){ const L=(S.admins||[]).filter(a=>fo?a.org===fo:!a.or
    <div class="stack" style="gap:6px;border-top:1px dashed var(--line);padding-top:10px"><b class="small">새 관리자 추가 <span class="muted" style="font-weight:400">— ${esc(orgShort(fo))} 담당자 정보를 넣으세요. * 는 꼭 넣어야 합니다</span></b>
     <div class="acc-new"><label class="f small"><span>사업 *</span><select id="acc-biz">${B.map(b=>`<option value="${esc(b.k)}">${esc(b.center||'')} · ${esc(b.name)}</option>`).join('')}</select></label><select id="acc-org" hidden><option value="${esc(fo)}" selected>${esc(fo)}</option></select>
      <label class="f small"><span>이름 * <span class="muted">로그인할 때 고르는 이름</span></span><input id="acc-name" placeholder="예: 홍길동" autocomplete="off" name="ua-new-name"></label>
-     <label class="f small"><span>비밀번호 <span class="muted">비우면 ${ADM_INIT_PW} · 처음 로그인 때 본인이 바꿈</span></span><input id="acc-pw" type="password" placeholder="비우면 최초 비밀번호 ${ADM_INIT_PW}" autocomplete="new-password" name="ua-new-pw"></label>
+     <label class="f small"><span>비밀번호 <span class="muted">비우면 ${ADM_INIT_PW} · 처음 로그인 때 본인이 바꿈</span></span><input id="acc-pw" type="password" autocomplete="new-password" placeholder="비우면 최초 비밀번호 ${ADM_INIT_PW}" autocomplete="new-password" name="ua-new-pw"></label>
      <label class="f small"><span>직위</span><input id="acc-pos" placeholder="예: 연구원" autocomplete="off"></label>
      <label class="f small"><span>내선번호</span><input id="acc-phone" placeholder="예: 041-623-0000" inputmode="tel" autocomplete="off" value="${esc((UNIV_CONTACT[fo]||{}).phone||'')}"></label>
      <label class="f small" style="grid-column:span 2"><span>오픈채팅 링크 <span class="muted">강사·학교 문의용</span></span><input id="acc-chat" placeholder="open.kakao.com/o/…" inputmode="url" autocomplete="off" value="${esc((UNIV_CONTACT[fo]||{}).chat||'')}"></label></div>
@@ -8455,6 +8455,16 @@ document.addEventListener('change',e=>{ const t=e.target, U=S&&S.ui; if(!t||!U||
   if(t.dataset.kbf){ const c=kbCfg(); kbSet({fratio:{...c.fratio,[t.dataset.kbf]:t.value.replace(/[^\d.]/g,'')}}); render(); return; }
   if(t.dataset.kba){ const c=kbCfg(); kbSet({alloc:{...c.alloc,[t.dataset.kba]:String(kbN(t.value)||'')}}); render(); return; }
 });
+/* 브라우저 자동 입력은 로그인 칸([data-login] 안)에서만. 나머지 칸(검색·입력)에 저장된 아이디가 들어가면 바로 지움 */
+(function(){ if(typeof document==='undefined'||window.__afGuard) return; window.__afGuard=1;
+  const st=document.createElement('style'); st.textContent='@keyframes afOn{from{outline-color:transparent}to{outline-color:transparent}}input:-webkit-autofill{animation:afOn 1ms}';
+  (document.head||document.documentElement).appendChild(st);
+  const off=el=>{ if(!el||el.closest('[data-login]')) return; const ty=(el.type||'').toLowerCase(); if(ty==='password'){ if(el.getAttribute('autocomplete')!=='new-password') el.setAttribute('autocomplete','new-password'); return; } if(!el.hasAttribute('autocomplete')||el.getAttribute('autocomplete')==='on') el.setAttribute('autocomplete','off'); };
+  document.addEventListener('animationstart',e=>{ if(e.animationName!=='afOn') return; const el=e.target; if(!el||el.closest('[data-login]')) return; if(el.value){ el.value=''; el.dispatchEvent(new Event('input',{bubbles:true})); } },true);
+  document.addEventListener('focusin',e=>{ const el=e.target; if(el&&el.tagName==='INPUT') off(el); },true);
+  const sweep=()=>document.querySelectorAll('input:not([data-af])').forEach(el=>{ el.setAttribute('data-af',''); off(el); });
+  try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
+  sweep(); })();
 /* ===== 타기관 배치 요청 양식: 프로그램 골라 양식 받기 → 강사 채워 올리기 → 학급ID로 맞춰 가배치
  * 학급은 학급ID로만 찾음. 강사: 휴대폰 → 이름. 명단에 없으면 타기관 강사로 새로 등록
  * 반영은 가배치(배치 확정 단계에서 관리자가 확인 후 확정). 새로 등록한 강사는 이름 · 휴대폰으로 강사 페이지에 로그인(처음 비밀번호 설정) */
@@ -10089,7 +10099,7 @@ function showUnivLogin(g, UJ, after) {
   const ok = r => { ADMIN_KEY = r.key; ADM_PRELOAD = r.data || null; try { sessionStorage.setItem(ADM_SS, r.key); } catch (e) {} try { if (!location.hash) location.hash = 'cons'; } catch (e) {} box.remove(); if (after) after(); };
   const draw = () => {
     const short = String(g.org).replace(/학교$/, '');
-    box.innerHTML = `<form class="admcard stack" autocomplete="on">
+    box.innerHTML = `<form class="admcard stack" autocomplete="on" data-login>
     <span class="logo-h" role="img" aria-label="호서대학교"></span>
     <div><h2>${esc(g.org)} 운영 점검</h2><div class="small muted" style="margin-top:4px">충남 1권역 앵커늘봄 컨소시엄 · ${esc(short)} 담당자 전용 접속</div></div>
     ${mode === 'in' ? `<label class="f">담당자<select id="uj-name">${g.admins.map(n => `<option>${esc(n)}</option>`).join('')}</select></label>
@@ -10137,7 +10147,7 @@ function showAdminLogin(pwSet, after, bizL) {
     /* 관리자 이름: 접속 링크 이름 → 이 컴퓨터에서 이 사업에 마지막으로 들어간 사람 → 목록 첫 사람 */
     let last = ''; try { last = localStorage.getItem('anc_admname_' + who) || ''; } catch (e) {}
     const pickN = b && b.admins.includes(AN) ? AN : b && b.admins.includes(last) ? last : '';
-    box.innerHTML = `<form class="admcard stack" autocomplete="on">
+    box.innerHTML = `<form class="admcard stack" autocomplete="on" data-login>
     <span class="logo-h" role="img" aria-label="호서대학교"></span>
     <div><h2>초등방과후 프로그램 운영 관리</h2></div>
     <label class="f">접속 구분<select id="adm-who">${pwSet || !master ? '' : ''}<option value="" ${master ? 'selected' : ''}>총괄 관리자 (모든 사업)</option>${bizL.map(x => `<option value="${x.k}" ${x.k === who ? 'selected' : ''}>${x.center} · ${x.name}</option>`).join('')}</select></label>
@@ -10195,7 +10205,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.233';
+const APP_VER = '11.234';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;

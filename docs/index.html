@@ -1437,7 +1437,17 @@ if(EMBED) document.documentElement.classList.add('embed');
 <script src="certtpl.js"></script>
 <script>
 // 버전: 고칠 때마다 날짜(와 같은 날 여러 번이면 -2, -3)를 바꿔 주세요
-var APP_VERSION = '2026.12.03-1';
+/* 브라우저 자동 입력은 로그인 칸([data-login] 안)에서만. 나머지 칸에 저장된 아이디가 들어가면 바로 지움 */
+(function(){ if(window.__afGuard) return; window.__afGuard=1;
+  var st=document.createElement('style'); st.textContent='@keyframes afOn{from{outline-color:transparent}to{outline-color:transparent}}input:-webkit-autofill{animation:afOn 1ms}';
+  (document.head||document.documentElement).appendChild(st);
+  function off(el){ if(!el||el.closest('[data-login]')) return; var ty=(el.type||'').toLowerCase(); if(ty==='password'){ if(el.getAttribute('autocomplete')!=='new-password') el.setAttribute('autocomplete','new-password'); return; } if(!el.hasAttribute('autocomplete')||el.getAttribute('autocomplete')==='on') el.setAttribute('autocomplete','off'); }
+  document.addEventListener('animationstart',function(e){ if(e.animationName!=='afOn') return; var el=e.target; if(!el||el.closest('[data-login]')) return; if(el.value){ el.value=''; el.dispatchEvent(new Event('input',{bubbles:true})); } },true);
+  document.addEventListener('focusin',function(e){ var el=e.target; if(el&&el.tagName==='INPUT') off(el); },true);
+  function sweep(){ var L=document.querySelectorAll('input:not([data-af])'); for(var i=0;i<L.length;i++){ L[i].setAttribute('data-af',''); off(L[i]); } }
+  try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
+  sweep(); })();
+var APP_VERSION = '2026.12.03-2';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -4488,7 +4498,7 @@ async function gateAsk(msg){
     document.body.appendChild(o);
     var bizL=[], who='', err=msg||'';
     try{ who=localStorage.getItem('anc_admwho')||''; }catch(e){}
-    function card(inner){ o.innerHTML='<form style="background:#fff;border:1px solid #ddd5d5;border-radius:14px;padding:26px 24px;width:100%;max-width:340px;box-shadow:0 6px 24px rgba(0,0,0,.08)">'
+    function card(inner){ o.innerHTML='<form data-login style="background:#fff;border:1px solid #ddd5d5;border-radius:14px;padding:26px 24px;width:100%;max-width:340px;box-shadow:0 6px 24px rgba(0,0,0,.08)">'
       +'<h2 style="margin:0 0 6px;font-size:18px;color:#7d1a1f">강사서류</h2>'
       +inner+'</form>'; return o.firstChild; }
     function draw(){
