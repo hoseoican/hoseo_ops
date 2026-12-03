@@ -2498,7 +2498,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.244';
+const LIB_VER = '11.245';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -3477,7 +3477,7 @@ function schClassTable(live){ const O=S.ui.schOpen=S.ui.schOpen||{}, W=schIsOut(
      <td class="pinst small">${schFin(r)&&r.inst?`${schInstLine(r.inst,'강사')}${r.asst?schInstLine(r.asst,'보조'):''}`:'<span class="muted">배치 전</span>'}</td>
      <td class="small nowrap"><span class="${bc}">${esc(bt)}</span></td>
      <td class="nowrap"><button class="btn sm" data-act="schrow" data-id="${r.id}" aria-expanded="${op}">${op?'접기 ▴':'자세히 ▾'}</button></td></tr>
-     ${op?`<tr class="sddet"><td colspan="5">${schoolCard(r,i+1,live.length)}<div class="sdfold"><button class="btn sm" data-act="schrow" data-id="${r.id}" data-fold="1">${esc(clsName(r))} 접기 ▴</button></div></td></tr>`:''}`; };
+     ${op?`<tr class="sddet"><td colspan="5">${(()=>{ try{ return schoolCard(r,i+1,live.length); }catch(err){ try{ console.error(err); }catch(_){} return `<div class="notice bad small">자세한 내용을 불러오지 못했습니다 (${esc(String(err&&err.message||err))}). 「예전 화면(모든 칸 펼쳐 보기)」에서 확인해 주세요.</div>`; } })()}<div class="sdfold"><button class="btn sm" data-act="schrow" data-id="${r.id}" data-fold="1">${esc(clsName(r))} 접기 ▴</button></div></td></tr>`:''}`; };
   const head=`<thead><tr><th>${W}</th><th>일정</th><th>강사</th><th>상태</th><th></th></tr></thead>`;
   if(live.length<=8) return `<div class="tw"><table class="sdtbl">${head}<tbody>${live.map(row).join('')}</tbody></table></div>`;
   const G={}, Gk=S.ui.schGrp=S.ui.schGrp||{}; live.forEach(r=>{ const k=(prog(r.prog)||{}).name||'기타'; (G[k]=G[k]||[]).push(r); });
@@ -3495,7 +3495,7 @@ function viewSchoolDone(o){ const {sch,rs,c,cFilled,orgBlock,kakaoBlock,headBloc
     ${!nTodo?`<div class="small">지금 하실 일은 없습니다. ${schNextMsg(rs)}</div>`:''}</div>`;
   const orgOpen=S.ui.orgOpen!=null?S.ui.orgOpen:(!cFilled||S.ui.cEdit);
   const sumTxt=[c.consent==='yes'?`담당자 ${c.name||'-'}`:'대표 연락처',fmtPhone(c.mobile||c.phone||''),c.addr||addrJoin(c),fcSch().kakao?(c.kakao?'카톡방 입장함':'카톡방 입장 전'):''].filter(Boolean).join(' · ');
-  const org=orgOpen?`<div class="stack sdorg" id="sdorg" style="gap:10px"><div class="row between" style="align-items:center"><h3>기관 정보${cFilled?'':' <span class="lv-crit small">입력 필요</span>'}</h3><button class="btn sm" data-act="orginfo" data-v="0">접기 ▴</button></div>${orgBlock}${kakaoBlock}<div class="sdfold"><button class="btn sm" data-act="orginfo" data-v="0">기관 정보 접기 ▴</button></div></div>`
+  const org=orgOpen?`<div class="stack sdorg" id="sdorg" style="gap:10px"><div class="row between" style="align-items:center"><h3>기관 정보${cFilled?'':` <span class="lv-crit small">${esc((cMissing(c).join(' · ')||'정보'))} 입력 필요</span>`}</h3><button class="btn sm" data-act="orginfo" data-v="0">접기 ▴</button></div>${orgBlock}${kakaoBlock}<div class="sdfold"><button class="btn sm" data-act="orginfo" data-v="0">기관 정보 접기 ▴</button></div></div>`
     :`<div class="panel sdsum"><span><b>기관 정보</b> <span class="small muted">${esc(sumTxt)}</span></span><button class="btn sm" data-act="orginfo" data-v="1">보기 · 수정</button></div>${fcSch().kakao&&!c.kakao?kakaoBlock:''}`;
   return `<div class="stack">${headBlock}${S.ui.schFull?'<div class="small" style="text-align:right"><button class="lnk" data-act="schfull" data-v="0">간단히 보기</button></div>':''}
    <div class="row between" style="align-items:flex-end"><div class="titled"><span class="emb" role="img" aria-label="호서대학교"></span><div><h2>${esc(sch)}</h2><div class="muted small">${esc(season().name)} 앵커늘봄 · 운영 대학 ${esc(orgs.join(' · ')||'호서대학교')} · ${live.length}${schIsOut()?'개 수업':'학급'}</div></div></div>
@@ -6090,11 +6090,14 @@ function schTodoItems(sch,rs,c,cFilled){ const live=rs.filter(r=>r.status!=='can
   const pro=live.filter(r=>r.status==='proposed').length; if(pro) T.push(['[data-act="accept"]','운영안 확인',`${W} ${pro}개 · 수락하거나 조정을 요청해 주세요`]);
   const ed=live.filter(r=>(r.adminEdits||[]).some(a=>!a.seen)).length; if(ed) T.push(['.adminedit','협의 후 수정 내용 확인',`${W} ${ed}개 · 바뀐 내용을 보고 「수정 내용 확인했습니다」를 눌러 주세요`]);
   const wt=live.filter(r=>r.status==='wait').length; if(wt) T.push(['[data-act="submit"]','제출하지 않은 '+W,`${wt}개 · 입력을 마치고 확인 완료 제출을 눌러 주세요`]);
-  if(!cFilled) T.push(['#cpanel','담당자 정보',`담당자 · ${schIsOut()?'기관':'학교'} 주소 · 개인정보 동의를 입력해 주세요`]);
+  if(!cFilled){ const ms=cMissing(c); T.push(['#cpanel','담당자 정보',ms.length?`${ms.join(' · ')} 입력이 필요합니다`:`담당자 · ${schIsOut()?'기관':'학교'} 주소 · 개인정보 동의를 입력해 주세요`]); }
   const fl=fillRows(rs).length, fa=fillAddrNeed(rs); if(fl||fa) T.push(['#fillbox','빠진 정보 입력',[fa?`${schIsOut()?'기관':'학교'} 주소`:'',fl?`${W} ${fl}개 학년`:''].filter(Boolean).join(' · ')]);
   if(!wt&&!costOk(c)) T.push(['#costcard','운영 조건 · 비용 안내 확인','새로 추가된 안내 항목에 체크해 주세요']);
   const gr=grRows(rs).filter(r=>!(r.sc&&r.sc.grAt)).length; if(gr) T.push(['#grpanel','학년 비율 입력',`${W} ${gr}개 · 확정 학생 수를 학년별로 입력해 주세요`]);
   return T; }
+const cMissing = c => { const g=k=>String((c||{})[k]||'').trim(), L=[]; if(!addrOk(c)) L.push(schIsOut()?'기관 주소':'학교 주소'); if(needArea()&&!areaOk(c)) L.push('지역 구분');
+  if(c.consent==='yes'){ if(!g('name')) L.push('담당자 이름'); if(!g('phone')) L.push('내선번호'); if(!g('mobile')) L.push('휴대폰번호'); if(!g('email')) L.push('이메일'); }
+  else if(c.consent==='no'){ if(!g('phone')) L.push('대표번호'); if(!g('email')) L.push('대표 이메일'); } else L.push('개인정보 동의'); return L; };
 const schTodoBtns = (T,from) => T.map(([go,l,d],i)=>`<button class="schtodo-i" data-act="todogo" data-go="${esc(go)}"><span class="tno">${(from||0)+i+1}</span><b>${esc(l)}</b><span class="small muted">${esc(d)}</span><span class="small" style="margin-left:auto;color:#89171A;white-space:nowrap">바로 가기 ›</span></button>`).join('');
 function schTodo(sch,rs,c,cFilled){ const T=schTodoItems(sch,rs,c,cFilled);
   if(!T.length) return '';
@@ -10485,7 +10488,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.244';
+const APP_VER = '11.245';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
