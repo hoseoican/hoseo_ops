@@ -1244,7 +1244,11 @@ const cleanPN = s => String(s??'').replace(PN_NUM,'').replace(PN_NUM,'').trim();
 const nkl = s => nk(cleanPN(s)).replace(/[^0-9a-z가-힣+#]/g,'');
 const progLoose = name => { const k=nk(name), l=nkl(name); return S.programs.find(p=>p.key===k||(p.aliases||[]).includes(k)||nk(p.name)===k)||(l?S.programs.find(p=>nkl(p.name)===l||nkl(p.key)===l||(p.aliases||[]).some(a=>nkl(a)===l)):null); };
 /* 강사 분야: 호서대 프로그램의 분야와 짝지어 배치 가능 프로그램을 정합니다 */
-const myFieldMap = () => { const m=new Map(); S.programs.filter(p=>p.org===MY_ORG).forEach(p=>{ const f=p.field||'기타'; if(!m.has(f)) m.set(f,[]); m.get(f).push(p); }); return m; };
+/* 분야 순서: 어디서든 분야별로 늘어놓을 때 이 순서 (창의과학 → 문화예술 → 체육 → 교과교육 → 기후환경 → 학교적응정서 → 인문사회, 나머지는 뒤) */
+const FIELD_ORD=['창의과학','문화예술','체육','교과교육','기후환경','학교적응','인문사회'];
+const fieldRank = f => { const t=String(f||'').replace(/[\s·・.,()]/g,''); const i=FIELD_ORD.findIndex(k=>t.startsWith(k)); return i<0?(t&&t!=='기타'&&t!=='분야없음'?90:99):i; };
+const fieldCmp = (a,b) => fieldRank(a)-fieldRank(b)||String(a||'').localeCompare(String(b||''),'ko');
+const myFieldMap = () => { const m=new Map(); S.programs.filter(p=>p.org===MY_ORG).sort((a,b)=>fieldCmp(a.field||'기타',b.field||'기타')||String(a.name).localeCompare(String(b.name),'ko')).forEach(p=>{ const f=p.field||'기타'; if(!m.has(f)) m.set(f,[]); m.get(f).push(p); }); return m; };
 const progsOfField = v => S.programs.filter(p=>p.org===MY_ORG&&nk(p.field)===nk(v));
 /* 강사 분야: 정해진 6가지(프로그램 목록과 따로 t.fields에 저장, 예전 강사는 프로그램에서 계산) */
 const INST_FIELDS=['창의과학','문화예술','체육','학교적응정서','교과교육','인문사회'];
@@ -2498,7 +2502,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.254';
+const LIB_VER = '11.255';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -4577,7 +4581,7 @@ function viewTeacher(){
     ${orgs.length>1?`<div class="tb-row"><span class="tb-l">운영 대학</span><div class="fchips">${orgs.map(o=>{ const on=f.orgs.includes(o), n=cnt('orgs',o); return `<button class="fchip org og${tOrgIdx(o)} ${on?'on':''}" data-act="tf" data-k="orgs" data-v="${esc(o)}" aria-pressed="${on}" ${!on&&!n?'disabled':''}><i class="odot"></i>${esc(orgShort(o))} <em>${n}</em></button>`; }).join('')}<span class="tb-hint">수업을 운영하는 대학</span></div></div>`:''}
     ${regions.length>1?`<div class="tb-row"><span class="tb-l">지역</span><div class="fchips">${chips('regions',regions.map(v=>[v,v==='__none'?'지역 미상':v]))}</div></div>`:''}
     <div class="tb-row"><span class="tb-l">요일</span><div class="fchips" title="고른 요일에만 수업이 있는 학급을 보여 줍니다">${[1,2,3,4,5].map(d=>{const on=f.dows.includes(d);return `<button class="fchip day ${on?'on':''}" data-act="tf" data-k="dows" data-v="${d}" aria-pressed="${on}">${DOWS[d]}</button>`;}).join('')}<span class="tb-hint">고른 요일에만 수업이 있는 학급</span></div></div>
-    <div class="tb-row"><span class="tb-l">분야</span><div class="fchips">${chips('fields',[...new Set(all.map(j=>prog(j.r.prog).field||'기타'))].sort((a,b)=>a.localeCompare(b,'ko')).map(v=>[v,v]))}</div></div>
+    <div class="tb-row"><span class="tb-l">분야</span><div class="fchips">${chips('fields',[...new Set(all.map(j=>prog(j.r.prog).field||'기타'))].sort(fieldCmp).map(v=>[v,v]))}</div></div>
     <div class="tb-row"><span class="tb-l">프로그램</span><div class="fchips">${chips('progs',[...new Set(all.map(j=>j.r.prog))].filter(k=>prog(k)).sort((a,b)=>prog(a).name.localeCompare(prog(b).name,'ko')).map(k=>[k,prog(k).name]))}</div></div>
     ${f.open?`
      <div class="tb-row"><span class="tb-l">시작 시각</span><div class="fchips">${chips('bands',TBANDS.map(b=>[b[0],b[1]]))}</div></div>
@@ -4821,14 +4825,14 @@ function instView(){ const f=S.ui.if||{}, q=String(f.q||'').trim().toLowerCase()
     &&(!f.region||t.region===f.region)&&(!f.field||fieldsOf(t).includes(f.field))&&(!f.kind||(f.kind==='-'?!T_KINDS.includes(tKind(t)):tKind(t)===f.kind))
     &&(!f.pin||(f.pin==='y'?tHasPin(t):!tHasPin(t)))&&(!f.flag||(IFLAGS.find(x=>x[0]===f.flag)||[0,0,()=>true])[2](t)));
   const k=S.ui.isort||'name', d=S.ui.idir==='desc'?-1:1, nm=(a,b)=>String(a.name).localeCompare(String(b.name),'ko');
-  const K={name:t=>t.name,region:t=>t.region||'',field:t=>fieldsOf(t).join(','),kind:t=>T_KINDS.indexOf(tKind(t))<0?9:T_KINDS.indexOf(tKind(t)),years:t=>t.years===''||t.years==null?-1:+t.years,pin:t=>tHasPin(t)?1:0,type:t=>t.isNew?(t.reviewed?1:2):0,apps:t=>S.rows.filter(r=>r.apps.some(a=>a.tid===t.id)).length,score:t=>tScoreOf(t).total}[k]||(t=>t.name);
+  const K={name:t=>t.name,region:t=>t.region||'',field:t=>Math.min(99,...fieldsOf(t).map(fieldRank)),kind:t=>T_KINDS.indexOf(tKind(t))<0?9:T_KINDS.indexOf(tKind(t)),years:t=>t.years===''||t.years==null?-1:+t.years,pin:t=>tHasPin(t)?1:0,type:t=>t.isNew?(t.reviewed?1:2):0,apps:t=>S.rows.filter(r=>r.apps.some(a=>a.tid===t.id)).length,score:t=>tScoreOf(t).total}[k]||(t=>t.name);
   return L.sort((a,b)=>{ const x=K(a), y=K(b); const c=typeof x==='number'?x-y:String(x).localeCompare(String(y),'ko'); return c?c*d:nm(a,b); }); }
 function loginFailsLoad(){ S.ui.lfails=[]; toast('서버에 연결된 실제 화면에서 확인할 수 있습니다'); render(); }
 function loginFailsHtml(){ const L=S.ui.lfails; if(!L) return '';
   return `<div class="conds" style="margin-top:8px"><div class="conds-h"><span>최근 강사 확인 실패 ${L.length}건</span><button class="btn sm" data-act="lfclose">닫기</button></div><div style="padding:8px 12px" class="stack small">
    <div class="muted">강사가 로그인할 때 「신청 대상이 아닙니다」가 나온 기록입니다. 원인을 보고 명단을 고치면 강사가 다시 로그인할 수 있습니다.</div>
    ${L.length?`<div class="tw"><table><thead><tr><th>시각</th><th>입력한 이름</th><th>입력한 연락처</th><th>원인 추정</th><th>명단의 비슷한 강사</th></tr></thead><tbody>${L.map(x=>`<tr class="${x.solved?'muted':''}"><td class="nowrap">${esc(x.at)}</td><td>${esc(x.name)}</td><td class="mono">${esc(prettyPhone(x.phone))}</td><td class="${x.solved?'lv-ok':'lv-warn'}">${esc(x.hint)}</td><td>${(x.cands||[]).map(c=>`<div>${esc(c.name)} <span class="mono">${esc(c.phone)}</span> <button class="btn sm" data-act="ieopen" data-t="${c.id}">수정</button></div>`).join('')||'<span class="muted">-</span>'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="muted">기록이 없습니다.</div>'}</div></div>`; }
-function instFilterBar(){ const f=S.ui.if||{}, T=S.instructors, regions=[...new Set(T.map(t=>t.region).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko')), fields=[...new Set(T.flatMap(fieldsOf))].sort((a,b)=>a.localeCompare(b,'ko'));
+function instFilterBar(){ const f=S.ui.if||{}, T=S.instructors, regions=[...new Set(T.map(t=>t.region).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko')), fields=[...new Set(T.flatMap(fieldsOf))].sort(fieldCmp);
   const flags=IFLAGS.filter(x=>x[0]!=='man'||manualUrl()), nOf=fn=>T.filter(fn).length;
   const SORTS=[['score','평가 점수'],['name','이름'],['region','지역'],['field','분야'],['kind','강사 유형'],['years','교육 경력'],['apps','이번 차수 신청 수'],['pin','비밀번호'],['type','구분']];
   const lab={region:'지역',field:'분야',kind:'유형',pin:'비밀번호',flag:'상태'}, show=(k,v)=>k==='flag'?((flags.find(x=>x[0]===v)||[])[1]||v):k==='pin'?(v==='y'?'설정':'미설정'):k==='kind'&&v==='-'?'유형 미입력':v;
@@ -6115,7 +6119,7 @@ function planLessonTable(rec){
 }
 /* 프로그램 고르기: 분야별로 묶고 이름순 */
 function planGroups(ps){ const m=new Map(), k=x=>String(x.field||'').trim()||'분야 없음';
-  ps.slice().sort((a,b)=>{ const fa=k(a), fb=k(b); if(fa!==fb){ if(fa==='분야 없음') return 1; if(fb==='분야 없음') return -1; return fa.localeCompare(fb,'ko'); } return String(a.name).localeCompare(String(b.name),'ko'); }).forEach(x=>{ const f=k(x); if(!m.has(f)) m.set(f,[]); m.get(f).push(x); });
+  ps.slice().sort((a,b)=>fieldCmp(k(a),k(b))||String(a.name).localeCompare(String(b.name),'ko')).forEach(x=>{ const f=k(x); if(!m.has(f)) m.set(f,[]); m.get(f).push(x); });
   return [...m]; }
 function planPanel(){
   const U=S.ui, ps=S.programs.filter(p=>p&&p.key);
@@ -8918,10 +8922,10 @@ function kbProgs(stu){ const IT=kitItems(), by={}; IT.forEach(x=>{ (by[x.pk]=by[
     const ret=L.filter(x=>x.ret).reduce((a,x)=>a+one(x),0), con=L.filter(x=>!x.ret).reduce((a,x)=>a+one(x),0);
     const sel=kitSel(p), ses=sel?sel.size:Math.max(0,...by[pk].map(x=>Math.max(0,...(kitSesNums(x.ses)||[0])))), rows=matchRows().filter(r=>r.prog===p.key&&r.status!=='cancel'&&isOut(r)===!!out);
     const asg=rows.filter(r=>r.inst), insts=new Set(asg.map(r=>r.inst));
-    return {pk,p,name:p.name,field:p.field||'기타',ret,con,per:ret+con,ses,rows:rows.length,asg:asg.length,insts:insts.size,noPrice:by[pk].some(x=>kitBuyOn(x,p)&&(x.price===''||x.price==null))}; }).filter(Boolean).sort((a,b)=>String(a.field).localeCompare(b.field,'ko')||a.name.localeCompare(b.name,'ko')); }
+    return {pk,p,name:p.name,field:p.field||'기타',ret,con,per:ret+con,ses,rows:rows.length,asg:asg.length,insts:insts.size,noPrice:by[pk].some(x=>kitBuyOn(x,p)&&(x.price===''||x.price==null))}; }).filter(Boolean).sort((a,b)=>fieldCmp(a.field,b.field)||a.name.localeCompare(b.name,'ko')); }
 /* 전체 예산 배분: 프로그램별 비율 또는 분야별 비율(분야 안 프로그램은 똑같이). 비어 있으면 똑같이 */
 function kbShares(P,c){ const sh={};
-  if(c.basis==='field'){ const F=[...new Set(P.map(x=>x.field))], fr=F.map(f=>kbN(c.fratio[f])), fs=fr.reduce((a,b)=>a+b,0);
+  if(c.basis==='field'){ const F=[...new Set(P.map(x=>x.field))].sort(fieldCmp), fr=F.map(f=>kbN(c.fratio[f])), fs=fr.reduce((a,b)=>a+b,0);
     F.forEach((f,i)=>{ const inF=P.filter(x=>x.field===f), w=fs?fr[i]/fs:1/F.length; inF.forEach(x=>sh[x.pk]=w/inF.length); }); return {sh,sum:fs,keys:F}; }
   const r=P.map(x=>kbN(c.ratio[x.pk])), s=r.reduce((a,b)=>a+b,0); P.forEach((x,i)=>sh[x.pk]=s?r[i]/s:1/P.length); return {sh,sum:s,keys:P.map(x=>x.pk)}; }
 function kbRows(){ const c=kbCfg(), stu=Math.max(1,kbN(c.stu)||20), A=kbProgs(stu), ex=c.excl||{}, P=A.filter(x=>!ex[x.pk]), total=kbN(c.total), S0=P.length?kbShares(P,c):{sh:{},sum:0,keys:[]}, std=kbN(c.std);
@@ -9159,13 +9163,13 @@ function devEditTools(r,L){ const u=S.ui, bi=x=>{ const t=progLK(x), o=[]; for(l
 function devPanel(){ const u=S.ui, L=devRecs(), f=u.devF||{}, IT=kitItems();
   const kitN=k=>IT.filter(x=>x.pk===k).length, kitChk=k=>IT.filter(x=>x.pk===k&&x.chk).length;
   const miss=r=>DEV_DOCS.filter(([d])=>!(r.docs||{})[d]).map(([,l])=>l);
-  const univs=[...new Set(L.map(r=>r.univ).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko')), fields=[...new Set(L.map(r=>r.field).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko'));
+  const univs=[...new Set(L.map(r=>r.univ).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko')), fields=[...new Set(L.map(r=>r.field).filter(Boolean))].sort(fieldCmp);
   const flags=[['miss','자료 미비',r=>r.stage!=='삭제'&&miss(r).length>0],['rv','검토 미완료',r=>r.stage!=='삭제'&&!/완료/.test((r.review||{}).state||'')],...DEV_DOCS.map(([d,l])=>['no-'+d,l+' 없음',r=>r.stage!=='삭제'&&!(r.docs||{})[d]])];
   const q=String(f.q||'').trim().toLowerCase();
   const Y=String(csYear()), mgOk=r=>!f.mg||(f.mg==='cur'?devKindY(r,Y)!=='기존 운영':devKindY(r,Y)===f.mg);
   let V=L.filter(r=>mgOk(r)&&(!f.stage||r.stage===f.stage)&&(!f.univ||r.univ===f.univ)&&(!f.field||r.field===f.field)&&(!f.year||String(r.year||'')===f.year)&&(!f.flag||flags.find(x=>x[0]===f.flag)[2](r))&&(!q||[r.name,r.dev,r.liaison,r.memo,r.note,r.year].join(' ').toLowerCase().includes(q)));
   const UO=['호서대','상명대','유원대','단국대','연암대','대학연합'], uo=x=>{ const i=UO.indexOf(x); return i<0?99:i; };
-  V=V.sort((a,b)=>uo(a.univ)-uo(b.univ)||String(a.field).localeCompare(String(b.field),'ko')||a.name.localeCompare(b.name,'ko'));
+  V=V.sort((a,b)=>uo(a.univ)-uo(b.univ)||fieldCmp(a.field,b.field)||a.name.localeCompare(b.name,'ko'));
   const SO=u.devSort||{}, sv={univ:r=>String(uo(r.univ)).padStart(3,'0')+(r.univ||''),field:r=>r.field||'',name:r=>r.name,dev:r=>r.dev||'',stage:r=>String(DEV_STAGES.indexOf(r.stage)),rv:r=>String(+((r.review||{}).score)||0).padStart(4,'0'),year:r=>String(r.year||'')};
   if(SO.k&&sv[SO.k]) V=V.slice().sort((a,b)=>(SO.d||1)*sv[SO.k](a).localeCompare(sv[SO.k](b),'ko',{numeric:true}));
   const devTh=(k,l)=>`<th class="enh-th ${SO.k===k?'on':''}" data-act="devsort" data-k="${k}" tabindex="0" title="눌러서 정렬 (다시 누르면 반대로)">${l}${k==='dev'?' '+qt(['이름에 마우스를 올리면 소통 담당자']):''} <span class="small">${SO.k===k?(SO.d<0?'▼':'▲'):'↕'}</span></th>`;
@@ -10739,7 +10743,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.254';
+const APP_VER = '11.255';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
