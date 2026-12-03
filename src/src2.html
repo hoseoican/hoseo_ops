@@ -2487,7 +2487,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.248';
+const LIB_VER = '11.249';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -2666,7 +2666,8 @@ function viewBoard(){
      <label class="row small" style="margin-top:6px"><input type="checkbox" id="up-fixed" ${curBiz()!=='anchor'?'checked':''}> <b>이미 확정된 운영현황</b>입니다 · 학교 확인 단계 없이 바로 「운영 확정」(강사 배치 단계)으로 ${qt(['학교 확인·제출·검토를 건너뜀','검토 · 매칭에서 바로 강사 화면에 공개할 수 있음','학교 링크·접속 승인은 나중에도 쓸 수 있음'])}</label>
      <label class="row small" style="margin-top:6px"><input type="checkbox" id="up-reset" ${u.pending.resetContacts!==false?'checked':''}> ${u.pending.out?'기관':'학교'} 담당자 정보(연락처·동의·카톡방 입장)도 비우기 (새 차수라면 권장)</label>
      <div class="row" style="margin-top:8px"><button class="btn pri sm" data-act="up-ok">${u.pending.out?'학교밖 목록 바꾸기':'새로 시작'}</button><button class="btn sm" data-act="up-no">취소</button></div></div>`:''}
-  ${pageHead(`${season().name}${O?' · 학교밖':''} · 호서대 운영 ${rows.length}학급 · 학교 ${schools.length}곳${others?` · 타대학 배분 ${others}건`:''}${(O?S.fileOut:S.file)?` · 원본 ${O?S.fileOut:S.file}`:''}`,'운영현황',(S.adminOrg&&!O?'':`<label class="btn" for="up">${O?'학교밖 운영현황 업로드':curBiz()==='anchor'?'교육청 목록 업로드':'운영현황 업로드'}</label><input id="up" type="file" accept=".xlsx,.xls" hidden><button class="btn" data-act="man-open" data-out="${O?1:0}">학급 직접 추가</button>`)+qt([(O?'학교밖 운영현황':curBiz()==='anchor'?'교육청 목록':'운영현황')+' 업로드 → 접속 승인 · 링크 전달 → 학교 확인 · 제출 → 검토 · 매칭','링크 전달: 「3 접속 승인」 또는 「학교 확인 대기」 단계의 확인 요청','학교가 제출하면 「4 검토 · 매칭」에서 검토']))}
+  ${pageHead(`${season().name}${O?' · 학교밖':''} · 호서대 운영 ${rows.length}학급 · 학교 ${schools.length}곳${others?` · 타대학 배분 ${others}건`:''}${(O?S.fileOut:S.file)?` · 원본 ${O?S.fileOut:S.file}`:''}`,'운영현황',(S.adminOrg&&!O?'':`<label class="btn" for="up">${O?'학교밖 운영현황 업로드':curBiz()==='anchor'?'교육청 목록 업로드':'운영현황 업로드'}</label><input id="up" type="file" accept=".xlsx,.xls" hidden><button class="btn" data-act="man-open" data-out="${O?1:0}">학급 직접 추가</button>`)+`<button class="btn ${u.finOpen?'pri':''}" data-act="finopen">최종 인원</button>`+qt([(O?'학교밖 운영현황':curBiz()==='anchor'?'교육청 목록':'운영현황')+' 업로드 → 접속 승인 · 링크 전달 → 학교 확인 · 제출 → 검토 · 매칭','링크 전달: 「3 접속 승인」 또는 「학교 확인 대기」 단계의 확인 요청','학교가 제출하면 「4 검토 · 매칭」에서 검토']))}
+  ${u.finOpen?finPanel(O):''}
   ${O||noScope()?outRulesPanel():''}
   ${!SR.length?sheetPeekPanel(O):''}
   ${(()=>{const n=joinReqs().filter(q=>q.status==='pending'&&nameInScope(q.school)).length;return n?`<div class="notice">학교 접속 신청 <b>${n}건</b>이 승인을 기다리고 있습니다. <button class="btn sm" data-act="gojoin">접속 승인으로 가기</button></div>`:'';})()}
@@ -3258,16 +3259,16 @@ function costCard(rs,open){ const c=contactOf(S.ui.school), a=costAckOf(c), cn=c
   return `<details class="panel" id="costcard" ${(S.ui.costOpen!=null?S.ui.costOpen:!ok)?'open':''}><summary class="row between" style="cursor:pointer;list-style:none;align-items:center"><span><b style="color:var(--ink,#222)">학교에서 하실 일</b>${ok?'':' <span class="lv-crit small">확인 필요</span>'} <span class="small muted">· ${esc(todo)}</span></span><span class="small" style="color:#89171A;font-weight:600;white-space:nowrap">운영 조건 · 비용 안내 <span class="cc-arr"></span></span></summary><div class="stack" style="gap:10px;margin-top:10px">${inner}<div class="sdfold"><button class="btn sm" data-act="costfold">접기 ▴</button></div></div></details>`; }
 /* 방학집중형 학년 비율: 수업 개시 7일 전부터(시작 뒤에도 입력 전이면) 학교가 학년별 인원 입력. r.sc.gr = {1..6: 숫자}, r.sc.grAt */
 /* 인원 이력: 신청(원본 예상 인원) → 제출(기관이 처음 입력) → 확정(운영 직전 재입력) */
-const cntNote = r => { const sc=r.sc||{}; if(!sc.cntAt) return ''; const sub=sc.countSub!=null&&sc.countSub!==''?sc.countSub:''; return ` <span class="chip ok sm" title="신청 ${esc(String(r.expected??'-'))}명 · 제출 ${esc(sub||'-')}명 · 확정 ${esc(String(sc.count))}명 (${esc(sdMd(sc.cntAt))} 입력)">확정</span>${sub&&sub!==String(sc.count)?` <span class="small muted">(제출 ${esc(sub)})</span>`:''}`; };
+const cntNote = r => { const sc=r.sc||{}, f=finOf(r); if(f) return ` <span class="chip ok sm" title="신청 ${esc(String(r.expected??'-'))}명 · 제출 ${esc(String(sc.countSub??sc.count??'-'))}명 · 확정 ${esc(String(sc.count??'-'))}명 · 최종 ${esc(String(f.n))}명${f.multi!=null&&f.multi!==''?` (다문화 ${esc(String(f.multi))})`:''} · ${f.src==='doe'?'도교육청':'출결 사이트'} ${esc(sdMd(f.at))}">최종 ${esc(String(f.n))}</span>`; if(!sc.cntAt) return ''; const sub=sc.countSub!=null&&sc.countSub!==''?sc.countSub:''; return ` <span class="chip ok sm" title="신청 ${esc(String(r.expected??'-'))}명 · 제출 ${esc(sub||'-')}명 · 확정 ${esc(String(sc.count))}명 (${esc(sdMd(sc.cntAt))} 입력)">확정</span>${sub&&sub!==String(sc.count)?` <span class="small muted">(제출 ${esc(sub)})</span>`:''}`; };
 const cntAsked = r => !!msOf(r.school,'cnt');
 const cntDone = r => !!(r.sc&&(r.sc.cntAt||r.sc.grAt));
 const grRows = rs => { const g=bizRule().grade, t=grToday(); return rs.filter(r=>['confirmed','proposed','fixed','recruit','final'].includes(r.status)&&r.start&&((g&&grDays(t,r.start)<=g.days)||cntAsked(r))); };
-const grStat = gr => { const g=bizRule().grade||{lo:[1,2],max:50}; let lo=0, all=0; for(let i=1;i<=6;i++){ const n=+((gr||{})[i])||0; all+=n; if(g.lo.includes(i)) lo+=n; } const pct=all?Math.round(lo/all*1000)/10:0; return {lo,all,pct,bad:!!all&&pct>=g.max}; };
+const grStat = gr => { if(gr&&gr.t!=null&&gr.t!=='') return {lo:0,all:+gr.t||0,pct:0,bad:false}; const g=bizRule().grade||{lo:[1,2],max:50}; let lo=0, all=0; for(let i=1;i<=6;i++){ const n=+((gr||{})[i])||0; all+=n; if(g.lo.includes(i)) lo+=n; } const pct=all?Math.round(lo/all*1000)/10:0; return {lo,all,pct,bad:!!all&&pct>=g.max}; };
 function grPanel(rs){ const L=grRows(rs); if(!L.length) return ''; const g0=bizRule().grade, g=g0||{lo:[],max:101}, D=S.ui.grDraft=S.ui.grDraft||{}, n0=L.filter(r=>!cntDone(r)).length;
   return `<div class="panel stack" id="grpanel" style="gap:10px;border-color:#EFD9A8"><div><h3>확정 인원 입력 ${n0?`<span class="lv-crit small">${n0}개 입력 전</span>`:'<span class="lv-ok small">모두 입력함</span>'}</h3><div class="small muted">운영 직전에 확정된 학생 수를 학년별로 숫자만 입력해 주세요(이름은 받지 않습니다). 인원 증빙과 교구재 준비 수량에 씁니다.${g0?` 1~2학년이 ${g0.max}% 이상이면 운영할 수 없습니다(운영하면 환수 대상).`:''}</div></div>
    ${L.map(r=>{ const cur=D[r.id]||r.sc.gr||{}, st=grStat(cur), dd=grDays(grToday(),r.start);
      return `<div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px"><div class="row between" style="gap:8px;flex-wrap:wrap"><b>${esc((prog(r.prog)||{}).name||'')} <span class="muted" style="font-weight:400">· ${esc(clsName(r))}${r.expected?` · 예상 ${esc(String(r.expected))}명`:''}</span></b><span class="small ${cntDone(r)?'muted':'lv-warn'}">${md(r.start)} 수업 개시 · ${dd>0?'D-'+dd:dd===0?'오늘':'시작함'}${cntDone(r)?` · ${esc(sdMd(r.sc.cntAt||r.sc.grAt))} 입력함`:' · 입력 전'}</span></div>
-      <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:8px 0">${[1,2,3,4,5,6].map(i=>`<label class="small" style="text-align:center;${g.lo.includes(i)?'color:#A32D2D':''}">${i}학년<input data-grr="${r.id}" data-gi="${i}" type="text" inputmode="numeric" maxlength="3" autocomplete="off" value="${esc(cur[i]??'')}" style="width:100%;text-align:center"></label>`).join('')}</div>
+      ${isOut(r)?`<div class="row" style="gap:8px;align-items:center;margin:8px 0"><label class="small">확정 인원(총원)<input data-grr="${r.id}" data-gi="t" type="text" inputmode="numeric" maxlength="3" autocomplete="off" value="${esc(cur.t??(r.sc.cntAt?r.sc.count:''))}" style="width:90px;text-align:center;margin-left:6px"></label><span class="small muted">명 · 학년: ${esc(rowGrade(r)||'-')}</span></div>`:`<div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:8px 0">${[1,2,3,4,5,6].map(i=>`<label class="small" style="text-align:center;${g.lo.includes(i)?'color:#A32D2D':''}">${i}학년<input data-grr="${r.id}" data-gi="${i}" type="text" inputmode="numeric" maxlength="3" autocomplete="off" value="${esc(cur[i]??'')}" style="width:100%;text-align:center"></label>`).join('')}</div>`}
       <div class="row between" style="gap:8px;flex-wrap:wrap"><span class="small" id="grs-${r.id}">${grSum(st)}</span><button class="btn sm pri" data-act="grsave" data-id="${r.id}">저장</button></div></div>`; }).join('')}</div>`; }
 const grSum = st => !st.all?'<span class="muted">학년별 인원을 입력해 주세요</span>':bizRule().grade?`전체 <b>${st.all}명</b> · 1~2학년 ${st.lo}명 = <b>${st.pct}%</b> ${st.bad?'<span class="lv-crit">· 운영 불가 기준</span>':'<span class="lv-ok">· 조건 충족</span>'}`:`확정 인원 전체 <b>${st.all}명</b>`;
 const grUpd = id => { const el=document.getElementById('grs-'+id); if(!el) return; const st=grStat((S.ui.grDraft||{})[id]); el.innerHTML=grSum(st); };
@@ -3444,6 +3445,114 @@ function fillPanel(rs){
        ${d.gk==='mix'?`<span class="row" style="gap:4px;align-items:center;white-space:nowrap"><input data-gf="ga" data-r="${r.id}" type="text" inputmode="numeric" maxlength="1" autocomplete="off" min="1" max="5" value="${esc(d.ga)}" placeholder="1" style="width:56px" aria-label="시작 학년">학년 ~<input data-gf="gb" data-r="${r.id}" type="text" inputmode="numeric" maxlength="1" autocomplete="off" min="2" max="6" value="${esc(d.gb)}" placeholder="3" style="width:56px" aria-label="끝 학년">학년</span>`:''}</div>${bad?'<div class="small lv-warn">앞 학년이 뒤 학년보다 작게 입력해 주세요</div>':''}</td></tr>`; }).join('')}</tbody></table></div>`:''}
    <div class="row"><button class="btn pri sm" data-act="gfill">입력 내용 저장</button></div></div>`;
 }
+/* ===== 최종 인원: 운영이 끝난 뒤 확인된 수강 인원 · 다문화 인원(학급별). r.fin = {n, multi, src:'doe'|'att'|'manual', at, file}
+   학교: 도교육청 「수강 인원 조사」 양식으로 보내고, 취합 파일을 올리면 순번으로 학급을 찾아 반영.
+   학교밖: 출결 사이트에서 받은 기관 · 프로그램별 수혜 인원 엑셀을 올리면 열을 맞춰 반영(양식 미정 → 열 맞추기). 우선순위 최종 → 확정 → 제출 → 신청 */
+const finOf = r => (r&&r.fin&&r.fin.n!=null&&r.fin.n!=='')?r.fin:null;
+const stuNow = r => { const f=finOf(r); return f?+f.n||0:(+((r.sc||{}).count)||+r.expected||0); };
+const finEnded = r => r.status!=='cancel'&&r.end&&r.end<grToday();
+const maskNm = v => { const s=String(v||'').trim(); if(s.length<2) return s; if(s.length===2) return s[0]+'O'; return s[0]+'O'.repeat(s.length-2)+s[s.length-1]; };
+const FIN_HEAD = ['순번','운영기관','지역1','지역2','학교명','시기','교실명/위치','담당자','프로그램명','분야','총차시','학년','시작일','종료일','요일','시작시간','종료시간','강사명','수강 인원','다문화 학생수'];
+const finTerm = () => { const n=season().name||''; return /여름/.test(n)?'하계':/겨울/.test(n)?'동계':/1학기/.test(n)?'1학기':/2학기/.test(n)?'2학기':n; };
+function finRowVals(r){ const p=prog(r.prog)||{}, c=(S.contacts||{})[r.school]||{}, rg=regionParts(r), t=S.instructors.find(x=>x.id===r.inst), f=finOf(r);
+  const dt=v=>{ const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})/); return m?new Date(Date.UTC(+m[1],+m[2]-1,+m[3])):''; }, tm=v=>v==null?'':v/1440;
+  return [r.no!=null&&String(r.no).trim()!==''&&!isNaN(+r.no)?+r.no:(r.no||''),orgFullName(orgOfRow(r))||'',rg[0]||'충남',rg[1]||r.region||'',r.school,finTerm(),r.sc.room||r.room||'',maskNm(c.name),p.name||'',p.field||'',rowHrs(r)||r.total||'',rowGrade(r)||'',dt(r.start),dt(r.end),daysTxt(r.days||[]),tm(r.ts),tm(r.te),schFin(r)&&t?maskNm(t.name):'',f?+f.n:'',f&&f.multi!=null&&f.multi!==''?+f.multi:'']; }
+/* 도교육청 「수강 인원 조사」 양식: 지역2(천안 · 아산 …)마다 시트, 노란 칸 = 수강 인원 · 다문화 학생수 */
+async function finDoeXlsx(L,name){ if(!window.ExcelJS||!ExcelJS.Workbook){ toast('엑셀 도구를 불러오는 중입니다. 잠시 후 다시 눌러 주세요.'); return; }
+  L=L.filter(r=>r.status!=='cancel'&&!isOut(r)); if(!L.length){ toast('양식에 넣을 학급이 없습니다'); return; }
+  const wb=new ExcelJS.Workbook(), F='맑은 고딕', yr=String((season().k||'').match(/\d{4}/)||[new Date().getFullYear()]), title=`${yr}학년도 ${/여름/.test(season().name)?'여름방학':/겨울/.test(season().name)?'겨울방학':season().name} 앵커 늘봄학교 고도화 수강 인원 조사`;
+  const box={top:{style:'thin'},left:{style:'thin'},bottom:{style:'thin'},right:{style:'thin'}}, fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
+  const by={}; L.forEach(r=>{ const k=String(regionParts(r)[1]||r.region||'기타').replace(/[시군구]$/,'')||'기타'; (by[k]=by[k]||[]).push(r); });
+  Object.keys(by).sort((a,b)=>a==='천안'?-1:b==='천안'?1:a.localeCompare(b,'ko')).forEach(k=>{ const R=by[k].slice().sort((a,b)=>srcIdx(a)-srcIdx(b)||rowNoN(a)-rowNoN(b)), ws=wb.addWorksheet(k);
+    ws.columns=[5.25,10.6,7.6,13,19.3,9,19.8,9.4,31.8,13,8.3,13,12.3,13,12.6,9.3,13,13,13.4,15.1].map(w=>({width:w}));
+    ws.mergeCells(1,1,1,20); const t=ws.getCell(1,1); t.value=title; t.font={name:F,size:16,bold:true}; t.alignment={horizontal:'center',vertical:'middle'}; ws.getRow(1).height=32;
+    const H=ws.getRow(2); FIN_HEAD.forEach((h,i)=>{ const c=H.getCell(i+1); c.value=h; c.font={name:F,size:10,bold:true}; c.alignment={horizontal:'center',vertical:'middle',wrapText:true}; c.fill=fill(i>=18?'FFFFFF00':'FFF2F2F2'); c.border=box; }); H.height=24;
+    R.forEach((r,j)=>{ const row=ws.getRow(3+j); finRowVals(r).forEach((v,i)=>{ const c=row.getCell(i+1); c.value=v===''?null:v; c.font={name:F,size:10}; c.border=box; c.alignment={horizontal:[4,6,8].includes(i)?'left':'center',vertical:'middle'};
+      if(i===12||i===13) c.numFmt='yyyy-mm-dd'; if(i===15||i===16) c.numFmt='h:mm'; if(i>=18) c.fill=fill('FFFFFF00'); }); });
+    const tr=3+R.length, T=ws.getRow(tr); T.getCell(18).value='합계'; T.getCell(19).value={formula:`SUM(S3:S${tr-1})`}; T.getCell(20).value={formula:`SUM(T3:T${tr-1})`}; [18,19,20].forEach(i=>{ const c=T.getCell(i); c.font={name:F,size:10,bold:true}; c.border=box; c.alignment={horizontal:'center'}; });
+    ws.mergeCells(tr+1,1,tr+1,20); const n=ws.getCell(tr+1,1); n.value='<작성 시 유의사항>\n‣ 노란 음영처리된 부분의 데이터 기재 요망\n‣ 진행한 모든 학급에 대한 인원 기재 (동일 학생이 여러 프로그램 참여 시 각각 기재)\n‣ 해당 학급에 다문화 학생 인원에 대한 체크 요망\n‣ 행 추가 필요 시 해당 셀 복사하여 사용\n‣ 순번 변경 금지'; n.font={name:F,size:10}; n.alignment={wrapText:true,vertical:'top'}; ws.getRow(tr+1).height=96;
+    ws.views=[{state:'frozen',ySplit:2}]; });
+  const buf=await wb.xlsx.writeBuffer(), fn=name||`${title}.xlsx`, blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), msg={set textContent(v){ toast(v); }};
+  if(typeof downloadBlob==='function') return downloadBlob(blob,fn,msg);
+  const dl=window.claude?await window.claude.use('downloads'):null; if(!dl){ msg.textContent='이 화면에서는 파일 저장을 쓸 수 없습니다.'; return; }
+  try{ await dl.save({filename:fn,data:blob}); msg.textContent='저장했습니다.'; }catch(e){ msg.textContent='저장하지 못했습니다.'; } }
+/* 올린 파일 읽기: 머리글 줄을 찾아 열을 맞춤. 도교육청 양식(순번 · 수강 인원)이면 자동, 아니면 열 맞추기 */
+const FIN_ROLES = [['no','순번'],['school','학교 · 기관명'],['prog','프로그램명'],['room','교실 · 장소'],['start','시작일'],['n','수강(수혜) 인원'],['multi','다문화 인원']];
+const finNorm = v => String(v??'').replace(/[\s()·.\-_/]/g,'').toLowerCase();
+function finGuess(h){ const H=h.map(finNorm), f=(...ks)=>H.findIndex(x=>x&&ks.some(k=>x.includes(k))), m={};
+  m.no=H.findIndex(x=>x==='순번'||x==='연번'||x==='번호'); m.school=f('학교명','신청기관명','기관명','시설명','센터명'); if(m.school<0) m.school=H.findIndex(x=>x&&x.includes('기관')&&!x.includes('운영')); m.prog=f('프로그램'); m.room=f('교실명','교실','장소','위치'); m.start=f('시작일','시작');
+  m.multi=f('다문화'); m.n=H.findIndex((x,i)=>i!==m.multi&&x&&['수강인원','수혜인원','참여인원','실인원','인원수','최종인원','수강','수혜','인원'].some(k=>x.includes(k)));
+  const map=h.map(()=> ''); Object.entries(m).forEach(([k,i])=>{ if(i>=0&&!map[i]) map[i]=k; }); return map; }
+function finRead(buf,file){ const wb=XLSX.read(buf,{type:'array',cellDates:true}); let best=null;
+  wb.SheetNames.forEach(sn=>{ const aoa=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:''}); for(let i=0;i<Math.min(12,aoa.length);i++){ const h=(aoa[i]||[]).map(String), mp=finGuess(h), sc=mp.filter(Boolean).length+(mp.includes('n')?3:0)+(/총괄/.test(sn)?2:0);
+    if(mp.includes('n')&&(!best||sc>best.sc)) best={sn,aoa,hr:i,h,map:mp,sc}; } });
+  if(!best) throw new Error('인원 열(수강 인원 · 수혜 인원 등)을 찾지 못했습니다. 머리글이 있는 엑셀인지 확인해 주세요.');
+  const data=best.aoa.slice(best.hr+1).filter(r=>r.some(v=>String(v).trim())&&!/합계|유의사항/.test(r.join(' ')));
+  return {file,sheet:best.sn,head:best.h,map:best.map,data,step:best.map.includes('no')&&best.map.includes('n')?'match':'map',pick:{},scope:'mine'}; }
+const finCol = (B,k) => B.map.indexOf(k);
+const finCell = (B,row,k) => { const i=finCol(B,k); return i<0?'':row[i]; };
+const finIso = v => { if(v instanceof Date&&!isNaN(v)) return `${v.getFullYear()}-${String(v.getMonth()+1).padStart(2,'0')}-${String(v.getDate()).padStart(2,'0')}`; const m=String(v||'').match(/(\d{4})[.\-/]\s*(\d{1,2})[.\-/]\s*(\d{1,2})/); return m?`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`:''; };
+function finFind(B,row){ const pool=S.rows.filter(r=>inScope(r)&&r.status!=='cancel');
+  const no=String(finCell(B,row,'no')).trim().replace(/\.0+$/,''); if(no){ const L=pool.filter(r=>String(r.no??'').trim().replace(/\.0+$/,'')===no); if(L.length===1) return L; }
+  const sch=nk(finCell(B,row,'school')), pg=nk(finCell(B,row,'prog')), rm=finNorm(finCell(B,row,'room')), st=finIso(finCell(B,row,'start'));
+  let L=pool.filter(r=>sch&&(nk(r.school)===sch||nk(shortSch(r.school))===sch||nk(r.school).includes(sch)||sch.includes(nk(shortSch(r.school)))));
+  if(pg){ L=L.filter(r=>{ const p=nk((prog(r.prog)||{}).name||''); return p===pg||p.includes(pg)||pg.includes(p); }); }
+  if(L.length>1&&rm){ const L2=L.filter(r=>finNorm(r.sc.room||r.room).includes(rm)||rm.includes(finNorm(r.sc.room||r.room))); if(L2.length) L=L2; }
+  if(L.length>1&&st){ const L2=L.filter(r=>r.start===st); if(L2.length) L=L2; }
+  return L; }
+const finNum = v => { const t=String(v??'').replace(/[^\d.]/g,''); return t===''?null:Math.round(+t); };
+function finBuild(B){ const used=new Set();
+  return B.data.map((row,i)=>{ const C=finFind(B,row), pk=B.pick[i], r=pk?S.rows.find(x=>x.id===pk):(C.length===1?C[0]:null), n=finNum(finCell(B,row,'n')), mu=finNum(finCell(B,row,'multi'));
+    const o={i,row,C,r,n,multi:mu,src:[finCell(B,row,'school'),finCell(B,row,'prog'),finCell(B,row,'room')].filter(x=>String(x).trim()).join(' · ')||`줄 ${i+1}`};
+    if(n==null){ o.st='skip'; o.msg='인원 없음'; return o; }
+    if(!r){ o.st=C.length>1?'amb':'nf'; o.msg=C.length>1?`학급 ${C.length}개 중 고르기`:'학급을 찾지 못함'; return o; }
+    if(used.has(r.id)){ o.st='dup'; o.msg='같은 학급이 위에 있음'; return o; } used.add(r.id);
+    const mine=orgOfRow(r)===MY_ORG||(!S.adminOrg&&/호서/.test(orgOfRow(r)));
+    if(B.scope==='mine'&&!mine){ o.st='other'; o.msg=`${orgShort(orgOfRow(r))} 학급 · 건너뜀`; return o; }
+    const cur=stuNow(r), f=finOf(r); o.cur=cur; o.diff=cur?Math.abs(n-cur)/cur:0;
+    o.st=f&&+f.n===n&&(f.multi??'')===(mu??'')?'same':o.diff>=0.3?'warn':'ok'; o.msg=o.st==='same'?'이미 같은 값':o.st==='warn'?`확정 인원 ${cur}명과 차이 큼`:f?`${f.n}명 → ${n}명`:'반영';
+    return o; }); }
+const FIN_ST = {ok:['반영','lv-ok'],warn:['확인 필요','lv-warn'],same:['같음','muted'],skip:['인원 없음','muted'],nf:['못 찾음','lv-crit'],amb:['고르기','lv-warn'],dup:['중복','muted'],other:['타대학','muted']};
+const finGo = o => o.r&&['ok','warn'].includes(o.st);
+function finPanel(O){ const u=S.ui, B=u.fin;
+  const L=myRows().filter(r=>finEnded(r)), done=L.filter(finOf), miss=L.filter(r=>!finOf(r)), sum=k=>done.reduce((a,r)=>a+(+(r.fin[k])||0),0);
+  const head=`<div class="row between" style="align-items:center"><div class="row" style="gap:8px;align-items:center"><h3>운영 종료 · 최종 인원</h3>${qt(O?['출결 사이트에서 받은 기관 · 프로그램별 수혜 인원 엑셀을 올리면 열을 맞춰 학급마다 반영','출석부에 한 번이라도 오른 학생 = 수혜 학생']:['도교육청 「수강 인원 조사」 양식을 내려받아 보내고, 취합 파일을 올리면 순번으로 학급을 찾아 반영','수강 인원 · 다문화 학생수 모두 반영'])}</div><button class="btn sm" data-act="finx">닫기</button></div>`;
+  const stat=`<div class="row small" style="gap:14px;flex-wrap:wrap"><span>운영 종료 <b>${L.length}</b>학급</span><span class="lv-ok">최종 인원 입력 <b>${done.length}</b></span><span class="${miss.length?'lv-crit':'muted'}">미입력 <b>${miss.length}</b></span><span>최종 수강 인원 합계 <b>${sum('n')}</b>명</span><span>다문화 <b>${sum('multi')}</b>명</span></div>`;
+  const acts=`<div class="row" style="gap:6px;flex-wrap:wrap">${O?'':`<button class="btn" data-act="findoexls">도교육청 수강 인원 조사 양식 받기</button>`}<label class="btn pri" for="fin-file">${O?'출결 사이트 수혜 인원 파일 올리기':'도교육청 취합 파일 올리기'}</label><input id="fin-file" type="file" accept=".xlsx,.xls,.csv" hidden></div>`;
+  let body='';
+  if(B&&B.step==='map') body=`<div class="stack" style="gap:8px"><b class="small">${esc(B.file)} · 열 맞추기</b><div class="small muted">각 열이 무엇인지 골라 주세요. 학교 · 기관명과 인원은 꼭 골라야 합니다.</div>
+    <div class="tw"><table class="noenh baw"><thead><tr><th>파일 머리글</th><th>예시</th><th>이 열은</th></tr></thead><tbody>${B.head.map((h,i)=>`<tr><td><b>${esc(h)}</b></td><td class="small muted">${esc(String((B.data[0]||[])[i]??''))}</td><td><select data-finmap="${i}"><option value="">쓰지 않음</option>${FIN_ROLES.map(([k,l])=>`<option value="${k}" ${B.map[i]===k?'selected':''}>${l}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>
+    <div class="row" style="gap:6px"><button class="btn pri" data-act="finmatch" ${B.map.includes('n')&&(B.map.includes('school')||B.map.includes('no'))?'':'disabled'}>학급 맞춰 보기</button><button class="btn" data-act="finclr">취소</button></div></div>`;
+  else if(B){ const R=finBuild(B), cnt=k=>R.filter(o=>o.st===k).length, go=R.filter(finGo);
+    body=`<div class="stack" style="gap:8px"><div class="row between" style="flex-wrap:wrap;gap:6px"><b class="small">${esc(B.file)}${B.sheet?` · ${esc(B.sheet)} 시트`:''} · ${R.length}줄</b><span class="row small" style="gap:6px">${Object.keys(FIN_ST).filter(k=>cnt(k)).map(k=>`<span class="${FIN_ST[k][1]}">${FIN_ST[k][0]} ${cnt(k)}</span>`).join(' · ')}</span></div>
+     <div class="row small" style="gap:10px"><label class="row" style="gap:4px"><input type="radio" name="finscope" data-finscope="mine" ${B.scope==='mine'?'checked':''}>우리 대학 학급만</label><label class="row" style="gap:4px"><input type="radio" name="finscope" data-finscope="all" ${B.scope==='all'?'checked':''}>다른 대학 학급도 반영</label>${B.step==='match'&&B.map.includes('no')?'':'<button class="lnk" data-act="finmap">열 다시 맞추기</button>'}</div>
+     <div class="tw" style="max-height:420px;overflow:auto"><table class="noenh"><thead><tr><th>파일</th><th>시스템 학급</th><th class="num">현재</th><th class="num">최종</th><th class="num">다문화</th><th>결과</th></tr></thead><tbody>${(B.showNf?R.filter(o=>o.st!=='skip'):R.filter(o=>['amb','warn','ok','same'].includes(o.st))).sort((a,b)=>['amb','warn','nf','ok','same','other','dup'].indexOf(a.st)-['amb','warn','nf','ok','same','other','dup'].indexOf(b.st)).map(o=>`<tr class="${['nf','amb','warn'].includes(o.st)?'need':''}"><td class="small">${esc(String(finCell(B,o.row,'no')||''))} ${esc(o.src)}</td>
+       <td class="small">${o.st==='amb'?`<select data-finpick="${o.i}"><option value="">학급 고르기</option>${o.C.map(r=>`<option value="${r.id}">${esc(shortSch(r.school))} · ${esc((prog(r.prog)||{}).name||'')} · ${esc(clsName(r))} · ${esc(sdMd(r.start))}</option>`).join('')}</select>`:o.r?`${esc(shortSch(o.r.school))} · <b>${esc((prog(o.r.prog)||{}).name||'')}</b> · ${esc(clsName(o.r))}`:'<span class="muted">-</span>'}</td>
+       <td class="num small">${o.cur!=null?o.cur:''}</td><td class="num"><b>${o.n}</b></td><td class="num small">${o.multi??''}</td><td class="small"><span class="${FIN_ST[o.st][1]}">${esc(o.msg)}</span></td></tr>`).join('')}</tbody></table></div>
+     ${R.some(o=>['nf','other','dup'].includes(o.st))?`<div class="small muted">시스템에서 찾지 못했거나 건너뛴 줄 ${R.filter(o=>['nf','other','dup'].includes(o.st)).length}개 ${qt(['다른 시기 · 다른 대학 학급이거나 시스템에 없는 학급','순번이 같으면 자동으로 찾습니다'])} <button class="lnk" data-act="finnf">${B.showNf?'숨기기':'함께 보기'}</button></div>`:''}
+     <div class="row" style="gap:6px"><button class="btn pri" data-act="finapply" ${go.length?'':'disabled'}>${go.length}학급 최종 인원 반영</button><button class="btn" data-act="finclr">취소</button></div></div>`; }
+  const missL=!B&&miss.length?`<details class="small"><summary>최종 인원 미입력 ${miss.length}학급</summary><div style="margin-top:6px">${miss.slice(0,200).map(r=>`${esc(shortSch(r.school))} ${esc((prog(r.prog)||{}).name||'')} <span class="muted">${esc(clsName(r))}</span>`).join(' · ')}</div></details>`:'';
+  return `<div class="panel stack" style="gap:10px">${head}${stat}${acts}${body}${missL}</div>`; }
+function finApply(){ const B=S.ui.fin; if(!B) return; const go=finBuild(B).filter(finGo), at=now(), src=scopeOut()?'att':'doe';
+  go.forEach(o=>{ const r=o.r, prev=finOf(r); r.fin={n:o.n,multi:o.multi,src,at,file:B.file}; r.thread=r.thread||[]; r.thread.push({who:actWho(r),text:`최종 인원 ${prev?`${prev.n}명 → `:''}${o.n}명${o.multi!=null?` (다문화 ${o.multi}명)`:''} · ${src==='doe'?'도교육청 취합':'출결 사이트'} 파일(${B.file})`,at}); r.rev=Date.now(); });
+  S.ui.fin=null; save(); toast(`${go.length}학급 최종 인원을 반영했습니다`); }
+function finAct(a,el){ const U=S.ui;
+  switch(a){
+    case 'finopen': U.finOpen=!U.finOpen; U.fin=null; return true;
+    case 'finx': U.finOpen=false; U.fin=null; return true;
+    case 'finclr': U.fin=null; return true;
+    case 'finnf': if(U.fin) U.fin.showNf=!U.fin.showNf; return true;
+    case 'finmap': if(U.fin) U.fin.step='map'; return true;
+    case 'finmatch': if(U.fin) U.fin.step='match2'; return true;
+    case 'finapply': finApply(); return true;
+    case 'findoexls': finDoeXlsx(myRows(),null); return false;
+    case 'schdoexls': { const sch=S.ui.school||(S.rows[0]||{}).school; finDoeXlsx(S.rows.filter(r=>r.school===sch),`${shortSch(sch)} 수강 인원 조사.xlsx`); return false; }
+  } }
+document.addEventListener('change',e=>{ const t=e.target; if(!t) return;
+  if(t.id==='fin-file'&&t.files&&t.files[0]){ const f=t.files[0]; f.arrayBuffer().then(buf=>{ try{ S.ui.fin=finRead(buf,f.name); render(); }catch(err){ toast(err.message||String(err)); } t.value=''; }); }
+  if(t.dataset&&t.dataset.finmap!=null&&S.ui.fin){ const i=+t.dataset.finmap, v=t.value, M=S.ui.fin.map.slice(); if(v) M.forEach((x,j)=>{ if(x===v) M[j]=''; }); M[i]=v; S.ui.fin.map=M; render(); }
+  if(t.dataset&&t.dataset.finpick!=null&&S.ui.fin){ S.ui.fin.pick={...S.ui.fin.pick,[t.dataset.finpick]:t.value}; render(); }
+  if(t.dataset&&t.dataset.finscope&&S.ui.fin){ S.ui.fin.scope=t.dataset.finscope; render(); } });
 /* ===== 기관 화면(제출 뒤): 지금 할 일 → 진행 단계 → 우리 수업 → 기관 정보 → 운영 조건 → 문의. 같은 정보는 한 곳에만 ===== */
 const sdMd = v => { const t=String(v||'').trim(); let m=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if(m) return `${+m[2]}/${+m[3]}`; m=t.match(/^(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})/); if(m) return `${+m[2]}/${+m[3]}`; m=t.match(/^(\d{1,2})\/(\d{1,2})/); if(m) return `${+m[1]}/${+m[2]}`; return ''; };
 function schBadge(r){ if((r.adminEdits||[]).some(a=>!a.seen)) return ['수정 내용 확인','lv-crit'];
@@ -3602,7 +3711,7 @@ function schNextMsg(rs){ const open=rs.filter(r=>r.status==='wait'||r.reopen).le
     : fixedN&&!open ? `운영이 확정되었습니다. ${ON}가 강사를 배치하고 있으며, <b>배치가 끝나면 단체 카톡방과 이메일로 알려 드립니다.</b>`
     : open ? '아직 제출하지 않은 학급이 있습니다. 아래에서 입력을 마치고 확인 완료 제출을 눌러 주세요.'
     : `${ON}가 제출 내용과 운영 조건을 검토하고 있습니다. <b>운영이 확정되고 강사 배치가 끝나면 단체 카톡방과 이메일로 알려 드립니다.</b> 이 화면은 같은 링크로 언제든 다시 열어 볼 수 있습니다.`;; }
-function schExports(rs){ return `${(()=>{ const fin=rs.filter(schFin), all=fin.length&&fin.length===rs.length;
+function schExports(rs){ return `${!rs.some(isOut)&&rs.some(r=>r.status!=='cancel')&&rs.filter(r=>r.status!=='cancel').every(schFin)?`<div class="sops"><div><b>수강 인원 조사 양식</b><div class="small muted">수업이 끝나면 도교육청에 내는 「수강 인원 조사」 양식입니다. 우리 학교 학급이 미리 채워져 있어 노란 칸(수강 인원 · 다문화 학생수)만 적어 내면 됩니다.</div></div><button class="btn sm" data-act="schdoexls">양식 다운로드</button></div>`:''}${(()=>{ const fin=rs.filter(schFin), all=fin.length&&fin.length===rs.length;
      if(!fin.length) return `<div class="row"><button class="btn sm" data-act="sexport">제출 내용 엑셀로 저장</button></div>`;
      return `<div class="sops"><div><b>운영현황 엑셀</b><div class="small muted">${all?'모든 학급의':`강사 배치가 끝난 ${fin.length}학급의`} 최종 운영 내용(일정·수업일·배치 강사 연락처)이 운영현황 양식으로 담깁니다.${all?'':` 나머지 ${rs.length-fin.length}학급은 배치가 끝나면 추가됩니다.`}</div><span class="small muted" id="smsg"></span></div><div class="row" style="gap:6px"><button class="btn pri sm" data-act="sopsx">운영현황 엑셀 다운로드 (${fin.length}학급)</button>${all?'':'<button class="btn sm" data-act="sexport" title="제출한 일정·운영 조건 답변·요청사항">제출 내용 엑셀</button>'}</div></div>`; })()}
    ${kitLink()?`<div class="sops"><div><b>교구재 목록</b></div><a class="btn sm" href="${esc(kitLink())}" target="_blank" rel="noopener">교구재 목록 보기 ↗</a></div>`:''}`; }
@@ -5138,7 +5247,7 @@ function stCss(){ if(document.getElementById('st-css')) return; const el=documen
 function bizStRows(){ return S.rows.filter(r=>rowBiz(r)===curBiz()&&r.status!=='cancel').map(r=>{ const p=prog(r.prog)||{}, sc=r.sc||{}, cd=classDays(r), per=+r.perDay||0, sk=rowSeason(r), sn=((S.seasons||[]).find(x=>x.k===sk)||{}).name||sk;
   const T=[r.status==='final'&&!r.schPend?r.inst:'', r.status==='final'&&!r.asstPend?r.asst:''].filter(Boolean);
   return {sk, season:sn, year:+String(sk).slice(0,4)||'', school:r.school, size:regionSize(S.addr[r.school])||'판정 불가', prog:p.name||'(프로그램 미지정)', field:p.field||'(분야 미지정)', grade:rowGrade(r)||'',
-    stu:sc.count!==''&&sc.count!=null?Number(sc.count)||0:+r.expected||0, ses:per*cd.length, inst:r.status==='final'&&!r.schPend?r.inst:'', asst:r.status==='final'&&!r.asstPend?r.asst:'', T, final:r.status==='final', room:sc.room||r.room||'', start:r.start||'', end:r.end||'', dow:daysTxt(r.days), time:r.ts==null?'':`${hm(r.ts)}~${hm(r.te)}`}; }); }
+    stu:stuNow(r), ses:per*cd.length, inst:r.status==='final'&&!r.schPend?r.inst:'', asst:r.status==='final'&&!r.asstPend?r.asst:'', T, final:r.status==='final', room:sc.room||r.room||'', start:r.start||'', end:r.end||'', dow:daysTxt(r.days), time:r.ts==null?'':`${hm(r.ts)}~${hm(r.te)}`}; }); }
 const bizSum = L => ({ cls:L.length, fin:L.filter(r=>r.final).length, stu:L.reduce((a,r)=>a+r.stu,0), ses:L.reduce((a,r)=>a+r.ses,0), sch:new Set(L.map(r=>r.school)).size, inst:new Set(L.flatMap(r=>r.T)).size });
 function viewBizStats(){ const u=S.ui, all=bizStRows(), seas=[...new Set(all.map(r=>r.sk))].sort().reverse(), SS=(u.bstSea||[]).filter(k=>seas.includes(k)), L=SS.length?all.filter(r=>SS.includes(r.sk)):all, T=bizSum(L);
   const card=(lab,v,unit,sub)=>`<div class="skc"><div class="skc-l">${lab}</div><div class="skc-v">${stFmt(v)}<span>${unit}</span></div>${sub?`<div class="skc-t">${sub}</div>`:''}</div>`;
@@ -6915,8 +7024,8 @@ function buildExportAoa(rowsArg,opt){
     const row=new Array(65).fill('');
     Object.assign(row,{0:i+1,1:'-',2:nbCenter(r),3:orgOfRow(r)==='미지정'?MY_ORG:orgOfRow(r),4:regionParts(r)[0],5:regionParts(r)[1],6:r.school,7:seasonTermOf(r),8:memo,
       9:tab?(tab.a.ans==='yes'?'가능':tab.a.ans==='no'?'불가':'미확인'):'해당 없음',10:tab&&tab.a.ans==='yes'&&tab.a.qty!==''?Number(tab.a.qty):'',11:sc.room||r.room,12:c.name||'',13:cPhones(c,'\n'),14:c.email||'',
-      15:p.name,16:p.field,17:days.length,18:r.perDay,19:days.length*r.perDay,20:1,21:rowGrade(r),22:CL[r.id]||'A',23:r.expected,24:sc.count===''?'':Number(sc.count),25:D(r.start),26:D(r.end),27:daysTxt(r.days),
-      28:r.ts==null?'':r.ts/1440,29:r.te==null?'':r.te/1440,30:sc.multi===''?'':Number(sc.multi),31:sc.low===''?'':Number(sc.low),32:regionSize(isOut(r)?((S.contacts[r.school]||{}).addr||r.addr||''):S.addr[r.school]),33:(isOut(r)?((S.contacts[r.school]||{}).addr||r.addr):S.addr[r.school])||'',34:t?t.name:'',35:t?t.phone||'':'',36:t?t.email||'':'',37:a?a.name:'-',38:a?a.phone||'':''});
+      15:p.name,16:p.field,17:days.length,18:r.perDay,19:days.length*r.perDay,20:1,21:rowGrade(r),22:CL[r.id]||'A',23:r.expected,24:finOf(r)?+r.fin.n:sc.count===''?'':Number(sc.count),25:D(r.start),26:D(r.end),27:daysTxt(r.days),
+      28:r.ts==null?'':r.ts/1440,29:r.te==null?'':r.te/1440,30:finOf(r)&&r.fin.multi!=null&&r.fin.multi!==''?+r.fin.multi:sc.multi===''?'':Number(sc.multi),31:sc.low===''?'':Number(sc.low),32:regionSize(isOut(r)?((S.contacts[r.school]||{}).addr||r.addr||''):S.addr[r.school]),33:(isOut(r)?((S.contacts[r.school]||{}).addr||r.addr):S.addr[r.school])||'',34:t?t.name:'',35:t?t.phone||'':'',36:t?t.email||'':'',37:a?a.name:'-',38:a?a.phone||'':''});
     days.slice(0,20).forEach((d,k)=>row[39+k]=D(d));
     if(extra) row.push((r.adminEdits||[]).map(a=>`${ainfo(a)}: ${a.changes.join(', ')} (${a.why})`).join(' / '),c.consent==='yes'?'동의':c.consent==='no'?'미동의':'',c.share==='yes'?'동의':c.share==='no'?'미동의':'',c.kakao?'입장':'',ST[r.status][0],sc.at,op.name,r.changeReason,cs.has?(cs.gate?'충족':cs.unmet?'미충족':cs.unanswered?'학교 체크 전':'재확인 전'):'조건 없음',
       [sc.req.exp&&'경력 강사',sc.req.assist&&'보조강사',sc.req.same&&'동일 강사',sc.reqEtc].filter(Boolean).join(', '),sc.off.map(md).join(', '),
@@ -9279,6 +9388,7 @@ document.addEventListener('click',async e=>{
   { const na=nsAct(a,el); if(na===false) return; if(na===true){ render(); return; } }
   { const pa=pdAct(a,el); if(pa===false) return; if(pa===true){ render(); return; } }
   { const ma=msAct(a,el); if(ma===false) return; if(ma===true){ render(); return; } }
+  { const fa2=finAct(a,el); if(fa2===false) return; if(fa2===true){ render(); return; } }
   { const fa=frameAct(a,el); if(fa===false) return; if(fa===true){ render(); return; } }
   switch(a){
     case 'role': S.ui.role=el.dataset.v; S.ui.drawer=''; location.hash=homeView(S.ui.role); break;
@@ -9563,10 +9673,10 @@ document.addEventListener('click',async e=>{
       else { r.sc.off.splice(i,1); r.offLog=r.offLog.filter(x=>x.d!==d); r.thread.push({who:'학교',text:`휴강 취소: ${lab} 수업 진행`,at:now()}); toast(`${lab} 휴강을 취소했습니다`); }
       S.ui.offAsk=null; break; }
     case 'toff': { const d=el.dataset.d, i=r.sc.off.indexOf(d); i<0?r.sc.off.push(d):r.sc.off.splice(i,1); break; }
-    case 'grsave': { const id=el.dataset.id, x=R(id); if(!x) return; const cur={...(x.sc.gr||{}),...((S.ui.grDraft||{})[id]||{})}, gr={}; for(let i=1;i<=6;i++) gr[i]=String(+cur[i]||0); const st=grStat(gr), g0=bizRule().grade, g=g0||{max:50};
-      if(!st.all){ toast('학년별 인원을 입력해 주세요'); return; }
+    case 'grsave': { const id=el.dataset.id, x=R(id); if(!x) return; const cur={...(x.sc.gr||{}),...((S.ui.grDraft||{})[id]||{})}, gr={}, OUT=isOut(x); if(OUT) gr.t=String(+(cur.t??(x.sc.cntAt?x.sc.count:''))||0); else for(let i=1;i<=6;i++) gr[i]=String(+cur[i]||0); const st=grStat(gr), g0=bizRule().grade, g=g0||{max:50};
+      if(!st.all){ toast(OUT?'확정 인원을 입력해 주세요':'학년별 인원을 입력해 주세요'); return; }
       if(g0&&st.bad&&!confirm(`1~2학년이 ${st.lo}명 / 전체 ${st.all}명(${st.pct}%)으로 ${g.max}% 이상입니다.\n\n이 사업은 1~2학년이 ${g.max}% 이상이면 운영할 수 없고, 운영하면 환수 대상입니다. 학생 구성을 조정할 수 없으면 운영이 불가합니다.\n\n그래도 이대로 제출할까요? 제출하면 운영 기관 담당자에게 알림이 갑니다.`)) return;
-      el.disabled=true; schoolRatioCall([{id,gr}]).then(()=>{ if(x.sc.countSub==null) x.sc.countSub=String(x.sc.count??''); x.sc.gr=gr; x.sc.grAt=now(); x.sc.cntAt=x.sc.grAt; x.sc.count=String(st.all); x.thread=x.thread||[]; x.thread.push({who:'학교',text:g0?`확정 인원 입력: 전체 ${st.all}명 · 1~2학년 ${st.lo}명 (${st.pct}%)${st.bad?' · 운영 불가 기준':''}`:`확정 인원 입력: 전체 ${st.all}명`,at:now()}); if(S.ui.grDraft) delete S.ui.grDraft[id]; toast(g0&&st.bad?'제출했습니다. 운영 기관 담당자가 확인 후 연락드립니다':'확정 인원을 저장했습니다'); }).catch(e=>toast(e&&e.message||String(e))).finally(()=>render()); return; }
+      el.disabled=true; schoolRatioCall([OUT?{id,total:st.all}:{id,gr}]).then(()=>{ if(x.sc.countSub==null) x.sc.countSub=String(x.sc.count??''); x.sc.gr=gr; x.sc.grAt=now(); x.sc.cntAt=x.sc.grAt; x.sc.count=String(st.all); x.thread=x.thread||[]; x.thread.push({who:'학교',text:g0?`확정 인원 입력: 전체 ${st.all}명 · 1~2학년 ${st.lo}명 (${st.pct}%)${st.bad?' · 운영 불가 기준':''}`:`확정 인원 입력: 전체 ${st.all}명`,at:now()}); if(S.ui.grDraft) delete S.ui.grDraft[id]; toast(g0&&st.bad?'제출했습니다. 운영 기관 담당자가 확인 후 연락드립니다':'확정 인원을 저장했습니다'); }).catch(e=>toast(e&&e.message||String(e))).finally(()=>render()); return; }
     case 'gfill': { const rsF=liveRows().filter(x=>x.school===S.ui.school), L=fillRows(rsF), F=S.ui.fill||{};
       if(fillAddrNeed(rsF)){ const d=S.ui.fillAddr||{}; if(!addrOk(d)){ toast(!d.addrDo?'기관 주소의 시·도를 골라 주세요':!d.addrSi?'기관 주소의 시·군·구를 골라 주세요':'기관 주소의 나머지 주소를 입력해 주세요'); return; }
         const c=contactOf(S.ui.school); c.addrDo=d.addrDo; c.addrSi=d.addrSi; c.addrRest=String(d.addrRest).trim(); c.addr=addrJoin(c); delete c.example; S.ui.fillAddr=null; save(); if(!L.length){ toast('기관 주소를 저장했습니다'); break; } }
