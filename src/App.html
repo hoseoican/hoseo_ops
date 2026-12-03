@@ -205,6 +205,7 @@ function aUse(d, keepUi) {
   if (prevS) Object.keys(prevS).forEach(k => { if (k !== 'ui' && !(k in S) && prevS[k] != null) S[k] = prevS[k]; });
   S.serverVer = d.serverVer || '';
   S.plans = d.plans || (prevS && prevS.plans) || [];
+  S.inqs = d.inqs || (prevS && prevS.inqs) || {};
   MY_ORG = S.adminOrg || '호서대학교';
   if (S.adminOrg) { const sc = new Set(S.rows.filter(r => mine(r)).map(r => r.school)); S.joinReqs = S.joinReqs.filter(q => sc.has(q.school)); }
   if (!keepUi && S && S.ui) S.ui.stLoaded = false;
@@ -352,7 +353,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.256';
+const APP_VER = '11.257';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -474,7 +475,14 @@ function sUse(p) {
   const old = S && S.ui;
   S = { ...base(p.settings), rows: p.rows || [], contacts: p.contacts || {}, instructors: p.instructors || [], addr: p.addr || {}, bizInfo: p.bizInfo || [], ctxSeason: p.ctxSeason || '', biz: (p.settings || {}).biz || 'anchor', bizList: (p.settings || {}).bizList || [],
     ui: { role: 'school', view: 'school', school: p.school, justSubmitted: old ? old.justSubmitted : '', ask: '', offAsk: null, preview: IS_PV() } };
+  S.inqs = {}; S.inqs[p.school] = p.inq || [];
+  if (old) Object.keys(old).forEach(k => { if (/^inq/.test(k)) S.ui[k] = old[k]; });
   lastDraft = JSON.stringify(schoolDraft());
+}
+/* 문의 · 요청 (기관 화면): 서버 schoolInq */
+function inqSchool(op, data) {
+  if (IS_PV()) { toast('관리자 미리보기에서는 보내지 않습니다'); return Promise.reject(new Error('관리자 미리보기에서는 보내지 않습니다')); }
+  return run('schoolInq', TOKEN, op, data).then(p => { if (op === 'seen') { S.inqs[p.school] = p.inq || []; return true; } sUse(p); return true; });
 }
 function schoolBoot() {
   run('schoolLoad', TOKEN).then(p => { sUse(p); render(); setSave(''); }).catch(fatal);
@@ -578,6 +586,8 @@ function planUpload(i, file) {
   rd.readAsDataURL(file);
 }
 /* 계획안 차시표: 운영 대학별 한 줄 (서버 adminPlanSave · adminPlanDel) */
+/* 문의 · 요청 (대학 관리자): 서버 adminInq */
+function inqAdminSend(sch, id, op, data) { return run('adminInq', ADMIN_KEY, sch, id, op, data).then(r => { S.inqs = S.inqs || {}; S.inqs[r.school] = r.inq || []; return true; }); }
 function planPut(rec) { return run('adminPlanSave', ADMIN_KEY, rec).then(r => { S.plans = (r && r.plans) || S.plans; return true; }); }
 function planDrop(prog, org) { return run('adminPlanDel', ADMIN_KEY, prog, org).then(r => { S.plans = (r && r.plans) || S.plans; return true; }); }
 function planLink(i, url) {

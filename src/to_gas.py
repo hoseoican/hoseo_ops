@@ -31,9 +31,9 @@ cut("function save(){","return false; }\n","function save(){ if(typeof persist==
 # routing via S.ui.view
 rep("function route(){ const h=location.hash.slice(1), ok=routesOf(S.ui.role).map(x=>x[0]); return ok.includes(h)?h:homeView(S.ui.role); }",
     "function route(){ const ok=routesOf(S.ui.role).map(x=>x[0]); return ok.includes(S.ui.view)?S.ui.view:homeView(S.ui.role); }")
-rep("""  document.getElementById('tabs').innerHTML=routesOf(S.ui.role).map(([k,t])=>`<a href="#${k}" class="${cur===k?'on':''}">${t}</a>`).join('');
+rep("""  document.getElementById('tabs').innerHTML=routesOf(S.ui.role).map(([k,t])=>`<a href="#${k}" class="${cur===k?'on':''}">${t}${tabBadge(k)}</a>`).join('');
   ['admin','school','teacher'].forEach(k=>document.getElementById('role-'+k).classList.toggle('on',S.ui.role===k));""",
-"""  const tabs=routesOf(S.ui.role); document.getElementById('tabs').innerHTML=tabs.length>1?tabs.map(([k,t])=>`<button class="tabbtn ${cur===k?'on':''}" data-act="tab" data-v="${k}">${t}</button>`).join(''):'';""")
+"""  const tabs=routesOf(S.ui.role); document.getElementById('tabs').innerHTML=tabs.length>1?tabs.map(([k,t])=>`<button class="tabbtn ${cur===k?'on':''}" data-act="tab" data-v="${k}">${t}${tabBadge(k)}</button>`).join(''):'';""")
 rep("  enhanceTables(cur); renderLayer(); save();\n}","  enhanceTables(cur); renderLayer(); save(); if(typeof afterRender==='function') afterRender();\n}")
 # board: demo notice removal + setup link
 a=js.index("  ${S.demo?`<div class=\"notice\">"); b=js.index("  ${u.pending",a)
