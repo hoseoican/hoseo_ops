@@ -2498,7 +2498,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.249';
+const LIB_VER = '11.250';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -3275,7 +3275,7 @@ const cntDone = r => !!(r.sc&&(r.sc.cntAt||r.sc.grAt));
 const grRows = rs => { const g=bizRule().grade, t=grToday(); return rs.filter(r=>['confirmed','proposed','fixed','recruit','final'].includes(r.status)&&r.start&&((g&&grDays(t,r.start)<=g.days)||cntAsked(r))); };
 const grStat = gr => { if(gr&&gr.t!=null&&gr.t!=='') return {lo:0,all:+gr.t||0,pct:0,bad:false}; const g=bizRule().grade||{lo:[1,2],max:50}; let lo=0, all=0; for(let i=1;i<=6;i++){ const n=+((gr||{})[i])||0; all+=n; if(g.lo.includes(i)) lo+=n; } const pct=all?Math.round(lo/all*1000)/10:0; return {lo,all,pct,bad:!!all&&pct>=g.max}; };
 function grPanel(rs){ const L=grRows(rs); if(!L.length) return ''; const g0=bizRule().grade, g=g0||{lo:[],max:101}, D=S.ui.grDraft=S.ui.grDraft||{}, n0=L.filter(r=>!cntDone(r)).length;
-  return `<div class="panel stack" id="grpanel" style="gap:10px;border-color:#EFD9A8"><div><h3>확정 인원 입력 ${n0?`<span class="lv-crit small">${n0}개 입력 전</span>`:'<span class="lv-ok small">모두 입력함</span>'}</h3><div class="small muted">운영 직전에 확정된 학생 수를 학년별로 숫자만 입력해 주세요(이름은 받지 않습니다). 인원 증빙과 교구재 준비 수량에 씁니다.${g0?` 1~2학년이 ${g0.max}% 이상이면 운영할 수 없습니다(운영하면 환수 대상).`:''}</div></div>
+  return `<div class="panel stack" id="grpanel" style="gap:10px;border-color:#EFD9A8"><div><h3>확정 인원 입력 ${n0?`<span class="lv-crit small">${n0}개 입력 전</span>`:'<span class="lv-ok small">모두 입력함</span>'}</h3><div class="small muted">운영 직전에 확정된 학생 수를 학년별로 숫자만 입력해 주세요(이름은 받지 않습니다). 인원 증빙에 씁니다.${g0?` 1~2학년이 ${g0.max}% 이상이면 운영할 수 없습니다(운영하면 환수 대상).`:''}</div></div><div class="notice" style="margin:0"><b>확정 인원은 교구재 준비 수량에 그대로 반영됩니다.</b> 예상 인원이 아니라 <b>최종 확정된 인원</b>으로 입력해 주세요.</div>
    ${L.map(r=>{ const cur=D[r.id]||r.sc.gr||{}, st=grStat(cur), dd=grDays(grToday(),r.start);
      return `<div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px"><div class="row between" style="gap:8px;flex-wrap:wrap"><b>${esc((prog(r.prog)||{}).name||'')} <span class="muted" style="font-weight:400">· ${esc(clsName(r))}${r.expected?` · 예상 ${esc(String(r.expected))}명`:''}</span></b><span class="small ${cntDone(r)?'muted':'lv-warn'}">${md(r.start)} 수업 개시 · ${dd>0?'D-'+dd:dd===0?'오늘':'시작함'}${cntDone(r)?` · ${esc(sdMd(r.sc.cntAt||r.sc.grAt))} 입력함`:' · 입력 전'}</span></div>
       ${isOut(r)?`<div class="row" style="gap:8px;align-items:center;margin:8px 0"><label class="small">확정 인원(총원)<input data-grr="${r.id}" data-gi="t" type="text" inputmode="numeric" maxlength="3" autocomplete="off" value="${esc(cur.t??(r.sc.cntAt?r.sc.count:''))}" style="width:90px;text-align:center;margin-left:6px"></label><span class="small muted">명 · 학년: ${esc(rowGrade(r)||'-')}</span></div>`:`<div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:8px 0">${[1,2,3,4,5,6].map(i=>`<label class="small" style="text-align:center;${g.lo.includes(i)?'color:#A32D2D':''}">${i}학년<input data-grr="${r.id}" data-gi="${i}" type="text" inputmode="numeric" maxlength="3" autocomplete="off" value="${esc(cur[i]??'')}" style="width:100%;text-align:center"></label>`).join('')}</div>`}
@@ -6233,7 +6233,7 @@ function msBanner(sch,rs,onlyCur){ const live=msLive(rs); if(!live.length) retur
   const lines=rs0=>onlyCur?`<div class="small muted" style="margin:2px 0 6px">아래 「우리 ${W}」 표에서 ${cur&&cur.k==='place'?'배치 강사와 ':''}일정을 확인해 주세요.</div>`:`<ul class="msl">${rs0.map(r=>`<li><b>${esc(clsName(r))}</b> · ${esc((prog(r.prog)||{}).name||'')} · ${esc(md(r.start))}~${esc(md(r.end))} · ${esc(daysTxt(r.days))} ${r.ts!=null?hm(r.ts)+'~'+hm(r.te):''}${cur&&cur.k==='place'?` · ${insL(r)}`:''}</li>`).join('')}</ul>`;
   const body=!cur?'':cur.k==='fix'?`<b class="msh">운영이 확정되었습니다</b>${lines(live)}<div>강사 배치가 끝나면 다시 안내드립니다. <b>강사 배치 이후에는 일정 변경이 어려울 수 있으니</b>, 바꿔야 할 일정이 있으면 지금 ${esc(O)} 담당자에게 알려 주세요.</div>`
     :cur.k==='place'?`<b class="msh">강사 배치가 완료되었습니다</b>${lines(live)}<div><b>강사 배치 이후에는 일정 변경이 어려울 수 있습니다.</b> 꼭 바꿔야 하면 ${esc(O)} 담당자에게 먼저 문의해 주세요.</div><div class="mswarn">강사 서류는 모이는 대로 메일로 보내 드리겠습니다.</div>`
-    :cur.k==='cnt'?`<b class="msh">확정 인원을 입력해 주세요</b><div>처음에 입력하신 예상 인원이 아니라, 운영 직전 확정된 학생 수를 수업별 · 학년별로 입력해 주세요. 인원 증빙과 교구재 준비 수량에 씁니다.</div>`
+    :cur.k==='cnt'?`<b class="msh">확정 인원을 입력해 주세요</b><div>처음에 입력하신 예상 인원이 아니라, 운영 직전 <b>최종 확정된 학생 수</b>로 입력해 주세요.</div><div class="mswarn">확정 인원은 교구재 준비 수량에 그대로 반영됩니다.</div>`
     :`<b class="msh">강사 서류를 메일로 보내 드렸습니다</b><div>${cur.m.date?`${esc(md(cur.m.date))}에 `:''}보내 드린 메일 내용을 참고하여 요청드린 업무(${esc(live.some(isOut)?'성범죄 · 아동학대 경력 조회':'강사 계약서 작성, 성범죄 · 아동학대 경력 조회, 강사료 지급 준비')})를 확인해 주세요.</div><div class="small muted">메일을 받지 못하셨으면 ${esc(O)} 담당자에게 알려 주세요.</div>`;
   const btns=cur&&cur.k==='cnt'?`<div class="row" style="gap:6px;margin-top:10px"><button class="btn pri" data-act="todogo" data-go="#grpanel">확정 인원 입력하기</button><button class="btn" data-act="msask">문의</button></div>`:cur?`<div class="row" style="gap:6px;margin-top:10px"><button class="btn pri" data-act="msack" data-v="${cur.k}" data-sig="${esc(cur.m.sig)}">확인했습니다</button><button class="btn" data-act="msask">일정 · 내용 문의</button></div>`:'';
   if(onlyCur) return cur?`<div class="mscur" id="msban">${body}${btns}</div>`:'';
@@ -10611,7 +10611,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.249';
+const APP_VER = '11.250';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
