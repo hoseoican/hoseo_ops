@@ -233,7 +233,9 @@ var DOCS = [
 function has(k){ if (k === 'tb' && me.tbIn41 && me.files.exam.length) return true; return (me.files[k] || []).length > 0; }
 // 보조강사만 맡은 강사는 5번 최종학력 졸업증명서가 선택(보완 요청은 그대로 보임)
 function asstOnly(){ var c = me.cls || []; return c.length ? c.every(function(x){ return x.role === '보조강사'; }) : me.role === '보조강사'; }
-function optDoc(k){ return k === 'grad' && asstOnly(); }
+// 학교밖 기관(지역아동센터 등)에만 배치된 강사도 5번 최종학력 졸업증명서가 선택
+function outOnly(){ var c = me.cls || [], L = c.length ? c.map(function(x){ return x.school; }) : (me.schools || []); L = L.filter(Boolean); return !!L.length && L.every(function(s){ return !/초등학교|초교$/.test(String(s).replace(/\s/g, '')); }); }
+function optDoc(k){ return k === 'grad' && (asstOnly() || outOnly()); }
 function needOf(k){ var n = (me.need || []).filter(function(x){ return x.k === k; })[0] || null; return (n && optDoc(k) && n.st !== 'fix') ? null : n; }
 // 확인할 항목 전체: 필수 항목은 완료/미제출/보완으로, 그 밖의 보완(자격증 등)도 함께
 var CHECK = [['rrn','주민등록번호'],['phone','연락처'],['address','주소'],['sign','서명'],['photo','증명사진'],['idcard','신분증 사본'],['bank','통장 사본'],['exam','채용신체검사서'],['examDate','채용신체검사서 검진일'],['tb','잠복결핵 검사 확인서'],['grad','최종학력 졸업증명서']];

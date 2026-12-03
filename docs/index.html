@@ -1452,7 +1452,7 @@ if(EMBED) document.documentElement.classList.add('embed');
   function sweep(){ var L=document.querySelectorAll('input:not([data-af])'); for(var i=0;i<L.length;i++){ L[i].setAttribute('data-af',''); off(L[i]); } }
   try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
   sweep(); })();
-var APP_VERSION = '2026.12.03-3';
+var APP_VERSION = '2026.12.03-4';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -1687,7 +1687,7 @@ function rvCellBase(x, k){
       if(x.exp) return {lv:'warn', t:x.exp.late?'기한 지남':'기한 임박', why:x.exp.t};
       return {lv:'ok'};
     case 'tb': return (pd.tb||[]).length ? {lv:'ok'} : (p.tbIn41 && (pd.exam||[]).length) ? {lv:'ok', t:'4-1 포함'} : {lv:'miss', t:'없음'};
-    case 'grad': return (pd.grad||[]).length ? {lv:'ok'} : asstOnly(p) ? {lv:'opt', t:'선택'} : {lv:'miss', t:'없음'};
+    case 'grad': return (pd.grad||[]).length ? {lv:'ok'} : gradOpt(p) ? {lv:'opt', t:'선택'} : {lv:'miss', t:'없음'};
     case 'cert': return (pd.cert||[]).length ? {lv:'ok', t:(pd.cert.length>1?pd.cert.length+'개':'')} : {lv:'opt', t:'해당자'};
   }
   return {lv:'na'};
@@ -2181,8 +2181,12 @@ function clearFix(p, k){ if(p && p.fix && p.fix[k]){ delete p.fix[k]; return tru
 function fixLabel(f){ return fixName(f.k)+' 보완: '+f.why; }
 // 보조강사만 맡은 강사(운영 목록 기준, 없으면 강사 정보의 구분). 주강사·겸임은 false
 function asstOnly(p){ if(!p) return false; var o=(typeof opsLoaded==='function' && opsLoaded()) ? opsPersonOf(p.name) : null; var roles=(o && o.roles && o.roles.length) ? o.roles : [p.role==='보조강사'?'보조강사':'주강사']; return roles.indexOf('주강사')<0; }
-// 증빙서류 필수 여부: 5번 최종학력 졸업증명서는 보조강사만 맡은 강사에게 선택
-function pdfNeed(p, m){ return !!m.need && !(m.k==='grad' && asstOnly(p)); }
+// 학교밖 기관(지역아동센터 등)에만 배치된 강사(운영 목록 기준, 없으면 강사 정보의 배치 학교)
+function outOnly(p){ if(!p) return false; var o=(typeof opsLoaded==='function' && opsLoaded()) ? opsPersonOf(p.name) : null, L=(o && o.schools && o.schools.length) ? o.schools : schoolsOf(p); return !!L.length && L.every(isOutside); }
+// 5번 최종학력 졸업증명서: 보조강사만 맡은 강사 · 학교밖 기관에만 배치된 강사는 없어도 구비 완료(선택)
+function gradOpt(p){ return asstOnly(p) || outOnly(p); }
+// 증빙서류 필수 여부
+function pdfNeed(p, m){ return !!m.need && !(m.k==='grad' && gradOpt(p)); }
 // 강사마다 제출해야 할 서류 중 아직 없는 것(서류 이름 키 목록)
 function missingDocs(p){
   if(!p) return [];
@@ -2192,7 +2196,7 @@ function missingDocs(p){
   IMG_KEYS.forEach(function(m){ if(!im[m.k]) out.push(m.k); });
   if(!(pd.exam||[]).length) out.push('exam');
   if(!(pd.tb||[]).length && !(p.tbIn41 && (pd.exam||[]).length)) out.push('tb');
-  if(!(pd.grad||[]).length && !asstOnly(p)) out.push('grad');
+  if(!(pd.grad||[]).length && !gradOpt(p)) out.push('grad');
   return out;
 }
 function missText(k){ return MISS_NAMES[k]||k; }
