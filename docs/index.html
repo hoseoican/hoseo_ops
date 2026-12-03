@@ -909,12 +909,17 @@ if(EMBED) document.documentElement.classList.add('embed');
     </div>
   </section>
   <section data-sec="sdone" hidden>
-    <div class="card" style="max-width:1280px">
+    <div class="card" id="sdOps" style="max-width:1280px" hidden>
+      <h3>발송 완료 안내</h3>
+      <p style="margin:6px 0 10px;line-height:1.7">기관 안내는 운영관리 <b>검토 · 매칭 → 기관 안내 · 확인 → ③ 강사 서류 발송</b>에서 문자 · 메일로 보내고, 기관이 링크에서 「확인했습니다」를 눌렀는지도 그곳에서 봅니다. 여기서 서류 메일을 「발송 완료」 처리한 기관이 그 목록에 올라갑니다.</p>
+      <button type="button" class="save" id="sdGoOps">기관 안내 ③ 열기</button>
+    </div>
+    <div class="card sdOld" style="max-width:1280px">
       <h3>발송 완료 안내 <small id="sdInfo"></small></h3>
       <div class="row" style="margin:0 0 8px;gap:10px;font-size:12.5px;align-items:center"><span>선택 <b id="sdN">0</b>곳</span><a href="#" data-sdsel="un">안내할 차례만</a><a href="#" data-sdsel="all">모두</a><a href="#" data-sdsel="none">해제</a></div>
       <div class="gview"><table class="stt" id="sdTable"></table></div>
     </div>
-    <div class="card" style="max-width:1280px">
+    <div class="card sdOld" style="max-width:1280px">
       <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px">
         <div class="fld"><span>담당자 문자 미리 보기 <small class="hint" id="sdPvWho"></small></span><pre id="sdPv" style="white-space:pre-wrap;background:#FAF7F6;border:1px solid var(--line);border-radius:10px;padding:10px;margin:0;font-family:inherit;font-size:13px;min-height:120px"></pre></div>
         <div class="fld"><span>단톡방 공지 문구 <small class="hint" id="sdKInfo"></small></span><pre id="sdKPv" style="white-space:pre-wrap;background:#FAF7F6;border:1px solid var(--line);border-radius:10px;padding:10px;margin:0;font-family:inherit;font-size:13px;min-height:120px"></pre></div>
@@ -1447,7 +1452,7 @@ if(EMBED) document.documentElement.classList.add('embed');
   function sweep(){ var L=document.querySelectorAll('input:not([data-af])'); for(var i=0;i<L.length;i++){ L[i].setAttribute('data-af',''); off(L[i]); } }
   try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
   sweep(); })();
-var APP_VERSION = '2026.12.03-2';
+var APP_VERSION = '2026.12.03-3';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -3165,7 +3170,11 @@ function flowCounts(){ var P=[]; try{ P=statusPairs(); }catch(e){}
   P.forEach(function(x){ if(x.st==='notready'||x.st==='none'){ c.miss++; c.missP[x.name]=1; } else if(x.st==='sent') c.sent++; else c.ready++; });
   c.missN=Object.keys(c.missP).length; return c; }
 function flowCur(){ return page==='sms' ? 'req' : page==='mail' ? 'send' : page==='sdone' ? 'notice' : (stFilter==='sent' ? 'done' : 'check'); }
-function renderFlow(){ var fb=$('flowBar'); if(!fb) return; var c=flowCounts();
+/* 운영관리(상위 화면)에 학교별 서류 메일 발송 현황을 알림 → 운영관리 「기관 안내 ③ 강사 서류 발송」 대상 */
+var sdPushKey='';
+function sdPushTop(){ if(!EMBED) return; try{ if(!window.top.opsDocsSent) return; var m={}; sdSchools().forEach(function(o){ m[o.school]={ date:o.last, count:o.sent, all:o.all }; });
+  var k=docBiz+'|'+JSON.stringify(m); if(k===sdPushKey) return; sdPushKey=k; window.top.opsDocsSent(docBiz, m); }catch(e){} }
+function renderFlow(){ setTimeout(sdPushTop, 0); var fb=$('flowBar'); if(!fb) return; var c=flowCounts();
   /* 서류 검토 숫자: 검토 화면 「검토할 것 › 강사가 낸 것」과 같은 기준(지금 보는 대학 · 적용 학기). 숫자를 누르면 그 목록으로 */
   var nr=$('nbReview'); if(nr){ var nw; try{ nw=rvBuild().filter(function(x){ return rvMatch(x, 'lsub', ''); }).length; }catch(e){ nw=people.filter(function(p){ return lsubWait(p) && !rvHold(p); }).length; }
     nr.textContent=nw||''; nr.className='nb'+(nw?' r':''); nr.title=nw?'강사가 제출 링크로 낸 서류 · 아직 확인 안 함 '+nw+'명 (누르면 「검토할 것 › 강사가 낸 것」)':''; nr.onclick=function(){ rvF='need'; rvSub='lsub'; }; }
@@ -3176,7 +3185,7 @@ function renderFlow(){ var fb=$('flowBar'); if(!fb) return; var c=flowCounts();
     { k:'req', g:'강사', t:'보완 요청', n:smsSendN(), u:'명 보낼 사람', st:!smsSendN()?'done':'now' },
     { k:'send', g:'학교 · 기관', t:'학교 발송', n:c.ready, u:'건 대기', st:c.all&&!c.ready&&!c.miss?'done':c.ready?'now':'' },
     { k:'done', g:'완료', t:'발송 완료', n:c.sent, u:'/ '+c.all+'건', st:'' },
-    (function(){ var L=sdSchools(), un=L.filter(sdDue).length; return { k:'notice', g:'학교 · 기관', t:'발송 완료 안내', n:un, u:'곳', st:L.length&&!un?'done':un?'now':'' }; })() ];
+    (function(){ var L=sdSchools(), un=L.filter(sdDue).length, ops=false; try{ ops=EMBED&&!!window.top.opsGoMs; }catch(e){} if(ops) return { k:'notice', g:'학교 · 기관', t:'발송 완료 안내', n:L.length, u:'곳 · 운영관리에서 안내', st:'' }; return { k:'notice', g:'학교 · 기관', t:'발송 완료 안내', n:un, u:'곳', st:L.length&&!un?'done':un?'now':'' }; })() ];
   fb.hidden=false;
   fb.innerHTML=D.map(function(d, i){ var done=d.st==='done';
     return '<button type="button" role="tab" aria-selected="'+(d.k===cur)+'" data-flow="'+d.k+'" class="'+(d.k===cur?'on ':'')+(done?'done ':'')+(d.st==='now'?'now':'')+'"><span class="fg">'+d.g+'</span><span class="ft"><span class="fd">'+(done?'✓':(i+1))+'</span>'+d.t+'</span><span class="fn">'+(done?'완료':d.n+'<small>'+d.u+'</small>')+'</span></button>'; }).join('');
@@ -4055,6 +4064,7 @@ function renderSdone(){ var L=sdSchools(), sel=L.filter(sdOn);
   $('sdSend').textContent='선택 '+sel.length+'곳 문자 보내기'; $('sdSend').disabled=!sel.length; $('sdKCopy').disabled=!L.length;
   if(!sdSnap){ $('sdTSms').value=sdTpl('sms'); $('sdTKakao').value=sdTpl('kakao'); } }
 (function(){ function bind(){ if(!$('sdSend')) return setTimeout(bind, 200);
+  if(EMBED){ try{ if(window.top.opsGoMs){ $('sdOps').hidden=false; each('.sdOld', function(x){ x.hidden=true; }); $('sdGoOps').onclick=function(){ window.top.opsGoMs('docs'); }; } }catch(e){} }
   each('[data-sdsel]', function(a){ a.onclick=function(e){ e.preventDefault(); var v=a.dataset.sdsel; sdPick={}; if(v!=='un') sdSchools().forEach(function(o){ sdPick[o.school]=v==='all'; }); renderSdone(); }; });
   $('sdKCopy').onclick=function(){ copyText(sdKakaoText(), '단톡방 공지 문구를 복사했습니다'); };
   $('sdSend').onclick=function(){ var jobs=sdSchools().filter(sdOn).map(function(o){ return { key:'sdn:'+o.school, name:sdShort(o.school)+' '+(sdVals(o).담당자||''), phone:sdMobile(o.school), title:'강사 서류 발송 안내', body:sdSmsText(o) }; }).filter(function(j){ return /^01\d{8,9}$/.test(j.phone) && j.body; });

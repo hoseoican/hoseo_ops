@@ -351,7 +351,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.236';
+const APP_VER = '11.237';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -589,7 +589,7 @@ function resultSend(sch) {
   const ok = mbEnqueue([{ kind: 'result', label: `배치 완료 메일 · ${shortSch(sch)}`, school: sch, to: m.to, toName: m.name || '', subject: m.subject, body: m.body,
     files: async () => { const buf = await resultXlsxBuf(sch), pf = m.plans.length ? await run('adminPlanFiles', ADMIN_KEY, m.plans.map(x => x.id)) : [];
       return [{ name: m.xlsxName, type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', data: buf }].concat((pf || []).map(f => ({ name: f.name, type: f.mime || '', data: f.b64 }))); },
-    done: () => run('adminResultMark', ADMIN_KEY, sch, m.to, names).then(r => { S.resultSent = r.resultSent || {}; render(); toast(`${shortSch(sch)} 배치 완료 메일을 보내고 기록했습니다`); }) }]);
+    done: () => run('adminResultMark', ADMIN_KEY, sch, m.to, names).then(r => { S.resultSent = r.resultSent || {}; if (typeof msMarkOne === 'function') msMarkOne('place', sch, 'mail'); render(); toast(`${shortSch(sch)} 배치 완료 메일을 보내고 기록했습니다`); }) }]);
   return Promise.resolve(ok ? 'q' : false);
 }
 /* 배치 조정 학교 알림: 학급 기록(학교 화면)은 이미 남김. 담당자 메일은 호서 웹메일 연동으로 보냄. 연동이 없거나 메일 주소가 없으면 기록만 */
@@ -752,6 +752,7 @@ document.addEventListener('click', e => {
     if (a === 'accept') { stop(); schoolCall(run('schoolAction', TOKEN, id, 'accept', {}), '수락했습니다. 운영이 확정되었습니다'); return; }
     if (a === 'sendchg') { stop(); const v = (document.getElementById('ask-' + id) || {}).value || ''; schoolCall(run('schoolAction', TOKEN, id, 'askchg', { text: v }), '조정 요청을 보냈습니다'); return; }
     if (a === 'offok') { stop(); const d = S.ui.offAsk && S.ui.offAsk.d, why = ((document.getElementById('offwhy') || {}).value || '').trim(); schoolCall(run('schoolAction', TOKEN, id, 'offnotify', { d, why }), '휴강 알림을 반영했습니다'); return; }
+    if (a === 'msack') { stop(); schoolCall(run('schoolMsAck', TOKEN, el.dataset.v, el.dataset.sig || ''), '확인했습니다. 운영 대학에도 확인이 표시됩니다'); return; }
     if (a === 'edseen') { stop(); schoolCall(run('schoolAction', TOKEN, id, 'edseen', {}), '확인했습니다'); return; }
   }
 
@@ -858,6 +859,14 @@ if (MODE === 'admin') window.orgPreviewEnd = () => {
 };
 if (MODE === 'admin') window.opsBizNow = () => (typeof curBiz === 'function' ? curBiz() : '');
 /* 강사서류(9번) 「발송 완료 안내」가 읽는 학교 담당자 연락처(휴대폰 포함) */
+/* 기관 안내 · 확인: 안내 기록은 서버(학교 기록)에 남겨 다른 관리자와 기관 화면이 같은 기록을 봄 */
+if (MODE === 'admin') msMark = function (st, list, how) {
+  if (!list || !list.length) return Promise.resolve();
+  return run('adminMsMark', ADMIN_KEY, st, list, how).then(r => { Object.entries((r && r.contacts) || {}).forEach(([k, c]) => { S.contacts[k] = c; }); render(); }).catch(e => toast(errMsg(e)));
+};
+/* 강사서류 화면이 서류 메일 발송 현황(학교별 발송일 · 강사 수)을 알려 줌 → 「기관 안내 ③ 강사 서류 발송」 대상 */
+if (MODE === 'admin') window.opsGoMs = st => { S.ui.view = 'match'; S.ui.stg = { ...(S.ui.stg || {}), match_main: 'school' }; S.ui.msTab = st || 'fix'; try { goView('match'); } catch (e) {} render(); };
+if (MODE === 'admin') window.opsDocsSent = (biz, map) => { try { S.docsSent = { ...(S.docsSent || {}), [biz || 'anchor']: map || {} }; } catch (e) {} };
 if (MODE === 'admin') window.opsSchoolContacts = () => { try { const o = {}; Object.entries(S.contacts || {}).forEach(([k, c]) => { o[k] = { name: c.name || '', phone: c.phone || '', mobile: c.mobile || '', email: c.email || '' }; }); return o; } catch (e) { return {}; } };
 if (MODE === 'admin') window.opsBizGo = b => bizGo(b); /* 9번 강사서류에서 사업을 바꿀 때 */
 const docsBizNotify = () => setTimeout(() => { try { const f = document.getElementById('docsFrame'); if (f && f.contentWindow && f.contentWindow.bizFromTop) f.contentWindow.bizFromTop(); } catch (e) {} }, 0);
