@@ -2498,7 +2498,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.250';
+const LIB_VER = '11.251';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -3556,7 +3556,6 @@ function finAct(a,el){ const U=S.ui;
     case 'finmatch': if(U.fin) U.fin.step='match2'; return true;
     case 'finapply': finApply(); return true;
     case 'findoexls': finDoeXlsx(myRows(),null); return false;
-    case 'schdoexls': { const sch=S.ui.school||(S.rows[0]||{}).school; finDoeXlsx(S.rows.filter(r=>r.school===sch),`${shortSch(sch)} 수강 인원 조사.xlsx`); return false; }
   } }
 document.addEventListener('change',e=>{ const t=e.target; if(!t) return;
   if(t.id==='fin-file'&&t.files&&t.files[0]){ const f=t.files[0]; f.arrayBuffer().then(buf=>{ try{ S.ui.fin=finRead(buf,f.name); render(); }catch(err){ toast(err.message||String(err)); } t.value=''; }); }
@@ -3719,7 +3718,7 @@ function schNextMsg(rs){ const open=rs.filter(r=>r.status==='wait'||r.reopen).le
     : fixedN&&!open ? `운영이 확정되었습니다. ${ON}가 강사를 배치하고 있으며, <b>배치가 끝나면 단체 카톡방과 이메일로 알려 드립니다.</b>`
     : open ? '아직 제출하지 않은 학급이 있습니다. 아래에서 입력을 마치고 확인 완료 제출을 눌러 주세요.'
     : `${ON}가 제출 내용과 운영 조건을 검토하고 있습니다. <b>운영이 확정되고 강사 배치가 끝나면 단체 카톡방과 이메일로 알려 드립니다.</b> 이 화면은 같은 링크로 언제든 다시 열어 볼 수 있습니다.`;; }
-function schExports(rs){ return `${!rs.some(isOut)&&rs.some(r=>r.status!=='cancel')&&rs.filter(r=>r.status!=='cancel').every(schFin)?`<div class="sops"><div><b>수강 인원 조사 양식</b><div class="small muted">수업이 끝나면 도교육청에 내는 「수강 인원 조사」 양식입니다. 우리 학교 학급이 미리 채워져 있어 노란 칸(수강 인원 · 다문화 학생수)만 적어 내면 됩니다.</div></div><button class="btn sm" data-act="schdoexls">양식 다운로드</button></div>`:''}${(()=>{ const fin=rs.filter(schFin), all=fin.length&&fin.length===rs.length;
+function schExports(rs){ return `${(()=>{ const fin=rs.filter(schFin), all=fin.length&&fin.length===rs.length;
      if(!fin.length) return `<div class="row"><button class="btn sm" data-act="sexport">제출 내용 엑셀로 저장</button></div>`;
      return `<div class="sops"><div><b>운영현황 엑셀</b><div class="small muted">${all?'모든 학급의':`강사 배치가 끝난 ${fin.length}학급의`} 최종 운영 내용(일정·수업일·배치 강사 연락처)이 운영현황 양식으로 담깁니다.${all?'':` 나머지 ${rs.length-fin.length}학급은 배치가 끝나면 추가됩니다.`}</div><span class="small muted" id="smsg"></span></div><div class="row" style="gap:6px"><button class="btn pri sm" data-act="sopsx">운영현황 엑셀 다운로드 (${fin.length}학급)</button>${all?'':'<button class="btn sm" data-act="sexport" title="제출한 일정·운영 조건 답변·요청사항">제출 내용 엑셀</button>'}</div></div>`; })()}
    ${kitLink()?`<div class="sops"><div><b>교구재 목록</b></div><a class="btn sm" href="${esc(kitLink())}" target="_blank" rel="noopener">교구재 목록 보기 ↗</a></div>`:''}`; }
@@ -10611,7 +10610,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.250';
+const APP_VER = '11.251';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
