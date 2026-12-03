@@ -1614,7 +1614,7 @@ const nameInScope = n => { if(noScope()) return true; const o=outNameSet().has(n
 const SCOPED_VIEWS = ['board','joinadm','match','export'];
 /* 학교밖 화면 용어: 「학교」를 「기관」으로(조사도 맞춤). 「초등학교」 같은 이름과 「학교밖」은 그대로 */
 /* ===== 담당자 화면 항목 설정 (학교 / 학교밖 따로, 설정 키 formCfg) ===== */
-const FORM_FIELDS=[['label','학급 이름'],['room','교실명/위치'],['grade','학년'],['count','확정 인원'],['multi','다문화 인원'],['sp','특수학생 여부'],['reqEtc','그 밖의 요청'],['changeReq','그 밖의 변경 요청']];
+const FORM_FIELDS=[['label','학급 이름'],['room','교실명/위치'],['grade','학년'],['count','예상 인원'],['multi','다문화 인원'],['sp','특수학생 여부'],['reqEtc','그 밖의 요청'],['changeReq','그 밖의 변경 요청']];
 const FORM_DEF={
   school:{fields:{sp:{req:true},grade:{req:true}},reqOpts:[{k:'exp',l:'경력 강사',on:true},{k:'assist',l:'보조강사',on:true},{k:'same',l:'모든 요일 같은 강사',on:true}],reqNote:'',custom:[],kakao:true,
     texts:{submitTitle:'확인 완료 제출',submitHelp:'담당자 정보 + 모든 학급 운영 조건 답변 후 제출',agree:'',warn:''}},
@@ -1622,6 +1622,7 @@ const FORM_DEF={
     texts:{submitTitle:'확인 완료 제출',submitHelp:'담당자 정보 + 모든 학급 운영 조건 답변 후 제출',agree:'운영 조건을 모두 확인했습니다. 운영 중 조건(운영 시간·주 1회·기자재 등)이 지켜지지 않으면 수업이 중단되거나 취소될 수 있음을 확인합니다.',warn:'운영 조건을 충족하지 못한 수업이 {n}개 있습니다: {목록}. 제출은 할 수 있지만, 조건을 맞추지 못하면 운영이 어려울 수 있습니다.'}}};
 function formCfg(kind){ const d=FORM_DEF[kind], o=((typeof S!=='undefined'&&S&&S.formCfg)||{})[kind]||{};
   const fields={}; FORM_FIELDS.forEach(([k,l])=>{ fields[k]={l,on:true,req:false,help:'',...(d.fields[k]||{}),...((o.fields||{})[k]||{})}; });
+  if(fields.count&&/^확정\s*인원$/.test(String(fields.count.l||'').trim())) fields.count.l='예상 인원';
   return {fields,reqOpts:o.reqOpts||d.reqOpts,reqNote:o.reqNote??d.reqNote,custom:o.custom||d.custom,kakao:o.kakao??d.kakao,texts:{...d.texts,...(o.texts||{})}}; }
 const fcOf = r => formCfg(r&&isOut(r)?'out':'school');
 const fcSch = () => formCfg(schIsOut()?'out':'school');
@@ -1969,7 +1970,8 @@ function notesFlatRaw(r){
   customAnswers(r).forEach(([l,v])=>add('학교 답변',`${l}: ${v}`,'학교 입력'));
   if(r.sc.reqEtc&&r.sc.reqEtc.trim()){ const sub=refineNote(r.sc.reqEtc); (sub.length?sub:[{cat:'기타',text:r.sc.reqEtc.trim()}]).forEach(it=>add(it.cat,it.text,'학교 입력')); }
   const cnt=r.sc.count||'', lab=r.sc.multi||r.sc.low;
-  if(cnt&&+cnt!==r.expected) add('학생',`확정 인원 ${cnt}명 (신청 ${r.expected}명)`,'학교 입력');
+  if(cnt&&+cnt!==r.expected) add('학생',`${r.sc.cntAt?'확정':'예상'} 인원 ${cnt}명 (신청 ${r.expected}명)`,'학교 입력');
+  if(+cnt>=CAP25) add('학생',`25명 이상 · 사유: ${String((r.sc.cntAt?r.sc.cntWhy:r.sc.countWhy)||r.sc.countWhy||'-').trim()}`,'학교 입력');
   if(+r.sc.multi>0) add('학생',`다문화 학생 ${r.sc.multi}명`,'학교 입력');
   if(r.sc.spYn==='yes') add('학생',`특수학생 ${+r.sc.sp||''}${+r.sc.sp?'명':'있음'}`,'학교 입력');
   const offs=r.sc.off.filter(d=>!(r.offLog||[]).some(x=>x.d===d)); if(offs.length) add('일정',`학교 미운영일: ${offs.map(md).join(', ')}`,'학교 입력');
@@ -2224,6 +2226,7 @@ function formSubmitErr(){ const rs=S.rows.filter(x=>x.school===S.ui.school&&(x.s
   for(const r of rs){ const sc=r.sc||{}, FF=FC.fields;
     if(FF.room.on&&FF.room.req&&!String(sc.room||'').trim()) return `${clsName(r)}: ${FF.room.l}을(를) 입력해 주세요`;
     if(FF.count.on&&FF.count.req&&(sc.count===''||sc.count==null)) return `${clsName(r)}: ${FF.count.l}을(를) 입력해 주세요`;
+    if(FF.count.on&&+sc.count>=CAP25&&!String(sc.countWhy||'').trim()) return `${clsName(r)}: ${FF.count.l}이 25명 이상이면 사유를 적어 주세요`;
     if(FF.multi.on&&FF.multi.req&&(sc.multi===''||sc.multi==null)) return `${clsName(r)}: ${FF.multi.l}을(를) 입력해 주세요`;
     if(FF.label.on&&FF.label.req&&!String(r.label||'').trim()) return `${clsName(r)}: ${FF.label.l}을(를) 입력해 주세요`;
     if(FF.reqEtc.on&&FF.reqEtc.req&&!String(sc.reqEtc||'').trim()) return `${clsName(r)}: ${FF.reqEtc.l}을(를) 입력해 주세요`;
@@ -2500,7 +2503,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.263';
+const LIB_VER = '11.264';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -2712,7 +2715,7 @@ function viewBoard(){
    <thead><tr>${[['no','순','순번'],['org','운영 대학'],['rg1','지역1'],['rg2','지역2'],['school','학급','학교명'],['prog','프로그램'],['hrs','차시'],['start','기간'],['time','요일 · 시간'],['inst','강사'],['status','상태'],['iss','확인할 점']].map(([k,l,tl])=>`<th aria-sort="${bsort===k?(bdir<0?'descending':'ascending'):'none'}"><button class="thsort ${bsort===k?'on':''}" data-act="bsortk" data-v="${k}" title="눌러서 ${tl||l} 순으로 정렬 (다시 누르면 반대 방향)">${l} <span class="thsort-i">${bsort===k?(bdir<0?'▼':'▲'):'↕'}</span></button></th>`).join('')}</tr></thead>
    <tbody>${(flat?[['',list]]:Object.entries(groups)).map(([sch,rs])=>(flat?'':`<tr class="sch"><td colspan="12">${esc(sch)} <span class="muted small" style="font-weight:400">${esc((needArea()&&(S.contacts[sch]||{}).area)||rs[0].region)} · ${rs.length}학급 ${S.contacts[sch]?'· 담당 '+esc(S.contacts[sch].name||'대표번호')+((S.contacts[sch]).kakao?' · 카톡방 입장':''):''}</span>${rs.some(r=>r.sc.at)?` <button class="btn sm" style="margin-left:6px" data-act="xschool-go" data-s="${esc(sch)}">이 학교 엑셀</button>`:''}${(()=>{ const f=rs.find(r=>r.status==='final'&&canAssign(r)); return f?` <button class="btn sm" style="margin-left:4px" data-act="adjopen" data-id="${f.id}">배치 조정</button>`:''; })()}</td></tr>`)+rs.map(r=>{
       const p=prog(r.prog), n=classDays(r).length, is=issues(r);
-      return `<tr class="click" data-act="open" data-id="${r.id}"><td class="mono muted nowrap c-no" data-l="순">${NO.get(r.id)||''}</td>${orgCell(r)}${rgCells(r)}<td>${flat?`<div class="c-sch">${esc(r.school)}</div>`:''}${esc(r.sc.room||r.room)} ${r.label?`<span class="cls">${esc(r.label)}</span>`:''}${r.splitFrom?' <span class="chip">나눈 학급</span>':''}${r.addedAt?` <span class="chip mg-add" title="${esc(r.addedAt)} 목록 다시 업로드로 추가">추가</span>`:''}${r.srcChg?' <span class="chip mg-chg">원본 변경</span>':''}${r.srcGone&&r.status!=='cancel'?' <span class="chip mg-gone">목록에서 빠짐</span>':''}${r.bundle?` <span class="chip bun">묶음 ${esc(r.bundle.name||'')}</span>`:''}<div class="muted small">${esc(rowGrade(r))} · ${esc(r.sc.count||r.expected)}명${cntNote(r)}</div></td>
+      return `<tr class="click" data-act="open" data-id="${r.id}"><td class="mono muted nowrap c-no" data-l="순">${NO.get(r.id)||''}</td>${orgCell(r)}${rgCells(r)}<td>${flat?`<div class="c-sch">${esc(r.school)}</div>`:''}${esc(r.sc.room||r.room)} ${r.label?`<span class="cls">${esc(r.label)}</span>`:''}${r.splitFrom?' <span class="chip">나눈 학급</span>':''}${+(r.sc&&r.sc.count)>=CAP25?` <span class="chip warn" title="${esc(String(r.sc.cntWhy||r.sc.countWhy||''))}">25명 이상</span>`:''}${r.addedAt?` <span class="chip mg-add" title="${esc(r.addedAt)} 목록 다시 업로드로 추가">추가</span>`:''}${r.srcChg?' <span class="chip mg-chg">원본 변경</span>':''}${r.srcGone&&r.status!=='cancel'?' <span class="chip mg-gone">목록에서 빠짐</span>':''}${r.bundle?` <span class="chip bun">묶음 ${esc(r.bundle.name||'')}</span>`:''}<div class="muted small">${esc(rowGrade(r))} · ${esc(r.sc.count||r.expected)}명${cntNote(r)}</div></td>
        <td class="c-prog">${esc(p.name)}${r.prog!==r.origProg?`<div class="small lv-info">변경: ${esc(prog(r.origProg).name)}에서</div>`:''}${p.conds.length?`<div class="small muted">운영 조건 ${p.conds.length}개</div>`:''}</td>
        ${hrsCell(r)}<td class="mono nowrap" data-l="기간">${md(r.start)} ~ ${md(r.end)}</td><td class="nowrap" data-l="요일·시간">${daysTxt(r.days)}${r.edited.days||r.edited.time||r.edited.date?' <span class="chip">학교 수정</span>':''}<div class="mono muted">${hm(r.ts)}~${hm(r.te)}</div></td>
        <td class="nowrap" data-l="강사">${r.inst?esc(instName(r.inst)):r.apps.length?`<span class="chip app">신청 ${r.apps.length}명</span>`:'<span class="muted">-</span>'}${asstCell(r)}</td>
@@ -3282,9 +3285,11 @@ function grPanel(rs){ const L=grRows(rs); if(!L.length) return ''; const g0=bizR
    ${L.map(r=>{ const cur=D[r.id]||r.sc.gr||{}, st=grStat(cur), dd=grDays(grToday(),r.start);
      return `<div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px"><div class="row between" style="gap:8px;flex-wrap:wrap"><b>${esc((prog(r.prog)||{}).name||'')} <span class="muted" style="font-weight:400">· ${esc(clsName(r))}${r.expected?` · 예상 ${esc(String(r.expected))}명`:''}</span></b><span class="small ${cntDone(r)?'muted':'lv-warn'}">${md(r.start)} 수업 개시 · ${dd>0?'D-'+dd:dd===0?'오늘':'시작함'}${cntDone(r)?` · ${esc(sdMd(r.sc.cntAt||r.sc.grAt))} 입력함`:' · 입력 전'}</span></div>
       ${isOut(r)?`<div class="row" style="gap:8px;align-items:center;margin:8px 0"><label class="small">확정 인원(총원)<input data-grr="${r.id}" data-gi="t" type="text" inputmode="numeric" maxlength="3" autocomplete="off" value="${esc(cur.t??(r.sc.cntAt?r.sc.count:''))}" style="width:90px;text-align:center;margin-left:6px"></label><span class="small muted">명 · 학년: ${esc(rowGrade(r)||'-')}</span></div>`:`<div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:8px 0">${[1,2,3,4,5,6].map(i=>`<label class="small" style="text-align:center;${g.lo.includes(i)?'color:#A32D2D':''}">${i}학년<input data-grr="${r.id}" data-gi="${i}" type="text" inputmode="numeric" maxlength="3" autocomplete="off" value="${esc(cur[i]??'')}" style="width:100%;text-align:center"></label>`).join('')}</div>`}
+      <div id="grw-${r.id}" class="notice small" style="margin:0 0 8px;display:${st.all>=CAP25?'':'none'}"><b>한 학급은 25명 미만으로 운영합니다.</b> 되도록 24명 이하로 맞춰 주세요. 꼭 25명 이상이어야 하면 사유를 적어 주세요.<textarea id="grwhy-${r.id}" rows="2" style="width:100%;margin-top:6px" placeholder="25명 이상 운영 사유">${esc(r.sc.cntWhy||r.sc.countWhy||'')}</textarea></div>
       <div class="row between" style="gap:8px;flex-wrap:wrap"><span class="small" id="grs-${r.id}">${grSum(st)}</span><button class="btn sm pri" data-act="grsave" data-id="${r.id}">저장</button></div></div>`; }).join('')}</div>`; }
 const grSum = st => !st.all?'<span class="muted">학년별 인원을 입력해 주세요</span>':bizRule().grade?`전체 <b>${st.all}명</b> · 1~2학년 ${st.lo}명 = <b>${st.pct}%</b> ${st.bad?'<span class="lv-crit">· 운영 불가 기준</span>':'<span class="lv-ok">· 조건 충족</span>'}`:`확정 인원 전체 <b>${st.all}명</b>`;
-const grUpd = id => { const el=document.getElementById('grs-'+id); if(!el) return; const st=grStat((S.ui.grDraft||{})[id]); el.innerHTML=grSum(st); };
+const CAP25 = 25;
+const grUpd = id => { const el=document.getElementById('grs-'+id); if(!el) return; const st=grStat((S.ui.grDraft||{})[id]); el.innerHTML=grSum(st); const w=document.getElementById('grw-'+id); if(w) w.style.display=st.all>=CAP25?'':'none'; };
 let schoolRatioCall = list => Promise.resolve({ok:true});
 /* 관리자: 학년 비율 칩(검토 · 매칭 · 운영현황)과 상단 알림 */
 function grChip(r){ const g=bizRule().grade; if(!g||r.status==='cancel'||!r.start) return ''; const gr=r.sc&&r.sc.gr;
@@ -3832,7 +3837,8 @@ function schoolCard(r,idx,tot){
       ${FF.room.on?`<label class="f">${L('room')}<input id="${id('room')}" data-r="${r.id}" data-f="room" value="${esc(sc.room)}" placeholder="${esc(r.room)}" ${lock?'disabled':''}></label>`:''}
       ${FF.grade&&FF.grade.on?`<label class="f">${L('grade')}<select id="${id('gk')}" data-r="${r.id}" data-g="gk" ${lock?'disabled':''}><option value="">골라 주세요</option>${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${String(sc.gk)===String(n)?'selected':''}>${n}학년</option>`).join('')}<option value="mix" ${sc.gk==='mix'?'selected':''}>혼합학년</option></select></label>
       ${sc.gk==='mix'?`<label class="f">혼합학년 범위${FF.grade.req?' *':''}<span class="row" style="gap:6px;align-items:center;flex-wrap:nowrap;white-space:nowrap"><input id="${id('ga')}" data-r="${r.id}" data-g="ga" type="text" inputmode="numeric" maxlength="1" autocomplete="off" min="1" max="5" step="1" value="${esc(sc.ga??'')}" placeholder="1" style="width:64px" aria-label="시작 학년" ${lock?'disabled':''}><span style="white-space:nowrap">학년 ~</span><input id="${id('gb')}" data-r="${r.id}" data-g="gb" type="text" inputmode="numeric" maxlength="1" autocomplete="off" min="2" max="6" step="1" value="${esc(sc.gb??'')}" placeholder="3" style="width:64px" aria-label="끝 학년" ${lock?'disabled':''}><span>학년</span></span>${sc.ga&&sc.gb&&gradeMiss(sc)?'<span class="small lv-warn">1~6 사이 숫자로, 앞 학년이 뒤 학년보다 작게 입력해 주세요</span>':''}</label>`:''}`:''}
-      ${FF.count.on?`<label class="f">${L('count')}<input id="${id('count')}" data-r="${r.id}" data-f="count" type="number" min="0" value="${esc(sc.count)}" placeholder="${r.expected}" ${lock?'disabled':''}></label>`:''}
+      ${FF.count.on?`<label class="f">${L('count')}<input id="${id('count')}" data-r="${r.id}" data-f="count" type="number" min="0" value="${esc(sc.count)}" placeholder="${r.expected}" ${lock?'disabled':''}></label>
+       <div id="cw-${r.id}" class="notice" style="grid-column:1/-1;margin:0;display:${+sc.count>=CAP25?'':'none'}"><b>한 학급은 25명 미만으로 운영합니다.</b> 되도록 24명 이하로 맞춰 주세요. 돌봄 지정 학생을 나눌 수 없는 등 꼭 25명 이상이어야 하면, 그 사유를 적어 주세요.<textarea data-r="${r.id}" data-f="countWhy" rows="2" style="width:100%;margin-top:6px" placeholder="25명 이상 운영 사유" ${lock?'disabled':''}>${esc(sc.countWhy||'')}</textarea></div>`:''}
       ${FF.multi.on?`<label class="f">${L('multi')}<input id="${id('multi')}" data-r="${r.id}" data-f="multi" type="number" min="0" value="${esc(sc.multi)}" ${lock?'disabled':''}></label>`:''}
       ${FF.sp.on?`<label class="f">${L('sp')}<select id="${id('spYn')}" data-r="${r.id}" data-f="spYn" ${lock?'disabled':''}><option value="">골라 주세요</option><option value="no" ${sc.spYn==='no'?'selected':''}>없음</option><option value="yes" ${sc.spYn==='yes'?'selected':''}>있음</option></select></label>
       ${sc.spYn==='yes'?`<label class="f">특수학생 인원${FF.sp.req?' *':''}<input id="${id('sp')}" data-r="${r.id}" data-f="sp" type="number" min="1" value="${esc(sc.sp??'')}" ${lock?'disabled':''}></label>`:''}`:''}
@@ -5927,7 +5933,7 @@ function renderLayer0(){
       ${S.ui.reopenAsk===r.id?`<div class="stack" style="gap:6px"><textarea id="reopen-why" placeholder="학교에 보낼 수정 요청 내용 (예: 태블릿 수량을 다시 확인해 주세요)"></textarea><div class="row"><button class="btn sm pri" data-act="reopen-ok" data-id="${r.id}">수정 요청 보내기</button><button class="btn sm" data-act="reopen-no">취소</button></div></div>`:''}`
     :(()=>{const e=S.ui.edit;return `<div class="fgrid">
       <label class="f">교실명/위치<input id="ed-room" data-ed="room" value="${esc(e.room)}"></label>
-      <label class="f">확정 인원<input id="ed-count" data-ed="count" type="number" min="0" value="${esc(e.count)}"></label>
+      <label class="f">인원 (예상 · 확정)<input id="ed-count" data-ed="count" type="number" min="0" value="${esc(e.count)}"></label>
       <label class="f">다문화 인원<input id="ed-multi" data-ed="multi" type="number" min="0" value="${esc(e.multi)}"></label>
       <label class="f">특수학생 여부<select id="ed-spYn" data-ed="spYn"><option value="">미입력</option><option value="no" ${e.spYn==='no'?'selected':''}>없음</option><option value="yes" ${e.spYn==='yes'?'selected':''}>있음</option></select></label>
       <label class="f">특수학생 인원<input id="ed-sp" data-ed="sp" type="number" min="0" value="${esc(e.sp??'')}"></label>
@@ -5959,7 +5965,7 @@ function renderLayer0(){
 function remindHtml(){
   const rows=myRows(), pend=[...new Set(rows.filter(r=>r.status==='wait').map(r=>r.school))];
   const ss=season(), noKakao=[...new Set(rows.map(r=>r.school))].filter(x=>!(S.contacts[x]||{}).kakao).length;
-  const msg=`[충남 1권역 앵커늘봄] 안녕하세요. ${ss.name} 앵커늘봄 프로그램 운영 정보를 학급별로 확인해 주세요. 확정 인원, 교실, 일정, 프로그램 운영 조건(예: 태블릿 제공)을 입력하시면 강사 배정이 시작됩니다. 운영 조건을 충족하지 못하면 해당 프로그램은 진행이 어렵습니다. 경력 강사·보조강사·동일 강사 요청은 우선 고려하지만 강사 수급에 따라 반영되지 않을 수 있습니다. 담당자 연락처(업무번호 또는 휴대폰)와 이메일을 꼭 입력해 주세요.\n\n■ 이번 차수부터 운영 공지는 단체 문자 대신 단체 카톡방과 이메일로 안내합니다. 중요 공지가 모두 카톡방으로 전달되니 꼭 입장해 주세요(입장 후 학교명을 남겨 주세요).\n단체 카톡방: ${kakaoOf(scopeOut(),ss)||'(기준정보에서 링크를 등록해 주세요)'}\n\n확인 링크: (학교별 링크가 자동으로 들어갑니다)\n마감: 11월 13일(금)`;
+  const msg=`[충남 1권역 앵커늘봄] 안녕하세요. ${ss.name} 앵커늘봄 프로그램 운영 정보를 학급별로 확인해 주세요. 예상 인원, 교실, 일정, 프로그램 운영 조건(예: 태블릿 제공)을 입력하시면 강사 배정이 시작됩니다. 운영 조건을 충족하지 못하면 해당 프로그램은 진행이 어렵습니다. 경력 강사·보조강사·동일 강사 요청은 우선 고려하지만 강사 수급에 따라 반영되지 않을 수 있습니다. 담당자 연락처(업무번호 또는 휴대폰)와 이메일을 꼭 입력해 주세요.\n\n■ 이번 차수부터 운영 공지는 단체 문자 대신 단체 카톡방과 이메일로 안내합니다. 중요 공지가 모두 카톡방으로 전달되니 꼭 입장해 주세요(입장 후 학교명을 남겨 주세요).\n단체 카톡방: ${kakaoOf(scopeOut(),ss)||'(기준정보에서 링크를 등록해 주세요)'}\n\n확인 링크: (학교별 링크가 자동으로 들어갑니다)\n마감: 11월 13일(금)`;
   return `<div class="ov" data-act="close"><div class="drawer" role="dialog" aria-label="확인 요청"><div class="stack">
    <div class="row between"><h2>확인 요청 보내기</h2><button class="btn" data-act="close">닫기</button></div>
    <div class="muted small">미확인 학교 ${pend.length}곳</div>
@@ -6799,7 +6805,7 @@ const JOIN_MAIL_DEFAULT = {subject:'[충남 1권역 앵커늘봄] {차수} 운�
 충남 1권역 앵커늘봄 운영기관 호서대학교입니다.
 
 보내 주신 접속 신청을 확인하여 {학교} 전용 운영 정보 확인 링크를 보내 드립니다.
-아래 링크에서 학급별 확정 인원, 교실, 일정, 프로그램 운영 조건을 확인하고 입력해 주세요.
+아래 링크에서 학급별 예상 인원, 교실, 일정, 프로그램 운영 조건을 확인하고 입력해 주세요.
 
 ▶ 우리 학교 확인 링크
 {링크}
@@ -6810,7 +6816,7 @@ const JOIN_MAIL_DEFAULT = {subject:'[충남 1권역 앵커늘봄] {차수} 운�
 문의: {운영담당자} {운영연락처} {운영메일}
 충남 1권역 앵커늘봄 운영기관 호서대학교`};
 const JOIN_SMS_DEFAULT = `[충남 1권역 앵커늘봄] {학교} {담당자} 선생님, 접속 신청이 승인되었습니다.
-아래 링크에서 {차수} 학급별 운영 정보(확정 인원·교실·일정·운영 조건)를 확인하고 입력해 주세요.
+아래 링크에서 {차수} 학급별 운영 정보(예상 인원·교실·일정·운영 조건)를 확인하고 입력해 주세요.
 {링크}
 이 링크는 {학교} 전용입니다.
 문의: 운영기관 호서대학교 {운영담당자} {운영연락처}`;
@@ -10128,8 +10134,9 @@ document.addEventListener('click',async e=>{
     case 'toff': { const d=el.dataset.d, i=r.sc.off.indexOf(d); i<0?r.sc.off.push(d):r.sc.off.splice(i,1); break; }
     case 'grsave': { const id=el.dataset.id, x=R(id); if(!x) return; const cur={...(x.sc.gr||{}),...((S.ui.grDraft||{})[id]||{})}, gr={}, OUT=isOut(x); if(OUT) gr.t=String(+(cur.t??(x.sc.cntAt?x.sc.count:''))||0); else for(let i=1;i<=6;i++) gr[i]=String(+cur[i]||0); const st=grStat(gr), g0=bizRule().grade, g=g0||{max:50};
       if(!st.all){ toast(OUT?'확정 인원을 입력해 주세요':'학년별 인원을 입력해 주세요'); return; }
+      const why=String((document.getElementById('grwhy-'+id)||{}).value||'').trim(); if(st.all>=CAP25&&!why){ toast('확정 인원이 25명 이상이면 사유를 적어 주세요'); const w=document.getElementById('grwhy-'+id); if(w) w.focus(); return; }
       if(g0&&st.bad&&!confirm(`1~2학년이 ${st.lo}명 / 전체 ${st.all}명(${st.pct}%)으로 ${g.max}% 이상입니다.\n\n이 사업은 1~2학년이 ${g.max}% 이상이면 운영할 수 없고, 운영하면 환수 대상입니다. 학생 구성을 조정할 수 없으면 운영이 불가합니다.\n\n그래도 이대로 제출할까요? 제출하면 운영 기관 담당자에게 알림이 갑니다.`)) return;
-      el.disabled=true; schoolRatioCall([OUT?{id,total:st.all}:{id,gr}]).then(()=>{ if(x.sc.countSub==null) x.sc.countSub=String(x.sc.count??''); x.sc.gr=gr; x.sc.grAt=now(); x.sc.cntAt=x.sc.grAt; x.sc.count=String(st.all); x.thread=x.thread||[]; x.thread.push({who:'학교',text:g0?`확정 인원 입력: 전체 ${st.all}명 · 1~2학년 ${st.lo}명 (${st.pct}%)${st.bad?' · 운영 불가 기준':''}`:`확정 인원 입력: 전체 ${st.all}명`,at:now()}); if(S.ui.grDraft) delete S.ui.grDraft[id]; toast(g0&&st.bad?'제출했습니다. 운영 기관 담당자가 확인 후 연락드립니다':'확정 인원을 저장했습니다'); }).catch(e=>toast(e&&e.message||String(e))).finally(()=>render()); return; }
+      el.disabled=true; schoolRatioCall([OUT?{id,total:st.all,why}:{id,gr,why}]).then(()=>{ if(x.sc.countSub==null) x.sc.countSub=String(x.sc.count??''); if(st.all>=CAP25) x.sc.cntWhy=why; else delete x.sc.cntWhy; x.sc.gr=gr; x.sc.grAt=now(); x.sc.cntAt=x.sc.grAt; x.sc.count=String(st.all); x.thread=x.thread||[]; x.thread.push({who:'학교',text:g0?`확정 인원 입력: 전체 ${st.all}명 · 1~2학년 ${st.lo}명 (${st.pct}%)${st.bad?' · 운영 불가 기준':''}`:`확정 인원 입력: 전체 ${st.all}명`,at:now()}); if(S.ui.grDraft) delete S.ui.grDraft[id]; toast(g0&&st.bad?'제출했습니다. 운영 기관 담당자가 확인 후 연락드립니다':'확정 인원을 저장했습니다'); }).catch(e=>toast(e&&e.message||String(e))).finally(()=>render()); return; }
     case 'gfill': { const rsF=liveRows().filter(x=>x.school===S.ui.school), L=fillRows(rsF), F=S.ui.fill||{};
       if(fillAddrNeed(rsF)){ const d=S.ui.fillAddr||{}; if(!addrOk(d)){ toast(!d.addrDo?'기관 주소의 시·도를 골라 주세요':!d.addrSi?'기관 주소의 시·군·구를 골라 주세요':'기관 주소의 나머지 주소를 입력해 주세요'); return; }
         const c=contactOf(S.ui.school); c.addrDo=d.addrDo; c.addrSi=d.addrSi; c.addrRest=String(d.addrRest).trim(); c.addr=addrJoin(c); delete c.example; S.ui.fillAddr=null; save(); if(!L.length){ toast('기관 주소를 저장했습니다'); break; } }
@@ -10564,7 +10571,7 @@ document.addEventListener('input',e=>{
   if(t.dataset.c&&t.type!=='radio'&&t.type!=='checkbox'){ const c=contactOf(S.ui.school); c[t.dataset.c]=t.value; if(t.dataset.c==='nameFix'){ const v=t.value.replace(/\s+/g,' ').trim(); c.nameFix=v&&v!==S.ui.school?v:''; } delete c.example; save(); return; }
   if(t.dataset.gf&&t.tagName!=='SELECT'){ const v=String(t.value).replace(/[^1-6]/g,'').slice(-1); if(t.value!==v) t.value=v; ((S.ui.fill=S.ui.fill||{})[t.dataset.r]=S.ui.fill[t.dataset.r]||{})[t.dataset.gf]=v; return; }
   if(t.dataset.r&&t.dataset.g&&t.tagName!=='SELECT'){ const x=R(t.dataset.r), v=String(t.value).replace(/[^1-6]/g,'').slice(-1); if(t.value!==v) t.value=v; x.sc[t.dataset.g]=v; gradeApply(x); save(); return; }
-  if(t.dataset.r&&t.dataset.f&&t.tagName!=='SELECT'){ R(t.dataset.r).sc[t.dataset.f]=t.value; save(); return; }
+  if(t.dataset.r&&t.dataset.f&&t.tagName!=='SELECT'){ R(t.dataset.r).sc[t.dataset.f]=t.value; if(t.dataset.f==='count'){ const w=document.getElementById('cw-'+t.dataset.r); if(w) w.style.display=+t.value>=CAP25?'':'none'; } save(); return; }
   if(t.dataset.treg&&S.ui.tReg){ S.ui.tReg[t.dataset.treg]=t.value; return; }
   if(t.dataset.jf&&t.type!=='radio'&&t.type!=='checkbox'){ (S.ui.jf=S.ui.jf||{})[t.dataset.jf]=t.value; return; }
   if(t.dataset.rm){ const m=resultMailTpl(); m[t.dataset.rm]=t.value; S.resultMail=m; const sch=(resultSchools().ready[0]||{}).school||(myRows()[0]||{}).school; if(sch){ const pv=resultMailOf(sch), a=document.getElementById('rm-pv-s'), b=document.getElementById('rm-pv-b'); if(a) a.textContent=pv.subject; if(b) b.textContent=pv.body; } save(); return; }
