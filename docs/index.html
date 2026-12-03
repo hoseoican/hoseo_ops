@@ -1463,7 +1463,7 @@ if(EMBED) document.documentElement.classList.add('embed');
   function sweep(){ var L=document.querySelectorAll('input:not([data-af])'); for(var i=0;i<L.length;i++){ L[i].setAttribute('data-af',''); off(L[i]); } }
   try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
   sweep(); })();
-var APP_VERSION = '2026.12.03-6';
+var APP_VERSION = '2026.12.03-7';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -1709,7 +1709,7 @@ function rvBuild(){
     var reg2=people.filter(function(p){ return p.name.trim() && byN[p.name.replace(/\s/g,'')]; }).map(function(p){ var x=rosterInfo(p); x.ops=byN[p.name.replace(/\s/g,'')]; x.schools=x.ops.schools.slice(); return x; });
     var un2=SP.filter(function(o){ return !personBy(o.name); }).map(function(o){ var p={ id:'u:'+o.name, name:o.name, role:o.role, phone:o.tels[0]||'', schools:o.schools.slice(), updated:0, unreg:true }; return { p:p, name:o.name, miss:[], fix:[], ok:false, send:sendStateOf(p), schools:o.schools.slice(), unreg:true, flagged:o.flagged, ops:o }; });
     return reg2.concat(un2).sort(function(a,b){ return natSort(a.name||'힣', b.name||'힣'); }); }
-  var on=typeof opsLoaded==='function' && opsLoaded(), reg=people.filter(function(p){ return p.name.trim() && (!on || opsPersonOf(p.name)); }).map(rosterInfo);
+  var on=typeof opsLoaded==='function' && opsLoaded(), reg=people.filter(function(p){ return p.name.trim() && (!on || opsPersonOf(p.name)); }).map(function(p){ var x=rosterInfo(p); if(on){ x.ops=opsPersonOf(p.name); if(x.ops && x.ops.schools.length) x.schools=x.ops.schools.slice(); } return x; });
   var un=on ? unregList() : [];
   return reg.concat(un).sort(function(a,b){ return natSort(a.name||'힣', b.name||'힣'); });
 }
@@ -3663,7 +3663,7 @@ function orgDots(name){ return personOrgs(name).map(orgDot).join(''); }
 function opsRows(){ var on=null, per=ops.per, ps=ops.perSigi||{};
   var perB=per ? per.filter(function(f){ return fileBiz(f)===docBiz; }) : null; if(perB && !perB.length) perB=null;
   return (ops.rows||[]).filter(function(r){ if(!rowBizOk(r)) return false; var f=rowFile(r);
-    return (!orgView || r.src==='직접 추가' && !r.orgS ? true : rowOrg(r)===orgView) && (!on || !r.sheet || on.indexOf(r.sheet)>=0) && (!perB || r.src==='직접 추가' || perB.indexOf(f)>=0) && (!ps[f] || ps[f].indexOf(/학교밖/.test(f)?outTerm(r):sigiOf(r))>=0); }); }
+    return (!orgView || r.src==='직접 추가' && !r.orgS ? true : rowOrg(r)===orgView) && (!on || !r.sheet || on.indexOf(r.sheet)>=0) && (!perB || (r.src==='직접 추가' ? (!r.addPer || !r.addPer.length || r.addPer.some(function(x){ return perB.indexOf(x)>=0; })) : perB.indexOf(f)>=0)) && (!ps[f] || ps[f].indexOf(/학교밖/.test(f)?outTerm(r):sigiOf(r))>=0); }); }
 function opsSchools(){ if(!opsSchoolsCache) opsSchoolsCache = Ops.bySchool(opsRows()); return opsSchoolsCache; }
 function opsPeople(){ if(!opsPeopleCache) opsPeopleCache = Ops.byPerson(opsRows()); return opsPeopleCache; }
 function opsSchoolSet(){ var m={}; opsSchools().forEach(function(s){ m[s.school]=1; }); return m; }
@@ -3965,7 +3965,7 @@ function saveClass(){
   var r = editId ? ops.rows.filter(function(x){ return x.id===editId; })[0] : null;
   if(!r){
     var tpl=opsRows().filter(function(x){ return x.school===school; })[0] || {};
-    r={ id:'r'+(ops.seq=(ops.seq||ops.rows.length)+1), src:'직접 추가', orgS:(orgView||meOrg()), sheet:tpl.sheet||'', school:school, contact: tpl.contact ? JSON.parse(JSON.stringify(tpl.contact)) : {name:'',tel:'',email:''}, people:[], total:'', added:true };
+    r={ id:'r'+(ops.seq=(ops.seq||ops.rows.length)+1), src:'직접 추가', addPer:(ops.per||opsFileList()).filter(function(f){ return fileBiz(f)===docBiz; }), orgS:(orgView||meOrg()), sheet:tpl.sheet||'', school:school, contact: tpl.contact ? JSON.parse(JSON.stringify(tpl.contact)) : {name:'',tel:'',email:''}, people:[], total:'', added:true };
     ops.rows.push(r);
   }
   var old=r.people||[];
