@@ -1464,7 +1464,7 @@ if(EMBED) document.documentElement.classList.add('embed');
   function sweep(){ var L=document.querySelectorAll('input:not([data-af])'); for(var i=0;i<L.length;i++){ L[i].setAttribute('data-af',''); off(L[i]); } }
   try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
   sweep(); })();
-var APP_VERSION = '2026.12.04-2';
+var APP_VERSION = '2026.12.04-3';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -3843,7 +3843,9 @@ function statusPairs(){
     out.push({ name:name, school:school, role: (classes&&classes.length&&role) ? role : person ? person.role : role, classes:classes||[], person:person, rd:rd, sent:sn, miss:miss, warn:warn, st:st, terms:terms, out:isOutSchool(school, classes) });
   }
   opsSchools().forEach(function(s){ s.rows.forEach(function(r){ r.people.forEach(function(p){ push(p.name, s.school, p.role, s.rows.filter(function(x){ return x.people.some(function(q){ return q.name===p.name; }); })); }); }); });
-  people.forEach(function(p){ var n=p.name.trim().replace(/\s/g,''); if(!n) return; listSchools(p).forEach(function(sc){ push(n, sc, p.role, []); }); });
+  /* 등록한 강사: 운영현황을 불러왔으면 지금 고른 기준(학기 · 학교/학교밖) 운영현황에 이름이 있는 강사 · 그 운영현황의 학교 · 기관만. 지난 학기 강사가 섞여 나오지 않게 */
+  var curS=(typeof opsHasRows==='function' && opsHasRows()) ? opsSchoolSet() : null;
+  people.forEach(function(p){ var n=p.name.trim().replace(/\s/g,''); if(!n) return; if(curS && !opsPersonOf(n)) return; listSchools(p).forEach(function(sc){ if(curS && !curS[sc]) return; push(n, sc, p.role, []); }); });
   /* 구비 완료·미발송은 그 학교·기관의 주강사·보조강사가 모두 구비했을 때만. 본인은 구비했지만 같은 곳의 다른 강사가 미구비·미등록이면 「구비·대기」 */
   var bad={}; out.forEach(function(x){ if(!x.sent && x.st!=='ready') bad[x.school]=(bad[x.school]||[]).concat(x.name+(x.role==='보조강사'?'(보조)':'')); });
   out.forEach(function(x){ if(x.st==='ready' && bad[x.school]){ x.st='hold'; x.holdBy=bad[x.school]; } });
