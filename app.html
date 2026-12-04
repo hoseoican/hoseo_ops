@@ -2514,7 +2514,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.266';
+const LIB_VER = '11.267';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -8069,7 +8069,7 @@ function mwRemove(id){ const D=mwDB(); D.list=D.list.filter(x=>x.id!==id);
 const mwMine=()=>S.adminOrg||'';
 const mwCanEdit=x=>!mwMine()||(x.kind!=='org'&&x.org===mwMine());
 /* 강사 평가용: 그 강사의 대장 민원(모든 사업) → 강사 명단 이슈와 같은 모양 */
-function mwInstIssues(t){ return (mwDB().list||[]).filter(x=>x.kind==='inst'&&x.target===t.id).map(x=>({id:x.id,mw:true,date:x.date,kind:x.type,level:x.level,school:x.school||'',desc:x.desc,action:((x.acts||[]).slice(-1)[0]||{}).t||'',noPen:x.reflect===false,pend:x.status!=='done',status:x.status,by:x.by,at:x.at})); }
+function mwInstIssues(t){ return (mwDB().list||[]).filter(x=>x.kind==='inst'&&x.target===t.id).map(x=>({id:x.id,mw:true,date:x.date,kind:x.type,level:x.level,school:x.rowId?(x.school||''):'',desc:x.desc,action:((x.acts||[]).slice(-1)[0]||{}).t||'',noPen:x.reflect===false,pend:x.status!=='done',status:x.status,by:x.by,at:x.at})); }
 /* 강사 명단에만 있는 예전 이슈(대체 강의·강사 취소 자동 기록 포함)를 대장 목록 줄로 */
 function mwLegacy(){ if(mwMine()) return []; const out=[];
   (S.instructors||[]).forEach(t=>(t.issues||[]).filter(x=>!x.del).forEach(x=>out.push({id:'lg_'+t.id+'_'+x.id,legacy:true,tid:t.id,biz:curBiz(),date:x.date||'',kind:'inst',target:t.id,targetName:t.name,type:x.kind,level:x.level,school:x.school||'',org:'',desc:x.desc||'',acts:x.action?[{d:x.date||'',who:x.by||'',t:x.action}]:[],status:'done',reflect:!x.noPen,by:x.auto?'자동':x.by||'',at:x.at||''})));
@@ -8137,7 +8137,7 @@ function csMw(){ const D=mwDB(); if(!D.loaded){ mwLoad(); return '<div class="pa
   const tName=x=>x.kind==='inst'?(instName(x.target)||x.targetName||x.target)+(x.role==='보조'?' (보조)':''):(x.targetName||x.target);
   const open=all.filter(x=>x.status!=='done'), lvC=v=>v==='3'?'lv-crit':v==='2'?'lv-warn':'muted';
   const row=x=>{ const last=(x.acts||[]).slice(-1)[0], on=u.mwOpen===x.id;
-    return `<tr class="${on?'sel':''}"><td class="mono nowrap">${esc(x.date||'')}</td><td><span class="chip sm">${esc(MW_KL(x.kind))}</span></td><td><b>${esc(tName(x))}</b>${x.kind!=='site'&&x.school?`<div class="small muted">${esc(x.school)}</div>`:''}</td>
+    return `<tr class="${on?'sel':''}"><td class="mono nowrap">${esc(x.date||'')}</td><td><span class="chip sm">${esc(MW_KL(x.kind))}</span></td><td><b>${esc(tName(x))}</b>${x.kind!=='site'&&x.school&&x.rowId?`<div class="small muted">${esc(x.school)}</div>`:''}</td>
      <td class="small">${orgOf(x)?esc(orgShort(orgOf(x))):'<span class="muted">-</span>'}</td><td class="small">${esc(x.type||'')}</td><td class="small ${lvC(String(x.level))}">${esc(mwLvL(x.level))}</td>
      <td class="small" style="max-width:320px">${esc(String(x.desc||'').slice(0,80))}${String(x.desc||'').length>80?'…':''}</td>
      <td><span class="pill ${x.status==='done'?'st-final':x.status==='doing'?'st-recruit':'st-wait'}">${MW_SL(x.status)}</span>${x.legacy?'<div class="small muted">강사 명단 기록</div>':''}${x.status==='done'&&x.reflect===false?'<div class="small muted">평가 미반영</div>':''}${x.legacy?'':`<div>${mwSaveTag(x.id)}</div>`}</td>
@@ -8179,7 +8179,7 @@ function mwAct(a,el){ const U=S.ui, D=mwDB(), find=id=>D.list.find(x=>x.id===id)
       const r=F.rowId?S.rows.find(x=>x.id===F.rowId):null;
       const rec={...F}; delete rec.isNew; delete rec.first;
       rec.targetName=F.kind==='inst'?instName(F.target):F.target;
-      rec.school=F.kind==='site'?F.target:(r?r.school:(F.school||''));
+      rec.school=F.kind==='site'?F.target:(r?r.school:'');
       rec.org=F.kind==='org'?F.target:(mwMine()||F.orgSel||(r?orgOfRow(r):'')||(F.kind==='inst'?mwInstOrg(F.target):'')||''); delete rec.orgSel;
       if(!rec.org&&F.kind==='inst') rec.org=mwInstOrg(F.target);
       if(mwMine()) rec.org=mwMine();
@@ -11077,7 +11077,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.266';
+const APP_VER = '11.267';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
