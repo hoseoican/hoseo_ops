@@ -1464,7 +1464,7 @@ if(EMBED) document.documentElement.classList.add('embed');
   function sweep(){ var L=document.querySelectorAll('input:not([data-af])'); for(var i=0;i<L.length;i++){ L[i].setAttribute('data-af',''); off(L[i]); } }
   try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
   sweep(); })();
-var APP_VERSION = '2026.12.04-3';
+var APP_VERSION = '2026.12.04-4';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -1823,7 +1823,7 @@ function rvPaint(x, focus, loading){
     return '<div class="rvimg'+((p.fix||{})[m.k]?' fx':'')+'" data-rvs="'+m.k+'"><div class="t">'+m.t+'</div>'+img+'<div class="c">'+rvFixCtl(p, m.k)+'</div></div>'; }).join('')+'</div></div>';
   // PDF
   h+='<div class="rvsec"><h4>증빙서류</h4>'+PDFS.map(function(m){ var L=(p.pdfs||{})[m.k]||[], c=rvCell(x, m.k), extra='';
-    if(m.k==='exam' && L.length && p.examDate){ var es=examState(p); extra='<span class="hint">검진일 '+dotDate(p.examDate)+(es?' · '+esc(es.t):'')+'</span>'; }
+    if(m.k==='exam' && L.length){ var es=p.examDate?examState(p):null; extra='<label class="hint" style="display:inline-flex;gap:6px;align-items:center" title="PDF를 보고 검진일을 넣으면 바로 저장됩니다">검진일 <input type="date" data-rvexam="1" value="'+esc(p.examDate||'')+'" style="height:28px;padding:0 6px"></label>'+(es?' <span class="hint">'+esc(es.t)+'</span>':''); }
     var files=L.map(function(f, j){ if(!f.data) return '<div class="rvf"><span>'+esc(f.name)+'</span> <span class="hint">불러오는 중</span></div>';
       var isPdf=/\.pdf$/i.test(f.name), u=rvUrl(f, isPdf?'application/pdf':(f.type||'application/octet-stream'));
       return '<div class="rvf"><a href="'+u+'" target="_blank" rel="noopener">'+esc(f.name)+'</a>'+(isPdf?'':' <b style="color:var(--warn)">(PDF 아님)</b>')+(isPdf?' <button type="button" class="ghost sm" data-rvpv="'+u+'">미리 보기</button>':'')+'</div>'+(isPdf && j===0 && L.length<4 ? '<iframe class="rvpdf" src="'+u+'#view=FitH" title="'+esc(f.name)+'" loading="lazy"></iframe>' : ''); }).join('');
@@ -1851,6 +1851,7 @@ function rvWire(x){
   if(x.unreg) return;
   each('[data-rvfix]', function(b){ b.onclick=function(){ var k=b.dataset.rvfix, why=prompt(fixName(k)+' 보완 사유', k==='career'?CAREER_FIX_WHY:''); if(why===null) return; p.fix=p.fix||{}; p.fix[k]={ why:why.trim(), at:Date.now() }; rvSaveP(p); re(); toast(fixName(k)+' 보완 필요로 표시했습니다 · 「서류 구비·발송 → 보완 요청 → 보완 재요청」에서 모아 보낼 수 있습니다'); }; }, $('rvPane'));
   each('[data-rvunfix]', function(b){ b.onclick=function(){ clearFix(p, b.dataset.rvunfix); rvSaveP(p); re(); }; }, $('rvPane'));
+  each('[data-rvexam]', function(inp){ inp.onchange=function(){ p.examDate=inp.value||''; rvSaveP(p); if(cur===p && $('examDate')) $('examDate').value=p.examDate; toast(p.examDate?x.name+' 검진일을 '+dotDate(p.examDate)+'로 저장했습니다':x.name+' 검진일을 지웠습니다'); re(); }; }, $('rvPane'));
   each('[data-rvpv]', function(b){ b.onclick=function(){ var box=b.closest('.rvpd'), fr=box.querySelector('iframe.rvpdf'); if(!fr){ fr=document.createElement('iframe'); fr.className='rvpdf'; box.appendChild(fr); } fr.src=b.dataset.rvpv+'#view=FitH'; fr.scrollIntoView({block:'nearest'}); }; }, $('rvPane'));
   if($('rvUndo')) $('rvUndo').onclick=function(){ delete p.rv; rvSaveP(p); re(); toast('검토 완료를 취소했습니다'); };
   var fxN=function(){ return Object.keys(p.fix||{}).filter(function(k){ return p.fix[k]; }).length; };
@@ -2968,7 +2969,7 @@ async function openStored(h, mime){
 function renderPdfs(){
   PDFS.forEach(function(p){
     var row=document.querySelector('[data-pdf="'+p.k+'"]'), v=cur.pdfs[p.k], st=row.querySelector('.pst'), clr=row.querySelector('.clr');
-    if(v&&v.length){ st.className='pst has'; st.innerHTML=v.map(function(f, i){ return '<div class="pfile"><a href="#" class="popen" data-po="'+p.k+'" data-pi="'+i+'" title="눌러서 열어 보기">'+esc(f.name)+'</a>'+(/\.pdf$/i.test(f.name)?'':' <b style="color:var(--warn)">(PDF 아님)</b>')+' <button type="button" class="pdel" data-pdk="'+p.k+'" data-pdi="'+i+'" title="이 파일 삭제" aria-label="이 파일 삭제">삭제</button></div>'; }).join('')+(cur.fix&&cur.fix[p.k]?' · <span class="fixmark">보완 필요: '+esc(cur.fix[p.k].why||'사유 미입력')+'</span>':''); clr.hidden=v.length<2; }
+    if(v&&v.length){ st.className='pst has'; st.innerHTML=(p.k==='exam'?'<label class="hint" style="display:inline-flex;gap:6px;align-items:center;margin-bottom:4px">검진일 <input type="date" class="pexam" value="'+esc(cur.examDate||'')+'" style="height:28px;padding:0 6px"></label>':'')+v.map(function(f, i){ return '<div class="pfile"><a href="#" class="popen" data-po="'+p.k+'" data-pi="'+i+'" title="눌러서 열어 보기">'+esc(f.name)+'</a>'+(/\.pdf$/i.test(f.name)?'':' <b style="color:var(--warn)">(PDF 아님)</b>')+' <button type="button" class="pdel" data-pdk="'+p.k+'" data-pdi="'+i+'" title="이 파일 삭제" aria-label="이 파일 삭제">삭제</button></div>'; }).join('')+(cur.fix&&cur.fix[p.k]?' · <span class="fixmark">보완 필요: '+esc(cur.fix[p.k].why||'사유 미입력')+'</span>':''); clr.hidden=v.length<2; }
     else if(p.k==='tb' && cur.tbIn41 && (cur.pdfs.exam||[]).length){ st.className='pst has'; st.textContent='4-1 파일에 포함'; clr.hidden=true; }
     else { st.className='pst'; st.textContent = pdfNeed(cur,p)?'미제출':(p.need?'미제출 · 필수 아님':'해당자만'); clr.hidden=true; }
     var tg=row.querySelector('.pnm .tag'); if(tg){ tg.hidden=pdfNeed(cur,p); tg.textContent=p.need?'보조강사 선택':'해당자'; }
@@ -2977,6 +2978,7 @@ function renderPdfs(){
     a.splice(+b.dataset.pdi, 1); if(!a.length){ delete cur.pdfs[k]; clearFix(cur, k); if(k==='exam') clearFix(cur, 'tb'); }
     save(); renderPdfs(); refresh(); renderList(); toast('「'+f.name+'」을(를) 삭제했습니다'); }; });
   each('[data-po]', function(a){ a.onclick=function(e){ e.preventDefault(); e.stopPropagation(); var f=(cur.pdfs[a.dataset.po]||[])[+a.dataset.pi]; if(f) openStored(f, /\.pdf$/i.test(f.name)?'application/pdf':(f.type||'application/octet-stream')); }; });
+  each('.pexam', function(inp){ inp.onchange=function(){ cur.examDate=inp.value||''; if($('examDate')) $('examDate').value=cur.examDate; save(); refresh(); renderList(); }; });
   if($('tbIn41')){ $('tbIn41').checked=!!cur.tbIn41; $('btnSplit').hidden=!(cur.pdfs.exam||[]).length; }
 }
 function renderSettings(){
@@ -3352,7 +3354,7 @@ var saveT=null;
 function save(){ cur.updated=Date.now(); if(!String(cur.name||'').trim()) return; dbPut(cur); if(people.indexOf(cur)<0) people.push(cur); }
 function changed(){ refresh(); var li=document.querySelector('#people li.on .nm'); if(li) li.textContent=cur.name.trim()||'(이름 없음)'; clearTimeout(saveT); saveT=setTimeout(function(){ save(); renderList(); }, 400); }
 function bind(){
-  ['name','rrn','phone','address','email','date','police','programs','examDate','startDate'].forEach(function(k){ $(k).addEventListener('input', function(){ cur[k]=$(k).value; changed(); }); });
+  ['name','rrn','phone','address','email','date','police','programs','examDate','startDate'].forEach(function(k){ $(k).addEventListener('input', function(){ cur[k]=$(k).value; changed(); if(k==='examDate'){ var pe=document.querySelector('.pexam'); if(pe) pe.value=cur.examDate||''; } }); });
   $('phone').addEventListener('blur', function(){ cur.phone=Forms.fmtPhone(cur.phone); $('phone').value=cur.phone; changed(); });
   $('rrn').addEventListener('blur', function(){ cur.rrn=Forms.fmtRrn(cur.rrn); $('rrn').value=cur.rrn; changed(); });
   // 기간·취득일자는 칸을 벗어날 때 날짜 표기를 통일한다(2025. 5. 27., 2025. 1.~2025. 4.)
