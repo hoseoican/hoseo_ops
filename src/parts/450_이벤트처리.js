@@ -539,7 +539,7 @@ document.addEventListener('click',async e=>{
     case 'tackdet': S.ui.tAckDet=!S.ui.tAckDet; break;
     case 'tacksend': { const a=S.ui.tAckAsk, tid=S.ui.tAuth||S.ui.teacher; if(!a) return; const note=((document.getElementById('tack-note')||{}).value||'').trim(); if(a.v==='no'&&!note){ toast('어떤 일정이 어려운지 적어 주세요'); return; }
       const x=S.rows.find(y=>y.id===a.id); if(!x||ackOf(x,tid).v) { S.ui.tAckAsk=null; break; } const iso=new Date().toISOString(); x.ack={...(x.ack||{}),[tid]:{...ackOf(x,tid),v:a.v,ts:iso,at:ackLab(iso),note:a.v==='no'?note:''}};
-      S.ui.tAckAsk=null; toast(a.v==='ok'?'배치를 확인했습니다':'운영 대학에 알렸습니다. 곧 연락드립니다'); break; }
+      S.ui.tAckAsk=null; toast(a.v==='ok'?'배치 확정 처리가 완료되었습니다.':'운영 대학에 알렸습니다. 곧 연락드리겠습니다.'); break; }
     case 'tcancel': { const why=((document.getElementById('tcx-why-'+r.id)||{}).value||'').trim(), ok=(document.getElementById('tcx-ok-'+r.id)||{}).checked; if(!why){ toast('취소 사유를 적어 주세요'); return; } if(!ok){ toast('확인 문항에 체크해 주세요'); return; }
       bunRows(r).filter(x=>x===r||(fi(x)===S.ui.teacher&&x.status==='final')).forEach(x=>instCancel(x,S.ui.teacher,why,'강사')); S.ui.tDetail=''; toast('배정을 취소했습니다. 운영기관에 알림이 남았습니다'); break; }
     case 'cxundo': { const L=r.instCancels||[], x=L[L.length-1]; if(!x||x.by!=='운영기관'||r.inst) return;

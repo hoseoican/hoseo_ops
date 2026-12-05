@@ -317,6 +317,8 @@ const bizContactTable = () => { const L=(S.bizInfo||[]).filter(b=>b.ops&&(b.ops.
   return `<table class="orgct"><tbody>${L.map(b=>`<tr><th scope="row">${esc(b.name)}${b.center?` <span class="muted">(${esc(bizCtr(b.center))})</span>`:''}</th><td>${esc(b.ops.name||'')}</td><td class="mono">${esc(b.ops.phone||'')}</td><td>${b.ops.chat?`<a href="${esc(b.ops.chat)}" target="_blank" rel="noopener">오픈채팅</a>`:''}</td></tr>`).join('')}</tbody></table>`; };
 /* 문의 안내: 사업별로 묶음. 앵커늘봄 = 총괄센터 담당자 + 매칭·수업은 학급 운영 대학(호서대·상명대·유원대·단국대·연암대), 그 밖의 사업 = 그 사업 담당자 */
 const tHelpOps = o => o&&(o.name||o.phone)?`<b>${esc(o.name||'')}</b>${o.pos?` ${esc(o.pos)}`:''}${o.phone?` · <span class="mono">${esc(o.phone)}</span>`:''}${o.chat?` · <a href="${esc(o.chat)}" target="_blank" rel="noopener">오픈채팅</a>`:''}`:'<span class="muted">담당자 정보 준비 중</span>';
+/* 로그인한 강사의 앵커늘봄 수업(배정 · 신청)을 운영하는 대학: 문의 안내에 이 대학들만 */
+const tHelpOrgs = () => { const id=S.ui.tAuth; if(!id) return []; return [...new Set(S.rows.filter(r=>rowBiz(r)==='anchor'&&r.status!=='cancel'&&(r.inst===id||r.asst===id||(r.apps||[]).some(a=>a.tid===id)||(r.aApps||[]).some(a=>a.tid===id))).map(orgOfRow))].filter(o=>ORG_CONTACTS[o]); };
 const tHelp = (compact,inst,orgs) => { if(!(S.bizInfo||[]).length&&!S._bizAsk&&typeof google!=='undefined'&&google.script&&google.script.run){ S._bizAsk=1; google.script.run.withSuccessHandler(L=>{ if(L&&L.length){ S.bizInfo=L; render(); } }).withFailureHandler(()=>{}).bizContacts(); }
   if(!(S.bizInfo||[]).length&&S.ui.role==='teacher') return `<div class="helpbox small${compact?' compact':''}"><b>문의 안내</b><span class="muted">담당자 정보를 불러오는 중입니다…</span></div>`;
   const L=(S.bizInfo||[]).length?S.bizInfo:[{k:curBiz(),name:bizOf(curBiz()).name||'앵커늘봄',center:bizOf(curBiz()).center||'',ops:S.ops}], cur=(S.ui.role==='teacher'||inst)?curBiz():'';
@@ -330,16 +332,18 @@ const tHelp = (compact,inst,orgs) => { if(!(S.bizInfo||[]).length&&!S._bizAsk&&t
   <span class="muted">${inst?'우리 기관 수업을 관리하는 담당자입니다. 아래 담당자에게 문의해 주세요.':'사업마다 문의처가 다릅니다. 수업이 속한 사업의 담당자에게 문의해 주세요.'}</span>
   <div class="hb-grid">${sorted.map((b,i)=>`<section class="hb-card hb-c${bzIdx(b.k)}"><div class="hb-head"><span class="hb-tag">사업</span><b>${esc(b.name)}</b><span class="hb-ctr">${esc(bizCtr(b.center))}</span></div><div class="hb-body">
     ${b.k==='anchor'&&inst&&og&&!og.includes('호서대학교')?`<div class="hb-row"><span class="hb-l">문의처</span><span><b>이 기관 수업을 맡은 운영 대학 담당자</b> <span class="muted">(프로그램·수업 정보, 강사 배치, 수업 운영, 화면 이용)</span></span></div>${orgContactTable(og)}`
-    :b.k==='anchor'?`<div class="hb-row"><span class="hb-l">운영 · 시스템</span><span>${tHelpOps(b.ops)}</span></div>
-     <div class="hb-row"><span class="hb-l">매칭 · 수업</span><span><b>해당 학급의 운영 대학 담당자</b> <span class="muted">${inst?'(프로그램·학급 정보, 강사 배치, 수업 운영)':'(프로그램·학급 정보, 강사 선발·등록, 배치, 수업 운영 · 강사 선발·등록은 면접을 본 대학)'}</span></span></div>
-     ${og?orgContactTable(og):compact?`<details class="orgct-d"><summary>운영 대학별 문의처 (호서대 · 상명대 · 유원대 · 단국대 · 연암대)</summary>${orgContactTable()}</details>`:orgContactTable()}`
+    :b.k==='anchor'?`<div class="hb-row"><span class="hb-l">문의처</span><span><b>해당 수업의 운영 대학 담당자</b> <span class="muted">${inst?'(프로그램·학급 정보, 강사 배치, 수업 운영)':'(프로그램·학급 정보, 강사 선발·등록, 배치, 수업 운영 · 강사 선발·등록은 면접을 본 대학)'}</span></span></div>
+     ${(()=>{ const my=!inst&&S.ui.role==='teacher'&&S.ui.tAuth?tHelpOrgs():[]; return og?orgContactTable(og):my.length?orgContactTable(my):''; })()||(compact?`<details class="orgct-d"><summary>운영 대학별 문의처 (호서대 · 상명대 · 유원대 · 단국대 · 연암대)</summary>${orgContactTable()}</details>`:orgContactTable())}`
     :`<div class="hb-row"><span class="hb-l">사업 관련 문의</span><span>${tHelpOps(b.ops)} <span class="muted">(${esc(b.name)} 운영·매칭·수업)</span></span></div>`}</div></section>`).join('')}</div></div>`; };
 /* 강사 화면의 학교 연락 칸: 학교가 강사 제공에 동의하면 학교 담당자, 아니면 호서대 운영 담당자 */
 function teacherContact(r){
   const c=S.contacts[r.school]||{};
   if(c.share==='yes'&&c.name) return `<b>${esc(c.name)}</b> <span class="muted">(${esc(shortSch(r.school))} 담당자)</span><div class="mono">${esc(c.phone)}${c.mobile?`<br>${esc(c.mobile)} <span class="muted small">휴대폰</span>`:''}</div>`;
   const known=c.share||c.consent||c.rep, rep=known&&(c.rep||c.consent==='no')&&(c.phone||c.email)?`<div>학교 대표 연락처: <span class="mono">${esc(c.phone||'')}</span>${c.email?` · ${esc(c.email)}`:''}</div>`:'';
-  const via=orgOfRow(r)===MY_ORG?`<div><b>${esc(S.ops.name||'')}</b>${S.ops.pos?' '+esc(S.ops.pos):''} <span class="muted">(${esc(S.ops.title||'')})</span>${S.ops.phone?`<div class="mono">${esc(S.ops.phone)}</div>`:''}${S.ops.email?`<div>${esc(S.ops.email)}</div>`:''}</div>`:`<div><b>${esc(orgAsk(r))}</b> · ${orgContactHtml(orgOfRow(r))}</div>`;
+  const bk=rowBiz(r), I=(S.ui.role==='teacher'&&bk!=='anchor')?((S.bizInfo||[]).find(x=>x.k===bk)||null):null;
+  const via=I?`<div><b>${esc(bizCtr(I.center||bizOf(bk).center)||'호서대학교')}</b>${I.ops&&I.ops.phone?` · <span class="mono">${esc(I.ops.phone)}</span>`:''}</div>`
+    :S.ui.role==='teacher'?`<div><b>${esc(orgShort(orgOfRow(r)))} 운영 담당자</b> · ${orgContactHtml(orgOfRow(r))}</div>`
+    :orgOfRow(r)===MY_ORG?`<div><b>${esc(S.ops.name||'')}</b>${S.ops.pos?' '+esc(S.ops.pos):''} <span class="muted">(${esc(S.ops.title||'')})</span>${S.ops.phone?`<div class="mono">${esc(S.ops.phone)}</div>`:''}${S.ops.email?`<div>${esc(S.ops.email)}</div>`:''}</div>`:`<div><b>${esc(orgAsk(r))}</b> · ${orgContactHtml(orgOfRow(r))}</div>`;
   return `${rep}${known&&(c.rep||c.consent==='no')?'<div class="small lv-warn" style="margin:3px 0">학교에서 담당자 개인정보(연락처) 제공에 동의하지 않았습니다.</div>':''}${via}<div class="muted">학교 담당자 연락이 필요하면 이 수업의 운영 대학 담당자를 통해 주세요</div>`;
 }
 /* 호서대(총괄)가 대신 강사 화면에 공개한 학급(hsPub)도 운영 대학이 계속 관리 · 배정. 호서대도 배정 가능.
