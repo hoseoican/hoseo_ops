@@ -1,5 +1,14 @@
-import json, re
-src=open('src2.html').read()
+import json, os, re, sys
+# 화면 원본: parts/ 안의 조각을 이름(번호) 순서대로 이어 붙인 것. 000 = 머리 · 디자인 · 틀, 010~ = 기능별 코드, 999 = 끝
+src=''.join(open(os.path.join('parts',f),encoding='utf-8').read() for f in sorted(os.listdir('parts')) if f.endswith(('.js','.html')))
+# 같은 이름의 함수가 두 번 선언되면 뒤의 것이 앞의 것을 말없이 덮어써서 앞 기능이 고장 남 → 빌드를 멈춤
+_names={}
+for _f in sorted(os.listdir('parts')):
+    if not _f.endswith('.js'): continue
+    for _m in re.finditer(r'^(?:async )?function\*? ([A-Za-z_$][\w$]*)|^(?:const|let|var) ([A-Za-z_$][\w$]*)', open(os.path.join('parts',_f),encoding='utf-8').read(), re.M):
+        _names.setdefault(_m.group(1) or _m.group(2),[]).append(_f)
+_dup={k:v for k,v in _names.items() if len(v)>1}
+if _dup: sys.exit('같은 이름이 두 번 선언됨 (하나의 이름을 바꿔야 함): '+'; '.join(k+' ← '+', '.join(v) for k,v in _dup.items()))
 d=json.load(open('data.json'))
 style=src[src.index('<style>'):src.index('</style>')+8]
 js=src[src.index('<script>\nconst SEED'):]
