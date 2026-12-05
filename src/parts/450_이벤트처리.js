@@ -534,11 +534,12 @@ document.addEventListener('click',async e=>{
     case 'unapask': S.ui.unapAsk=r.id; if(el.dataset.open) S.ui.tDetail=r.id; break;
     case 'unapno': S.ui.unapAsk=''; break;
     case 'unapply': if(!canApplyNow(r)&&!(r&&(fi(r)||r.status!=='recruit'))){ toast('신청 기간이 끝나 신청을 취소할 수 없습니다'); S.ui.unapAsk=''; break; } S.ui.unapAsk=''; bunRows(r).forEach(g=>{ if(fi(g)!==S.ui.teacher) g.apps=g.apps.filter(x=>x.tid!==S.ui.teacher); }); toast('신청을 취소했습니다'); break;
-    case 'tackno': S.ui.tAckNo=true; break;
-    case 'tackx': S.ui.tAckNo=false; break;
-    case 'tack': { const tid=S.ui.tAuth||S.ui.teacher, v=el.dataset.v==='no'?'no':'ok', note=((document.getElementById('tack-note')||{}).value||'').trim(); if(v==='no'&&!note){ toast('어떤 일정이 어려운지 적어 주세요'); return; }
-      const iso=new Date().toISOString(); tLive().filter(x=>(fi(x)===tid||fa(x)===tid)&&ackLive(x)&&!ackOf(x,tid).v).forEach(x=>{ x.ack={...(x.ack||{}),[tid]:{...ackOf(x,tid),v,ts:iso,at:ackLab(iso),note:v==='no'?note:''}}; });
-      S.ui.tAckNo=false; toast(v==='ok'?'배치를 확인했습니다':'운영기관에 알렸습니다. 곧 연락드립니다'); break; }
+    case 'tack1': S.ui.tAckAsk={id:el.dataset.id,v:el.dataset.v==='no'?'no':'ok'}; break;
+    case 'tackx': S.ui.tAckAsk=null; break;
+    case 'tackdet': S.ui.tAckDet=!S.ui.tAckDet; break;
+    case 'tacksend': { const a=S.ui.tAckAsk, tid=S.ui.tAuth||S.ui.teacher; if(!a) return; const note=((document.getElementById('tack-note')||{}).value||'').trim(); if(a.v==='no'&&!note){ toast('어떤 일정이 어려운지 적어 주세요'); return; }
+      const x=S.rows.find(y=>y.id===a.id); if(!x||ackOf(x,tid).v) { S.ui.tAckAsk=null; break; } const iso=new Date().toISOString(); x.ack={...(x.ack||{}),[tid]:{...ackOf(x,tid),v:a.v,ts:iso,at:ackLab(iso),note:a.v==='no'?note:''}};
+      S.ui.tAckAsk=null; toast(a.v==='ok'?'배치를 확인했습니다':'운영 대학에 알렸습니다. 곧 연락드립니다'); break; }
     case 'tcancel': { const why=((document.getElementById('tcx-why-'+r.id)||{}).value||'').trim(), ok=(document.getElementById('tcx-ok-'+r.id)||{}).checked; if(!why){ toast('취소 사유를 적어 주세요'); return; } if(!ok){ toast('확인 문항에 체크해 주세요'); return; }
       bunRows(r).filter(x=>x===r||(fi(x)===S.ui.teacher&&x.status==='final')).forEach(x=>instCancel(x,S.ui.teacher,why,'강사')); S.ui.tDetail=''; toast('배정을 취소했습니다. 운영기관에 알림이 남았습니다'); break; }
     case 'cxundo': { const L=r.instCancels||[], x=L[L.length-1]; if(!x||x.by!=='운영기관'||r.inst) return;

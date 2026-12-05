@@ -69,19 +69,43 @@ function ackAlert(){ const bad=[], call=[]; ['main','asst'].forEach(k=>instSmsLi
   const nm=([k,x])=>`<button class="lnk" data-act="ackgo" data-k="${k}">${esc(x.t.name)}${k==='asst'?'(보조)':''}</button>`;
   return `<div class="notice ${bad.length?'bad':''}">${bad.length?`<b>배치 일정 불가 ${bad.length}명</b> · 강사가 일정이 안 된다고 알렸습니다. 배치 조정이 필요합니다: ${bad.map(nm).join(', ')}`:''}${bad.length&&call.length?'<br>':''}${call.length?`<b>배치 확인 ${ACK_H.call}시간 넘게 없음 ${call.length}명</b> · 전화로 확인해 주세요: ${call.map(nm).join(', ')}`:''}</div>`; }
 /* 강사 화면: 확인하지 않은 배치 */
-function tAckBanner(t){ if(!t) return ''; const R=tLive().filter(r=>(fi(r)===t.id||fa(r)===t.id)&&ackLive(r)), pend=R.filter(r=>!ackOf(r,t.id).v), no=R.filter(r=>ackOf(r,t.id).v==='no');
-  const ok=R.filter(r=>ackOf(r,t.id).v==='ok'), okAt=ok.map(r=>ackOf(r,t.id).ts||'').filter(Boolean).sort().pop()||'', okTxt=okAt?ackLab(okAt):(ok.map(r=>ackOf(r,t.id).at||'').filter(Boolean).sort().pop()||'');
-  const okBox=ok.length?`<div class="ackb-ok"><b>배치 확인 완료</b> · ${okTxt?`${esc(okTxt)}에 `:''}확인했습니다 <span class="muted">(수업 ${ok.length}개)</span></div>`:'';
-  if(!pend.length&&!no.length) return ok.length?`<div class="ackb okd">${okBox}</div>`:'';
-  const li=r=>{ const p=prog(r.prog); return `<li><b>${esc(r.school)}</b> ${esc(clsName(r))}${fa(r)===t.id&&fi(r)!==t.id?' <span class="small muted">(보조강사)</span>':''}<div class="small muted">${esc(p.name||'')} · ${esc(md(r.start))} ~ ${esc(md(r.end))} · ${esc(daysTxt(r.days))} ${hm(r.ts)}~${hm(r.te)}</div></li>`; };
-  const noBox=no.length?`<div class="ackb-done">일정이 안 된다고 알린 수업 ${no.length}개 · 운영기관이 확인 후 연락드립니다.</div>`:'';
-  if(!pend.length) return `<div class="ackb sent">${okBox}${noBox}</div>`;
-  const ask=S.ui.tAckNo;
-  return `<div class="ackb"><div class="ackb-h">배치 확인 요청</div><div class="small">아래 수업에 배치되었습니다. 일정을 확인하고 하나를 눌러 주세요.</div>
-    <ul class="ackb-l">${pend.map(li).join('')}</ul>
-    ${ask?`<textarea id="tack-note" rows="2" maxlength="300" placeholder="어떤 일정이 어려운지 적어 주세요 (예: 12/8 수업 불가)"></textarea>
-      <div class="row" style="gap:6px"><button class="btn danger" data-act="tack" data-v="no">운영기관에 알리기</button><button class="btn" data-act="tackx">돌아가기</button></div>`
-     :`<div class="row" style="gap:6px"><button class="btn pri" data-act="tack" data-v="ok">확인했습니다</button><button class="btn" data-act="tackno">일정이 안 돼요</button></div>`}${okBox}${noBox}</div>`; }
+/* 강사 첫 화면 배치 확인: 어느 탭이든 맨 위. 사업별로 묶어(사업 색 머리줄 · 사업 문의처) 수업마다 따로 확인, 누르면 안내 팝업 → 저장
+   S.ui.tAckAsk = {id, v: ok | no} 팝업, S.ui.tAckBusy 저장 중, S.ui.tAckDet 확인 완료 자세히 */
+const tAckRows = t => tLive().filter(r=>(fi(r)===t.id||fa(r)===t.id)&&ackLive(r));
+const tAckV = (r,t) => ackOf(r,t.id).v||'';
+const tAckWhen = (r,t) => { const a=ackOf(r,t.id); return a.ts?ackLab(a.ts):(a.at||''); };
+const bizTitleOf = k => { const I=(S.bizInfo||[]).find(x=>x.k===k), b=bizOf(k)||{}; return (I&&I.name)||b.name||''; };
+const bizCtr = c => { c=String(c||'').trim(); return c&&!/대학교/.test(c)?'호서대학교 '+c:c; };
+function tAckContact(k,rows){ const I=(S.bizInfo||[]).find(x=>x.k===k)||{}, o=I.ops||(k===curBiz()?S.ops:null)||{};
+  if(k==='anchor'){ const og=[...new Set(rows.map(orgOfRow))].filter(x=>ORG_CONTACTS[x]); return og.length?'운영 대학 담당자 · '+og.map(x=>`${esc(x)} <span class="mono">${esc(ORG_CONTACTS[x].phone)}</span>`).join(' · '):`${esc(bizCtr(I.center||bizOf(k).center))}${o.phone?` <span class="mono">${esc(o.phone)}</span>`:''}`; }
+  return `${esc(bizCtr(I.center||bizOf(k).center)||'호서대학교')}${o.phone?` <span class="mono">${esc(o.phone)}</span>`:''}`; }
+const tAckLine = (r,t) => { const p=prog(r.prog)||{}; return `${tOrgTag(r)} <b>${esc(r.school)}</b> ${esc(clsName(r))}${fa(r)===t.id&&fi(r)!==t.id?' <span class="small muted">(보조강사)</span>':''}<div class="small muted">${esc(p.name||'')} · ${esc(md(r.start))} ~ ${esc(md(r.end))} · ${esc(daysTxt(r.days))} ${hm(r.ts)}~${hm(r.te)}</div>`; };
+function tAckBtns(r,t,sm){ const v=tAckV(r,t);
+  if(v==='ok') return `<span class="chip ok">배치 확인 완료</span><div class="small muted" style="margin-top:3px">${esc(tAckWhen(r,t))}</div>`;
+  if(v==='no') return `<span class="chip warn">일정 불가 알림</span><div class="small muted" style="margin-top:3px">${esc(tAckWhen(r,t))} · 연락 대기</div>`;
+  return `<div class="row ackbtns" style="gap:6px;justify-content:flex-end"><button class="btn ${sm?'sm ':''}pri ackgo" data-act="tack1" data-id="${r.id}" data-v="ok">배치 확인</button><button class="btn ${sm?'sm':''}" data-act="tack1" data-id="${r.id}" data-v="no">일정이 안 돼요</button></div>`; }
+function tAckPop(t){ const a=S.ui.tAckAsk; if(!a) return ''; const r=S.rows.find(x=>x.id===a.id); if(!r) return ''; const k=rowBiz(r), on=orgFullName(orgOfRow(r))||'운영 대학', busy=S.ui.tAckBusy, no=a.v==='no';
+  return `<div class="ov ovc ${bzCls(k)}" role="dialog" aria-modal="true" aria-label="배치 확인"><div class="ackpop stack" style="gap:10px">
+   <div class="row" style="gap:6px"><span class="chip bzchip ${bzCls(k)}">${esc(bizTitleOf(k))}</span></div>
+   <b style="font-size:17px">${no?'어떤 일정이 어려운가요?':'이 수업의 배치 일정을 확인하셨나요?'}</b>
+   <div class="ackpop-c">${tAckLine(r,t)}</div>
+   ${no?`<textarea id="tack-note" rows="3" maxlength="300" placeholder="예: 1/12 수업 불가"></textarea><div class="small muted">${esc(on)}에 전달되며, 확인 후 연락드립니다.</div>`
+     :`<div>확인을 누르면 이 수업에 <b>출강하는 것으로 확정</b>되어 ${esc(on)}에 전달됩니다.</div><div class="small muted">배치 확정 이후 개인 사정으로 취소하면 향후 강사 배치에 영향이 있을 수 있습니다. 일정이 어렵다면 「취소」를 누른 뒤 「일정이 안 돼요」를 눌러 주세요.</div>`}
+   <div class="row" style="gap:6px;justify-content:flex-end"><button class="btn" data-act="tackx" ${busy?'disabled':''}>취소</button><button class="btn ${no?'danger':'pri ackgo'}" data-act="tacksend" ${busy?'disabled':''}>${busy?'저장 중…':no?`${esc(orgShort(orgOfRow(r))||'운영 대학')}에 알리기`:'확인했습니다'}</button></div>
+  </div></div>`; }
+function tAckBanner(t){ if(!t) return ''; const R=tAckRows(t); if(!R.length) return '';
+  const pend=R.filter(r=>!tAckV(r,t)), no=R.filter(r=>tAckV(r,t)==='no'), ok=R.filter(r=>tAckV(r,t)==='ok');
+  const K=[...new Set(R.map(rowBiz))].sort((a,b)=>bzIdx(a)-bzIdx(b)), many=K.length>1, pop=tAckPop(t);
+  const det=()=>`<div class="ackd-l">${K.map(k=>{ const L=R.filter(r=>rowBiz(r)===k); return `<div><span class="chip bzchip ${bzCls(k)}">${esc(bizOf(k).name||'')}</span> ${L.map(r=>`${esc(shortSch(r.school))} ${esc(clsName(r))} <span class="muted">${tAckV(r,t)==='ok'?esc(tAckWhen(r,t))+' 확인':'일정 불가 알림'}</span>`).join(' · ')}</div>`; }).join('')}</div>`;
+  if(!pend.length&&!no.length) return `<div class="ackb okd"><div class="row between" style="gap:8px"><div class="ackb-ok"><b>배치 확인 완료</b> · 수업 ${ok.length}개 모두 확인했습니다</div><button class="btn sm" data-act="tackdet">${S.ui.tAckDet?'접기':'자세히'}</button></div>${S.ui.tAckDet?det():''}</div>${pop}`;
+  if(!pend.length) return `<div class="ackb sent"><div class="ackb-ok">${ok.length?`<b>배치 확인 완료</b> 수업 ${ok.length}개`:''}</div>
+    ${no.map(r=>`<div class="ackb-done"><b>일정 불가로 알림</b> ${many?`<span class="chip bzchip ${bzCls(rowBiz(r))}">${esc(bizOf(rowBiz(r)).name||'')}</span> `:''}${esc(shortSch(r.school))} ${esc(clsName(r))}${ackOf(r,t.id).note?` · 「${esc(ackOf(r,t.id).note)}」`:''} → ${tAckContact(rowBiz(r),[r])} 확인 후 연락드립니다.</div>`).join('')}</div>${pop}`;
+  return `<div class="ackb ackb2"><div class="row between" style="gap:8px;align-items:baseline"><div class="ackb-h">배치 확인 요청 <span class="chip warn">남은 ${pend.length}건</span></div>${many?`<span class="small muted">사업 ${K.length}개 · 사업마다 문의처가 다릅니다</span>`:''}</div>
+    <div class="small">수업마다 일정을 확인하고 「배치 확인」을 눌러 주세요.</div>
+    ${K.map(k=>{ const L=R.filter(r=>rowBiz(r)===k), lp=L.filter(r=>!tAckV(r,t)).length;
+      return `<section class="ackbz ${bzCls(k)}"><div class="ackbz-h"><b>${esc(bizTitleOf(k))}</b><span>${lp?`확인 필요 ${lp}`:'모두 처리'}</span></div><div class="ackbz-b">
+        ${L.map(r=>`<div class="ackbz-r"><div>${tAckLine(r,t)}</div><div style="text-align:right">${tAckBtns(r,t,true)}</div></div>`).join('')}
+        <div class="ackbz-c">문의 · ${tAckContact(k,L)}</div></div></section>`; }).join('')}</div>${pop}`; }
 /* 보조강사 모집: 운영기관이 고른 배치 확정 학급. 다른 강사의 신청 수는 보여 주지 않음 */
 function tAsstBox(r,t,inTable){
   const d=aDaysOf(r), ap=(r.aApps||[]).find(a=>a.tid===t.id), cl=teacherClash(t.id,r,true);
@@ -118,16 +142,17 @@ function viewTeacher(){
     <li class="on"><div><b><span class="tno">1</span>수업 선택 · 신청</b><span>${canApplyNow()?`지금 신청할 수 있는 수업 ${can}개${all.length!==can?` · 모집 중 ${all.length}개`:''}`:`${applyState().st==='before'?'신청 기간 전':'신청 마감'} · 모집 수업 ${all.length}개`}</span></div></li>
     <li><button data-act="tgo" data-v="tmine"><b><span class="tno">2</span>결과 기다리는 중</b><span>${waiting}개 · 내 신청 보기 ›</span></button></li>
     <li><button data-act="tgo" data-v="tmine"><b><span class="tno">3</span>배정 확정 · 수업 일정</b><span>${assigned.length}개 · 일정 보기 ›</span></button></li></ol>`;
-  if(!all.length) return `<div class="stack tpage ${tMulti()?bzCls(curBiz()):''}">${tHead(t)}${tBizTabs(t)}${tAckBanner(t)}${tIvBanner(t)}${tOffBanner(t)}${flow}${tTrainBanner(t)}
+  if(!all.length) return `<div class="stack tpage ${tMulti()?bzCls(curBiz()):''}">${tHead(t)}${tAckBanner(t)}${tBizTabs(t)}${tIvBanner(t)}${tOffBanner(t)}${flow}${tTrainBanner(t)}
    <div class="panel stack"><b>지금 모집 중인 수업이 없습니다.</b>${applied.length||assigned.length?'<div><button class="btn sm" data-act="tgo" data-v="tmine">내 신청 · 일정 보기</button></div>':''}</div></div>`;
   return `<div class="stack tpage ${tMulti()?bzCls(curBiz()):''}">
    ${tHead(t)}
+   ${tAckBanner(t)}
    ${tBizTabs(t)}
    ${flow}
    ${tApplyBanner()}
    ${tDocsNotice(false)}
    ${tTrainBanner(t)}
-   ${tAckBanner(t)}${tIvBanner(t)}${tOffBanner(t)}
+   ${tIvBanner(t)}${tOffBanner(t)}
    <div class="hintbar">ⓘ <b>신청 방법</b> · 「자세히 · 신청」 → 수업일 확인 체크 → 「신청」 ${qt(['학교 이름을 눌러도 수업 정보가 열림','수업일에 모두 참여할 수 있어야 신청 가능','결과는 「내 신청 · 일정」에서 확인'])}</div>
    <div class="panel tbar2" aria-label="수업 찾기 조건">
     <div class="tb-search"><input id="tq" type="search" value="${esc(f.q)}" placeholder="학교 이름, 프로그램, 지역, 운영 대학 검색" autocomplete="off" aria-label="검색">${act.length?`<button class="btn sm" data-act="tfreset" title="보는 조건(필터)만 지웁니다">필터 해제 (${act.length})</button>`:''}</div>
@@ -338,13 +363,14 @@ function viewTeacherMine(){
   const appState=r=> fi(r)===t.id?['배정됨','lv-ok']:fi(r)?['미배치','muted']:r.status==='recruit'?['검토 중','lv-info']:['모집 마감','muted'];
   return `<div class="stack">
    ${tHead(t)}
+   ${tAckBanner(t)}
    ${(()=>{const al=mineAssigned.filter(r=>fi(r)===t.id).flatMap(r=>(r.offLog||[]).filter(x=>r.sc.off.includes(x.d)).map(x=>({r,x}))), un=al.filter(o=>!o.x.tSeen);return al.length?`<div class="notice ${un.length?'bad':''} stack" style="gap:6px"><b>학교 휴강 알림 ${al.length}건${un.length?` · 확인 전 ${un.length}건`:''}</b>${al.map(({r,x})=>`<div class="row small" style="gap:8px"><span><b>${md(x.d)}(${DOWS[dowOf(x.d)]})</b> ${esc(shortSch(r.school))} ${esc(prog(r.prog).name)} 휴강${x.why?' · '+esc(x.why):''} <span class="muted">${esc(String(x.at||'').slice(0,16))} 알림</span></span>${x.tSeen?'<span class="lv-ok">확인함</span>':`<button class="btn sm pri" data-act="toffseen" data-id="${r.id}" data-d="${x.d}">확인했습니다</button>`}</div>`).join('')}<div class="small muted">휴강일에는 수업이 없습니다. 「확인했습니다」를 누르면 운영기관에 확인 여부가 전달됩니다.</div></div>`:''})()}
    ${tRoleA()?'':`<div class="panel"><div class="row between"><h3>내 신청 현황 ${applied.length}개</h3><button class="btn sm" data-act="tgo" data-v="teacher">수업 더 찾기</button></div><div class="tw" style="margin-top:10px"><table><thead><tr><th>학교 · 학급</th><th>프로그램</th><th>일정</th><th>결과</th><th></th></tr></thead><tbody>
     ${applied.map(r=>{const [s,c]=appState(r);return `<tr class="bzrow ${bzCls(rowBiz(r))}"><td>${tBizChip(r)}${tOrgTag(r)} ${esc(shortSch(r.school))} · ${esc(clsName(r))}</td><td>${esc(prog(r.prog).name)}</td><td class="small">${daysTxt(r.days)} <span class="mono">${hm(r.ts)}</span> · ${md(r.start)}~${md(r.end)}</td><td class="${c}">${s}</td><td class="nowrap"><button class="btn sm" data-act="tdetail" data-id="${r.id}">자세히</button>${(r.status==='recruit'&&!fi(r)&&canApplyNow())||(fi(r)&&fi(r)!==t.id)||(r.status!=='recruit'&&r.status!=='final')?` <button class="btn sm danger-o" data-act="unapask" data-id="${r.id}" data-open="1">${fi(r)&&fi(r)!==t.id?'목록에서 삭제…':'신청 취소…'}</button>`:r.status==='recruit'&&!fi(r)?`<div class="small lv-warn" style="margin-top:4px">신청 기간이 끝나 직접 취소할 수 없습니다. 취소하려면 ${esc(orgAsk(r))}에게 직접 연락해 주세요.</div>`:''}</td></tr>`}).join('')||'<tr><td colspan="5" class="muted">신청한 수업이 없습니다.</td></tr>'}</tbody></table></div></div>`}
    ${(()=>{ const A=tLive().filter(r=>(r.aApps||[]).some(a=>a.tid===t.id)); if(!A.length||!tRoleA()) return ''; const s=r=>fa(r)===t.id?['배정됨','lv-ok']:r.aOpen?['검토 중','lv-info']:['모집 마감','muted'];
      return `<div class="panel"><h3>보조강사 신청 ${A.length}개</h3><div class="tw" style="margin-top:10px"><table><thead><tr><th>학교 · 학급</th><th>프로그램</th><th>일정</th><th>결과</th><th></th></tr></thead><tbody>${A.map(r=>{ const [x,c]=s(r); return `<tr class="bzrow ${bzCls(rowBiz(r))}"><td>${tBizChip(r)}${tOrgTag(r)} ${esc(shortSch(r.school))} · ${esc(clsName(r))}</td><td>${esc(prog(r.prog).name)}</td><td class="small">${daysTxt(r.days)} <span class="mono">${hm(r.ts)}</span> · ${asRng(r)} · ${aDaysOf(r).length}회</td><td class="${c}">${x}</td><td class="nowrap"><button class="btn sm" data-act="tdetail" data-id="${r.id}">자세히</button>${r.aOpen&&fa(r)!==t.id?(canAsstNow()?` <button class="btn sm" data-act="aunapply" data-id="${r.id}">신청 취소</button>`:`<div class="small lv-warn" style="margin-top:4px">신청 기간이 끝나 직접 취소할 수 없습니다. 취소하려면 ${esc(orgAsk(r))}에게 직접 연락해 주세요.</div>`):''}</td></tr>`; }).join('')}</tbody></table></div></div>`; })()}
    <div class="panel"><h3>내 수업 일정 (${mineAssigned.length}학급 · ${myDays.size}일)</h3><div class="tw" style="margin-top:10px"><table><thead><tr><th>학교 · 학급</th><th>요일 · 시간</th><th>수업일</th><th>학교 연락</th><th>상태</th><th></th></tr></thead><tbody>
-    ${mineAssigned.map(r=>`<tr class="click bzrow ${bzCls(rowBiz(r))}" data-act="tdetail" data-id="${r.id}"><td>${tBizChip(r)}${tOrgTag(r)} ${fi(r)===t.id?'<span class="chip ok">주강사</span>':'<span class="chip info">보조강사</span>'} ${r.prevSeason?`<span class="chip">${esc(r.seasonName||'')}</span> `:''}<button class="lnk" data-act="tdetail" data-id="${r.id}">${esc(shortSch(r.school))} · ${esc(clsName(r))}</button><div class="small muted">${esc(prog(r.prog).name)}</div></td><td class="nowrap">${daysTxt(r.days)} <span class="mono">${hm(r.ts)}~${hm(r.te)}</span></td><td class="small">${byMonth(myD(r))}${fa(r)===t.id&&fi(r)!==t.id?'<div class="small lv-info">보조강사'+(aDaysPart(r)?' · 참여 '+aDaysOf(r).length+'회':'')+'</div>':''}${(r.offLog||[]).filter(x=>r.sc.off.includes(x.d)).length?`<div class="lv-crit" style="margin-top:3px">휴강: ${(r.offLog||[]).filter(x=>r.sc.off.includes(x.d)).map(x=>`${md(x.d)}(${DOWS[dowOf(x.d)]})${x.why?' '+esc(x.why):''}`).join(', ')}</div>`:''}${notesHtml(r,true)}</td><td class="small">${teacherContact(r)}</td><td>${r.status==='final'?stPill('final'):'<span class="small muted">배치 확정 전</span>'}${fi(r)===t.id&&r.status==='final'?`<div style="margin-top:6px"><button class="btn sm danger-o" data-act="tcxopen" data-id="${r.id}" data-open="1">배정 취소…</button></div>`:''}</td><td><button class="btn sm" data-act="tdetail" data-id="${r.id}">수업 정보</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">배정된 수업이 없습니다.</td></tr>'}</tbody></table></div></div>
+    ${mineAssigned.map(r=>`<tr class="click bzrow ${bzCls(rowBiz(r))}" data-act="tdetail" data-id="${r.id}"><td>${tBizChip(r)}${tOrgTag(r)} ${fi(r)===t.id?'<span class="chip ok">주강사</span>':'<span class="chip info">보조강사</span>'} ${r.prevSeason?`<span class="chip">${esc(r.seasonName||'')}</span> `:''}<button class="lnk" data-act="tdetail" data-id="${r.id}">${esc(shortSch(r.school))} · ${esc(clsName(r))}</button><div class="small muted">${esc(prog(r.prog).name)}</div></td><td class="nowrap">${daysTxt(r.days)} <span class="mono">${hm(r.ts)}~${hm(r.te)}</span></td><td class="small">${byMonth(myD(r))}${fa(r)===t.id&&fi(r)!==t.id?'<div class="small lv-info">보조강사'+(aDaysPart(r)?' · 참여 '+aDaysOf(r).length+'회':'')+'</div>':''}${(r.offLog||[]).filter(x=>r.sc.off.includes(x.d)).length?`<div class="lv-crit" style="margin-top:3px">휴강: ${(r.offLog||[]).filter(x=>r.sc.off.includes(x.d)).map(x=>`${md(x.d)}(${DOWS[dowOf(x.d)]})${x.why?' '+esc(x.why):''}`).join(', ')}</div>`:''}${notesHtml(r,true)}</td><td class="small">${teacherContact(r)}</td><td>${r.status==='final'?stPill('final'):'<span class="small muted">배치 확정 전</span>'}${ackLive(r)?`<div style="margin-top:6px">${tAckBtns(r,t,true)}</div>`:''}${fi(r)===t.id&&r.status==='final'?`<div style="margin-top:6px"><button class="btn sm danger-o" data-act="tcxopen" data-id="${r.id}" data-open="1">배정 취소…</button></div>`:''}</td><td><button class="btn sm" data-act="tdetail" data-id="${r.id}">수업 정보</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">배정된 수업이 없습니다.</td></tr>'}</tbody></table></div></div>
    ${tHelp(true)}
   </div>`;
 }
