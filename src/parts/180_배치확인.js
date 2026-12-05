@@ -77,8 +77,8 @@ const tAckWhen = (r,t) => { const a=ackOf(r,t.id); return a.ts?ackLab(a.ts):(a.a
 const bizTitleOf = k => { const I=(S.bizInfo||[]).find(x=>x.k===k), b=bizOf(k)||{}; return (I&&I.name)||b.name||''; };
 const bizCtr = c => { c=String(c||'').trim(); return c&&!/대학교/.test(c)?'호서대학교 '+c:c; };
 function tAckContact(k,rows){ const I=(S.bizInfo||[]).find(x=>x.k===k)||{}, o=I.ops||(k===curBiz()?S.ops:null)||{};
-  if(k==='anchor'){ const og=[...new Set(rows.map(orgOfRow))].filter(x=>ORG_CONTACTS[x]); return '운영 대학 담당자 · '+(og.length?og:Object.keys(ORG_CONTACTS)).map(x=>`${esc(x)} <span class="mono">${esc(ORG_CONTACTS[x].phone)}</span>`).join(' · '); }
-  return `${esc(bizCtr(I.center||bizOf(k).center)||'호서대학교')}${o.phone?` <span class="mono">${esc(o.phone)}</span>`:''}`; }
+  if(k==='anchor'){ const og=[...new Set(rows.map(orgOfRow))].filter(x=>ORG_CONTACTS[x]); return (og.length?og:Object.keys(ORG_CONTACTS)).map(x=>`<div><span class="muted">${esc(x)}</span> · ${orgPeopleHtml(x)?orgPeopleHtml(x)+' · ':''}<span class="muted">대표</span> <span class="mono">${esc(ORG_CONTACTS[x].phone)}</span></div>`).join(''); }
+  return `<b>${esc(bizCtr(I.center||bizOf(k).center)||'호서대학교')}</b>${o.name?` · ${esc(o.name)}${o.pos?' '+esc(o.pos):''}`:''}${o.phone?` <span class="mono">${esc(o.phone)}</span>`:''}`; }
 const tAckLine = (r,t) => { const p=prog(r.prog)||{}; return `${tOrgTag(r)} <b>${esc(r.school)}</b> ${esc(clsName(r))}${fa(r)===t.id&&fi(r)!==t.id?' <span class="small muted">(보조강사)</span>':''}<div class="small muted">${esc(p.name||'')} · ${esc(md(r.start))} ~ ${esc(md(r.end))} · ${esc(daysTxt(r.days))} ${hm(r.ts)}~${hm(r.te)}</div>`; };
 function tAckBtns(r,t,sm){ const v=tAckV(r,t);
   if(v==='ok') return `<span class="chip ok">배치 확인 완료</span><div class="small muted" style="margin-top:3px">${esc(tAckWhen(r,t))}</div>`;
@@ -105,7 +105,7 @@ function tAckBanner(t){ if(!t) return ''; const R=tAckRows(t); if(!R.length) ret
     ${K.map(k=>{ const L=R.filter(r=>rowBiz(r)===k), lp=L.filter(r=>!tAckV(r,t)).length;
       return `<section class="ackbz ${bzCls(k)}"><div class="ackbz-h"><b>${esc(bizTitleOf(k))}</b><span>${lp?`확인 필요 ${lp}`:'모두 처리'}</span></div><div class="ackbz-b">
         ${L.map(r=>`<div class="ackbz-r"><div>${tAckLine(r,t)}</div><div style="text-align:right">${tAckBtns(r,t,true)}</div></div>`).join('')}
-        <div class="ackbz-c">문의 · ${tAckContact(k,L)}</div></div></section>`; }).join('')}</div>${pop}`; }
+        <div class="ackbz-c"><span class="muted">문의</span> ${tAckContact(k,L)}</div></div></section>`; }).join('')}</div>${pop}`; }
 /* 보조강사 모집: 운영기관이 고른 배치 확정 학급. 다른 강사의 신청 수는 보여 주지 않음 */
 function tAsstBox(r,t,inTable){
   const d=aDaysOf(r), ap=(r.aApps||[]).find(a=>a.tid===t.id), cl=teacherClash(t.id,r,true);

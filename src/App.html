@@ -354,7 +354,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.270';
+const APP_VER = '11.271';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -474,7 +474,7 @@ function schoolPersist() {
 }
 function sUse(p) {
   const old = S && S.ui;
-  S = { ...base(p.settings), rows: p.rows || [], contacts: p.contacts || {}, instructors: p.instructors || [], addr: p.addr || {}, bizInfo: p.bizInfo || [], ctxSeason: p.ctxSeason || '', biz: (p.settings || {}).biz || 'anchor', bizList: (p.settings || {}).bizList || [],
+  S = { ...base(p.settings), rows: p.rows || [], contacts: p.contacts || {}, instructors: p.instructors || [], addr: p.addr || {}, bizInfo: p.bizInfo || [], orgCt: p.orgCt || {}, ctxSeason: p.ctxSeason || '', biz: (p.settings || {}).biz || 'anchor', bizList: (p.settings || {}).bizList || [],
     ui: { role: 'school', view: 'school', school: p.school, justSubmitted: old ? old.justSubmitted : '', ask: '', offAsk: null, preview: IS_PV() } };
   S.inqs = {}; S.inqs[p.school] = p.inq || [];
   if (old) Object.keys(old).forEach(k => { if (/^inq/.test(k)) S.ui[k] = old[k]; });
@@ -647,7 +647,7 @@ const TK_SS = 'anc_tk';
 function tUse(p) {
   /* 같은 강사면 찾기 조건 · 보기 방식 · 열린 상세 화면을 그대로 둡니다 */
   const keep = (typeof S !== 'undefined' && S && S.ui && S.ui.tAuth === p.me.id) ? S.ui : {};
-  S = { ...base(p.settings), rows: p.rows || [], contacts: p.contacts || {}, instructors: p.instructors || [], ctxSeason: p.ctxSeason || '', bizInfo: p.bizInfo || [],
+  S = { ...base(p.settings), rows: p.rows || [], contacts: p.contacts || {}, instructors: p.instructors || [], ctxSeason: p.ctxSeason || '', bizInfo: p.bizInfo || [], orgCt: p.orgCt || {},
     ui: { ...keep, role: 'teacher', view: keep.view || 'teacher', tAuth: p.me.id, teacher: p.me.id } };
   S.iv = p.iv || null;
   /* 공지 주소(?b=사업)로 들어오면 그 사업 탭으로 바로 */

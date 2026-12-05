@@ -275,8 +275,11 @@ const opsLabel = () => `${S.ops.name} (${S.ops.title})`;
 const T_SYS = '호서대 운영 담당자';
 /* 대학별 매칭·수업 문의처 (운영자 제공 2026-11-05). 바뀌면 여기만 고치면 강사 화면 전체에 반영 */
 const ORG_CONTACTS = {'호서대학교':{phone:'041-423-2429',chat:'https://open.kakao.com/o/sE2yXvfh'},'상명대학교':{phone:'041-623-0047',chat:'https://open.kakao.com/o/sOjKDfEi'},'유원대학교':{phone:'041-536-5845',chat:'https://open.kakao.com/o/gB1p3lGi'},'단국대학교':{phone:'010-3193-2839',chat:'https://open.kakao.com/o/sBcPKxNi'},'연암대학교':{phone:'041-580-5624',chat:'https://open.kakao.com/o/gFIXJfEi'}};
-const orgContactHtml = o => { const c=ORG_CONTACTS[o]; return c?`<span class="mono">${esc(c.phone)}</span> · <a href="${esc(c.chat)}" target="_blank" rel="noopener">오픈채팅 문의</a>`:'<span class="muted">연락처는 기존 공지 참고</span>'; };
-const orgContactTable = only => `<table class="orgct"><tbody>${Object.entries(ORG_CONTACTS).filter(([o])=>!only||!only.length||only.includes(o)).map(([o,c])=>`<tr><th scope="row">${esc(o)}</th><td class="mono">${esc(c.phone)}</td><td><a href="${esc(c.chat)}" target="_blank" rel="noopener">오픈채팅 문의</a></td></tr>`).join('')}</tbody></table>`;
+/* 대학 담당자: 기준정보 → 계정에 그 대학 담당자로 등록된 사람 모두 (서버 orgCt: 이름 · 직위 · 연락처) */
+const orgPeople = o => ((S&&S.orgCt)||{})[o]||[];
+const orgPeopleHtml = (o,sep) => orgPeople(o).map(a=>`<b>${esc(a.name)}</b>${a.pos?` ${esc(a.pos)}`:''}${a.phone?` <span class="mono">${esc(a.phone)}</span>`:''}`).join(sep||' · ');
+const orgContactHtml = o => { const c=ORG_CONTACTS[o], pp=orgPeopleHtml(o); return (pp?`${pp}<br>`:'')+(c?`대표 <span class="mono">${esc(c.phone)}</span> · <a href="${esc(c.chat)}" target="_blank" rel="noopener">오픈채팅 문의</a>`:'<span class="muted">연락처는 기존 공지 참고</span>'); };
+const orgContactTable = only => `<table class="orgct"><tbody>${Object.entries(ORG_CONTACTS).filter(([o])=>!only||!only.length||only.includes(o)).map(([o,c])=>`<tr><th scope="row">${esc(o)}</th><td>${orgPeople(o).length?`<div class="orgct-p">${orgPeopleHtml(o,'<br>')}</div>`:''}<span class="muted">대표</span> <span class="mono">${esc(c.phone)}</span></td><td><a href="${esc(c.chat)}" target="_blank" rel="noopener">오픈채팅 문의</a></td></tr>`).join('')}</tbody></table>`;
 const sysContact = () => `${esc(S.ops.name||'')}${S.ops.pos?' '+esc(S.ops.pos):''}${S.ops.title?` <span class="muted">(${esc(S.ops.title)})</span>`:''}${S.ops.phone?` · <span class="mono">${esc(S.ops.phone)}</span>`:''}${S.ops.chat?` · <a href="${esc(S.ops.chat)}" target="_blank" rel="noopener">오픈채팅</a>`:''}`;
 const orgAsk = r => orgOfRow(r)===MY_ORG?'호서대 운영 담당자':`${orgShort(orgOfRow(r))} 운영 담당자`;
 /* 방학집중형 등(앵커늘봄 외 사업): 학교(신청기관) 지역 구분 — 드롭다운 + 직접 입력 */
@@ -341,8 +344,8 @@ function teacherContact(r){
   if(c.share==='yes'&&c.name) return `<b>${esc(c.name)}</b> <span class="muted">(${esc(shortSch(r.school))} 담당자)</span><div class="mono">${esc(c.phone)}${c.mobile?`<br>${esc(c.mobile)} <span class="muted small">휴대폰</span>`:''}</div>`;
   const known=c.share||c.consent||c.rep, rep=known&&(c.rep||c.consent==='no')&&(c.phone||c.email)?`<div>학교 대표 연락처: <span class="mono">${esc(c.phone||'')}</span>${c.email?` · ${esc(c.email)}`:''}</div>`:'';
   const bk=rowBiz(r), I=(S.ui.role==='teacher'&&bk!=='anchor')?((S.bizInfo||[]).find(x=>x.k===bk)||null):null;
-  const via=I?`<div><b>${esc(bizCtr(I.center||bizOf(bk).center)||'호서대학교')}</b>${I.ops&&I.ops.phone?` · <span class="mono">${esc(I.ops.phone)}</span>`:''}</div>`
-    :S.ui.role==='teacher'?`<div><b>${esc(orgShort(orgOfRow(r)))} 운영 담당자</b> · ${orgContactHtml(orgOfRow(r))}</div>`
+  const via=I?`<div><b>${esc(bizCtr(I.center||bizOf(bk).center)||'호서대학교')}</b>${I.ops&&I.ops.name?` · ${esc(I.ops.name)}${I.ops.pos?' '+esc(I.ops.pos):''}`:''}${I.ops&&I.ops.phone?` · <span class="mono">${esc(I.ops.phone)}</span>`:''}</div>`
+    :S.ui.role==='teacher'?`<div><b>${esc(orgShort(orgOfRow(r)))} 운영 담당자</b><div>${orgContactHtml(orgOfRow(r))}</div></div>`
     :orgOfRow(r)===MY_ORG?`<div><b>${esc(S.ops.name||'')}</b>${S.ops.pos?' '+esc(S.ops.pos):''} <span class="muted">(${esc(S.ops.title||'')})</span>${S.ops.phone?`<div class="mono">${esc(S.ops.phone)}</div>`:''}${S.ops.email?`<div>${esc(S.ops.email)}</div>`:''}</div>`:`<div><b>${esc(orgAsk(r))}</b> · ${orgContactHtml(orgOfRow(r))}</div>`;
   return `${rep}${known&&(c.rep||c.consent==='no')?'<div class="small lv-warn" style="margin:3px 0">학교에서 담당자 개인정보(연락처) 제공에 동의하지 않았습니다.</div>':''}${via}<div class="muted">학교 담당자 연락이 필요하면 이 수업의 운영 대학 담당자를 통해 주세요</div>`;
 }
