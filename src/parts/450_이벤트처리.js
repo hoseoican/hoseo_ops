@@ -3,6 +3,7 @@ document.addEventListener('click',async e=>{
   if((a==='close'||a==='smsbrx'||a==='mwx')&&el.classList.contains('ov')&&e.target!==el) return;
   if(S.ui.role==='school'){ const q=inqAct(a,el); if(q===false) return; if(q===true){ render(); return; } }
   if(S.ui.role==='admin'){ const q=inqAdminAct(a,el); if(q===false) return; if(q===true){ render(); return; } }
+  if(S.ui.role==='admin'){ const rc=recAct(a,el); if(rc===false) return; if(rc===true){ render(); return; } }
   { const ca=csAct(a,el); if(ca===false) return; if(ca===true){ csNeedR=false; render(); return; } }
   { const ma=mwAct(a,el); if(ma===false) return; if(ma===true){ render(); return; } }
   { const ia=ivAct(a,el); if(ia===false) return; if(ia===true){ render(); return; } }
@@ -79,7 +80,7 @@ document.addEventListener('click',async e=>{
     case 'almark': { const L=alShown(alList()).filter(alSelOn); L.forEach(x=>alMark(x.school,x.st,'직접 표시')); toast(`${L.length}곳을 알람 보냄으로 표시했습니다`); break; }
     case 'alcopy': { const L=alShown(alList()); copyStr([['기관','지역','진행 단계','제출','담당자','휴대폰','전화','이메일','마지막 알람'].join('\t'),...L.map(x=>[x.school,x.region||'',AL_ST[x.st][0],`${x.sub}/${x.rows.length}`,x.name||'',fmtPhone(x.mobile||''),fmtPhone((S.contacts[x.school]||{}).phone||''),x.email||'',x.last?x.last.at:''].join('\t'))].join('\n')); return; }
     case 'almails': { const L=alShown(alList()).filter(alSelOn).map(x=>x.email).filter(Boolean); copyStr([...new Set(L)].join('; ')); toast(`메일 주소 ${new Set(L).size}개를 복사했습니다 · 수신자(숨은 참조)에 붙여 넣으세요`); return; }
-    case 'bview': S.ui.bview=el.dataset.v==='school'?'school':''; S.ui.q=''; break;
+    case 'bview': S.ui.bview=['school','rec'].includes(el.dataset.v)?el.dataset.v:''; S.ui.q=''; break;
     case 'spst': S.ui.spSt=el.dataset.v; break;
     case 'spcopy': spCopy(el.dataset.v); return;
     case 'extok': { const res=extApply(S.ui.extPending); S.ui.extPending=null; toast(`타대학 학급 반영: 기존 연결 ${res.up} · 새로 추가 ${res.add}${res.wish?` · 희망 강사 ${res.wish}`:''}`); break; }
