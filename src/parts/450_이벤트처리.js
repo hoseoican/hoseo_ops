@@ -505,6 +505,8 @@ document.addEventListener('click',async e=>{
     case 'accpwinit': { S.ui.accPw=''; adminAcc('pw',{id:el.dataset.id,init:true}).then(()=>toast(`최초 비밀번호(${ADM_INIT_PW})로 초기화했습니다 · 다음 로그인 때 새 비밀번호로 바꾸게 됩니다`)).catch(()=>{}); return; }
     case 'accpwok': { const pw=(document.getElementById('acc-pw2')||{}).value||''; if(pw.length<8){ toast('비밀번호는 8자 이상으로 정해 주세요'); return; } S.ui.accPw=''; adminAcc('pw',{id:el.dataset.id,pw}).then(()=>toast('비밀번호를 바꿨습니다')).catch(()=>{}); return; }
     case 'accdel': S.ui.accDel=el.dataset.id; break;
+    case 'accface': S.ui.accFace=el.dataset.id||''; break;
+    case 'accfaceok': { const on=el.dataset.on==='1'; el.disabled=true; el.textContent='저장 중…'; adminAcc('face',{id:el.dataset.id,on}).then(()=>{ S.ui.accFace=''; render(); toast(on?'앵커늘봄 대표 담당자로 지정했습니다 · 강사 · 기관 화면 호서대학교 문의처에 보입니다':'대표 담당자에서 뺐습니다'); }).catch(()=>{ S.ui.accFace=''; render(); }); return; }
     case 'accdelok': S.ui.accDel=''; adminAcc('del',{id:el.dataset.id}).then(()=>toast('계정을 지웠습니다')).catch(()=>{}); return;
     case 'tbiz': S.ui.tBiz=el.dataset.v; S.ui.tDetail=''; break;
     case 'tdocopen': S.ui.tdocOpen=true; break;

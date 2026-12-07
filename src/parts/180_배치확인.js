@@ -77,7 +77,7 @@ const tAckWhen = (r,t) => { const a=ackOf(r,t.id); return a.ts?ackLab(a.ts):(a.a
 const bizTitleOf = k => { const I=(S.bizInfo||[]).find(x=>x.k===k), b=bizOf(k)||{}; return (I&&I.name)||b.name||''; };
 const bizCtr = c => { c=String(c||'').trim(); return c&&!/대학교/.test(c)?'호서대학교 '+c:c; };
 function tAckContact(k,rows){ const I=(S.bizInfo||[]).find(x=>x.k===k)||{}, o=I.ops||(k===curBiz()?S.ops:null)||{};
-  if(k==='anchor'){ const og=[...new Set(rows.map(orgOfRow))].filter(x=>ORG_CONTACTS[x]); return (og.length?og:Object.keys(ORG_CONTACTS)).map(x=>`<div><span class="muted">${esc(x)}</span> · ${orgPeopleHtml(x)?orgPeopleHtml(x)+' · ':''}<span class="muted">대표</span> <span class="mono">${esc(ORG_CONTACTS[x].phone)}</span></div>`).join(''); }
+  if(k==='anchor'){ const og=[...new Set(rows.map(orgOfRow))].filter(x=>ORG_CONTACTS[x]); return (og.length?og:Object.keys(ORG_CONTACTS)).map(x=>`<div><span class="muted">${esc(x)}</span> · ${orgPeopleHtml(x)||`<span class="muted">대표</span> <span class="mono">${esc(ORG_CONTACTS[x].phone)}</span>`}</div>`).join(''); }
   return `<b>${esc(bizCtr(I.center||bizOf(k).center)||'호서대학교')}</b>${o.name?` · ${esc(o.name)}${o.pos?' '+esc(o.pos):''}`:''}${o.phone?` <span class="mono">${esc(o.phone)}</span>`:''}`; }
 const tAckLine = (r,t) => { const p=prog(r.prog)||{}; return `${tOrgTag(r)} <b>${esc(r.school)}</b> ${esc(clsName(r))}${fa(r)===t.id&&fi(r)!==t.id?' <span class="small muted">(보조강사)</span>':''}<div class="small muted">${esc(p.name||'')} · ${esc(md(r.start))} ~ ${esc(md(r.end))} · ${esc(daysTxt(r.days))} ${hm(r.ts)}~${hm(r.te)}</div>`; };
 function tAckBtns(r,t,sm){ const v=tAckV(r,t);
