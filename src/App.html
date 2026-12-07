@@ -354,7 +354,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.286';
+const APP_VER = '11.287';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -477,7 +477,8 @@ function sUse(p) {
   S = { ...base(p.settings), rows: p.rows || [], contacts: p.contacts || {}, instructors: p.instructors || [], addr: p.addr || {}, bizInfo: p.bizInfo || [], orgCt: p.orgCt || {}, ctxSeason: p.ctxSeason || '', biz: (p.settings || {}).biz || 'anchor', bizList: (p.settings || {}).bizList || [],
     ui: { role: 'school', view: 'school', school: p.school, justSubmitted: old ? old.justSubmitted : '', ask: '', offAsk: null, preview: IS_PV() } };
   S.inqs = {}; S.inqs[p.school] = p.inq || [];
-  if (old) Object.keys(old).forEach(k => { if (/^(inq|schTab$|schOpen$|orgOpen$)/.test(k)) S.ui[k] = old[k]; });
+  /* 서버에서 자료를 다시 받아도 입력 중인 값(빠진 학년 · 기관 주소 · 확정 인원 초안)은 남김 */
+  if (old) Object.keys(old).forEach(k => { if (/^(inq|schTab$|schOpen$|orgOpen$|fill$|fillAddr$|fillToast$|grDraft$|cEdit$)/.test(k)) S.ui[k] = old[k]; });
   lastDraft = JSON.stringify(schoolDraft());
 }
 /* 문의 · 요청 (기관 화면): 서버 schoolInq */
