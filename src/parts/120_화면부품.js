@@ -120,7 +120,7 @@ function costItems(){ const k=curBiz(), L=[], O=schIsOut();
   return L; }
 const costAckOf = c => ((c&&c.costAck)||{})[curBiz()]||{};
 const costOk = c => { const a=costAckOf(c); return costItems().every(([k])=>a[k]); };
-function costCard(rs,open){ const c=contactOf(S.ui.school), a=costAckOf(c), cn=centerOf(rs), k=curBiz(), g=bizRule().grade, ok=costOk(c), O=schIsOut();
+function costCard(rs,open,step){ const c=contactOf(S.ui.school), a=costAckOf(c), cn=centerOf(rs), k=curBiz(), g=bizRule().grade, ok=costOk(c), O=schIsOut();
   const S1='background:#FFF4E0;color:#8A5300;font-weight:600', O1='background:#E8F4EC;color:#1E6B3C;font-weight:600';
   const tbl=(rows,head)=>`<table class="noenh" style="width:100%;font-size:13px"><thead><tr><th style="width:44%">항목</th>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([n,...v])=>`<tr><td>${n}</td>${v.map(x=>`<td style="${x==='학교 진행'?S1:x?O1:''}">${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   const body=k==='rural'
@@ -131,7 +131,7 @@ function costCard(rs,open){ const c=contactOf(S.ui.school), a=costAckOf(c), cn=c
   const rule=g?`<div class="notice" style="margin:0"><b>이 사업의 운영 조건</b> · 3~6학년 대상 사업입니다. 1~2학년은 학급 전체 인원의 <b>${g.max}% 미만</b>이어야 하며, 넘으면 운영할 수 없습니다(운영하면 환수 대상). 학생 모집이 끝난 뒤 수업 개시 <b>${g.days}일 전</b>에 학년별 인원을 입력해 주세요.</div>`:'';
   const checks=costItems().map(([key,t])=>`<label class="row small" style="gap:8px;align-items:flex-start;flex-wrap:nowrap;padding:6px 0;border-top:1px solid var(--line)"><input type="checkbox" data-cack="${key}" ${a[key]?'checked':''} ${open||!ok?'':'disabled'} style="flex:none;margin-top:2px"> <span style="flex:1">${esc(t)}</span></label>`).join('');
   const inner=`<div class="small">이 학급은 <b>${esc(cn)}</b>가 운영을 맡습니다. 운영 대학이 강사를 모집 · 배치하고 교구재를 준비합니다.${O?' 강사 계약서 작성과 강사료 지급도 운영 대학이 진행합니다.':''}</div>${rule}${body}<div>${checks}</div>`;
-  if(open) return `<div class="panel stack" id="costcard" style="gap:10px"><div class="row between" style="align-items:center"><h3>운영 조건 · 비용 · 계약 안내 <span class="lv-crit small">*</span></h3>${ok?'<span class="lv-ok small">모두 확인함</span>':'<span class="lv-warn small">제출 전에 모두 확인해 주세요</span>'}</div>${inner}</div>`;
+  if(open) return `<div class="panel stack" id="costcard" style="gap:10px"><div class="row between" style="align-items:center"><h3>${step?'<span class="stepno">2</span>':''}운영 조건 · 비용 · 계약 안내 확인 <span class="lv-crit small">*</span></h3>${ok?'<span class="lv-ok small">모두 확인함</span>':`<span class="lv-warn small">${step?'모두 체크해야 다음 단계로 넘어갑니다':'제출 전에 모두 확인해 주세요'}</span>`}</div>${inner}</div>`;
   const todo=O?'성범죄 · 아동학대 경력 조회':k==='rural'?'성범죄 · 아동학대 경력 조회 (3~6학년 학급은 강사 계약서 작성 · 강사료 지급도)':'강사 계약서 작성 · 성범죄 · 아동학대 경력 조회 · 강사료 지급';
   return `<details class="panel" id="costcard" ${(S.ui.costOpen!=null?S.ui.costOpen:!ok)?'open':''}><summary class="row between" style="cursor:pointer;list-style:none;align-items:center"><span><b style="color:var(--ink,#222)">학교에서 하실 일</b>${ok?'':' <span class="lv-crit small">확인 필요</span>'} <span class="small muted">· ${esc(todo)}</span></span><span class="small" style="color:#89171A;font-weight:600;white-space:nowrap">운영 조건 · 비용 안내 <span class="cc-arr"></span></span></summary><div class="stack" style="gap:10px;margin-top:10px">${inner}<div class="sdfold"><button class="btn sm" data-act="costfold">접기 ▴</button></div></div></details>`; }
 /* 방학집중형 학년 비율: 수업 개시 7일 전부터(시작 뒤에도 입력 전이면) 학교가 학년별 인원 입력. r.sc.gr = {1..6: 숫자}, r.sc.grAt */

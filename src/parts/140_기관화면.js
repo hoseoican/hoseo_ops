@@ -67,6 +67,12 @@ function viewSchoolDone(o){ const {sch,rs,c,cFilled,orgBlock,kakaoBlock,headBloc
    <div class="small muted" style="text-align:center"><button class="lnk" data-act="schfull" data-v="1">예전 화면(모든 칸 펼쳐 보기)</button></div>
   </div>`; }
 document.addEventListener('toggle',e=>{ const d=e.target; if(d&&d.classList&&d.classList.contains('sdgrp')){ (S.ui.schGrp=S.ui.schGrp||{})[d.dataset.grp]=d.open; } if(d&&d.id==='costcard') S.ui.costOpen=d.open; },true);
+/* 담당자 정보 입력 완료: 주소 · 지역 · 동의 여부와 그에 따른 연락처 */
+const contactDone = c => addrOk(c)&&(!needArea()||areaOk(c))&&(c.consent==='yes'?!!(String(c.name||'').trim()&&String(c.phone||'').trim()&&String(c.mobile||'').trim()&&String(c.email||'').trim()):c.consent==='no'?!!(String(c.phone||'').trim()&&String(c.email||'').trim()):false);
+/* 처음 입력 순서 잠금: ① 담당자 정보 → ② 운영 조건 · 비용 안내 확인 → ③ 학급별 운영 정보 → ④ 제출. 앞 단계를 마쳐야 다음 단계가 열림
+   0 = 잠금 없음(처음 입력이 아님), 1 = ①부터, 2 = ②부터, 3 = 모두 열림 */
+function schGate(sch,rs){ if(S.ui.role!=='school'&&!S.ui.preview) return 0; const R=rs||S.rows.filter(r=>r.school===sch); if(!R.some(r=>r.status==='wait')) return 0; const c=contactOf(sch); return !contactDone(c)?1:!costOk(c)?2:3; }
+const stepLock = (on,msg,html) => on?`<div class="notice small" style="margin:0"><b>${msg}</b></div><div class="steplock" inert aria-disabled="true">${html}</div>`:html;
 function viewSchool(){
   const rows=liveRows(), schools=[...new Set(rows.map(r=>r.school))].sort((a,b)=>a.localeCompare(b,'ko'));
   const sch=schools.includes(S.ui.school)?S.ui.school:(schools.find(s=>rows.some(r=>r.school===s&&r.status==='proposed'))||schools[0]);
@@ -76,7 +82,7 @@ function viewSchool(){
   /* 기관 주소: 모든 사업 · 모든 기관이 받음(이미 제출한 기관도 비어 있으면 다음 로그인 때). 운영 목록에 학교 주소가 있으면 미리 채움(addrFrom) */
   if(!c.addrDo){ const a0=(S.addr||{})[sch]||(rs.find(r=>r.addr)||{}).addr; if(a0){ const g0=addrGuess(a0); if(g0.addrDo&&g0.addrSi&&String(g0.addrRest||'').trim()){ Object.assign(c,{addrDo:g0.addrDo,addrSi:g0.addrSi,addrRest:g0.addrRest,addrFrom:'list'}); c.addr=addrJoin(c); } } }
   const cAddr=addrOk(c);
-  const cFilled=cAddr&&(!needArea()||areaOk(c))&&(c.consent==='yes'?!!(String(c.name||'').trim()&&String(c.phone||'').trim()&&String(c.mobile||'').trim()&&String(c.email||'').trim()):c.consent==='no'?!!(String(c.phone||'').trim()&&String(c.email||'').trim()):false);
+  const cFilled=contactDone(c);
   const tagOf=s=>{const st=rows.filter(r=>r.school===s);return st.some(r=>r.status==='proposed')?' · 운영안 도착':st.some(r=>r.status==='blocked')?' · 조건 미충족':st.every(r=>r.status==='wait')?' · 확인 전':'';};
   if(S.ui.cEditSch!==sch){ S.ui.cEditSch=sch; S.ui.cEdit=!cFilled; }
   const orgBlock=`   ${cFilled&&!S.ui.cEdit?`<div class="panel stack" id="cpanel"><div class="row between" style="align-items:flex-start"><div><h3><span class="stepno">1</span>담당자 정보 <span class="lv-ok small" style="font-weight:600">입력 완료</span></h3>
@@ -123,14 +129,16 @@ function viewSchool(){
    ${fillPanel(rs)}
    ${orgBlock}
    ${grPanel(rs)}
-   <div><h3><span class="stepno">2</span>학급별 운영 정보 확인 <span class="muted small" style="font-weight:400">· ${rs.length}학급</span></h3><div class="muted small" style="margin-top:2px">${open?`학급마다 인원·교실·일정 확인, 운영 조건에 답하기 ${qt(['예: 태블릿 제공 여부','입력한 내용은 자동으로 임시 저장'])}`:`제출한 내용과 진행 상황 ${qt('강사 배치가 끝나면 학급 카드 아래에 확정 내용과 배치 강사가 나옴')}`}</div></div>
+   ${(()=>{ const G=schGate(sch,rs); S.ui.gateK=G; if(!G) return ''; return stepLock(G<2,'① 담당자 정보를 모두 입력하면 ② 운영 조건 · 비용 안내 확인이 열립니다.',costCard(rs,open,true)); })()}
+   ${stepLock(schGate(sch,rs)&&schGate(sch,rs)<3,schGate(sch,rs)<2?'① 담당자 정보와 ② 운영 조건 · 비용 안내 확인을 마치면 학급별 운영 정보 입력이 열립니다.':'② 운영 조건 · 비용 안내의 확인 항목에 모두 체크하면 학급별 운영 정보 입력이 열립니다.',`
+   <div><h3><span class="stepno">${schGate(sch,rs)?3:2}</span>학급별 운영 정보 확인 <span class="muted small" style="font-weight:400">· ${rs.length}학급</span></h3><div class="muted small" style="margin-top:2px">${open?`학급마다 인원·교실·일정 확인, 운영 조건에 답하기 ${qt(['예: 태블릿 제공 여부','입력한 내용은 자동으로 임시 저장'])}`:`제출한 내용과 진행 상황 ${qt('강사 배치가 끝나면 학급 카드 아래에 확정 내용과 배치 강사가 나옴')}`}</div></div>
    ${props.length?`<div class="notice"><b>운영안이 도착했습니다.</b> 학급별로 프로그램, 기간, 요일·시간, 인원을 보고 수락하거나 조정을 요청해 주세요. 수락하면 운영이 확정되고 강사 배치가 시작됩니다.</div>`:''}
    ${rs.map((r,i)=>schoolCard(r,i+1,rs.length)).join('')}
-   ${costCard(rs,open)}
+   ${schGate(sch,rs)?'':costCard(rs,open)}
    ${open?(()=>{ const FC=fcSch(), c=contactOf(S.ui.school), wr=rs.filter(r=>(r.status==='wait'||r.reopen)), bad=wr.filter(r=>ruleRow(r)&&!outCx(r)&&outBad(r));
-      return `<div class="panel stack"><div class="row between" style="align-items:center"><div><h3><span class="stepno">3</span>${esc(FC.texts.submitTitle||'확인 완료 제출')}</h3>${FC.texts.submitHelp?`<div class="muted small" style="margin-top:2px">${esc(FC.texts.submitHelp)}</div>`:''}</div><button class="btn pri" data-act="submit">${esc(FC.texts.submitTitle||'확인 완료 제출')}</button></div>
+      return `<div class="panel stack"><div class="row between" style="align-items:center"><div><h3><span class="stepno">${schGate(sch,rs)?4:3}</span>${esc(FC.texts.submitTitle||'확인 완료 제출')}</h3>${FC.texts.submitHelp?`<div class="muted small" style="margin-top:2px">${esc(FC.texts.submitHelp)}</div>`:''}</div><button class="btn pri" data-act="submit">${esc(FC.texts.submitTitle||'확인 완료 제출')}</button></div>
        ${bad.length&&FC.texts.warn?`<div class="notice bad small">${esc(FC.texts.warn).replace('{n}',bad.length).replace('{목록}',bad.map(x=>esc(clsName(x))).join(', '))}</div>`:''}
-       ${FC.texts.agree?`<label class="row small" style="gap:6px;align-items:flex-start"><input type="checkbox" data-c="orAgree" ${c.orAgree?'checked':''}> <span>${esc(FC.texts.agree)}</span></label>`:''}</div>`; })():''}
+       ${FC.texts.agree?`<label class="row small" style="gap:6px;align-items:flex-start"><input type="checkbox" data-c="orAgree" ${c.orAgree?'checked':''}> <span>${esc(FC.texts.agree)}</span></label>`:''}</div>`; })():''}`)}
    ${kakaoBlock}
    ${plSchPanel(sch,rs)}
    ${inqPanel(sch,rs)}
