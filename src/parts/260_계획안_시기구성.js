@@ -38,7 +38,7 @@ const pcOk = (c,rec,r) => { const w=pcTimes(r); return !!w&&pcSlots(c,rec,r).len
 function pcHrsParse(t,nL){ const out=[]; (String(t||'').match(/\d+\s*[~\-]\s*\d+|\d+/g)||[]).forEach(s=>{ const m=s.split(/[~\-]/).map(x=>+x.trim()), a=m[0], b=m[1]||m[0]; for(let k=a;k<=b;k++){ const i=Math.floor((k-1)/2); if(i>=0&&i<nL&&!out.includes(i)) out.push(i); } }); return out.sort((a,b)=>a-b); }
 /* ---- 학급별 한글 계획안 ---- */
 function pcContact(o){ const c=ORG_CONTACTS[o]||{}, b=bizOf(curBiz());
-  if(/호서/.test(o)) return `호서대학교${b.center?' '+b.center:''} ${(curBiz()!=='anchor'&&S.ops&&S.ops.phone)||c.phone||''}`.trim();
+  if(/호서/.test(o)) return `호서대학교${b.center?' '+b.center:''} ${curBiz()!=='anchor'?((S.ops||{}).phone||''):(c.phone||'')}`.trim();
   return `${orgFullName(o)} ${c.phone||''}`.trim(); }
 function pcD(p,o,r,rec,c){ const m=(rec&&rec.meta)||{}, h=pcHrs(r), sl=pcSlots(c,rec,r), y=(String(season().name).match(/\d{4}/)||[String(new Date().getFullYear())])[0];
   const d={...m, name:p.name||m.name||'', field:p.field||m.field||'', region:[r.region,r.school].filter(Boolean).join(' · '), grade:rowGrade(r)||m.grade||'',

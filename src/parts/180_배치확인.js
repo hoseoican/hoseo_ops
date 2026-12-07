@@ -40,7 +40,7 @@ const ACKRE_KEYS=['기관','강사명','역할','수업목록','접속주소','�
 const ackReTpl = () => { const t=(S.ops||{}).ackRe; return t&&String(t).trim()?String(t):ACKRE_DEF; };
 function ackReText(x,kind,tpl){ const L=x.items.filter(i=>ackLive(i.r)&&ackOf(i.r,x.t.id).v!=='ok').map(({r})=>`- ${r.school} ${clsName(r)} (${md(r.start)}~)`).join('\n');
   const url=S.webAppUrl?S.webAppUrl+(kind==='asst'?'?r=asst':'?r=teacher')+(curBiz()!=='anchor'?'&b='+curBiz():''):'';
-  const v={기관:myOrgS(),강사명:x.t.name,역할:kind==='asst'?'보조강사':'강사',수업목록:L,접속주소:url,문의:smsTel()?`문의 ${smsWho()} ${smsTel()}`:''};
+  const v={기관:curBiz()==='anchor'?myOrgS():bizOf(curBiz()).name,강사명:x.t.name,역할:kind==='asst'?'보조강사':'강사',수업목록:L,접속주소:url,문의:(a=>a?`문의: ${a}`:'')(smsAsk(x.items.map(i=>i.r)))};
   const t=String(tpl!=null?tpl:ackReTpl()).split('\n').filter(l=>{ const ks=l.match(/\{[^{}\s]+\}/g); return !ks||l.replace(/\{[^{}\s]+\}/g,'').trim()!==''||ks.some(k=>v[k.slice(1,-1)]); }).join('\n');
   return bizWords(smsSafe(t.replace(/\{([^{}\s]+)\}/g,(all,k)=>k in v?v[k]:all).replace(/\n{3,}/g,'\n\n').trim())); }
 function ackReEditor(k){ const u=S.ui; if(u.ackReEd!==(k||'main')) return ''; const L=ackNeed(k), x0=L[0]||instSmsList(k==='asst'?'asst':undefined)[0], d=u.ackReDraft!=null?u.ackReDraft:ackReTpl(), pv=x0?ackReText(x0,k,d):'', nb=pv?smsBytes(pv):0;

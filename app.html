@@ -2237,7 +2237,9 @@ const instOf = id => S.instructors.find(t=>t.id===id);
 const telA = p => p?`<a class="mono" href="tel:${esc(String(p).replace(/[^0-9+]/g,''))}">${esc(p)}</a>`:'<span class="muted small">연락처 없음</span>';
 const schInstLine = (id,lab) => `<span class="ib-p"><span class="ib-l">${lab}</span><b>${esc(instName(id))}</b>${telA((instOf(id)||{}).phone)}</span>`;
 /* 휴강 공유 안내: 배치 강사 + 이 학급 운영 대학 담당자 */
-const offShareTxt = r => { const o=orgOfRow(r), c=ORG_CONTACTS[o]; return `휴강이 생기면 달력에 표시해 주시고, <b>배치 강사${o?`와 운영 대학(${esc(orgShort(o))}${c?` ${esc(c.phone)}`:''})`:'와 운영 대학 담당자'}에게도 꼭 직접 연락해 알려 주세요.</b> 강사가 학교에 왔다가 돌아가는 일이 없도록 부탁드립니다.`; };
+/* 방학집중형 · 소외지역형 문의처: 호서대학교 센터 + 그 사업 운영 담당자(앵커늘봄 대학 대표번호를 쓰지 않음) */
+const bizAsk = () => { const o=S.ops||{}; return [`호서대학교 ${bizOf(curBiz()).center||''}`.trim(),o.name,o.phone].filter(Boolean).join(' '); };
+const offShareTxt = r => { const o=orgOfRow(r), c=ORG_CONTACTS[o]; if(curBiz()!=='anchor') return `휴강이 생기면 달력에 표시해 주시고, <b>배치 강사와 운영 담당(${esc(bizAsk())})에게도 꼭 직접 연락해 알려 주세요.</b> 강사가 학교에 왔다가 돌아가는 일이 없도록 부탁드립니다.`; return `휴강이 생기면 달력에 표시해 주시고, <b>배치 강사${o?`와 운영 대학(${esc(orgShort(o))}${c?` ${esc(c.phone)}`:''})`:'와 운영 대학 담당자'}에게도 꼭 직접 연락해 알려 주세요.</b> 강사가 학교에 왔다가 돌아가는 일이 없도록 부탁드립니다.`; };
 const CAREERS=['1년 미만','1~3년','3~5년','5년 이상'];
 function parseInstDb(buf){
   const wb=XLSX.read(buf,{type:'array'}), ws=wb.Sheets[wb.SheetNames[0]], A=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''});
@@ -2618,7 +2620,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.291';
+const LIB_VER = '11.292';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -2701,7 +2703,7 @@ function schoolProgressHtml(){
 /* ---------- 휴강 알림 (학교가 운영 중 알린 휴강) ---------- */
 function offAlerts(){ return matchRows().filter(r=>r.status!=='cancel').flatMap(r=>(r.offLog||[]).filter(x=>(r.sc.off||[]).includes(x.d)).map(x=>({r,x}))).sort((a,b)=>String(b.x.at).localeCompare(String(a.x.at))); }
 const offLab = d => `${md(d)}(${DOWS[dowOf(d)]})`;
-function offSms(r,x){ const t=S.instructors.find(y=>y.id===r.inst); return bizWords(smsSafe(`[충남 1권역 앵커늘봄] ${t?t.name+' 강사님, ':''}${r.school} ${prog(r.prog).name} 수업 ${offLab(x.d)} 휴강 안내드립니다.${x.why?' 사유: '+x.why+'.':''} 해당 날짜는 수업이 없습니다. 확인 부탁드립니다. 문의: ${orgOfRow(r)===MY_ORG?`호서대학교 ${S.ops.name||''} ${S.ops.phone||''}`.trim():`${orgAsk(r)} ${(ORG_CONTACTS[orgOfRow(r)]||{}).phone||''}`.trim()}`).trim()); }
+function offSms(r,x){ const t=S.instructors.find(y=>y.id===r.inst); return bizWords(smsSafe(`[충남 1권역 앵커늘봄] ${t?t.name+' 강사님, ':''}${r.school} ${prog(r.prog).name} 수업 ${offLab(x.d)} 휴강 안내드립니다.${x.why?' 사유: '+x.why+'.':''} 해당 날짜는 수업이 없습니다. 확인 부탁드립니다. 문의: ${curBiz()!=='anchor'?bizAsk():orgOfRow(r)===MY_ORG?`호서대학교 ${S.ops.name||''} ${S.ops.phone||''}`.trim():`${orgAsk(r)} ${(ORG_CONTACTS[orgOfRow(r)]||{}).phone||''}`.trim()}`).trim()); }
 /* 강사가 배치 후 직접 취소한 학급 알림 (휴강 알림과 같은 모양) */
 function cxAlerts(){ return matchRows().flatMap(r=>(r.instCancels||[]).filter(x=>x.by==='강사').map(x=>({r,x}))).sort((a,b)=>String(b.x.at).localeCompare(String(a.x.at))); }
 function cxPanel(){
@@ -4794,7 +4796,7 @@ const ACKRE_KEYS=['기관','강사명','역할','수업목록','접속주소','�
 const ackReTpl = () => { const t=(S.ops||{}).ackRe; return t&&String(t).trim()?String(t):ACKRE_DEF; };
 function ackReText(x,kind,tpl){ const L=x.items.filter(i=>ackLive(i.r)&&ackOf(i.r,x.t.id).v!=='ok').map(({r})=>`- ${r.school} ${clsName(r)} (${md(r.start)}~)`).join('\n');
   const url=S.webAppUrl?S.webAppUrl+(kind==='asst'?'?r=asst':'?r=teacher')+(curBiz()!=='anchor'?'&b='+curBiz():''):'';
-  const v={기관:myOrgS(),강사명:x.t.name,역할:kind==='asst'?'보조강사':'강사',수업목록:L,접속주소:url,문의:smsTel()?`문의 ${smsWho()} ${smsTel()}`:''};
+  const v={기관:curBiz()==='anchor'?myOrgS():bizOf(curBiz()).name,강사명:x.t.name,역할:kind==='asst'?'보조강사':'강사',수업목록:L,접속주소:url,문의:(a=>a?`문의: ${a}`:'')(smsAsk(x.items.map(i=>i.r)))};
   const t=String(tpl!=null?tpl:ackReTpl()).split('\n').filter(l=>{ const ks=l.match(/\{[^{}\s]+\}/g); return !ks||l.replace(/\{[^{}\s]+\}/g,'').trim()!==''||ks.some(k=>v[k.slice(1,-1)]); }).join('\n');
   return bizWords(smsSafe(t.replace(/\{([^{}\s]+)\}/g,(all,k)=>k in v?v[k]:all).replace(/\n{3,}/g,'\n\n').trim())); }
 function ackReEditor(k){ const u=S.ui; if(u.ackReEd!==(k||'main')) return ''; const L=ackNeed(k), x0=L[0]||instSmsList(k==='asst'?'asst':undefined)[0], d=u.ackReDraft!=null?u.ackReDraft:ackReTpl(), pv=x0?ackReText(x0,k,d):'', nb=pv?smsBytes(pv):0;
@@ -6720,7 +6722,7 @@ const pcOk = (c,rec,r) => { const w=pcTimes(r); return !!w&&pcSlots(c,rec,r).len
 function pcHrsParse(t,nL){ const out=[]; (String(t||'').match(/\d+\s*[~\-]\s*\d+|\d+/g)||[]).forEach(s=>{ const m=s.split(/[~\-]/).map(x=>+x.trim()), a=m[0], b=m[1]||m[0]; for(let k=a;k<=b;k++){ const i=Math.floor((k-1)/2); if(i>=0&&i<nL&&!out.includes(i)) out.push(i); } }); return out.sort((a,b)=>a-b); }
 /* ---- 학급별 한글 계획안 ---- */
 function pcContact(o){ const c=ORG_CONTACTS[o]||{}, b=bizOf(curBiz());
-  if(/호서/.test(o)) return `호서대학교${b.center?' '+b.center:''} ${(curBiz()!=='anchor'&&S.ops&&S.ops.phone)||c.phone||''}`.trim();
+  if(/호서/.test(o)) return `호서대학교${b.center?' '+b.center:''} ${curBiz()!=='anchor'?((S.ops||{}).phone||''):(c.phone||'')}`.trim();
   return `${orgFullName(o)} ${c.phone||''}`.trim(); }
 function pcD(p,o,r,rec,c){ const m=(rec&&rec.meta)||{}, h=pcHrs(r), sl=pcSlots(c,rec,r), y=(String(season().name).match(/\d{4}/)||[String(new Date().getFullYear())])[0];
   const d={...m, name:p.name||m.name||'', field:p.field||m.field||'', region:[r.region,r.school].filter(Boolean).join(' · '), grade:rowGrade(r)||m.grade||'',
@@ -7026,7 +7028,7 @@ function msVals(x,st){ const sch=x.school, c=S.contacts[sch]||{}, rs=msLive(x.ro
   const d=x.docs||{}, dd=String(d.date||'').split('-');
   return {기관:shortSch(sch),학교:shortSch(sch),담당자:c.name||'',시즌:season().name,수업목록:cls,강사목록:ins,강사수:d.count||ids.size||'',발송일:dd.length===3?`${+dd[1]}/${+dd[2]}`:String(d.date||''),받는메일:c.email||'',
     요청업무:out?'성범죄 · 아동학대 경력 조회':'강사 계약서 작성, 성범죄 · 아동학대 경력 조회, 강사료 지급 준비',접속링크:schoolLinkOf(sch)||'',
-    운영대학:hs?`호서대 ${S.ops.name||''}`.trim():(orgShort(o)||o),운영연락처:hs?(S.ops.phone||''):(oc.phone||'')}; }
+    운영대학:curBiz()!=='anchor'?`호서대학교 ${bizOf(curBiz()).center||''} ${S.ops.name||''}`.replace(/\s+/g,' ').trim():hs?`호서대 ${S.ops.name||''}`.trim():(orgShort(o)||o),운영연락처:curBiz()!=='anchor'||hs?(S.ops.phone||''):(oc.phone||'')}; }
 function msFill(tpl,x,st){ const v=msVals(x,st), t0=v.접속링크?String(tpl||''):String(tpl||'').replace(/^[ \t]*\{접속링크\}[ \t]*\n?/m,'');
   const out=t0.replace(/\{([^{}\s]+)\}/g,(all,k)=>k in v?v[k]:all);
   return bizWords(out.split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n{3,}/g,'\n\n').trim()); }
@@ -7642,9 +7644,9 @@ const instSmsJobs = kind => instSmsPicked(kind).map(x=>({key:`inst:${kind||'main
    - 보조강사: 보조 신청(aApps)이 있고, 어느 학급에도 배치되지 않은 강사
    - 신청한 학급 중 아직 결과가 안 난 곳(모집 중·미확정)이 있으면 「결과 대기」로 빼 둠(나중에 배치될 수 있음)
    - 문구는 관리자가 고칠 수 있음(S.ops.nsTpl / nsTplA) */
-const NS_TPL_DEF='[충남 1권역 앵커늘봄] {강사명} 강사님, 안녕하세요.\n{시즌} 늘봄 프로그램에 신청해 주셔서 감사합니다.\n아쉽게도 이번에는 신청하신 수업에 배치되지 않았습니다.\n\n[신청하신 수업]\n{신청수업}\n\n결원이 생기거나 추가 모집이 있으면 다시 안내드리겠습니다.\n문의: 호서대 {담당자} {담당자전화}';
-const NS_TPL_DEF_A='[충남 1권역 앵커늘봄] {강사명} 강사님, 안녕하세요.\n{시즌} 늘봄 프로그램 보조강사로 신청해 주셔서 감사합니다.\n아쉽게도 이번에는 신청하신 수업에 보조강사로 배치되지 않았습니다.\n\n[신청하신 수업]\n{신청수업}\n\n결원이 생기면 다시 안내드리겠습니다.\n문의: 호서대 {담당자} {담당자전화}';
-const NS_KEYS=['강사명','시즌','신청수업','신청수','접속주소','담당자','담당자전화'];
+const NS_TPL_DEF='[충남 1권역 앵커늘봄] {강사명} 강사님, 안녕하세요.\n{시즌} 늘봄 프로그램에 신청해 주셔서 감사합니다.\n아쉽게도 이번에는 신청하신 수업에 배치되지 않았습니다.\n\n[신청하신 수업]\n{신청수업}\n\n결원이 생기거나 추가 모집이 있으면 다시 안내드리겠습니다.\n문의: {문의처}';
+const NS_TPL_DEF_A='[충남 1권역 앵커늘봄] {강사명} 강사님, 안녕하세요.\n{시즌} 늘봄 프로그램 보조강사로 신청해 주셔서 감사합니다.\n아쉽게도 이번에는 신청하신 수업에 보조강사로 배치되지 않았습니다.\n\n[신청하신 수업]\n{신청수업}\n\n결원이 생기면 다시 안내드리겠습니다.\n문의: {문의처}';
+const NS_KEYS=['강사명','시즌','신청수업','신청수','접속주소','문의처','담당자','담당자전화'];
 const nsTpl=k=>String(((S.ops||{})[k==='asst'?'nsTplA':'nsTpl'])||(k==='asst'?NS_TPL_DEF_A:NS_TPL_DEF));
 /* 최근 모집 기준: 주강사는 강사 배치 신청 기간, 보조강사는 보조 신청 기간의 시작 시각 이후 신청만 봄. 기간이 없으면 시즌 전체 */
 const atKst = s => { const m=String(s||'').match(/^(\d{1,2})\/(\d{1,2})\s+(\d{1,2}):(\d{2})/); if(!m) return ''; const n=kstNow(), pad=v=>String(v).padStart(2,'0'); let y=+n.slice(0,4); const f=y2=>`${y2}-${pad(m[1])}-${pad(m[2])}T${pad(m[3])}:${m[4]}`; return f(y)>n?f(y-1):f(y); };
@@ -7660,8 +7662,8 @@ function nsList(k){ const A=k==='asst', R=matchRows().filter(r=>r.status!=='canc
     const open=A?(!!r.aOpen&&!fa(r)):(r.status!=='final'&&!r.inst); if(open) o.wait++; }));
   return [...by.values()].sort((a,b)=>a.t.name.localeCompare(b.t.name,'ko')); }
 function nsText(x,k,tpl){ const items=x.rs.map(r=>{ const p=prog(r.prog)||{}; return `- ${r.school} ${clsName(r)} / ${p.name||''} (${daysTxt(r.days).replace(/, /g,'/')} ${hm(r.ts)})`; }).join('\n');
-  const body0=S.webAppUrl?(tpl||nsTpl(k)):String(tpl||nsTpl(k)).replace(/^[ \t]*\{접속주소\}[ \t]*\n?/m,'');
-  const out=smsFill(body0,{강사명:x.t.name,시즌:season().name,신청수업:items,신청수:x.rs.length,접속주소:S.webAppUrl?S.webAppUrl+(k==='asst'?'?r=asst':'?r=teacher')+(curBiz()!=='anchor'?'&b='+curBiz():''):'',담당자:smsWho(),담당자전화:smsTel()});
+  const T0=smsAskFix(tpl||nsTpl(k)), body0=S.webAppUrl?T0:String(T0).replace(/^[ \t]*\{접속주소\}[ \t]*\n?/m,'');
+  const out=smsFill(body0,{강사명:x.t.name,시즌:season().name,신청수업:items,신청수:x.rs.length,접속주소:S.webAppUrl?S.webAppUrl+(k==='asst'?'?r=asst':'?r=teacher')+(curBiz()!=='anchor'?'&b='+curBiz():''):'',문의처:smsAsk(x.rs),담당자:smsWho(),담당자전화:smsTel()});
   return bizWords(smsSafe(out.split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n{3,}/g,'\n\n')).trim()); }
 const nsKey=(k,t)=>`nsms:${k}:${curSK()}:${t.id}`;
 const nsOn=(k,x)=>{ if(x.wait) return false; const v=(S.ui.nsOff||{})[k+':'+x.t.id]; return v!=null ? !v : !nsSent(k,x.t); };
@@ -7726,9 +7728,17 @@ function smsBrDlg(){ if(!S.ui.smsBrDlg) return '';
   </div></div></div>`; }
 /* 강사 안내 문자 문구: 관리자가 고칠 수 있음(S.ops.smsTpl). {이름표}는 강사·수업마다 채워짐 */
 const SMS_TPL_DEF={
-  body:'[충남 1권역 앵커늘봄] {강사명} 강사님, 안녕하세요.\n{시즌} 늘봄 프로그램 강사 배치가 확정되어 안내드립니다.\n\n{수업목록}\n전체 수업일과 학교 연락처는 강사 신청 페이지의 [내 신청 - 일정]에서 확인해 주세요.\n{접속주소}\n{서류안내}\n문의: 수업 관련은 각 수업의 운영 대학 담당자, 시스템 관련은 호서대 {담당자} {담당자전화}',
+  body:'[충남 1권역 앵커늘봄] {강사명} 강사님, 안녕하세요.\n{시즌} 늘봄 프로그램 강사 배치가 확정되어 안내드립니다.\n\n{수업목록}\n전체 수업일과 학교 연락처는 강사 신청 페이지의 [내 신청 - 일정]에서 확인해 주세요.\n{접속주소}\n{서류안내}\n문의: {문의처}',
   item:'{번호}. {학교}{역할}\n- 프로그램: [{분야}] {프로그램}\n- 기간: {시작일} ~ {종료일}\n- 일시: 매주 {요일} {시간} (총 {횟수}회)\n'};
-const SMS_KEYS_BODY=['강사명','시즌','수업목록','수업수','접속주소','서류안내','담당자','담당자전화'];
+const SMS_KEYS_BODY=['강사명','시즌','수업목록','수업수','접속주소','서류안내','문의처','담당자','담당자전화'];
+/* {문의처}: 그 사업 · 그 수업의 운영 담당자 연락처. 앵커늘봄 = 수업마다 운영 대학(호서대는 운영 담당자), 방학집중형 · 소외지역형 = 호서대학교 센터 + 그 사업 운영 담당자. 타대학 계정은 그 대학 담당자 */
+function smsAsk(rows){ const cb=curBiz(), o=S.ops||{}, j=(...a)=>a.filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
+  if(S.adminOrg) return j(myOrgS(),(S.adminMe||{}).name,smsTel());
+  if(cb!=='anchor') return j(`호서대학교 ${bizOf(cb).center||''}`,o.name,o.phone);
+  const orgs=[...new Set((rows||[]).map(r=>orgOfRow(r)||'호서대학교'))]; if(!orgs.length) orgs.push('호서대학교');
+  return orgs.map(g=>{ const hs=!g||g==='미지정'||/호서/.test(g); return hs?j('호서대',o.name,o.phone||(ORG_CONTACTS['호서대학교']||{}).phone):j(orgShort(g)||g,(ORG_CONTACTS[g]||{}).phone); }).join(' / '); }
+/* 예전에 저장한 문구: 「시스템 관련은 호서대 …」 문의 줄 · 「각 수업의 운영 대학 담당자」 글자를 {문의처}로 바꿔 씀 */
+const smsAskFix = t => String(t||'').replace(/^([ \t]*문의\s*[:：.]?)[^\n]*시스템 관련[^\n]*$/gm,'$1 {문의처}').replace(/^([ \t]*문의\s*[:：]\s*)호서대\s*\{담당자\}\s*\{담당자전화\}[ \t]*$/gm,'$1{문의처}').replace(/각 수업의 운영 대학 담당자/g,'{문의처}');
 /* 서류가 하나도 없는 강사(강사서류에 미등록 또는 올린 서류 0개): 배치 안내 문자에 {서류안내} 문구를 넣음. 문구에 {서류안내}가 없으면 끝에 붙임 */
 const DOC_GUIDE_DEF={main:'https:/'+'/nb.hoseo.ac.kr/VM7HkHtEDOPo',asst:'https:/'+'/nb.hoseo.ac.kr/VM1F9beTesH8',text:'[계약 서류 제출 안내]\n처음 배치되신 강사님은 계약 서류 제출이 필요합니다. 아래 안내 페이지를 확인하시고 서류를 준비해 제출해 주세요.\n{안내링크}'};
 const docGuide=()=>({...DOC_GUIDE_DEF,...(((S.ops||{}).docGuide)||{}),...((S.adminOrg&&(orgNote('g:')||{}).docGuide)||{})});
@@ -7765,15 +7775,15 @@ function noDocs(t){ if(!DOC_RO.map||!t) return null; const byId=DOC_RO.byId||{};
 function docGuideText(kind){ const g=docGuide(); return String(g.text||'').replace(/\{안내링크\}/g,(kind==='asst'?g.asst:g.main)||''); }
 const SMS_KEYS_ITEM=['번호','학교','역할','분야','프로그램','시작일','종료일','요일','시간','횟수','운영대학','참여일','참여횟수'];
 const SMS_TPL_DEF_A={
-  body:'[충남 1권역 앵커늘봄] {강사명} 강사님, 안녕하세요.\n{시즌} 늘봄 프로그램 보조강사 배치가 확정되어 안내드립니다.\n\n{수업목록}\n전체 일정과 학교 연락처는 강사 신청 페이지의 [내 신청 - 일정]에서 확인해 주세요.\n{접속주소}\n{서류안내}\n문의: 수업 관련은 각 수업의 운영 대학 담당자, 시스템 관련은 호서대 {담당자} {담당자전화}',
+  body:'[충남 1권역 앵커늘봄] {강사명} 강사님, 안녕하세요.\n{시즌} 늘봄 프로그램 보조강사 배치가 확정되어 안내드립니다.\n\n{수업목록}\n전체 일정과 학교 연락처는 강사 신청 페이지의 [내 신청 - 일정]에서 확인해 주세요.\n{접속주소}\n{서류안내}\n문의: {문의처}',
   item:'{번호}. {학교} (보조강사)\n- 프로그램: [{분야}] {프로그램}\n- 시간: {시간}\n- 참여일: {참여일} (총 {참여횟수}회)\n'};
 const smsTpl=k=>{ const g=(S.adminOrg&&orgNote('g:'))||{}; return k==='asst'?{...SMS_TPL_DEF_A,...(((S.ops||{}).smsTplA)||{}),...(g.smsTplA||{})}:({...SMS_TPL_DEF,...(((S.ops||{}).smsTpl)||{}),...(g.smsTpl||{})}); };
 const smsFill=(tpl,v)=>String(tpl).replace(/\{([^{}\s]+)\}/g,(m,k)=>Object.prototype.hasOwnProperty.call(v,k)?String(v[k]):m);
 function instSmsText(x,tp,kind){
   const T=tp||smsTpl(kind), ss=season(), dd=d=>`${md(d)}(${DOWS[dowOf(d)]})`;
   const items=x.items.map(({r,role},i)=>{ const p=prog(r.prog); return smsFill(T.item,{번호:i+1,학교:r.school,역할:role?` (${role})`:'',분야:p.field||'-',프로그램:p.name,시작일:dd(r.start),종료일:dd(r.end),요일:daysTxt(r.days).replace(/, /g,'/'),시간:`${hm(r.ts)}~${hm(r.te)}`,횟수:classDays(r).length,운영대학:orgShort(orgOfRow(r)),참여일:(role?aDaysOf(r):classDays(r)).map(dd).join(', '),참여횟수:(role?aDaysOf(r):classDays(r)).length}).replace(/\s+$/,''); }).join('\n\n')+'\n';
-  const gd=noDocs(x.t)===true?docGuideText(kind):'', body0=S.webAppUrl?T.body:String(T.body).replace(/^[ \t]*\{접속주소\}[ \t]*\n?/m,''), body1=gd&&!/\{서류안내\}/.test(body0)?body0+'\n\n{서류안내}':body0.replace(/^[ \t]*\{서류안내\}[ \t]*\n?/m,gd?'{서류안내}\n':'');
-  const out=smsFill(body1,{서류안내:gd,강사명:x.t.name,시즌:ss.name,수업목록:items,수업수:x.items.length,접속주소:S.webAppUrl?S.webAppUrl+(kind==='asst'?'?r=asst':'?r=teacher')+(curBiz()!=='anchor'?'&b='+curBiz():''):'',담당자:smsWho(),담당자전화:smsTel()});
+  const gd=noDocs(x.t)===true?docGuideText(kind):'', T0=smsAskFix(T.body), body0=S.webAppUrl?T0:String(T0).replace(/^[ \t]*\{접속주소\}[ \t]*\n?/m,''), body1=gd&&!/\{서류안내\}/.test(body0)?body0+'\n\n{서류안내}':body0.replace(/^[ \t]*\{서류안내\}[ \t]*\n?/m,gd?'{서류안내}\n':'');
+  const out=smsFill(body1,{문의처:smsAsk(x.items.map(o=>o.r)),서류안내:gd,강사명:x.t.name,시즌:ss.name,수업목록:items,수업수:x.items.length,접속주소:S.webAppUrl?S.webAppUrl+(kind==='asst'?'?r=asst':'?r=teacher')+(curBiz()!=='anchor'?'&b='+curBiz():''):'',담당자:smsWho(),담당자전화:smsTel()});
   return bizWords(smsSafe(out.split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n{3,}/g,'\n\n')).trim());
 }
 const smsK = () => S.ui.smsTpl==='asst'?'asst':'main';
@@ -11547,7 +11557,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.291';
+const APP_VER = '11.292';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;

@@ -36,9 +36,9 @@ const instSmsJobs = kind => instSmsPicked(kind).map(x=>({key:`inst:${kind||'main
    - 보조강사: 보조 신청(aApps)이 있고, 어느 학급에도 배치되지 않은 강사
    - 신청한 학급 중 아직 결과가 안 난 곳(모집 중·미확정)이 있으면 「결과 대기」로 빼 둠(나중에 배치될 수 있음)
    - 문구는 관리자가 고칠 수 있음(S.ops.nsTpl / nsTplA) */
-const NS_TPL_DEF='[충남 1권역 앵커늘봄] {강사명} 강사님, 안녕하세요.\n{시즌} 늘봄 프로그램에 신청해 주셔서 감사합니다.\n아쉽게도 이번에는 신청하신 수업에 배치되지 않았습니다.\n\n[신청하신 수업]\n{신청수업}\n\n결원이 생기거나 추가 모집이 있으면 다시 안내드리겠습니다.\n문의: 호서대 {담당자} {담당자전화}';
-const NS_TPL_DEF_A='[충남 1권역 앵커늘봄] {강사명} 강사님, 안녕하세요.\n{시즌} 늘봄 프로그램 보조강사로 신청해 주셔서 감사합니다.\n아쉽게도 이번에는 신청하신 수업에 보조강사로 배치되지 않았습니다.\n\n[신청하신 수업]\n{신청수업}\n\n결원이 생기면 다시 안내드리겠습니다.\n문의: 호서대 {담당자} {담당자전화}';
-const NS_KEYS=['강사명','시즌','신청수업','신청수','접속주소','담당자','담당자전화'];
+const NS_TPL_DEF='[충남 1권역 앵커늘봄] {강사명} 강사님, 안녕하세요.\n{시즌} 늘봄 프로그램에 신청해 주셔서 감사합니다.\n아쉽게도 이번에는 신청하신 수업에 배치되지 않았습니다.\n\n[신청하신 수업]\n{신청수업}\n\n결원이 생기거나 추가 모집이 있으면 다시 안내드리겠습니다.\n문의: {문의처}';
+const NS_TPL_DEF_A='[충남 1권역 앵커늘봄] {강사명} 강사님, 안녕하세요.\n{시즌} 늘봄 프로그램 보조강사로 신청해 주셔서 감사합니다.\n아쉽게도 이번에는 신청하신 수업에 보조강사로 배치되지 않았습니다.\n\n[신청하신 수업]\n{신청수업}\n\n결원이 생기면 다시 안내드리겠습니다.\n문의: {문의처}';
+const NS_KEYS=['강사명','시즌','신청수업','신청수','접속주소','문의처','담당자','담당자전화'];
 const nsTpl=k=>String(((S.ops||{})[k==='asst'?'nsTplA':'nsTpl'])||(k==='asst'?NS_TPL_DEF_A:NS_TPL_DEF));
 /* 최근 모집 기준: 주강사는 강사 배치 신청 기간, 보조강사는 보조 신청 기간의 시작 시각 이후 신청만 봄. 기간이 없으면 시즌 전체 */
 const atKst = s => { const m=String(s||'').match(/^(\d{1,2})\/(\d{1,2})\s+(\d{1,2}):(\d{2})/); if(!m) return ''; const n=kstNow(), pad=v=>String(v).padStart(2,'0'); let y=+n.slice(0,4); const f=y2=>`${y2}-${pad(m[1])}-${pad(m[2])}T${pad(m[3])}:${m[4]}`; return f(y)>n?f(y-1):f(y); };
@@ -54,8 +54,8 @@ function nsList(k){ const A=k==='asst', R=matchRows().filter(r=>r.status!=='canc
     const open=A?(!!r.aOpen&&!fa(r)):(r.status!=='final'&&!r.inst); if(open) o.wait++; }));
   return [...by.values()].sort((a,b)=>a.t.name.localeCompare(b.t.name,'ko')); }
 function nsText(x,k,tpl){ const items=x.rs.map(r=>{ const p=prog(r.prog)||{}; return `- ${r.school} ${clsName(r)} / ${p.name||''} (${daysTxt(r.days).replace(/, /g,'/')} ${hm(r.ts)})`; }).join('\n');
-  const body0=S.webAppUrl?(tpl||nsTpl(k)):String(tpl||nsTpl(k)).replace(/^[ \t]*\{접속주소\}[ \t]*\n?/m,'');
-  const out=smsFill(body0,{강사명:x.t.name,시즌:season().name,신청수업:items,신청수:x.rs.length,접속주소:S.webAppUrl?S.webAppUrl+(k==='asst'?'?r=asst':'?r=teacher')+(curBiz()!=='anchor'?'&b='+curBiz():''):'',담당자:smsWho(),담당자전화:smsTel()});
+  const T0=smsAskFix(tpl||nsTpl(k)), body0=S.webAppUrl?T0:String(T0).replace(/^[ \t]*\{접속주소\}[ \t]*\n?/m,'');
+  const out=smsFill(body0,{강사명:x.t.name,시즌:season().name,신청수업:items,신청수:x.rs.length,접속주소:S.webAppUrl?S.webAppUrl+(k==='asst'?'?r=asst':'?r=teacher')+(curBiz()!=='anchor'?'&b='+curBiz():''):'',문의처:smsAsk(x.rs),담당자:smsWho(),담당자전화:smsTel()});
   return bizWords(smsSafe(out.split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n{3,}/g,'\n\n')).trim()); }
 const nsKey=(k,t)=>`nsms:${k}:${curSK()}:${t.id}`;
 const nsOn=(k,x)=>{ if(x.wait) return false; const v=(S.ui.nsOff||{})[k+':'+x.t.id]; return v!=null ? !v : !nsSent(k,x.t); };
@@ -120,9 +120,17 @@ function smsBrDlg(){ if(!S.ui.smsBrDlg) return '';
   </div></div></div>`; }
 /* 강사 안내 문자 문구: 관리자가 고칠 수 있음(S.ops.smsTpl). {이름표}는 강사·수업마다 채워짐 */
 const SMS_TPL_DEF={
-  body:'[충남 1권역 앵커늘봄] {강사명} 강사님, 안녕하세요.\n{시즌} 늘봄 프로그램 강사 배치가 확정되어 안내드립니다.\n\n{수업목록}\n전체 수업일과 학교 연락처는 강사 신청 페이지의 [내 신청 - 일정]에서 확인해 주세요.\n{접속주소}\n{서류안내}\n문의: 수업 관련은 각 수업의 운영 대학 담당자, 시스템 관련은 호서대 {담당자} {담당자전화}',
+  body:'[충남 1권역 앵커늘봄] {강사명} 강사님, 안녕하세요.\n{시즌} 늘봄 프로그램 강사 배치가 확정되어 안내드립니다.\n\n{수업목록}\n전체 수업일과 학교 연락처는 강사 신청 페이지의 [내 신청 - 일정]에서 확인해 주세요.\n{접속주소}\n{서류안내}\n문의: {문의처}',
   item:'{번호}. {학교}{역할}\n- 프로그램: [{분야}] {프로그램}\n- 기간: {시작일} ~ {종료일}\n- 일시: 매주 {요일} {시간} (총 {횟수}회)\n'};
-const SMS_KEYS_BODY=['강사명','시즌','수업목록','수업수','접속주소','서류안내','담당자','담당자전화'];
+const SMS_KEYS_BODY=['강사명','시즌','수업목록','수업수','접속주소','서류안내','문의처','담당자','담당자전화'];
+/* {문의처}: 그 사업 · 그 수업의 운영 담당자 연락처. 앵커늘봄 = 수업마다 운영 대학(호서대는 운영 담당자), 방학집중형 · 소외지역형 = 호서대학교 센터 + 그 사업 운영 담당자. 타대학 계정은 그 대학 담당자 */
+function smsAsk(rows){ const cb=curBiz(), o=S.ops||{}, j=(...a)=>a.filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
+  if(S.adminOrg) return j(myOrgS(),(S.adminMe||{}).name,smsTel());
+  if(cb!=='anchor') return j(`호서대학교 ${bizOf(cb).center||''}`,o.name,o.phone);
+  const orgs=[...new Set((rows||[]).map(r=>orgOfRow(r)||'호서대학교'))]; if(!orgs.length) orgs.push('호서대학교');
+  return orgs.map(g=>{ const hs=!g||g==='미지정'||/호서/.test(g); return hs?j('호서대',o.name,o.phone||(ORG_CONTACTS['호서대학교']||{}).phone):j(orgShort(g)||g,(ORG_CONTACTS[g]||{}).phone); }).join(' / '); }
+/* 예전에 저장한 문구: 「시스템 관련은 호서대 …」 문의 줄 · 「각 수업의 운영 대학 담당자」 글자를 {문의처}로 바꿔 씀 */
+const smsAskFix = t => String(t||'').replace(/^([ \t]*문의\s*[:：.]?)[^\n]*시스템 관련[^\n]*$/gm,'$1 {문의처}').replace(/^([ \t]*문의\s*[:：]\s*)호서대\s*\{담당자\}\s*\{담당자전화\}[ \t]*$/gm,'$1{문의처}').replace(/각 수업의 운영 대학 담당자/g,'{문의처}');
 /* 서류가 하나도 없는 강사(강사서류에 미등록 또는 올린 서류 0개): 배치 안내 문자에 {서류안내} 문구를 넣음. 문구에 {서류안내}가 없으면 끝에 붙임 */
 const DOC_GUIDE_DEF={main:'https:/'+'/nb.hoseo.ac.kr/VM7HkHtEDOPo',asst:'https:/'+'/nb.hoseo.ac.kr/VM1F9beTesH8',text:'[계약 서류 제출 안내]\n처음 배치되신 강사님은 계약 서류 제출이 필요합니다. 아래 안내 페이지를 확인하시고 서류를 준비해 제출해 주세요.\n{안내링크}'};
 const docGuide=()=>({...DOC_GUIDE_DEF,...(((S.ops||{}).docGuide)||{}),...((S.adminOrg&&(orgNote('g:')||{}).docGuide)||{})});
@@ -159,15 +167,15 @@ function noDocs(t){ if(!DOC_RO.map||!t) return null; const byId=DOC_RO.byId||{};
 function docGuideText(kind){ const g=docGuide(); return String(g.text||'').replace(/\{안내링크\}/g,(kind==='asst'?g.asst:g.main)||''); }
 const SMS_KEYS_ITEM=['번호','학교','역할','분야','프로그램','시작일','종료일','요일','시간','횟수','운영대학','참여일','참여횟수'];
 const SMS_TPL_DEF_A={
-  body:'[충남 1권역 앵커늘봄] {강사명} 강사님, 안녕하세요.\n{시즌} 늘봄 프로그램 보조강사 배치가 확정되어 안내드립니다.\n\n{수업목록}\n전체 일정과 학교 연락처는 강사 신청 페이지의 [내 신청 - 일정]에서 확인해 주세요.\n{접속주소}\n{서류안내}\n문의: 수업 관련은 각 수업의 운영 대학 담당자, 시스템 관련은 호서대 {담당자} {담당자전화}',
+  body:'[충남 1권역 앵커늘봄] {강사명} 강사님, 안녕하세요.\n{시즌} 늘봄 프로그램 보조강사 배치가 확정되어 안내드립니다.\n\n{수업목록}\n전체 일정과 학교 연락처는 강사 신청 페이지의 [내 신청 - 일정]에서 확인해 주세요.\n{접속주소}\n{서류안내}\n문의: {문의처}',
   item:'{번호}. {학교} (보조강사)\n- 프로그램: [{분야}] {프로그램}\n- 시간: {시간}\n- 참여일: {참여일} (총 {참여횟수}회)\n'};
 const smsTpl=k=>{ const g=(S.adminOrg&&orgNote('g:'))||{}; return k==='asst'?{...SMS_TPL_DEF_A,...(((S.ops||{}).smsTplA)||{}),...(g.smsTplA||{})}:({...SMS_TPL_DEF,...(((S.ops||{}).smsTpl)||{}),...(g.smsTpl||{})}); };
 const smsFill=(tpl,v)=>String(tpl).replace(/\{([^{}\s]+)\}/g,(m,k)=>Object.prototype.hasOwnProperty.call(v,k)?String(v[k]):m);
 function instSmsText(x,tp,kind){
   const T=tp||smsTpl(kind), ss=season(), dd=d=>`${md(d)}(${DOWS[dowOf(d)]})`;
   const items=x.items.map(({r,role},i)=>{ const p=prog(r.prog); return smsFill(T.item,{번호:i+1,학교:r.school,역할:role?` (${role})`:'',분야:p.field||'-',프로그램:p.name,시작일:dd(r.start),종료일:dd(r.end),요일:daysTxt(r.days).replace(/, /g,'/'),시간:`${hm(r.ts)}~${hm(r.te)}`,횟수:classDays(r).length,운영대학:orgShort(orgOfRow(r)),참여일:(role?aDaysOf(r):classDays(r)).map(dd).join(', '),참여횟수:(role?aDaysOf(r):classDays(r)).length}).replace(/\s+$/,''); }).join('\n\n')+'\n';
-  const gd=noDocs(x.t)===true?docGuideText(kind):'', body0=S.webAppUrl?T.body:String(T.body).replace(/^[ \t]*\{접속주소\}[ \t]*\n?/m,''), body1=gd&&!/\{서류안내\}/.test(body0)?body0+'\n\n{서류안내}':body0.replace(/^[ \t]*\{서류안내\}[ \t]*\n?/m,gd?'{서류안내}\n':'');
-  const out=smsFill(body1,{서류안내:gd,강사명:x.t.name,시즌:ss.name,수업목록:items,수업수:x.items.length,접속주소:S.webAppUrl?S.webAppUrl+(kind==='asst'?'?r=asst':'?r=teacher')+(curBiz()!=='anchor'?'&b='+curBiz():''):'',담당자:smsWho(),담당자전화:smsTel()});
+  const gd=noDocs(x.t)===true?docGuideText(kind):'', T0=smsAskFix(T.body), body0=S.webAppUrl?T0:String(T0).replace(/^[ \t]*\{접속주소\}[ \t]*\n?/m,''), body1=gd&&!/\{서류안내\}/.test(body0)?body0+'\n\n{서류안내}':body0.replace(/^[ \t]*\{서류안내\}[ \t]*\n?/m,gd?'{서류안내}\n':'');
+  const out=smsFill(body1,{문의처:smsAsk(x.items.map(o=>o.r)),서류안내:gd,강사명:x.t.name,시즌:ss.name,수업목록:items,수업수:x.items.length,접속주소:S.webAppUrl?S.webAppUrl+(kind==='asst'?'?r=asst':'?r=teacher')+(curBiz()!=='anchor'?'&b='+curBiz():''):'',담당자:smsWho(),담당자전화:smsTel()});
   return bizWords(smsSafe(out.split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n{3,}/g,'\n\n')).trim());
 }
 const smsK = () => S.ui.smsTpl==='asst'?'asst':'main';
