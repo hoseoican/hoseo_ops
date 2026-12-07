@@ -28,7 +28,7 @@ function ldItems(){ const cb=curBiz(), M=new Map(), add=(tid,o)=>{ if(!tid) retu
   (S.extBusy||[]).forEach(x=>{ const o={r:x,biz:x.biz||'',bizName:x.bizName||bizOf(x.biz).name||'다른 사업',out:!!x.out,prog:x.prog||'',me:false};
     if(x.inst) add(x.inst,{...o,role:'주강사'}); if(x.asst) add(x.asst,{...o,role:'보조강사'}); });
   return M; }
-function ldClash(L){ const n=new Map(), put=(a,b)=>{ if(!n.has(a)) n.set(a,[]); n.get(a).push(b); }; for(let a=0;a<L.length;a++) for(let b=a+1;b<L.length;b++){ const x=L[a].r, y=L[b].r; if(sameBun(x,y)||x.ts==null||y.ts==null||!(x.ts<y.te&&y.ts<x.te)) continue; const dx=new Set(classDays(x)); if(classDays(y).some(d=>dx.has(d))){ put(a,b); put(b,a); } } return n; }
+function ldClash(L){ const n=new Map(), put=(a,b)=>{ if(!n.has(a)) n.set(a,[]); n.get(a).push(b); }; const fin=o=>o.role==='보조강사'||o.r.status==='final'; for(let a=0;a<L.length;a++) for(let b=a+1;b<L.length;b++){ const x=L[a].r, y=L[b].r; if(!fin(L[a])||!fin(L[b])||sameBun(x,y)||x.ts==null||y.ts==null||!(x.ts<y.te&&y.ts<x.te)) continue; const dx=new Set(classDays(x)); if(classDays(y).some(d=>dx.has(d))){ put(a,b); put(b,a); } } return n; }
 /* 신청 겹침: 강사가 신청 중인 학급(주강사 · 보조강사)과 그 강사의 배치 완료 학급(이 사업 + 다른 사업)이 같은 날 같은 시간에 겹치는지 */
 const ldNm = r => `${esc(shortSch(r.school))} ${esc(r.ext2?(r.room||''):clsName(r))}`;
 function ldFinOf(tid){ const L=[], cb=curBiz(), bn=bizName();
