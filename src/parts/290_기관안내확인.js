@@ -75,7 +75,7 @@ function msPanel(st){ const u=S.ui, L0=msList(st), h=msHow(), ed=u.msEdit===st, 
    <div class="row small" style="gap:6px;align-items:center;flex-wrap:wrap">${chip('all','전체',n.all)}${chip('due','안내 전',n.due+n.chg)}${chip('wait','확인 대기',n.wait)}${chip('ok','확인함',n.ok)}
     <span style="flex:1"></span><span>보낼 방법</span><span class="seg">${[['sms','문자'],['mail','메일'],['both','둘 다']].map(([v,l])=>`<button class="${h===v?'on':''}" data-act="mshow" data-v="${v}">${l}</button>`).join('')}</span>
     <span>선택 <b>${P.length}</b>곳</span><button class="lnk" data-act="mssel" data-v="un">안내할 곳만</button><button class="lnk" data-act="mssel" data-v="all">모두</button><button class="lnk" data-act="mssel" data-v="none">해제</button></div>
-   ${L.length?`<div class="tw" style="max-height:380px;overflow:auto"><table class="noenh"><thead><tr><th style="width:30px"></th><th>기관</th><th>담당자</th><th>안내 내용</th><th>안내</th><th>기관 확인</th></tr></thead><tbody>${L.map(x=>{ const c=S.contacts[x.school]||{}, on=msOn(x,st);
+   ${L.length?`<div class="tw" style="max-height:380px;overflow:auto"><table class="noenh"><thead><tr><th style="width:30px"><input type="checkbox" data-act="msall" data-st="${st}" ${L.length&&L.every(x=>msOn(x,st))?'checked':''} aria-label="보이는 기관 모두 선택" title="보이는 기관 모두 선택 · 해제"></th><th>기관</th><th>담당자</th><th>안내 내용</th><th>안내</th><th>기관 확인</th></tr></thead><tbody>${L.map(x=>{ const c=S.contacts[x.school]||{}, on=msOn(x,st);
      return `<tr class="${on?'':'muted'}"><td><input type="checkbox" data-act="msone" data-st="${st}" data-v="${esc(x.school)}" ${on?'checked':''} aria-label="${esc(x.school)} 선택"></td><td class="nowrap"><b>${esc(shortSch(x.school))}</b><div class="small muted">${msLive(x.rows).length}학급</div></td>
       <td class="small">${esc(c.name||'')}<div class="mono ${h!=='mail'&&!pdMobile(c)?'lv-crit':'muted'}">${esc(fmtPhone(pdMobile(c))||'휴대폰 없음')}</div><div class="${h!=='sms'&&!c.email?'lv-crit':'muted'}">${esc(c.email||'메일 없음')}</div></td>
       <td class="small">${sum(x)}</td><td class="small nowrap">${sent(x)}</td><td class="small">${ack(x)}</td></tr>`; }).join('')}</tbody></table></div>`
@@ -108,6 +108,7 @@ function msAct(a,el){ const U=S.ui, st=U.msTab||'fix';
     case 'msf': U.msF=el.dataset.v; return true;
     case 'mshow': U.msHow=el.dataset.v; U.msSel={}; return true;
     case 'msone': { const s0=el.dataset.st; U.msSel={...(U.msSel||{}),[s0]:{...((U.msSel||{})[s0]||{}),[el.dataset.v]:el.checked}}; return true; }
+    case 'msall': { const s0=el.dataset.st, f=U.msF||'all', on=el.checked, M={...((U.msSel||{})[s0]||{})}; msList(s0).filter(x=>{ const s=msState(x,s0); return f==='all'||(f==='due'?['due','chg'].includes(s):s===f); }).forEach(x=>{ M[x.school]=on; }); U.msSel={...(U.msSel||{}),[s0]:M}; return true; }
     case 'mssel': { const v=el.dataset.v, M={}; U.msSel={...(U.msSel||{}),[st]:{}}; msList(st).forEach(x=>{ M[x.school]=v==='all'?true:v==='none'?false:msOn(x,st); }); U.msSel[st]=M; return true; }
     case 'msedit': if(U.msEdit===el.dataset.v){ U.msEdit=''; U.msDraft=null; } else { const s0=el.dataset.v; U.msEdit=s0; U.msDraft={sms:msTpl(s0,'sms'),subj:msTpl(s0,'subj'),mail:msTpl(s0,'mail')}; } return true;
     case 'mscancel': U.msEdit=''; U.msDraft=null; toast('문구 수정을 취소했습니다'); return true;
