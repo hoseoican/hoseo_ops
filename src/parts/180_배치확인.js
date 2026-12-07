@@ -44,7 +44,7 @@ function ackReText(x,kind,tpl){ const L=x.items.filter(i=>ackLive(i.r)&&ackOf(i.
   const t=String(tpl!=null?tpl:ackReTpl()).split('\n').filter(l=>{ const ks=l.match(/\{[^{}\s]+\}/g); return !ks||l.replace(/\{[^{}\s]+\}/g,'').trim()!==''||ks.some(k=>v[k.slice(1,-1)]); }).join('\n');
   return bizWords(smsSafe(t.replace(/\{([^{}\s]+)\}/g,(all,k)=>k in v?v[k]:all).replace(/\n{3,}/g,'\n\n').trim())); }
 function ackReEditor(k){ const u=S.ui; if(u.ackReEd!==(k||'main')) return ''; const L=ackNeed(k), x0=L[0]||instSmsList(k==='asst'?'asst':undefined)[0], d=u.ackReDraft!=null?u.ackReDraft:ackReTpl(), pv=x0?ackReText(x0,k,d):'', nb=pv?smsBytes(pv):0;
-  return `<div class="panel stack" style="gap:8px;margin-top:8px"><div class="row between"><b>미확인 재안내 문구</b><button class="btn sm" data-act="ackreed" data-k="${k}">닫기</button></div>
+  return `<div class="stack" style="gap:8px"><div class="row between"><b>미확인 재안내 문구</b><button class="btn sm" data-act="ackreed" data-k="${k}">닫기</button></div>
    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px"><div class="stack" style="gap:6px"><textarea class="ackretpl" rows="10" style="width:100%;font-family:inherit">${esc(d)}</textarea>
     <div class="small">${ACKRE_KEYS.map(t=>`<button class="chip" data-act="ackreins" data-t="{${t}}">{${t}}</button>`).join(' ')}</div>
     <div class="row" style="gap:6px"><button class="btn sm pri" data-act="ackresave">저장</button><button class="btn sm" data-act="ackredef">기본 문구로 되돌리기</button>${(S.ops||{}).ackReAt?`<span class="small muted">마지막 수정 ${esc(S.ops.ackReAt)}</span>`:''}</div></div>

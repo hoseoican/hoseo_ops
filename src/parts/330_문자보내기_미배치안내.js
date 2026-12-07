@@ -61,25 +61,27 @@ const nsKey=(k,t)=>`nsms:${k}:${curSK()}:${t.id}`;
 const nsOn=(k,x)=>{ if(x.wait) return false; const v=(S.ui.nsOff||{})[k+':'+x.t.id]; return v!=null ? !v : !nsSent(k,x.t); };
 function nsJobs(k){ return nsList(k).filter(x=>nsOn(k,x)).map(x=>({key:nsKey(k,x.t),name:x.t.name,phone:mobileOf(x.t.phone),title:k==='asst'?'보조강사 배치 결과 안내':'강사 배치 결과 안내',body:nsText(x,k)})); }
 const nsBtn=k=>{ const L=nsList(k), n=L.filter(x=>!x.wait).length; return `<button class="btn sm" data-act="nsopen" data-k="${k}" ${L.length?'':'disabled'} title="이번 시기에 신청했지만 배치되지 않은 ${k==='asst'?'보조강사':'강사'}에게 결과 안내 문자">${k==='asst'?'보조 ':''}미배치 안내 문자 (${n}명)</button>`; };
-function nsPanel(kk,embed){ if(kk) S.ui.nsOpen=kk; const k=S.ui.nsOpen==='asst'?'asst':'main', A=k==='asst', L=nsList(k), go=L.filter(x=>nsOn(k,x)), wt=L.filter(x=>x.wait);
-  const d=S.ui.nsDraft!=null?S.ui.nsDraft:nsTpl(k), x0=go[0]||L[0], pv=x0?nsText(x0,k,d):'', n=pv?smsBytes(pv):0;
-  const noPh=go.filter(x=>!mobileOf(x.t.phone));
-  return `<div class="${embed?'stack inner':'panel stack'}" style="gap:10px;${embed?'':'border-color:var(--accent)'}">${embed?'':`<div class="row between"><h3>${A?'보조강사':'강사'} 미배치 안내 문자</h3><button class="btn sm" data-act="nsopen" data-k="">닫기</button></div>`}
-   ${(()=>{ const w=nsWin(k), has=!!w.from, all=!!S.ui.nsAll||!has; return `<div class="row small" style="gap:8px;align-items:center"><span class="seg">${[['recent',`최근 모집${has?` (${esc(w.round?w.round+' · ':'')}${esc(awTxt(w.from))}~)`:''}`],['all','시즌 전체']].map(([v,l])=>`<button class="${(v==='all')===all?'on':''}" data-act="nsall" data-v="${v}" ${v==='recent'&&!has?'disabled title="신청 기간이 정해져 있지 않아 시즌 전체로 봅니다"':''}>${l}</button>`).join('')}</span></div>`; })()}
-   <div class="small muted">${S.ui.nsAll||!nsWin(k).from?season().name+'에':'최근 모집 기간에'} ${A?'보조강사로 ':''}신청했지만 어느 학급에도 배치되지 않은 강사입니다.${wt.length?` 신청한 학급 중 아직 결과가 나지 않은 곳이 있는 ${wt.length}명은 「결과 대기」로 빠져 있습니다.`:''}</div>
-   <div class="row small" style="gap:6px"><span>선택 <b>${go.length}</b>명</span><button class="lnk" data-act="nsselall" data-v="un">보낼 차례만 선택</button><button class="lnk" data-act="nsselall" data-v="all">모두 선택</button><button class="lnk" data-act="nsselall" data-v="none">선택 해제</button></div>
-   <div class="tw" style="max-height:260px;overflow:auto"><table><thead><tr><th style="width:30px"></th><th>강사</th><th>휴대폰</th><th>신청한 학급</th><th>발송</th></tr></thead><tbody>
-    ${L.map(x=>{ const on=nsOn(k,x), sent=nsSent(k,x.t), old=!sent&&smsSentOf(nsKey(k,x.t)); return `<tr class="${x.wait?'muted':''}"><td>${x.wait?'':`<input type="checkbox" data-act="nssel" data-v="${esc(x.t.id)}" ${on?'checked':''} aria-label="${esc(x.t.name)} 받는 사람">`}</td><td class="nowrap"><b>${esc(x.t.name)}</b>${x.wait?' <span class="chip sm">결과 대기</span>':''}</td><td class="mono small">${esc(mobileOf(x.t.phone)||'없음')}</td><td class="small">${x.rs.map(r=>`${esc(shortSch(r.school))} ${esc(clsName(r))}`).join(', ')}</td><td class="small">${sent?`<span class="lv-ok">${esc(sent)}</span>`:old?`<span class="muted" title="이전 모집 때 보낸 기록">이전 ${esc(old)}</span>`:'<span class="muted">-</span>'}</td></tr>`; }).join('')||'<tr><td colspan="5" class="muted">미배치 강사가 없습니다</td></tr>'}
-   </tbody></table></div>
-   <div class="grid2" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px">
+function nsPanel(kk,embed){ if(kk) S.ui.nsOpen=kk; const u=S.ui, k=u.nsOpen==='asst'?'asst':'main', A=k==='asst', L=nsList(k), go=L.filter(x=>nsOn(k,x)), wt=L.filter(x=>x.wait), f=u.nsF||'', q=String(u.nsQ||'').replace(/\s/g,'');
+  const d=u.nsDraft!=null?u.nsDraft:nsTpl(k), x0=go[0]||L[0], pv=x0?nsText(x0,k,d):'', n=pv?smsBytes(pv):0, noPh=go.filter(x=>!mobileOf(x.t.phone)), ed=!!u.nsEdit;
+  const st=x=>x.wait?'wait':nsSent(k,x.t)?'sent':'due', sh=L.filter(x=>(!f||st(x)===f)&&(!q||x.t.name.replace(/\s/g,'').includes(q))), cnt=v=>L.filter(x=>!v||st(x)===v).length;
+  const scope=(()=>{ const w=nsWin(k), has=!!w.from, all=!!u.nsAll||!has; return `<div class="row small" style="gap:8px;align-items:center;flex-wrap:wrap"><span class="seg">${[['recent',`최근 모집${has?` (${esc(w.round?w.round+' · ':'')}${esc(awTxt(w.from))}~)`:''}`],['all','시즌 전체']].map(([v,l])=>`<button class="${(v==='all')===all?'on':''}" data-act="nsall" data-v="${v}" ${v==='recent'&&!has?'disabled title="신청 기간이 정해져 있지 않아 시즌 전체로 봅니다"':''}>${l}</button>`).join('')}</span><span class="muted">${u.nsAll||!nsWin(k).from?season().name+'에':'최근 모집 기간에'} ${A?'보조강사로 ':''}신청했지만 어느 학급에도 배치되지 않은 강사${wt.length?` · 결과가 아직 안 난 학급이 있는 ${wt.length}명은 「결과 대기」`:''}</span></div>`; })();
+  const bar=ntBar(ntHow([['sms','문자']],'sms',null),ntEditBtn('nsedit',ed,'문구 수정'),sfBtn('nsxls',go.length,go.length-noPh.length),ntPri(smsBrBtn('nssend',go.length-noPh.length,`선택 ${go.length-noPh.length}명 문자 보내기`)));
+  const editor=!ed?'':`<div class="row between"><b>${A?'보조강사':'강사'} 미배치 안내 문자 문구</b><button class="btn sm" data-act="nsedit">닫기</button></div>
+   <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px">
     <div class="stack" style="gap:8px"><label class="small"><b>문구</b> <span class="muted">— {신청수업} 자리에 그 강사가 신청한 학급이 줄마다 들어갑니다</span></label>
      <textarea id="nsbody" rows="12" style="width:100%;font-family:inherit">${esc(d)}</textarea>
-     <div class="small">${NS_KEYS.map(t=>`<button class="chip" data-act="nskey" data-k="${t}" title="커서 위치에 삽입">{${t}}</button>`).join(' ')}</div></div>
+     <div class="small">${NS_KEYS.map(t=>`<button class="chip" data-act="nskey" data-k="${t}" title="커서 위치에 삽입">{${t}}</button>`).join(' ')}</div>
+     <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm pri" data-act="nssave">저장</button><button class="btn sm" data-act="nsdef">기본 문구로 되돌리기</button>${(S.ops||{})[A?'nsTplAAt':'nsTplAt']?`<span class="small muted">마지막 수정 ${esc(S.ops[A?'nsTplAAt':'nsTplAt'])}</span>`:''}</div></div>
     <div class="stack" style="gap:6px"><div class="small"><b>미리보기</b> ${x0?`<span class="muted">${esc(x0.t.name)} 강사 · ${n}바이트 · ${smsKind(n)}</span>`:''}</div>
-     <pre id="nspv" style="white-space:pre-wrap;background:var(--sunk);border-radius:8px;padding:10px;margin:0;font-family:inherit;font-size:13px;min-height:200px">${esc(pv)}</pre></div>
-   </div>
-   <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" data-act="nssave">문구 저장</button><button class="btn sm" data-act="nsdef">기본 문구로 되돌리기</button>${(S.ops||{})[A?'nsTplAAt':'nsTplAt']?`<span class="small muted">마지막 수정 ${esc(S.ops[A?'nsTplAAt':'nsTplAt'])}</span>`:''}<span style="flex:1"></span>
-    ${sfBtn('nsxls',go.length,go.length-noPh.length)}${smsBrBtn('nssend',go.length-noPh.length,`문자 보내기 (${go.length-noPh.length}명)`)}</div>
+     <pre id="nspv" style="white-space:pre-wrap;background:var(--sunk);border-radius:8px;padding:10px;margin:0;font-family:inherit;font-size:13px;min-height:200px">${esc(pv)}</pre></div></div>`;
+  const chips=ntChip('nsf','data-v=""',!f,'전체',L.length)+ntChip('nsf','data-v="due"',f==='due','안내 전',cnt('due'))+ntChip('nsf','data-v="sent"',f==='sent','보냄',cnt('sent'))+(wt.length?ntChip('nsf','data-v="wait"',f==='wait','결과 대기',wt.length):'');
+  const sel=ntSel(go.length,'명',`<button class="lnk" data-act="nsselall" data-v="un">안내할 사람만</button><button class="lnk" data-act="nsselall" data-v="all">모두</button><button class="lnk" data-act="nsselall" data-v="none">해제</button>`);
+  const allOn=sh.filter(x=>!x.wait).length&&sh.filter(x=>!x.wait).every(x=>nsOn(k,x));
+  return `<div class="${embed?'stack inner':'panel stack'}" style="gap:10px">${embed?'':`<div class="row between"><h3>${A?'보조강사':'강사'} 미배치 안내 문자</h3><button class="btn sm" data-act="nsopen" data-k="">닫기</button></div>`}
+   ${scope}${bar}${ntEd(editor)}${ntFl(chips,ntQ('ns-q',u.nsQ,'강사 찾기'),sel)}
+   <div class="tw" style="max-height:400px;overflow:auto"><table><thead><tr><th style="width:30px"><input type="checkbox" data-act="nsshown" data-v="${allOn?'none':'all'}" ${allOn?'checked':''} aria-label="보이는 강사 모두 선택" title="보이는 강사 모두 선택 · 해제"></th><th>강사</th><th>휴대폰</th><th>신청한 학급</th><th>안내</th></tr></thead><tbody>
+    ${sh.map(x=>{ const on=nsOn(k,x), sent=nsSent(k,x.t), old=!sent&&smsSentOf(nsKey(k,x.t)); return `<tr class="${x.wait||!on?'muted':''}"><td>${x.wait?'':`<input type="checkbox" data-act="nssel" data-v="${esc(x.t.id)}" ${on?'checked':''} aria-label="${esc(x.t.name)} 받는 사람">`}</td><td class="nowrap"><b>${esc(x.t.name)}</b>${x.wait?' <span class="chip sm">결과 대기</span>':''}</td><td class="mono small">${esc(mobileOf(x.t.phone)||'없음')}</td><td class="small">${x.rs.map(r=>`${esc(shortSch(r.school))} ${esc(clsName(r))}`).join(', ')}</td><td class="small">${sent?`<span class="lv-ok">보냄 ${esc(sent)}</span>`:old?`<span class="muted" title="이전 모집 때 보낸 기록">이전 ${esc(old)}</span>`:'<span class="lv-crit">안내 전</span>'}</td></tr>`; }).join('')||`<tr><td colspan="5" class="muted">${L.length?'이 조건에 맞는 강사가 없습니다':'미배치 강사가 없습니다'}</td></tr>`}
+   </tbody></table></div>
    ${noPh.length?`<div class="small lv-warn">휴대폰 번호가 없는 강사 ${noPh.length}명(${noPh.map(x=>esc(x.t.name)).join(', ')})은 문자 보내기에서 빠집니다</div>`:''}</div>`; }
 function nsPvUpdate(){ const k=S.ui.nsOpen==='asst'?'asst':'main', ta=document.getElementById('nsbody'), pv=document.getElementById('nspv'); if(!ta||!pv) return; S.ui.nsDraft=ta.value; const L=nsList(k), x=L.find(y=>nsOn(k,y))||L[0]; if(x) pv.textContent=nsText(x,k,ta.value); }
 async function nsXlsx(k){ const A=k==='asst', L=nsList(k).filter(x=>nsOn(k,x)); if(!L.length){ toast('보낼 강사가 없습니다'); return; }
@@ -90,6 +92,9 @@ async function nsXlsx(k){ const A=k==='asst', L=nsList(k).filter(x=>nsOn(k,x)); 
   await saveXlsx(wb,`${season().name} ${A?'보조강사':'강사'} 미배치 안내 문자 (${L.length}명).xlsx`,{set textContent(v){ toast(v); }}); }
 function nsAct(a,el){ const U=S.ui, k=U.nsOpen==='asst'?'asst':'main';
   switch(a){
+    case 'nsedit': U.nsEdit=!U.nsEdit; if(!U.nsEdit) U.nsDraft=null; return true;
+    case 'nsf': U.nsF=el.dataset.v||''; return true;
+    case 'nsshown': { const f=U.nsF||'', q=String(U.nsQ||'').replace(/\s/g,''), v=el.dataset.v==='all', st=x=>x.wait?'wait':nsSent(k,x.t)?'sent':'due'; nsList(k).filter(x=>!x.wait&&(!f||st(x)===f)&&(!q||x.t.name.replace(/\s/g,'').includes(q))).forEach(x=>{ (U.nsOff=U.nsOff||{})[k+':'+x.t.id]=!v; }); return true; }
     case 'nsopen': if(el.dataset.k){ U.rsw={...(U.rsw||{}),match:el.dataset.k}; U.stg={...(U.stg||{}),['match_'+el.dataset.k]:'teacher'}; U.tsTab='none'; } else U.tsTab='placed'; U.nsOpen=el.dataset.k||''; U.nsDraft=null; return true;
     case 'nssel': U.nsOff={...(U.nsOff||{}),[k+':'+el.dataset.v]:!el.checked}; return true;
     case 'nsselall': { const v=el.dataset.v, M={...(U.nsOff||{})}; nsList(k).forEach(x=>{ if(!x.wait) M[k+':'+x.t.id]=v==='all'?false:v==='none'?true:!!nsSent(k,x.t); }); U.nsOff=M; return true; }
@@ -185,7 +190,7 @@ function smsTplPanel(){
   const k=smsK(), d=S.ui.smsDraft||(S.ui.smsDraft={...smsTpl(k)}), list=instSmsList(k), x=list[0];
   const pv=x?instSmsText(x,d,k):'', n=pv?smsBytes(pv):0;
   const keys=(ks,f)=>ks.map(k=>`<button class="chip" data-act="smskey" data-f="${f}" data-k="${k}" title="커서 위치에 삽입">{${k}}</button>`).join(' ');
-  return `<div class="panel stack" style="gap:10px;border-color:var(--accent)"><div class="row between"><h3>${k==='asst'?'보조강사':'강사'} 안내 문자 문구</h3><button class="btn sm" data-act="smstpl">닫기</button></div>
+  return `<div class="stack" style="gap:10px"><div class="row between"><b>${k==='asst'?'보조강사':'강사'} 배치 안내 문자 문구</b><button class="btn sm" data-act="smstpl" data-k="${k}">닫기</button></div>
    
    <div class="grid2" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px">
     <div class="stack" style="gap:8px">
