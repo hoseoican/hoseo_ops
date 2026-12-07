@@ -3,6 +3,7 @@ document.addEventListener('click',async e=>{
   if((a==='close'||a==='smsbrx'||a==='mwx')&&el.classList.contains('ov')&&e.target!==el) return;
   if(S.ui.role==='school'){ const q=inqAct(a,el); if(q===false) return; if(q===true){ render(); return; } }
   if(S.ui.role==='admin'){ const q=inqAdminAct(a,el); if(q===false) return; if(q===true){ render(); return; } }
+  if(S.ui.role==='admin'){ const ap=apAct(a,el); if(ap===false) return; if(ap===true){ render(); return; } }
   if(S.ui.role==='admin'){ const rc=recAct(a,el); if(rc===false) return; if(rc===true){ render(); return; } }
   { const ca=csAct(a,el); if(ca===false) return; if(ca===true){ csNeedR=false; render(); return; } }
   { const ma=mwAct(a,el); if(ma===false) return; if(ma===true){ render(); return; } }
@@ -269,11 +270,6 @@ document.addEventListener('click',async e=>{
     case 'ihload': { const tid=el.dataset.t, f=(document.getElementById('ih-from')||{}).value||'', to=(document.getElementById('ih-to')||{}).value||''; if(f&&to&&f>to){ toast('기간 시작일이 끝나는 날보다 늦습니다'); return; }
       S.ui.ihFrom=f; S.ui.ihTo=to; S.ui.ihBusy=true; render();
       run('adminInstHistory',ADMIN_KEY,tid,f,to).then(r=>{ S.ui.ihBusy=false; S.ui.ihRes={...(S.ui.ihRes||{}),[tid]:r||{list:[]}}; render(); }).catch(e=>{ S.ui.ihBusy=false; S.ui.ihRes={...(S.ui.ihRes||{}),[tid]:{err0:(e&&e.message)||String(e)}}; render(); }); return; }
-    case 'ldbiz': S.ui.ldBiz=el.dataset.v; break;
-    case 'ldtgt': S.ui.ldTgt=el.dataset.v; break;
-    case 'ldcl': S.ui.ldCl=el.dataset.v; break;
-    case 'ldgo': { const t=el.dataset.t; S.ui.ldOpen=t; S.ui.ldCl=''; setTimeout(()=>{ const e=document.querySelector(`.instload tr[data-t="${t}"]`); if(e) e.scrollIntoView({block:'center',behavior:'smooth'}); },60); break; }
-    case 'ldopen': S.ui.ldOpen=S.ui.ldOpen===el.dataset.t?'':el.dataset.t; break;
     case 'ascmp': S.ui.asCmp=S.ui.asCmp===el.dataset.id?'':el.dataset.id; break;
     case 'asnolist': S.ui.asNoOpen=!S.ui.asNoOpen; break;
     case 'asnoback': { if(!r) return; delete r.asNo; toast(`${shortSch(r.school)} ${clsName(r)}을 다시 보조강사 배치 대상으로 옮겼습니다`); break; }
