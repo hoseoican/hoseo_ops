@@ -63,8 +63,8 @@ function inqAct(a,el){ const U=S.ui;
       return false; }
     case 'inqre': { const id=el.dataset.id, t=document.getElementById('inq-re-'+id), v=String((t||{}).value||'').trim(); if(!v){ toast('추가로 문의할 내용을 적어 주세요'); if(t) t.focus(); return false; }
       U.inqBusy=id; render(); inqSchool('reply',{id,text:v}).then(()=>{ S.ui.inqBusy=false; S.ui.inqOpen=id; render(); toast('추가 문의를 보냈습니다'); }).catch(e=>{ S.ui.inqBusy=false; render(); toast(e.message||String(e)); }); return false; }
-    case 'askchg': { const r=S.rows.find(x=>x.id===el.dataset.id); U.inqNew={cat:'sched',rows:r?[r.id]:[],coord:'',want:'',text:''}; render(); go(); return false; }
-    case 'msask': U.inqNew=U.inqNew||{cat:'etc',rows:[],coord:'',want:'',text:''}; render(); go(); return false;
+    case 'askchg': { const r=S.rows.find(x=>x.id===el.dataset.id); U.schTab='inq'; U.inqNew={cat:'sched',rows:r?[r.id]:[],coord:'',want:'',text:''}; render(); go(); return false; }
+    case 'msask': U.schTab='inq'; U.inqNew=U.inqNew||{cat:'etc',rows:[],coord:'',want:'',text:''}; render(); go(); return false;
   }
 }
 /* ---- 대학 관리자 화면 (메뉴 「문의 · 요청」) ---- */
