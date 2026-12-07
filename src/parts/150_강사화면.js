@@ -91,6 +91,37 @@ function tDocsNotice(A){ const at=tDocAt(), open=S.ui.tdocOpen!=null?S.ui.tdocOp
     <details style="border:1px solid #E5E5E5;border-radius:10px;padding:10px 12px;align-self:start"><summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b style="color:var(--ink,#222)">학교에 보내는 서류 ${TDOC_GEN.filter(x=>!(A&&x[3])).length}가지</b> <span class="small muted">· 제출하신 정보와 서명으로 만듭니다</span></span><span class="small" style="color:#89171A;font-weight:600;white-space:nowrap">보기 ▾</span></summary><ul style="list-style:none;margin:6px 0 0;padding:0;font-size:13px">${gen}</ul>
      <div class="small muted" style="margin-top:6px">${pg?'「양식 보기」는 빈 양식(PDF)입니다. ':''}내 정보가 들어간 서류는 서류 제출 페이지에서 미리 받아 볼 수 있습니다.</div></details>
    </div></div>`; }
+/* 이동 시간 확인: 신청하려는 수업(묶음이면 묶음 전체)과 같은 날, 앞뒤 30분 안에 끝나거나 시작하는 내 수업(배치 완료 · 신청해 둔 수업, 모든 사업)이 있으면 확인 팝업. 같은 장소는 뺌 */
+const TRAVEL_MIN = 30;
+function tTravelNear(tid,r,asAsst){ const G=asAsst?[r]:bunRows(r), gI=new Set(G.map(x=>x.id)), out=new Map();
+  const mine=x=>fi(x)===tid||fa(x)===tid||((x.apps||[]).some(a=>a.tid===tid)&&(fi(x)===tid||(x.status==='recruit'&&!fi(x))))||(x.aOpen&&(x.aApps||[]).some(a=>a.tid===tid));
+  G.forEach(g=>{ if(g.ts==null) return; const gd=new Set(asAsst?aDaysOf(g):classDays(g));
+    S.rows.forEach(x=>{ if(gI.has(x.id)||x.status==='cancel'||x.ts==null||sameBun(x,g)||!mine(x)||mgN(x.school)===mgN(g.school)) return;
+      const before=x.te<=g.ts, gap=before?g.ts-x.te:g.te<=x.ts?x.ts-g.te:-1; if(gap<0||gap>TRAVEL_MIN) return;
+      const xa=fi(x)!==tid&&(fa(x)===tid||(x.aApps||[]).some(a=>a.tid===tid)), ov=(xa?aDaysOf(x):classDays(x)).filter(d=>gd.has(d)).sort(); if(!ov.length) return;
+      const fin=fi(x)===tid||fa(x)===tid, role=fi(x)===tid?'주강사':fa(x)===tid?'보조강사':(x.apps||[]).some(a=>a.tid===tid)?'주강사 신청':'보조강사 신청';
+      const o=out.get(x.id); if(!o||gap<o.gap) out.set(x.id,{x,g,gap,before,fin,role,n:ov.length,first:ov[0]}); }); });
+  return [...out.values()].sort((a,b)=>(b.fin-a.fin)||(a.gap-b.gap)); }
+/* 신청 버튼 처리 전에 부름: 팝업을 띄웠으면 true(확인하면 같은 버튼을 다시 눌러 이어서 신청). 확인 후 2분 동안은 다시 묻지 않음 */
+function tTravelAsk(el,id,asAsst){ const tid=S.ui.teacher||S.ui.tAuth, r=S.rows.find(x=>x.id===id); if(!r||!tid) return false;
+  if(el.dataset.trok&&Date.now()-(+el.dataset.trok)<120000) return false;
+  const L=tTravelNear(tid,r,asAsst); if(!L.length) return false;
+  const nm=x=>`${esc(shortSch(x.school))} ${esc(clsName(x))}`, tm=x=>`${daysTxt(x.days||[])} ${hm(x.ts)}~${hm(x.te)}`, per=x=>`${md(x.start)}~${md(x.end)}`, chip=x=>x.bizName?`<span class="chip bzchip ${bzCls(x.biz)}">${esc(x.bizName)}</span> `:'';
+  const way=o=>{ const a=o.before?o.x:o.g, b=o.before?o.g:o.x, q=y=>encodeURIComponent(y.addr||y.school); return `https://map.kakao.com/?sName=${q(a)}&eName=${q(b)}`; };
+  const card=o=>{ const a=o.before?o.x:o.g, b=o.before?o.g:o.x; return `<div class="trv-c ${o.fin?'fin':''}"><div class="trv-k">${o.fin?'현재 배치된 수업':'신청해 둔 수업'} · ${o.role}</div><div>${chip(o.x)}<b>${nm(o.x)}</b></div><div class="mono small">${tm(o.x)} · ${per(o.x)}</div>
+    <div class="trv-tl"><div><b>${esc(shortSch(a.school))}</b><span class="mono">${hm(a.te)} 끝</span></div><em>${o.gap?o.gap+'분':'바로 이어짐'}</em><div><b>${esc(shortSch(b.school))}</b><span class="mono">${hm(b.ts)} 시작</span></div></div>
+    <div class="small muted">같은 날 ${o.n}일 · 첫 날 ${md(o.first)}</div><a class="small" href="${way(o)}" target="_blank" rel="noopener">지도에서 두 장소 길찾기 열기</a></div>`; };
+  const box=document.createElement('div'); box.className='trv-bg';
+  box.innerHTML=`<div class="trv" role="dialog" aria-modal="true" aria-label="이동 시간 확인"><b class="trv-h">이동 시간을 확인해 주세요</b>
+   <p>신청하려는 수업 앞뒤 ${TRAVEL_MIN}분 안에 <b>${L.some(o=>o.fin)?'현재 배치된 수업':'신청해 둔 수업'}</b>${L.some(o=>o.fin)&&L.some(o=>!o.fin)?'과 신청해 둔 수업':''}이 있습니다. 두 장소 사이 이동 시간을 확인하신 뒤, 시간 안에 이동할 수 있을 때만 신청해 주세요.</p>
+   <div class="trv-c me"><div class="trv-k">신청하려는 수업${asAsst?' · 보조강사':''}</div><div>${chip(r)}<b>${nm(r)}</b></div><div class="mono small">${tm(r)} · ${per(r)}</div></div>
+   ${L.map(card).join('')}
+   <label class="trv-ck"><input type="checkbox" id="trv-ck"> 이동 시간을 확인했고, 시간 안에 이동할 수 있습니다.</label>
+   <div class="row" style="justify-content:flex-end;gap:6px"><button class="btn sm" data-x="0">취소</button><button class="btn sm pri" data-x="1">확인하고 신청하기</button></div></div>`;
+  document.body.appendChild(box);
+  box.addEventListener('click',e=>{ const x=e.target.closest('[data-x]'); if(!x){ if(e.target===box) box.remove(); return; } if(x.dataset.x==='0'){ box.remove(); return; }
+    if(!box.querySelector('#trv-ck').checked){ toast('이동 시간 확인란에 체크해 주세요'); return; } box.remove(); el.dataset.trok=String(Date.now()); el.click(); });
+  return true; }
 function tDocAsk(el){ const box=document.createElement('div');
   box.setAttribute('style','position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9000;padding:16px');
   box.innerHTML=`<div role="dialog" aria-modal="true" aria-label="신청 전 확인" style="background:#fff;border-radius:12px;max-width:440px;width:100%;padding:18px 18px 14px">
