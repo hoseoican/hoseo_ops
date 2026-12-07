@@ -922,6 +922,14 @@ button.ivtc.pick{display:flex;flex-direction:column;gap:2px;text-align:left;font
 .instfold-t::after{content:"펼치기";color:var(--accent-ink);margin-left:auto}
 .instfold[open] .instfold-t::after{content:"접기"}
 .instfold > summary .instfold-t{margin-left:auto}
+.ldcl > summary{border-color:color-mix(in srgb,var(--crit) 40%,var(--line));background:color-mix(in srgb,var(--crit) 5%,var(--bg))}
+.ldcl[open] > summary{border-radius:8px 8px 0 0}
+.ldcl-n{color:var(--crit);font-weight:700}
+.ldcl-list{border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;padding:2px 10px;max-height:260px;overflow:auto}
+.ldcl-ln{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
+.ldcl-ln:first-child{border-top:0}.ldcl-ln:hover{background:var(--sunk)}
+.ldcl-t{min-width:52px}.ldcl-d{margin-left:auto;color:var(--crit);font-size:12px;white-space:nowrap}
+.ldap > td:first-child{border-left:2px dashed var(--muted)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* 강사 평가 등급 */

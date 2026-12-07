@@ -266,6 +266,8 @@ document.addEventListener('click',async e=>{
       run('adminInstHistory',ADMIN_KEY,tid,f,to).then(r=>{ S.ui.ihBusy=false; S.ui.ihRes={...(S.ui.ihRes||{}),[tid]:r||{list:[]}}; render(); }).catch(e=>{ S.ui.ihBusy=false; S.ui.ihRes={...(S.ui.ihRes||{}),[tid]:{err0:(e&&e.message)||String(e)}}; render(); }); return; }
     case 'ldbiz': S.ui.ldBiz=el.dataset.v; break;
     case 'ldtgt': S.ui.ldTgt=el.dataset.v; break;
+    case 'ldcl': S.ui.ldCl=el.dataset.v; break;
+    case 'ldgo': { const t=el.dataset.t; S.ui.ldOpen=t; S.ui.ldCl=''; setTimeout(()=>{ const e=document.querySelector(`.instload tr[data-t="${t}"]`); if(e) e.scrollIntoView({block:'center',behavior:'smooth'}); },60); break; }
     case 'ldopen': S.ui.ldOpen=S.ui.ldOpen===el.dataset.t?'':el.dataset.t; break;
     case 'ascmp': S.ui.asCmp=S.ui.asCmp===el.dataset.id?'':el.dataset.id; break;
     case 'asnolist': S.ui.asNoOpen=!S.ui.asNoOpen; break;
