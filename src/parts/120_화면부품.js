@@ -189,7 +189,7 @@ function grAlert(M){ const g=bizRule().grade; if(!g) return ''; const bad=M.filt
   return `<div class="notice ${bad.length?'bad':''}">${bad.length?`<b>학년 비율 미충족 ${bad.length}학급</b> · 1~2학년 ${g.max}% 이상은 운영할 수 없습니다(운영하면 환수 대상). 학교와 조정해 주세요: ${bad.map(r=>`<button class="lnk" data-act="mopen" data-id="${r.id}">${esc(shortSch(r.school))} ${esc(clsName(r))} (${grStat(r.sc.gr).pct}%)</button>`).join(', ')}`:''}${bad.length&&miss.length?'<br>':''}${miss.length?`<span class="small">학년 비율 미입력 ${miss.length}학급 (수업 개시 ${g.days}일 이내): ${miss.slice(0,8).map(r=>esc(shortSch(r.school)+' '+clsName(r))).join(', ')}${miss.length>8?' 외':''}</span>`:''}</div>`; }
 function viewMatch(){
   const u=S.ui, M=matchRows(), role=(u.rsw||{}).match||'main';
-  const list=M.filter(r=>r.status!=='cancel'&&(u.showWait||!['wait'].includes(r.status)));
+  const list=M.filter(r=>r.status!=='cancel');
   const blocked=M.filter(r=>['confirmed','proposed','fixed','recruit'].includes(r.status)&&!gate(r)).length;
   const nRev=M.filter(toReview).length, nOpen=M.filter(toOpen).length, fin=M.filter(r=>r.status==='final');
   const unassigned=M.filter(r=>['fixed','recruit'].includes(r.status)&&canAssign(r)&&!r.inst).length, ready=afReady().length, wish=M.filter(r=>r.wish&&r.inst!==r.wish.tid&&r.status!=='final'&&canAssign(r)).length;
@@ -204,7 +204,7 @@ function viewMatch(){
     {k:'confirm',t:'배치 확정',g:'배치',n:aPend,u:'학급',st:st(aPend,aFin)},
     {k:'teacher',t:'강사 안내',g:'안내',n:smsUn('asst'),u:'명',st:st(smsUn('asst'),aFin)}]
    :[
-    {k:'all',t:'전체',n:list.length,u:'학급',st:''},
+    {k:'all',t:'전체',n:list.filter(r=>r.status!=='wait').length,u:'학급',st:''},
     {k:'review',t:'제출 검토',g:'준비',n:nRev,u:'학급',st:st(nRev,M.some(r=>!['wait','cancel','confirmed','proposed'].includes(r.status)))},
     {k:'open',t:'강사 화면 공개',g:'준비',n:nOpen,u:'학급',st:st(nOpen,M.some(r=>['recruit','final'].includes(r.status)))},
     {k:'assign',t:'강사 배정',g:'배치',n:unassigned,u:'학급',st:st(unassigned,M.some(r=>r.inst))},

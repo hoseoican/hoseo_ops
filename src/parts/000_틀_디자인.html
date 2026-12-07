@@ -940,6 +940,20 @@ button.ivtc.pick{display:flex;flex-direction:column;gap:2px;text-align:left;font
 .trv-tl > div{background:var(--sunk);border-radius:6px;padding:5px 6px;text-align:center;display:flex;flex-direction:column}
 .trv-tl em{font-style:normal;font-size:12px;font-weight:700;color:#8a5a00;background:#fff4e0;border-radius:999px;padding:2px 9px;white-space:nowrap}
 .trv-c a{color:var(--accent-ink)}
+.cfbtn{border:0;background:none;padding:3px;margin-left:1px;color:var(--muted);cursor:pointer;border-radius:4px;vertical-align:middle;line-height:0;opacity:.5}
+th:hover .cfbtn,.cfbtn:focus-visible{opacity:1}.cfbtn:hover{background:var(--sunk)}
+.cfbtn.on{color:var(--accent-ink);opacity:1;background:color-mix(in srgb,var(--accent) 16%,transparent)}
+th.cfth-on{background:color-mix(in srgb,var(--accent) 7%,transparent)}th.cfth-on .thsort{color:var(--accent-ink)}
+.cfpop{position:fixed;z-index:9500;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.16);padding:10px;width:250px;font-size:13px;display:flex;flex-direction:column;gap:6px}
+.cfpop-s{display:flex;gap:6px}.cfpop-s .btn{flex:1}
+.cfpop-q{height:30px;border:1px solid var(--line);border-radius:6px;padding:0 8px;font:inherit}
+.cfpop-all{display:flex;gap:6px;align-items:center;padding:4px 2px;border-top:1px solid var(--line);font-weight:600;cursor:pointer}
+.cfpop-l{max-height:250px;overflow:auto;display:flex;flex-direction:column}
+.cfpop-l label{display:flex;gap:6px;align-items:center;padding:3px 2px;cursor:pointer;border-radius:4px}.cfpop-l label:hover{background:var(--sunk)}
+.cfpop-l span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cfpop-l em{margin-left:auto;font-style:normal;color:var(--muted);font-size:12px;padding-left:6px}
+.cfpop-b{display:flex;gap:6px;justify-content:flex-end;border-top:1px solid var(--line);padding-top:8px}
+button.isq{border:0;background:none;font:inherit;padding:0;cursor:pointer}button.isq:hover:not(:disabled){text-decoration:underline}button.isq:disabled{cursor:default}
 .trv-ck{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.5;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
