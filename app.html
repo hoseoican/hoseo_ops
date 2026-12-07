@@ -1928,9 +1928,11 @@ const asOk = r => AS_ST_OK.includes(r.status);
 const tAsView = (r,t) => asOk(r)&&fi(r)!==t.id&&(!!r.aOpen||fa(r)===t.id||(r.aApps||[]).some(a=>a.tid===t.id));
 const aDaysPart = r => (r.aDays||[]).length>0&&aDaysOf(r).length<classDays(r).length;
 const daysOfFor = (x,tid) => x.asst===tid&&x.inst!==tid?aDaysOf(x):classDays(x);
+/* 같은 「한 강사 묶음」 학급끼리는 한 강사가 함께 맡으므로 일정 겹침으로 보지 않음 */
+const sameBun = (a,b) => !!(a&&b&&a.bundle&&b.bundle&&a.bundle.id&&a.bundle.id===b.bundle.id);
 function teacherClash(tid,r,asAsst){
   const ds=new Set(asAsst?aDaysOf(r):classDays(r)); if(r.ts==null) return [];
-  return S.rows.filter(x=>x!==r&&x.status!=='cancel'&&x.ts!=null&&(fi(x)===tid||fa(x)===tid||(x.apps.some(a=>a.tid===tid)&&(fi(x)===tid||(x.status==='recruit'&&!fi(x))))||(x.aOpen&&(x.aApps||[]).some(a=>a.tid===tid))))
+  return S.rows.filter(x=>x!==r&&!sameBun(x,r)&&x.status!=='cancel'&&x.ts!=null&&(fi(x)===tid||fa(x)===tid||(x.apps.some(a=>a.tid===tid)&&(fi(x)===tid||(x.status==='recruit'&&!fi(x))))||(x.aOpen&&(x.aApps||[]).some(a=>a.tid===tid))))
     .map(x=>({x,days:(fa(x)===tid||(x.aOpen&&(x.aApps||[]).some(a=>a.tid===tid)&&fi(x)!==tid)?aDaysOf(x):classDays(x)).filter(d=>ds.has(d)),mine:fi(x)===tid||fa(x)===tid})).filter(o=>o.days.length&&o.x.ts<r.te&&r.ts<o.x.te);
 }
 /* 수업일 달력: 월별, 월~금 칸, 수업일에는 회차 번호 */
@@ -2243,7 +2245,7 @@ function gateReason(r){
 function conflictsFor(instId,row,asAsst){
   const days=new Set(asAsst?aDaysOf(row):classDays(row)), out=[]; if(row.ts==null) return out;
   for(const x of S.rows.concat(S.extBusy||[])){
-    if(x===row||(x.inst!==instId&&x.asst!==instId)||x.ts==null||x.status==='cancel') continue;
+    if(x===row||sameBun(x,row)||(x.inst!==instId&&x.asst!==instId)||x.ts==null||x.status==='cancel') continue;
     const ov=daysOfFor(x,instId).filter(d=>days.has(d)); if(!ov.length) continue;
     const buf=x.school===row.school?0:30, hard=x.ts<row.te&&row.ts<x.te, travel=!hard&&(x.ts<row.te+buf&&row.ts<x.te+buf);
     if(hard||travel) out.push({x,days:ov,hard,travel});
@@ -2556,7 +2558,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.275';
+const LIB_VER = '11.276';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -3219,7 +3221,7 @@ function ldItems(){ const cb=curBiz(), M=new Map(), add=(tid,o)=>{ if(!tid) retu
   (S.extBusy||[]).forEach(x=>{ const o={r:x,biz:x.biz||'',bizName:x.bizName||bizOf(x.biz).name||'다른 사업',out:!!x.out,prog:x.prog||'',me:false};
     if(x.inst) add(x.inst,{...o,role:'주강사'}); if(x.asst) add(x.asst,{...o,role:'보조강사'}); });
   return M; }
-function ldClash(L){ const n=new Map(), put=(a,b)=>{ if(!n.has(a)) n.set(a,[]); n.get(a).push(b); }; for(let a=0;a<L.length;a++) for(let b=a+1;b<L.length;b++){ const x=L[a].r, y=L[b].r; if(x.ts==null||y.ts==null||!(x.ts<y.te&&y.ts<x.te)) continue; const dx=new Set(classDays(x)); if(classDays(y).some(d=>dx.has(d))){ put(a,b); put(b,a); } } return n; }
+function ldClash(L){ const n=new Map(), put=(a,b)=>{ if(!n.has(a)) n.set(a,[]); n.get(a).push(b); }; for(let a=0;a<L.length;a++) for(let b=a+1;b<L.length;b++){ const x=L[a].r, y=L[b].r; if(sameBun(x,y)||x.ts==null||y.ts==null||!(x.ts<y.te&&y.ts<x.te)) continue; const dx=new Set(classDays(x)); if(classDays(y).some(d=>dx.has(d))){ put(a,b); put(b,a); } } return n; }
 /* 신청 겹침: 강사가 신청 중인 학급(주강사 · 보조강사)과 그 강사의 배치 완료 학급(이 사업 + 다른 사업)이 같은 날 같은 시간에 겹치는지 */
 const ldNm = r => `${esc(shortSch(r.school))} ${esc(r.ext2?(r.room||''):clsName(r))}`;
 function ldFinOf(tid){ const L=[], cb=curBiz(), bn=bizName();
@@ -3234,7 +3236,7 @@ function ldAppOf(tid){ const L=[];
   return L; }
 function ldHits(tid){ const F=ldFinOf(tid), out=[]; if(!F.length) return out;
   ldAppOf(tid).forEach(c=>{ if(c.r.ts==null) return; const D=new Set(c.asst?aDaysOf(c.r):classDays(c.r));
-    F.forEach(x=>{ if(x.r===c.r||x.r.ts==null||!(x.r.ts<c.r.te&&c.r.ts<x.r.te)) return; const ov=daysOfFor(x.r,tid).filter(d=>D.has(d)).sort(); if(ov.length) out.push({c,x,n:ov.length,first:ov[0]}); }); });
+    F.forEach(x=>{ if(x.r===c.r||sameBun(x.r,c.r)||x.r.ts==null||!(x.r.ts<c.r.te&&c.r.ts<x.r.te)) return; const ov=daysOfFor(x.r,tid).filter(d=>D.has(d)).sort(); if(ov.length) out.push({c,x,n:ov.length,first:ov[0]}); }); });
   return out; }
 function ldHitBar(H){ const all=[]; H.forEach((L,tid)=>L.forEach(h=>all.push({tid,h}))); if(!all.length) return '';
   const T=t=>instName(t), tm=r=>`${daysTxt(r.days||[])} ${r.ts!=null?hm(r.ts):''}`;
@@ -4432,7 +4434,7 @@ function tTrainBanner(t){ if(!trainOn()) return ''; const Z=tsSet().train, h=tra
    <div class="small muted" style="margin-top:6px">이수 이력이 빠져 있으면 운영 담당자에게 알려 주세요.</div></div>`; }
 /* 비교 표 「현재 배치」: 이번 시기 맡은 학급 수 · 차시 수(모든 사업, 이 학급 제외). 이 학급과 요일·시간이 겹치면 「겹침」. 자세한 목록은 마우스를 올리면 */
 function cmpLoad(t,r,M){ const L=((M||ldItems()).get(t.id)||[]).filter(o=>o.r.id!==r.id&&o.r.id!=='x_'+r.id); if(!L.length) return '<span class="muted">없음</span>';
-  const rd=new Set(classDays(r)), hit=o=>{ const y=o.r; return r.ts!=null&&y.ts!=null&&r.ts<y.te&&y.ts<r.te&&classDays(y).some(d=>rd.has(d)); };
+  const rd=new Set(classDays(r)), hit=o=>{ const y=o.r; return !sameBun(y,r)&&r.ts!=null&&y.ts!=null&&r.ts<y.te&&y.ts<r.te&&classDays(y).some(d=>rd.has(d)); };
   let ses=0, unk=false; L.forEach(o=>{ const pd=+o.r.perDay||0; if(!pd) unk=true; ses+=classDays(o.r).length*pd; });
   const nm=L.filter(o=>o.role==='주강사').length, na=L.length-nm, cl=L.some(hit);
   const tip=L.map(o=>`${o.me?'':o.bizName+' · '}${shortSch(o.r.school||'')}${o.prog?' · '+o.prog:''} · ${daysTxt(o.r.days||[])} ${o.r.ts!=null?hm(o.r.ts)+'~'+hm(o.r.te):''} (${o.role==='주강사'?'주':'보조'})${hit(o)?' · 이 학급과 겹침':''}`).join('\n');
@@ -4464,7 +4466,7 @@ function tCompareHtml2(r, ids0, mode, opt){ opt=opt||{}; const AS=mode==='asst',
     ['경력',x=>`<span ${sc(x,'years')}>${x.t.years??'-'}년</span>`],
     ['연수',x=>`<span ${sc(x,'train')}>${x.s.th}/${x.s.need}</span>${trainOn()?(x.s.trainOk?'<div class="small lv-ok">충족</div>':'<div class="small lv-crit">미충족</div>'):''}`],
     ['평가 · 민원',x=>{ const I=tIssues(x.t); return `<span ${sc(x,'eval')}>${x.s.ev==null?'<span class="muted">평가 없음</span>':x.s.ev.toFixed(1)+'점'}</span><div class="small ${I.length?'lv-crit':'muted'}" title="${esc(I.slice(-3).map(z=>z.kind).join(', '))}">민원 ${I.length}${I.length?` · −${x.s.pen}`:''}</div>`; }],
-    ['배치',x=>`<span ${sc(x,'place')}>실적 ${x.s.pl}회</span><div class="small">${cmpLoad(x.t,r,LDM).replace('<span class="muted">없음</span>','<span class="muted">현재 없음</span>')}${x.cl.length&&!/겹침/.test(cmpLoad(x.t,r,LDM))?' <span class="chip x sm">겹침</span>':''}</div>`]];
+    ['배치',x=>`<span ${sc(x,'place')}>실적 ${x.s.pl}회</span><div class="small">${cmpLoad(x.t,r,LDM).replace('<span class="muted">없음</span>','<span class="muted">현재 없음</span>')}${(()=>{ if(AS) return x.cl.length&&!/겹침/.test(cmpLoad(x.t,r,LDM))?' <span class="chip x sm">겹침</span>':''; const n=x.cl.filter(o=>!o.mine&&o.x).length; return n?` <span class="chip sm" title="${esc(x.cl.filter(o=>!o.mine&&o.x).map(o=>shortSch(o.x.school)+' '+clsName(o.x)).join('\n'))}">같은 시간 다른 신청 ${n}</span>`:''; })()}</div>`]];
   if(pfOn()) rowsD.push(['학력 · 주요 경력',x=>pfCell(x.t)]);
   const MN=mode==='main', closeAct=opt.close||(AS?'ascmp':MN?'mcmp':'cmpclear'), title=(AS?'보조강사 신청자':MN?'주강사 신청자':'강사')+(ids.length===1&&(AS||MN)?' 정보':' 비교');
   const btn=x=>AS?`<button class="btn sm ${r.asst===x.t.id?'danger':'pri'}" data-act="${r.asst===x.t.id?'asunpick':'aspick'}" data-id="${r.id}" data-t="${x.t.id}" ${r.asst===x.t.id||!x.cl.length?'':'disabled title="같은 시간 다른 수업에 배정돼 있습니다"'}>${r.asst===x.t.id?'보조 해제':'보조강사로 가배치'}</button>`
@@ -11191,7 +11193,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.275';
+const APP_VER = '11.276';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;

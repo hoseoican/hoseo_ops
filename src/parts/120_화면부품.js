@@ -28,7 +28,7 @@ function ldItems(){ const cb=curBiz(), M=new Map(), add=(tid,o)=>{ if(!tid) retu
   (S.extBusy||[]).forEach(x=>{ const o={r:x,biz:x.biz||'',bizName:x.bizName||bizOf(x.biz).name||'다른 사업',out:!!x.out,prog:x.prog||'',me:false};
     if(x.inst) add(x.inst,{...o,role:'주강사'}); if(x.asst) add(x.asst,{...o,role:'보조강사'}); });
   return M; }
-function ldClash(L){ const n=new Map(), put=(a,b)=>{ if(!n.has(a)) n.set(a,[]); n.get(a).push(b); }; for(let a=0;a<L.length;a++) for(let b=a+1;b<L.length;b++){ const x=L[a].r, y=L[b].r; if(x.ts==null||y.ts==null||!(x.ts<y.te&&y.ts<x.te)) continue; const dx=new Set(classDays(x)); if(classDays(y).some(d=>dx.has(d))){ put(a,b); put(b,a); } } return n; }
+function ldClash(L){ const n=new Map(), put=(a,b)=>{ if(!n.has(a)) n.set(a,[]); n.get(a).push(b); }; for(let a=0;a<L.length;a++) for(let b=a+1;b<L.length;b++){ const x=L[a].r, y=L[b].r; if(sameBun(x,y)||x.ts==null||y.ts==null||!(x.ts<y.te&&y.ts<x.te)) continue; const dx=new Set(classDays(x)); if(classDays(y).some(d=>dx.has(d))){ put(a,b); put(b,a); } } return n; }
 /* 신청 겹침: 강사가 신청 중인 학급(주강사 · 보조강사)과 그 강사의 배치 완료 학급(이 사업 + 다른 사업)이 같은 날 같은 시간에 겹치는지 */
 const ldNm = r => `${esc(shortSch(r.school))} ${esc(r.ext2?(r.room||''):clsName(r))}`;
 function ldFinOf(tid){ const L=[], cb=curBiz(), bn=bizName();
@@ -43,7 +43,7 @@ function ldAppOf(tid){ const L=[];
   return L; }
 function ldHits(tid){ const F=ldFinOf(tid), out=[]; if(!F.length) return out;
   ldAppOf(tid).forEach(c=>{ if(c.r.ts==null) return; const D=new Set(c.asst?aDaysOf(c.r):classDays(c.r));
-    F.forEach(x=>{ if(x.r===c.r||x.r.ts==null||!(x.r.ts<c.r.te&&c.r.ts<x.r.te)) return; const ov=daysOfFor(x.r,tid).filter(d=>D.has(d)).sort(); if(ov.length) out.push({c,x,n:ov.length,first:ov[0]}); }); });
+    F.forEach(x=>{ if(x.r===c.r||sameBun(x.r,c.r)||x.r.ts==null||!(x.r.ts<c.r.te&&c.r.ts<x.r.te)) return; const ov=daysOfFor(x.r,tid).filter(d=>D.has(d)).sort(); if(ov.length) out.push({c,x,n:ov.length,first:ov[0]}); }); });
   return out; }
 function ldHitBar(H){ const all=[]; H.forEach((L,tid)=>L.forEach(h=>all.push({tid,h}))); if(!all.length) return '';
   const T=t=>instName(t), tm=r=>`${daysTxt(r.days||[])} ${r.ts!=null?hm(r.ts):''}`;

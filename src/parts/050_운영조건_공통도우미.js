@@ -137,9 +137,11 @@ const asOk = r => AS_ST_OK.includes(r.status);
 const tAsView = (r,t) => asOk(r)&&fi(r)!==t.id&&(!!r.aOpen||fa(r)===t.id||(r.aApps||[]).some(a=>a.tid===t.id));
 const aDaysPart = r => (r.aDays||[]).length>0&&aDaysOf(r).length<classDays(r).length;
 const daysOfFor = (x,tid) => x.asst===tid&&x.inst!==tid?aDaysOf(x):classDays(x);
+/* 같은 「한 강사 묶음」 학급끼리는 한 강사가 함께 맡으므로 일정 겹침으로 보지 않음 */
+const sameBun = (a,b) => !!(a&&b&&a.bundle&&b.bundle&&a.bundle.id&&a.bundle.id===b.bundle.id);
 function teacherClash(tid,r,asAsst){
   const ds=new Set(asAsst?aDaysOf(r):classDays(r)); if(r.ts==null) return [];
-  return S.rows.filter(x=>x!==r&&x.status!=='cancel'&&x.ts!=null&&(fi(x)===tid||fa(x)===tid||(x.apps.some(a=>a.tid===tid)&&(fi(x)===tid||(x.status==='recruit'&&!fi(x))))||(x.aOpen&&(x.aApps||[]).some(a=>a.tid===tid))))
+  return S.rows.filter(x=>x!==r&&!sameBun(x,r)&&x.status!=='cancel'&&x.ts!=null&&(fi(x)===tid||fa(x)===tid||(x.apps.some(a=>a.tid===tid)&&(fi(x)===tid||(x.status==='recruit'&&!fi(x))))||(x.aOpen&&(x.aApps||[]).some(a=>a.tid===tid))))
     .map(x=>({x,days:(fa(x)===tid||(x.aOpen&&(x.aApps||[]).some(a=>a.tid===tid)&&fi(x)!==tid)?aDaysOf(x):classDays(x)).filter(d=>ds.has(d)),mine:fi(x)===tid||fa(x)===tid})).filter(o=>o.days.length&&o.x.ts<r.te&&r.ts<o.x.te);
 }
 /* 수업일 달력: 월별, 월~금 칸, 수업일에는 회차 번호 */
@@ -452,7 +454,7 @@ function gateReason(r){
 function conflictsFor(instId,row,asAsst){
   const days=new Set(asAsst?aDaysOf(row):classDays(row)), out=[]; if(row.ts==null) return out;
   for(const x of S.rows.concat(S.extBusy||[])){
-    if(x===row||(x.inst!==instId&&x.asst!==instId)||x.ts==null||x.status==='cancel') continue;
+    if(x===row||sameBun(x,row)||(x.inst!==instId&&x.asst!==instId)||x.ts==null||x.status==='cancel') continue;
     const ov=daysOfFor(x,instId).filter(d=>days.has(d)); if(!ov.length) continue;
     const buf=x.school===row.school?0:30, hard=x.ts<row.te&&row.ts<x.te, travel=!hard&&(x.ts<row.te+buf&&row.ts<x.te+buf);
     if(hard||travel) out.push({x,days:ov,hard,travel});

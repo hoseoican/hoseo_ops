@@ -207,7 +207,7 @@ function tTrainBanner(t){ if(!trainOn()) return ''; const Z=tsSet().train, h=tra
    <div class="small muted" style="margin-top:6px">이수 이력이 빠져 있으면 운영 담당자에게 알려 주세요.</div></div>`; }
 /* 비교 표 「현재 배치」: 이번 시기 맡은 학급 수 · 차시 수(모든 사업, 이 학급 제외). 이 학급과 요일·시간이 겹치면 「겹침」. 자세한 목록은 마우스를 올리면 */
 function cmpLoad(t,r,M){ const L=((M||ldItems()).get(t.id)||[]).filter(o=>o.r.id!==r.id&&o.r.id!=='x_'+r.id); if(!L.length) return '<span class="muted">없음</span>';
-  const rd=new Set(classDays(r)), hit=o=>{ const y=o.r; return r.ts!=null&&y.ts!=null&&r.ts<y.te&&y.ts<r.te&&classDays(y).some(d=>rd.has(d)); };
+  const rd=new Set(classDays(r)), hit=o=>{ const y=o.r; return !sameBun(y,r)&&r.ts!=null&&y.ts!=null&&r.ts<y.te&&y.ts<r.te&&classDays(y).some(d=>rd.has(d)); };
   let ses=0, unk=false; L.forEach(o=>{ const pd=+o.r.perDay||0; if(!pd) unk=true; ses+=classDays(o.r).length*pd; });
   const nm=L.filter(o=>o.role==='주강사').length, na=L.length-nm, cl=L.some(hit);
   const tip=L.map(o=>`${o.me?'':o.bizName+' · '}${shortSch(o.r.school||'')}${o.prog?' · '+o.prog:''} · ${daysTxt(o.r.days||[])} ${o.r.ts!=null?hm(o.r.ts)+'~'+hm(o.r.te):''} (${o.role==='주강사'?'주':'보조'})${hit(o)?' · 이 학급과 겹침':''}`).join('\n');
@@ -239,7 +239,7 @@ function tCompareHtml2(r, ids0, mode, opt){ opt=opt||{}; const AS=mode==='asst',
     ['경력',x=>`<span ${sc(x,'years')}>${x.t.years??'-'}년</span>`],
     ['연수',x=>`<span ${sc(x,'train')}>${x.s.th}/${x.s.need}</span>${trainOn()?(x.s.trainOk?'<div class="small lv-ok">충족</div>':'<div class="small lv-crit">미충족</div>'):''}`],
     ['평가 · 민원',x=>{ const I=tIssues(x.t); return `<span ${sc(x,'eval')}>${x.s.ev==null?'<span class="muted">평가 없음</span>':x.s.ev.toFixed(1)+'점'}</span><div class="small ${I.length?'lv-crit':'muted'}" title="${esc(I.slice(-3).map(z=>z.kind).join(', '))}">민원 ${I.length}${I.length?` · −${x.s.pen}`:''}</div>`; }],
-    ['배치',x=>`<span ${sc(x,'place')}>실적 ${x.s.pl}회</span><div class="small">${cmpLoad(x.t,r,LDM).replace('<span class="muted">없음</span>','<span class="muted">현재 없음</span>')}${x.cl.length&&!/겹침/.test(cmpLoad(x.t,r,LDM))?' <span class="chip x sm">겹침</span>':''}</div>`]];
+    ['배치',x=>`<span ${sc(x,'place')}>실적 ${x.s.pl}회</span><div class="small">${cmpLoad(x.t,r,LDM).replace('<span class="muted">없음</span>','<span class="muted">현재 없음</span>')}${(()=>{ if(AS) return x.cl.length&&!/겹침/.test(cmpLoad(x.t,r,LDM))?' <span class="chip x sm">겹침</span>':''; const n=x.cl.filter(o=>!o.mine&&o.x).length; return n?` <span class="chip sm" title="${esc(x.cl.filter(o=>!o.mine&&o.x).map(o=>shortSch(o.x.school)+' '+clsName(o.x)).join('\n'))}">같은 시간 다른 신청 ${n}</span>`:''; })()}</div>`]];
   if(pfOn()) rowsD.push(['학력 · 주요 경력',x=>pfCell(x.t)]);
   const MN=mode==='main', closeAct=opt.close||(AS?'ascmp':MN?'mcmp':'cmpclear'), title=(AS?'보조강사 신청자':MN?'주강사 신청자':'강사')+(ids.length===1&&(AS||MN)?' 정보':' 비교');
   const btn=x=>AS?`<button class="btn sm ${r.asst===x.t.id?'danger':'pri'}" data-act="${r.asst===x.t.id?'asunpick':'aspick'}" data-id="${r.id}" data-t="${x.t.id}" ${r.asst===x.t.id||!x.cl.length?'':'disabled title="같은 시간 다른 수업에 배정돼 있습니다"'}>${r.asst===x.t.id?'보조 해제':'보조강사로 가배치'}</button>`
