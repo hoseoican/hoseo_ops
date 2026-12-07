@@ -30,7 +30,7 @@ function ldItems(){ const cb=curBiz(), M=new Map(), add=(tid,o)=>{ if(!tid) retu
   return M; }
 function ldClash(L){ const n=new Map(), put=(a,b)=>{ if(!n.has(a)) n.set(a,[]); n.get(a).push(b); }; const fin=o=>o.role==='보조강사'||o.r.status==='final'; for(let a=0;a<L.length;a++) for(let b=a+1;b<L.length;b++){ const x=L[a].r, y=L[b].r; if(!fin(L[a])||!fin(L[b])||sameBun(x,y)||x.ts==null||y.ts==null||!(x.ts<y.te&&y.ts<x.te)) continue; const dx=new Set(classDays(x)); if(classDays(y).some(d=>dx.has(d))){ put(a,b); put(b,a); } } return n; }
 /* 신청 겹침: 강사가 신청 중인 학급(주강사 · 보조강사)과 그 강사의 배치 완료 학급(이 사업 + 다른 사업)이 같은 날 같은 시간에 겹치는지 */
-const ldNm = r => `${esc(shortSch(r.school))} ${esc(r.ext2?(r.room||''):clsName(r))}`;
+const ldNm = r => r.masked?'':`${esc(shortSch(r.school))} ${esc(r.ext2?(r.room||''):clsName(r))}`;
 function ldFinOf(tid){ const L=[], cb=curBiz(), bn=bizName();
   S.rows.forEach(r=>{ if(r.ext||r.status==='cancel') return; if(r.inst===tid&&r.status==='final') L.push({r,biz:cb,bizName:bn,role:'주강사'}); else if(r.asst===tid&&!r.asstPend) L.push({r,biz:cb,bizName:bn,role:'보조강사'}); });
   (S.extBusy||[]).forEach(x=>{ if(x.status==='cancel') return; const biz=x.biz||'', n=x.bizName||bizOf(x.biz).name||'다른 사업';
