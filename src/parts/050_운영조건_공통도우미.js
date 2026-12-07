@@ -138,6 +138,8 @@ const tAsView = (r,t) => asOk(r)&&fi(r)!==t.id&&(!!r.aOpen||fa(r)===t.id||(r.aAp
 const aDaysPart = r => (r.aDays||[]).length>0&&aDaysOf(r).length<classDays(r).length;
 const daysOfFor = (x,tid) => x.asst===tid&&x.inst!==tid?aDaysOf(x):classDays(x);
 /* 같은 「한 강사 묶음」 학급끼리는 한 강사가 함께 맡으므로 일정 겹침으로 보지 않음 */
+/* 다른 사업 자료(extBusy)에 같은 학급이 한 번 더 실려 온 경우(같은 id · 학교 · 시간)는 자기 자신으로 봄 */
+const sameCls = (x,r) => !!(x&&r&&x!==r&&x.ext2&&x.id==='x_'+r.id&&x.school===r.school&&x.ts===r.ts);
 const sameBun = (a,b) => !!(a&&b&&a.bundle&&b.bundle&&a.bundle.id&&a.bundle.id===b.bundle.id);
 function teacherClash(tid,r,asAsst){
   const ds=new Set(asAsst?aDaysOf(r):classDays(r)); if(r.ts==null) return [];
@@ -454,7 +456,7 @@ function gateReason(r){
 function conflictsFor(instId,row,asAsst){
   const days=new Set(asAsst?aDaysOf(row):classDays(row)), out=[]; if(row.ts==null) return out;
   for(const x of S.rows.concat(S.extBusy||[])){
-    if(x===row||sameBun(x,row)||(x.inst!==instId&&x.asst!==instId)||x.ts==null||x.status==='cancel') continue;
+    if(x===row||sameBun(x,row)||sameCls(x,row)||(x.inst!==instId&&x.asst!==instId)||x.ts==null||x.status==='cancel') continue;
     const ov=daysOfFor(x,instId).filter(d=>days.has(d)); if(!ov.length) continue;
     const buf=x.school===row.school?0:30, hard=x.ts<row.te&&row.ts<x.te, travel=!hard&&(x.ts<row.te+buf&&row.ts<x.te+buf);
     if(hard||travel) out.push({x,days:ov,hard,travel});
@@ -526,7 +528,7 @@ function issues(r){
   if(r.reopen) out.push({lv:'warn',t:'학교에 수정 요청 중 (다시 제출 대기)'});
   if((r.adminEdits||[]).some(a=>!a.seen)) out.push({lv:'info',t:'호서대 수정 내용 학교 확인 전'});
   const ol=(r.offLog||[]).filter(x=>r.sc.off.includes(x.d)); if(ol.length) out.push({lv:ol.some(x=>!x.aSeen)?'crit':'info',t:`학교 휴강 알림: ${ol.map(x=>md(x.d)+(x.tSeen?' 강사 확인':'')).join(', ')}${ol.some(x=>!x.aSeen)?' · 처리 전':''}`});
-  if(r.inst){ const c=conflictsFor(r.inst,r); if(c.some(x=>x.hard)) out.push({lv:'crit',t:'강사 일정 겹침'}); else if(c.length) out.push({lv:'warn',t:'강사 이동시간 30분 미만'}); }
+  if(r.inst){ const c=conflictsFor(r.inst,r); if(c.some(x=>x.hard)) out.push({lv:'crit',t:'강사 일정 겹침: '+c.filter(x=>x.hard).map(x=>`${shortSch(x.x.school)} ${x.x.ext2?(x.x.room||''):clsName(x.x)}${x.x.bizName?' ('+x.x.bizName+')':''}`).join(', ')}); else if(c.length) out.push({lv:'warn',t:'강사 이동시간 30분 미만'}); }
   return out;
 }
 const worst = list => list.some(i=>i.lv==='crit')?'crit':list.some(i=>i.lv==='warn')?'warn':list.length?'info':'';

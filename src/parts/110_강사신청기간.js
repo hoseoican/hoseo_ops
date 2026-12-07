@@ -70,9 +70,13 @@ function applyWinPanel(){ const w=awObj(), {st}=applyState(), ro=!!S.adminOrg, e
 /* 검토 · 매칭 학급 표: 현황 표처럼 정리, 행을 누르면 오른쪽 서랍에 수업 정보 · 신청 강사 */
 const MST = [['','전체',()=>true],['rev','검토 대기',r=>toReview(r)],['open','공개 전',r=>toOpen(r)],['recruit','모집 중',r=>r.status==='recruit'],['noinst','강사 미정',r=>['fixed','recruit'].includes(r.status)&&canAssign(r)&&!r.inst],['apps','신청 있음',r=>r.apps.length>0&&r.status!=='final'],['tent','가배치',r=>r.inst&&r.status!=='final'],['final','배치 확정',r=>r.status==='final'],['blocked','진행 불가',r=>['confirmed','proposed','fixed','recruit'].includes(r.status)&&!gate(r)],['bun','묶음',r=>!!r.bundle]];
 /* 한 화면 배치: 신청 강사 칩을 눌러 바로 가배치/해제. 겹침은 그 강사의 다른 배정(확정·가배치) 기준 */
+/* 상태 칸 경고: 위험(crit) 항목을 실제 사유로 짧게(조건 미충족은 따로 표시하므로 뺌), 마우스를 올리면 전체 */
+function critLine(r,condShown){ const ci=issues(r).filter(i=>i.lv==='crit'&&!(condShown&&/조건 미충족/.test(i.t))); if(!ci.length) return '';
+  const lb=x=>/^강사 일정 겹침/.test(x.t)?'일정 겹침':x.t.split(':')[0].split(' · ')[0];
+  return `<div class="small lv-crit" title="${esc(ci.map(x=>x.t).join('\n'))}" style="cursor:help">${esc([...new Set(ci.map(lb))].join(' · '))}</div>`; }
 function asgIndex(){ const byInst=new Map(), dc=new Map(); S.rows.concat(S.extBusy||[]).forEach(r=>{ if(r.inst&&r.status!=='cancel'){ if(!byInst.has(r.inst)) byInst.set(r.inst,[]); byInst.get(r.inst).push(r); } });
   const days=r=>{ if(!dc.has(r.id)) dc.set(r.id,new Set(classDays(r))); return dc.get(r.id); };
-  const clash=(r,tid)=>{ let k=''; (byInst.get(tid)||[]).forEach(x=>{ if(x.id===r.id||(r.bundle&&x.bundle&&x.bundle.id===r.bundle.id)||x.ts==null||r.ts==null||!(x.ts<r.te&&r.ts<x.te)) return; const dx=days(x); if(![...days(r)].some(d=>dx.has(d))) return; if(x.status==='final') k='fin'; else if(!k) k='tent'; }); return k; };
+  const clash=(r,tid)=>{ let k=''; (byInst.get(tid)||[]).forEach(x=>{ if(x.id===r.id||sameCls(x,r)||(r.bundle&&x.bundle&&x.bundle.id===r.bundle.id)||x.ts==null||r.ts==null||!(x.ts<r.te&&r.ts<x.te)) return; const dx=days(x); if(![...days(r)].some(d=>dx.has(d))) return; if(x.status==='final') k='fin'; else if(!k) k='tent'; }); return k; };
   return {byInst,clash}; }
 function asgChip(r,tid,ix,label,extra){ const mine=r.inst===tid, fin=r.status==='final', cl=mine?'':ix.clash(r,tid), t=S.instructors.find(x=>x.id===tid)||{}, inF=tFits(t,r);
   const st=mine?(fin?'fin':'tent'):r.inst?'other':'open', dis=fin||!canAssign(r)||cl==='fin';
@@ -131,7 +135,7 @@ function matchTable(all,opt){
         const sr=sibRows(r).filter(x=>canAssign(x)&&x.status!=='final');
         return `${own.length>=1?`<div class="cmpl">신청 ${own.length}명 · <button class="lnk ${S.ui.mCmp===r.id?'on':''}" data-act="mcmp" data-id="${r.id}">${S.ui.mCmp===r.id?'닫기':own.length===1?'정보 보기':'비교'}</button></div>`:''}<div class="achips">${own.map(tid=>`<span class="achip-g">${asgChip(r,tid,ix,esc(instName(tid)))}${sr.map(x=>`<button class="amove ${x.inst===tid?'on':''}" data-act="qasg" data-id="${x.id}" data-t="${tid}" title="${x.inst===tid?`${esc(sibLetter(x))} 가배치 해제`:`같은 시간 분반 ${esc(sibLetter(x))}에 이 강사로 가배치`}">${x.inst===tid?'✓':'→'}${esc(sibLetter(x))}</button>`).join('')}</span>`).join('')}</div>`; })()}</td>
       <td class="nowrap" data-l="주강사">${r.inst?`${esc(instName(r.inst))}${r.status!=='final'?' <span class="chip warn">가배치</span>':''}`:r.wish&&r.status!=='final'?`<span class="muted small">${esc(orgShort(r.wish.by||orgOfRow(r)))} 희망: ${esc(r.wish.name||instName(r.wish.tid))}</span>`:'<span class="muted">미정</span>'}${asstCell(r)}</td>
-      <td data-l="상태">${stPill(r.status)}${grChip(r)?`<div>${grChip(r)}</div>`:''}${r.status==='final'&&r.schPend?'<div class="small lv-warn">학교 미공개</div>':''}${!g&&r.status!=='wait'?'<div class="small lv-crit">조건 미충족</div>':''}${worst(issues(r))==='crit'&&r.inst?'<div class="small lv-crit">일정 겹침</div>':''}</td></tr>${S.ui.mCmp===r.id?mCmpRow(r):''}`; }).join('')||`<tr><td colspan="12" class="muted">${all.length?'조건에 맞는 학급이 없습니다.':'아직 학교 확인이 끝난 학급이 없습니다.'}</td></tr>`}
+      <td data-l="상태">${stPill(r.status)}${grChip(r)?`<div>${grChip(r)}</div>`:''}${r.status==='final'&&r.schPend?'<div class="small lv-warn">학교 미공개</div>':''}${!g&&r.status!=='wait'?'<div class="small lv-crit">조건 미충족</div>':''}${critLine(r,!g)}</td></tr>${S.ui.mCmp===r.id?mCmpRow(r):''}`; }).join('')||`<tr><td colspan="12" class="muted">${all.length?'조건에 맞는 학급이 없습니다.':'아직 학교 확인이 끝난 학급이 없습니다.'}</td></tr>`}
    </tbody></table></div>`}</div>`; }
 /* 신청자 비교: 표 맨 아래가 아니라 그 학급 바로 밑 줄에 펼침 */
 function mCmpRow(r){ const ids=r.apps.map(a=>a.tid); if(r.inst&&!ids.includes(r.inst)) ids.push(r.inst); const h=tCompareHtml2(r, ids, 'main'); return h?`<tr class="cmprow"><td colspan="12" style="padding:6px 8px 12px;background:var(--sunk)">${h}</td></tr>`:''; }
