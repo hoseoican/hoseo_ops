@@ -65,9 +65,15 @@ function ivImpParse(buf,file){ const wb=XLSX.read(buf,{type:'array'}), aoa=XLSX.
   const T=S.instructors.filter(t=>!t.asstOnly), list=[];
   aoa.slice(hr+1).forEach((r,k)=>{ const nm=String(r[ci.name]||'').trim(); if(!nm||/예시/.test(String(r[ci.memo]||''))&&nm==='김하늘') return;
     const ph=ci.phone>=0?digits(r[ci.phone]):'', items=itc.map(c=>c>=0&&r[c]!==''?+r[c]||0:''), tt=ci.total>=0&&r[ci.total]!==''?+r[ci.total]||0:items.reduce((a,b)=>a+(+b||0),0);
-    let t=ph?T.find(x=>phonesOf(x.phone).includes(ph)):null, warn=''; if(t&&normName(t.name)!==normName(nm)) warn=`명단 이름 ${t.name}`; if(!t){ const byN=T.filter(x=>normName(x.name)===normName(nm)); if(byN.length===1){ t=byN[0]; warn=ph?'휴대폰 다름 · 이름으로 찾음':'이름으로 찾음'; } }
+    /* 이름과 휴대폰이 둘 다 맞아야 「일치」. 하나만 맞으면 「확인 필요」로 두고 처음엔 등록에서 뺌(직접 체크하면 등록) */
+    const byP=ph?T.filter(x=>phonesOf(x.phone).includes(ph)):[], both=byP.find(x=>normName(x.name)===normName(nm)), byN=T.filter(x=>normName(x.name)===normName(nm));
+    let t=null, warn='', mt='none';
+    if(both){ t=both; mt='ok'; }
+    else if(byP.length===1){ t=byP[0]; mt='phone'; warn=`휴대폰은 같지만 이름이 다름 (명단: ${t.name})`; }
+    else if(byN.length===1){ t=byN[0]; mt='name'; warn=ph?`이름은 같지만 휴대폰이 다름 (명단: ${t.phone||'없음'})`:'엑셀에 휴대폰이 없어 이름으로만 찾음'; }
+    else if(byN.length>1){ warn=`같은 이름 ${byN.length}명 · 휴대폰으로 구분 못 함`; }
     let org=ivOrgFix(ci.org>=0?r[ci.org]:'')||ivMyOrg(), err=''; if(S.adminOrg&&org!==S.adminOrg) err='다른 대학 점수';
-    list.push({k,name:nm,phone:ph,tid:t?t.id:'',tname:t?t.name:'',warn,err,date:ivDateOf(r[ci.date]),org,judge:String(r[ci.judge]||'').trim(),pos:ci.pos>=0?String(r[ci.pos]||'').trim():'',items,total:tt,memo:String(r[ci.memo]||'').trim(),form:F.name}); });
+    list.push({k,name:nm,phone:ph,tid:t?t.id:'',tname:t?t.name:'',tphone:t?(t.phone||''):'',mt,on:mt==='ok'&&!err,warn,err,date:ivDateOf(r[ci.date]),org,judge:String(r[ci.judge]||'').trim(),pos:ci.pos>=0?String(r[ci.pos]||'').trim():'',items,total:tt,memo:String(r[ci.memo]||'').trim(),form:F.name}); });
   if(!list.length) throw new Error('읽을 줄이 없습니다.');
   return {file,list}; }
 function ivImpSave(L){ const P=L.map(x=>({tid:x.tid,src:x.src||'import',org:x.org,date:x.date,judge:x.judge,pos:x.pos||'',items:x.items,total:x.total,memo:x.memo,form:x.form,by:ivJudge(),id:x.id}));
@@ -75,10 +81,16 @@ function ivImpSave(L){ const P=L.map(x=>({tid:x.tid,src:x.src||'import',org:x.or
   return run('adminIvScoreImport',ADMIN_KEY,P).then(d=>{ ivMergeInsts(d&&d.insts); toast(`면접 점수 ${(d&&d.n)||0}건을 등록했습니다`); render(); }).catch(e=>toast('등록하지 못했습니다: '+ivErr(e))); }
 function ivScoreView(){ const U=S.ui, T=S.instructors.filter(t=>!t.asstOnly), has=t=>!!tIvScore(t), f=U.ivSF||'no', q=String(U.ivSQ||'').trim(), I=U.ivImp;
   const L=T.filter(t=>f==='all'||(f==='no'?!has(t):has(t))).filter(t=>!q||[t.name,t.phone,t.region].join(' ').includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
-  const imp=I?(()=>{ const ok=I.list.filter(x=>x.tid&&!x.err); return `<div class="ivimp stack"><div class="row between"><b>엑셀 미리 보기 · ${esc(I.file)}</b><button class="btn sm" data-act="ivimpx">닫기</button></div>
-     <div class="small">${I.list.length}줄 · 등록 ${ok.length} · <span class="${I.list.length-ok.length?'lv-crit':'muted'}">못 찾음·제외 ${I.list.length-ok.length}</span></div>
-     <div class="tw" style="max-height:320px;overflow:auto"><table class="noenh"><thead><tr><th>엑셀 이름</th><th>휴대폰</th><th>명단 강사</th><th>면접일</th><th>기관</th><th>심사위원</th><th>합계</th></tr></thead><tbody>${I.list.map(x=>`<tr class="${x.tid&&!x.err?'':'muted'}"><td>${esc(x.name)}</td><td class="mono small">${esc(x.phone)}</td><td>${x.err?`<span class="lv-crit">${esc(x.err)}</span>`:x.tid?`${esc(x.tname)}${x.warn?` <span class="small lv-warn">${esc(x.warn)}</span>`:''}`:'<span class="lv-crit">명단에 없음</span>'}</td><td class="mono small">${esc(x.date)}</td><td class="small">${esc(orgShort(x.org))}</td><td>${esc(x.judge)}</td><td class="mono"><b>${esc(x.total)}</b></td></tr>`).join('')}</tbody></table></div>
-     <div class="row" style="gap:6px"><button class="btn pri" data-act="ivimpgo" ${ok.length?'':'disabled'}>${ok.length}건 등록</button><span class="small muted">명단에 없는 강사는 강사 명단에 먼저 등록하거나 면접 신청 · 합격 처리로 들어옵니다.</span></div></div>`; })():'';
+  const imp=I?(()=>{ const can=x=>x.tid&&!x.err, on=I.list.filter(x=>can(x)&&x.on), nOk=I.list.filter(x=>x.mt==='ok'&&!x.err).length, nChk=I.list.filter(x=>can(x)&&x.mt!=='ok').length, nNo=I.list.filter(x=>!can(x)).length, allOn=I.list.filter(can).every(x=>x.on);
+    const MT={ok:['일치','lv-ok'],phone:['확인 필요','lv-warn'],name:['확인 필요','lv-warn'],none:['명단에 없음','lv-crit']};
+    return `<div class="ivimp stack"><div class="row between"><b>엑셀 미리 보기 · ${esc(I.file)}</b><button class="btn sm" data-act="ivimpx">닫기</button></div>
+     <div class="small">${I.list.length}줄 · <span class="lv-ok">이름 · 휴대폰 일치 ${nOk}</span> · <span class="${nChk?'lv-warn':'muted'}">확인 필요 ${nChk}</span> · <span class="${nNo?'lv-crit':'muted'}">명단에 없음 · 제외 ${nNo}</span></div>
+     <div class="small muted">이름과 휴대폰이 둘 다 맞는 줄만 처음부터 체크됩니다. 「확인 필요」는 명단 강사가 맞는지 보고 직접 체크하세요. 이 강사 점수가 아니면 체크를 풀면 등록되지 않습니다.</div>
+     <div class="tw" style="max-height:360px;overflow:auto"><table class="noenh"><thead><tr><th style="width:30px"><input type="checkbox" data-act="ivimpall" ${allOn?'checked':''} aria-label="등록할 줄 모두 선택 · 해제"></th><th>대조</th><th>엑셀 이름 · 휴대폰</th><th>명단 강사 이름 · 휴대폰</th><th>면접일</th><th>기관</th><th>심사위원</th><th>합계</th></tr></thead><tbody>${I.list.map(x=>{ const m=x.err?['제외','lv-crit']:MT[x.mt]||MT.none;
+       return `<tr class="${can(x)&&x.on?'':'muted'}"><td><input type="checkbox" data-act="ivimpon" data-k="${x.k}" ${can(x)&&x.on?'checked':''} ${can(x)?'':'disabled'} aria-label="${esc(x.name)} 등록"></td><td class="nowrap"><span class="${m[1]}">${m[0]}</span></td><td>${esc(x.name)}<div class="mono small">${esc(x.phone||'휴대폰 없음')}</div></td>
+        <td>${x.err?`<span class="lv-crit">${esc(x.err)}</span>`:x.tid?`<b class="${normName(x.tname)===normName(x.name)?'':'lv-warn'}">${esc(x.tname)}</b><div class="mono small ${x.phone&&phonesOf(x.tphone).includes(x.phone)?'':'lv-warn'}">${esc(x.tphone||'휴대폰 없음')}</div>${x.warn?`<div class="small lv-warn">${esc(x.warn)}</div>`:''}`:`<span class="lv-crit">명단에 없음</span>${x.warn?`<div class="small muted">${esc(x.warn)}</div>`:''}`}</td>
+        <td class="mono small">${esc(x.date)}</td><td class="small">${esc(orgShort(x.org))}</td><td>${esc(x.judge)}</td><td class="mono"><b>${esc(x.total)}</b></td></tr>`; }).join('')}</tbody></table></div>
+     <div class="row" style="gap:6px"><button class="btn pri" data-act="ivimpgo" ${on.length?'':'disabled'}>체크한 ${on.length}건 점수 등록</button><span class="small muted">명단에 없는 강사는 강사 명단에 먼저 등록하거나 면접 신청 · 합격 처리로 들어옵니다.</span></div></div>`; })():'';
   return `<div class="panel stack"><div class="row between" style="gap:8px;flex-wrap:wrap"><h3>기존 강사 면접 점수</h3><div class="small">강사 명단 ${T.length}명 · 점수 있음 <b>${T.filter(has).length}</b> · 없음 <b class="lv-crit">${T.filter(t=>!has(t)).length}</b></div></div>
    <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" data-act="ivtplx">일괄 등록 양식 다운로드</button><label class="btn sm pri" for="ivs-file">엑셀 업로드</label><input id="ivs-file" type="file" accept=".xlsx,.xls,.csv" hidden><span class="small muted">열: 이름 · 휴대폰 · 면접일 · 기관 · 심사위원 · 직위 · 문항별 점수 · 합계 · 의견 (심사위원 한 명이 한 줄)</span></div>
    ${imp}
@@ -104,7 +116,10 @@ function ivSAct(a,el){ const U=S.ui, D=U.ivSc;
       U.ivSc=null; return true; }
     case 'ivtplx': ivTplX(); return false;
     case 'ivimpx': U.ivImp=null; return true;
-    case 'ivimpgo': { const I=U.ivImp; if(!I) return; const L=I.list.filter(x=>x.tid&&!x.err); ivImpSave(L).then(()=>{ U.ivImp=null; render(); }); return false; }
+    case 'ivimpon': { const I=U.ivImp; if(!I) return; const x=I.list.find(y=>String(y.k)===el.dataset.k); if(x&&x.tid&&!x.err) x.on=el.checked; return true; }
+    case 'ivimpall': { const I=U.ivImp; if(!I) return; I.list.forEach(x=>{ if(x.tid&&!x.err) x.on=el.checked; }); return true; }
+    case 'ivimpgo': { const I=U.ivImp; if(!I) return; const L=I.list.filter(x=>x.tid&&!x.err&&x.on); if(!L.length) return; const nc=L.filter(x=>x.mt!=='ok').length;
+      if(!confirm(`체크한 ${L.length}건의 면접 점수를 등록할까요?${nc?`\n이 중 ${nc}건은 이름이나 휴대폰이 명단과 다른 줄입니다. 맞는 강사인지 확인하셨나요?`:''}`)) return; el.disabled=true; el.textContent='점수 등록 중…'; ivImpSave(L).then(()=>{ U.ivImp=null; render(); }); return false; }
     case 'ivsf': U.ivSF=el.dataset.v; return true;
     case 'ivsdel': { const t=S.instructors.find(x=>x.id===el.dataset.t), e=t&&(t.ivScores||[]).find(z=>z.id===el.dataset.v); if(!e) return; if(!confirm(`${t.name} · ${e.date||''} ${e.judge||''} 면접 점수를 지울까요?`)) return;
       if(!kitOnGas()){ t.ivScores=t.ivScores.filter(z=>z.id!==e.id); try{ save(); }catch(_){} return true; }
