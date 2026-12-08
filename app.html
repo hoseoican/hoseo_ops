@@ -1364,6 +1364,9 @@ const nkl = s => nk(cleanPN(s)).replace(/[^0-9a-z가-힣+#]/g,'');
 const progLoose = name => { const k=nk(name), l=nkl(name); return S.programs.find(p=>p.key===k||(p.aliases||[]).includes(k)||nk(p.name)===k)||(l?S.programs.find(p=>nkl(p.name)===l||nkl(p.key)===l||(p.aliases||[]).some(a=>nkl(a)===l)):null); };
 /* 강사 분야: 호서대 프로그램의 분야와 짝지어 배치 가능 프로그램을 정합니다 */
 /* 분야 순서: 어디서든 분야별로 늘어놓을 때 이 순서 (창의과학 → 문화예술 → 체육 → 교과교육 → 기후환경 → 학교적응정서 → 인문사회, 나머지는 뒤) */
+/* 「늘봄」은 더 쓰지 않는 말: 늘봄학교 강사 · 늘봄 프로그램 → 앵커늘봄 강사 · 앵커늘봄 프로그램. 저장해 둔 안내 문구(S.ops)도 불러올 때 바꿈 */
+const nbWord = t => typeof t==='string' ? t.replace(/(?<!앵커)늘봄학교 (강사|프로그램)/g,'앵커늘봄 $1').replace(/(?<!앵커)늘봄 (프로그램|강사|운영현황)/g,'앵커늘봄 $1') : t;
+const nbDeep = o => Array.isArray(o) ? o.map(nbDeep) : (o && typeof o==='object') ? Object.fromEntries(Object.entries(o).map(([k,v])=>[k,nbDeep(v)])) : nbWord(o);
 const FIELD_ORD=['창의과학','문화예술','체육','교과교육','기후환경','학교적응','인문사회'];
 const fieldRank = f => { const t=String(f||'').replace(/[\s·・.,()]/g,''); const i=FIELD_ORD.findIndex(k=>t.startsWith(k)); return i<0?(t&&t!=='기타'&&t!=='분야없음'?90:99):i; };
 const fieldCmp = (a,b) => fieldRank(a)-fieldRank(b)||String(a||'').localeCompare(String(b||''),'ko');
@@ -2646,7 +2649,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.302';
+const LIB_VER = '11.303';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -3431,7 +3434,7 @@ function gcText(role){ const {A,w,st,rec,pre,link}=gcInfo(role), O=S.ops||{}, ki
   const by={}; L.forEach(r=>{ const k=shortSch(r.school); by[k]=(by[k]||0)+1; });
   const sch=Object.entries(by).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ko')).map(([k,n])=>`${k} ${n}`).join(', ');
   const out=[`[충남 1권역 앵커늘봄] ${season().name} ${kind} 배치 신청 안내${w.round?` (${w.round})`:''}`,'',
-   '안녕하세요, 강사님들.',`${season().name} 늘봄 프로그램 ${kind} 배치 신청을 ${st==='before'?'아래 기간에 받습니다':'받고 있습니다'}.`,'',
+   '안녕하세요, 강사님들.',`${season().name} 앵커늘봄 프로그램 ${kind} 배치 신청을 ${st==='before'?'아래 기간에 받습니다':'받고 있습니다'}.`,'',
    `■ 구분: ${kind}`,`■ 신청 기간: ${per}`,
    L.length?`■ 모집 학급: ${L.length}학급${Object.keys(by).length?` (학교 ${Object.keys(by).length}곳)`:''}${!rec.length&&pre.length?' · 공개 예정':''}`:'■ 모집 학급: 신청 링크에서 확인', sch?`  - ${sch}`:'','',
    `■ 신청 방법: 아래 ${kind} 신청 링크에 접속해 ${A?'로그인(처음이면 가입)':'로그인'}한 뒤 원하는 수업을 신청해 주세요.`, link||'(신청 링크: 웹앱 주소가 정해지면 들어갑니다)','',
@@ -6658,10 +6661,10 @@ function remindHtml(){
 }
 
 /* ---------- 학교별 배치 완료 메일 (운영 목록 엑셀 + 프로그램 계획안 첨부) ---------- */
-const RESULT_MAIL_DEFAULT = {subject:'[충남 1권역 앵커늘봄] {차수} 늘봄 프로그램 강사 배치 완료 안내 ({학교})', body:`{학교} {담당자} 선생님, 안녕하세요.
+const RESULT_MAIL_DEFAULT = {subject:'[충남 1권역 앵커늘봄] {차수} 앵커늘봄 프로그램 강사 배치 완료 안내 ({학교})', body:`{학교} {담당자} 선생님, 안녕하세요.
 충남 1권역 앵커늘봄 운영기관 호서대학교입니다.
 
-{차수} 늘봄 프로그램의 강사 배치가 모두 끝나 우리 학교 운영 내용을 안내드립니다.
+{차수} 앵커늘봄 프로그램의 강사 배치가 모두 끝나 우리 학교 운영 내용을 안내드립니다.
 
 [학급별 운영 내용]
 {학급목록}
@@ -6710,7 +6713,7 @@ function resultFill(tpl,sch){
 function resultMailOf(sch){
   const t=resultMailTpl(), c=S.contacts[sch]||{}, P=resultPlans(sch);
   return {to:c.email||'', name:c.name||'', subject:bizWords(resultFill(t.subject,sch)).replace(/\s+/g,' ').trim(), body:bizWords(resultFill(t.body,sch)).replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim(),
-    xlsxName:`${shortSch(sch)}_${season().name} 늘봄 운영현황.xlsx`, plans:P.plans, missing:P.missing};
+    xlsxName:`${shortSch(sch)}_${season().name} 앵커늘봄 운영현황.xlsx`, plans:P.plans, missing:P.missing};
 }
 function resultAoa(sch){
   const rs=resultRowsOf(sch), D=iso=>{ if(!iso) return ''; const [y,m,d]=iso.split('-').map(Number); return new Date(Date.UTC(y,m-1,d)); };
@@ -7236,15 +7239,15 @@ const MS_STL = {due:['안내 전','lv-crit'],chg:['다시 안내 필요','lv-cri
 const msDaysSince = iso => { const t=Date.parse(iso||''); return isNaN(t)?0:Math.max(0,Math.floor((Date.now()-t)/864e5)); };
 /* 문구: S.ops.ms[단계] = {sms, subj, mail}. 기본 문구에는 접속 링크와 확인 요청이 꼭 들어감 */
 const MS_DEF = {
-  fix:{sms:'[충남 1권역 앵커늘봄] {기관} {담당자} 담당자님, 안녕하세요.\n{시즌} 늘봄 프로그램 운영이 확정되었습니다.\n\n{수업목록}\n\n아래 링크에서 확정 내용을 보고 「확인했습니다」를 눌러 주세요.\n{접속링크}\n\n강사 배치가 끝나면 다시 안내드립니다. 강사 배치 이후에는 일정 변경이 어려울 수 있으니, 바꿔야 할 일정이 있으면 지금 알려 주세요.\n문의: {운영대학} {운영연락처}',
+  fix:{sms:'[충남 1권역 앵커늘봄] {기관} {담당자} 담당자님, 안녕하세요.\n{시즌} 앵커늘봄 프로그램 운영이 확정되었습니다.\n\n{수업목록}\n\n아래 링크에서 확정 내용을 보고 「확인했습니다」를 눌러 주세요.\n{접속링크}\n\n강사 배치가 끝나면 다시 안내드립니다. 강사 배치 이후에는 일정 변경이 어려울 수 있으니, 바꿔야 할 일정이 있으면 지금 알려 주세요.\n문의: {운영대학} {운영연락처}',
     subj:'[충남 1권역 앵커늘봄] {시즌} 운영 확정 안내 ({기관})',
-    mail:'{기관} {담당자} 담당자님, 안녕하세요.\n{시즌} 늘봄 프로그램 운영이 아래와 같이 확정되었습니다.\n\n{수업목록}\n\n아래 링크에서 확정 내용을 보고 「확인했습니다」를 눌러 주세요.\n{접속링크}\n\n강사 배치가 끝나면 다시 안내드립니다. 강사 배치 이후에는 일정 변경이 어려울 수 있으니, 바꿔야 할 일정이 있으면 지금 알려 주세요.\n기관에서 하실 일: {요청업무}\n\n문의: {운영대학} {운영연락처}'},
-  place:{sms:'[충남 1권역 앵커늘봄] {기관} {담당자} 담당자님, 안녕하세요.\n{시즌} 늘봄 프로그램 강사 배치가 완료되었습니다.\n\n{강사목록}\n\n강사 배치 이후에는 일정 변경이 어려울 수 있습니다. 강사 서류는 모이는 대로 메일로 보내 드리겠습니다.\n아래 링크에서 배치 내용을 보고 「확인했습니다」를 눌러 주세요.\n{접속링크}\n문의: {운영대학} {운영연락처}',
+    mail:'{기관} {담당자} 담당자님, 안녕하세요.\n{시즌} 앵커늘봄 프로그램 운영이 아래와 같이 확정되었습니다.\n\n{수업목록}\n\n아래 링크에서 확정 내용을 보고 「확인했습니다」를 눌러 주세요.\n{접속링크}\n\n강사 배치가 끝나면 다시 안내드립니다. 강사 배치 이후에는 일정 변경이 어려울 수 있으니, 바꿔야 할 일정이 있으면 지금 알려 주세요.\n기관에서 하실 일: {요청업무}\n\n문의: {운영대학} {운영연락처}'},
+  place:{sms:'[충남 1권역 앵커늘봄] {기관} {담당자} 담당자님, 안녕하세요.\n{시즌} 앵커늘봄 프로그램 강사 배치가 완료되었습니다.\n\n{강사목록}\n\n강사 배치 이후에는 일정 변경이 어려울 수 있습니다. 강사 서류는 모이는 대로 메일로 보내 드리겠습니다.\n아래 링크에서 배치 내용을 보고 「확인했습니다」를 눌러 주세요.\n{접속링크}\n문의: {운영대학} {운영연락처}',
     subj:'[충남 1권역 앵커늘봄] {시즌} 강사 배치 완료 안내 ({기관})',
-    mail:'{기관} {담당자} 담당자님, 안녕하세요.\n{시즌} 늘봄 프로그램 강사 배치가 완료되어 안내드립니다.\n\n{강사목록}\n\n강사 배치 이후에는 일정 변경이 어려울 수 있습니다. 강사 서류는 모이는 대로 메일로 보내 드리겠습니다.\n아래 링크에서 배치 내용을 보고 「확인했습니다」를 눌러 주세요.\n{접속링크}\n\n문의: {운영대학} {운영연락처}'},
-  cnt:{sms:'[충남 1권역 앵커늘봄] {기관} {담당자} 담당자님, 안녕하세요.\n{시즌} 늘봄 프로그램 운영을 앞두고 확정 인원 확인을 부탁드립니다.\n\n{수업목록}\n\n아래 링크에서 수업별 확정 인원을 학년별로 입력해 주세요. 인원 증빙과 교구재 준비 수량에 씁니다.\n{접속링크}\n문의: {운영대학} {운영연락처}',
+    mail:'{기관} {담당자} 담당자님, 안녕하세요.\n{시즌} 앵커늘봄 프로그램 강사 배치가 완료되어 안내드립니다.\n\n{강사목록}\n\n강사 배치 이후에는 일정 변경이 어려울 수 있습니다. 강사 서류는 모이는 대로 메일로 보내 드리겠습니다.\n아래 링크에서 배치 내용을 보고 「확인했습니다」를 눌러 주세요.\n{접속링크}\n\n문의: {운영대학} {운영연락처}'},
+  cnt:{sms:'[충남 1권역 앵커늘봄] {기관} {담당자} 담당자님, 안녕하세요.\n{시즌} 앵커늘봄 프로그램 운영을 앞두고 확정 인원 확인을 부탁드립니다.\n\n{수업목록}\n\n아래 링크에서 수업별 확정 인원을 학년별로 입력해 주세요. 인원 증빙과 교구재 준비 수량에 씁니다.\n{접속링크}\n문의: {운영대학} {운영연락처}',
     subj:'[충남 1권역 앵커늘봄] {시즌} 확정 인원 입력 요청 ({기관})',
-    mail:'{기관} {담당자} 담당자님, 안녕하세요.\n{시즌} 늘봄 프로그램 운영을 앞두고 확정 인원 확인을 부탁드립니다.\n\n{수업목록}\n\n처음에 입력하신 예상 인원이 아니라, 운영 직전 확정된 학생 수를 학년별로 입력해 주세요. 인원 증빙과 교구재 준비 수량에 씁니다.\n아래 링크에서 입력해 주세요.\n{접속링크}\n\n문의: {운영대학} {운영연락처}'},
+    mail:'{기관} {담당자} 담당자님, 안녕하세요.\n{시즌} 앵커늘봄 프로그램 운영을 앞두고 확정 인원 확인을 부탁드립니다.\n\n{수업목록}\n\n처음에 입력하신 예상 인원이 아니라, 운영 직전 확정된 학생 수를 학년별로 입력해 주세요. 인원 증빙과 교구재 준비 수량에 씁니다.\n아래 링크에서 입력해 주세요.\n{접속링크}\n\n문의: {운영대학} {운영연락처}'},
   docs:{sms:'[충남 1권역 앵커늘봄] {기관} {담당자} 담당자님, 안녕하세요.\n{기관}에 배치된 강사 {강사수}명의 강사 서류를 {발송일} 메일({받는메일})로 보내 드렸습니다.\n메일 내용을 참고하여 요청드린 업무({요청업무})를 확인해 주세요.\n아래 링크에서 「확인했습니다」를 눌러 주세요.\n{접속링크}\n문의: {운영대학} {운영연락처}',
     subj:'[충남 1권역 앵커늘봄] {시즌} 강사 서류 발송 안내 ({기관})',
     mail:'{기관} {담당자} 담당자님, 안녕하세요.\n{기관}에 배치된 강사 {강사수}명의 강사 서류를 {발송일} 메일로 보내 드렸습니다.\n메일 내용을 참고하여 요청드린 업무({요청업무})를 확인해 주세요.\n아래 링크에서 「확인했습니다」를 눌러 주세요.\n{접속링크}\n\n문의: {운영대학} {운영연락처}'} };
@@ -7416,9 +7419,9 @@ function msBanner(sch,rs,onlyCur){ const live=msLive(rs); if(!live.length) retur
    ${cur?`<div class="mscur">${body}${btns}</div>`:''}</div>`; }
 /* ===== 배치 완료 안내(문자 · 메일): 모든 학급 배치가 끝난 학교 담당자에게 학급별 강사명 · 연락처만 간단히. 자세한 내용은 학교 접속 링크로 =====
    문구는 S.ops.pdSms / pdSubj / pdMail (관리자 수정). 보낸 기록은 S.smsSent['pdone:sms|mail:시즌:학교'] */
-const PD_SMS_DEF='[충남 1권역 앵커늘봄] {학교} {담당자} 담당자님, 안녕하세요.\n{시즌} 늘봄 프로그램 강사 배치가 완료되었습니다.\n\n{강사목록}\n\n자세한 내용은 이전에 안내드린 학교 접속 링크에서 확인해 주세요.\n문의: 호서대 {운영담당자} {운영연락처}';
+const PD_SMS_DEF='[충남 1권역 앵커늘봄] {학교} {담당자} 담당자님, 안녕하세요.\n{시즌} 앵커늘봄 프로그램 강사 배치가 완료되었습니다.\n\n{강사목록}\n\n자세한 내용은 이전에 안내드린 학교 접속 링크에서 확인해 주세요.\n문의: 호서대 {운영담당자} {운영연락처}';
 const PD_SUBJ_DEF='[충남 1권역 앵커늘봄] {시즌} 강사 배치 완료 안내 ({학교})';
-const PD_MAIL_DEF='{학교} {담당자} 담당자님, 안녕하세요.\n{시즌} 늘봄 프로그램 강사 배치가 완료되어 안내드립니다.\n\n{강사목록}\n\n학급별 일정 등 자세한 내용은 이전에 안내드린 학교 접속 링크에서 확인해 주세요.\n{접속링크}\n\n문의: 호서대 {운영담당자} {운영연락처} {운영메일}';
+const PD_MAIL_DEF='{학교} {담당자} 담당자님, 안녕하세요.\n{시즌} 앵커늘봄 프로그램 강사 배치가 완료되어 안내드립니다.\n\n{강사목록}\n\n학급별 일정 등 자세한 내용은 이전에 안내드린 학교 접속 링크에서 확인해 주세요.\n{접속링크}\n\n문의: 호서대 {운영담당자} {운영연락처} {운영메일}';
 const PD_KEYS=['학교','담당자','시즌','강사목록','강사수','접속링크','운영담당자','운영연락처','운영메일'];
 const pdTpl = k => String((S.ops||{})[k]||({pdSms:PD_SMS_DEF,pdSubj:PD_SUBJ_DEF,pdMail:PD_MAIL_DEF})[k]);
 const pdKey = (w,sch) => `pdone:${w}:${curSK()}:${sch}`;
@@ -7741,7 +7744,7 @@ function joinPanel(){
  * 알람 기록은 기관 연락처(S.contacts[기관].alarm = [{at, st, by}])에 남김 · 문구는 S.ops.alarmTpl[단계] */
 const AL_ST = [['신청 전','al0','목록에는 있지만 접속 신청을 하지 않은 기관'],['승인 대기','al1','신청했고 운영기관 승인을 기다리는 기관'],['입력 전','al2','승인됐지만 수업(학급) 정보를 아직 고치지 않은 기관'],['입력 중','al3','일부 입력했지만 「확인 완료 제출」 전인 기관'],['제출 완료','al4','모든 수업(학급)을 제출한 기관']];
 const AL_TPL_DEF = {
-  0:'[충남 1권역 앵커늘봄] {기관} 담당자님, 안녕하세요. {차수} 늘봄 프로그램 운영을 위해 기관 담당자 접속 신청이 필요합니다. 아래 주소에서 기관과 담당자 정보를 입력해 신청해 주세요.\n{주소}\n문의: {문의}',
+  0:'[충남 1권역 앵커늘봄] {기관} 담당자님, 안녕하세요. {차수} 앵커늘봄 프로그램 운영을 위해 기관 담당자 접속 신청이 필요합니다. 아래 주소에서 기관과 담당자 정보를 입력해 신청해 주세요.\n{주소}\n문의: {문의}',
   2:'[충남 1권역 앵커늘봄] {기관} {담당자}님, 접속 승인이 완료되었습니다. 아래 주소로 들어오시면 우리 기관 페이지가 바로 열립니다. 수업별 운영 정보를 확인하고 「확인 완료 제출」까지 눌러 주세요.\n{주소}\n문의: {문의}',
   3:'[충남 1권역 앵커늘봄] {기관} {담당자}님, 입력하신 운영 정보는 임시 저장되어 있지만 아직 제출 전입니다. 아래 주소에서 남은 항목을 확인하고 「확인 완료 제출」을 눌러 주세요.\n{주소}\n문의: {문의}'};
 /* 문구는 사업별 기준정보(ops)에 따로 저장 · 기본 문구는 그 사업 이름으로 */
@@ -7901,8 +7904,8 @@ const instSmsJobs = kind => instSmsPicked(kind).map(x=>({key:`inst:${kind||'main
    - 보조강사: 보조 신청(aApps)이 있고, 어느 학급에도 배치되지 않은 강사
    - 신청한 학급 중 아직 결과가 안 난 곳(모집 중·미확정)이 있으면 「결과 대기」로 빼 둠(나중에 배치될 수 있음)
    - 문구는 관리자가 고칠 수 있음(S.ops.nsTpl / nsTplA) */
-const NS_TPL_DEF='[충남 1권역 앵커늘봄] {강사명} 강사님, 안녕하세요.\n{시즌} 늘봄 프로그램에 신청해 주셔서 감사합니다.\n아쉽게도 이번에는 신청하신 수업에 배치되지 않았습니다.\n\n[신청하신 수업]\n{신청수업}\n\n결원이 생기거나 추가 모집이 있으면 다시 안내드리겠습니다.\n문의: {문의처}';
-const NS_TPL_DEF_A='[충남 1권역 앵커늘봄] {강사명} 강사님, 안녕하세요.\n{시즌} 늘봄 프로그램 보조강사로 신청해 주셔서 감사합니다.\n아쉽게도 이번에는 신청하신 수업에 보조강사로 배치되지 않았습니다.\n\n[신청하신 수업]\n{신청수업}\n\n결원이 생기면 다시 안내드리겠습니다.\n문의: {문의처}';
+const NS_TPL_DEF='[충남 1권역 앵커늘봄] {강사명} 강사님, 안녕하세요.\n{시즌} 앵커늘봄 프로그램에 신청해 주셔서 감사합니다.\n아쉽게도 이번에는 신청하신 수업에 배치되지 않았습니다.\n\n[신청하신 수업]\n{신청수업}\n\n결원이 생기거나 추가 모집이 있으면 다시 안내드리겠습니다.\n문의: {문의처}';
+const NS_TPL_DEF_A='[충남 1권역 앵커늘봄] {강사명} 강사님, 안녕하세요.\n{시즌} 앵커늘봄 프로그램 보조강사로 신청해 주셔서 감사합니다.\n아쉽게도 이번에는 신청하신 수업에 보조강사로 배치되지 않았습니다.\n\n[신청하신 수업]\n{신청수업}\n\n결원이 생기면 다시 안내드리겠습니다.\n문의: {문의처}';
 const NS_KEYS=['강사명','시즌','신청수업','신청수','접속주소','문의처','담당자','담당자전화'];
 const nsTpl=k=>String(((S.ops||{})[k==='asst'?'nsTplA':'nsTpl'])||(k==='asst'?NS_TPL_DEF_A:NS_TPL_DEF));
 /* 최근 모집 기준: 주강사는 강사 배치 신청 기간, 보조강사는 보조 신청 기간의 시작 시각 이후 신청만 봄. 기간이 없으면 시즌 전체 */
@@ -7990,7 +7993,7 @@ function smsBrDlg(){ if(!S.ui.smsBrDlg) return '';
   </div></div></div>`; }
 /* 강사 안내 문자 문구: 관리자가 고칠 수 있음(S.ops.smsTpl). {이름표}는 강사·수업마다 채워짐 */
 const SMS_TPL_DEF={
-  body:'[충남 1권역 앵커늘봄] {강사명} 강사님, 안녕하세요.\n{시즌} 늘봄 프로그램 강사 배치가 확정되어 안내드립니다.\n\n{수업목록}\n전체 수업일과 학교 연락처는 강사 신청 페이지의 [내 신청 - 일정]에서 확인해 주세요.\n{접속주소}\n{서류안내}\n문의: {문의처}',
+  body:'[충남 1권역 앵커늘봄] {강사명} 강사님, 안녕하세요.\n{시즌} 앵커늘봄 프로그램 강사 배치가 확정되어 안내드립니다.\n\n{수업목록}\n전체 수업일과 학교 연락처는 강사 신청 페이지의 [내 신청 - 일정]에서 확인해 주세요.\n{접속주소}\n{서류안내}\n문의: {문의처}',
   item:'{번호}. {학교}{역할}\n- 프로그램: [{분야}] {프로그램}\n- 기간: {시작일} ~ {종료일}\n- 일시: 매주 {요일} {시간} (총 {횟수}회)\n'};
 const SMS_KEYS_BODY=['강사명','시즌','수업목록','수업수','접속주소','서류안내','문의처','담당자','담당자전화'];
 /* {문의처}: 그 사업 · 그 수업의 운영 담당자 연락처. 앵커늘봄 = 수업마다 운영 대학(호서대는 운영 담당자), 방학집중형 · 소외지역형 = 호서대학교 센터 + 그 사업 운영 담당자. 타대학 계정은 그 대학 담당자 */
@@ -8037,7 +8040,7 @@ function noDocs(t){ if(!DOC_RO.map||!t) return null; const byId=DOC_RO.byId||{};
 function docGuideText(kind){ const g=docGuide(); return String(g.text||'').replace(/\{안내링크\}/g,(kind==='asst'?g.asst:g.main)||''); }
 const SMS_KEYS_ITEM=['번호','학교','역할','분야','프로그램','시작일','종료일','요일','시간','횟수','운영대학','참여일','참여횟수'];
 const SMS_TPL_DEF_A={
-  body:'[충남 1권역 앵커늘봄] {강사명} 강사님, 안녕하세요.\n{시즌} 늘봄 프로그램 보조강사 배치가 확정되어 안내드립니다.\n\n{수업목록}\n전체 일정과 학교 연락처는 강사 신청 페이지의 [내 신청 - 일정]에서 확인해 주세요.\n{접속주소}\n{서류안내}\n문의: {문의처}',
+  body:'[충남 1권역 앵커늘봄] {강사명} 강사님, 안녕하세요.\n{시즌} 앵커늘봄 프로그램 보조강사 배치가 확정되어 안내드립니다.\n\n{수업목록}\n전체 일정과 학교 연락처는 강사 신청 페이지의 [내 신청 - 일정]에서 확인해 주세요.\n{접속주소}\n{서류안내}\n문의: {문의처}',
   item:'{번호}. {학교} (보조강사)\n- 프로그램: [{분야}] {프로그램}\n- 시간: {시간}\n- 참여일: {참여일} (총 {참여횟수}회)\n'};
 const smsTpl=k=>{ const g=(S.adminOrg&&orgNote('g:'))||{}; return k==='asst'?{...SMS_TPL_DEF_A,...(((S.ops||{}).smsTplA)||{}),...(g.smsTplA||{})}:({...SMS_TPL_DEF,...(((S.ops||{}).smsTpl)||{}),...(g.smsTpl||{})}); };
 const smsFill=(tpl,v)=>String(tpl).replace(/\{([^{}\s]+)\}/g,(m,k)=>Object.prototype.hasOwnProperty.call(v,k)?String(v[k]):m);
@@ -8951,7 +8954,7 @@ const IV_FORM_DEF = () => ({kind:'form',id:'ivf-anchor',name:'충남 앵커늘�
   {no:'①',t:'기본 자격',d:'관련 전공 또는 자격 보유',lv:[[10,'전공 및 자격증 모두 보유'],[7,'전공 또는 자격증 중 하나 보유'],[5,'유관 분야 경력 있음'],[3,'관련성 낮은 전공/자격'],[1,'무관']],qs:['해당 분야와 관련된 전공이나 자격증을 보유하고 계신가요?','(주활동 분야가 전공과 다를 경우) 이를 보완하기 위해 어떻게 역량을 개발해오셨는지 말씀해 주시겠어요?']},
   {no:'②',t:'교육 경력',d:'관련 교육 경력',lv:[[10,'5년 이상'],[7,'3~4년'],[5,'1~2년'],[3,'1년 미만'],[1,'없음']],qs:['교육 현장에서의 경력은 어느 정도 있으신가요?','(교육 경력이 없으시다면) 앞으로 교육 역량을 키우기 위해 어떤 준비를 하실 계획이신가요?','다른 분야에서 교육 쪽으로 전환하게 된 계기와 준비 과정을 말씀해 주시겠어요?']},
   {no:'③',t:'사전 서류 완성도',d:'이력서 서류 충실도(제공 양식 사용 여부)',lv:[[10,'양식 사용, 내용 구성 우수'],[7,'양식 사용, 내용 전반 양호'],[5,'양식 사용, 내용 전반 미흡'],[3,'양식 미사용, 일부 내용 미기재'],[1,'이력서 파일 누락']],qs:['이력서에서 본인의 강점이나 주요 경험을 드러내기 위해 신경 쓴 부분이 있다면 무엇인가요?','작성 과정에서 어려웠던 점이나 보완하고 싶은 부분이 있다면 무엇인가요?']},
-  {no:'④',t:'늘봄학교 이해도',d:'개념, 운영 구조, 교육 방향 이해',lv:[[10,'전반적 이해도 탁월'],[7,'이해도 높음'],[5,'기본 이해도'],[3,'부분적 이해'],[1,'이해 부족']],qs:['‘늘봄학교’의 운영 목적과 방향성에 대해 어떻게 이해하고 계신가요?','늘봄학교 강사로서 자신의 역할은 무엇이라 생각하시나요?']},
+  {no:'④',t:'늘봄학교 이해도',d:'개념, 운영 구조, 교육 방향 이해',lv:[[10,'전반적 이해도 탁월'],[7,'이해도 높음'],[5,'기본 이해도'],[3,'부분적 이해'],[1,'이해 부족']],qs:['‘늘봄학교’의 운영 목적과 방향성에 대해 어떻게 이해하고 계신가요?','앵커늘봄 강사로서 자신의 역할은 무엇이라 생각하시나요?']},
   {no:'⑤',t:'아동 발달 이해',d:'학년군별 특성과 반응 예측 이해',lv:[[10,'이해도 높고 응답 유연'],[7,'질문 대응 적절'],[5,'평균 수준'],[3,'일부 이해 부족'],[1,'무관심']],qs:['초등 저학년(1~2학년)의 발달 특성은 어떤 점이 중요한가요? 수업 시 어떤 점을 유의해야 한다고 보시나요?','저학년 학생들이 수업에 몰입하지 못할 때, 어떻게 반응을 유도하거나 집중을 이끌어내시나요?']},
   {no:'⑥',t:'안전관리 점검 및 대응 역량',d:'안전 위험 요소 인식 및 비상상황, 귀가 지도 대응 계획',lv:[[10,'인식 명확, 비상·귀가지도 적극 대응'],[7,'기본 대응 가능, 귀가지도 협조 의지 있음'],[5,'인식 있음, 대응 방안 다소 부족'],[3,'대응 소극적, 설명 부족'],[1,'인식 부족, 협조 곤란']],qs:['학교에서 1학년 귀가 지도를 요청할 경우, 어떻게 대응하시겠습니까?','비상상황 발생 시 어떻게 대응하실 계획인가요?']},
   {no:'⑦',t:'소통 역량',d:'학생·교직원·보호자와 소통 태도',lv:[[10,'공감적이고 원활한 소통'],[7,'명확한 소통'],[5,'무난한 태도'],[3,'다소 단절적'],[1,'소통 곤란/거부']],qs:['연락(카카오톡, 전화 등)에 대해 평소 어떻게 대응하고 계신가요?','보호자나 교직원이 운영 방식에 대해 문의하거나 피드백을 줄 경우, 어떻게 응대하시겠습니까?']},
@@ -11072,7 +11075,7 @@ document.addEventListener('click',async e=>{
       Z.train=T; S.tScore=Z; S.ui.trDraft=null; save(); toast(`연수 요건을 저장했습니다 · ${T.from?ymd(T.from):''} ~ ${T.to?ymd(T.to):''} · ${T.course||'전체'} 과정 ${T.need}차시`); break; }
     case 'tsmode': S.tScore={...tsSet(),train:{...tsSet().train,mode:el.dataset.v}}; break;
     case 'tsreset': S.tScore={...tsSet(),w:{...TS_DEF.w},pen:{...TS_DEF.pen},grade:{...TS_DEF.grade}}; toast('배점·감점·등급을 기본값으로 바꿨습니다'); break;
-    case 'trtpl': { const ws=XLSX.utils.aoa_to_sheet([['이름','연락처','연수명','이수일','차시','과정'],['홍길동','010-0000-0000','2026 늘봄 강사 공통과정 1차','2026-07-15',5,'공통']]); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'연수 이수'); saveXlsx(wb,'강사 연수 이수 명단 양식.xlsx'); return; }
+    case 'trtpl': { const ws=XLSX.utils.aoa_to_sheet([['이름','연락처','연수명','이수일','차시','과정'],['홍길동','010-0000-0000','2026 앵커늘봄 강사 공통과정 1차','2026-07-15',5,'공통']]); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'연수 이수'); saveXlsx(wb,'강사 연수 이수 명단 양식.xlsx'); return; }
     case 'trapply': { const P=S.ui.trPend; if(!P) return; let n=0, u=0; P.list.forEach(x=>{ if(!x.tid) return; const t=S.instructors.find(z=>z.id===x.tid); if(!t) return; const course=trCourseOf(P,x), L=t.trainings=t.trainings||[], z=L.find(z=>z.name===x.tname&&z.date===x.date);
         if(z){ if((+z.hours||0)!==x.hours||(z.course||'')!==course){ z.hours=x.hours; z.course=course; z.src='엑셀 '+P.file; z.at=now(); u++; } return; }
         L.push({id:'tr'+Date.now().toString(36)+n,date:x.date,name:x.tname,course,type:x.type||'',hours:x.hours,src:'엑셀 '+P.file,at:now()}); n++; }); P.list.forEach(x=>{ if(!x.tid||!x.sum) return; const t=S.instructors.find(z=>z.id===x.tid); t.trainSum={...x.sum,file:P.file,at:now()}; }); S.ui.trPend=null; toast(`연수 이력 ${n}건을 새로 넣고 ${u}건을 고쳤습니다`); break; }
@@ -11701,6 +11704,7 @@ function aUse(d, keepUi) {
   if (!keepUi && S && S.ui) S.ui.stLoaded = false;
   if ((!S.webAppUrl || /script\.google\.com/.test(S.webAppUrl)) && d.webAppUrl) S.webAppUrl = d.webAppUrl;
   snap();
+  if (!S.adminOrg && S.ops && typeof nbDeep === 'function') { const o2 = nbDeep(S.ops); if (JSON.stringify(o2) !== JSON.stringify(S.ops)) { S.ops = o2; save(); } }
   if (typeof csReapply === 'function') csReapply();
   if (!S.adminOrg && typeof fixPhonesAll === 'function' && (fixPhonesAll() + (typeof snapDatesAll === 'function' ? snapDatesAll() : 0) + (typeof fixRegionsAll === 'function' ? fixRegionsAll() : 0))) setTimeout(() => { if (typeof adminPersist === 'function') adminPersist(); }, 2500);
   if (!set.programs) { SETTING_KEYS.forEach(k => SAVED.set[k] = '"__first__"'); }
@@ -11843,7 +11847,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.302';
+const APP_VER = '11.303';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;

@@ -21,6 +21,9 @@ const nkl = s => nk(cleanPN(s)).replace(/[^0-9a-z가-힣+#]/g,'');
 const progLoose = name => { const k=nk(name), l=nkl(name); return S.programs.find(p=>p.key===k||(p.aliases||[]).includes(k)||nk(p.name)===k)||(l?S.programs.find(p=>nkl(p.name)===l||nkl(p.key)===l||(p.aliases||[]).some(a=>nkl(a)===l)):null); };
 /* 강사 분야: 호서대 프로그램의 분야와 짝지어 배치 가능 프로그램을 정합니다 */
 /* 분야 순서: 어디서든 분야별로 늘어놓을 때 이 순서 (창의과학 → 문화예술 → 체육 → 교과교육 → 기후환경 → 학교적응정서 → 인문사회, 나머지는 뒤) */
+/* 「늘봄」은 더 쓰지 않는 말: 늘봄학교 강사 · 늘봄 프로그램 → 앵커늘봄 강사 · 앵커늘봄 프로그램. 저장해 둔 안내 문구(S.ops)도 불러올 때 바꿈 */
+const nbWord = t => typeof t==='string' ? t.replace(/(?<!앵커)늘봄학교 (강사|프로그램)/g,'앵커늘봄 $1').replace(/(?<!앵커)늘봄 (프로그램|강사|운영현황)/g,'앵커늘봄 $1') : t;
+const nbDeep = o => Array.isArray(o) ? o.map(nbDeep) : (o && typeof o==='object') ? Object.fromEntries(Object.entries(o).map(([k,v])=>[k,nbDeep(v)])) : nbWord(o);
 const FIELD_ORD=['창의과학','문화예술','체육','교과교육','기후환경','학교적응','인문사회'];
 const fieldRank = f => { const t=String(f||'').replace(/[\s·・.,()]/g,''); const i=FIELD_ORD.findIndex(k=>t.startsWith(k)); return i<0?(t&&t!=='기타'&&t!=='분야없음'?90:99):i; };
 const fieldCmp = (a,b) => fieldRank(a)-fieldRank(b)||String(a||'').localeCompare(String(b||''),'ko');

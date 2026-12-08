@@ -212,6 +212,7 @@ function aUse(d, keepUi) {
   if (!keepUi && S && S.ui) S.ui.stLoaded = false;
   if ((!S.webAppUrl || /script\.google\.com/.test(S.webAppUrl)) && d.webAppUrl) S.webAppUrl = d.webAppUrl;
   snap();
+  if (!S.adminOrg && S.ops && typeof nbDeep === 'function') { const o2 = nbDeep(S.ops); if (JSON.stringify(o2) !== JSON.stringify(S.ops)) { S.ops = o2; save(); } }
   if (typeof csReapply === 'function') csReapply();
   if (!S.adminOrg && typeof fixPhonesAll === 'function' && (fixPhonesAll() + (typeof snapDatesAll === 'function' ? snapDatesAll() : 0) + (typeof fixRegionsAll === 'function' ? fixRegionsAll() : 0))) setTimeout(() => { if (typeof adminPersist === 'function') adminPersist(); }, 2500);
   if (!set.programs) { SETTING_KEYS.forEach(k => SAVED.set[k] = '"__first__"'); }
@@ -354,7 +355,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.302';
+const APP_VER = '11.303';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;

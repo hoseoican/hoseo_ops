@@ -1,8 +1,8 @@
 /* ---------- 학교별 배치 완료 메일 (운영 목록 엑셀 + 프로그램 계획안 첨부) ---------- */
-const RESULT_MAIL_DEFAULT = {subject:'[충남 1권역 앵커늘봄] {차수} 늘봄 프로그램 강사 배치 완료 안내 ({학교})', body:`{학교} {담당자} 선생님, 안녕하세요.
+const RESULT_MAIL_DEFAULT = {subject:'[충남 1권역 앵커늘봄] {차수} 앵커늘봄 프로그램 강사 배치 완료 안내 ({학교})', body:`{학교} {담당자} 선생님, 안녕하세요.
 충남 1권역 앵커늘봄 운영기관 호서대학교입니다.
 
-{차수} 늘봄 프로그램의 강사 배치가 모두 끝나 우리 학교 운영 내용을 안내드립니다.
+{차수} 앵커늘봄 프로그램의 강사 배치가 모두 끝나 우리 학교 운영 내용을 안내드립니다.
 
 [학급별 운영 내용]
 {학급목록}
@@ -51,7 +51,7 @@ function resultFill(tpl,sch){
 function resultMailOf(sch){
   const t=resultMailTpl(), c=S.contacts[sch]||{}, P=resultPlans(sch);
   return {to:c.email||'', name:c.name||'', subject:bizWords(resultFill(t.subject,sch)).replace(/\s+/g,' ').trim(), body:bizWords(resultFill(t.body,sch)).replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim(),
-    xlsxName:`${shortSch(sch)}_${season().name} 늘봄 운영현황.xlsx`, plans:P.plans, missing:P.missing};
+    xlsxName:`${shortSch(sch)}_${season().name} 앵커늘봄 운영현황.xlsx`, plans:P.plans, missing:P.missing};
 }
 function resultAoa(sch){
   const rs=resultRowsOf(sch), D=iso=>{ if(!iso) return ''; const [y,m,d]=iso.split('-').map(Number); return new Date(Date.UTC(y,m-1,d)); };

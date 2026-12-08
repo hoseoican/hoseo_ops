@@ -84,7 +84,7 @@ function gcText(role){ const {A,w,st,rec,pre,link}=gcInfo(role), O=S.ops||{}, ki
   const by={}; L.forEach(r=>{ const k=shortSch(r.school); by[k]=(by[k]||0)+1; });
   const sch=Object.entries(by).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ko')).map(([k,n])=>`${k} ${n}`).join(', ');
   const out=[`[충남 1권역 앵커늘봄] ${season().name} ${kind} 배치 신청 안내${w.round?` (${w.round})`:''}`,'',
-   '안녕하세요, 강사님들.',`${season().name} 늘봄 프로그램 ${kind} 배치 신청을 ${st==='before'?'아래 기간에 받습니다':'받고 있습니다'}.`,'',
+   '안녕하세요, 강사님들.',`${season().name} 앵커늘봄 프로그램 ${kind} 배치 신청을 ${st==='before'?'아래 기간에 받습니다':'받고 있습니다'}.`,'',
    `■ 구분: ${kind}`,`■ 신청 기간: ${per}`,
    L.length?`■ 모집 학급: ${L.length}학급${Object.keys(by).length?` (학교 ${Object.keys(by).length}곳)`:''}${!rec.length&&pre.length?' · 공개 예정':''}`:'■ 모집 학급: 신청 링크에서 확인', sch?`  - ${sch}`:'','',
    `■ 신청 방법: 아래 ${kind} 신청 링크에 접속해 ${A?'로그인(처음이면 가입)':'로그인'}한 뒤 원하는 수업을 신청해 주세요.`, link||'(신청 링크: 웹앱 주소가 정해지면 들어갑니다)','',
