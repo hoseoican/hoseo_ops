@@ -1248,6 +1248,27 @@ tr:first-child>td{border-top:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* 글자 키우기: PC 화면 전체를 10% 크게 (휴대폰은 화면 폭 때문에 그대로) */
 @media (min-width:900px){body{zoom:1.1}}
+/* 사전·사후 짝짓기 */
+.sv-ups{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.sv-up{display:flex;align-items:center;gap:10px;border:1px dashed var(--line);border-radius:var(--r);padding:10px 14px;cursor:pointer;font-size:13.5px;background:var(--surface)}
+.sv-up:hover{border-color:var(--accent-2)}.sv-up.has{border-style:solid}.sv-up .lnk{margin-left:auto}
+.sv-upl{font-weight:700;min-width:30px}
+.sv-files{margin:0 0 10px}.sv-files summary{cursor:pointer;color:var(--muted);padding:4px 0}.sv-files table{font-size:12.5px;margin-top:6px}.sv-files select{font-size:12.5px;padding:2px 6px}
+.sv-kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sv-kp>div{background:var(--sunk);border-radius:var(--r);padding:10px 14px;display:flex;flex-direction:column;gap:2px}
+.sv-kp span{font-size:12.5px;color:var(--muted)}.sv-kp b{font-size:21px;font-variant-numeric:tabular-nums}.sv-kp em{font-style:normal;font-size:12px;color:var(--muted)}
+.sv-list{display:flex;flex-direction:column;gap:8px;max-height:620px;overflow:auto;padding-right:2px}
+.sv-case{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;background:var(--surface)}
+.sv-case.done{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.sv-ch{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:13.5px;margin-bottom:6px}
+.sv-why{margin-left:auto;font-size:12.5px;color:var(--warn)}
+.sv-row{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 8px;border-radius:6px;font-size:13.5px;min-height:34px}
+.sv-row.sv-post{background:var(--sunk)}.sv-row.on{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.sv-lb{font-size:12px;color:var(--muted)}
+.sv-qs{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;letter-spacing:2px;color:var(--muted);margin-left:6px}
+.sv-foot{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:4px}
+.sv-act{gap:8px;justify-content:flex-end;align-items:center;margin-top:12px;flex-wrap:wrap}
+@media (max-width:720px){.sv-ups,.sv-kp{grid-template-columns:1fr 1fr}}
 </style>
 
 <style>
@@ -1691,7 +1712,7 @@ function defaultSettings(){
     seasons:[{k:'2026-1',name:'2026 1학기',link:''},{k:'2026-s',name:'2026 여름방학',link:''},{k:'2026-2',name:'2026 2학기',link:''},{k:'2026-w',name:'2026 겨울방학',link:WINTER_LINK}],
     season:'2026-w',retention:'해당 차수 운영 종료 후 1년',ops:{...DEFAULT_OPS},recruitLink:RECRUIT_LINK,addr:{...DEFAULT_ADDR},file:'',webAppUrl:'',joinMail:null,joinSms:null,activeOrgs:['호서대학교'],applyWin:{},asstWin:{},fileOut:'',kpi:{targets:{}},joinAutoMail:true,mailFromName:'충남 1권역 앵커늘봄(호서대학교)',mailReplyTo:'iniini@hoseo.edu',resultMail:null,tScore:null,applyWinOrg:null,outRules:null,formCfg:null,consCfg:null,consOrg:null,gongmun:null,consJudge:null,orgTabs:null};
 }
-const SETTING_KEYS=['programs','holidays','seasons','season','retention','ops','recruitLink','addr','file','webAppUrl','joinMail','joinSms','activeOrgs','joinAutoMail','joinMbAuto','bizKpi','mailFromName','mailReplyTo','resultMail','applyWin','asstWin','fileOut','kpi','tScore','applyWinOrg','outRules','formCfg','consCfg','consOrg','gongmun','consJudge','orgTabs','kitBudget'];
+const SETTING_KEYS=['programs','holidays','seasons','season','retention','ops','recruitLink','addr','file','webAppUrl','joinMail','joinSms','activeOrgs','joinAutoMail','joinMbAuto','bizKpi','mailFromName','mailReplyTo','resultMail','applyWin','asstWin','fileOut','kpi','tScore','applyWinOrg','outRules','formCfg','consCfg','consOrg','gongmun','consJudge','orgTabs','kitBudget','svPair'];
 /* 배정 취소: 강사가 직접 취소(by='강사')하거나 운영기관이 배치 취소(by='운영기관'). 기록은 학급에 남기고 그 강사의 신청은 지움 */
 function instCancel(r,tid,why,by){ const wasFinal=r.status==='final';
   (r.instCancels=r.instCancels||[]).push({tid,name:instName(tid),at:now(),why,by,wasFinal,prev:r.status,seen:by==='운영기관'});
@@ -2625,7 +2646,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.294';
+const LIB_VER = '11.295';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -3524,7 +3545,7 @@ function viewMatch(){
     else if(cur==='assign'){ const rs=M.filter(r=>['fixed','recruit'].includes(r.status)&&canAssign(r)&&r.status!=='cancel'); o.desc='신청 강사 이름을 누르면 가배치됩니다. 가배치는 운영기관에만 보입니다. 다른 기관에 배치를 맡기는 경우 「타기관 배치 요청 양식」을 프로그램별로 받아 보내고, 강사를 채워 받은 파일을 「타기관 배치 양식 올리기」로 올리면 한꺼번에 가배치됩니다.'; BA_RS=rs; o.acts=btn('badl','타기관 배치 요청 양식',!!S.ui.baDl,!rs.length)+`<label class="btn" for="ba-file" title="강사를 채워 받은 배치 요청 양식을 올립니다">타기관 배치 양식 올리기</label><input id="ba-file" type="file" accept=".xlsx,.xls,.csv" hidden>`+(wish?btn('wishall',`대학 희망대로 가배치 (${wish})`):'')+btn('auto','자동 추천',false,!unassigned)+btn('stgsw','확정할 학급 보기 →',!!ready&&!unassigned,!ready,`data-g="${G}" data-v="confirm"`); o.body=asgPanel()+baDlPanel()+(S.ui.ba?baPanel():'')+(rs.length?MT(rs):done()); }
     else if(cur==='confirm'){ o.desc='확정하면 강사 화면에 배치 결과가 공개됩니다.'; o.acts=btn('afask',S.ui.afAsk?'확정 창 닫기':`${ready}학급 배치 확정…`,true,!ready); o.body=(S.ui.afAsk?afPanel():'')+(ready?MT(afReady()):done()); }
     else if(cur==='school'){ o.title='기관 안내 · 확인'; o.desc='단계를 마칠 때마다 기관(학교 · 학교밖 센터)에 문자 · 메일로 안내하고, 기관이 링크에서 「확인했습니다」를 눌렀는지 봅니다. 강사 배치 안내 전에 배치 결과를 기관 화면에 공개해 주세요.'; o.acts=btn('spask',S.ui.spAsk?'공개 창 닫기':`${nSp}학급 기관 화면에 공개…`,!!nSp,!nSp); o.body=(S.ui.spAsk?spPanel():'')+msStageBody(); }
-    else if(cur==='docs'){ o.desc='수업이 끝난 학급마다 주강사가 낸 서류를 체크합니다. 미제출 1건마다 강사 평가 「서류 제출」에서 1점씩 빠집니다.'; o.body=cdPanel(fin); }
+    else if(cur==='docs'){ o.desc='수업이 끝난 학급마다 주강사가 낸 서류를 체크합니다. 미제출 1건마다 강사 평가 「서류 제출」에서 1점씩 빠집니다.'; const ck=u.cdTab||'chk'; o.body=`<div class="ssub" style="margin-bottom:12px">${[['chk','서류 제출 체크'],['pp','사전 · 사후 짝짓기']].map(([k,l])=>`<button class="${ck===k?'on':''}" data-act="cdtab" data-v="${k}">${l}</button>`).join('')}</div>`+(ck==='pp'?svPanel():cdPanel(fin)); }
     else if(cur==='teacher'){ const tk=u.tsTab||'placed'; o.title='강사 안내 · 확인'; o.desc='배치된 강사에게 배치 안내를, 신청했지만 배치되지 않은 강사에게 결과 안내를 보냅니다. 강사가 강사 페이지에서 「확인했습니다」를 눌렀는지 봅니다.';
       o.body=`<div class="ssub">${[['placed',`배치 안내 ${instSmsList().length}명`],['none',`미배치 안내 ${nsList('main').filter(x=>!x.wait).length}명`]].map(([k,l])=>`<button class="${tk===k?'on':''}" data-act="tstab" data-v="${k}">${l}</button>`).join('')}</div>`+(tk==='none'?nsPanel('main',true):instSmsBody('main')); }
   } else {
@@ -4767,6 +4788,172 @@ function tHead(t){
     <div class="row">${window.ON_PAGES&&window.DOCS_API?'<button class="btn sm pri" data-act="tdocs" title="센터에서 서류 제출을 요청했을 때 강사 서류를 내고 보완합니다">서류 제출</button>':''}<button class="btn sm" data-act="trefresh">새로 고침</button><button class="btn sm" data-act="tlogout">로그아웃</button></div></div>
     <div class="notice small" style="margin:6px 0 0"><b>안내</b> 주강사·보조강사 모두 배치 확정 이후 개인 사정으로 배치를 취소하면 향후 강사 배치에 영향이 있을 수 있습니다. 신청 전에 수업 일정을 꼭 확인해 주세요.</div>`; }
 function tOffBanner(t){ const n=tLive().filter(r=>fi(r)===t.id&&r.status!=='cancel').flatMap(r=>(r.offLog||[]).filter(x=>(r.sc.off||[]).includes(x.d)&&!x.tSeen)).length; return n?`<div class="notice bad row between"><span><b>학교 휴강 알림 ${n}건</b>을 아직 확인하지 않으셨습니다.</span><button class="btn sm pri" data-act="tgo" data-v="tmine">확인하러 가기</button></div>`:''; }
+/* ---------- 사전·사후 검사 짝짓기 ----------
+   사전 · 사후 응답 엑셀(구글폼 내려받기 · 스캔 판독본)을 올리면 학생별로 짝을 짓고 변화 분석 엑셀을 만듭니다.
+   자동 짝: 같은 분야 · 학교 · 프로그램 · 이름(앞 두 글자)이 사전과 사후에 한 명씩만 있을 때.
+   확인 필요: 같은 이름이 여럿 · 한 글자 · 가린 이름 · 빈 이름 · 비슷한 이름. 사람이 고르고, 고르지 않은 응답은 학생별 분석에서 뺌(평균에는 넣음).
+   저장: 고른 결과만 S.svPair[시기] = {사후 응답 표식: 사전 응답 표식 | '-'(짝 없음)}. 응답 자체는 저장하지 않으므로 엑셀을 다시 올리면 고른 결과가 그대로 이어짐. */
+const SV_FIELDS=['창의과학','문화예술','체육','교과교육','기후환경','학교적응정서','인문사회'];
+const SV_COMMON=['나는 여러 가지를 함께 배우면 재미있다.','나는 여러 가지 배운 것을 합쳐서 문제를 풀 수 있다.','나는 새롭고 특별한 생각을 할 수 있다.','나는 어려운 일을 끝까지 할 수 있다.','나는 친구와 이야기하며 생각을 나눌 수 있다.'];
+const SV_ITEMS={
+  '창의과학':['궁금한 게 있으면 알아내려고 노력한다.','활동을 시작 전에 무엇을 어떻게 할지 미리 생각할 수 있다.','새로운 내용을 배우는 것이 즐겁다.','과학이나 공학(컴퓨터, AI, 로봇 등)에 관심이 있다.','나는 배운 것을 생활에서 쓸 수 있다.'],
+  '문화예술':['나는 공연이나 작품을 보는 것이 재미있다.','나는 새로운 문화와 예술 활동에 관심이 있다.','나는 친구와 함께 여러 활동을 하면 즐겁다.','나는 내 생각을 다양한 방법으로 표현할 수 있다.','나는 예술 작품을 만들 때 실수해도 다시 해본다.'],
+  '체육':['나는 몸을 움직이는 것이 재미있다.','나는 친구들과 함께 공놀이, 줄넘기, 몸으로 표현하기 등을 하면 즐겁다.','나는 신체활동을 할 때 내가 할 수 있는 것보다 더 어려운 것에 도전한다.','나는 신체활동을 하고 나면 기분이 좋아진다.','나는 신체활동을 할 때 실수해도 다시 해본다.'],
+  '교과교육':['공부할 목표를 스스로 정할 수 있다.','틀린 부분을 고쳐서 다시 해 볼 수 있다.','배운 것을 사용해 새로운 문제를 해결할 수 있다.','배운 것을 다양한 방법(말·글·그림·만들기)으로 표현할 수 있다.','활동에 재미를 느끼고, 열심히 참여할 수 있다.'],
+  '기후환경(ESG)':['나는 에너지를 절약하는 방법을 알고 있다.','나는 환경을 지키기 위해 할 수 있는 일을 알고 있다.','환경을 지키는 방법을 글이나 그림으로 표현할 수 있다.','나는 환경을 지키는 일이 중요하다고 생각한다.','나는 환경 오염을 막고 싶다.'],
+  '기후환경(동물과 식물)':['나는 식물이나 동물을 키우고 싶다.','나는 동물과 식물을 소중하게 여긴다.','나는 동물을 돌보는 방법을 알고 있다.','나는 식물을 키우는 방법을 알고 있다.','동물이나 식물을 키우면 기분이 좋다.'],
+  '학교적응정서':['나는 내 기분을 잘 안다.','나는 장점이 많다.','학교에 있는 시간이 즐겁다.','학교에서 친구들과 사이좋게 지낸다.','학교에서 친구들과 함께 하는 활동이 재미있다.']};
+/* 문항 양식: 기후환경은 ESG 환경탐험대 양식과 동물과 식물 양식 두 가지 */
+const svForm = (field,progName) => field==='기후환경'?(/esg/i.test(String(progName||''))?'기후환경(ESG)':'기후환경(동물과 식물)'):field;
+let SV_D={pre:null,post:null};
+const svSea = () => (S.season||'')+'';
+const svSaved = () => ((S.svPair||{})[svSea()])||{};
+const svDec = () => ({...svSaved(),...(S.ui.svDraft||{})});
+const svFieldRank = f => { const i=SV_FIELDS.indexOf(f); return i<0?99:i; };
+
+/* 분야 찾기: 파일 이름 → 6번 문항 머리글 → 시스템 프로그램 분야 */
+function svFieldByName(t){ t=String(t||'').replace(/\s/g,''); const L=[['창의과학','창의과학'],['문화예술','문화예술'],['체육','체육'],['교과','교과교육'],['기후환경','기후환경'],['학교적응','학교적응정서'],['정서','학교적응정서'],['인문사회','인문사회']]; const h=L.find(([k])=>t.includes(k)); return h?h[1]:''; }
+function svFieldByItem(t){ t=String(t||'').replace(/[\s.\d]/g,''); if(t.length<4) return ''; for(const [f,L] of Object.entries(SV_ITEMS)){ if(L.some(x=>{ const y=x.replace(/[\s.]/g,''); return y.slice(0,8)===t.slice(0,8); })) return f.startsWith('기후환경')?'기후환경':f; } return ''; }
+function svFieldByProg(name){ const p=typeof progLoose==='function'?progLoose(name):null; const f=String((p&&p.field)||'').replace(/\s/g,''); return SV_FIELDS.find(x=>f.startsWith(x.slice(0,4)))||''; }
+
+/* 점수 칸: 1~5 정수만(「3.0」 「4점」 「2번」 허용). 확인불가 · 빈칸 · 소수는 무응답 */
+function svVal(v){ if(typeof v==='number') return Number.isInteger(v)&&v>=1&&v<=5?v:null; const m=String(v??'').trim().match(/^([1-5])(\.0+)?\s*(점|번)?$/); return m?+m[1]:null; }
+/* 이름: 앞 두 글자 기준. 가린 글자(* ○ ? ㅇ 같은 낱자) · 한 글자 · 빈칸은 따로 표시 */
+const SV_MASK=/[*＊○●◯?？×_xX]|[ㄱ-ㅎㅏ-ㅣ]/;
+function svNm(raw){ let t=String(raw??'').replace(/\s/g,''); if(/^(확인불가|판독불가|없음|none|null|-+)$/i.test(t)) t='';
+  if(!t||SV_MASK.test(t[0])) return {k:'',f:'',kind:'none',show:t||'(빈칸)'};
+  if(t.length===1) return {k:'',f:t,kind:'one',show:t};
+  if(SV_MASK.test(t[1])) return {k:'',f:t[0],kind:'mask',show:t};
+  return {k:t.slice(0,2),f:t[0],kind:'ok',show:t}; }
+const svSch = s => String(s||'').replace(/\s/g,'').replace(/초등학교$/,'초').replace(/^(천안|아산)(?=.{2,}$)/,'');
+const svPg = s => (typeof nkl==='function'?nkl(s):String(s||'').replace(/\s/g,'').toLowerCase())||String(s||'').replace(/\s/g,'');
+
+function svParse(buf,fname,side){ const wb=XLSX.read(buf,{type:'array'});
+  for(const sn of wb.SheetNames){ const A=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:''}); let hr=-1, ci=null;
+    for(let i=0;i<Math.min(12,A.length);i++){ const h=(A[i]||[]).map(c=>String(c).replace(/\s/g,'')); const s=h.findIndex(c=>/학교명?$/.test(c)&&c.length<=8&&!/원본|파일/.test(c)), p=h.findIndex(c=>/프로그램/.test(c)), n=h.findIndex(c=>/이름|학생명/.test(c)); if(s>=0&&p>=0&&n>=0){ hr=i; ci={s,p,n}; break; } }
+    if(hr<0) continue;
+    const H=A[hr], f0=svFieldByName(fname)||svFieldByItem(H[ci.n+6]), rows=[]; let skip=0;
+    for(let i=hr+1;i<A.length;i++){ const a=A[i]||[], sch=String(a[ci.s]??'').trim(), pg=String(a[ci.p]??'').trim();
+      if(!sch&&!pg) continue;
+      const q=Array.from({length:10},(_,j)=>svVal(a[ci.n+1+j]));
+      if(!sch||!pg||/^none$/i.test(pg)||/평균|요약|구분|합계|^\d+건$/.test(sch)||q.every(v=>v==null)){ skip++; continue; }
+      rows.push({sch,pg,raw:String(a[ci.n]??'').trim(),q,no:rows.length+1,field:f0||svFieldByProg(pg)||'기타'}); }
+    if(!rows.length) continue;
+    return {file:fname,sheet:sn,side,field:f0,rows,skip}; }
+  throw new Error(`「${fname}」에서 학교명 · 프로그램명 · 이름 머리글을 찾지 못했습니다`); }
+
+/* 응답 목록 만들기: 파일별 분야 고치기(S.ui.svFld[파일])를 반영하고 표식을 붙임 */
+function svRows(side){ const F=SV_D[side]; if(!F) return []; const ov=S.ui.svFld||{}, out=[], seen={};
+  F.forEach(x=>x.rows.forEach(r=>{ const field=ov[side+'|'+x.file]||r.field, nm=svNm(r.raw), base=[field,svSch(r.sch),svPg(r.pg),nm.show,r.q.map(v=>v||'0').join('')].join('|'); seen[base]=(seen[base]||0)+1;
+    out.push({...r,field,nm,side,file:x.file,ck:field+'|'+svSch(r.sch)+'|'+svPg(r.pg),sig:base+'|'+seen[base]}); }));
+  return out; }
+
+function svMatch(){ if(!SV_D.pre||!SV_D.post) return null; const pre=svRows('pre'), post=svRows('post'), dec=svDec();
+  /* 학급 맞추기: 프로그램 이름 표기가 달라 사후 학급이 사전에 없으면, 같은 분야 · 학교의 사전 학급이 하나뿐일 때 그 학급으로 봄 */
+  const preCk=new Set(pre.map(r=>r.ck));
+  post.forEach(r=>{ if(preCk.has(r.ck)) return; const head=r.ck.split('|').slice(0,2).join('|')+'|', c=[...preCk].filter(k=>k.startsWith(head)); if(c.length===1){ r.ck0=r.ck; r.ck=c[0]; } });
+  const byCk=new Map(), G=k=>{ if(!byCk.has(k)) byCk.set(k,{pre:[],post:[]}); return byCk.get(k); };
+  pre.forEach(r=>G(r.ck).pre.push(r)); post.forEach(r=>G(r.ck).post.push(r));
+  const pairs=[], cases=[], postOnly=[], used=new Set();
+  /* 1) 자동 짝 → 2) 남은 사후 응답마다 후보(같은 학급의 남은 사전 응답)를 모아 확인 필요로. 고른 결과(dec)는 확인 필요에만 적용 */
+  byCk.forEach(g=>{ const cnt=(L,k)=>L.filter(x=>x.nm.kind==='ok'&&x.nm.k===k).length, rest=[];
+    g.post.forEach(r=>{ if(r.nm.kind==='ok'&&cnt(g.pre,r.nm.k)===1&&cnt(g.post,r.nm.k)===1){ const p=g.pre.find(x=>x.nm.kind==='ok'&&x.nm.k===r.nm.k); used.add(p.sig); pairs.push({pre:p,post:r,how:'자동'}); } else rest.push(r); });
+    const F=g.pre.filter(p=>!used.has(p.sig)), allPostK=new Set(g.post.filter(x=>x.nm.kind==='ok').map(x=>x.nm.k));
+    rest.forEach(r=>{ const n=r.nm; let why='', C=[];
+      if(n.kind==='ok'){ C=F.filter(p=>p.nm.kind==='ok'&&p.nm.k===n.k); if(C.length) why=`같은 이름 사전 ${C.length}명 · 사후 ${cnt(rest,n.k)}명`; else { C=F.filter(p=>((p.nm.kind==='one'||p.nm.kind==='mask')&&p.nm.f===n.f)||p.nm.kind==='none'||(p.nm.kind==='ok'&&p.nm.f===n.f&&!allPostK.has(p.nm.k))); why='이름이 똑같은 사전 응답 없음'; } }
+      else if(n.kind==='none'){ C=F; why='사후 이름이 비어 있음'; }
+      else { C=F.filter(p=>p.nm.f===n.f||p.nm.kind==='none'); why=n.kind==='one'?'사후 이름이 한 글자':'사후 이름 일부를 가림'; }
+      if(C.length) cases.push({post:r,cand:C,why,pick:''}); else postOnly.push({r,why:'같은 학급에 맞는 사전 응답 없음'}); }); });
+  /* 고른 결과 적용: 한 사전 응답은 한 번만. 이미 다른 칸에서 고른 사전 응답이면 무시 */
+  cases.forEach(c=>{ const d=dec[c.post.sig]; if(!d) return; if(d==='-'){ c.pick='-'; return; } const p=c.cand.find(x=>x.sig===d); if(p&&!used.has(p.sig)){ used.add(p.sig); c.pick=d; pairs.push({pre:p,post:c.post,how:'직접'}); } });
+  const preOnly=pre.filter(p=>!used.has(p.sig));
+  return {pre,post,pairs,cases,postOnly,preOnly}; }
+
+/* ---------- 화면 ---------- */
+const svQs = q => q.map(v=>v||'·').join('');
+function svCaseHtml(c,i,taken){ const r=c.post, ch=c.pick||'';
+  return `<div class="sv-case${ch?' done':''}"><div class="sv-ch"><b>${esc(shortSch(r.sch))} · ${esc(r.pg)}</b><span class="small muted">${esc(r.field)}</span>${ch?'':`<span class="sv-why">${esc(c.why)}</span>`}</div>
+   <div class="sv-row sv-post"><span class="sv-lb">사후 ${r.no}번</span><span>${esc(r.nm.show)} <span class="sv-qs">${svQs(r.q)}</span>${ch==='-'?' <span class="small muted">짝 없음으로 정함</span>':''}</span><button class="btn sm${ch==='-'?' pri':''}" data-act="svpick" data-i="${i}" data-q="${ch==='-'?'':'-'}">${ch==='-'?'되돌리기':'짝 없음'}</button></div>
+   ${c.cand.map(p=>{ const on=ch===p.sig, busy=!on&&taken.has(p.sig); return `<div class="sv-row${on?' on':''}"><span class="sv-lb">사전 ${p.no}번</span><span>${esc(p.nm.show)} <span class="sv-qs">${svQs(p.q)}</span></span>${busy?'<span class="small muted">다른 학생과 짝</span>':`<button class="btn sm${on?' pri':''}" data-act="svpick" data-i="${i}" data-q="${on?'':esc(p.sig)}">${on?'짝 고름':'이 학생'}</button>`}</div>`; }).join('')}
+</div>`; }
+
+function svPanel(){ const U=S.ui, M=svMatch(), nf=side=>{ const F=SV_D[side]; return F?F.reduce((s,x)=>s+x.rows.length,0):0; };
+  const up=(side,l)=>{ const F=SV_D[side]; return `<label class="sv-up${F?' has':''}"><input type="file" id="svf-${side}" accept=".xlsx,.xls" multiple hidden><span class="sv-upl">${l}</span>${F?`<span>엑셀 ${F.length}개 · ${nf(side).toLocaleString('ko-KR')}명</span><span class="lnk small">다시 올리기</span>`:'<span class="muted">응답 엑셀 올리기 (여러 개 가능)</span>'}</label>`; };
+  const files=[...(SV_D.pre||[]),...(SV_D.post||[])], ov=U.svFld||{};
+  const fileList=files.length?`<details class="sv-files"${U.svFiles?' open':''} data-uiopen="svFiles"><summary class="small">읽은 파일 ${files.length}개</summary><table class="noenh"><thead><tr><th>구분</th><th>파일</th><th>분야</th><th>응답</th><th>건너뛴 줄</th></tr></thead><tbody>${files.map(x=>{ const k=x.side+'|'+x.file, f=ov[k]||x.field||''; return `<tr><td>${x.side==='pre'?'사전':'사후'}</td><td class="small">${esc(x.file)}</td><td><select class="sv-fld" data-k="${esc(k)}"><option value="">${x.field?esc(x.field)+' (자동)':'프로그램별 자동'}</option>${SV_FIELDS.map(v=>`<option ${ov[k]===v?'selected':''}>${v}</option>`).join('')}</select></td><td class="mono">${x.rows.length}</td><td class="mono muted">${x.skip||''}</td></tr>`; }).join('')}</tbody></table></details>`:'';
+  let body='';
+  if(!M) body=`<div class="sempty" style="padding:28px 0"><div class="small muted">${SV_D.pre?'사후 응답 엑셀을 올리면 짝을 짓습니다.':SV_D.post?'사전 응답 엑셀을 올리면 짝을 짓습니다.':'사전 · 사후 응답 엑셀을 올려 주세요. 구글폼에서 내려받은 파일, 스캔 판독 파일 모두 읽습니다.'}</div></div>`;
+  else { const decided=M.cases.filter(c=>c.pick), left=M.cases.length-decided.length, man=M.pairs.filter(p=>p.how==='직접').length, fv=U.svF||'', view=U.svV||'left';
+    const fs=SV_FIELDS.filter(f=>M.cases.some(c=>c.post.field===f)), taken=new Set(M.cases.map(c=>c.pick).filter(v=>v&&v!=='-'));
+    const L=M.cases.map((c,i)=>({c,i})).filter(({c})=>(!fv||c.post.field===fv)&&(view==='done'?!!c.pick:!c.pick)).sort((a,b)=>svFieldRank(a.c.post.field)-svFieldRank(b.c.post.field)||a.c.post.sch.localeCompare(b.c.post.sch,'ko'));
+    const nDraft=Object.keys(U.svDraft||{}).length, sv=U.svSaving;
+    body=`<div class="sv-kp"><div><span>짝 지음</span><b>${M.pairs.length.toLocaleString('ko-KR')}</b>${man?`<em>직접 고름 ${man}</em>`:''}</div><div><span>확인 필요</span><b class="${left?'lv-warn':''}">${left}</b>${decided.length?`<em>고름 ${decided.length}</em>`:''}</div><div><span>사전만 있음</span><b>${M.preOnly.length}</b></div><div><span>사후만 있음</span><b>${M.postOnly.length+M.cases.filter(c=>c.pick==='-').length}</b></div></div>
+     <div class="row" style="gap:10px;flex-wrap:wrap;margin:12px 0 8px;align-items:center"><div class="fchips"><button class="fchip ${view==='left'?'on':''}" data-act="svv" data-v="left">확인 필요 <em>${left}</em></button><button class="fchip ${view==='done'?'on':''}" data-act="svv" data-v="done">고른 것 <em>${decided.length}</em></button></div>
+      ${fs.length>1?`<div class="fchips"><button class="fchip ${!fv?'on':''}" data-act="svf" data-v="">전체 분야</button>${fs.map(f=>`<button class="fchip ${fv===f?'on':''}" data-act="svf" data-v="${f}">${f} <em>${M.cases.filter(c=>c.post.field===f&&!c.pick).length}</em></button>`).join('')}</div>`:''}</div>
+     ${L.length?`<div class="sv-list">${L.map(({c,i})=>svCaseHtml(c,i,taken)).join('')}</div>`:`<div class="small muted" style="padding:14px 2px">${view==='done'?'아직 고른 것이 없습니다.':'확인할 응답이 없습니다.'}</div>`}
+     <div class="row sv-act"><span class="small muted" style="margin-right:auto">${left?`확인 필요 ${left}건은 고르지 않으면 학생별 분석에서 빠지고 평균에는 들어갑니다.`:''}${nDraft?` 저장하지 않은 선택 ${nDraft}건`:''}</span>
+      <button class="btn" data-act="svxls"><span>변화 분석 엑셀</span></button><button class="btn pri" data-act="svsave" ${sv==='busy'?'disabled':''}>${sv==='busy'?'저장 중…':sv==='ok'?'저장 완료':'짝 결과 저장'}</button></div>`; }
+  return `<div class="sv-ups">${up('pre','사전')}${up('post','사후')}</div>${fileList}${body}`; }
+
+/* ---------- 통계 ---------- */
+const svAvg = L => { const v=L.filter(x=>x!=null); return v.length?v.reduce((s,x)=>s+x,0)/v.length:null; };
+const svP = p => p==null||!isFinite(p)?'':p<0.001?'<0.001':Math.round(p*1000)/1000;
+const svR = (x,n) => x==null||!isFinite(x)?'':Math.round(x*Math.pow(10,n||2))/Math.pow(10,n||2);
+function svBetacf(a,b,x){ let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap; if(Math.abs(d)<1e-30) d=1e-30; d=1/d; let h=d;
+  for(let m=1;m<=200;m++){ const m2=2*m; let aa=m*(b-m)*x/((qam+m2)*(a+m2)); d=1+aa*d; if(Math.abs(d)<1e-30) d=1e-30; c=1+aa/c; if(Math.abs(c)<1e-30) c=1e-30; d=1/d; h*=d*c;
+    aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2)); d=1+aa*d; if(Math.abs(d)<1e-30) d=1e-30; c=1+aa/c; if(Math.abs(c)<1e-30) c=1e-30; d=1/d; const del=d*c; h*=del; if(Math.abs(del-1)<3e-12) break; }
+  return h; }
+function svLnGamma(z){ const g=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5]; let x=z,y=z,t=x+5.5; t-=(x+0.5)*Math.log(t); let s=1.000000000190015; for(const c of g) s+=c/++y; return -t+Math.log(2.5066282746310005*s/x); }
+function svIbeta(a,b,x){ if(x<=0) return 0; if(x>=1) return 1; const bt=Math.exp(svLnGamma(a+b)-svLnGamma(a)-svLnGamma(b)+a*Math.log(x)+b*Math.log(1-x)); return x<(a+1)/(a+b+2)?bt*svBetacf(a,b,x)/a:1-bt*svBetacf(b,a,1-x)/b; }
+/* 대응표본 t 검정: 차이(사후-사전) 목록 → {n, 평균 차, t, p(양측), 효과크기 d} */
+function svT(D){ const n=D.length; if(n<2) return {n,md:n?D[0]:null,t:null,p:null,d:null}; const md=D.reduce((s,x)=>s+x,0)/n, sd=Math.sqrt(D.reduce((s,x)=>s+(x-md)*(x-md),0)/(n-1));
+  if(!sd) return {n,md,t:null,p:md?0:1,d:null}; const t=md/(sd/Math.sqrt(n)), df=n-1; return {n,md,t,p:svIbeta(df/2,0.5,df/(df+t*t)),d:md/sd}; }
+
+async function svXlsx(){ const M=svMatch(); if(!M){ toast('사전 · 사후 엑셀을 모두 올려 주세요'); return; }
+  const P=M.pairs, part=(q,a,b)=>svAvg(q.slice(a,b));
+  const stu=P.map(x=>({...x,a0:part(x.pre.q,0,10),a1:part(x.post.q,0,10),c0:part(x.pre.q,0,5),c1:part(x.post.q,0,5),f0:part(x.pre.q,5,10),f1:part(x.post.q,5,10)}));
+  const dif=(L,a,b)=>L.filter(x=>x[a]!=null&&x[b]!=null).map(x=>x[b]-x[a]);
+  const rowOf=(L,preAll,postAll)=>{ const T=svT(dif(L,'a0','a1')); return [L.length,svR(svAvg(L.map(x=>x.a0))),svR(svAvg(L.map(x=>x.a1))),svR(T.md),svR(svAvg(dif(L,'c0','c1'))),svR(svAvg(dif(L,'f0','f1'))),svR(T.t),svP(T.p),svR(T.d),preAll.length,postAll.length,svR(svAvg(preAll.map(r=>svAvg(r.q)))),svR(svAvg(postAll.map(r=>svAvg(r.q))))]; };
+  const HD=['짝(명)','사전 평균','사후 평균','변화','공통 문항(1~5) 변화','분야 문항(6~10) 변화','t','p','효과크기 d','사전 응답(전체)','사후 응답(전체)','사전 평균(전체)','사후 평균(전체)'];
+  const fields=[...new Set([...M.pre,...M.post].map(r=>r.field))].sort((a,b)=>svFieldRank(a)-svFieldRank(b)||a.localeCompare(b,'ko'));
+  const s1=[['분야',...HD]]; fields.forEach(f=>s1.push([f,...rowOf(stu.filter(x=>x.post.field===f),M.pre.filter(r=>r.field===f),M.post.filter(r=>r.field===f))])); s1.push(['전체',...rowOf(stu,M.pre,M.post)]);
+  const pk=r=>r.field+'|'+svPg(r.pg), pn={}; [...M.pre,...M.post].forEach(r=>{ if(!pn[pk(r)]) pn[pk(r)]=r; });
+  const s2=[['분야','프로그램',...HD]]; Object.keys(pn).sort((a,b)=>svFieldRank(pn[a].field)-svFieldRank(pn[b].field)||pn[a].pg.localeCompare(pn[b].pg,'ko')).forEach(k=>s2.push([pn[k].field,pn[k].pg,...rowOf(stu.filter(x=>pk(x.pre)===k),M.pre.filter(r=>pk(r)===k),M.post.filter(r=>pk(r)===k))]));
+  const cn={}; [...M.pre,...M.post].forEach(r=>{ if(!cn[r.ck]) cn[r.ck]=r; });
+  const s3=[['분야','학교','프로그램','사전 응답','사후 응답','짝','사전 평균','사후 평균','변화']]; Object.keys(cn).sort((a,b)=>svFieldRank(cn[a].field)-svFieldRank(cn[b].field)||cn[a].sch.localeCompare(cn[b].sch,'ko')).forEach(k=>{ const L=stu.filter(x=>x.pre.ck===k), T=svT(dif(L,'a0','a1')); s3.push([cn[k].field,cn[k].sch,cn[k].pg,M.pre.filter(r=>r.ck===k).length,M.post.filter(r=>r.ck===k).length,L.length,svR(svAvg(L.map(x=>x.a0))),svR(svAvg(L.map(x=>x.a1))),svR(T.md)]); });
+  const s4=[['분야(양식)','문항','내용','짝(명)','사전 평균','사후 평균','변화','p']], forms=[...new Set(stu.map(x=>svForm(x.post.field,x.post.pg)))].sort((a,b)=>svFieldRank(a.replace(/\(.*$/,''))-svFieldRank(b.replace(/\(.*$/,''))||a.localeCompare(b,'ko'));
+  forms.forEach(fm=>{ const L=stu.filter(x=>svForm(x.post.field,x.post.pg)===fm), items=[...SV_COMMON,...(SV_ITEMS[fm]||Array(5).fill(''))];
+    for(let j=0;j<10;j++){ const B=L.filter(x=>x.pre.q[j]!=null&&x.post.q[j]!=null), T=svT(B.map(x=>x.post.q[j]-x.pre.q[j])); s4.push([fm,j+1,items[j],B.length,svR(svAvg(B.map(x=>x.pre.q[j]))),svR(svAvg(B.map(x=>x.post.q[j]))),svR(T.md),svP(T.p)]); } });
+  const QH=n=>Array.from({length:10},(_,j)=>`${n}${j+1}`);
+  const s5=[['분야','학교','프로그램','사전 이름','사후 이름','짝 방식',...QH('사전 '),...QH('사후 '),'사전 평균','사후 평균','변화']];
+  stu.slice().sort((a,b)=>svFieldRank(a.post.field)-svFieldRank(b.post.field)||a.post.sch.localeCompare(b.post.sch,'ko')||a.post.pg.localeCompare(b.post.pg,'ko')).forEach(x=>s5.push([x.post.field,x.post.sch,x.post.pg,x.pre.raw,x.post.raw,x.how,...x.pre.q.map(v=>v??''),...x.post.q.map(v=>v??''),svR(x.a0),svR(x.a1),x.a0!=null&&x.a1!=null?svR(x.a1-x.a0):'']));
+  const s6=[['구분','사유','분야','학교','프로그램','이름',...QH('')]], add6=(k,why,r)=>s6.push([k,why,r.field,r.sch,r.pg,r.raw,...r.q.map(v=>v??'')]);
+  M.cases.filter(c=>!c.pick).forEach(c=>add6('사후 (확인 안 함)',c.why,c.post)); M.cases.filter(c=>c.pick==='-').forEach(c=>add6('사후 (짝 없음으로 정함)',c.why,c.post)); M.postOnly.forEach(x=>add6('사후만',x.why,x.r)); M.preOnly.forEach(r=>add6('사전만','',r));
+  const wb=XLSX.utils.book_new(), put=(nm,aoa,w)=>{ const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=w.map(x=>({wch:x})); XLSX.utils.book_append_sheet(wb,ws,nm); };
+  const wHD=[6,9,9,7,12,12,7,7,9,11,11,11,11];
+  put('분야별',s1,[12,...wHD]); put('프로그램별',s2,[12,28,...wHD]); put('학급별',s3,[12,18,28,9,9,6,9,9,7]); put('문항별',s4,[20,5,46,7,9,9,7,7]); put('학생별 변화',s5,[10,16,24,9,9,8,...Array(20).fill(5),9,9,7]); put('짝 없음',s6,[14,26,10,16,24,9,...Array(10).fill(4)]);
+  await saveXlsx(wb,`${season().name||''} 사전 사후 변화 분석.xlsx`.trim(),{set textContent(v){ toast(v); }}); }
+
+/* ---------- 동작 ---------- */
+function svAct(a,el){ const U=S.ui;
+  switch(a){
+    case 'cdtab': U.cdTab=el.dataset.v; return true;
+    case 'svv': U.svV=el.dataset.v; return true;
+    case 'svf': U.svF=el.dataset.v; return true;
+    case 'svpick': { const M=svMatch(); if(!M) return false; const c=M.cases[+el.dataset.i]; if(!c) return false; const q=el.dataset.q||'', sig=c.post.sig, D={...(U.svDraft||{})};
+      if(q) D[sig]=q; else if(svSaved()[sig]) D[sig]=''; else delete D[sig]; U.svDraft=D; return true; }
+    case 'svsave': { if(U.svSaving==='busy') return false; const all={...svSaved()}; Object.entries(U.svDraft||{}).forEach(([k,v])=>{ if(v) all[k]=v; else delete all[k]; });
+      S.svPair={...(S.svPair||{}),[svSea()]:all}; U.svDraft={}; U.svSaving='busy'; save(); render();
+      setTimeout(()=>{ U.svSaving='ok'; render(); setTimeout(()=>{ if(U.svSaving==='ok'){ U.svSaving=''; render(); } },1600); },900); return false; }
+    case 'svxls': { if(Object.keys(U.svDraft||{}).length) toast('저장하지 않은 선택도 엑셀에 반영합니다'); svXlsx(); return false; }
+  }
+  return undefined; }
+function svChange(t){ const U=S.ui;
+  if(t.id==='svf-pre'||t.id==='svf-post'){ const side=t.id.slice(4), fs=[...t.files]; if(!fs.length) return true;
+    Promise.all(fs.map(f=>f.arrayBuffer().then(b=>svParse(b,f.name,side)).catch(err=>{ toast(err.message||String(err)); return null; }))).then(L=>{ const ok=L.filter(Boolean); if(ok.length){ SV_D[side]=ok; toast(`${side==='pre'?'사전':'사후'} 엑셀 ${ok.length}개에서 ${ok.reduce((s,x)=>s+x.rows.length,0)}명을 읽었습니다`); } render(); });
+    return true; }
+  if(t.classList&&t.classList.contains('sv-fld')){ const ov={...(U.svFld||{})}; if(t.value) ov[t.dataset.k]=t.value; else delete ov[t.dataset.k]; U.svFld=ov; render(); return true; }
+  return false; }
 /* ===== 배치 확인: 배치 안내 뒤 강사가 「확인했습니다 / 일정이 안 돼요」를 누름. r.ack[강사id] = {sent 첫 안내, re 마지막 재안내, n 재안내 횟수, v ok·no, at, ts, note}
  * 안내 뒤 24시간 동안 확인이 없으면 재안내, 48시간이면 전화. 재안내는 언제든 다시 보낼 수 있음 ===== */
 const ACK_H = {re:24, call:48};
@@ -10386,6 +10573,7 @@ document.addEventListener('click',async e=>{
   if(S.ui.role==='admin'){ const q=inqAdminAct(a,el); if(q===false) return; if(q===true){ render(); return; } }
   if(S.ui.role==='admin'){ const ap=apAct(a,el); if(ap===false) return; if(ap===true){ render(); return; } }
   if(S.ui.role==='admin'){ const rc=recAct(a,el); if(rc===false) return; if(rc===true){ render(); return; } }
+  if(S.ui.role==='admin'){ const sv=svAct(a,el); if(sv===false) return; if(sv===true){ render(); return; } }
   { const ca=csAct(a,el); if(ca===false) return; if(ca===true){ csNeedR=false; render(); return; } }
   { const ma=mwAct(a,el); if(ma===false) return; if(ma===true){ render(); return; } }
   { const ia=ivAct(a,el); if(ia===false) return; if(ia===true){ render(); return; } }
@@ -11158,6 +11346,7 @@ function liveSearch(id,waited){ clearTimeout(SQ_T); SQ_T=setTimeout(()=>{ const 
 document.addEventListener('change',e=>{
   const t=e.target, u=S.ui, r=t.dataset.r?R(t.dataset.r):null;
   if(u.role==='admin'&&typeof kitChange==='function'&&kitChange(t)) return;
+  if(u.role==='admin'&&svChange(t)) return;
   if(t.id==='cd-q'){ S.ui.cdQ=t.value; render(); return; }
   if(t.id==='mtprog'){ S.ui.mtProg=t.value; S.ui.mtPick=null; render(); return; }
   if(t.id&&/^mw-(k|s|l|o|sea)$/.test(t.id)){ const k=t.id.slice(3); u['mw'+(k==='sea'?'Sea':k.toUpperCase())]=t.value; render(); return; }
@@ -11639,7 +11828,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.294';
+const APP_VER = '11.295';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
