@@ -354,7 +354,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.300';
+const APP_VER = '11.301';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -904,7 +904,7 @@ if (MODE === 'admin') bizGo = function (b) {
   const go = () => {
     if (saving || dirtyPayload()) { if (++n > 40) { toast('저장이 끝나지 않아 사업을 바꾸지 못했습니다'); render(); return; } flush(); setTimeout(go, 500); return; }
     setSave('사업 바꾸는 중…');
-    run('adminSetBiz', ADMIN_KEY, b).then(d => { const keep = S.ui; aUse(d, true); docsBizNotify(); S.ui = { ...keep, view: 'board', scope: '', st: '', q: '', cf: {}, cfOrg0: false, sel: '', mDrawer: '', drawer: '', asOpen: false, afAsk: false, spAsk: false, pending: null, spubAsk: false, sdelAsk: false }; setSave('불러옴 · ' + now()); render(); toast(`${bizName()} 관리로 바꿨습니다`); })
+    run('adminSetBiz', ADMIN_KEY, b).then(d => { const keep = S.ui; aUse(d, true); docsBizNotify(); S.ui = { ...keep, view: 'board', scope: '', st: '', q: '', cf: {}, cfOrg0: false, cfOrgM0: false, sel: '', mDrawer: '', drawer: '', asOpen: false, afAsk: false, spAsk: false, pending: null, spubAsk: false, sdelAsk: false }; setSave('불러옴 · ' + now()); render(); toast(`${bizName()} 관리로 바꿨습니다`); })
       .catch(e => { setSave('사업을 바꾸지 못했습니다', true); toast(errMsg(e)); render(); });
   };
   go();
@@ -924,7 +924,7 @@ if (MODE === 'admin') seasonGo = function (k, after) {
   const go = () => {
     if (saving || dirtyPayload()) { if (++n > 40) { toast('저장이 끝나지 않아 시기를 바꾸지 못했습니다. 잠시 뒤 다시 골라 주세요'); render(); return; } flush(); setTimeout(go, 500); return; }
     setSave('시기 바꾸는 중…');
-    run('adminSetSeason', ADMIN_KEY, k).then(d => { const keep = S.ui; aUse(d, true); S.ui = { ...keep, st: '', q: '', cf: {}, cfOrg0: false, sel: '', mDrawer: '', drawer: '', asOpen: false, afAsk: false, spAsk: false, pending: null, spubAsk: false, sdelAsk: false }; setSave('불러옴 · ' + now()); render(); toast(`${season().name} 운영 관리로 바꿨습니다`); if (after) after(); })
+    run('adminSetSeason', ADMIN_KEY, k).then(d => { const keep = S.ui; aUse(d, true); S.ui = { ...keep, st: '', q: '', cf: {}, cfOrg0: false, cfOrgM0: false, sel: '', mDrawer: '', drawer: '', asOpen: false, afAsk: false, spAsk: false, pending: null, spubAsk: false, sdelAsk: false }; setSave('불러옴 · ' + now()); render(); toast(`${season().name} 운영 관리로 바꿨습니다`); if (after) after(); })
       .catch(e => { setSave('시기를 바꾸지 못했습니다', true); toast(errMsg(e)); render(); });
   };
   go();
