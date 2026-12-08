@@ -163,6 +163,8 @@
   .bzchip { display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 600; line-height: 1.5; padding: 0 6px; border-radius: 999px; border: 1px solid currentColor; margin-left: 4px; vertical-align: 1px; white-space: nowrap; }
   .bzchip i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; }
   .bzchip.soft { border-style: dashed; opacity: .8; font-weight: 500; }
+  .bzchip .bzorg { margin-left: 3px; padding-left: 5px; border-left: 1px solid currentColor; color: var(--ink); font-weight: 500; display: inline-flex; align-items: center; gap: 3px; }
+  .bzchip .bzorg .odot { width: 6px; height: 6px; margin: 0 1px 0 0; }
   .norrn { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--mute); margin-top: 6px; font-weight: 400; cursor: pointer; }
   .norrn input { width: auto; margin: 0; }
   .norrn.rvnr { display: inline-flex; margin: 0 0 0 10px; vertical-align: middle; }
@@ -1474,7 +1476,7 @@ if(EMBED) document.documentElement.classList.add('embed');
   function sweep(){ var L=document.querySelectorAll('input:not([data-af])'); for(var i=0;i<L.length;i++){ L[i].setAttribute('data-af',''); off(L[i]); } }
   try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
   sweep(); })();
-var APP_VERSION = '2026.12.08-5';
+var APP_VERSION = '2026.12.08-7';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -1678,7 +1680,8 @@ function rvTermList(){ var m={}, O=['1학기','여름방학','2학기','겨울�
 function rvScoped(){ if(!rvSea && !rvKind) return null; var rows=(ops.rows||[]).filter(function(r){ return rowBizOk(r) && (!rvKind || rvKindOf(r)===rvKind) && (!rvSea || rvTermOf(r)===rvSea); }); return Ops.byPerson(rows); }
 /* 보류: 검토하다 보완 요청 등으로 미뤄 둔 강사. 강사가 그 뒤에 다시 내면 보류가 풀리고 「강사 제출」로 */
 function rvHold(p){ var h=p && p.rvHold; return !!(h && h.at && !(p.lsub && p.lsub.at > h.at)); }
-function rvState(p){ if(!p || !p.rv || !p.rv.at) return rvHold(p) ? 'hold' : 'todo'; return (p.updated||0) > p.rv.at+3000 ? (rvHold(p) && p.rvHold.at > p.rv.at ? 'hold' : 'chg') : 'done'; }
+/* 검토 완료 뒤 강사가 제출 링크로 다시 내면(lsub.at이 검토 시각보다 늦으면) 「검토 후 수정」으로 다시 올라옴 */
+function rvState(p){ if(!p || !p.rv || !p.rv.at) return rvHold(p) ? 'hold' : 'todo'; var nw=(p.updated||0) > p.rv.at+3000 || (lsubWait(p) && (+p.lsub.at||0) > p.rv.at); return nw ? (rvHold(p) && p.rvHold.at > p.rv.at ? 'hold' : 'chg') : 'done'; }
 /* 제출 지연 사유: 강사가 늦어진다고 고른 서류(제출 링크 LATE_DOCS 이름) → 검토 표 칸 */
 var RV_LATE_COL={'서명':['sign'],'인적사항·이력':['rrn','phone','addr','cv'],'증명사진':['photo'],'신분증 사본':['idcard'],'통장 사본':['bank'],'채용신체검사서':['exam'],'잠복결핵 검사 확인서':['tb'],'최종학력 졸업증명서':['grad'],'자격증 사본·경력증명서':['cert']};
 function rvLateCols(l){ var m={}; (l && l.docs||[]).forEach(function(t){ (RV_LATE_COL[t]||[]).forEach(function(k){ m[k]=1; }); }); return m; }
@@ -3216,7 +3219,7 @@ function sdPushTop(){ if(!EMBED) return; try{ if(!window.top.opsDocsSent) return
   var k=docBiz+'|'+JSON.stringify(m); if(k===sdPushKey) return; sdPushKey=k; window.top.opsDocsSent(docBiz, m); }catch(e){} }
 function renderFlow(){ setTimeout(sdPushTop, 0); var fb=$('flowBar'); if(!fb) return; var c=flowCounts();
   /* 서류 검토 숫자: 검토 화면 「검토할 것 › 강사가 낸 것」과 같은 기준(지금 보는 대학 · 적용 학기). 숫자를 누르면 그 목록으로 */
-  var nr=$('nbReview'); if(nr){ var nw; try{ nw=rvBuild().filter(function(x){ return rvMatch(x, 'lsub', ''); }).length; }catch(e){ nw=people.filter(function(p){ return lsubWait(p) && !rvHold(p); }).length; }
+  var nr=$('nbReview'); if(nr){ var nw; try{ nw=rvBuild().filter(function(x){ return rvMatch(x, 'need', '') && rvMatch(x, 'lsub', ''); }).length; }catch(e){ nw=people.filter(function(p){ return lsubWait(p) && !rvHold(p) && rvState(p)!=='done'; }).length; }
     nr.textContent=nw||''; nr.className='nb'+(nw?' r':''); nr.title=nw?'강사가 제출 링크로 낸 서류 · 아직 확인 안 함 '+nw+'명 (누르면 「검토할 것 › 강사가 낸 것」)':''; nr.onclick=function(){ rvF='need'; rvSub='lsub'; }; }
   var nb=$('nbStatus'); if(nb){ nb.textContent = c.ready ? c.ready : ''; nb.className='nb'+(c.ready?' r':''); nb.title = c.ready ? '구비 완료 · 미발송 '+c.ready+'건' : ''; }
   if(!FLOW_PAGES[page] || (typeof personOpen!=='undefined' && $('pick') && !$('pick').hidden)){ fb.hidden=true; return; }
@@ -3698,11 +3701,15 @@ function personOrgs(name){ var n=String(name||'').replace(/\s/g,''); if(!opsAllP
 function orgDots(name){ return personOrgs(name).map(orgDot).join(''); }
 /* 사업 칩: 강사 풀을 여러 사업이 같이 쓰므로 그 강사가 어느 사업 수업에 나가는지 표시(지금 사업은 실선, 다른 사업은 점선). 운영현황 시트 이름으로 사업 구분 */
 var bizPCache=null;
-function bizPIdx(){ var R=ops.rows||[]; if(bizPCache && bizPCache.rows===R && bizPCache.n===R.length) return bizPCache; var m={}, sc={}, B={}; R.forEach(function(r){ if(r.src==='직접 추가') return; var b=fileBiz(rowFile(r)); B[b]=1; (r.people||[]).forEach(function(q){ var k=String(q.name||'').replace(/\s/g,''); if(!k) return; (m[k]=m[k]||{})[b]=1; var ks=k+'|'+String(r.school||'').replace(/\s/g,''); (sc[ks]=sc[ks]||{})[b]=1; }); }); bizPCache={ rows:R, n:R.length, m:m, s:sc, multi:Object.keys(B).length>1 }; return bizPCache; }
-function bizChip(k){ var d=bizDef(k), sh={anchor:'앵커늘봄',vac:'방학',rural:'소외'}[k]||d.name; return '<span class="bzchip'+(k===docBiz?'':' soft')+'" style="color:'+d.dot+'" title="'+esc(d.name)+(k===docBiz?' (지금 사업)':' 수업도 있음')+'"><i></i>'+esc(sh)+'</span>'; }
-function bizChipsOf(o){ return BIZ_DEFS.filter(function(d){ return o && o[d.k]; }).map(function(d){ return bizChip(d.k); }).join(''); }
-function bizChips(name){ var I=bizPIdx(); if(!I.multi) return ''; return bizChipsOf(I.m[String(name||'').replace(/\s/g,'')]); }
-function schBizHtml(name, schools){ var I=bizPIdx(), n=String(name||'').replace(/\s/g,''); return schools.map(function(sc){ return esc(sc)+(I.multi?bizChipsOf(I.s[n+'|'+String(sc||'').replace(/\s/g,'')]):''); }).join(', '); }
+function bizPIdx(){ var R=ops.rows||[]; if(bizPCache && bizPCache.rows===R && bizPCache.n===R.length) return bizPCache; var m={}, sc={}, B={}, O={};
+  /* m[이름][사업] = {대학:1} (앵커늘봄만 대학을 모음), sc[이름|학교][사업] = {대학:1} */
+  R.forEach(function(r){ if(r.src==='직접 추가') return; var b=fileBiz(rowFile(r)), o=b==='anchor'?rowOrg(r):''; B[b]=1; if(o) O[o]=1; (r.people||[]).forEach(function(q){ var k=String(q.name||'').replace(/\s/g,''); if(!k) return; var a=(m[k]=m[k]||{}); a[b]=a[b]||{}; if(o) a[b][o]=1; var ks=k+'|'+String(r.school||'').replace(/\s/g,''), c=(sc[ks]=sc[ks]||{}); c[b]=c[b]||{}; if(o) c[b][o]=1; }); });
+  bizPCache={ rows:R, n:R.length, m:m, s:sc, multi:Object.keys(B).length>1, orgs:Object.keys(O).length>1 }; return bizPCache; }
+function bizChip(k, orgs){ var d=bizDef(k), sh={anchor:'앵커늘봄',vac:'방학',rural:'소외'}[k]||d.name, O=k==='anchor'?ORG_DEFS.map(function(x){ return x[0]; }).filter(function(x){ return orgs && orgs[x]; }):[];
+  return '<span class="bzchip'+(k===docBiz?'':' soft')+'" style="color:'+d.dot+'" title="'+esc(d.name+(O.length?' · '+O.join(', '):''))+(k===docBiz?' (지금 사업)':' 수업도 있음')+'"><i></i>'+esc(sh)+(O.length?'<span class="bzorg">'+O.map(function(x){ return orgDot(x)+esc(x); }).join(' ')+'</span>':'')+'</span>'; }
+function bizChipsOf(o){ return BIZ_DEFS.filter(function(d){ return o && o[d.k]; }).map(function(d){ return bizChip(d.k, o[d.k]); }).join(''); }
+function bizChips(name){ var I=bizPIdx(); if(!I.multi && !I.orgs) return ''; return bizChipsOf(I.m[String(name||'').replace(/\s/g,'')]); }
+function schBizHtml(name, schools){ var I=bizPIdx(), n=String(name||'').replace(/\s/g,''), on=I.multi||I.orgs; return schools.map(function(sc){ return esc(sc)+(on?bizChipsOf(I.s[n+'|'+String(sc||'').replace(/\s/g,'')]):''); }).join(', '); }
 function opsRows(){ var on=null, per=ops.per, ps=ops.perSigi||{};
   var perB=per ? per.filter(function(f){ return fileBiz(f)===docBiz; }) : null; if(perB && !perB.length) perB=null;
   return (ops.rows||[]).filter(function(r){ if(!rowBizOk(r)) return false; var f=rowFile(r);
