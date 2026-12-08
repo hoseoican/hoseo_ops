@@ -58,7 +58,7 @@ function viewBoard(){
   ${offPanel()}
   ${kakaoOf(scopeOut())?'':`<div class="notice">${esc(season().name)} ${scopeOut()?'학교밖(기관)':'학교'} 단체 카톡방 링크가 없습니다. ${qt('학교 화면과 확인 요청 문구에 입장 안내로 들어감')} <a href="#setup">기준정보로 가기</a></div>`}
   ${overCap().length?`<div class="notice bad">공급 학급수를 넘은 프로그램: ${overCap().map(x=>`${esc(x.p.name)} ${x.n}/${x.p.cap}`).join(', ')}. 기준정보에서 공급 학급수를 조정하거나 일부 학급의 프로그램을 바꿔 주세요.</div>`:''}
-  <div class="row between"><div class="seg" role="tablist" aria-label="보기 방식"><button class="${u.bview==='school'?'':'on'}" data-act="bview" data-v="class">학급별 보기</button><button class="${u.bview==='school'?'on':''}" data-act="bview" data-v="school">학교별 진행 현황</button><button class="${u.bview==='rec'?'on':''}" data-act="bview" data-v="rec">운영 시트 대조${(n=>n?` <em class="badge-n">${n}</em>`:'')(recOpenN())}</button></div></div>
+  <div class="row between"><div class="seg" role="tablist" aria-label="보기 방식"><button class="${u.bview==='school'||u.bview==='rec'?'':'on'}" data-act="bview" data-v="class">학급별 보기</button><button class="${u.bview==='school'?'on':''}" data-act="bview" data-v="school">학교별 진행 현황</button><button class="${u.bview==='rec'?'on':''}" data-act="bview" data-v="rec">운영 시트 대조${(n=>n?` <em class="badge-n">${n}</em>`:'')(recOpenN())}</button></div></div>
   ${recNotice()}
   ${u.bview==='rec'?recPanel():u.bview==='school'?schoolProgressHtml():`
   <div class="fbar">

@@ -31,8 +31,8 @@ function recParse(d){ const tabs=d.sheets.filter(x=>stOrgSheet(x.name)), use=tab
       out.push({tab:t.name,row:hr+2+ri,org:orgByName(String(g(C.org)).trim())||so||'',school:sch,room:String(g(C.room)).trim(),prog:String(g(C.prog)).split('\n').filter(Boolean).pop()||'',start:xIso(g(C.s))||'',end:xIso(g(C.e))||'',dow:recDow(g(C.d)),ts:stTime(g(C.ts)),te:stTime(g(C.te)),
         ses:stN(g(C.ses)),cnt:String(g(C.cnt)).trim()===''?null:stN(g(C.cnt)),inst:String(g(C.inst)).trim(),instTel:String(g(C.instTel)).trim(),asst:String(g(C.asst)).trim(),asstTel:String(g(C.asstTel)).trim(),dates:dayCols.map(i=>xIso(a[i])).filter(Boolean),cx,C,dayCols,F}); }); });
   return {rows:out,miss:[...miss]}; }
-function recLoad(force){ const st=recSt(); if(st.busy||(st.rows&&!force)) return; st.busy=true; st.err=''; render();
-  recSheetOf().then(h=>run('adminSheetRead',ADMIN_KEY,h.url).then(d=>{ const p=recParse(d); Object.assign(st,{url:h.url,label:(h.own?'':h.label+' · ')+d.name,rows:p.rows,miss:p.miss,at:now(),err:''}); }))
+function recLoad(force){ const st=recSt(); if(st.busy||(st.rows&&!force)) return; st.busy=true; st.err=''; st.tryUrl=''; render();
+  recSheetOf().then(h=>{ st.tryUrl=h.url; st.tryLabel=h.own?'직접 넣은 링크':(h.label||''); return h; }).then(h=>run('adminSheetRead',ADMIN_KEY,h.url).then(d=>{ const p=recParse(d); Object.assign(st,{url:h.url,label:(h.own?'':h.label+' · ')+d.name,rows:p.rows,miss:p.miss,at:now(),err:''}); }))
     .catch(e=>{ st.err=e&&e.message||String(e); }).finally(()=>{ st.busy=false; render(); }); }
 /* 시스템 쪽 값 */
 const recSysRows = () => S.rows.filter(r=>inScope(r)&&(!S.adminOrg||orgOfRow(r)===S.adminOrg)&&r.status!=='wait');
@@ -94,7 +94,7 @@ function recPanel(){ const st=recSt(); if(!st.rows&&!st.busy&&!st.err) setTimeou
   const O=scopeOut(), ss=season(), own=O?ss.sheetOut:ss.sheet, u=S.ui, f=u.recF||'';
   const link=`<details class="rec-link" ${st.err&&/찾지 못했/.test(st.err)?'open':''}><summary class="small">시트 링크 ${own?'바꾸기':'직접 넣기'}</summary><div class="row" style="gap:6px;margin-top:6px"><input id="rec-url" class="fq" style="max-width:460px" placeholder="구글 시트 링크 (docs.google.com/spreadsheets/d/…)" value="${esc(own||'')}"><button class="btn sm" data-act="recurl">저장</button>${own?'<button class="btn sm" data-act="recurl0">자동으로 찾기</button>':''}</div></details>`;
   const head=`<div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><span class="small muted">${st.busy?'운영 시트를 읽는 중…':st.label?`${esc(st.label)} · ${esc(st.at)} 읽음`:''}</span><button class="btn sm" data-act="recload" ${st.busy?'disabled':''}>다시 대조</button><span style="flex:1"></span>${link}</div>`;
-  if(st.err) return `<div class="panel stack rec">${head}<div class="notice small">${esc(st.err)}</div></div>`;
+  if(st.err) return `<div class="panel stack rec">${head}<div class="notice small">${esc(st.err)}${st.tryUrl&&!/찾지 못했/.test(st.err)?`<div style="margin-top:6px">읽으려던 시트: <b>${esc(st.tryLabel||'운영 시트')}</b> <a href="${esc(st.tryUrl)}" target="_blank" rel="noopener">시트 열기</a></div>`:''}</div></div>`;
   if(!st.rows) return `<div class="panel stack rec">${head}</div>`;
   const A=recAll(), all=A.L.flatMap(o=>o.D.map(d=>({...o,d}))), open=all.filter(o=>!o.d.ign), grp=k=>({inst:'p',asst:'p',start:'d',end:'d',dates:'d',days:'t',time:'t',ses:'n',cnt:'n',cx:'n'})[k];
   const cnt=k=>k==='ign'?all.filter(o=>o.d.ign).length:open.filter(o=>!k||grp(o.d.k)===k).length, vis=f==='ign'?all.filter(o=>o.d.ign):open.filter(o=>!f||grp(o.d.k)===f);
