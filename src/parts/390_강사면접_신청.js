@@ -85,11 +85,11 @@ function viewTeacherIv(){ const t=S.ui.tAuth?S.instructors.find(x=>x.id===S.ui.t
   return `<div class="stack tpage" style="max-width:${t?'760px':'960px;margin:8px auto 0;width:100%'}">${head}${err}
    ${A.length?`<div class="panel stack"><h3>내 면접 신청</h3>${A.map(ivTAppCard).join('')}</div>`:''}
    ${ivpS().qedit?ivPoolForm(ivpS().qedit):ivTForm()}${t||S.ivMine?'':ivLookBox()}${tHelp(true)}</div>`; }
-/* 강사 화면 맨 위: 면접 점수가 없는 기존 강사 안내 (관리자가 켰을 때만) */
+/* 강사 화면: 면접 완료 기록(점수)이 없는 기존 강사 안내 (관리자가 켰을 때만) · 강사에게는 「점수」라는 말을 쓰지 않음 */
 function tIvAskBanner(){ const I=S.iv, A=((I&&I.apps)||[]).filter(a=>a.status==='sent'); if(!A.length) return '';
   return A.map(a=>`<div class="ivask"><b>면접 일정이 확정되었습니다.</b> ${esc(a.title||'')} · ${esc(ivSlotLab(a.slot))} · ${esc(a.place||'')}${a.addr?` (${esc(a.addr)})`:''}<div class="small">참석 여부를 알려 주세요.</div><div class="row" style="gap:6px;margin-top:8px"><button class="btn pri sm" data-act="ivaok" data-v="${esc(a.id)}">참석합니다</button>${String(a.slot||'').slice(0,10)>grToday()?`<button class="btn sm" data-act="ivgo">일정 변경 요청하러 가기</button>`:''}</div></div>`).join(''); }
 function tIvBanner(t){ const ask=tIvAskBanner(); if(ask) return ask; const I=S.iv; if(!t||!I||!I.notice||I.hasScore||(I.apps||[]).some(a=>IV_LIVE.includes(a.status))) return '';
-  return `<div class="ivnote"><b>등록된 면접 점수가 없습니다.</b> 면접을 아직 보지 않았다면 <b>면접 신청</b>을 해 주세요. 이미 면접을 봤다면 면접을 본 기관(대학)에 면접 점수 등록을 요청해 주세요.
+  return `<div class="ivnote"><b>면접 완료 기록이 없습니다.</b> 면접을 아직 보지 않았다면 <b>면접 신청</b>을 해 주세요. 이미 면접을 봤다면 면접을 본 기관(대학)에 면접 결과 등록을 요청해 주세요.
    <div class="row" style="gap:6px;margin-top:8px"><button class="btn sm pri" data-act="ivgo">면접 신청하기</button><button class="btn sm" data-act="ivorgs">${S.ui.ivOrgs?'문의처 닫기':'운영 대학별 문의처 보기'}</button></div>${S.ui.ivOrgs?`<div style="margin-top:8px">${orgContactTable()}</div>`:''}</div>`; }
 function ivTInfo(){ const P=ivpS(), f=P.f, t=ivTOn()?S.instructors.find(x=>x.id===S.ui.tAuth):null, R=ivTRounds().filter(x=>x.applyOpen!==false).filter(r=>!ivTApps().some(a=>a.rid===r.id&&a.status!=='cancel')), r=R.find(x=>x.id===P.rid)||R[0];
   if(!r) return {err:'신청할 수 있는 면접 회차가 없습니다'};

@@ -2756,7 +2756,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.322';
+const LIB_VER = '11.323';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -4918,7 +4918,7 @@ function tInfoRead(){ const t=S.instructors.find(x=>x.id===S.ui.tAuth), nd=tNeed
   if(nd.car&&g.car!=='yes'&&g.car!=='no') return {err:'차량 운용 가능 여부를 골라 주세요'};
   return {t,nd,info:{manual:nd.manual?g.manual===true:false,email:nd.email?g.email:'',fields:nd.fields?g.fields:[],kind:nd.kind?g.kind:'',years:nd.years?+g.years:'',car:nd.car?g.car:''}}; }
 function tHead(t){
-  return `<div class="row between"><div class="titled"><span class="emb" role="img" aria-label="호서대학교"></span><div><h2>${esc(t.name)} 강사님 ${t.example?'<span class="ex">예시 강사</span>':''}${t.isNew&&!t.reviewed?' <span class="pill st-wait">신규 등록 · 이력 검토 중</span>':''}</h2><div class="muted small">${esc(t.phone||'')} · ${esc(t.region)}${t.senior?' · 경력 강사':''}</div></div></div>
+  return `<div class="row between"><div class="titled"><span class="emb" role="img" aria-label="호서대학교"></span><div><h2>${esc(t.name)} 강사님 ${t.example?'<span class="ex">예시 강사</span>':''}${t.isNew&&!t.reviewed?' <span class="pill st-wait">신규 등록 · 이력 검토 중</span>':''}${S.iv&&S.iv.hasScore&&!t.vendor?' <span class="ivp ok tivdone">면접 완료</span>':''}</h2><div class="muted small">${esc(t.phone||'')} · ${esc(t.region)}${t.senior?' · 경력 강사':''}</div></div></div>
     <div class="row">${window.ON_PAGES&&window.DOCS_API?'<button class="btn sm pri" data-act="tdocs" title="센터에서 서류 제출을 요청했을 때 강사 서류를 내고 보완합니다">서류 제출</button>':''}<button class="btn sm" data-act="trefresh">새로 고침</button><button class="btn sm" data-act="tlogout">로그아웃</button></div></div>
     <div class="notice small" style="margin:6px 0 0"><b>안내</b> 주강사·보조강사 모두 배치 확정 이후 개인 사정으로 배치를 취소하면 향후 강사 배치에 영향이 있을 수 있습니다. 신청 전에 수업 일정을 꼭 확인해 주세요.</div>`; }
 function tOffBanner(t){ const n=tLive().filter(r=>fi(r)===t.id&&r.status!=='cancel').flatMap(r=>(r.offLog||[]).filter(x=>(r.sc.off||[]).includes(x.d)&&!x.tSeen)).length; return n?`<div class="notice bad row between"><span><b>학교 휴강 알림 ${n}건</b>을 아직 확인하지 않으셨습니다.</span><button class="btn sm pri" data-act="tgo" data-v="tmine">확인하러 가기</button></div>`:''; }
@@ -9154,7 +9154,7 @@ function ivRoundView(){ const U=S.ui, E=U.ivEdit, R=ivRounds();
       <div class="small muted" style="margin-top:4px">신청 기간 ${esc(r.from?md(r.from):'-')} ~ ${esc(r.to?md(r.to):'-')} · 면접 ${esc(ivRangeTxt(r))} · ${esc(r.place||'')}</div>
       <div class="small" style="margin-top:4px">빈칸 ${Math.max(0,sl-A.filter(a=>a.mode!=='local'&&a.slot).length)} / ${sl}칸 · 신청 ${A.length}명${A.some(a=>a.mode==='local')?` (지역 면접 대기 ${A.filter(a=>a.mode==='local').length})`:''}</div></div>`; };
   return `<div class="panel stack"><div class="row between"><h3>면접 회차</h3><button class="btn sm pri" data-act="ivnew">새 회차</button></div>
-    ${S.adminOrg?'':(()=>{ const c=ivDB().list.find(o=>o.kind==='cfg')||{}; return `<label class="ivradio ivcfg"><input type="checkbox" data-act="ivcfg" ${c.noScoreNotice?'checked':''}><span><b>강사 화면에 「면접 점수 없음」 안내 띄우기</b><span class="small muted">기존 강사 면접 점수를 다 등록한 뒤 켜 주세요. 점수가 없는 강사에게 면접 신청 또는 면접 본 기관에 점수 등록 요청을 안내합니다.</span></span></label>`; })()}
+    ${S.adminOrg?'':(()=>{ const c=ivDB().list.find(o=>o.kind==='cfg')||{}; return `<label class="ivradio ivcfg"><input type="checkbox" data-act="ivcfg" ${c.noScoreNotice?'checked':''}><span><b>강사 화면에 「면접 완료 기록 없음」 안내 띄우기</b><span class="small muted">기존 강사 면접 점수를 다 등록한 뒤 켜 주세요. 점수가 없는 강사에게 면접 신청 또는 면접 본 기관에 결과 등록 요청을 안내합니다. 점수가 있는 강사에게는 이름 옆에 「면접 완료」가 보입니다. 강사 화면에는 점수가 나오지 않습니다.</span></span></label>`; })()}
     ${S.adminOrg?'':(()=>{ const V=ivVenues(null); return `<div class="ivsec"><div><b>지역 연수 면접 장소</b> <span class="small muted">호서대 면접에서 천안 · 아산 밖 지역을 고른 강사에게 보이는 연수 면접 장소입니다. 확정되면 바꿔 주세요.</span></div><div class="ivgrid">${[['cn','충남 (천안 · 아산 외)'],['cb','충북'],['dj','대전 · 세종']].map(([k,l])=>`<label class="f">${l}<input data-ivven="${k}" value="${esc(V[k])}"></label>`).join('')}</div></div>`; })()}
     <div class="small muted">회차마다 신청 기간과 면접 날짜 · 시간을 정하면 ${IV_STEP}분 칸(면접 ${IV_LEN}분 + 교대 ${IV_STEP-IV_LEN}분)이 만들어지고, 강사는 빈칸 하나를 골라 신청합니다.</div>
     ${R.length?R.map(card).join(''):'<div class="muted">아직 연 회차가 없습니다. 「새 회차」를 눌러 주세요.</div>'}</div>`; }
@@ -9253,7 +9253,7 @@ function ivPick(){ const U=S.ui, R=ivRounds(), r=R.find(x=>x.id===U.ivRid)||R[0]
   return {r,L:ivAppsOf(r.id).filter(f[2]).filter(a=>sel[a.id]&&a.mode!=='local'&&a.slot&&mobileOf(a.phone)&&!['cancel','done','noshow','pass','hold','fail'].includes(a.status))}; }
 function ivAct(a,el){ const U=S.ui;
   switch(a){
-    case 'ivcfg': { const c=ivDB().list.find(o=>o.kind==='cfg')||{kind:'cfg',id:'ivcfg',org:MY_ORG}; ivPut({...c,noScoreNotice:el.checked},el.checked?'강사 화면에 면접 점수 없음 안내를 띄웁니다':'면접 점수 없음 안내를 껐습니다'); return true; }
+    case 'ivcfg': { const c=ivDB().list.find(o=>o.kind==='cfg')||{kind:'cfg',id:'ivcfg',org:MY_ORG}; ivPut({...c,noScoreNotice:el.checked},el.checked?'강사 화면에 면접 완료 기록 없음 안내를 띄웁니다':'면접 완료 기록 없음 안내를 껐습니다'); return true; }
     case 'ivreload': S.ivDB={list:(S.ivDB&&S.ivDB.list)||[],loaded:false}; ivLoad(true); return true;
     case 'ivtab': U.ivTab=el.dataset.v; U.ivEdit=null; U.ivFEdit=null; if(U.ivSc&&U.ivSc.inline) U.ivSc=null; if(el.dataset.v==='judge') ivLoad(true); return true;
     case 'ivjd': U.ivJD=el.dataset.v; U.ivJA=''; U.ivSc=null; return true;
@@ -9390,11 +9390,11 @@ function viewTeacherIv(){ const t=S.ui.tAuth?S.instructors.find(x=>x.id===S.ui.t
   return `<div class="stack tpage" style="max-width:${t?'760px':'960px;margin:8px auto 0;width:100%'}">${head}${err}
    ${A.length?`<div class="panel stack"><h3>내 면접 신청</h3>${A.map(ivTAppCard).join('')}</div>`:''}
    ${ivpS().qedit?ivPoolForm(ivpS().qedit):ivTForm()}${t||S.ivMine?'':ivLookBox()}${tHelp(true)}</div>`; }
-/* 강사 화면 맨 위: 면접 점수가 없는 기존 강사 안내 (관리자가 켰을 때만) */
+/* 강사 화면: 면접 완료 기록(점수)이 없는 기존 강사 안내 (관리자가 켰을 때만) · 강사에게는 「점수」라는 말을 쓰지 않음 */
 function tIvAskBanner(){ const I=S.iv, A=((I&&I.apps)||[]).filter(a=>a.status==='sent'); if(!A.length) return '';
   return A.map(a=>`<div class="ivask"><b>면접 일정이 확정되었습니다.</b> ${esc(a.title||'')} · ${esc(ivSlotLab(a.slot))} · ${esc(a.place||'')}${a.addr?` (${esc(a.addr)})`:''}<div class="small">참석 여부를 알려 주세요.</div><div class="row" style="gap:6px;margin-top:8px"><button class="btn pri sm" data-act="ivaok" data-v="${esc(a.id)}">참석합니다</button>${String(a.slot||'').slice(0,10)>grToday()?`<button class="btn sm" data-act="ivgo">일정 변경 요청하러 가기</button>`:''}</div></div>`).join(''); }
 function tIvBanner(t){ const ask=tIvAskBanner(); if(ask) return ask; const I=S.iv; if(!t||!I||!I.notice||I.hasScore||(I.apps||[]).some(a=>IV_LIVE.includes(a.status))) return '';
-  return `<div class="ivnote"><b>등록된 면접 점수가 없습니다.</b> 면접을 아직 보지 않았다면 <b>면접 신청</b>을 해 주세요. 이미 면접을 봤다면 면접을 본 기관(대학)에 면접 점수 등록을 요청해 주세요.
+  return `<div class="ivnote"><b>면접 완료 기록이 없습니다.</b> 면접을 아직 보지 않았다면 <b>면접 신청</b>을 해 주세요. 이미 면접을 봤다면 면접을 본 기관(대학)에 면접 결과 등록을 요청해 주세요.
    <div class="row" style="gap:6px;margin-top:8px"><button class="btn sm pri" data-act="ivgo">면접 신청하기</button><button class="btn sm" data-act="ivorgs">${S.ui.ivOrgs?'문의처 닫기':'운영 대학별 문의처 보기'}</button></div>${S.ui.ivOrgs?`<div style="margin-top:8px">${orgContactTable()}</div>`:''}</div>`; }
 function ivTInfo(){ const P=ivpS(), f=P.f, t=ivTOn()?S.instructors.find(x=>x.id===S.ui.tAuth):null, R=ivTRounds().filter(x=>x.applyOpen!==false).filter(r=>!ivTApps().some(a=>a.rid===r.id&&a.status!=='cancel')), r=R.find(x=>x.id===P.rid)||R[0];
   if(!r) return {err:'신청할 수 있는 면접 회차가 없습니다'};
@@ -12242,7 +12242,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.322';
+const APP_VER = '11.323';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;

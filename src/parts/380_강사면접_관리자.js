@@ -80,7 +80,7 @@ function ivRoundView(){ const U=S.ui, E=U.ivEdit, R=ivRounds();
       <div class="small muted" style="margin-top:4px">신청 기간 ${esc(r.from?md(r.from):'-')} ~ ${esc(r.to?md(r.to):'-')} · 면접 ${esc(ivRangeTxt(r))} · ${esc(r.place||'')}</div>
       <div class="small" style="margin-top:4px">빈칸 ${Math.max(0,sl-A.filter(a=>a.mode!=='local'&&a.slot).length)} / ${sl}칸 · 신청 ${A.length}명${A.some(a=>a.mode==='local')?` (지역 면접 대기 ${A.filter(a=>a.mode==='local').length})`:''}</div></div>`; };
   return `<div class="panel stack"><div class="row between"><h3>면접 회차</h3><button class="btn sm pri" data-act="ivnew">새 회차</button></div>
-    ${S.adminOrg?'':(()=>{ const c=ivDB().list.find(o=>o.kind==='cfg')||{}; return `<label class="ivradio ivcfg"><input type="checkbox" data-act="ivcfg" ${c.noScoreNotice?'checked':''}><span><b>강사 화면에 「면접 점수 없음」 안내 띄우기</b><span class="small muted">기존 강사 면접 점수를 다 등록한 뒤 켜 주세요. 점수가 없는 강사에게 면접 신청 또는 면접 본 기관에 점수 등록 요청을 안내합니다.</span></span></label>`; })()}
+    ${S.adminOrg?'':(()=>{ const c=ivDB().list.find(o=>o.kind==='cfg')||{}; return `<label class="ivradio ivcfg"><input type="checkbox" data-act="ivcfg" ${c.noScoreNotice?'checked':''}><span><b>강사 화면에 「면접 완료 기록 없음」 안내 띄우기</b><span class="small muted">기존 강사 면접 점수를 다 등록한 뒤 켜 주세요. 점수가 없는 강사에게 면접 신청 또는 면접 본 기관에 결과 등록 요청을 안내합니다. 점수가 있는 강사에게는 이름 옆에 「면접 완료」가 보입니다. 강사 화면에는 점수가 나오지 않습니다.</span></span></label>`; })()}
     ${S.adminOrg?'':(()=>{ const V=ivVenues(null); return `<div class="ivsec"><div><b>지역 연수 면접 장소</b> <span class="small muted">호서대 면접에서 천안 · 아산 밖 지역을 고른 강사에게 보이는 연수 면접 장소입니다. 확정되면 바꿔 주세요.</span></div><div class="ivgrid">${[['cn','충남 (천안 · 아산 외)'],['cb','충북'],['dj','대전 · 세종']].map(([k,l])=>`<label class="f">${l}<input data-ivven="${k}" value="${esc(V[k])}"></label>`).join('')}</div></div>`; })()}
     <div class="small muted">회차마다 신청 기간과 면접 날짜 · 시간을 정하면 ${IV_STEP}분 칸(면접 ${IV_LEN}분 + 교대 ${IV_STEP-IV_LEN}분)이 만들어지고, 강사는 빈칸 하나를 골라 신청합니다.</div>
     ${R.length?R.map(card).join(''):'<div class="muted">아직 연 회차가 없습니다. 「새 회차」를 눌러 주세요.</div>'}</div>`; }
@@ -179,7 +179,7 @@ function ivPick(){ const U=S.ui, R=ivRounds(), r=R.find(x=>x.id===U.ivRid)||R[0]
   return {r,L:ivAppsOf(r.id).filter(f[2]).filter(a=>sel[a.id]&&a.mode!=='local'&&a.slot&&mobileOf(a.phone)&&!['cancel','done','noshow','pass','hold','fail'].includes(a.status))}; }
 function ivAct(a,el){ const U=S.ui;
   switch(a){
-    case 'ivcfg': { const c=ivDB().list.find(o=>o.kind==='cfg')||{kind:'cfg',id:'ivcfg',org:MY_ORG}; ivPut({...c,noScoreNotice:el.checked},el.checked?'강사 화면에 면접 점수 없음 안내를 띄웁니다':'면접 점수 없음 안내를 껐습니다'); return true; }
+    case 'ivcfg': { const c=ivDB().list.find(o=>o.kind==='cfg')||{kind:'cfg',id:'ivcfg',org:MY_ORG}; ivPut({...c,noScoreNotice:el.checked},el.checked?'강사 화면에 면접 완료 기록 없음 안내를 띄웁니다':'면접 완료 기록 없음 안내를 껐습니다'); return true; }
     case 'ivreload': S.ivDB={list:(S.ivDB&&S.ivDB.list)||[],loaded:false}; ivLoad(true); return true;
     case 'ivtab': U.ivTab=el.dataset.v; U.ivEdit=null; U.ivFEdit=null; if(U.ivSc&&U.ivSc.inline) U.ivSc=null; if(el.dataset.v==='judge') ivLoad(true); return true;
     case 'ivjd': U.ivJD=el.dataset.v; U.ivJA=''; U.ivSc=null; return true;
