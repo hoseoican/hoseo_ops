@@ -620,21 +620,25 @@ document.addEventListener('click',async e=>{
       S.instructors.push(t); S.ui.tAuth=t.id; S.ui.teacher=t.id; S.ui.tReg=null; toast('등록했습니다. 이제 수업을 신청할 수 있습니다'); break; }
     case 'treview': { const t=instOf(el.dataset.t); if(t){ t.reviewed=true; toast(`${t.name} 강사 이력 검토를 마쳤습니다`); } break; }
     case 'idbtpl': { const FM=[...myFieldMap()], ex=FM.slice(0,2).map(x=>x[0]).join(', ');
-      const ws=XLSX.utils.aoa_to_sheet([['이름','연락처','이메일','지역','분야','비고(특이사항)'],['홍길동','010-0000-0000','hong@example.com','천안',ex,'예: 화·목 오전만 가능']]);
-      ws['!cols']=[{wch:10},{wch:16},{wch:26},{wch:12},{wch:30},{wch:40}];
-      const ws2=XLSX.utils.aoa_to_sheet([['분야','배치 가능 프로그램'],...FM.map(([f,ps])=>[f,ps.map(p=>p.name).join(', ')]),[],['※ 분야는 왼쪽 이름과 똑같이 적고, 여러 개면 쉼표로 구분합니다.'],['※ 지역은 천안, 아산, 천안·아산 중 하나로 적습니다.'],['※ 비고(특이사항)는 운영기관 화면에만 보이고 강사·학교에는 보이지 않습니다.'],['※ 첫 줄(홍길동)은 예시이니 지우고 쓰세요.']]);
+      const ws=XLSX.utils.aoa_to_sheet([['구분','이름','연락처','이메일','지역','분야','비고(특이사항)'],['주강사','홍길동','010-0000-0000','hong@example.com','천안',ex,'예: 화·목 오전만 가능'],['보조강사','김보조','010-1111-1111','','아산','','예: 행사 인력 가능']]);
+      ws['!cols']=[{wch:10},{wch:10},{wch:16},{wch:26},{wch:12},{wch:30},{wch:40}];
+      const ws2=XLSX.utils.aoa_to_sheet([['분야','배치 가능 프로그램'],...FM.map(([f,ps])=>[f,ps.map(p=>p.name).join(', ')]),[],['※ 분야는 왼쪽 이름과 똑같이 적고, 여러 개면 쉼표로 구분합니다.'],['※ 지역은 천안, 아산, 천안·아산 중 하나로 적습니다.'],['※ 비고(특이사항)는 운영기관 화면에만 보이고 강사·학교에는 보이지 않습니다.'],['※ 구분은 주강사 또는 보조강사로 적습니다. 비워 두면 올릴 때 고른 구분으로 들어갑니다. 보조강사는 분야를 비워 둬도 됩니다.'],['※ 예시 두 줄(홍길동 · 김보조)은 지우고 쓰세요.']]);
       ws2['!cols']=[{wch:16},{wch:40}];
       const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'강사 명단'); XLSX.utils.book_append_sheet(wb,ws2,'분야 안내'); await saveXlsx(wb,'앵커늘봄 강사 DB 양식.xlsx',document.getElementById('idbmsg')); return; }
     case 'idb-no': S.ui.idbPending=null; break;
     case 'idb-replace': case 'idb-merge': { const P=S.ui.idbPending; if(a==='idb-replace'){ const gone=new Set(S.instructors.filter(t=>t.example).map(t=>t.id));
         S.rows.forEach(r=>{ if(gone.has(r.inst)){ r.inst=''; if(r.status==='final') r.status='fixed'; } if(gone.has(r.asst)) r.asst=''; r.apps=r.apps.filter(x=>!gone.has(x.tid)); });
         S.instructors=S.instructors.filter(t=>!gone.has(t.id)); if(gone.has(S.ui.tAuth)) S.ui.tAuth=''; }
-      let add=0, upd=0; P.list.forEach(x=>{ const ex=S.instructors.find(t=>digits(t.phone)===digits(x.phone)); if(ex){ Object.assign(ex,{name:x.name,email:x.email||ex.email,region:x.region||ex.region,progs:x.progs.length?x.progs:ex.progs,fields:(x.fields||[]).length?x.fields:(ex.fields||[]),senior:x.senior||ex.senior,note:x.note||ex.note||''}); upd++; } else { S.instructors.push({id:'t'+Date.now().toString(36)+add,...x}); add++; } });
-      S.ui.idbPending=null; toast(`강사 ${add}명 추가${upd?`, ${upd}명 갱신`:''}`); break; }
-    case 'addinst': { const name=document.getElementById('ni-name').value.trim(), fields=[...document.querySelectorAll('[data-nf]:checked')].map(x=>x.dataset.nf), progs=[...new Set(fields.flatMap(f=>progsOfField(f).map(p=>p.key)))];
-      if(!name||!fields.length){ toast('이름을 적고 분야를 하나 이상 골라 주세요'); return; }
+      /* 구분: 엑셀 「구분」 열(주강사 · 보조강사), 없으면 고른 기본값. 이미 주강사인 사람은 보조강사로 내리지 않고, 보조강사가 주강사 명단에 있으면 주강사로 올림 */
+      let add=0, upd=0, keep=0; const def=S.ui.idbDef==='asst'?'asst':'main';
+      P.list.forEach(x0=>{ const role=x0.role||def, x={...x0}; delete x.role; const ex=S.instructors.find(t=>digits(t.phone)===digits(x.phone));
+        if(ex){ Object.assign(ex,{name:x.name,email:x.email||ex.email,region:x.region||ex.region,progs:x.progs.length?x.progs:ex.progs,fields:(x.fields||[]).length?x.fields:(ex.fields||[]),senior:x.senior||ex.senior,note:x.note||ex.note||''}); if(role==='main'&&ex.asstOnly) delete ex.asstOnly; else if(role==='asst'&&!ex.asstOnly) keep++; upd++; }
+        else { S.instructors.push({id:'t'+Date.now().toString(36)+add,...x,...(role==='asst'?{asstOnly:true,src:'관리자 일괄 등록',joinedAt:now()}:{})}); add++; } });
+      S.ui.idbPending=null; S.ui.idbDef=''; toast(`인력 ${add}명 추가${upd?`, ${upd}명 갱신`:''}${keep?` · 이미 주강사인 ${keep}명은 주강사로 둠`:''}`); break; }
+    case 'addinst': { const name=document.getElementById('ni-name').value.trim(), fields=[...document.querySelectorAll('[data-nf]:checked')].map(x=>x.dataset.nf), progs=[...new Set(fields.flatMap(f=>progsOfField(f).map(p=>p.key)))], asst=(document.getElementById('ni-role')||{}).value==='asst';
+      if(!name){ toast('이름을 적어 주세요'); return; } if(!asst&&!fields.length){ toast('주강사는 분야를 하나 이상 골라 주세요'); return; }
       const phone=document.getElementById('ni-phone').value.trim(); if(digits(phone).length<9){ toast('연락처를 입력해 주세요'); return; } if(S.instructors.some(x=>digits(x.phone)===digits(phone))){ toast('같은 연락처의 강사가 이미 있습니다'); return; }
-      S.instructors.push({id:'t'+Date.now().toString(36),name,phone,email:document.getElementById('ni-email').value.trim(),region:document.getElementById('ni-region').value,fields,progs,senior:false,note:document.getElementById('ni-note').value.trim()}); toast(name+' 강사를 추가했습니다'); break; }
+      S.instructors.push({id:'t'+Date.now().toString(36),name,phone,email:document.getElementById('ni-email').value.trim(),region:document.getElementById('ni-region').value,fields,progs,senior:false,note:document.getElementById('ni-note').value.trim(),...(asst?{asstOnly:true,src:'관리자 등록',joinedAt:now()}:{})}); toast(name+(asst?' 보조강사를':' 강사를')+' 추가했습니다'); break; }
     case 'export': doExport(); return;
     case 'xrng': S.ui.xrng=el.dataset.v; break;
     case 'export-allbiz': doAllBizExport(el); return;
@@ -884,7 +888,8 @@ document.addEventListener('change',e=>{
   if(t.id==='spname'){ u.spNameOnly=t.checked; return; }
   if(t.id==='spnokakao'){ u.spNoKakao=t.checked; render(); return; }
   if((t.id&&t.id.startsWith('ie-'))||t.dataset.ief!=null) return; /* 강사 수정 칸: 저장 버튼을 누를 때 읽음 */
-  if(['if-region','if-field','if-kind','if-pin'].includes(t.id)){ S.ui.if={...(S.ui.if||{}),[t.id.slice(3)]:t.value}; render(); return; }
+  if(t.id==='idb-def'){ S.ui.idbDef=t.value; return; }
+  if(['if-role','if-region','if-field','if-kind','if-pin'].includes(t.id)){ S.ui.if={...(S.ui.if||{}),[t.id.slice(3)]:t.value}; render(); return; }
   if(t.id==='mts'){ S.ui.mts=t.value; render(); return; }
   if(t.dataset&&t.dataset.cack){ const c=contactOf(S.ui.school), b=curBiz(), A={...(c.costAck||{})}; A[b]={...(A[b]||{}),[t.dataset.cack]:t.checked,at:now()}; c.costAck=A; save(); render(); return; }
   if(t.dataset&&t.dataset.trc!=null&&S.ui.trPend){ const P=S.ui.trPend; P.cmap={...(P.cmap||{}),[t.dataset.trc]:t.value}; return; }   /* 다시 그리지 않음: 목록 스크롤 · 순서를 그대로 두고 값만 기억(반영할 때 씀) */

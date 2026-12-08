@@ -2,12 +2,16 @@
    한 건 = {id, biz, season, seasonName, date, src, kind(org 운영기관/site 참여기관/inst 강사), target, targetName, role(주/보조), rowId, school, org(운영 대학),
             type, level(1~3), desc, acts:[{d,who,t}], status(open/doing/done), reflect(평가 반영, 기본 true), by, at, upd}
    강사 민원은 강사 평가 감점에 들어감(종결 + 평가 반영인 것만). 강사 명단에 예전부터 있던 이슈 기록도 대장에 함께 보여 줌 */
-const MW_KIND=[['org','운영기관'],['site','참여기관'],['inst','강사']];
+const MW_KIND=[['org','운영기관'],['site','참여기관'],['inst','강사 · 보조강사']];
 const MW_KL=k=>(MW_KIND.find(x=>x[0]===k)||['',''])[1];
 const MW_TYPES={org:['강사 미배치·배치 지연','일정 임의 변경','보고·제출 지연','교구 미준비','민원 대응 미흡','기타'],
   site:['운영 조건 미충족(장비·교실)','일정 임의 변경·취소','학생 수 급변','연락 두절','협조 미흡','기타'],
-  inst:['지각·조퇴','결강','대체강사 진행','배정 후 취소','수업 품질','안전사고','태도·복무','서류 미비','민원','기타']};
+  inst:['지각·조퇴','결강','무단 불참','중도 이탈','대체강사 진행','배정 후 취소','수업 품질','안전사고','태도·복무','서류 미비','민원','기타']};
 const MW_ST=[['open','접수'],['doing','조치 중'],['done','종결']];
+/* 배치 제한: 민원 기록에서 켜면 강사 기록 t.ban에 남김 → 관리자 화면(신청자 · 배치 · 인력 명단)에만 빨간 칩. 강사 · 학교 화면에는 보이지 않음 */
+function mwBanApply(rec){ const t=rec&&rec.kind==='inst'?instOf(rec.target):null; if(!t) return; const on=!!rec.limit, cur=t.ban&&t.ban.mw===rec.id;
+  if(on&&!cur){ t.ban={mw:rec.id,at:now(),by:rec.by||'',org:rec.org||'',why:rec.type||''}; save(); }
+  else if(!on&&cur){ delete t.ban; save(); } }
 const MW_SL=s=>(MW_ST.find(x=>x[0]===s)||MW_ST[0])[1];
 const MW_SRC=['학교·기관 연락','학부모 민원','강사 연락','모니터링단','운영기관 발견','기타'];
 const mwLvL=v=>(ISSUE_LV.find(l=>l[0]===String(v))||ISSUE_LV[0])[1];
@@ -72,10 +76,11 @@ const mwToday=()=>fmtD(new Date());
 function mwNew(o){ const r=o.rowId?S.rows.find(x=>x.id===o.rowId):null, kind=o.kind||'site';
   const D={id:'mw'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),biz:curBiz(),season:curSK(),seasonName:season().name,date:mwToday(),src:MW_SRC[0],kind,target:o.target||'',rowId:o.rowId||'',type:MW_TYPES[kind][0],level:'1',desc:'',status:'open',reflect:true,first:'',isNew:true};
   if(r){ if(kind==='site') D.target=r.school; D.school=r.school; if(kind==='inst'&&!D.target) D.target=r.inst||''; if(kind==='inst') D.role=r.asst===D.target?'보조':'주'; }
+  if(kind==='inst'&&D.target&&!r){ const t=instOf(D.target); D.role=t&&t.asstOnly?'보조':'주'; }
   return D; }
 /* 등록·수정 창 */
 function mwFormRead(){ const F=S.ui.mwForm; if(!F) return; const g=i=>{ const e=document.getElementById(i); return e?e.value:null; };
-  [['orgSel','mwf-org'],['date','mwf-date'],['src','mwf-src'],['target','mwf-target'],['rowId','mwf-row'],['type','mwf-type'],['level','mwf-level'],['desc','mwf-desc'],['status','mwf-status'],['first','mwf-first'],['role','mwf-role']].forEach(([k,i])=>{ const v=g(i); if(v!=null) F[k]=v; }); }
+  [['orgSel','mwf-org'],['date','mwf-date'],['src','mwf-src'],['target','mwf-target'],['rowId','mwf-row'],['type','mwf-type'],['level','mwf-level'],['desc','mwf-desc'],['status','mwf-status'],['first','mwf-first'],['role','mwf-role']].forEach(([k,i])=>{ const v=g(i); if(v!=null) F[k]=v; }); const lm=document.getElementById('mwf-limit'); if(lm) F.limit=lm.checked; }
 function mwFormHtml(){ const F=S.ui.mwForm; if(!F) return ''; const T=mwTargets(F.kind), RW=mwRowsFor(F.kind,F.target);
   const opt=(L,cur)=>L.map(([v,l])=>`<option value="${esc(v)}" ${String(cur)===String(v)?'selected':''}>${esc(l)}</option>`).join('');
   const kinds=MW_KIND.filter(([k])=>!mwMine()||k!=='org');
@@ -95,6 +100,7 @@ function mwFormHtml(){ const F=S.ui.mwForm; if(!F) return ''; const T=mwTargets(
     <label class="f">정도<select id="mwf-level">${opt(ISSUE_LV,F.level)}</select></label>
     <label class="f">처리 상태<select id="mwf-status">${opt(MW_ST,F.status)}</select></label>
    </div>
+   ${F.kind==='inst'?`<label class="ivradio mwlimit"><input type="checkbox" id="mwf-limit" ${F.limit?'checked':''}><span><b>배치 제한</b> <span class="small muted">관리자 화면(신청자 · 배치 · 인력 명단)에만 빨간 「배치 제한」 표시 · 강사 · 학교에는 보이지 않음</span></span></label>`:''}
    <label class="f">내용<textarea id="mwf-desc" rows="3" placeholder="예: 수업 시작 20분 지각, 학부모 민원 접수">${esc(F.desc||'')}</textarea></label>
    ${F.isNew?`<label class="f">조치 내용 (선택)<input id="mwf-first" value="${esc(F.first||'')}" placeholder="예: 강사 면담 후 재발 방지 안내"></label>`:''}
    <div class="row"><button class="btn pri" data-act="mwsave">저장</button><button class="btn" data-act="mwx">취소</button></div>
@@ -113,7 +119,7 @@ function csMw(){ const D=mwDB(); if(!D.loaded){ mwLoad(); return '<div class="pa
   const open=all.filter(x=>x.status!=='done'), lvC=v=>v==='3'?'lv-crit':v==='2'?'lv-warn':'muted';
   const row=x=>{ const last=(x.acts||[]).slice(-1)[0], on=u.mwOpen===x.id;
     return `<tr class="${on?'sel':''}"><td class="mono nowrap">${esc(x.date||'')}</td><td><span class="chip sm">${esc(MW_KL(x.kind))}</span></td><td><b>${esc(tName(x))}</b>${x.kind!=='site'&&x.school&&x.rowId?`<div class="small muted">${esc(x.school)}</div>`:''}</td>
-     <td class="small">${orgOf(x)?esc(orgShort(orgOf(x))):'<span class="muted">-</span>'}</td><td class="small">${esc(x.type||'')}</td><td class="small ${lvC(String(x.level))}">${esc(mwLvL(x.level))}</td>
+     <td class="small">${orgOf(x)?esc(orgShort(orgOf(x))):'<span class="muted">-</span>'}</td><td class="small">${esc(x.type||'')}${x.limit?' <span class="chip bad" style="font-size:11px;padding:0 6px">배치 제한</span>':''}</td><td class="small ${lvC(String(x.level))}">${esc(mwLvL(x.level))}</td>
      <td class="small" style="max-width:320px">${esc(String(x.desc||'').slice(0,80))}${String(x.desc||'').length>80?'…':''}</td>
      <td><span class="pill ${x.status==='done'?'st-final':x.status==='doing'?'st-recruit':'st-wait'}">${MW_SL(x.status)}</span>${x.legacy?'<div class="small muted">강사 명단 기록</div>':''}${x.status==='done'&&x.reflect===false?'<div class="small muted">평가 미반영</div>':''}${x.legacy?'':`<div>${mwSaveTag(x.id)}</div>`}</td>
      <td class="small muted">${last?esc(last.t.slice(0,40)):'-'}</td><td><button class="btn sm" data-act="mwopen" data-v="${esc(x.id)}">${on?'닫기':'열기'}</button></td></tr>${on?`<tr><td colspan="10">${mwDetail(x)}</td></tr>`:''}`; };
@@ -146,7 +152,7 @@ function mwAct(a,el){ const U=S.ui, D=mwDB(), find=id=>D.list.find(x=>x.id===id)
   switch(a){
     case 'mwnew': mwLoad(); U.mwForm=mwNew({kind:el.dataset.k||(mwMine()?'site':'site'),rowId:el.dataset.r||'',target:el.dataset.t||''}); return true;
     case 'mwx': U.mwForm=null; return true;
-    case 'mwfpick': { mwFormRead(); const F=U.mwForm; if(!F) return true; F.target=el.dataset.v; F.rowId=''; const RW=mwRowsFor(F.kind,F.target); if(RW.length===1) F.rowId=RW[0].id; if(F.kind==='inst'&&F.rowId){ const r=RW[0]; F.role=r.asst===F.target?'보조':'주'; } return true; }
+    case 'mwfpick': { mwFormRead(); const F=U.mwForm; if(!F) return true; F.target=el.dataset.v; F.rowId=''; const RW=mwRowsFor(F.kind,F.target); if(RW.length===1) F.rowId=RW[0].id; if(F.kind==='inst'&&F.rowId){ const r=RW[0]; F.role=r.asst===F.target?'보조':'주'; } else if(F.kind==='inst'){ const t=instOf(F.target); F.role=t&&t.asstOnly?'보조':'주'; } return true; }
     case 'mwfclr': { mwFormRead(); const F=U.mwForm; if(F){ F.target=''; F.rowId=''; } setTimeout(()=>{ const i=document.getElementById('mwf-find'); if(i) i.focus(); },0); return true; }
     case 'mwfk': mwFormRead(); { const k=el.dataset.v, F=U.mwForm; if(F&&F.kind!==k){ F.kind=k; F.target=''; F.rowId=''; F.type=MW_TYPES[k][0]; } } return true;
     case 'mwsave': { mwFormRead(); const F=U.mwForm; if(!F) return true;
@@ -159,7 +165,8 @@ function mwAct(a,el){ const U=S.ui, D=mwDB(), find=id=>D.list.find(x=>x.id===id)
       if(!rec.org&&F.kind==='inst') rec.org=mwInstOrg(F.target);
       if(mwMine()) rec.org=mwMine();
       if(F.isNew){ rec.by=S.adminName||(mwMine()?orgShort(mwMine()):'호서대'); rec.at=now(); rec.acts=String(F.first||'').trim()?[{d:mwToday(),who:rec.by,t:String(F.first).trim()}]:[]; }
-      mwSave(rec); U.mwForm=null; U.mwOpen=rec.id; toast('민원 관리 대장에 저장했습니다'); return true; }
+      if(rec.kind!=='inst') delete rec.limit;
+      mwSave(rec); mwBanApply(rec); U.mwForm=null; U.mwOpen=rec.id; toast(rec.limit?'민원 관리 대장에 저장했습니다 · 배치 제한 표시':'민원 관리 대장에 저장했습니다'); return true; }
     case 'mwopen': U.mwOpen=U.mwOpen===el.dataset.v?'':el.dataset.v; U.mwDelAsk=''; return true;
     case 'mwact': { const x=find(el.dataset.v), i=document.getElementById('mw-act-'+el.dataset.v), t=i&&i.value.trim(); if(!x||!t){ toast('조치 내용을 적어 주세요'); return false; }
       const y={...x,acts:[...(x.acts||[]),{d:mwToday(),who:S.adminName||(mwMine()?orgShort(mwMine()):'호서대'),t}]}; if(y.status==='open') y.status='doing'; mwSave(y); toast('조치 기록을 추가했습니다'); return true; }
@@ -169,7 +176,7 @@ function mwAct(a,el){ const U=S.ui, D=mwDB(), find=id=>D.list.find(x=>x.id===id)
     case 'mwedit': { const x=find(el.dataset.v); if(!x) return false; U.mwForm={...x}; return true; }
     case 'mwdel': U.mwDelAsk=el.dataset.v; return true;
     case 'mwdelno': U.mwDelAsk=''; return true;
-    case 'mwdelok': mwRemove(el.dataset.v); U.mwDelAsk=''; U.mwOpen=''; toast('삭제했습니다'); return true;
+    case 'mwdelok': { const x0=find(el.dataset.v); if(x0&&x0.limit) mwBanApply({...x0,limit:false}); } mwRemove(el.dataset.v); U.mwDelAsk=''; U.mwOpen=''; toast('삭제했습니다'); return true;
     case 'mwfx': { const k=el.dataset.k; if(k==='q') U.mwQ=''; else U['mw'+(k==='sea'?'Sea':k.toUpperCase())]=''; return true; }
     case 'mwfx0': U.mwK=U.mwS=U.mwL=U.mwO=U.mwSea=U.mwQ=''; return true;
     case 'mwgo': mwLoad(); U.csTab='mw'; U.mwOpen=el.dataset.v||''; U.tDetail=''; goView('cons'); return true;

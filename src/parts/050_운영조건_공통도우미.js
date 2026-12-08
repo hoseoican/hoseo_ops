@@ -400,7 +400,7 @@ function parseInstDb(buf){
   const wb=XLSX.read(buf,{type:'array'}), ws=wb.Sheets[wb.SheetNames[0]], A=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''});
   const hi=A.findIndex(r=>r.some(c=>/이름|성명/.test(String(c)))); if(hi<0) throw new Error('"이름" 머리글을 찾지 못했습니다. 양식을 다운로드해 확인해 주세요.');
   const h=A[hi].map(c=>String(c).replace(/\s/g,'')), col=re=>h.findIndex(c=>re.test(c));
-  const C={name:col(/이름|성명/),phone:col(/연락처|휴대폰|핸드폰|전화/),email:col(/메일/),region:col(/지역/),field:col(/분야/),progs:col(/프로그램|담당|가능/),career:col(/경력/),note:col(/비고|특이/)};
+  const C={name:col(/이름|성명/),phone:col(/연락처|휴대폰|핸드폰|전화/),email:col(/메일/),region:col(/지역/),field:col(/분야/),progs:col(/프로그램|담당|가능/),career:col(/경력/),note:col(/비고|특이/),role:col(/^구분$|강사구분|역할|직급/)};
   if(C.phone<0) throw new Error('"연락처" 머리글을 찾지 못했습니다.');
   const out=[], unknown=new Set(); let skipped=0; const toks=v=>String(v||'').split(/[,/·\n]/).map(x=>x.trim()).filter(Boolean);
   A.slice(hi+1).forEach(r=>{ const name=String(r[C.name]||'').replace(/[\u00a0\u200b-\u200d\ufeff]/g,' ').trim(), rawP=String(r[C.phone]??'').trim(), ps=phonesOf(rawP), phone=ps.length===1?prettyPhone(ps[0]):rawP; if(!name&&!phone) return; if(!name||digits(phone).length<9){ skipped++; return; }
@@ -408,7 +408,8 @@ function parseInstDb(buf){
     const fromProg=C.progs<0?[]:toks(r[C.progs]).map(x=>progOf(x)).filter(Boolean), fields=[...new Set((C.field<0?[]:toks(r[C.field]).map(normField)).filter(Boolean))];
     const progs=[...fromField,...fromProg].filter(p=>p.org===MY_ORG).map(p=>p.key);
     const cv=C.career<0?'':String(r[C.career]||'').trim(), senior=/^(예|y|yes|o|○|경력)$/i.test(cv)||(+cv>=3)||/(?:[3-9]|\d{2})\s*년/.test(cv)||/5년 이상|3~5년/.test(cv);
-    out.push({name,phone,email:C.email<0?'':String(r[C.email]||'').trim(),region:C.region<0?'':String(r[C.region]||'').trim(),fields,progs:[...new Set(progs)],senior,note:C.note<0?'':String(r[C.note]||'').trim()}); });
+    const rv=C.role<0?'':String(r[C.role]||'').replace(/\s/g,''), role=/보조/.test(rv)?'asst':/주강사|^주$/.test(rv)?'main':'';
+    out.push({role,name,phone,email:C.email<0?'':String(r[C.email]||'').trim(),region:C.region<0?'':String(r[C.region]||'').trim(),fields,progs:[...new Set(progs)],senior,note:C.note<0?'':String(r[C.note]||'').trim()}); });
   return {list:out,skipped,unknown:[...unknown]};
 }
 function reviewChecks(r){
