@@ -689,7 +689,7 @@ button.ivp{cursor:pointer;font:inherit;font-size:12px;font-weight:700}button.ivp
 .ivnew-t{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ivnew-t b{font-size:15.5px}.ivnew-tag{font-size:11.5px;color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent);padding:1px 9px;border-radius:999px}
 .ivnew-b .small{margin-top:3px;line-height:1.55}.ivnew-l .lnk{color:var(--accent)}
 .ivnew-btn{border-color:color-mix(in srgb,var(--accent) 38%,transparent)!important;color:var(--accent)!important;background:transparent!important}.ivnew-btn:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)!important}
-@media (max-width:560px){.ivnew{grid-template-columns:auto minmax(0,1fr)}.ivnew-btn{grid-column:1 / -1}}
+@media (max-width:560px){.ivnew{grid-template-columns:auto minmax(0,1fr)}.ivnew-btn{grid-column:1 / -1;justify-content:center;text-align:center}}
 .ivnote{border-left:4px solid #d97706;background:#fff8eb;color:#7c4a03;padding:10px 12px;font-size:13px;line-height:1.6;border-radius:0 10px 10px 0}
 .ivradio{display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer}.ivradio>span{display:flex;flex-direction:column;gap:2px}.ivradio input{margin-top:3px}
 .ivcfg{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -1305,6 +1305,20 @@ tr:first-child>td{border-top:0}
 @media (max-width:640px){.ivqph{flex-direction:column}.ivqt th:first-child,.ivqt td:first-child{width:38%}}
 /* 강사 로그인(로그인이 화면의 중심) */
 .tlog-wrap{max-width:440px;margin:8px auto 0;width:100%}
+.tlog-side{display:none}
+.tlog-qd>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--muted);font-size:13.5px;font-weight:600;transition:color .15s,border-color .15s}
+.tlog-qd>summary::-webkit-details-marker{display:none}
+.tlog-qd>summary::after{content:'';width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.tlog-qd[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+.tlog-qd>summary:hover{color:var(--fg);border-color:var(--accent)}
+.tlog-qd>summary .c,.tlog-qd[open]>summary .o{display:none}.tlog-qd[open]>summary .c{display:inline}
+.tlog-qd[open]>summary{margin-bottom:10px;color:var(--fg)}
+@media (min-width:900px){
+ .tlog-wrap{max-width:1040px;display:grid;grid-template-columns:420px minmax(0,1fr);gap:24px;align-items:start}
+ .tlog-qd{display:none}
+ .tlog-side{display:block;position:sticky;top:12px}
+ .tlog-side .helpbox{margin:0}
+}
 .tlog{align-items:stretch;gap:10px;padding:26px 24px 20px;border-radius:16px}
 .tlog .logo-h{align-self:center}.tlog h2{text-align:center;margin:0;font-size:21px}.tlog-s{text-align:center;margin-top:-4px}
 .tlog-f{display:flex;flex-direction:column;gap:10px;margin-top:6px}.tlog-f input{height:42px;font-size:15px}

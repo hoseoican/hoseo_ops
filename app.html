@@ -693,7 +693,7 @@ button.ivp{cursor:pointer;font:inherit;font-size:12px;font-weight:700}button.ivp
 .ivnew-t{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ivnew-t b{font-size:15.5px}.ivnew-tag{font-size:11.5px;color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent);padding:1px 9px;border-radius:999px}
 .ivnew-b .small{margin-top:3px;line-height:1.55}.ivnew-l .lnk{color:var(--accent)}
 .ivnew-btn{border-color:color-mix(in srgb,var(--accent) 38%,transparent)!important;color:var(--accent)!important;background:transparent!important}.ivnew-btn:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)!important}
-@media (max-width:560px){.ivnew{grid-template-columns:auto minmax(0,1fr)}.ivnew-btn{grid-column:1 / -1}}
+@media (max-width:560px){.ivnew{grid-template-columns:auto minmax(0,1fr)}.ivnew-btn{grid-column:1 / -1;justify-content:center;text-align:center}}
 .ivnote{border-left:4px solid #d97706;background:#fff8eb;color:#7c4a03;padding:10px 12px;font-size:13px;line-height:1.6;border-radius:0 10px 10px 0}
 .ivradio{display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer}.ivradio>span{display:flex;flex-direction:column;gap:2px}.ivradio input{margin-top:3px}
 .ivcfg{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -1309,6 +1309,20 @@ tr:first-child>td{border-top:0}
 @media (max-width:640px){.ivqph{flex-direction:column}.ivqt th:first-child,.ivqt td:first-child{width:38%}}
 /* 강사 로그인(로그인이 화면의 중심) */
 .tlog-wrap{max-width:440px;margin:8px auto 0;width:100%}
+.tlog-side{display:none}
+.tlog-qd>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--muted);font-size:13.5px;font-weight:600;transition:color .15s,border-color .15s}
+.tlog-qd>summary::-webkit-details-marker{display:none}
+.tlog-qd>summary::after{content:'';width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.tlog-qd[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+.tlog-qd>summary:hover{color:var(--fg);border-color:var(--accent)}
+.tlog-qd>summary .c,.tlog-qd[open]>summary .o{display:none}.tlog-qd[open]>summary .c{display:inline}
+.tlog-qd[open]>summary{margin-bottom:10px;color:var(--fg)}
+@media (min-width:900px){
+ .tlog-wrap{max-width:1040px;display:grid;grid-template-columns:420px minmax(0,1fr);gap:24px;align-items:start}
+ .tlog-qd{display:none}
+ .tlog-side{display:block;position:sticky;top:12px}
+ .tlog-side .helpbox{margin:0}
+}
 .tlog{align-items:stretch;gap:10px;padding:26px 24px 20px;border-radius:16px}
 .tlog .logo-h{align-self:center}.tlog h2{text-align:center;margin:0;font-size:21px}.tlog-s{text-align:center;margin-top:-4px}
 .tlog-f{display:flex;flex-direction:column;gap:10px;margin-top:6px}.tlog-f input{height:42px;font-size:15px}
@@ -2700,7 +2714,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.314';
+const LIB_VER = '11.315';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -4276,14 +4290,15 @@ function teacherGate(){
       ${tPinReqNote()}<div class="row" style="gap:6px"><button class="btn" data-act="tlogin">로그인</button><button class="btn" data-act="tpinreq">비밀번호 초기화 요청</button></div><div class="small muted">명단에 없는 정보면 가입 화면으로 넘어갑니다. 비밀번호를 잊었으면 이름·휴대폰번호를 입력하고 「비밀번호 초기화 요청」을 눌러 주세요. 업무 시간(평일 9시~18시) 외에는 초기화 승인이 늦어질 수 있습니다.</div></section>
     </div>
     ${tHelp(false)}</div></div>`;
-  return `<div class="stack tlog-wrap">
+  return `<div class="tlog-wrap"><div class="stack tlog-main">
    <div class="panel tlog" data-login><h2>강사 로그인</h2><div class="small muted tlog-s">${esc(bizWords('충남 1권역 앵커늘봄'))} 선발 강사 명단에 있는 분</div>
     <div class="tlog-f"><label class="f">이름<input id="tl-name" value="${esc(S.ui.tlName||'')}" autocomplete="name"></label><label class="f">연락처<input id="tl-phone" value="${esc(S.ui.tlPhone||'')}" placeholder="010-0000-0000" inputmode="tel" autocomplete="tel"></label>
      <label class="f">비밀번호<input id="tl-pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="숫자 6~12자리" value="${esc(S.ui.tlPin||'')}"></label></div>
     ${tPinReqNote()}<button class="btn pri tlog-go" data-act="tlogin">로그인</button>
     <div class="tlog-l"><details class="tlog-help"><summary>처음 로그인 안내</summary><div class="small muted">처음 로그인한다면 앞으로 쓸 비밀번호(숫자 6~12자리)를 정해 입력하세요. 다음부터 같은 번호로 로그인합니다. 비밀번호를 잊었다면 이름 · 연락처를 넣고 「비밀번호를 잊었어요」를 누르세요. 관리자가 초기화하면 같은 이름 · 연락처로 다시 로그인해 새 비밀번호를 정합니다. 업무 시간(평일 9시~18시) 외에는 초기화가 늦어질 수 있습니다.</div></details><button class="lnk" data-act="tpinreq">비밀번호를 잊었어요</button></div></div>
    <div class="panel ivnew"><span class="ivnew-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/><path d="M19 8v6M16 11h6"/></svg></span><div class="ivnew-b"><div class="ivnew-t"><b>신규 강사 등록</b><span class="ivnew-tag">처음이신가요?</span></div><div class="small muted">강사 명단에 없는 분은 등록 후 면접을 거쳐 수업 배치 신청을 할 수 있습니다.</div><div class="small muted ivnew-l">이미 등록했나요? <button class="lnk" data-act="ivgo" data-look="1">신청 확인</button></div></div><button class="btn ivnew-btn" data-act="ivgo">등록하기 →</button></div>
-   ${tHelp(false)}</div>`;
+   <details class="tlog-qd"><summary><span class="o">문의 안내 열기</span><span class="c">문의 안내 닫기</span></summary>${tHelp(false)}</details></div>
+   <aside class="tlog-side">${tHelp(false)}</aside></div>`;
 }
 /* 보조강사 가입 화면 */
 function asstSignupForm(){ const g=S.ui.tSignup, J=g.job;
@@ -10339,7 +10354,8 @@ document.addEventListener('change',e=>{ const t=e.target, U=S&&S.ui; if(!t||!U||
   const st=document.createElement('style'); st.textContent='@keyframes afOn{from{outline-color:transparent}to{outline-color:transparent}}input:-webkit-autofill{animation:afOn 1ms}';
   (document.head||document.documentElement).appendChild(st);
   const off=el=>{ if(!el||el.closest('[data-login]')) return; const ty=(el.type||'').toLowerCase(); if(ty==='password'){ if(el.getAttribute('autocomplete')!=='new-password') el.setAttribute('autocomplete','new-password'); return; } if(!el.hasAttribute('autocomplete')||el.getAttribute('autocomplete')==='on') el.setAttribute('autocomplete','off'); };
-  document.addEventListener('animationstart',e=>{ if(e.animationName!=='afOn') return; const el=e.target; if(!el||el.closest('[data-login]')) return; if(el.value){ el.value=''; el.dispatchEvent(new Event('input',{bubbles:true})); } },true);
+  let tlT=0; const tlChk=()=>{ tlT=0; const g=id=>document.getElementById(id), n=g('tl-name'), ph=g('tl-phone'), pw=g('tl-pin'); if(!n||!ph) return; const bad=/관리자|admin/i.test(n.value+' '+ph.value)||(ph.value&&String(ph.value).replace(/\D/g,'').length<9); if(!bad) return; [n,ph,pw].forEach(el=>{ if(el&&el.value){ el.value=''; el.dispatchEvent(new Event('input',{bubbles:true})); } }); };
+  document.addEventListener('animationstart',e=>{ if(e.animationName!=='afOn') return; const el=e.target; if(el&&el.closest&&el.closest('.tlog')){ if(!tlT) tlT=setTimeout(tlChk,60); return; } if(!el||el.closest('[data-login]')) return; if(el.value){ el.value=''; el.dispatchEvent(new Event('input',{bubbles:true})); } },true);
   document.addEventListener('focusin',e=>{ const el=e.target; if(el&&el.tagName==='INPUT') off(el); },true);
   const sweep=()=>document.querySelectorAll('input:not([data-af])').forEach(el=>{ el.setAttribute('data-af',''); off(el); });
   try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
@@ -12128,7 +12144,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.314';
+const APP_VER = '11.315';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
