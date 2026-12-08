@@ -19,9 +19,11 @@ function viewBoard(){
   const LV={crit:3,warn:2,info:1}, issK=r=>{ const is=issues(r); return [LV[worst(is)]||0, is.length]; };
   const keyOf={no:r=>[srcIdx(r),rowNoN(r)],rg1:r=>[regionParts(r)[0],regionParts(r)[1]||'힣',r.school],rg2:r=>[regionParts(r)[1]||'힣',r.school],school:r=>[r.school],cls:r=>[String(r.sc.room||r.room||''),r.label||'',r.school],org:r=>[tOrgIdx(orgOfRow(r)),r.school],prog:r=>[prog(r.prog).name,r.school],hrs:r=>[rowHrs(r),r.school],start:r=>[r.start||'',r.end||'',r.ts==null?9999:r.ts,r.school],time:r=>[(r.days||[]).map(d=>(d+6)%7).join(''),r.ts==null?9999:r.ts,r.school],inst:r=>[r.inst?instName(r.inst):'',r.apps.length,r.school],status:r=>[ST_ORDER.indexOf(r.status),r.school],iss:r=>[...issK(r),r.school]}[bsort]||(r=>[r.school]);
   /* 첫 기준만 오름/내림 방향을 바꾸고, 같은 값끼리는 학교명 가나다순 */
-  list.sort((a,b)=>{const x=keyOf(a),y=keyOf(b);for(let i=0;i<x.length;i++){let c=typeof x[i]==='number'?x[i]-y[i]:String(x[i]).localeCompare(String(y[i]),'ko');if(c)return i===0?c*bdir:c;}return sIdx.get(a.id)-sIdx.get(b.id);});
+  /* 운영 취소 학급은 어떤 정렬이든 맨 아래(접은 목록 위쪽에 먼저 보이지 않게) */
+  const cxL=r=>r.status==='cancel'?1:0;
+  list.sort((a,b)=>{ if(cxL(a)!==cxL(b)) return cxL(a)-cxL(b); const x=keyOf(a),y=keyOf(b);for(let i=0;i<x.length;i++){let c=typeof x[i]==='number'?x[i]-y[i]:String(x[i]).localeCompare(String(y[i]),'ko');if(c)return i===0?c*bdir:c;}return sIdx.get(a.id)-sIdx.get(b.id);});
   /* 순번: 지금 보이는 학급을 처음 올린 목록 순서로 1부터 매김(정렬을 바꿔도 번호는 그대로) */
-  const NO=new Map([...list].sort((a,b)=>srcIdx(a)-srcIdx(b)||rowNoN(a)-rowNoN(b)).map((r,i)=>[r.id,i+1]));
+  const NO=new Map([...list].sort((a,b)=>cxL(a)-cxL(b)||srcIdx(a)-srcIdx(b)||rowNoN(a)-rowNoN(b)).map((r,i)=>[r.id,i+1]));
   const flat=bsort!=='school'&&bsort!=='org';
   const groups={}; list.forEach(r=>(groups[r.school]=groups[r.school]||[]).push(r));
   const orgCell=r=>`<td class="nowrap" data-l="운영 대학">${tOrgTag(r)}${r.ext?'<div class="muted small">타대학 업로드</div>':''}</td>`;
