@@ -1035,6 +1035,9 @@ button.isq{border:0;background:none;font:inherit;padding:0;cursor:pointer}button
 .hb-card{border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden;border-left:5px solid var(--hbc)}
 .hb-c0{--hbc:#89171A}.hb-c1{--hbc:#1f6fb2}.hb-c2{--hbc:#2e7d4f}.hb-c3{--hbc:#8a5a12}
 .hb-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:color-mix(in srgb,var(--hbc) 9%,var(--surface));border-bottom:1px solid var(--line)}
+.hb-desc{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:0 12px 8px;font-size:12.5px;line-height:1.6;background:color-mix(in srgb,var(--hbc) 9%,var(--surface));border-bottom:1px solid var(--line);margin-top:-1px}
+.hb-pl{font-size:11px;font-weight:600;color:var(--hbc);background:var(--surface);border:1px solid color-mix(in srgb,var(--hbc) 35%,transparent);border-radius:999px;padding:0 8px;white-space:nowrap}
+.hb-head:has(+.hb-desc){border-bottom:0}
 .hb-head b{font-size:14px;color:var(--hbc)}.hb-tag{font-size:11px;font-weight:700;color:#fff;background:var(--hbc);border-radius:4px;padding:1px 6px}.hb-ctr{color:var(--muted);font-size:12px}
 .hb-body{padding:8px 12px;display:flex;flex-direction:column;gap:6px}
 .hb-row{display:flex;gap:10px;align-items:baseline}.hb-l{flex:0 0 84px;font-weight:700;color:var(--muted)}
@@ -2017,6 +2020,10 @@ function unmetReq(r){ const out=[], t=S.instructors.find(x=>x.id===r.inst); if(!
 /* 사업(센터): 운영 화면은 로그인한 사업만 다룸. 강사 화면은 사업별 탭 */
 /* 사업·대학 관리자 최초 비밀번호: 처음 로그인하면 본인이 새 비밀번호로 바꾸게 함(서버 ADM_INIT_PW_와 같게) */
 const ADM_INIT_PW = '12301230';
+/* 문의 안내의 사업 소개 기본값 (운영 화면 「운영 담당자」에서 사업마다 고칠 수 있음: ops.bizDesc · bizSolo · bizHost) */
+const BIZ_INTRO = {anchor:{desc:'충남 1권역(천안·아산) 초등방과후 프로그램 운영 사업',solo:'',host:'충청남도청 앵커센터'},vac:{desc:'충남의 방학 전용 프로그램 운영 사업',solo:'호서대 단독',host:'한국과학창의재단'},rural:{desc:'충남·충북·대전·세종 소외지역 중심 방과후 프로그램 운영 사업',solo:'호서대 단독',host:'한국과학창의재단'}};
+const bizIntro = (k,o) => { const d=BIZ_INTRO[k]||{}, v=(x,y)=>String(x==null?'':x).trim()||y||''; o=o||{}; return {desc:v(o.bizDesc,d.desc),solo:v(o.bizSolo,d.solo),host:v(o.bizHost,d.host)}; };
+const bizIntroHtml = (k,o) => { const b=bizIntro(k,o); if(!b.desc&&!b.solo&&!b.host) return ''; return `<div class="hb-desc">${b.desc?`<span>${esc(b.desc)}</span>`:''}${b.solo?`<span class="hb-pl">${esc(b.solo)}</span>`:''}${b.host?`<span class="hb-pl">주관 ${esc(b.host)}</span>`:''}</div>`; };
 const BIZ_DEF = [{k:'anchor',name:'앵커늘봄',center:'앵커늘봄총괄센터',title:'충남 1권역 앵커늘봄'},{k:'vac',name:'초등방과후(방학집중형)',center:'AI·SW교육센터',title:'초등방과후(방학집중형)'},{k:'rural',name:'초등방과후(소외지역형)',center:'AI·SW교육센터',title:'초등방과후(소외지역형)',sm:'sem'}];
 const bizListC = () => { const L=(S&&S.bizList&&S.bizList.length)?S.bizList:BIZ_DEF; return L.concat(BIZ_DEF.filter(d=>!L.some(b=>b.k===d.k))).map(b=>({...(BIZ_DEF.find(d=>d.k===b.k)||{}),...b})); };
 /* 시기 방식: all = 1학기·여름방학·2학기·겨울방학(앵커늘봄) / vac = 방학(+학기 함께, 방학집중형) / sem = 1학기·2학기만(소외지역형) */
@@ -2319,8 +2326,8 @@ const tHelp = (compact,inst,orgs) => { if(!(S.bizInfo||[]).length&&!S._bizAsk&&t
   if(S.ui.role==='teacher'&&!S.ui.tAuth&&cur!=='anchor'){ const only=sorted.filter(b=>b.k===cur); if(only.length) sorted=only; }
   const og=inst&&orgs&&orgs.filter(o=>ORG_CONTACTS[o]).length?orgs.filter(o=>ORG_CONTACTS[o]):null;
   return `<div class="helpbox small${compact?' compact':''}"><b>문의 안내</b>
-  <span class="muted">${inst?'우리 기관 수업을 관리하는 담당자입니다. 아래 담당자에게 문의해 주세요.':'사업마다 문의처가 다릅니다. 수업이 속한 사업의 담당자에게 문의해 주세요.'}</span>
-  <div class="hb-grid">${sorted.map((b,i)=>`<section class="hb-card hb-c${bzIdx(b.k)}"><div class="hb-head"><span class="hb-tag">사업</span><b>${esc(b.name)}</b><span class="hb-ctr">${esc(bizCtr(b.center))}</span></div><div class="hb-body">
+  <span class="muted">${inst?'우리 기관 수업을 관리하는 담당자입니다. 아래 담당자에게 문의해 주세요.':'사업마다 문의처가 다릅니다. 내 수업이 속한 사업의 담당자에게 문의해 주세요. 수업이 어느 사업인지는 수업 신청 화면의 사업 표시에서 확인할 수 있습니다.'}</span>
+  <div class="hb-grid">${sorted.map((b,i)=>`<section class="hb-card hb-c${bzIdx(b.k)}"><div class="hb-head"><span class="hb-tag">사업</span><b>${esc(b.name)}</b><span class="hb-ctr">${esc(bizCtr(b.center))}</span></div>${bizIntroHtml(b.k,b.ops)}<div class="hb-body">
     ${b.k==='anchor'&&inst&&og&&!og.includes('호서대학교')?`<div class="hb-row"><span class="hb-l">문의처</span><span><b>이 기관 수업을 맡은 운영 대학 담당자</b> <span class="muted">(프로그램·수업 정보, 강사 배치, 수업 운영, 화면 이용)</span></span></div>${orgContactTable(og)}`
     :b.k==='anchor'?`<div class="hb-row"><span class="hb-l">문의처</span><span><b>해당 수업의 운영 대학 담당자</b> <span class="muted">${inst?'(프로그램·학급 정보, 강사 배치, 수업 운영)':'(프로그램·학급 정보, 강사 선발·등록, 배치, 수업 운영 · 강사 선발·등록은 면접을 본 대학)'}</span></span></div>
      ${(()=>{ const my=!inst&&S.ui.role==='teacher'&&S.ui.tAuth?tHelpOrgs():[]; return og?orgContactTable(og):my.length?orgContactTable(my):''; })()||(compact?`<details class="orgct-d"><summary>운영 대학별 문의처 (호서대 · 상명대 · 유원대 · 단국대 · 연암대)</summary>${orgContactTable()}</details>`:orgContactTable())}`
@@ -2756,7 +2763,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.323';
+const LIB_VER = '11.324';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -5689,6 +5696,9 @@ function viewSetupAll(){
      return `${AL.length?`<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><label class="fsel ${A?'on':''}"><span>관리자 계정에서 가져오기</span><select id="ops-acc" aria-label="운영 담당자 관리자 계정"><option value="">직접 입력</option>${AL.map(a=>`<option value="${esc(a.id)}" ${A&&A.id===a.id?'selected':''}>${esc(a.name)}${a.pos?' '+esc(a.pos):''}</option>`).join('')}</select></label>${A?`<span class="small muted">이름·직위·연락처·오픈채팅은 「관리자 계정」에서 수정하면 여기에도 반영됩니다</span> <button class="lnk small" data-act="settab" data-v="acc">관리자 계정 열기</button>`:''}</div>`:''}
    <div class="fgrid"><label class="f">이름<input id="ops-name" data-ops="name" value="${esc(S.ops.name)}" ${ro}></label><label class="f">직위<input id="ops-pos" data-ops="pos" value="${esc(S.ops.pos||'')}" placeholder="예: 팀장, 연구원" ${ro}></label><label class="f">소속<input id="ops-title" data-ops="title" value="${esc(S.ops.title)}"></label>
     <label class="f">연락처 (내선번호)<input id="ops-phone" data-ops="phone" value="${esc(S.ops.phone)}" placeholder="041-000-0000" inputmode="tel" ${ro}></label><label class="f">이메일<input id="ops-email" data-ops="email" value="${esc(S.ops.email)}" inputmode="email"></label><label class="f" style="grid-column:span 2">문의용 오픈채팅 링크<input id="ops-chat" data-ops="chat" value="${esc(S.ops.chat||'')}" inputmode="url" ${ro}></label></div>`; })()}
+   <div class="stack" style="gap:6px;border-top:1px dashed var(--line);padding-top:10px"><div class="small"><b>사업 소개</b> <span class="muted">강사 · 학교 화면 「문의 안내」에서 사업 이름 아래에 보입니다. 비워 두면 기본 문구를 씁니다.</span></div>
+    ${(()=>{ const d=BIZ_INTRO[curBiz()]||{}; return `<div class="fgrid"><label class="f" style="grid-column:span 2">한 줄 소개<input data-ops="bizDesc" value="${esc(S.ops.bizDesc||'')}" placeholder="${esc(d.desc||'예: 충남 초등방과후 프로그램 운영 사업')}"></label><label class="f">운영 형태<input data-ops="bizSolo" value="${esc(S.ops.bizSolo||'')}" placeholder="${esc(d.solo||'예: 호서대 단독')}"></label><label class="f">주관 기관<input data-ops="bizHost" value="${esc(S.ops.bizHost||'')}" placeholder="${esc(d.host||'예: 한국과학창의재단')}"></label></div>`; })()}
+    <div class="hb-card hb-c${bzIdx(curBiz())}" style="max-width:640px"><div class="hb-head"><span class="hb-tag">사업</span><b>${esc(bizName())}</b><span class="hb-ctr">미리 보기</span></div>${bizIntroHtml(curBiz(),S.ops)}</div></div>
    <div class="small">강사 화면 표시: <b>${esc(S.ops.name)}</b>${S.ops.pos?' '+esc(S.ops.pos):''} <span class="muted">(${esc(S.ops.title)})</span>${S.ops.phone?' · '+esc(S.ops.phone):''}</div>
    <div class="stack" style="gap:6px;border-top:1px dashed var(--line);padding-top:10px"><label class="f">강사 사용 매뉴얼 링크 <span class="muted small">(구글 드라이브 공유 링크 등 · 「링크가 있는 모든 사용자」 보기 권한)</span><input id="ops-manual" data-ops="manual" value="${esc(S.ops.manual||'')}" placeholder="구글 드라이브 공유 링크를 붙여 넣으세요" inputmode="url"></label>
     <label class="f">다운로드 링크 <span class="muted small">(선택 · 비워 두면 위 링크로 자동 생성)</span><input id="ops-manualdl" data-ops="manualDl" value="${esc(S.ops.manualDl||'')}" placeholder="따로 받을 파일이 있으면 붙여 넣으세요" inputmode="url"></label>
@@ -12242,7 +12252,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.323';
+const APP_VER = '11.324';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
