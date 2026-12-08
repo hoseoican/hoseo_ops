@@ -789,6 +789,7 @@
   .sthd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sthd b{font-size:15px}.sthd .hint{margin-left:auto}
   .orgsel{font-size:13px;padding:4px 8px;border-radius:8px}
   @media (max-width:760px){ #flowBar.flow{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.ctneed{display:flex;flex-direction:column;gap:2px;margin:0 0 12px;padding:11px 14px;border-radius:10px;border:1px solid #f1d9a8;background:#fff8eb;color:#7c4a03;font-size:13px;line-height:1.6;max-width:1080px}.ctneed span{color:#8a5a14}
 </style>
 <script>
 /* 운영 관리 화면 안에 들어 있으면(같은 주소의 틀) 머리글을 감추고 틀과 맞춘다 */
@@ -1063,6 +1064,7 @@ if(EMBED) document.documentElement.classList.add('embed');
   <section data-sec="cert" hidden>
     <div class="certseg" style="display:flex;gap:6px;margin:0 0 12px"><button type="button" class="save sm" data-certgo="cert">증명서 발급</button><button type="button" class="ghost sm" data-certgo="certlog">발급대장</button></div>
     <div class="ctorg" id="ctOrgBar"></div>
+    <div class="ctneed" id="ctNeed" hidden></div>
     <div class="outgrid certgrid">
       <div class="card">
         <h3>강사·수업 선택 <small id="ctBasis"></small>
@@ -1476,7 +1478,7 @@ if(EMBED) document.documentElement.classList.add('embed');
   function sweep(){ var L=document.querySelectorAll('input:not([data-af])'); for(var i=0;i<L.length;i++){ L[i].setAttribute('data-af',''); off(L[i]); } }
   try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
   sweep(); })();
-var APP_VERSION = '2026.12.08-8';
+var APP_VERSION = '2026.12.08-9';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -3666,7 +3668,7 @@ function smCSet(k, v){ if(docBiz==='anchor'){ smsCfg[k]=v; return; } smsCfg.bizC
 function fileBiz(f){ var t=String(f||''); for(var i=1;i<BIZ_DEFS.length;i++) if(BIZ_DEFS[i].re.test(t)) return BIZ_DEFS[i].k; return 'anchor'; }
 function rowBizOk(r){ return r.src==='직접 추가' || fileBiz(rowFile(r))===docBiz; }
 function topBiz(){ try{ if(EMBED && window.top.opsBizNow){ var k=window.top.opsBizNow(); if(BIZ_DEFS.some(function(b){ return b.k===k; })) return k; } }catch(e){} return ''; }
-function setDocBiz(k, quiet){ if(!k || k===docBiz) return; docBiz=k; try{ localStorage.setItem('lecBiz', k); }catch(e){} opsSchoolsCache=null; opsPeopleCache=null; pairIdxCache=null; opsNamesCache=null; bizNamesCache=null; if(!quiet){ renderAll(); go(page, true); } }
+function setDocBiz(k, quiet){ if(!k || k===docBiz) return; docBiz=k; try{ localStorage.setItem('lecBiz', k); }catch(e){} opsSchoolsCache=null; opsPeopleCache=null; pairIdxCache=null; opsNamesCache=null; bizNamesCache=null; if(typeof certActive==='function') certActive(); if(!quiet){ renderAll(); go(page, true); } }
 function bizSync(){ var k=topBiz(); if(k && k!==docBiz){ setDocBiz(k, true); renderList(); } }
 /* 운영 관리 위쪽에서 사업을 바꾸면 바로 따라감 */
 window.bizFromTop=function(){ var k=topBiz(); if(k && k!==docBiz) setDocBiz(k); else renderBizBar(); };
@@ -3706,6 +3708,8 @@ var meOrgRaw=(function(){ try{ return localStorage.getItem('docsMeOrg')||''; }ca
 function meOrg(){ return orgShort(meOrgRaw) || '호서대'; }
 function isHQ(){ return !orgShort(meOrgRaw); }
 var meInfo=(function(){ try{ return JSON.parse(localStorage.getItem('docsMeInfo')||'{}')||{}; }catch(e){ return {}; } })();
+/* 로그인한 관리자 계정의 사업(총괄 관리자는 '') · 앵커 외 사업 증명서 설정은 그 사업 관리자만 */
+var meBiz=(function(){ try{ return localStorage.getItem('docsMeBiz')||''; }catch(e){ return ''; } })();
 function orgFull(o){ return o ? o+'학교' : ''; }
 function meLabel(){ return [meOrg(), meInfo.name||sy.me||'', meInfo.pos||''].filter(Boolean).join(' '); }
 var orgView=(function(){ try{ var v=localStorage.getItem('docsOrgView'); return v==null ? '호서대' : v; }catch(e){ return '호서대'; } })();
@@ -4588,7 +4592,7 @@ function opsRpc(fn, args){
 async function gateApply(r, nm, keep){
   gas.code = r.code; gasInfo = await gasCall('ping'); gas.acct = true;
   sy.me = r.master ? (nm || sy.me || '총괄 관리자') : r.name; sy.on = true; gateTemp = !keep;
-  meOrgRaw = r.org || ''; meInfo={ name: sy.me, pos: r.pos||'', phone: r.phone||'' }; try{ localStorage.setItem('docsMeOrg', meOrgRaw); localStorage.setItem('docsMeInfo', JSON.stringify(meInfo)); }catch(x){}
+  meOrgRaw = r.org || ''; meBiz = r.master ? '' : (r.biz || ''); meInfo={ name: sy.me, pos: r.pos||'', phone: r.phone||'' }; try{ localStorage.setItem('docsMeOrg', meOrgRaw); localStorage.setItem('docsMeBiz', meBiz); localStorage.setItem('docsMeInfo', JSON.stringify(meInfo)); }catch(x){}
   if(!isHQ()){ if(!smsCfg.who) smsCfg.who=[meInfo.pos, meInfo.name].filter(Boolean).join(' '); if(!smsCfg.tel && meInfo.phone) smsCfg.tel=meInfo.phone; } if(!isHQ() && orgView!=='' ) setOrgView(meOrg());
   try{ if(keep) sessionStorage.removeItem('docsGate'); else sessionStorage.setItem('docsGate', JSON.stringify({ code: gas.code, me: sy.me })); }catch(x){}
   await gasKeep(); sySave();
@@ -4656,7 +4660,7 @@ async function gasCall(action, extra){
 }
 function gasState(){
   var s = $('gsState'); if(!s) return;
-  s.textContent = !gasOn() ? '연동 안 함' : gasInfo ? '연동됨 · '+gasInfo.ledger+' 「'+gasInfo.sheet+'」 탭 · 마지막 순번 '+gasInfo.lastSeq : '연동 확인 전';
+  s.textContent = !gasOn() ? '연동 안 함' : gasInfo ? '연동됨 · '+gasInfo.ledger+' 「'+gasInfo.sheet+'」 탭 · 마지막 순번 '+gasInfo.lastSeq+(gasInfo.aisw ? ' · 「'+gasInfo.aisw.sheet+'」 탭 · 마지막 순번 '+gasInfo.aisw.lastSeq : gasInfo.version ? ' · AISW교육센터 탭 없음' : '') : '연동 확인 전';
   $('gsLoad').disabled = !gasOn();
 }
 function renderGasOps(){
@@ -5073,15 +5077,31 @@ var DEFAULT_CERT = {
   org: '호서대학교 산학협력단', dept: '앵커늘봄총괄센터', headTitle: '앵커늘봄총괄센터장', headName: '전  수  진',
   staff: [{ name: '이지훈', title: '연구원', tel: '041-423-2427' }], dropLineSeg: true, nextSeq: 47
 };
-var certCfg = JSON.parse(JSON.stringify(DEFAULT_CERT)), certLog = [], certSaved = {}, certRecent = [], ct = { name: '', tel: '', picked: {}, noEdited: false, noteEdited: false, last: null };
+/* certBase: 저장되는 전체 설정(앵커늘봄 값 + byBiz{사업: 그 사업 값}) · certCfg: 지금 사업에서 쓰는 값 */
+var certBase = JSON.parse(JSON.stringify(DEFAULT_CERT)), certCfg = certBase, certLog = [], certSaved = {}, certRecent = [], ct = { name: '', tel: '', picked: {}, noEdited: false, noteEdited: false, last: null };
+var CERT_BLANK = { project1: '', project2: '', org: '', dept: '', headTitle: '', headName: '', staff: [], nextSeq: 1 };
+function certActive(){
+  if(docBiz === 'anchor'){ certCfg = certBase; return certCfg; }
+  var b = (certBase.byBiz || {})[docBiz] || {};
+  certCfg = Object.assign(JSON.parse(JSON.stringify(CERT_BLANK)), JSON.parse(JSON.stringify(b)), { dropLineSeg: b.dropLineSeg == null ? certBase.dropLineSeg : b.dropLineSeg });
+  if(!Array.isArray(certCfg.staff)) certCfg.staff = [];
+  return certCfg;
+}
+/* 앵커 외 사업: 그 사업 관리자가 사업명 · 소속 · 직인 · 담당자를 등록해야 발급 */
+function certReady(){ if(docBiz === 'anchor') return true; var c = certCfg; return !!((c.project1 || c.project2) && c.org && c.dept && c.headTitle && c.headName && (c.staff || []).some(function(x){ return x.name && x.tel; })); }
+function certCanEdit(){ return docBiz === 'anchor' ? (isHQ() && (!meBiz || meBiz === 'anchor')) : meBiz === docBiz; }
 function applyCertCfg(c, fromServer){
-  var keepSeq = certCfg.nextSeq;
-  certCfg = Object.assign(JSON.parse(JSON.stringify(DEFAULT_CERT)), c || {});
-  if(fromServer && keepSeq) certCfg.nextSeq = Math.max(keepSeq, certCfg.nextSeq || 1);
-  if(!certCfg.staff || !certCfg.staff.length) certCfg.staff = DEFAULT_CERT.staff.slice();
-  if(fromServer) kvPut('certCfg', certCfg);
+  var keepSeq = certBase.nextSeq;
+  certBase = Object.assign(JSON.parse(JSON.stringify(DEFAULT_CERT)), c || {});
+  if(fromServer && keepSeq) certBase.nextSeq = Math.max(keepSeq, certBase.nextSeq || 1);
+  if(!certBase.staff || !certBase.staff.length) certBase.staff = DEFAULT_CERT.staff.slice();
+  if(fromServer) kvPut('certCfg', certBase);
+  certActive();
   if($('ctStaff')) { renderCertStaff(); renderCertSet(); }
 }
+function ledgerSeq(){ if(!gasInfo) return 0; return docBiz === 'anchor' ? (+gasInfo.lastSeq || 0) : (+((gasInfo.aisw || {}).lastSeq) || 0); }
+function ledgerSetSeq(n){ if(!gasInfo) return; if(docBiz === 'anchor') gasInfo.lastSeq = n; else gasInfo.aisw = Object.assign({}, gasInfo.aisw || {}, { lastSeq: n }); }
+function ledgerSheet(){ return docBiz === 'anchor' ? ((gasInfo && gasInfo.sheet) || '앵커늘봄총괄센터') : ((gasInfo && gasInfo.aisw && gasInfo.aisw.sheet) || 'AISW교육센터'); }
 function pad3(n){ return ('00'+n).slice(-3); }
 function certPeople(){ // 운영현황(쓰는 시트)에서 강사별 수업 목록 (총차시 포함)
   var map = {};
@@ -5099,8 +5119,8 @@ function gradeText(g){ g = String(g||'').trim(); return /^\d(\s*~\s*\d)?$/.test(
 function ctRowOf(it){ var r = it.row; return { place: r.school, program: (r.field ? '['+r.field+'] ' : '')+r.program, target: gradeText(r.grade), role: it.role, hours: String(r.total||'') }; }
 function ctAutoNo(){
   var k = $('ctKind').value === '경력' ? 'A' : 'C', ymd = ($('ctDate').value || today()).replace(/-/g, '');
-  if(gasOn() && gasInfo) return k+'-'+ymd+'-'+pad3((+gasInfo.lastSeq||0)+1);
-  var m = 0; certLog.forEach(function(x){ if(+x.seq > m) m = +x.seq; });
+  if(gasOn() && gasInfo) return k+'-'+ymd+'-'+pad3(ledgerSeq()+1);
+  var m = 0; certLog.forEach(function(x){ if((x.biz || 'anchor') === docBiz && +x.seq > m) m = +x.seq; });
   return k+'-'+ymd+'-'+pad3(Math.max(+certCfg.nextSeq||1, m+1));
 }
 function ctRefreshNo(){
@@ -5129,9 +5149,17 @@ function renderCertSet(){
   ['project1','project2','org','dept','headTitle','headName','nextSeq'].forEach(function(k){ var el = $('cs-'+k); if(document.activeElement !== el) el.value = certCfg[k] == null ? '' : certCfg[k]; });
   $('cs-lineseg').value = certCfg.dropLineSeg === false ? '0' : '1';
   $('cs-seqBox').hidden = gasOn();
-  $('ctSet').hidden = !isHQ();
-  $('ctSetBasis').textContent = gasOn() && gasInfo ? '공용' : '이 브라우저 전용';
-  $('csStaff').tBodies[0].innerHTML = certCfg.staff.map(function(s, n){ return '<tr>'+['name','title','tel'].map(function(f){ return '<td><input type="text" data-sf="'+f+'" value="'+esc(s[f]||'')+'"></td>'; }).join('')+'<td style="text-align:center"><button type="button" class="del sm" data-sdel="'+n+'">삭제</button></td></tr>'; }).join('');
+  $('ctSet').hidden = !certCanEdit();
+  if(docBiz !== 'anchor' && certCanEdit() && !certReady()) $('ctSet').open = true;
+  $('ctSetBasis').textContent = (docBiz === 'anchor' ? '' : bizDef(docBiz).name+' · ')+(gasOn() && gasInfo ? '공용' : '이 브라우저 전용');
+  var nd = $('ctNeed'), bn = bizDef(docBiz).name;
+  nd.hidden = certReady();
+  nd.innerHTML = certReady() ? '' : '<b>'+esc(bn)+' 증명서 발급 정보가 아직 등록되지 않았습니다.</b><span>'+(certCanEdit() ? '아래 「증명서 설정」에서 사업명 · 담당자 소속 · 부서명 · 센터장(직인) · 담당자(문의 전화)를 등록하고 저장하면 발급할 수 있습니다.' : esc(bn)+' 관리자 계정으로 들어와 「증명서 설정」에서 발급 정보를 등록해야 발급할 수 있습니다.')+' 날인대장은 「AISW교육센터」 탭에 기록됩니다.</span>';
+  renderCsStaff(certCfg.staff);
+}
+/* 담당자 표만 다시 그림(위 칸에 적고 있던 값은 그대로) */
+function renderCsStaff(L){
+  $('csStaff').tBodies[0].innerHTML = L.map(function(s, n){ return '<tr>'+['name','title','tel'].map(function(f){ return '<td><input type="text" data-sf="'+f+'" value="'+esc(s[f]||'')+'"></td>'; }).join('')+'<td style="text-align:center"><button type="button" class="del sm" data-sdel="'+n+'">삭제</button></td></tr>'; }).join('');
 }
 function readCertStaff(){ return Array.prototype.map.call($('csStaff').tBodies[0].rows, function(tr){ var v = {}; tr.querySelectorAll('[data-sf]').forEach(function(i){ v[i.dataset.sf] = i.value.trim(); }); return v; }); }
 function renderCert(){
@@ -5213,25 +5241,27 @@ async function ctSave(d){
 }
 function ledgerLine(x){ return [x.seq, x.sealDate, x.docNo, x.docName, 1, x.dept, x.staff, x.name, x.note, x.org||''].join('\t'); }
 async function ctMake(){
-  var info = $('ctMakeInfo'), d = ctData('X-00000000-000'), miss = [];
+  var info = $('ctMakeInfo');
+  if(!certReady()){ info.textContent = bizDef(docBiz).name+' 증명서 발급 정보가 등록되지 않아 발급할 수 없습니다'; return; }
+  var d = ctData('X-00000000-000'), miss = [];
   if(!d.name) miss.push('성명'); if(!d.birth) miss.push('생년월일'); if(!d.address) miss.push('주소'); if(!d.period) miss.push('근무기간'); if(!d.rows.length) miss.push('실적'); if(!d._staff) miss.push('담당자');
   if(miss.length){ info.textContent = '비어 있는 칸: '+miss.join(', '); return; }
   if(!d._staff.tel){ info.textContent = isHQ() ? '「증명서 설정」에서 '+d._staff.name+' 담당자의 문의 전화를 넣어 주세요' : '운영 관리 「관리자 계정」에 내 전화번호를 넣고 다시 로그인해 주세요(증명서의 문의 전화)'; return; }
   if(d.rows.length > 5){ info.textContent = '실적은 5줄까지입니다'; return; }
   try{ ctBytes(d); }catch(e){ info.textContent = '양식을 채우지 못했습니다: '+e.message; return; }
   var btn = $('ctMake'); btn.disabled = true; info.textContent = gasOn() ? '날인대장에 기록하는 중…' : '';
-  var ymd = $('ctDate').value || today(), entry = { sealDate: ymd.replace(/-/g, '.')+'.', docName: d.kind+'증명서', dept: certCfg.dept, staff: ctIssuer(), name: d.name, note: $('ctNote').value.trim(), org: ctOrg() };
+  var ymd = $('ctDate').value || today(), entry = { sealDate: ymd.replace(/-/g, '.')+'.', docName: d.kind+'증명서', dept: certCfg.dept, staff: ctIssuer(), name: d.name, note: $('ctNote').value.trim(), org: ctOrg(), biz: docBiz };
   try{
     if(gasOn()){
-      var r = await gasCall('issue', { issue: { kind: d.kind, date: ymd, name: d.name, staff: entry.staff, dept: certCfg.dept, note: entry.note, org: entry.org } });
-      d.docNo = r.docNo; entry.seq = r.seq; entry.docNo = r.docNo; if(gasInfo) gasInfo.lastSeq = r.seq;
-      $('ctDoneMsg').innerHTML = '<b>'+esc(r.docNo)+'</b> 날인대장 「'+esc(gasInfo ? gasInfo.sheet : '앵커늘봄')+'」 탭 '+r.row+'행에 기록했습니다. 한글에서 내용을 확인한 뒤 날인해 주세요.';
+      var r = await gasCall('issue', { issue: { kind: d.kind, date: ymd, name: d.name, staff: entry.staff, dept: certCfg.dept, note: entry.note, org: entry.org, biz: docBiz } });
+      d.docNo = r.docNo; entry.seq = r.seq; entry.docNo = r.docNo; ledgerSetSeq(r.seq);
+      $('ctDoneMsg').innerHTML = '<b>'+esc(r.docNo)+'</b> 날인대장 「'+esc(r.sheet || ledgerSheet())+'」 탭 '+r.row+'행에 기록했습니다. 한글에서 내용을 확인한 뒤 날인해 주세요.';
       $('ctLedgerBox').hidden = true;
     } else {
       d.docNo = $('ctNo').value.trim() || ctAutoNo();
       var m = d.docNo.match(/-(\d{3})$/); entry.seq = m ? +m[1] : (+certCfg.nextSeq||1); entry.docNo = d.docNo; entry.ts = Date.now();
       certLog.unshift(entry); kvPut('certLog', certLog);
-      certCfg.nextSeq = entry.seq + 1; kvPut('certCfg', certCfg);
+      certCfg.nextSeq = entry.seq + 1; if(docBiz !== 'anchor'){ certBase.byBiz = certBase.byBiz || {}; certBase.byBiz[docBiz] = Object.assign({}, certBase.byBiz[docBiz] || {}, { nextSeq: certCfg.nextSeq }); } kvPut('certCfg', certBase);
       $('ctDoneMsg').innerHTML = '<b>'+esc(d.docNo)+'</b> 이 브라우저 발급 내역에 기록했습니다. 아래 줄을 날인대장에 붙여 넣어 주세요.';
       $('ctLedger').value = ledgerLine(entry); $('ctLedgerBox').hidden = false;
     }
@@ -5252,10 +5282,10 @@ async function renderCertLog(){
   $('clCopy').hidden = gasOn();
   if(gasOn()){
     $('clBasis').textContent = '날인대장 · 불러오는 중'; info.textContent = '';
-    try{ var r = await gasCall('log', { limit: 50 }); rows = r.rows; if(gasInfo) gasInfo.lastSeq = r.lastSeq; $('clBasis').textContent = '날인대장 「'+(gasInfo ? gasInfo.sheet : '앵커늘봄')+'」 탭 · 최근 '+rows.length+'건';
+    try{ var r = await gasCall('log', { limit: 50, biz: docBiz }); rows = r.rows; ledgerSetSeq(r.lastSeq); $('clBasis').textContent = '날인대장 「'+(r.sheet || ledgerSheet())+'」 탭 · 최근 '+rows.length+'건';
       if(gasInfo && gasInfo.url){ $('clOpen').href = gasInfo.url; $('clOpen').hidden = false; } }
     catch(e){ $('clBasis').textContent = '날인대장'; info.textContent = e.message; rows = []; }
-  } else { rows = certLog; $('clBasis').textContent = '이 브라우저 기록 · '+rows.length+'건'; $('clOpen').hidden = true; }
+  } else { rows = certLog.filter(function(x){ return (x.biz || 'anchor') === docBiz; }); $('clBasis').textContent = '이 브라우저 기록 · '+rows.length+'건'; $('clOpen').hidden = true; }
   tb.innerHTML = '<tr><th style="width:56px">순번</th><th style="width:100px">날인일자</th><th style="width:140px">문서번호</th><th style="width:100px">문서명</th><th style="width:130px">날인부서</th><th style="width:80px">운영 대학</th><th style="width:150px">발급자</th><th style="width:90px">수신처</th><th>비고</th></tr>'
     + (rows.length ? rows.map(function(x){ return '<tr><td>'+esc(x.seq)+'</td><td>'+esc(x.sealDate)+'</td><td>'+esc(x.docNo)+'</td><td>'+esc(x.docName)+'</td><td>'+esc(x.dept)+'</td><td>'+(x.org ? orgDot(x.org)+' '+esc(x.org) : '')+'</td><td>'+esc(x.staff)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.note)+'</td></tr>'; }).join('') : '<tr><td colspan="9" class="hint">발급 내역이 없습니다.</td></tr>');
 }
@@ -5275,20 +5305,25 @@ function bindCert(){
   $('ctMake').addEventListener('click', ctMake);
   $('ctAgain').addEventListener('click', function(){ if(ct.last) ctSave(ct.last).catch(function(e){ toast('다운로드하지 못했습니다: '+(e.message||e)); }); });
   $('ctCopy').addEventListener('click', function(){ copyCertText($('ctLedger').value, $('ctCopyInfo'), $('ctLedger')); });
-  $('csAddStaff').addEventListener('click', function(){ certCfg.staff = readCertStaff().concat([{ name: '', title: '', tel: '' }]); renderCertSet(); });
-  $('csStaff').addEventListener('click', function(e){ var b = e.target.closest('[data-sdel]'); if(!b) return; var s = readCertStaff(); s.splice(+b.dataset.sdel, 1); certCfg.staff = s; renderCertSet(); });
+  $('csAddStaff').addEventListener('click', function(){ renderCsStaff(readCertStaff().concat([{ name: '', title: '', tel: '' }])); });
+  $('csStaff').addEventListener('click', function(e){ var b = e.target.closest('[data-sdel]'); if(!b) return; var s = readCertStaff(), nm = s[+b.dataset.sdel] && s[+b.dataset.sdel].name; if(nm && !confirm(nm+' 담당자를 목록에서 뺄까요? (「설정 저장」을 눌러야 반영됩니다)')) return; s.splice(+b.dataset.sdel, 1); renderCsStaff(s); });
   $('csSave').addEventListener('click', async function(){
-    ['project1','project2','org','dept','headTitle','headName'].forEach(function(k){ certCfg[k] = $('cs-'+k).value; });
+    if(!certCanEdit()){ toast(docBiz === 'anchor' ? '앵커늘봄 증명서 설정은 앵커늘봄 관리자만 바꿀 수 있습니다' : bizDef(docBiz).name+' 관리자만 바꿀 수 있습니다'); return; }
+    var btn = this, info = $('csInfo');
+    ['project1','project2','org','dept','headTitle','headName'].forEach(function(k){ certCfg[k] = $('cs-'+k).value.trim(); });
     certCfg.nextSeq = Math.max(1, parseInt($('cs-nextSeq').value, 10) || 1); certCfg.dropLineSeg = $('cs-lineseg').value === '1';
     certCfg.staff = readCertStaff().filter(function(s){ return s.name; });
-    kvPut('certCfg', certCfg); renderCertStaff(); ctRefreshNo();
-    var info = $('csInfo');
-    if(gasOn()){ var shared = JSON.parse(JSON.stringify(certCfg)); delete shared.nextSeq;
-      try{ await gasCall('setcfg', { cfg: shared }); info.textContent = '저장했습니다. 모든 담당자 화면에 적용됩니다.'; }catch(e){ info.textContent = '이 브라우저에만 저장했습니다. 공용 저장 실패: '+e.message; } }
-    else info.textContent = '이 브라우저에 저장했습니다.';
+    var part = JSON.parse(JSON.stringify(certCfg));
+    if(docBiz !== 'anchor'){ certBase.byBiz = certBase.byBiz || {}; certBase.byBiz[docBiz] = part; }
+    kvPut('certCfg', certBase); certActive(); renderCertStaff(); renderCertSet(); ctRefreshNo(); renderCertOrg();
+    if(gasOn()){ var shared = JSON.parse(JSON.stringify(part)); delete shared.nextSeq; if(docBiz === 'anchor') delete shared.byBiz;
+      btn.disabled = true; btn.textContent = '저장 중…'; info.textContent = '';
+      try{ await gasCall('setcfg', { cfg: shared, biz: docBiz }); info.textContent = '저장했습니다. 모든 담당자 화면에 적용됩니다.'; toast('증명서 설정을 저장했습니다'); }catch(e){ info.textContent = '이 브라우저에만 저장했습니다. 공용 저장 실패: '+e.message; }
+      finally{ btn.disabled = false; btn.textContent = '설정 저장'; } }
+    else { info.textContent = '이 브라우저에 저장했습니다.'; toast('증명서 설정을 저장했습니다'); }
   });
   $('clReload').addEventListener('click', renderCertLog);
-  $('clCopy').addEventListener('click', function(){ copyCertText(certLog.slice().reverse().map(ledgerLine).join('\n'), $('clInfo'), $('clArea')); });
+  $('clCopy').addEventListener('click', function(){ copyCertText(certLog.filter(function(x){ return (x.biz || 'anchor') === docBiz; }).reverse().map(ledgerLine).join('\n'), $('clInfo'), $('clArea')); });
 }
 
 /* ---------- 시작 ---------- */
