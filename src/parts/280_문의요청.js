@@ -72,7 +72,7 @@ function inqAllAdmin(){ const out=[]; Object.entries(S.inqs||{}).forEach(([sch,L
 /* 총괄 관리자(호서대)는 모든 문의를 보지만, 다른 대학 학급만 걸린 문의는 그 대학이 답변하므로 메뉴 숫자에서 뺌 */
 const inqMine = q => S.adminOrg?true:!(q.orgs||[]).length||(q.orgs||[]).some(o=>orgByName(o)===MY_ORG||o===MY_ORG);
 const inqNewN = () => inqAllAdmin().filter(x=>x.q.st==='new'&&inqMine(x.q)).length;
-const tabBadge = k => { const n=k==='inq'&&S.ui.role==='admin'?inqNewN():0; return n?` <span class="tbadge" style="display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#c0392b;color:#fff;font-size:11px;line-height:18px;text-align:center">${n}</span>`:''; };
+const tabBadge = k => { const n=k==='inq'&&S.ui.role==='admin'?inqNewN():k==='iv'&&S.ui.role==='admin'&&typeof ivqNew==='function'?(ivLoad(),ivqNew()):0; return n?` <span class="tbadge" style="display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#c0392b;color:#fff;font-size:11px;line-height:18px;text-align:center">${n}</span>`:''; };
 function inqAdminSend(sch,id,op,data){ const L=(S.inqs||{})[sch]||[], q=L.find(x=>x.id===id); if(!q) return Promise.reject(new Error('문의를 찾지 못했습니다'));
   const at=new Date().toISOString().replace('T',' ').slice(0,19);
   if(op==='reply'){ q.msgs.push({who:'univ',org:MY_ORG,name:S.adminName||'',text:data.text,at}); q.st=data.st==='done'?'done':'ing'; q.upd=at; }

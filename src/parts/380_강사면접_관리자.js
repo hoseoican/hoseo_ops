@@ -68,7 +68,7 @@ function ivDemo(){ const d=new Date(); d.setDate(d.getDate()+14); const D=d.toIS
 function viewIv(){ ivLoad(); const D=ivDB(), U=S.ui, tab=['apps','judge','round','form','score'].includes(U.ivTab)?U.ivTab:'apps';
   const head=pageHead(S.adminOrg?orgShort(S.adminOrg):'호서대학교 · 앵커늘봄 · 방학집중형 · 소외지역형','강사 면접');
   if(!D.loaded) return `<div class="stack">${head}<div class="panel row between" style="gap:8px"><span class="muted">면접 자료를 불러오는 중…</span><button class="btn sm" data-act="ivreload">다시 불러오기</button></div></div>`;
-  const R=ivRounds(), seg=`<div class="seg ivseg">${[['apps',`신청자 ${ivAll('app').filter(a=>R.some(r=>r.id===a.rid)).length}`],['judge','면접 평가'],['round',`회차 · 일정표 ${R.length}`],['form','심사표 양식'],['score','기존 강사 점수']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-act="ivtab" data-v="${k}">${l}</button>`).join('')}</div>`;
+  const R=ivRounds(), seg=`<div class="seg ivseg">${[['apps',`신청자 ${ivAll('app').filter(a=>R.some(r=>r.id===a.rid)).length}${ivqBadge(ivqNew())}`],['judge','면접 평가'],['round',`회차 · 일정표 ${R.length}`],['form','심사표 양식'],['score','기존 강사 점수']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-act="ivtab" data-v="${k}">${l}</button>`).join('')}</div>`;
   const err=D.err?`<div class="notice bad row between" style="gap:8px"><span>${esc(D.err)}</span><button class="btn sm" data-act="ivreload">다시 불러오기</button></div>`:'';
   return `<div class="stack">${head}${err}${seg}${tab==='judge'?ivJudgeView():tab==='round'?ivRoundView():tab==='form'?ivFormView():tab==='score'?ivScoreView():ivqSeg()+(U.ivPoolV?ivqView():ivAppView())}${ivScoreModal()}</div>`; }
 
