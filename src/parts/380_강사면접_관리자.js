@@ -5,7 +5,7 @@
  * app {rid, slot '날짜 시각', name, phone, email, region, mode slot(시간 선택)·local(지역 연수 때 면접), field, years, tid 기존 강사, status, at, sent, re, n, ack, note}
  * 면접 10분 + 교대 · 점수 정리 5분 = 15분 칸, 한 칸에 1명. 호서대 계정은 모든 대학 기록, 대학 계정은 자기 대학 기록만 */
 const IV_STEP = 15, IV_LEN = 10;
-const IV_ST = [['applied','접수','g'],['sent','일정 확인 · 강사 응답 대기','w'],['ok','참석 확정','ok'],['chg','변경 요청','bad'],['wait','지역 면접 대기','g'],['done','면접 완료','p'],['noshow','불참','bad'],['cancel','취소','g'],['pass','합격','ok'],['hold','보류','w'],['fail','불합격','bad']];
+const IV_ST = [['applied','접수','g'],['sent','일정 확인 · 강사 응답 대기','w'],['ok','참석 확정','ok'],['chg','변경 요청','bad'],['wait','지역 면접 대기','g'],['pool','면접 대기','g'],['done','면접 완료','p'],['noshow','불참','bad'],['cancel','취소','g'],['pass','합격','ok'],['hold','보류','w'],['fail','불합격','bad']];
 const ivSt = k => IV_ST.find(x=>x[0]===k)||IV_ST[0];
 const IV_FORM_DEF = () => ({kind:'form',id:'ivf-anchor',name:'충남 앵커늘봄 강사 선발 심사표',items:[
   {no:'①',t:'기본 자격',d:'관련 전공 또는 자격 보유',lv:[[10,'전공 및 자격증 모두 보유'],[7,'전공 또는 자격증 중 하나 보유'],[5,'유관 분야 경력 있음'],[3,'관련성 낮은 전공/자격'],[1,'무관']],qs:['해당 분야와 관련된 전공이나 자격증을 보유하고 계신가요?','(주활동 분야가 전공과 다를 경우) 이를 보완하기 위해 어떻게 역량을 개발해오셨는지 말씀해 주시겠어요?']},
@@ -68,7 +68,7 @@ function viewIv(){ ivLoad(); const D=ivDB(), U=S.ui, tab=['apps','judge','round'
   if(!D.loaded) return `<div class="stack">${head}<div class="panel row between" style="gap:8px"><span class="muted">면접 자료를 불러오는 중…</span><button class="btn sm" data-act="ivreload">다시 불러오기</button></div></div>`;
   const R=ivRounds(), seg=`<div class="seg ivseg">${[['apps',`신청자 ${ivAll('app').filter(a=>R.some(r=>r.id===a.rid)).length}`],['judge','면접 평가'],['round',`회차 · 일정표 ${R.length}`],['form','심사표 양식'],['score','기존 강사 점수']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-act="ivtab" data-v="${k}">${l}</button>`).join('')}</div>`;
   const err=D.err?`<div class="notice bad row between" style="gap:8px"><span>${esc(D.err)}</span><button class="btn sm" data-act="ivreload">다시 불러오기</button></div>`:'';
-  return `<div class="stack">${head}${err}${seg}${tab==='judge'?ivJudgeView():tab==='round'?ivRoundView():tab==='form'?ivFormView():tab==='score'?ivScoreView():ivAppView()}${ivScoreModal()}</div>`; }
+  return `<div class="stack">${head}${err}${seg}${tab==='judge'?ivJudgeView():tab==='round'?ivRoundView():tab==='form'?ivFormView():tab==='score'?ivScoreView():ivqSeg()+(U.ivPoolV?ivqView():ivAppView())}${ivScoreModal()}</div>`; }
 
 /* 회차 · 일정표 */
 function ivRoundView(){ const U=S.ui, E=U.ivEdit, R=ivRounds();

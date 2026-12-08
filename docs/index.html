@@ -1476,7 +1476,7 @@ if(EMBED) document.documentElement.classList.add('embed');
   function sweep(){ var L=document.querySelectorAll('input:not([data-af])'); for(var i=0;i<L.length;i++){ L[i].setAttribute('data-af',''); off(L[i]); } }
   try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
   sweep(); })();
-var APP_VERSION = '2026.12.08-7';
+var APP_VERSION = '2026.12.08-8';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -3439,12 +3439,28 @@ function opsInstPick(){
   }
   q.oninput=draw;
   box.addEventListener('click', function(e){ var b=e.target.closest('[data-i]'); if(!b||b.disabled) return; var x=all[+b.dataset.i]; if(!x) return;
-    var p=blank(); p.name=x.name; p.phone=(Forms.fmtPhone ? Forms.fmtPhone(x.phone) : x.phone); p.email=x.email||''; p.role=x.asst?'보조강사':'주강사'; p.opsId=x.id;
+    var p=blank(); p.name=x.name; p.phone=(Forms.fmtPhone ? Forms.fmtPhone(x.phone) : x.phone); p.email=x.email||''; p.role=x.asst?'보조강사':'주강사'; p.opsId=x.id; cvFill(p, x);
     cur=p; save(); renderAll(); go('info'); close(); toast('「'+x.name+'」 강사를 등록했습니다. 나머지 서류 정보를 채워 주세요'); });
   opsInstLoad().then(function(L){ all=(L||[]).slice().sort(function(a,b){ return String(a.name).localeCompare(String(b.name),'ko'); }); draw(); q.focus(); })
     .catch(function(e){ box.innerHTML='<div class="hint" style="padding:12px;color:var(--danger)">'+esc(e.message)+'</div>'; });
 }
 function newPerson(){ var p=blank(); people.push(p); dbPut(p); return p; }
+/* 면접 대기 등록 이력서(운영 관리 강사 기록 cv) → 강사서류 인적사항 · 이력서: 비어 있는 칸만 채움(자기소개 · 경력기술은 면접용이라 오지 않음) */
+var cvPhTried={};
+function cvFill(p, x){ var c=x&&x.cv; if(!c) return false; var ch=false;
+  var empty=function(L){ return !(L||[]).some(function(r){ return r && Object.keys(r).some(function(k){ return String(r[k]||'').trim(); }); }); };
+  var map=function(L,ks){ return [0,1,2].map(function(i){ var r=(L||[])[i]||{}, o={}; ks.forEach(function(kv){ o[kv[1]]=r[kv[0]]||''; }); return o; }); };
+  if(!String(p.address||'').trim()){ var ad=[c.rg1,c.rg2,c.addr].filter(Boolean).join(' '); if(ad){ p.address=ad; ch=true; } }
+  if(empty(p.edu)&&!empty(c.edu)){ p.edu=map(c.edu,[['p','period'],['s','school'],['m','major']]); ch=true; }
+  if(empty(p.career)&&!empty(c.career)){ p.career=map(c.career,[['p','period'],['s','place'],['m','note']]); ch=true; }
+  if(empty(p.cert)&&!empty(c.cert)){ p.cert=map(c.cert,[['d','date'],['n','name'],['o','issuer']]); ch=true; }
+  if(!p.birth&&c.birth){ p.birth=c.birth; ch=true; }
+  if(!(p.imgs||{}).photo&&(c.photoId||c.hasPhoto)) cvPhoto(p, x.id);
+  return ch; }
+function cvPhoto(p, id){ if(cvPhTried[p.id]) return; cvPhTried[p.id]=1;
+  try{ if(!(EMBED && window.top.opsInstPhoto)) return; window.top.opsInstPhoto(id).then(function(d){ var u=d&&d.data, m=u&&u.match(/^data:image\/(\w+);base64,(.+)$/); if(!m||(p.imgs||{}).photo) return;
+    var bin=atob(m[2]), a=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i);
+    var im=new Image(); im.onload=function(){ p.imgs=p.imgs||{}; p.imgs.photo={ data:a, ext:m[1]==='png'?'png':'jpg', pxW:im.width, pxH:im.height }; p.updated=Date.now(); dbPut(p); if(p===cur && typeof refresh==='function') refresh(); }; im.src=u; }).catch(function(){}); }catch(e){} }
 /* ===== 운영 관리 강사 명단과 연결 =====
    기본 신상(이름·연락처·이메일)은 운영 관리 강사 명단이 기준. 강사서류 기록에는 운영 관리 강사 번호(opsId)를 저장해 번호로 잇는다.
    - 연결 안 된 강사: 이름+연락처가 같으면 자동 연결. 이름이 같은 사람이 하나뿐이고 한쪽 연락처가 비어 있어도 자동 연결. 그 밖은 「확인 필요」
@@ -3466,6 +3482,7 @@ function olRun(){
       if(x.name && olNm(x.name)!==olNm(p.name)){ p.name=x.name; ch=true; }
       if(x.phone && olPh(x.phone)!==olPh(p.phone)){ p.phone=ph; ch=true; }
       if(x.email && String(x.email).trim()!==String(p.email||'').trim()){ p.email=x.email; ch=true; }
+      if(cvFill(p, x)) ch=true;
       if(ch){ p.updated=Date.now(); if(changed.indexOf(p)<0) changed.push(p); OL.upd++; } };
     if(p.opsId){ var x=byId[p.opsId]; if(!x){ OL.gone.push(p); return; } upd(x); return; }
     var c=OL.list.filter(function(x){ return olNm(x.name)===olNm(p.name) && !used[x.id]; }), pick=null;
@@ -3482,7 +3499,7 @@ function olRun(){
     var todoNm={}; OL.todo.forEach(function(p){ todoNm[olNm(p.name)]=1; });
     placed.forEach(function(z){ if(used[z.id]) return; var x=byId[z.id]; if(!x || !x.name || todoNm[olNm(x.name)]) return;
       if(people.some(function(p){ return olNm(p.name)===olNm(x.name) && (!p.opsId || p.opsId===x.id); })) return;
-      var p=blank(); p.name=x.name; p.phone=Forms.fmtPhone?Forms.fmtPhone(x.phone):x.phone; p.email=x.email||''; p.role=z.role||(x.asst?'보조강사':'주강사'); p.opsId=x.id; p.schools=(z.schools&&z.schools.length)?z.schools.slice():['']; p.autoAt=Date.now();
+      var p=blank(); p.name=x.name; p.phone=Forms.fmtPhone?Forms.fmtPhone(x.phone):x.phone; p.email=x.email||''; p.role=z.role||(x.asst?'보조강사':'주강사'); p.opsId=x.id; cvFill(p, x); p.schools=(z.schools&&z.schools.length)?z.schools.slice():['']; p.autoAt=Date.now();
       people.push(p); used[x.id]=p.id; changed.push(p); OL.made.push(p.name); });
   }
   changed.forEach(function(p){ dbPut(p); });

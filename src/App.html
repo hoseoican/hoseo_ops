@@ -355,7 +355,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.309';
+const APP_VER = '11.310';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -656,7 +656,7 @@ function tUse(p) {
   if (!S.ui.tBiz && BIZ && (S.bizInfo || []).some(b => b.k === BIZ)) S.ui.tBiz = BIZ;
 }
 function teacherBoot() {
-  S = { ...defaultSettings(), rows: [], contacts: {}, instructors: [], ui: { role: 'teacher', view: 'teacher', tBiz: BIZ || undefined } };
+  S = { ...defaultSettings(), rows: [], contacts: {}, instructors: [], ui: { role: 'teacher', view: new URLSearchParams(location.search).get('v') === 'iv' ? 'tiv' : 'teacher', tBiz: BIZ || undefined } };
   let saved = ''; try { saved = sessionStorage.getItem(TK_SS) || ''; } catch (e) {}
   if (saved) run('teacherRefresh', saved).then(p => { TK = saved; tUse(p); render(); }).catch(() => { try { sessionStorage.removeItem(TK_SS); } catch (e) {} render(); });
   else render();
@@ -900,7 +900,9 @@ if (MODE === 'admin') window.opsDocsSent = (biz, map) => { try { S.docsSent = { 
 if (MODE === 'admin') window.opsSchoolContacts = () => { try { const o = {}; Object.entries(S.contacts || {}).forEach(([k, c]) => { o[k] = { name: c.name || '', phone: c.phone || '', mobile: c.mobile || '', email: c.email || '' }; }); return o; } catch (e) { return {}; } };
 if (MODE === 'admin') window.opsBizGo = b => bizGo(b); /* 9번 강사서류에서 사업을 바꿀 때 */
 const docsBizNotify = () => setTimeout(() => { try { const f = document.getElementById('docsFrame'); if (f && f.contentWindow && f.contentWindow.bizFromTop) f.contentWindow.bizFromTop(); } catch (e) {} }, 0);
-if (MODE === 'admin') window.opsInstructors = () => S && S.instructors ? S.instructors.map(x => ({ id: x.id, name: x.name || '', phone: x.phone || '', email: x.email || '', region: x.region || '', asst: !!x.asstOnly })) : null;
+if (MODE === 'admin') window.opsInstructors = () => S && S.instructors ? S.instructors.map(x => ({ id: x.id, name: x.name || '', phone: x.phone || '', email: x.email || '', region: x.region || '', asst: !!x.asstOnly, cv: x.cv || null })) : null;
+/* 9번 강사서류: 면접 대기 등록 때 받은 증명사진(강사 기록 t.cv.photoId) */
+if (MODE === 'admin') window.opsInstPhoto = id => run('adminIvPhoto', ADMIN_KEY, id);
 if (MODE === 'admin') bizGo = function (b) {
   if (!b || b === S.biz) return;
   let n = 0;
