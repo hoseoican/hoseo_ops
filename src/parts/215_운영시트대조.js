@@ -8,6 +8,7 @@ const recKey = () => `${curBiz()}|${season().k}|${scopeOut()?'o':'s'}`;
 const recSt = () => { const R=S.ui.rec=S.ui.rec||{}; return R[recKey()]||(R[recKey()]={}); };
 /* 이 시기 · 대상의 운영 시트: 직접 넣은 링크(시기 설정) → 강사서류에 등록된 시트 목록에서 연도 · 시기가 같은 것 */
 function recSheetOf(){ const O=scopeOut(), ss=season(), own=O?ss.sheetOut:ss.sheet; if(own) return Promise.resolve({url:own,label:'직접 넣은 링크',own:true});
+  const auto=O?ss.sheetOutAuto:ss.sheetAuto; if(S.adminOrg&&auto) return Promise.resolve({url:auto,label:'운영 시트'});
   const nm=ss.name, y=(String(nm).match(/20\d\d/)||[])[0], per=O?'학교밖':stPerOf(nm), saved=(S.kpi||{}).opsSheets||[];
   const getL=S.adminOrg?Promise.resolve(saved):docsOpsList().then(L=>(L&&L.length)?L:saved).catch(()=>saved);
   return getL.then(L=>{ const hit=(L||[]).filter(o=>{ const lb=String(o.label||''); return (!y||lb.includes(y))&&stPerOf(lb)===per; })[0];
@@ -32,8 +33,12 @@ function recParse(d){ const tabs=d.sheets.filter(x=>stOrgSheet(x.name)), use=tab
         ses:stN(g(C.ses)),cnt:String(g(C.cnt)).trim()===''?null:stN(g(C.cnt)),inst:String(g(C.inst)).trim(),instTel:String(g(C.instTel)).trim(),asst:String(g(C.asst)).trim(),asstTel:String(g(C.asstTel)).trim(),dates:dayCols.map(i=>xIso(a[i])).filter(Boolean),cx,C,dayCols,F}); }); });
   return {rows:out,miss:[...miss]}; }
 function recLoad(force){ const st=recSt(); if(st.busy||(st.rows&&!force)) return; st.busy=true; st.err=''; st.tryUrl=''; render();
-  recSheetOf().then(h=>{ st.tryUrl=h.url; st.tryLabel=h.own?'직접 넣은 링크':(h.label||''); return h; }).then(h=>run('adminSheetRead',ADMIN_KEY,h.url).then(d=>{ const p=recParse(d); Object.assign(st,{url:h.url,label:(h.own?'':h.label+' · ')+d.name,rows:p.rows,miss:p.miss,at:now(),err:''}); }))
+  recSheetOf().then(h=>{ st.tryUrl=h.url; st.tryLabel=h.own?'직접 넣은 링크':(h.label||''); return h; }).then(h=>run('adminSheetRead',ADMIN_KEY,h.url).then(d=>{ const p=recParse(d); recShareLink(h); Object.assign(st,{url:h.url,label:(h.own?'':h.label+' · ')+d.name,rows:p.rows,miss:p.miss,at:now(),err:''}); }))
     .catch(e=>{ st.err=e&&e.message||String(e); }).finally(()=>{ st.busy=false; render(); }); }
+/* 호서대 화면에서 자동으로 찾은 시트 링크를 시기 설정에 남겨, 운영 대학 관리자 화면도 같은 시트를 읽게 함 */
+function recShareLink(h){ if(S.adminOrg||h.own||!h.url) return; const k=scopeOut()?'sheetOutAuto':'sheetAuto', ss=season(); if(ss[k]===h.url) return; S.seasons=S.seasons.map(x=>x.k===ss.k?{...x,[k]:h.url}:x); save(); }
+/* 운영 대학: 호서대 화면에서만 대학별로 나눠 봄(운영 대학 관리자는 처음부터 자기 대학 학급만) */
+const recOrgs = L => S.adminOrg?[]:[...new Set(L.map(o=>orgOfRow(o.r)))].sort((a,b)=>{ const i=ORGS.indexOf(a), j=ORGS.indexOf(b); return (i<0?99:i)-(j<0?99:j)||a.localeCompare(b,'ko'); });
 /* 시스템 쪽 값 */
 const recSysRows = () => S.rows.filter(r=>inScope(r)&&(!S.adminOrg||orgOfRow(r)===S.adminOrg)&&r.status!=='wait');
 const recInst = (id,on) => { if(!id||!on) return {n:'',t:''}; const t=S.instructors.find(x=>x.id===id)||{}; return {n:t.name||instName(id)||'',t:t.phone||''}; };
@@ -96,19 +101,21 @@ function recPanel(){ const st=recSt(); if(!st.rows&&!st.busy&&!st.err) setTimeou
   const head=`<div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><span class="small muted">${st.busy?'운영 시트를 읽는 중…':st.label?`${esc(st.label)} · ${esc(st.at)} 읽음`:''}</span><button class="btn sm" data-act="recload" ${st.busy?'disabled':''}>다시 대조</button><span style="flex:1"></span>${link}</div>`;
   if(st.err) return `<div class="panel stack rec">${head}<div class="notice small">${esc(st.err)}${st.tryUrl&&!/찾지 못했/.test(st.err)?`<div style="margin-top:6px">읽으려던 시트: <b>${esc(st.tryLabel||'운영 시트')}</b> <a href="${esc(st.tryUrl)}" target="_blank" rel="noopener">시트 열기</a></div>`:''}</div></div>`;
   if(!st.rows) return `<div class="panel stack rec">${head}</div>`;
-  const A=recAll(), all=A.L.flatMap(o=>o.D.map(d=>({...o,d}))), open=all.filter(o=>!o.d.ign), grp=k=>({inst:'p',asst:'p',start:'d',end:'d',dates:'d',days:'t',time:'t',ses:'n',cnt:'n',cx:'n'})[k];
+  const A=recAll(), all0=A.L.flatMap(o=>o.D.map(d=>({...o,d}))), OG=recOrgs(all0.filter(o=>!o.d.ign)), uo=OG.includes(u.recOrg)?u.recOrg:'', all=all0.filter(o=>!uo||orgOfRow(o.r)===uo), open=all.filter(o=>!o.d.ign), grp=k=>({inst:'p',asst:'p',start:'d',end:'d',dates:'d',days:'t',time:'t',ses:'n',cnt:'n',cx:'n'})[k];
   const cnt=k=>k==='ign'?all.filter(o=>o.d.ign).length:open.filter(o=>!k||grp(o.d.k)===k).length, vis=f==='ign'?all.filter(o=>o.d.ign):open.filter(o=>!f||grp(o.d.k)===f);
   const sel=u.recSel||{}, sk=o=>o.r.id+'|'+o.d.k, selL=vis.filter(o=>sel[sk(o)]&&o.d.w);
   const chips=[['','전체'],['p','강사'],['d','날짜 · 수업일'],['t','요일 · 시간'],['n','차시 · 인원 · 취소'],['ign','그대로 두기 한 것']].map(([k,l])=>`<button class="fchip ${f===k?'on':''}" data-act="recf" data-v="${k}">${l} <em>${cnt(k)}</em></button>`).join('');
+  const open0=all0.filter(o=>!o.d.ign), orgChips=OG.length>1?`<div class="fchips">${[['','전체',open0.length],...OG.map(g=>[g,orgShort(g),open0.filter(o=>orgOfRow(o.r)===g).length])].map(([g,l,n])=>`<button class="fchip ${g?'org og'+tOrgIdx(g):''} ${uo===g?'on':''}" data-act="recorg" data-v="${esc(g)}">${g?'<i class="odot"></i>':''}${esc(l)} <em>${n}</em></button>`).join('')}</div>`:'';
   const byR=new Map(); vis.forEach(o=>{ if(!byR.has(o.r.id)) byR.set(o.r.id,{r:o.r,x:o.x,L:[]}); byR.get(o.r.id).L.push(o); });
   const rowH=o=>{ const d=o.d, id=o.r.id; return `<div class="rec-row ${d.ign?'ign':''}"><input type="checkbox" data-recsel="${esc(sk(o))}" ${sel[sk(o)]?'checked':''} ${d.w?'':'disabled'} aria-label="선택"><span class="rec-k">${REC_FL(d.k)}</span>
     <div class="rec-v"><small>시스템</small><span class="rec-s">${recFmt(d,'s')}</span></div><div class="rec-v"><small>운영 시트${d.fx?' · 수식 칸':''}</small><span class="rec-x">${recFmt(d,'x')}</span></div>
     <div class="rec-a">${d.ign?`<button class="btn sm" data-act="recunign" data-id="${id}" data-k="${d.k}">다시 알리기</button>`:`<button class="btn sm" data-act="recign" data-id="${id}" data-k="${d.k}">그대로 두기</button>${REC_BACK.includes(d.k)&&d.back?`<button class="btn sm" data-act="recback" data-id="${id}" data-k="${d.k}">시트가 맞음</button>`:d.k==='cx'||d.k==='inst'||d.k==='asst'||d.k==='cnt'?`<button class="btn sm" data-act="open" data-id="${id}">학급 열기</button>`:''}${d.w?`<button class="btn sm pri" data-act="recput" data-id="${id}" data-k="${d.k}">시스템이 맞음</button>`:`<span class="small muted rec-why">${d.fx?'수식 칸 · 수업일을 맞추면 따라 바뀜':d.over?'수업일 칸이 모자람':d.k==='cx'?'시트에서 직접 표시':''}</span>`}`}</div></div>`; };
   return `<div class="panel stack rec">${head}
    ${st.miss.length?`<div class="small lv-warn">시트에서 ${st.miss.map(esc).join(' · ')} 칸을 찾지 못했습니다. 그 항목은 대조하지 않습니다.</div>`:''}
+   ${orgChips}
    <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${chips}<span style="flex:1"></span>${A.M.un.length?`<button class="lnk small" data-act="recun">짝 못 찾은 학급 ${A.M.un.length} ›</button>`:''}${f!=='ign'?`<button class="btn sm" data-act="recignsel" ${selL.length?'':'disabled'}>선택 ${selL.length}건 그대로 두기</button><button class="btn sm pri" data-act="recputsel" ${selL.length?'':'disabled'}>선택 ${selL.length}건 시스템이 맞음</button>`:''}</div>
    ${u.recUn?recUnPanel(A):''}
-   ${byR.size?[...byR.values()].map(g=>`<div class="rec-g"><div class="rec-gh"><input type="checkbox" data-recall="${g.r.id}" ${g.L.filter(o=>o.d.w).every(o=>sel[sk(o)])&&g.L.some(o=>o.d.w)?'checked':''} aria-label="이 학급 모두 선택"><b>${esc(shortSch(g.r.school))} ${esc(clsName(g.r))}</b><span class="small muted">${esc((prog(g.r.prog)||{}).name||'')} · ${daysTxt(g.r.days||[])} ${g.r.ts!=null?hm(g.r.ts):''}</span><span class="small muted" style="margin-left:auto">${esc(g.x.tab)} 탭 ${g.x.row}행</span></div>${g.L.map(rowH).join('')}</div>`).join(''):`<div class="small muted" style="padding:10px 0">${f==='ign'?'그대로 두기 한 차이가 없습니다.':'시스템과 운영 시트가 모두 같습니다.'}</div>`}
+   ${byR.size?[...byR.values()].map(g=>`<div class="rec-g"><div class="rec-gh"><input type="checkbox" data-recall="${g.r.id}" ${g.L.filter(o=>o.d.w).every(o=>sel[sk(o)])&&g.L.some(o=>o.d.w)?'checked':''} aria-label="이 학급 모두 선택">${OG.length>1?`<span class="orgtag og${tOrgIdx(orgOfRow(g.r))}">${esc(orgShort(orgOfRow(g.r)))}</span>`:''}<b>${esc(shortSch(g.r.school))} ${esc(clsName(g.r))}</b><span class="small muted">${esc((prog(g.r.prog)||{}).name||'')} · ${daysTxt(g.r.days||[])} ${g.r.ts!=null?hm(g.r.ts):''}</span><span class="small muted" style="margin-left:auto">${esc(g.x.tab)} 탭 ${g.x.row}행</span></div>${g.L.map(rowH).join('')}</div>`).join(''):`<div class="small muted" style="padding:10px 0">${f==='ign'?'그대로 두기 한 차이가 없습니다.':'시스템과 운영 시트가 모두 같습니다.'}</div>`}
    <div class="small muted">「시스템이 맞음」 운영 시트 그 칸을 시스템 값으로 고치고 노란색 · 메모를 남깁니다(시트의 「변경 이력」 탭에 기록) · 「시트가 맞음」 시스템 일정을 시트 값으로 바꿉니다 · 「그대로 두기」 같은 차이는 다시 알리지 않습니다</div></div>`; }
 function recUnPanel(A){ const L=A.M.un, used=new Set([...A.M.pair.values()]), free=A.M.SH.filter(x=>!used.has(x));
   return `<div class="rec-un"><div class="row between"><b class="small">짝 못 찾은 학급 ${L.length}개</b><button class="lnk small" data-act="recun">닫기</button></div>
@@ -117,12 +124,14 @@ function recUnPanel(A){ const L=A.M.un, used=new Set([...A.M.pair.values()]), fr
       <select id="recp-${r.id}" style="max-width:420px"><option value="">시트 줄 고르기${C.length?'':' (같은 학교 없음 · 전체)'}</option>${opts.map(x=>`<option value="${esc(x.tab)}|${x.row}">${esc(x.tab)} ${x.row}행 · ${esc(x.school)} ${esc(x.room)} · ${esc(x.prog)} · ${esc(x.dow)} ${esc(x.ts)}</option>`).join('')}</select><button class="btn sm" data-act="recpair" data-id="${r.id}">짝 짓기</button></div>`; }).join('')}</div>`; }
 /* 메뉴 · 위쪽 알림 */
 function recNotice(){ const st=recSt(); if(!st.rows&&!st.busy&&!st.err&&S.ui.role==='admin') setTimeout(()=>recLoad(),400); if(!st.rows||(S.ui.bview==='rec'&&route()==='board')) return ''; const n=recOpenN(); if(!n) return '';
-  return `<div class="notice small row" style="gap:8px;align-items:center">운영 시트와 다른 곳이 <b>${n}건</b> 있습니다. 강사 · 일정을 바꿨다면 운영 시트에도 반영해 주세요.<button class="btn sm" data-act="recgo" style="margin-left:auto">운영 시트 대조 보기</button></div>`; }
+  return `<div class="notice small row" style="gap:8px;align-items:center">운영 시트와 다른 곳이 <b>${n}건</b> 있습니다${recOrgTxt()}. 강사 · 일정을 바꿨다면 운영 시트에도 반영해 주세요.<button class="btn sm" data-act="recgo" style="margin-left:auto">운영 시트 대조 보기</button></div>`; }
+function recOrgTxt(){ if(S.ui.role!=='admin'||S.adminOrg) return ''; const X=recAll(); if(!X) return ''; const L=X.L.flatMap(o=>o.D.filter(d=>!d.ign).map(d=>({...o,d}))), OG=recOrgs(L); if(OG.length<2) return ''; return ' ('+OG.map(g=>`${orgShort(g)} ${L.filter(o=>orgOfRow(o.r)===g).length}`).join(' · ')+')'; }
 function recAct(a,el){ const st=recSt(), A=()=>recAll(), find=(id,k)=>{ const X=A(); if(!X) return null; const o=X.L.find(o=>o.r.id===id); if(!o) return null; const d=o.D.find(d=>d.k===k); return d?{r:o.r,x:o.x,d}:null; };
   switch(a){
     case 'recload': st.rows=null; recLoad(true); return false;
     case 'recgo': S.ui.bview='rec'; goView('board'); return true;
     case 'recf': S.ui.recF=el.dataset.v; return true;
+    case 'recorg': S.ui.recOrg=el.dataset.v; S.ui.recSel={}; return true;
     case 'recun': S.ui.recUn=!S.ui.recUn; return true;
     case 'recurl': { const v=(document.getElementById('rec-url')||{}).value||''; if(v&&!/docs\.google\.com\/spreadsheets\/d\/[\w-]/.test(v)){ toast('구글 시트 링크를 넣어 주세요'); return false; } const k=scopeOut()?'sheetOut':'sheet'; S.seasons=S.seasons.map(x=>x.k===season().k?{...x,[k]:v.trim()}:x); save(); st.rows=null; st.err=''; recLoad(true); toast(v?'시트 링크를 저장했습니다':'시트 링크를 지웠습니다'); return true; }
     case 'recurl0': { if(!confirm('직접 넣은 시트 링크를 지우고 강사서류에 등록된 시트에서 자동으로 찾을까요?')) return false; const k=scopeOut()?'sheetOut':'sheet'; S.seasons=S.seasons.map(x=>{ if(x.k!==season().k) return x; const y={...x}; delete y[k]; return y; }); save(); st.rows=null; st.err=''; recLoad(true); return true; }
