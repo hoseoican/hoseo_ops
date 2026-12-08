@@ -1285,7 +1285,7 @@ tr:first-child>td{border-top:0}
 .isgh td{background:var(--sunk);border-top:1px solid var(--line)}.isgh b{font-size:13.5px}.seg.isv{margin-right:6px}
 /* 면접 대기 등록 */
 .ivq .ivqsec{font-weight:700;font-size:14px;margin-top:6px;padding-top:12px;border-top:1px solid var(--line)}
-.ivq .ivqsec:first-of-type{border-top:0;padding-top:0}
+.ivq #ivq-s0{border-top:0;padding-top:0}
 .ivqcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .ivqc{font:inherit;font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
 .ivqc.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
@@ -1293,6 +1293,23 @@ tr:first-child>td{border-top:0}
 .ivqbox-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.ivqbox-h b{font-size:14px}
 .ivqbox+.ivqbox{background:color-mix(in srgb,var(--accent) 3%,var(--surface))}
 .ivqrg{display:flex;gap:10px;align-items:flex-start;margin-top:6px}.ivqrg>b{min-width:56px;font-size:12.5px;color:var(--muted);padding-top:6px}
+.ivq .ivqsec{display:flex;align-items:center;gap:8px;font-size:15px;scroll-margin-top:14px}
+.ivqno{width:22px;height:22px;flex:none;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.ivqsub{margin-left:auto;font-size:12px;font-weight:400;color:var(--muted)}.ivqsub:has(.ivqtag){margin-left:4px}
+.ivqtag{font-size:11.5px;font-weight:500;color:#7c4a03;background:#fff3d9;border-radius:999px;padding:2px 9px}
+.ivqwarn{display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.6;padding:11px 14px;border-radius:10px;border:1px solid #f3c3c3;background:#fdf1f1;color:#8a1c1c}.ivqwarn span{color:#9b3b3b}
+.ivqadd{margin-top:4px;color:var(--accent)}.ivqone{grid-template-columns:minmax(0,240px)!important}
+.ivqhome{margin-top:2px}
+.ivqnav{display:none}
+@media (min-width:1000px){
+ .ivqlay{display:grid;grid-template-columns:168px minmax(0,1fr);gap:22px;align-items:start}
+ .ivqnav{display:flex;flex-direction:column;gap:2px;position:sticky;top:14px;padding-right:14px;border-right:1px solid var(--line)}
+ .ivqnav button{display:flex;align-items:center;gap:8px;text-align:left;font-size:13px;color:var(--muted);background:none;border:0;padding:7px 6px;border-radius:8px;cursor:pointer}
+ .ivqnav button:hover{background:color-mix(in srgb,var(--accent) 6%,transparent);color:var(--fg)}
+ .ivqnav .ivqno{width:20px;height:20px;font-size:11px;background:transparent;color:var(--muted);border:1px solid var(--line)}
+ .ivqnav button.ok{color:var(--fg)}.ivqnav button.ok .ivqno{background:var(--accent);border-color:var(--accent);color:#fff;font-size:0}
+ .ivqnav button.ok .ivqno::after{content:'✓';font-size:11px}
+}
 .ivqt{width:100%;border-collapse:collapse;margin-top:4px}.ivqt th{font-size:12px;font-weight:600;color:var(--muted);text-align:left;padding:2px 4px}.ivqt td{padding:2px 4px}.ivqt input{width:100%;min-width:0}
 .ivqph{display:flex;gap:14px;align-items:flex-start}
 .ivqpbox{width:96px;height:124px;flex:none;border:1.5px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:var(--muted);cursor:pointer;overflow:hidden;background:var(--surface)}
@@ -1313,7 +1330,7 @@ tr:first-child>td{border-top:0}
 .ivqdm-s li>span{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--line);background:var(--surface)}
 .ivqdm-s li.on>span{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}
 .ivqdm-s li:not(:last-child)::after{content:'';position:absolute;left:12px;top:34px;bottom:-4px;width:1px;background:var(--line)}
-@media (max-width:640px){.ivqph{flex-direction:column}.ivqt th:first-child,.ivqt td:first-child{width:38%}}
+@media (max-width:640px){.ivqph{flex-direction:column}.ivqph>.ivgrid{align-self:stretch;width:100%}.ivqt th:first-child,.ivqt td:first-child{width:38%}}
 /* 강사 로그인(로그인이 화면의 중심) */
 .tlog-wrap{max-width:440px;margin:8px auto 0;width:100%}
 .tlog-side{display:none}
