@@ -73,7 +73,7 @@ function viewTeacherIv(){ const t=S.ui.tAuth?S.instructors.find(x=>x.id===S.ui.t
   if(!t) ivPubLoad();
   const head=`<div class="panel stack"><span class="logo-h" role="img" aria-label="호서대학교"></span><div><h2>강사 면접 신청</h2><div class="muted small" style="margin-top:4px">${t?'면접 일정을 확인하고 신청합니다.':'강사 명단에 없는 분은 면접을 보고 선발되면 강사 명단에 등록되어 강사 배치 신청을 할 수 있습니다.'}</div></div>${t?'':`<div><button class="lnk" data-act="ivback">← 강사 로그인 화면으로</button></div>`}</div>`;
   if(!t&&!(S.ivPub||{}).loaded) return `<div class="stack tpage" style="max-width:760px">${head}<div class="panel muted">면접 일정을 불러오는 중…</div></div>`;
-  if(P.done){ const a=P.done; return `<div class="stack tpage" style="max-width:760px">${head}<div class="panel stack ivdone"><h3>${a.status==='pool'?'면접 대기 등록이 완료되었습니다':a.mode==='local'?'사전 등록이 완료되었습니다':'접수 완료되었습니다'}</h3>${ivTAppCard(a)}<div class="small muted">${t?'':'이 화면 「신청 확인」에서 이름 · 휴대폰 · 비밀번호로 다시 볼 수 있습니다.'}</div><div><button class="btn" data-act="ivdonex">확인</button></div></div></div>`; }
+  if(P.done){ const a=P.done; return `<div class="stack tpage" style="max-width:760px">${head}<div class="panel stack ivdone"><h3>${a.status==='pool'?'신규 강사 등록 제출이 완료되었습니다':a.mode==='local'?'사전 등록이 완료되었습니다':'접수 완료되었습니다'}</h3>${ivTAppCard(a)}<div class="small muted">${t?'':'이 화면 「신청 확인」에서 이름 · 휴대폰 · 비밀번호로 다시 볼 수 있습니다.'}</div><div><button class="btn" data-act="ivdonex">확인</button></div></div>${ivqDoneModal()}</div>`; }
   const A=ivTApps(), err=(S.ivPub||{}).err&&!t?`<div class="notice bad">${esc(S.ivPub.err)}</div>`:'';
   return `<div class="stack tpage" style="max-width:760px">${head}${err}
    ${A.length?`<div class="panel stack"><h3>내 면접 신청</h3>${A.map(ivTAppCard).join('')}</div>`:''}
