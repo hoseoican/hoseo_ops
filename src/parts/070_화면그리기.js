@@ -28,6 +28,8 @@ function render(){ RENDER_EPOCH++; if(S&&S.ui&&S.ui.role==='admin'&&typeof mwLoa
   ['admin','school','teacher'].forEach(k=>document.getElementById('role-'+k).classList.toggle('on',S.ui.role===k));
   { const rj=document.getElementById('role-join'); if(rj) rj.classList.toggle('on',S.ui.role==='join'); }
   { const ru=document.getElementById('role-univ'); if(ru) ru.classList.toggle('on',S.ui.role==='univ'); }
+  /* 강사 페이지: 로그인 전에는 메뉴를 숨기고 로그인이 화면의 중심 */
+  if(S.ui.role==='teacher'&&!S.ui.tAuth) document.getElementById('tabs').innerHTML='';
   const V={inq:viewInq,univ:viewUniv,join:viewJoin,joinadm:viewJoinAdmin,board:viewBoard,match:viewMatch,iv:viewIv,setup:viewSetup,export:viewExport,stats:viewStats,dev:viewDev,kit:viewKit,cons:viewCons,docs:()=>'',school:viewSchool,teacher:viewTeacher,tmine:viewTeacherMine,tiv:viewTeacherIv};
   if(S.ui.role==='teacher') tBizApply();
   document.getElementById('seasonLbl').textContent=S.ui.role==='teacher'&&(S.bizInfo||[]).length>1?'호서대학교 · 초등방과후 프로그램':`${season().name} · ${bizTitle()}`;
@@ -117,7 +119,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.313';
+const LIB_VER = '11.314';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;

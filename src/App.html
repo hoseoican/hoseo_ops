@@ -84,7 +84,7 @@ let ADMIN_KEY = document.body.dataset.key || '';
 const ADMIN_LINK = document.body.dataset.link || '';
 const ADM_SS = 'anc_adm';
 const BIZ = document.body.dataset.biz || '';
-const TITLES = { admin: '초등방과후 프로그램 운영 관리', school: '초등방과후 프로그램 운영 정보 확인', teacher: document.body.dataset.trole === 'asst' ? '초등방과후 프로그램 보조강사 수업 신청' : '초등방과후 프로그램 강사 수업 신청', join: '초등방과후 프로그램 기관 담당자 페이지' };
+const TITLES = { admin: '초등방과후 프로그램 운영 관리', school: '초등방과후 프로그램 운영 정보 확인', teacher: document.body.dataset.trole === 'asst' ? '초등방과후 프로그램 보조강사 포털' : '초등방과후 프로그램 강사 포털', join: '초등방과후 프로그램 기관 담당자 페이지' };
 document.getElementById('brandTitle').textContent = TITLES[MODE];
 
 function run(fn, ...args) {
@@ -355,7 +355,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.313';
+const APP_VER = '11.314';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
