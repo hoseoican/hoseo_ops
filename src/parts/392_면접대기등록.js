@@ -36,7 +36,7 @@ function ivqRowsHtml(g,f){ const C=IVQ_ROWS[g], L=f[g]||[{},{},{}];
 function ivPoolForm(edit){ const f=ivqF(), flds=IV_FIELDS, picked=[f.main,...(f.add||[])].filter(Boolean), cur=edit?(S.ivMine&&S.ivMine.apps||[]).find(a=>a.id===edit):null;
   const rg2L=IV_RG[f.rg1]||[], tx=(k,l,a)=>`<label class="f">${l}<input data-ivq="${k}" value="${esc(f[k]??'')}" ${a||''}></label>`;
   return `<div class="panel stack ivform ivq">
-   ${edit?`<div class="row between"><h3 style="margin:0">신규 강사 등록 고치기</h3><button class="btn sm" data-act="ivqeditx">닫기</button></div>`:`<h3 style="margin:0">신규 강사 등록</h3><div class="small muted">이력서까지 이 화면에서 작성합니다. 제출하면 면접 일정이 열릴 때 문자로 안내해 드립니다.</div>`}
+   ${edit?`<div class="row between"><h3 style="margin:0">신규 강사 등록 고치기</h3><button class="btn sm" data-act="ivqeditx">닫기</button></div>`:`<h3 style="margin:0">강사 정보 입력</h3>`}
    <div class="ivqsec">기본 정보</div>
    <div class="ivgrid">${edit?`<label class="f">이름<input value="${esc(cur?cur.name||'':'')}" disabled></label><label class="f">휴대폰<input value="${esc((S.ivMine.cred||{}).phone||'')}" disabled></label>`:`${tx('name','이름','autocomplete="name"')}${tx('phone','휴대폰','inputmode="tel" placeholder="010-0000-0000" autocomplete="tel"')}`}
     ${tx('email','이메일','inputmode="email" autocomplete="email"')}<label class="f">생년월일<input type="date" data-ivq="birth" value="${esc(f.birth||'')}"></label>

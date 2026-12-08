@@ -69,13 +69,20 @@ function ivLookBox(){ const L=ivpS().look;
   return `<details class="panel ivlook" ${S.ui.ivLookOpen?'open':''}><summary><b>이미 신청했어요 · 신청 확인</b> <span class="small muted">참석 확정 · 일정 변경 · 취소</span></summary>
    <div class="ivgrid" style="margin-top:8px"><label class="f">이름<input id="ivl-name" value="${esc(L.name||'')}"></label><label class="f">휴대폰<input id="ivl-phone" value="${esc(L.phone||'')}" inputmode="tel"></label><label class="f">비밀번호<input id="ivl-pin" type="password" inputmode="numeric" maxlength="12"></label></div>
    <div class="row" style="gap:6px;margin-top:6px"><button class="btn" data-act="ivlook">신청 확인</button></div></details>`; }
+/* 신규 강사 등록 화면 머리: 선발 절차 3단계 + 지금 면접 회차 상황 */
+function ivNewHead(){ const P=ivpS(), ld=!(S.ivPub||{}).loaded, R=ld?[]:ivTRounds().filter(r=>r.applyOpen!==false), cur=P.done?2:1;
+  const ST=[['신규 강사 등록 신청','강사 정보 입력'],['면접 진행','면접 회차 개설 시<br>문자로 안내'],['강사 등록 완료','로그인 후<br>수업 배치 신청']];
+  const steps=`<ol class="ivst">${ST.map((x,i)=>`<li class="${i+1===cur?'on':i+1<cur?'ok':''}"><span class="n">${i+1<cur?'✓':i+1}</span><b>${x[0]}</b><span class="d">${x[1]}</span>${i+1===cur?'<span class="now">지금 단계</span>':''}</li>`).join('')}</ol>`;
+  const st=ld?'':R.length?`<div class="ivstat open"><b>지금 면접 신청을 받고 있습니다.</b><span>${R.map(r=>`${esc(r.title||'')}${r.to?` (신청 ~${esc(md(r.to))})`:''}`).join(' · ')}</span><span class="muted">강사 정보를 입력한 뒤 면접 시간을 고르면 신청까지 한 번에 끝납니다.</span></div>`
+   :`<div class="ivstat"><b>지금은 개설된 면접 회차가 없습니다.</b><span class="muted">강사 정보를 먼저 입력해 두시면, 면접 회차가 열릴 때 입력하신 연락처로 면접 안내 문자를 보내 드립니다.</span></div>`;
+  return `<div class="panel stack ivnh"><div><button class="lnk" data-act="ivback">← 강사 로그인 화면으로</button></div><div><h2>신규 강사 등록</h2><div class="muted small" style="margin-top:4px">강사 명단에 없는 분이 강사로 선발되기까지의 절차입니다.</div></div>${steps}${st}</div>`; }
 function viewTeacherIv(){ const t=S.ui.tAuth?S.instructors.find(x=>x.id===S.ui.tAuth):null, P=ivpS();
   if(!t) ivPubLoad();
-  const head=`<div class="panel stack"><span class="logo-h" role="img" aria-label="호서대학교"></span><div><h2>강사 면접 신청</h2><div class="muted small" style="margin-top:4px">${t?'면접 일정을 확인하고 신청합니다.':'강사 명단에 없는 분은 면접을 보고 선발되면 강사 명단에 등록되어 강사 배치 신청을 할 수 있습니다.'}</div></div>${t?'':`<div><button class="lnk" data-act="ivback">← 강사 로그인 화면으로</button></div>`}</div>`;
-  if(!t&&!(S.ivPub||{}).loaded) return `<div class="stack tpage" style="max-width:760px">${head}<div class="panel muted">면접 일정을 불러오는 중…</div></div>`;
-  if(P.done){ const a=P.done; return `<div class="stack tpage" style="max-width:760px">${head}<div class="panel stack ivdone"><h3>${a.status==='pool'?'신규 강사 등록 제출이 완료되었습니다':a.mode==='local'?'사전 등록이 완료되었습니다':'접수 완료되었습니다'}</h3>${ivTAppCard(a)}<div class="small muted">${t?'':'이 화면 「신청 확인」에서 이름 · 휴대폰 · 비밀번호로 다시 볼 수 있습니다.'}</div><div><button class="btn" data-act="ivdonex">확인</button></div></div>${ivqDoneModal()}</div>`; }
+  const head=t?`<div class="panel stack"><span class="logo-h" role="img" aria-label="호서대학교"></span><div><h2>강사 면접 신청</h2><div class="muted small" style="margin-top:4px">면접 일정을 확인하고 신청합니다.</div></div></div>`:ivNewHead();
+  if(!t&&!(S.ivPub||{}).loaded) return `<div class="stack tpage" style="max-width:760px${t?'':';margin:8px auto 0;width:100%'}">${head}<div class="panel muted">면접 일정을 불러오는 중…</div></div>`;
+  if(P.done){ const a=P.done; return `<div class="stack tpage" style="max-width:760px${t?'':';margin:8px auto 0;width:100%'}">${head}<div class="panel stack ivdone"><h3>${a.status==='pool'?'신규 강사 등록 제출이 완료되었습니다':a.mode==='local'?'사전 등록이 완료되었습니다':'접수 완료되었습니다'}</h3>${ivTAppCard(a)}<div class="small muted">${t?'':'이 화면 「신청 확인」에서 이름 · 휴대폰 · 비밀번호로 다시 볼 수 있습니다.'}</div><div><button class="btn" data-act="ivdonex">확인</button></div></div>${ivqDoneModal()}</div>`; }
   const A=ivTApps(), err=(S.ivPub||{}).err&&!t?`<div class="notice bad">${esc(S.ivPub.err)}</div>`:'';
-  return `<div class="stack tpage" style="max-width:760px">${head}${err}
+  return `<div class="stack tpage" style="max-width:760px${t?'':';margin:8px auto 0;width:100%'}">${head}${err}
    ${A.length?`<div class="panel stack"><h3>내 면접 신청</h3>${A.map(ivTAppCard).join('')}</div>`:''}
    ${ivpS().qedit?ivPoolForm(ivpS().qedit):ivTForm()}${t||S.ivMine?'':ivLookBox()}${tHelp(true)}</div>`; }
 /* 강사 화면 맨 위: 면접 점수가 없는 기존 강사 안내 (관리자가 켰을 때만) */
