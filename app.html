@@ -2765,7 +2765,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.326';
+const LIB_VER = '11.327';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -7313,7 +7313,7 @@ function viewInq(){ const U=S.ui, A=inqAllAdmin(), cnt={new:0,ing:0,done:0}; A.f
   return `<div class="stack">${pageHead(season().name,'문의 · 요청',qt(['기관(학교 · 학교밖) 담당자가 보낸 문의 · 요청','각 대학은 소속 대학이 운영하는 기관 것만 봄','「확인 중으로 답변」: 중간 답변, 「답변 완료」: 마무리 답변','일정 · 시간 변경을 운영 확정 전 학급에 보내면 그 학급은 「조정 검토 중」']))}
    <div class="panel stack" style="gap:0"><div class="row between" style="align-items:center;margin-bottom:6px"><div class="seg">${fb('new','미답변',cnt.new)}${fb('ing','확인 중',cnt.ing)}${fb('done','답변 완료',cnt.done)}${fb('all','전체',A.length)}</div></div>
     ${L.length?L.map(({sch,q})=>{ const op=U.inqOpenA===q.id, c=S.contacts[sch]||{}, mob=typeof pdMobile==='function'?pdMobile(c):'';
-      return `<div style="border-top:1px solid var(--line);padding:11px 0"><button type="button" data-act="inqopen2" data-id="${q.id}" style="all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;width:100%">${q.st==='new'?`<span class="chip ${inqMine(q)?'bad':''}" style="white-space:nowrap">새 요청 · ${esc(inqAgo(q.upd||q.at))}</span>`:inqStChip(q)}<span style="flex:1;min-width:0"><b>${esc(shortSch(sch))} · ${esc(inqCat(q.cat))}</b>${q.coord==='done'?' <span class="chip ok" style="font-size:11px;padding:0 6px">강사 협의 완료</span>':q.coord==='not'?' <span class="chip warn" style="font-size:11px;padding:0 6px">강사 협의 전</span>':''}${!S.adminOrg&&(q.orgs||[]).length?` <span class="small muted">${(q.orgs||[]).map(o=>esc(orgShort(o)||o)).join(' · ')}${inqMine(q)?'':' 답변'}</span>`:''}<span class="small muted" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc((q.labels&&q.labels[0])||'전체')} · ${esc(((q.msgs||[]).slice(-1)[0]||{}).text||q.text)}</span></span><span class="small muted">${op?'접기':'열기'}</span></button>
+      return `<div style="border-top:1px solid var(--line);padding:11px 0"><button type="button" data-act="inqopen2" data-id="${q.id}" style="all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;width:100%">${q.st==='new'?`<span class="chip ${inqMine(q)?'bad':''}" style="white-space:nowrap">새 요청 · ${esc(inqAgo(q.upd||q.at))}</span>`:inqStChip(q)}<span style="flex:1;min-width:0"><span class="chip bzchip ${bzCls(curBiz())}" style="font-size:11px;padding:0 6px;margin-right:4px">${esc(bizShort(curBiz()))}</span>${(q.orgs||[]).map(o=>`<span class="orgtag og${tOrgIdx(orgByName(o)||o)}" style="margin-right:4px">${esc(orgShort(o)||o)}</span>`).join('')}<b>${esc(shortSch(sch))} · ${esc(inqCat(q.cat))}</b>${q.coord==='done'?' <span class="chip ok" style="font-size:11px;padding:0 6px">강사 협의 완료</span>':q.coord==='not'?' <span class="chip warn" style="font-size:11px;padding:0 6px">강사 협의 전</span>':''}${!S.adminOrg&&(q.orgs||[]).length&&!inqMine(q)?` <span class="small muted">${(q.orgs||[]).map(o=>esc(orgShort(o)||o)).join(' · ')} 답변</span>`:''}<span class="small muted" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc((q.labels&&q.labels[0])||'전체')} · ${esc(((q.msgs||[]).slice(-1)[0]||{}).text||q.text)}</span></span><span class="small muted">${op?'접기':'열기'}</span></button>
        ${op?`<div style="background:var(--sunk);border-radius:12px;padding:12px;margin-top:8px">
          <div class="small muted">${esc(sch)} · ${esc(q.by||'')}${c.mobile||c.phone?` · ${esc(fmtPhone(c.mobile||c.phone))}`:''}${q.want?` · <b class="lv-ok">변경 희망 ${esc(q.want)}</b>`:''}</div>
          ${inqMsgs(q,'univ')}
@@ -12263,7 +12263,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.326';
+const APP_VER = '11.327';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
