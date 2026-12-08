@@ -1478,7 +1478,7 @@ if(EMBED) document.documentElement.classList.add('embed');
   function sweep(){ var L=document.querySelectorAll('input:not([data-af])'); for(var i=0;i<L.length;i++){ L[i].setAttribute('data-af',''); off(L[i]); } }
   try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
   sweep(); })();
-var APP_VERSION = '2026.12.08-9';
+var APP_VERSION = '2026.12.08-10';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -4660,7 +4660,7 @@ async function gasCall(action, extra){
 }
 function gasState(){
   var s = $('gsState'); if(!s) return;
-  s.textContent = !gasOn() ? '연동 안 함' : gasInfo ? '연동됨 · '+gasInfo.ledger+' 「'+gasInfo.sheet+'」 탭 · 마지막 순번 '+gasInfo.lastSeq+(gasInfo.aisw ? ' · 「'+gasInfo.aisw.sheet+'」 탭 · 마지막 순번 '+gasInfo.aisw.lastSeq : gasInfo.version ? ' · AISW교육센터 탭 없음' : '') : '연동 확인 전';
+  s.textContent = !gasOn() ? '연동 안 함' : gasInfo ? '연동됨 · '+gasInfo.ledger+' 「'+gasInfo.sheet+'」 탭 · 마지막 순번 '+gasInfo.lastSeq+(gasInfo.aisw ? ' · 「'+gasInfo.aisw.sheet+'」 탭 · 마지막 순번 '+gasInfo.aisw.lastSeq : gasInfo.version ? ' · 「AISW」 탭 없음' : '') : '연동 확인 전';
   $('gsLoad').disabled = !gasOn();
 }
 function renderGasOps(){
@@ -5101,7 +5101,7 @@ function applyCertCfg(c, fromServer){
 }
 function ledgerSeq(){ if(!gasInfo) return 0; return docBiz === 'anchor' ? (+gasInfo.lastSeq || 0) : (+((gasInfo.aisw || {}).lastSeq) || 0); }
 function ledgerSetSeq(n){ if(!gasInfo) return; if(docBiz === 'anchor') gasInfo.lastSeq = n; else gasInfo.aisw = Object.assign({}, gasInfo.aisw || {}, { lastSeq: n }); }
-function ledgerSheet(){ return docBiz === 'anchor' ? ((gasInfo && gasInfo.sheet) || '앵커늘봄총괄센터') : ((gasInfo && gasInfo.aisw && gasInfo.aisw.sheet) || 'AISW교육센터'); }
+function ledgerSheet(){ return docBiz === 'anchor' ? ((gasInfo && gasInfo.sheet) || '앵커늘봄') : ((gasInfo && gasInfo.aisw && gasInfo.aisw.sheet) || 'AISW'); }
 function pad3(n){ return ('00'+n).slice(-3); }
 function certPeople(){ // 운영현황(쓰는 시트)에서 강사별 수업 목록 (총차시 포함)
   var map = {};
@@ -5154,7 +5154,7 @@ function renderCertSet(){
   $('ctSetBasis').textContent = (docBiz === 'anchor' ? '' : bizDef(docBiz).name+' · ')+(gasOn() && gasInfo ? '공용' : '이 브라우저 전용');
   var nd = $('ctNeed'), bn = bizDef(docBiz).name;
   nd.hidden = certReady();
-  nd.innerHTML = certReady() ? '' : '<b>'+esc(bn)+' 증명서 발급 정보가 아직 등록되지 않았습니다.</b><span>'+(certCanEdit() ? '아래 「증명서 설정」에서 사업명 · 담당자 소속 · 부서명 · 센터장(직인) · 담당자(문의 전화)를 등록하고 저장하면 발급할 수 있습니다.' : esc(bn)+' 관리자 계정으로 들어와 「증명서 설정」에서 발급 정보를 등록해야 발급할 수 있습니다.')+' 날인대장은 「AISW교육센터」 탭에 기록됩니다.</span>';
+  nd.innerHTML = certReady() ? '' : '<b>'+esc(bn)+' 증명서 발급 정보가 아직 등록되지 않았습니다.</b><span>'+(certCanEdit() ? '아래 「증명서 설정」에서 사업명 · 담당자 소속 · 부서명 · 센터장(직인) · 담당자(문의 전화)를 등록하고 저장하면 발급할 수 있습니다.' : esc(bn)+' 관리자 계정으로 들어와 「증명서 설정」에서 발급 정보를 등록해야 발급할 수 있습니다.')+' 날인대장은 「AISW」 탭(AISW교육센터)에 기록됩니다.</span>';
   renderCsStaff(certCfg.staff);
 }
 /* 담당자 표만 다시 그림(위 칸에 적고 있던 값은 그대로) */
