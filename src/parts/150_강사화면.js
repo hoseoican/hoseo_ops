@@ -1,4 +1,6 @@
 /* ---------- 강사 화면 ---------- */
+/* 강사 로그인 비밀번호 칸: 브라우저가 관리자 계정을 채우지 못하게 글자 칸에 점으로 가림 (지원 안 하는 브라우저는 비밀번호 칸) */
+const PIN_MASK = typeof CSS!=='undefined'&&!!CSS.supports&&CSS.supports('-webkit-text-security','disc');
 /* 비밀번호 초기화 요청을 보낸 뒤 로그인 화면에 남기는 안내 */
 const tPinReqNote = () => { const q=S.ui.tPinReqOk; if(!q) return ''; return `<div class="notice stack" style="gap:4px"><b>${q.already?'이미 비밀번호 초기화 요청이 접수되어 있습니다':'비밀번호 초기화 요청을 접수했습니다'}</b><span class="small">관리자가 확인하고 초기화하면, 같은 이름·연락처로 다시 로그인해 앞으로 쓸 새 비밀번호를 정해 주세요. 업무 시간(평일 9시~18시) 외에는 초기화 승인이 늦어질 수 있습니다.</span></div>`; };
 function teacherGate(){
@@ -17,16 +19,16 @@ function teacherGate(){
       <ul class="small"><li>이 페이지에 <b>처음</b> 들어오셨다면 가입부터 해 주세요</li><li>주강사 선발 명단에 없어도 가입할 수 있습니다</li><li>가입하면 바로 보조강사 수업에 신청할 수 있습니다</li></ul>
       <button class="btn pri ag-go" data-act="tsignup">처음이에요 · 보조강사 가입하기 →</button></section>
      <section class="ag-card ag-old" data-login><div class="ag-badge alt">가입한 적이 있나요?</div><h3>로그인</h3><div class="small muted">보조강사로 가입했거나 <b>주강사 명단</b>에 있는 분</div>
-      <label class="f">이름<input id="tl-name" value="${esc(S.ui.tlName||'')}" autocomplete="name"></label><label class="f">휴대폰번호<input id="tl-phone" value="${esc(S.ui.tlPhone||'')}" placeholder="010-0000-0000" inputmode="tel" autocomplete="tel"></label>
-      <label class="f">비밀번호<input id="tl-pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="숫자 6자리 이상"></label>
+      <label class="f">이름<input id="tl-name" value="${esc(S.ui.tlName||'')}" autocomplete="name"></label><label class="f">휴대폰번호<input id="tl-phone" name="tl-tel" value="${esc(S.ui.tlPhone||'')}" placeholder="010-0000-0000" inputmode="tel" autocomplete="tel"></label>
+      <label class="f">비밀번호<input id="tl-pin" name="tl-code" type="${PIN_MASK?'text':'password'}" class="pinmask" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore maxlength="12" placeholder="숫자 6자리 이상"></label>
       ${tPinReqNote()}<div class="row" style="gap:6px"><button class="btn" data-act="tlogin">로그인</button><button class="btn" data-act="tpinreq">비밀번호 초기화 요청</button></div><div class="small muted">명단에 없는 정보면 가입 화면으로 넘어갑니다. 비밀번호를 잊었으면 이름·휴대폰번호를 입력하고 「비밀번호 초기화 요청」을 눌러 주세요. 업무 시간(평일 9시~18시) 외에는 초기화 승인이 늦어질 수 있습니다.</div></section>
     </div>
     ${tHelp(false)}</div></div>`;
   return `<div class="tlog-wrap"><div class="stack tlog-main">
    <div class="notice">강사가 처음 들어오면 보이는 화면입니다. 시연용: 강사 명단에 있는 예시 강사 ${demo.map(t=>`<button class="btn sm" data-act="tfill" data-n="${esc(t.name)}" data-p="${esc(t.phone)}" data-pin="123456">${esc(t.name)} ${esc(t.phone)}</button>`).join(' ')} (비밀번호 123456)를 눌러 채우거나, 명단에 없는 이름으로 입력해 보세요(신청 불가 안내가 나옵니다).${(()=>{const x=S.instructors.find(t=>t.id==='t-info');return x?`<div style="margin-top:8px"><b>이메일·분야가 빠진 강사 예시:</b> <button class="btn sm" data-act="tfill" data-n="${esc(x.name)}" data-p="${esc(x.phone)}">${esc(x.name)} ${esc(x.phone)}</button>${x.email||x.progs.length?' <button class="btn sm" data-act="tinfo-reset">이 예시 강사 정보 다시 비우기</button>':''} </div>`:'';})()}</div>
    <div class="panel tlog" data-login><h2>강사 로그인</h2><div class="small muted tlog-s">${esc(bizWords('충남 1권역 앵커늘봄'))} 선발 강사 명단에 있는 분</div>
-    <div class="tlog-f"><label class="f">이름<input id="tl-name" value="${esc(S.ui.tlName||'')}" autocomplete="name"></label><label class="f">연락처<input id="tl-phone" value="${esc(S.ui.tlPhone||'')}" placeholder="010-0000-0000" inputmode="tel" autocomplete="tel"></label>
-     <label class="f">비밀번호<input id="tl-pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="숫자 6~12자리" value="${esc(S.ui.tlPin||'')}"></label></div>
+    <div class="tlog-f"><label class="f">이름<input id="tl-name" value="${esc(S.ui.tlName||'')}" autocomplete="name"></label><label class="f">연락처<input id="tl-phone" name="tl-tel" value="${esc(S.ui.tlPhone||'')}" placeholder="010-0000-0000" inputmode="tel" autocomplete="tel"></label>
+     <label class="f">비밀번호<input id="tl-pin" name="tl-code" type="${PIN_MASK?'text':'password'}" class="pinmask" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore maxlength="12" placeholder="숫자 6~12자리" value="${esc(S.ui.tlPin||'')}"></label></div>
     ${tPinReqNote()}<button class="btn pri tlog-go" data-act="tlogin">로그인</button>
     <div class="tlog-l"><details class="tlog-help"><summary>처음 로그인 안내</summary><div class="small muted">처음 로그인한다면 앞으로 쓸 비밀번호(숫자 6~12자리)를 정해 입력하세요. 다음부터 같은 번호로 로그인합니다. 비밀번호를 잊었다면 이름 · 연락처를 넣고 「비밀번호를 잊었어요」를 누르세요. 관리자가 초기화하면 같은 이름 · 연락처로 다시 로그인해 새 비밀번호를 정합니다. 업무 시간(평일 9시~18시) 외에는 초기화가 늦어질 수 있습니다.</div></details><button class="lnk" data-act="tpinreq">비밀번호를 잊었어요</button></div></div>
    <div class="panel ivnew"><span class="ivnew-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/><path d="M19 8v6M16 11h6"/></svg></span><div class="ivnew-b"><div class="ivnew-t"><b>신규 강사 등록</b><span class="ivnew-tag">처음이신가요?</span></div><div class="small muted">강사 명단에 없는 분은 등록 후 면접을 거쳐 수업 배치 신청을 할 수 있습니다.</div><div class="small muted ivnew-l">이미 등록했나요? <button class="lnk" data-act="ivgo" data-look="1">신청 확인</button></div></div><button class="btn ivnew-btn" data-act="ivgo">등록하기 →</button></div>
