@@ -115,7 +115,15 @@ function rowRegion(r){
   return ''; }
 function fixRegionsAll(){ let n=0; (S.rows||[]).forEach(r=>{ const g=rowRegion(r), cur=String(r.region||'').trim(); if(g&&g!==cur){ r.region=g; n++; } else if(!g&&cur&&(cur===r.school||cur===r.srcSchool)){ r.region=''; n++; } }); return n; }
 /* 시작일·종료일을 실제 첫 수업일·마지막 수업일로 맞춤 (운영 요일·공휴일·휴업일 반영 · 바뀐 학급 수 돌려줌) */
-function snapDatesAll(){ let n=0; (S.rows||[]).forEach(r=>{ if(!r||r.status==='cancel') return; const cd=classDays(r); if(!cd.length) return; const a=cd[0], b=cd[cd.length-1]; if(r.start!==a||r.end!==b){ r.start=a; r.end=b; n++; } }); return n; }
+/* 예전 버그 복구: 「제출 후 수정」으로 바꾼 시작일 · 종료일이 수업일 목록 때문에 되돌아간 학급을 수정 이력대로 다시 맞춤 */
+function fixRevertedDates(r){ if(!r.daysList||!r.daysList.length||!(r.adminEdits||[]).length) return 0; const iso=v=>String(v||'').trim().replace(/\./g,'-'), last={};
+  r.adminEdits.forEach(x=>(x.changes||[]).forEach(c=>{ const m=/^(시작일|종료일) (\S+) → (\S+)$/.exec(c); if(m) last[m[1]==='시작일'?'start':'end']=[iso(m[2]),iso(m[3])]; }));
+  let n=0; ['start','end'].forEach(k=>{ const v=last[k]; if(v&&/^\d{4}-\d{2}-\d{2}$/.test(v[1])&&r[k]!==v[1]&&r[k]===v[0]){ r[k]=v[1]; n++; } }); if(n) rowRedays(r); return n; }
+function snapDatesAll(){ let n=0; (S.rows||[]).forEach(r=>{ if(!r||r.status==='cancel') return; if(fixRevertedDates(r)) n++; const cd=classDays(r); if(!cd.length) return; const a=cd[0], b=cd[cd.length-1]; if(r.start!==a||r.end!==b){ r.start=a; r.end=b; n++; } }); return n; }
+/* 시작일 · 종료일 · 요일을 바꿨을 때: 따로 저장된 수업일 목록(daysList)도 새 기간 · 요일로 다시 만듦.
+   안 그러면 화면을 다시 열 때 snapDatesAll이 예전 목록으로 시작일 · 종료일을 되돌림. 휴강일(sc.off)은 새 목록 안의 것만 남김 */
+function rowRedays(r){ if(!r||!r.daysList||!r.daysList.length) return; const keep=r.daysList, off=(r.sc&&r.sc.off)||[]; delete r.daysList; if(r.sc) r.sc.off=[];
+  const cd=classDays(r); r.daysList=cd.length?cd:keep; if(r.sc) r.sc.off=off.filter(v=>r.daysList.includes(v)); }
 function classDays(r){
   const out=[]; if(r.daysList&&r.daysList.length){ const off=new Set(r.sc.off); return r.daysList.filter(d=>!off.has(d)); }
   if(!r.start||!r.end||r.end<r.start||!r.days.length) return out;

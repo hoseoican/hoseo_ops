@@ -391,6 +391,7 @@ document.addEventListener('click',async e=>{
       set('시작일',ymd(r.start),ymd(e.start),()=>{r.start=e.start;r.edited.date=true;}); set('종료일',ymd(r.end),ymd(e.end),()=>{r.end=e.end;r.edited.date=true;});
       set('시간',`${hm(r.ts)}~${hm(r.te)}`,`${e.ts}~${e.te}`,()=>{ r.ts=toMin(e.ts); r.te=toMin(e.te); r.edited.time=true; });
       const nd=[...e.days].sort(); set('요일',daysTxt(r.days),daysTxt(nd),()=>{r.days=nd;r.edited.days=true;});
+      if(ch.some(x=>/^(시작일|종료일|요일) /.test(x))) rowRedays(r);
       [['exp','경력 강사'],['assist','보조강사'],['same','같은 강사']].forEach(([k,t])=>set(t+' 요청',r.sc.req[k]?'예':'아니오',e.req[k]?'예':'아니오',()=>r.sc.req[k]=e.req[k]));
       set('그 밖의 요청',r.sc.reqEtc,e.reqEtc,()=>r.sc.reqEtc=e.reqEtc);
       if(!ch.length){ toast('바뀐 내용이 없습니다'); return; }
@@ -931,8 +932,8 @@ document.addEventListener('change',e=>{
   else if(r&&t.dataset.ack){ r.cond[t.dataset.ack]={ans:t.checked?'yes':''}; }
   else if(r&&t.dataset.condq){ r.cond[t.dataset.condq]={...(r.cond[t.dataset.condq]||{}),qty:t.value}; }
   else if(r&&t.dataset.ver){ r.verified[t.dataset.ver]=t.checked; }
-  else if(r&&t.dataset.sch){ const k=t.dataset.sch; if(k==='start'||k==='end'){ r[k]=t.value; r.edited.date=true; } else { const m=toMin(t.value); if(m!=null){ r[k]=m; r.edited.time=true; } } }
-  else if(r&&t.dataset.dow){ const d=+t.dataset.dow; r.days=t.type==='radio'?[d]:t.checked?[...new Set([...r.days,d])].sort():r.days.filter(x=>x!==d); r.edited.days=true; }
+  else if(r&&t.dataset.sch){ const k=t.dataset.sch; if(k==='start'||k==='end'){ r[k]=t.value; r.edited.date=true; rowRedays(r); } else { const m=toMin(t.value); if(m!=null){ r[k]=m; r.edited.time=true; } } }
+  else if(r&&t.dataset.dow){ const d=+t.dataset.dow; r.days=t.type==='radio'?[d]:t.checked?[...new Set([...r.days,d])].sort():r.days.filter(x=>x!==d); r.edited.days=true; rowRedays(r); }
   else if(t.dataset.gf&&t.dataset.gf!=='gk'){ return; }   /* 혼합학년 숫자 칸: 입력 때 이미 저장. 여기서 다시 그리면 옆 칸을 누른 것이 사라짐 */
   else if(r&&t.dataset.g&&t.dataset.g!=='gk'){ save(); return; }
   else if(t.dataset.gf){ const d=((S.ui.fill=S.ui.fill||{})[t.dataset.r]=S.ui.fill[t.dataset.r]||{}), k=t.dataset.gf; d[k]=k==='gk'?t.value:String(t.value).replace(/[^1-6]/g,'').slice(-1); if(k==='gk'&&t.value!=='mix'){ d.ga=''; d.gb=''; } }

@@ -95,7 +95,7 @@ function recBack(r,x,d){ const old={start:r.start,end:r.end,days:(r.days||[]).sl
   else if(d.k==='time'){ const m=v=>{ const [h,mm]=String(v).split(':').map(Number); return h*60+mm; }; r.ts=m(x.ts); r.te=m(x.te); t=`시간 ${old.ts==null?'-':hm(old.ts)+'~'+hm(old.te)} → ${x.ts}~${x.te}`; }
   else if(d.k==='dates'){ const L=x.dates.slice().sort(); r.daysList=L; r.sc.off=(r.sc.off||[]).filter(v=>L.includes(v)); if(L.length){ r.start=L[0]; r.end=L[L.length-1]; } t=`수업일을 시트대로 ${L.length}일로`; }
   /* 수업일을 하나하나 정해 둔 학급(daysList)은 시작 · 종료일 · 요일만 바꾸면 불러올 때 예전 수업일로 되돌아감 → 새 기간 · 요일로 수업일을 다시 만듦 */
-  if(['start','end','days'].includes(d.k)&&r.daysList&&r.daysList.length){ const keep=r.daysList; delete r.daysList; const cd=classDays(r); r.daysList=cd.length?cd:keep; if(cd.length){ r.start=cd[0]; r.end=cd[cd.length-1]; } r.sc.off=(r.sc.off||[]).filter(v=>r.daysList.includes(v)); }
+  if(['start','end','days'].includes(d.k)&&r.daysList&&r.daysList.length){ rowRedays(r); const cd=classDays(r); if(cd.length){ r.start=cd[0]; r.end=cd[cd.length-1]; } }
   if(!t) return false; (r.thread=r.thread||[]).push({who:'운영기관',at:now(),text:`운영 시트 대조: ${t}`}); return true; }
 const recFmt = (d,side) => { const v=side==='s'?d.sv:d.xv; if(d.k!=='dates') return esc(v);
   const A=side==='s'?d.sv:d.xv, B=side==='s'?d.xv:d.sv, Bs=new Set(B), only=A.filter(v=>!Bs.has(v));

@@ -1974,7 +1974,15 @@ function rowRegion(r){
   return ''; }
 function fixRegionsAll(){ let n=0; (S.rows||[]).forEach(r=>{ const g=rowRegion(r), cur=String(r.region||'').trim(); if(g&&g!==cur){ r.region=g; n++; } else if(!g&&cur&&(cur===r.school||cur===r.srcSchool)){ r.region=''; n++; } }); return n; }
 /* 시작일·종료일을 실제 첫 수업일·마지막 수업일로 맞춤 (운영 요일·공휴일·휴업일 반영 · 바뀐 학급 수 돌려줌) */
-function snapDatesAll(){ let n=0; (S.rows||[]).forEach(r=>{ if(!r||r.status==='cancel') return; const cd=classDays(r); if(!cd.length) return; const a=cd[0], b=cd[cd.length-1]; if(r.start!==a||r.end!==b){ r.start=a; r.end=b; n++; } }); return n; }
+/* 예전 버그 복구: 「제출 후 수정」으로 바꾼 시작일 · 종료일이 수업일 목록 때문에 되돌아간 학급을 수정 이력대로 다시 맞춤 */
+function fixRevertedDates(r){ if(!r.daysList||!r.daysList.length||!(r.adminEdits||[]).length) return 0; const iso=v=>String(v||'').trim().replace(/\./g,'-'), last={};
+  r.adminEdits.forEach(x=>(x.changes||[]).forEach(c=>{ const m=/^(시작일|종료일) (\S+) → (\S+)$/.exec(c); if(m) last[m[1]==='시작일'?'start':'end']=[iso(m[2]),iso(m[3])]; }));
+  let n=0; ['start','end'].forEach(k=>{ const v=last[k]; if(v&&/^\d{4}-\d{2}-\d{2}$/.test(v[1])&&r[k]!==v[1]&&r[k]===v[0]){ r[k]=v[1]; n++; } }); if(n) rowRedays(r); return n; }
+function snapDatesAll(){ let n=0; (S.rows||[]).forEach(r=>{ if(!r||r.status==='cancel') return; if(fixRevertedDates(r)) n++; const cd=classDays(r); if(!cd.length) return; const a=cd[0], b=cd[cd.length-1]; if(r.start!==a||r.end!==b){ r.start=a; r.end=b; n++; } }); return n; }
+/* 시작일 · 종료일 · 요일을 바꿨을 때: 따로 저장된 수업일 목록(daysList)도 새 기간 · 요일로 다시 만듦.
+   안 그러면 화면을 다시 열 때 snapDatesAll이 예전 목록으로 시작일 · 종료일을 되돌림. 휴강일(sc.off)은 새 목록 안의 것만 남김 */
+function rowRedays(r){ if(!r||!r.daysList||!r.daysList.length) return; const keep=r.daysList, off=(r.sc&&r.sc.off)||[]; delete r.daysList; if(r.sc) r.sc.off=[];
+  const cd=classDays(r); r.daysList=cd.length?cd:keep; if(r.sc) r.sc.off=off.filter(v=>r.daysList.includes(v)); }
 function classDays(r){
   const out=[]; if(r.daysList&&r.daysList.length){ const off=new Set(r.sc.off); return r.daysList.filter(d=>!off.has(d)); }
   if(!r.start||!r.end||r.end<r.start||!r.days.length) return out;
@@ -2765,7 +2773,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.327';
+const LIB_VER = '11.328';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -6426,7 +6434,7 @@ function recBack(r,x,d){ const old={start:r.start,end:r.end,days:(r.days||[]).sl
   else if(d.k==='time'){ const m=v=>{ const [h,mm]=String(v).split(':').map(Number); return h*60+mm; }; r.ts=m(x.ts); r.te=m(x.te); t=`시간 ${old.ts==null?'-':hm(old.ts)+'~'+hm(old.te)} → ${x.ts}~${x.te}`; }
   else if(d.k==='dates'){ const L=x.dates.slice().sort(); r.daysList=L; r.sc.off=(r.sc.off||[]).filter(v=>L.includes(v)); if(L.length){ r.start=L[0]; r.end=L[L.length-1]; } t=`수업일을 시트대로 ${L.length}일로`; }
   /* 수업일을 하나하나 정해 둔 학급(daysList)은 시작 · 종료일 · 요일만 바꾸면 불러올 때 예전 수업일로 되돌아감 → 새 기간 · 요일로 수업일을 다시 만듦 */
-  if(['start','end','days'].includes(d.k)&&r.daysList&&r.daysList.length){ const keep=r.daysList; delete r.daysList; const cd=classDays(r); r.daysList=cd.length?cd:keep; if(cd.length){ r.start=cd[0]; r.end=cd[cd.length-1]; } r.sc.off=(r.sc.off||[]).filter(v=>r.daysList.includes(v)); }
+  if(['start','end','days'].includes(d.k)&&r.daysList&&r.daysList.length){ rowRedays(r); const cd=classDays(r); if(cd.length){ r.start=cd[0]; r.end=cd[cd.length-1]; } }
   if(!t) return false; (r.thread=r.thread||[]).push({who:'운영기관',at:now(),text:`운영 시트 대조: ${t}`}); return true; }
 const recFmt = (d,side) => { const v=side==='s'?d.sv:d.xv; if(d.k!=='dates') return esc(v);
   const A=side==='s'?d.sv:d.xv, B=side==='s'?d.xv:d.sv, Bs=new Set(B), only=A.filter(v=>!Bs.has(v));
@@ -11386,6 +11394,7 @@ document.addEventListener('click',async e=>{
       set('시작일',ymd(r.start),ymd(e.start),()=>{r.start=e.start;r.edited.date=true;}); set('종료일',ymd(r.end),ymd(e.end),()=>{r.end=e.end;r.edited.date=true;});
       set('시간',`${hm(r.ts)}~${hm(r.te)}`,`${e.ts}~${e.te}`,()=>{ r.ts=toMin(e.ts); r.te=toMin(e.te); r.edited.time=true; });
       const nd=[...e.days].sort(); set('요일',daysTxt(r.days),daysTxt(nd),()=>{r.days=nd;r.edited.days=true;});
+      if(ch.some(x=>/^(시작일|종료일|요일) /.test(x))) rowRedays(r);
       [['exp','경력 강사'],['assist','보조강사'],['same','같은 강사']].forEach(([k,t])=>set(t+' 요청',r.sc.req[k]?'예':'아니오',e.req[k]?'예':'아니오',()=>r.sc.req[k]=e.req[k]));
       set('그 밖의 요청',r.sc.reqEtc,e.reqEtc,()=>r.sc.reqEtc=e.reqEtc);
       if(!ch.length){ toast('바뀐 내용이 없습니다'); return; }
@@ -11927,8 +11936,8 @@ document.addEventListener('change',e=>{
   else if(r&&t.dataset.ack){ r.cond[t.dataset.ack]={ans:t.checked?'yes':''}; }
   else if(r&&t.dataset.condq){ r.cond[t.dataset.condq]={...(r.cond[t.dataset.condq]||{}),qty:t.value}; }
   else if(r&&t.dataset.ver){ r.verified[t.dataset.ver]=t.checked; }
-  else if(r&&t.dataset.sch){ const k=t.dataset.sch; if(k==='start'||k==='end'){ r[k]=t.value; r.edited.date=true; } else { const m=toMin(t.value); if(m!=null){ r[k]=m; r.edited.time=true; } } }
-  else if(r&&t.dataset.dow){ const d=+t.dataset.dow; r.days=t.type==='radio'?[d]:t.checked?[...new Set([...r.days,d])].sort():r.days.filter(x=>x!==d); r.edited.days=true; }
+  else if(r&&t.dataset.sch){ const k=t.dataset.sch; if(k==='start'||k==='end'){ r[k]=t.value; r.edited.date=true; rowRedays(r); } else { const m=toMin(t.value); if(m!=null){ r[k]=m; r.edited.time=true; } } }
+  else if(r&&t.dataset.dow){ const d=+t.dataset.dow; r.days=t.type==='radio'?[d]:t.checked?[...new Set([...r.days,d])].sort():r.days.filter(x=>x!==d); r.edited.days=true; rowRedays(r); }
   else if(t.dataset.gf&&t.dataset.gf!=='gk'){ return; }   /* 혼합학년 숫자 칸: 입력 때 이미 저장. 여기서 다시 그리면 옆 칸을 누른 것이 사라짐 */
   else if(r&&t.dataset.g&&t.dataset.g!=='gk'){ save(); return; }
   else if(t.dataset.gf){ const d=((S.ui.fill=S.ui.fill||{})[t.dataset.r]=S.ui.fill[t.dataset.r]||{}), k=t.dataset.gf; d[k]=k==='gk'?t.value:String(t.value).replace(/[^1-6]/g,'').slice(-1); if(k==='gk'&&t.value!=='mix'){ d.ga=''; d.gb=''; } }
@@ -12263,7 +12272,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.327';
+const APP_VER = '11.328';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
