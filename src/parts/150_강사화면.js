@@ -29,7 +29,7 @@ function teacherGate(){
      <label class="f">비밀번호<input id="tl-pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="숫자 6자리 이상" value="${esc(S.ui.tlPin||'')}"></label></div>
     <div class="small muted">처음 로그인한다면 앞으로 쓸 번호(숫자 6~12자리)를 정해 입력하세요. 다음부터 같은 번호로 로그인합니다. 잊어버리면 아래 「비밀번호 초기화 요청」을 눌러 주세요. 관리자가 확인하고 초기화하면, 같은 이름·연락처로 다시 로그인해 새 비밀번호를 정하면 됩니다. 업무 시간(평일 9시~18시) 외에는 초기화 승인이 늦어질 수 있습니다.</div>
     ${tPinReqNote()}<div class="row" style="gap:8px"><button class="btn pri" data-act="tlogin">확인</button><button class="btn" data-act="tpinreq">비밀번호 초기화 요청</button></div></div>
-   <div class="panel ivnew"><div><b>처음이에요 · 강사 면접 신청</b><div class="small muted">강사 명단에 없는 분은 면접을 보고 선발되면 명단에 등록되어 강사 배치 신청을 할 수 있습니다. 이미 면접을 신청했다면 여기서 신청 확인 · 참석 확정을 합니다.</div></div><button class="btn" data-act="ivgo">면접 신청 · 확인 →</button></div>
+   <div class="panel ivnew"><span class="ivnew-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/><path d="M19 8v6M16 11h6"/></svg></span><div class="ivnew-b"><div class="ivnew-t"><b>신규 강사 등록</b><span class="ivnew-tag">처음이신가요?</span></div><div class="small muted">강사 명단에 없는 분은 등록 후 면접을 거쳐 수업 배치 신청을 할 수 있습니다.</div><div class="small muted ivnew-l">이미 등록했나요? <button class="lnk" data-act="ivgo" data-look="1">신청 확인</button></div></div><button class="btn ivnew-btn" data-act="ivgo">등록하기 →</button></div>
    ${tHelp(false)}</div>`;
 }
 /* 보조강사 가입 화면 */
@@ -157,7 +157,7 @@ function teacherDenied(){
       <li><span>2</span><div><b>면접 · 선발</b></div></li>
       <li><span>3</span><div><b>강사 명단 등록 후 강사 배치 신청</b></div></li>
      </ol>
-     <button class="btn pri dn-main" data-act="ivgo">강사 면접 신청하러 가기</button>
+     <button class="btn pri dn-main" data-act="ivgo">신규 강사 등록하러 가기</button>
      ${L?`<div class="dn-link small muted">강사 모집 안내: <span class="mono">${esc(L)}</span><button class="btn sm" data-act="copyrec">링크 복사</button></div>`:''}</div>
     <div class="dn-sec dn-alt"><h3>이미 선발된 강사(면접 참여 이력이 있는 강사)라면</h3>
      <p class="small">먼저 이름과 연락처를 선발 때와 같게 입력했는지 확인해 주세요.</p>

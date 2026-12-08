@@ -101,7 +101,7 @@ function ivMineAct(id,act,note,slot){ const C=(S.ivMine||{}).cred; if(!C) return
   ivCall('ivAct',C.name,C.phone,C.pin,id,act,note||'',slot||'').then(d=>{ ivpS().busy=false; S.ivMine={...S.ivMine,apps:d.apps||[],rounds:d.rounds||[]}; S.ui.ivChg=''; S.ui.ivChgSlot=''; render(); toast({ok:'참석을 확정했습니다. 담당자에게도 확정으로 표시됩니다',chg:slot?'면접 시간을 바꿨습니다':'변경 요청을 보냈습니다',cancel:'신청을 취소했습니다'}[act]); }).catch(e=>{ ivpS().busy=false; render(); toast(ivErr(e)); }); }
 function ivTAct(a,el){ const U=S.ui, P=ivpS();
   switch(a){
-    case 'ivgo': { const g=U.tDenied; if(g){ P.f={...P.f,name:g.name,phone:g.phone}; U.tDenied=null; } P.done=null; goView('tiv'); return true; }
+    case 'ivgo': { if(el.dataset.look) U.ivLookOpen=true; const g=U.tDenied; if(g){ P.f={...P.f,name:g.name,phone:g.phone}; U.tDenied=null; } P.done=null; goView('tiv'); return true; }
     case 'ivback': goView('teacher'); return true;
     case 'ivday1': U[el.dataset.k]=el.dataset.v; return true;
     case 'ivdpg': U[el.dataset.k+'p']=+el.dataset.v; return true;
