@@ -162,6 +162,8 @@
   .derived { font-size: 12.5px; color: var(--mute); margin-top: 10px; }
   .norrn { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--mute); margin-top: 6px; font-weight: 400; cursor: pointer; }
   .norrn input { width: auto; margin: 0; }
+  .norrn.rvnr { display: inline-flex; margin: 0 0 0 10px; vertical-align: middle; }
+  input.rvbirth { width: auto; padding: 2px 6px; font-size: 12.5px; }
   #birth { margin-top: 6px; }
   .derived b { color: var(--hs-d); }
 
@@ -1469,7 +1471,7 @@ if(EMBED) document.documentElement.classList.add('embed');
   function sweep(){ var L=document.querySelectorAll('input:not([data-af])'); for(var i=0;i<L.length;i++){ L[i].setAttribute('data-af',''); off(L[i]); } }
   try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
   sweep(); })();
-var APP_VERSION = '2026.12.08-1';
+var APP_VERSION = '2026.12.08-2';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -1817,7 +1819,7 @@ function rvPaint(x, focus, loading){
   var rowTxt=function(arr, fs){ return (arr||[]).filter(function(r){ return r && fs.some(function(f){ return r[f]; }); }).map(function(r){ return esc(fs.map(function(f){ return r[f]||''; }).filter(Boolean).join(' · ')); }).join('<br>') || '<span class="rvno">없음</span>'; };
   var val=function(v){ return v ? esc(v) : '<span class="rvno">없음</span>'; };
   h+='<div class="rvsec" data-rvs="info"><h4>인적사항</h4><table class="rvkv">'+
-     '<tr data-rvs="rrn"><th>주민등록번호</th><td>'+(p.noRrn?'<span class="hint">없이 진행 (여권 등)</span> · 생년월일 '+(p.birth?esc(Forms.birthOf({birth:p.birth})):'<span class="rvno">없음</span>'):rrn.length===13?esc(p.rrn)+' <span class="hint">('+birth+')</span>':'<span class="rvno">'+(rrn?'자릿수 확인 ('+rrn.length+'자리)':'없음')+'</span>')+'</td></tr>'+
+     '<tr data-rvs="rrn"><th>주민등록번호</th><td>'+(p.noRrn?'<span class="hint">없이 진행 (여권 등)</span> · 생년월일 <input type="date" class="rvbirth" data-rvbirth value="'+esc(p.birth||'')+'" aria-label="생년월일">'+(p.birth?'':' <span class="rvno">생년월일을 넣어 주세요</span>'):rrn.length===13?esc(p.rrn)+' <span class="hint">('+birth+')</span>':'<span class="rvno">'+(rrn?'자릿수 확인 ('+rrn.length+'자리)':'없음')+'</span>')+(p.noRrn||rrn.length!==13?' <label class="norrn rvnr"><input type="checkbox" data-rvnorrn'+(p.noRrn?' checked':'')+'> 주민등록번호 없이 진행 (여권 등)</label>':'')+'</td></tr>'+
      '<tr data-rvs="phone"><th>연락처</th><td>'+val(p.phone)+'</td></tr><tr><th>이메일</th><td>'+val(p.email)+'</td></tr>'+
      '<tr data-rvs="addr"><th>주소</th><td>'+val(p.address)+'</td></tr>'+
      '<tr data-rvs="cv"><th>학력</th><td>'+rowTxt(p.edu,['period','school','major'])+'</td></tr><tr><th>경력</th><td>'+rowTxt(p.career,['period','place','note'])+'<div style="margin-top:4px">'+rvFixCtl(p,'career')+'</div></td></tr><tr><th>자격</th><td>'+rowTxt(p.cert,['date','name','issuer'])+'</td></tr></table></div>';
@@ -1856,6 +1858,8 @@ function rvWire(x){
   if(x.unreg) return;
   each('[data-rvfix]', function(b){ b.onclick=function(){ var k=b.dataset.rvfix, why=prompt(fixName(k)+' 보완 사유', k==='career'?CAREER_FIX_WHY:''); if(why===null) return; p.fix=p.fix||{}; p.fix[k]={ why:why.trim(), at:Date.now() }; rvSaveP(p); re(); toast(fixName(k)+' 보완 필요로 표시했습니다 · 「서류 구비·발송 → 보완 요청 → 보완 재요청」에서 모아 보낼 수 있습니다'); }; }, $('rvPane'));
   each('[data-rvunfix]', function(b){ b.onclick=function(){ clearFix(p, b.dataset.rvunfix); rvSaveP(p); re(); }; }, $('rvPane'));
+  each('[data-rvnorrn]', function(c){ c.onchange=function(){ p.noRrn=c.checked; if(p.noRrn && !p.birth){ var b0=Forms.birthFromRrn(p.rrn); if(b0){ var q=b0.match(/\d+/g); p.birth=q[0]+'-'+('0'+q[1]).slice(-2)+'-'+('0'+q[2]).slice(-2); } } rvSaveP(p); re(); toast(p.noRrn?x.name+' 강사는 주민등록번호 없이 진행합니다'+(p.birth?'':' · 생년월일을 넣어 주세요'):x.name+' 강사의 「주민등록번호 없이 진행」을 풀었습니다'); }; }, $('rvPane'));
+  each('[data-rvbirth]', function(inp){ inp.onchange=function(){ p.birth=inp.value||''; rvSaveP(p); re(); toast(p.birth?x.name+' 생년월일을 저장했습니다':x.name+' 생년월일을 지웠습니다'); }; }, $('rvPane'));
   each('[data-rvexam]', function(inp){ inp.onchange=function(){ p.examDate=inp.value||''; rvSaveP(p); if(cur===p && $('examDate')) $('examDate').value=p.examDate; toast(p.examDate?x.name+' 검진일을 '+dotDate(p.examDate)+'로 저장했습니다':x.name+' 검진일을 지웠습니다'); re(); }; }, $('rvPane'));
   each('[data-rvpv]', function(b){ b.onclick=function(){ var box=b.closest('.rvpd'), fr=box.querySelector('iframe.rvpdf'); if(!fr){ fr=document.createElement('iframe'); fr.className='rvpdf'; box.appendChild(fr); } fr.src=b.dataset.rvpv+'#view=FitH'; fr.scrollIntoView({block:'nearest'}); }; }, $('rvPane'));
   if($('rvUndo')) $('rvUndo').onclick=function(){ delete p.rv; rvSaveP(p); re(); toast('검토 완료를 취소했습니다'); };
