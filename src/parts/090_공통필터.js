@@ -11,7 +11,7 @@ function viewBoard(){
   const probs=rows.filter(r=>['crit','warn'].includes(worst(issues(r)))).length;
   const condRows=rows.filter(r=>condState(r).has&&r.status!=='cancel'), condUnchecked=condRows.filter(r=>condState(r).unanswered).length;
   const fixed=rows.filter(r=>r.fix.some(f=>f.lv==='info')).length;
-  if(!u.cfOrg0&&SR.length){ u.cfOrg0=true; if(SR.some(r=>orgOfRow(r)!==MY_ORG)&&SR.some(r=>orgOfRow(r)===MY_ORG)) cfGet('board').org=[orgShort(MY_ORG)]; } if(u.bsort==='hrsD'){ u.bsort='hrs'; u.bdir='desc'; } else if(u.bsort==='hrsA'){ u.bsort='hrs'; u.bdir='asc'; }
+  if(!u.cfOrgBT&&!S.adminOrg&&cfGet('board').org===undefined&&SR.some(r=>orgOfRow(r)!==MY_ORG)) cfGet('board').org=[orgShort(MY_ORG)]; if(u.bsort==='hrsD'){ u.bsort='hrs'; u.bdir='desc'; } else if(u.bsort==='hrsA'){ u.bsort='hrs'; u.bdir='asc'; }
   const bsort=BSORT.some(x=>x[0]===u.bsort)?u.bsort:'no', bdir=u.bdir==='desc'?-1:1;
   const BC=boardCols(), list0=SR.filter(r=>(!u.st||r.status===u.st)&&(!u.q||(r.school+prog(r.prog).name+instName(r.inst)+orgOfRow(r)).includes(u.q)));
   CF_REG.board={rows:list0,cols:BC,sort:(k,d)=>{ u.bsort=k; u.bdir=d; }}; const list=cfApply('board',list0,BC);

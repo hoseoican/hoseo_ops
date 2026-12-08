@@ -2650,7 +2650,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.304';
+const LIB_VER = '11.305';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -2800,7 +2800,7 @@ function viewBoard(){
   const probs=rows.filter(r=>['crit','warn'].includes(worst(issues(r)))).length;
   const condRows=rows.filter(r=>condState(r).has&&r.status!=='cancel'), condUnchecked=condRows.filter(r=>condState(r).unanswered).length;
   const fixed=rows.filter(r=>r.fix.some(f=>f.lv==='info')).length;
-  if(!u.cfOrg0&&SR.length){ u.cfOrg0=true; if(SR.some(r=>orgOfRow(r)!==MY_ORG)&&SR.some(r=>orgOfRow(r)===MY_ORG)) cfGet('board').org=[orgShort(MY_ORG)]; } if(u.bsort==='hrsD'){ u.bsort='hrs'; u.bdir='desc'; } else if(u.bsort==='hrsA'){ u.bsort='hrs'; u.bdir='asc'; }
+  if(!u.cfOrgBT&&!S.adminOrg&&cfGet('board').org===undefined&&SR.some(r=>orgOfRow(r)!==MY_ORG)) cfGet('board').org=[orgShort(MY_ORG)]; if(u.bsort==='hrsD'){ u.bsort='hrs'; u.bdir='desc'; } else if(u.bsort==='hrsA'){ u.bsort='hrs'; u.bdir='asc'; }
   const bsort=BSORT.some(x=>x[0]===u.bsort)?u.bsort:'no', bdir=u.bdir==='desc'?-1:1;
   const BC=boardCols(), list0=SR.filter(r=>(!u.st||r.status===u.st)&&(!u.q||(r.school+prog(r.prog).name+instName(r.inst)+orgOfRow(r)).includes(u.q)));
   CF_REG.board={rows:list0,cols:BC,sort:(k,d)=>{ u.bsort=k; u.bdir=d; }}; const list=cfApply('board',list0,BC);
@@ -2999,7 +2999,7 @@ function cfPop(t,k,anchor){ const R=CF_REG[t]; if(!R) return; const c=R.cols.fin
   box.addEventListener('change',e=>{ if(e.target.closest('.cfpop-all')){ const v=e.target.checked; cks().forEach(x=>{ x.checked=v; }); } syncAll(); });
   box.addEventListener('click',e=>{ const s=e.target.closest('[data-s]'), x=e.target.closest('[data-x]');
     if(s){ R.sort(k,s.dataset.s); close(); render(); return; }
-    if(!x) return; const F=cfGet(t);
+    if(!x) return; const F=cfGet(t); if(k==='org'){ if(t==='match') S.ui.cfOrgMT=true; if(t==='board') S.ui.cfOrgBT=true; }
     if(x.dataset.x==='clr'){ delete F[k]; close(); render(); return; }
     const pick=[...box.querySelectorAll('.cfpop-l label')].filter(l=>l.querySelector('input').checked).map(l=>l.dataset.v);
     if(!pick.length){ toast('값을 하나 이상 골라 주세요'); return; }
@@ -3315,7 +3315,7 @@ function matchTable(all,opt){
   opt=opt||{}; const u=S.ui, q=String(u.mq||'').trim(), MC=matchCols();
   const list0=all.filter(r=>!q||[r.school,clsName(r),prog(r.prog).name,instName(r.inst),orgOfRow(r),rgKey(r),...r.apps.map(a=>instName(a.tid))].join(' ').includes(q));
   /* 처음 열 때는 호서대 수업만(다른 대학 수업도 함께 있을 때). 「운영 대학」 머리글 필터에서 풀 수 있음 */
-  if(!u.cfOrgM0&&all.length){ u.cfOrgM0=true; if(!S.adminOrg&&all.some(r=>orgOfRow(r)!==MY_ORG)&&all.some(r=>orgOfRow(r)===MY_ORG)) cfGet('match').org=[orgShort(MY_ORG)]; }
+  if(!u.cfOrgMT&&!S.adminOrg&&cfGet('match').org===undefined&&all.some(r=>orgOfRow(r)!==MY_ORG)) cfGet('match').org=[orgShort(MY_ORG)];
   CF_REG.match={rows:list0,cols:MC,sort:(k,d)=>{ u.msort=k; u.mdir=d; }}; const list=cfApply('match',list0,MC);
   const nWait=cfOn('match','status')?0:cfApply('match',list0,MC,'status').filter(r=>r.status==='wait').length;
   const ms=u.msort||'no', md_=u.mdir==='desc'?-1:1, sIdx=new Map(S.rows.map((r,i)=>[r.id,i]));
@@ -10746,9 +10746,9 @@ document.addEventListener('click',async e=>{
       toast('운영 확정으로 바꿨습니다. 「검토 · 매칭」에서 강사 화면에 공개하세요'); break; }
     case 'kakaoset': { const sch=el.dataset.s, c=contactOf(sch), on=el.dataset.v==='1'; c.kakao=on; c.kakaoAt=on?now():''; if(on) c.kakaoBy='운영기관'; else delete c.kakaoBy; delete c.example; toast(on?`${shortSch(sch)} 카톡방 입장으로 바꿨습니다`:`${shortSch(sch)} 카톡방 입장을 취소했습니다`); break; }
     case 'bfclr': { const k=el.dataset.k; if(k==='org') S.ui.orgs=[]; else if(k==='prog') S.ui.bprog=''; else if(k==='region') S.ui.region=''; else if(k==='prob') S.ui.probOnly=false; else if(k==='st') S.ui.st=''; break; }
-    case 'bfclrall': S.ui.q=''; (S.ui.cf||{}).board={}; break;
+    case 'bfclrall': S.ui.q=''; (S.ui.cf||{}).board={}; S.ui.cfOrgBT=true; break;
     case 'cfopen': cfPop(el.dataset.t,el.dataset.k,el); return;
-    case 'cfclr': { const [t,k]=String(el.dataset.k).split('|'); delete cfGet(t)[k]; break; }
+    case 'cfclr': { const [t,k]=String(el.dataset.k).split('|'); delete cfGet(t)[k]; if(k==='org'){ if(t==='match') S.ui.cfOrgMT=true; if(t==='board') S.ui.cfOrgBT=true; } break; }
     case 'cfquick': cfQuick(el.dataset.v); break;
     case 'mshowwait': { const R=CF_REG.match; if(R){ const c=R.cols.find(x=>x.k==='status'); cfGet('match').status=[...new Set(cfApply('match',R.rows,R.cols,'status').map(mStat))]; } break; }
     case 'borg': { const v=el.dataset.v; if(v==='*') S.ui.orgs=[]; else { const a=Array.isArray(S.ui.orgs)?S.ui.orgs.slice():[MY_ORG], i=a.indexOf(v); if(i>=0) a.splice(i,1); else a.push(v); S.ui.orgs=a; } S.ui.bprog=''; break; }
@@ -10822,7 +10822,7 @@ document.addEventListener('click',async e=>{
       if(asgIndex().clash(r,tid)==='fin'){ toast('같은 시간에 배치 확정된 다른 수업이 있어 배치할 수 없습니다'); return; }
       const prev=r.inst; r.inst=tid; if(r.asst===tid) r.asst=''; const bn=bunSync(r); toast(`${shortSch(r.school)} ${clsName(r)}: ${instName(tid)} 가배치${prev?` (${instName(prev)} → 변경)`:''}${bn?` · 묶음 ${bn+1}학급`:''}`); break; }
     case 'mfclr': { if(el.dataset.k==='org') S.ui.morgs=[]; else S.ui.mst=''; break; }
-    case 'mfclrall': S.ui.mq=''; (S.ui.cf||{}).match={}; break;
+    case 'mfclrall': S.ui.mq=''; (S.ui.cf||{}).match={}; S.ui.cfOrgMT=true; break;
     case 'morg': { const v=el.dataset.v; if(v==='*') S.ui.morgs=[]; else { const a=(S.ui.morgs||[]).slice(), i=a.indexOf(v); if(i>=0) a.splice(i,1); else a.push(v); S.ui.morgs=a; } break; }
     case 'mst': S.ui.mst=el.dataset.v; break;
     case 'msortk': { const k=el.dataset.v; if(S.ui.msort===k) S.ui.mdir=S.ui.mdir==='desc'?'asc':'desc'; else { S.ui.msort=k; S.ui.mdir=['hrs','apps'].includes(k)?'desc':'asc'; } break; }
@@ -11857,7 +11857,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.304';
+const APP_VER = '11.305';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -12409,7 +12409,7 @@ if (MODE === 'admin') bizGo = function (b) {
   const go = () => {
     if (saving || dirtyPayload()) { if (++n > 40) { toast('저장이 끝나지 않아 사업을 바꾸지 못했습니다'); render(); return; } flush(); setTimeout(go, 500); return; }
     setSave('사업 바꾸는 중…');
-    run('adminSetBiz', ADMIN_KEY, b).then(d => { const keep = S.ui; aUse(d, true); docsBizNotify(); S.ui = { ...keep, view: 'board', scope: '', st: '', q: '', cf: {}, cfOrg0: false, cfOrgM0: false, sel: '', mDrawer: '', drawer: '', asOpen: false, afAsk: false, spAsk: false, pending: null, spubAsk: false, sdelAsk: false }; setSave('불러옴 · ' + now()); render(); toast(`${bizName()} 관리로 바꿨습니다`); })
+    run('adminSetBiz', ADMIN_KEY, b).then(d => { const keep = S.ui; aUse(d, true); docsBizNotify(); S.ui = { ...keep, view: 'board', scope: '', st: '', q: '', cf: {}, cfOrgBT: false, cfOrgMT: false, sel: '', mDrawer: '', drawer: '', asOpen: false, afAsk: false, spAsk: false, pending: null, spubAsk: false, sdelAsk: false }; setSave('불러옴 · ' + now()); render(); toast(`${bizName()} 관리로 바꿨습니다`); })
       .catch(e => { setSave('사업을 바꾸지 못했습니다', true); toast(errMsg(e)); render(); });
   };
   go();
@@ -12429,7 +12429,7 @@ if (MODE === 'admin') seasonGo = function (k, after) {
   const go = () => {
     if (saving || dirtyPayload()) { if (++n > 40) { toast('저장이 끝나지 않아 시기를 바꾸지 못했습니다. 잠시 뒤 다시 골라 주세요'); render(); return; } flush(); setTimeout(go, 500); return; }
     setSave('시기 바꾸는 중…');
-    run('adminSetSeason', ADMIN_KEY, k).then(d => { const keep = S.ui; aUse(d, true); S.ui = { ...keep, st: '', q: '', cf: {}, cfOrg0: false, cfOrgM0: false, sel: '', mDrawer: '', drawer: '', asOpen: false, afAsk: false, spAsk: false, pending: null, spubAsk: false, sdelAsk: false }; setSave('불러옴 · ' + now()); render(); toast(`${season().name} 운영 관리로 바꿨습니다`); if (after) after(); })
+    run('adminSetSeason', ADMIN_KEY, k).then(d => { const keep = S.ui; aUse(d, true); S.ui = { ...keep, st: '', q: '', cf: {}, cfOrgBT: false, cfOrgMT: false, sel: '', mDrawer: '', drawer: '', asOpen: false, afAsk: false, spAsk: false, pending: null, spubAsk: false, sdelAsk: false }; setSave('불러옴 · ' + now()); render(); toast(`${season().name} 운영 관리로 바꿨습니다`); if (after) after(); })
       .catch(e => { setSave('시기를 바꾸지 못했습니다', true); toast(errMsg(e)); render(); });
   };
   go();

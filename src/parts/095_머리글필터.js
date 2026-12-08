@@ -39,7 +39,7 @@ function cfPop(t,k,anchor){ const R=CF_REG[t]; if(!R) return; const c=R.cols.fin
   box.addEventListener('change',e=>{ if(e.target.closest('.cfpop-all')){ const v=e.target.checked; cks().forEach(x=>{ x.checked=v; }); } syncAll(); });
   box.addEventListener('click',e=>{ const s=e.target.closest('[data-s]'), x=e.target.closest('[data-x]');
     if(s){ R.sort(k,s.dataset.s); close(); render(); return; }
-    if(!x) return; const F=cfGet(t);
+    if(!x) return; const F=cfGet(t); if(k==='org'){ if(t==='match') S.ui.cfOrgMT=true; if(t==='board') S.ui.cfOrgBT=true; }
     if(x.dataset.x==='clr'){ delete F[k]; close(); render(); return; }
     const pick=[...box.querySelectorAll('.cfpop-l label')].filter(l=>l.querySelector('input').checked).map(l=>l.dataset.v);
     if(!pick.length){ toast('값을 하나 이상 골라 주세요'); return; }

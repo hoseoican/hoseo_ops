@@ -113,7 +113,7 @@ function matchTable(all,opt){
   opt=opt||{}; const u=S.ui, q=String(u.mq||'').trim(), MC=matchCols();
   const list0=all.filter(r=>!q||[r.school,clsName(r),prog(r.prog).name,instName(r.inst),orgOfRow(r),rgKey(r),...r.apps.map(a=>instName(a.tid))].join(' ').includes(q));
   /* 처음 열 때는 호서대 수업만(다른 대학 수업도 함께 있을 때). 「운영 대학」 머리글 필터에서 풀 수 있음 */
-  if(!u.cfOrgM0&&all.length){ u.cfOrgM0=true; if(!S.adminOrg&&all.some(r=>orgOfRow(r)!==MY_ORG)&&all.some(r=>orgOfRow(r)===MY_ORG)) cfGet('match').org=[orgShort(MY_ORG)]; }
+  if(!u.cfOrgMT&&!S.adminOrg&&cfGet('match').org===undefined&&all.some(r=>orgOfRow(r)!==MY_ORG)) cfGet('match').org=[orgShort(MY_ORG)];
   CF_REG.match={rows:list0,cols:MC,sort:(k,d)=>{ u.msort=k; u.mdir=d; }}; const list=cfApply('match',list0,MC);
   const nWait=cfOn('match','status')?0:cfApply('match',list0,MC,'status').filter(r=>r.status==='wait').length;
   const ms=u.msort||'no', md_=u.mdir==='desc'?-1:1, sIdx=new Map(S.rows.map((r,i)=>[r.id,i]));

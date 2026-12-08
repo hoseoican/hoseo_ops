@@ -151,9 +151,9 @@ document.addEventListener('click',async e=>{
       toast('운영 확정으로 바꿨습니다. 「검토 · 매칭」에서 강사 화면에 공개하세요'); break; }
     case 'kakaoset': { const sch=el.dataset.s, c=contactOf(sch), on=el.dataset.v==='1'; c.kakao=on; c.kakaoAt=on?now():''; if(on) c.kakaoBy='운영기관'; else delete c.kakaoBy; delete c.example; toast(on?`${shortSch(sch)} 카톡방 입장으로 바꿨습니다`:`${shortSch(sch)} 카톡방 입장을 취소했습니다`); break; }
     case 'bfclr': { const k=el.dataset.k; if(k==='org') S.ui.orgs=[]; else if(k==='prog') S.ui.bprog=''; else if(k==='region') S.ui.region=''; else if(k==='prob') S.ui.probOnly=false; else if(k==='st') S.ui.st=''; break; }
-    case 'bfclrall': S.ui.q=''; (S.ui.cf||{}).board={}; break;
+    case 'bfclrall': S.ui.q=''; (S.ui.cf||{}).board={}; S.ui.cfOrgBT=true; break;
     case 'cfopen': cfPop(el.dataset.t,el.dataset.k,el); return;
-    case 'cfclr': { const [t,k]=String(el.dataset.k).split('|'); delete cfGet(t)[k]; break; }
+    case 'cfclr': { const [t,k]=String(el.dataset.k).split('|'); delete cfGet(t)[k]; if(k==='org'){ if(t==='match') S.ui.cfOrgMT=true; if(t==='board') S.ui.cfOrgBT=true; } break; }
     case 'cfquick': cfQuick(el.dataset.v); break;
     case 'mshowwait': { const R=CF_REG.match; if(R){ const c=R.cols.find(x=>x.k==='status'); cfGet('match').status=[...new Set(cfApply('match',R.rows,R.cols,'status').map(mStat))]; } break; }
     case 'borg': { const v=el.dataset.v; if(v==='*') S.ui.orgs=[]; else { const a=Array.isArray(S.ui.orgs)?S.ui.orgs.slice():[MY_ORG], i=a.indexOf(v); if(i>=0) a.splice(i,1); else a.push(v); S.ui.orgs=a; } S.ui.bprog=''; break; }
@@ -228,7 +228,7 @@ document.addEventListener('click',async e=>{
       if(asgIndex().clash(r,tid)==='fin'){ toast('같은 시간에 배치 확정된 다른 수업이 있어 배치할 수 없습니다'); return; }
       const prev=r.inst; r.inst=tid; if(r.asst===tid) r.asst=''; const bn=bunSync(r); toast(`${shortSch(r.school)} ${clsName(r)}: ${instName(tid)} 가배치${prev?` (${instName(prev)} → 변경)`:''}${bn?` · 묶음 ${bn+1}학급`:''}`); break; }
     case 'mfclr': { if(el.dataset.k==='org') S.ui.morgs=[]; else S.ui.mst=''; break; }
-    case 'mfclrall': S.ui.mq=''; (S.ui.cf||{}).match={}; break;
+    case 'mfclrall': S.ui.mq=''; (S.ui.cf||{}).match={}; S.ui.cfOrgMT=true; break;
     case 'morg': { const v=el.dataset.v; if(v==='*') S.ui.morgs=[]; else { const a=(S.ui.morgs||[]).slice(), i=a.indexOf(v); if(i>=0) a.splice(i,1); else a.push(v); S.ui.morgs=a; } break; }
     case 'mst': S.ui.mst=el.dataset.v; break;
     case 'msortk': { const k=el.dataset.v; if(S.ui.msort===k) S.ui.mdir=S.ui.mdir==='desc'?'asc':'desc'; else { S.ui.msort=k; S.ui.mdir=['hrs','apps'].includes(k)?'desc':'asc'; } break; }
