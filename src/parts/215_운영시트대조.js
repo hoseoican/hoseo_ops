@@ -43,14 +43,16 @@ const recOrgs = L => S.adminOrg?[]:[...new Set(L.map(o=>orgOfRow(o.r)))].sort((a
 const recSysRows = () => S.rows.filter(r=>inScope(r)&&(!S.adminOrg||orgOfRow(r)===S.adminOrg)&&r.status!=='wait');
 const recInst = (id,on) => { if(!id||!on) return {n:'',t:''}; const t=S.instructors.find(x=>x.id===id)||{}; return {n:t.name||instName(id)||'',t:t.phone||''}; };
 const recCnt = r => { const f=finOf(r); if(f) return +f.n||0; return cntDone(r)&&r.sc&&r.sc.count!==''&&r.sc.count!=null?+r.sc.count:null; };
-/* 짝 찾기: 직접 고른 짝 → 점수 높은 순으로 한 줄씩 */
+/* 짝 찾기: 직접 고른 짝 → 운영 중인 학급 점수 높은 순 → 취소 학급 */
 function recMatch(st){ const SR=recSysRows(), SH=st.rows||[], used=new Set(), pair=new Map();
   SR.forEach(r=>{ const p=r.shPair; if(!p) return; const x=SH.find(y=>y.tab===p.tab&&y.row===p.row&&schKey(y.school)===schKey(p.sch)); if(x&&!used.has(x)){ used.add(x); pair.set(r.id,x); } });
   const sk=(a,b)=>{ const x=schKey(a), y=schKey(b); return x===y||(x.length>=3&&y.length>=3&&(x.endsWith(y)||y.endsWith(x))); };
   const C=[]; SR.forEach(r=>{ if(pair.has(r.id)) return; const pn=nkl((prog(r.prog)||{}).name||''), org=orgOfRow(r), room=nk(r.sc&&r.sc.room||r.room||''), dw=daysTxt(r.days||[]).replace(/[,\s]/g,''), ts=r.ts==null?'':hm(r.ts);
     SH.forEach(x=>{ if(used.has(x)||!sk(r.school,x.school)) return; if(x.org&&org&&orgByName(x.org)&&orgByName(x.org)!==orgByName(org)) return; const xp=nkl(x.prog); if(pn&&xp&&!(pn===xp||pn.includes(xp)||xp.includes(pn))) return;
       const sc=10+(room&&nk(x.room)===room?4:0)+(x.dow&&x.dow===recDow(dw)?2:0)+(ts&&x.ts===ts?3:0)+(x.start===r.start?1:0)+(pn&&xp===pn?1:0); C.push({r,x,sc}); }); });
-  C.sort((a,b)=>b.sc-a.sc).forEach(({r,x})=>{ if(pair.has(r.id)||used.has(x)) return; used.add(x); pair.set(r.id,x); });
+  /* 운영 중인 학급이 먼저 시트 줄을 가져감(취소한 학급이 이름이 더 비슷해도). 취소 학급은 남은 줄하고만 짝 · 못 찾으면 목록에 안 나옴 */
+  const cx=r=>r.status==='cancel'?1:0;
+  C.sort((a,b)=>cx(a.r)-cx(b.r)||b.sc-a.sc).forEach(({r,x})=>{ if(pair.has(r.id)||used.has(x)) return; used.add(x); pair.set(r.id,x); });
   return {pair,un:SR.filter(r=>!pair.has(r.id)&&r.status!=='cancel'),SH}; }
 /* 한 학급의 다른 칸 */
 function recDiffs(r,x){ const out=[], fin=r.status==='final', add=(k,sv,xv,o)=>{ const sig=JSON.stringify([sv,xv]); out.push({k,sv,xv,sig,ign:(r.shIgn||{})[k]===sig,...(o||{})}); };
