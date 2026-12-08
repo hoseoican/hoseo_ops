@@ -59,7 +59,9 @@ document.addEventListener('click',async e=>{
     case 'isf': { const k=el.dataset.k; S.ui.isF={...(S.ui.isF||{}),[k]:el.dataset.v||''}; S.ui.isSel={}; S.ui.smsTpl=false; S.ui.ackReEd=''; break; }
     case 'isshown': { const k=el.dataset.k, kk=k==='asst'?'asst':undefined, f=((S.ui.isF||{})[k])||'', q=String(S.ui.isQ||'').replace(/\s/g,''), v=el.dataset.v==='all', M={...(S.ui.isSel||{})};
       const st=x=>{ if(!isDone(kk,x)) return 'due'; const a=ackX(x).k; return a==='ok'?'ok':a==='no'?'no':'wait'; };
-      instSmsList(kk).filter(x=>(!f||(f==='call'?ackX(x).k==='call':st(x)===f))&&(!q||x.t.name.replace(/\s/g,'').includes(q))).forEach(x=>{ M[k+':'+x.t.id]=v; }); S.ui.isSel=M; break; }
+      instSmsList(kk).filter(x=>(!f||(f==='call'?ackX(x).k==='call':st(x)===f))&&(!q||x.t.name.replace(/\s/g,'').includes(q)||(S.ui.isV==='s'&&x.items.some(({r})=>String(r.school||'').replace(/\s/g,'').includes(q))))).forEach(x=>{ M[k+':'+x.t.id]=v; }); S.ui.isSel=M; break; }
+    case 'isv': S.ui.isV=el.dataset.v==='s'?'s':''; break;
+    case 'isgrp': { const k=el.dataset.k, kk=k==='asst'?'asst':undefined, M={...(S.ui.isSel||{})}; instSmsList(kk).filter(x=>x.items.some(({r})=>r.school===el.dataset.v)).forEach(x=>{ M[k+':'+x.t.id]=el.checked; }); S.ui.isSel=M; break; }
     case 'ackrexlsel': case 'ackresmssel': { const k=el.dataset.k==='asst'?'asst':'', kk=k?'asst':undefined, kd=k||'main', L=instSmsList(kk).filter(x=>isDone(kk,x)&&!['ok','no'].includes(ackX(x).k)&&(((S.ui.isSel||{})[kd+':'+x.t.id])!==false));
       if(!L.length){ toast('재안내할 강사가 없습니다'); return; } if(a==='ackrexlsel'){ ackReXlsx(k,L); return; } if(!confirm(`확인하지 않은 ${L.length}명에게 재안내 문자를 보낼까요?`)) return; smsBrSend(ackReJobs(k,L),'배치 확인 재안내'); return; }
     case 'issel': { const k=el.dataset.k, kk=k==='asst'?'asst':undefined, v=el.dataset.v, f=((S.ui.isF||{})[k])||'', re=f==='wait'||f==='call', M={...(S.ui.isSel||{})}; instSmsList(kk).forEach(x=>{ const w=isDone(kk,x)&&!['ok','no'].includes(ackX(x).k); M[k+':'+x.t.id]=v==='all'?true:v==='none'?false:re?w:!isDone(kk,x); }); S.ui.isSel=M; break; }
