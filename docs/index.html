@@ -160,6 +160,9 @@
   .fld input, .fld select { width: 100%; min-width: 0; }
   .span2 { grid-column: span 2; } .span3 { grid-column: span 3; }
   .derived { font-size: 12.5px; color: var(--mute); margin-top: 10px; }
+  .bzchip { display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 600; line-height: 1.5; padding: 0 6px; border-radius: 999px; border: 1px solid currentColor; margin-left: 4px; vertical-align: 1px; white-space: nowrap; }
+  .bzchip i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; }
+  .bzchip.soft { border-style: dashed; opacity: .8; font-weight: 500; }
   .norrn { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--mute); margin-top: 6px; font-weight: 400; cursor: pointer; }
   .norrn input { width: auto; margin: 0; }
   .norrn.rvnr { display: inline-flex; margin: 0 0 0 10px; vertical-align: middle; }
@@ -1471,7 +1474,7 @@ if(EMBED) document.documentElement.classList.add('embed');
   function sweep(){ var L=document.querySelectorAll('input:not([data-af])'); for(var i=0;i<L.length;i++){ L[i].setAttribute('data-af',''); off(L[i]); } }
   try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
   sweep(); })();
-var APP_VERSION = '2026.12.08-4';
+var APP_VERSION = '2026.12.08-5';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -1771,7 +1774,7 @@ function renderReview(){
   $('rvSub').onchange=function(){ rvSub=this.value; renderReview(); };
   rvList=all.filter(function(x){ return rvMatch(x, rvF, q) && (!rvSub || rvMatch(x, rvSub, '')); });
   $('rvTable').innerHTML='<thead><tr><th class="nm">강사</th>'+RV_COLS.map(function(c){ return '<th>'+c[1]+'</th>'; }).join('')+'<th>검토</th></tr></thead><tbody>'+(rvList.length ? rvList.map(function(x, i){
-    return '<tr data-rvi="'+i+'"><td class="nm"><b>'+esc(x.name||'(이름 없음)')+orgDots(x.name)+'</b><small>'+(x.unreg?esc(x.p.role||''):roleLabel(x))+' · '+esc(x.schools.join(', ')||'배치 학교 없음')+'</small>'+(function(){ var l=rvLateOpen(x); if(!l) return ''; var d=rvLateDd(l.due); return '<div class="rvlt'+(d.over?' ov':'')+'"><b>예정일 '+rvMd(l.due)+' '+rvWd(l.due)+' · '+d.t+'</b>사유: '+esc(l.why)+'</div>'; })()+'</td>'+
+    return '<tr data-rvi="'+i+'"><td class="nm"><b>'+esc(x.name||'(이름 없음)')+orgDots(x.name)+'</b>'+bizChips(x.name)+'<small>'+(x.unreg?esc(x.p.role||''):roleLabel(x))+' · '+esc(x.schools.join(', ')||'배치 학교 없음')+'</small>'+(function(){ var l=rvLateOpen(x); if(!l) return ''; var d=rvLateDd(l.due); return '<div class="rvlt'+(d.over?' ov':'')+'"><b>예정일 '+rvMd(l.due)+' '+rvWd(l.due)+' · '+d.t+'</b>사유: '+esc(l.why)+'</div>'; })()+'</td>'+
       RV_COLS.map(function(c){ var v=rvCell(x, c[0]); return '<td class="rvc '+v.lv+'" data-rvk="'+c[0]+'"'+(v.why?' title="'+esc(v.why)+'"':'')+'>'+(v.lv==='ok'?'<i class="ck">✓</i>'+(v.t?'<small>'+esc(v.t)+'</small>':''):v.late?'<span class="cd">'+esc(v.d)+'</span><small>'+esc(v.t)+'</small>':esc(v.t||'–'))+'</td>'; }).join('')+
       '<td class="nw">'+rvBadge(x)+'</td></tr>'; }).join('') : '<tr><td colspan="'+(RV_COLS.length+2)+'" class="hint" style="text-align:center;padding:18px">'+(all.length?'해당하는 강사가 없습니다':'운영현황을 불러오면 적용 학기 배치 강사가 나옵니다')+'</td></tr>')+'</tbody>';
   each('[data-rvi]', function(tr){ tr.onclick=function(e){ var td=e.target.closest('[data-rvk]'); rvOpen(+tr.dataset.rvi, td?td.dataset.rvk:''); }; }, $('rvTable'));
@@ -1796,7 +1799,7 @@ function rvFixCtl(p, k){
 function rvPaint(x, focus, loading){
   rvFreeUrls();
   var p=x.p, n=rvList.length, h='';
-  h+='<div class="rvhd"><div><b>'+esc(x.name)+'</b> <span class="hint">'+(x.unreg?esc(p.role||''):roleLabel(x))+' · '+esc(x.schools.join(', ')||'배치 학교 없음')+'</span> '+rvBadge(x)+'</div>'+
+  h+='<div class="rvhd"><div><b>'+esc(x.name)+'</b>'+bizChips(x.name)+' <span class="hint">'+(x.unreg?esc(p.role||''):roleLabel(x))+' · '+esc(x.schools.join(', ')||'배치 학교 없음')+'</span> '+rvBadge(x)+'</div>'+
      '<div class="rvnav"><span class="hint">'+(rvIdx+1)+' / '+n+'</span><button type="button" class="ghost sm" id="rvPrev"'+(rvIdx<=0?' disabled':'')+'>이전</button><button type="button" class="ghost sm" id="rvNext"'+(rvIdx>=n-1?' disabled':'')+'>다음</button>'+
      (x.unreg?'':'<button type="button" class="ghost sm" id="rvEdit">강사 화면에서 수정</button>')+'<button type="button" class="ghost sm" id="rvX" aria-label="닫기">닫기</button></div></div>';
   if(x.unreg){
@@ -2160,7 +2163,7 @@ function renderList(){
   $('pf').value=sideF; $('ps').value=sideS;
   $('people').innerHTML = list.length ? list.map(function(x){
     var p=x.p, nb=x.miss.length+x.fix.length, badge = nb ? '<span class="mc" title="'+esc(x.miss.map(missText).concat(x.fix.map(fixLabel)).join(', '))+'">'+nb+'</span>' : (!x.ok ? '<span class="mc" title="빨간 항목을 확인해 주세요">!</span>' : '');
-    return '<li data-id="'+p.id+'" class="'+(cur&&cur.id===p.id?'on':'')+'"><span class="nmw"><span class="nm">'+(esc(p.name)||'(이름 없음)')+'</span>'+(x.schools.length?'<small>'+esc(x.schools.join(', '))+'</small>':'')+'</span>'+badge+'<span class="rl">'+p.role.replace('강사','')+'</span><button type="button" class="x" title="삭제">×</button></li>';
+    return '<li data-id="'+p.id+'" class="'+(cur&&cur.id===p.id?'on':'')+'"><span class="nmw"><span class="nm">'+(esc(p.name)||'(이름 없음)')+bizChips(p.name)+'</span>'+(x.schools.length?'<small>'+esc(x.schools.join(', '))+'</small>':'')+'</span>'+badge+'<span class="rl">'+p.role.replace('강사','')+'</span><button type="button" class="x" title="삭제">×</button></li>';
   }).join('') : '<li class="empty">'+(people.length?'해당하는 강사가 없습니다':'아직 없습니다')+'</li>';
   var nMiss=all.filter(function(x){ return !x.ok; }).length;
   if($('pmore')) $('pmore').innerHTML = (cut || (pickAll && !q.trim() && full>PICK_N)) ? '<button type="button" class="ghost" id="pmoreBtn">'+(cut ? '나머지 '+(full-PICK_N)+'명 펼치기 ▾' : '접기 ▴')+'</button>' : '';
@@ -2507,13 +2510,13 @@ function renderRoster(){
   $('rsTable').innerHTML='<tr><th class="ck"><input type="checkbox" id="rsHead" title="보이는 강사 전체 선택"'+(allOn?' checked':'')+'></th>'+rsTh('name','강사',130)+rsTh('school','배치 학교',200)+rsTh('miss','부족 서류',0)+rsTh('send','발송',120)+rsTh('upd','최근 수정',100)+'<th style="width:60px"></th></tr>'+(list.length ? list.map(function(x){
     var p=x.p, lg=smsLogOf(p);
     if(x.unreg) return '<tr class="unreg'+(rsSel[p.id]?' sel':'')+'"><td class="ck"><input type="checkbox" data-rs="'+esc(p.id)+'"'+(rsSel[p.id]?' checked':'')+'></td>'+
-      '<td class="nm"><b>'+esc(x.name)+'</b><small>'+roleLabel(x)+'</small></td><td>'+esc(x.schools.join(', '))+'</td>'+
+      '<td class="nm"><b>'+esc(x.name)+'</b>'+bizChips(x.name)+'<small>'+roleLabel(x)+'</small></td><td>'+schBizHtml(x.name, x.schools)+'</td>'+
       '<td>'+missTags(x)+'<small>'+(p.phone?esc(p.phone):'연락처 없음')+'</small>'+(lg ? '<div class="reqd">'+reqText(lg)+'</div>' : '')+'</td>'+
       '<td>'+sendBadge(x.send)+'</td><td></td><td><button type="button" class="ghost sm" data-rsreg="'+esc(x.name)+'">등록</button></td></tr>';
     var miss = x.ok ? '<span class="badge ok">구비 완료</span>' : (x.miss.length||x.fix.length) ? missTags(x) : '<span class="badge err">빨간 항목 확인</span>';
     return '<tr class="'+(rsSel[p.id]?'sel':'')+'"><td class="ck"><input type="checkbox" data-rs="'+esc(p.id)+'"'+(rsSel[p.id]?' checked':'')+'></td>'+
-      '<td class="nm"><b>'+(esc(x.name)||'(이름 없음)')+'</b><small>'+roleLabel(x)+'</small></td>'+
-      '<td>'+(x.schools.length?esc(x.schools.join(', ')):'<span class="hint">없음</span>')+'</td>'+
+      '<td class="nm"><b>'+(esc(x.name)||'(이름 없음)')+'</b>'+bizChips(x.name)+'<small>'+roleLabel(x)+'</small></td>'+
+      '<td>'+(x.schools.length?schBizHtml(x.name, x.schools):'<span class="hint">없음</span>')+'</td>'+
       '<td>'+miss+termTags(x)+(lg && (!x.ok || x.exp) ? '<div class="reqd">'+reqText(lg)+'</div>' : '')+'</td>'+
       '<td>'+sendBadge(x.send)+'</td><td><small>'+dotDate(p.updated||0)+'</small></td>'+
       '<td><button type="button" class="ghost sm" data-rsopen="'+esc(p.id)+'">열기</button></td></tr>';
@@ -3693,6 +3696,13 @@ var opsAllPeopleCache=null;
 function personOrgs(name){ var n=String(name||'').replace(/\s/g,''); if(!opsAllPeopleCache || opsAllPeopleCache.rows!==ops.rows || opsAllPeopleCache.n!==(ops.rows||[]).length || opsAllPeopleCache.per!==JSON.stringify([ops.per,ops.perSigi,docBiz])){ var m={}; opsRowsAll().forEach(function(r){ (r.people||[]).forEach(function(q){ var k=String(q.name||'').replace(/\s/g,''); (m[k]=m[k]||{})[rowOrg(r)]=1; }); }); opsAllPeopleCache={ rows:ops.rows, n:(ops.rows||[]).length, per:JSON.stringify([ops.per,ops.perSigi,docBiz]), m:m }; }
   var o=opsAllPeopleCache.m[n]||{}; return ORG_DEFS.map(function(d){ return d[0]; }).filter(function(k){ return o[k]; }); }
 function orgDots(name){ return personOrgs(name).map(orgDot).join(''); }
+/* 사업 칩: 강사 풀을 여러 사업이 같이 쓰므로 그 강사가 어느 사업 수업에 나가는지 표시(지금 사업은 실선, 다른 사업은 점선). 운영현황 시트 이름으로 사업 구분 */
+var bizPCache=null;
+function bizPIdx(){ var R=ops.rows||[]; if(bizPCache && bizPCache.rows===R && bizPCache.n===R.length) return bizPCache; var m={}, sc={}, B={}; R.forEach(function(r){ if(r.src==='직접 추가') return; var b=fileBiz(rowFile(r)); B[b]=1; (r.people||[]).forEach(function(q){ var k=String(q.name||'').replace(/\s/g,''); if(!k) return; (m[k]=m[k]||{})[b]=1; var ks=k+'|'+String(r.school||'').replace(/\s/g,''); (sc[ks]=sc[ks]||{})[b]=1; }); }); bizPCache={ rows:R, n:R.length, m:m, s:sc, multi:Object.keys(B).length>1 }; return bizPCache; }
+function bizChip(k){ var d=bizDef(k), sh={anchor:'앵커늘봄',vac:'방학',rural:'소외'}[k]||d.name; return '<span class="bzchip'+(k===docBiz?'':' soft')+'" style="color:'+d.dot+'" title="'+esc(d.name)+(k===docBiz?' (지금 사업)':' 수업도 있음')+'"><i></i>'+esc(sh)+'</span>'; }
+function bizChipsOf(o){ return BIZ_DEFS.filter(function(d){ return o && o[d.k]; }).map(function(d){ return bizChip(d.k); }).join(''); }
+function bizChips(name){ var I=bizPIdx(); if(!I.multi) return ''; return bizChipsOf(I.m[String(name||'').replace(/\s/g,'')]); }
+function schBizHtml(name, schools){ var I=bizPIdx(), n=String(name||'').replace(/\s/g,''); return schools.map(function(sc){ return esc(sc)+(I.multi?bizChipsOf(I.s[n+'|'+String(sc||'').replace(/\s/g,'')]):''); }).join(', '); }
 function opsRows(){ var on=null, per=ops.per, ps=ops.perSigi||{};
   var perB=per ? per.filter(function(f){ return fileBiz(f)===docBiz; }) : null; if(perB && !perB.length) perB=null;
   return (ops.rows||[]).filter(function(r){ if(!rowBizOk(r)) return false; var f=rowFile(r);
