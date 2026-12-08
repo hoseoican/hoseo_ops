@@ -81,7 +81,7 @@ function ivPoolForm(edit){ const f=ivqF(), flds=IV_FIELDS, picked=[f.main,...(f.
     ${rg2L.length?`<label class="f">시 · 군 · 구<select data-ivqs="rg2"><option value="">고르세요</option>${rg2L.map(x=>`<option ${x===f.rg2?'selected':''}>${x}</option>`).join('')}</select></label>`:''}
     ${tx('addr','상세 주소 (읍 · 면 · 동까지)','placeholder="예: 서북구 불당동"')}</div>
    ${ivqSec(1,'어떤 수업을 어디서')}
-   <div class="f"><span>소속 대학 <em class="muted">강사로 활동할 대학 · 그 대학 담당자가 면접을 안내합니다</em></span><div class="ivqcs">${IVQ_UNIV().map(v=>ivqChip('univ',v,f.univ===v,ivqUnivLab(v))).join('')}</div></div>
+   <div class="f"><span>소속 대학</span><div class="ivqcs">${IVQ_UNIV().map(v=>ivqChip('univ',v,f.univ===v,ivqUnivLab(v))).join('')}</div><div class="small muted" style="margin-top:2px">등록 관리와 면접 안내를 담당할 대학을 정하는 것입니다. 고른 대학의 수업만 할 수 있는 것은 아니며, 선발되면 다른 대학 수업에도 신청할 수 있습니다.</div></div>
    <div class="f"><span>강사 역할 (둘 다 가능하면 둘 다)</span><div class="ivqcs">${['주강사','보조강사'].map(v=>ivqChip('role',v,(f.role||[]).includes(v))).join('')}</div></div>
    <div class="f"><span>주 분야</span><div class="ivqcs">${flds.map(v=>ivqChip('main',v,f.main===v)).join('')}</div></div>
    <div class="f"><span>추가 분야 (여러 개 · 없으면 비워 두기)</span><div class="ivqcs">${flds.filter(v=>v!==f.main).map(v=>ivqChip('add',v,(f.add||[]).includes(v))).join('')}</div></div>
