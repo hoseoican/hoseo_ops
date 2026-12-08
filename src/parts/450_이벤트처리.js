@@ -1,6 +1,7 @@
 document.addEventListener('click',async e=>{
   const el=e.target.closest('[data-act]'); if(!el) return; const a=el.dataset.act, r=R(el.dataset.id);
-  if((a==='close'||a==='smsbrx'||a==='mwx')&&el.classList.contains('ov')&&e.target!==el) return;
+  /* 창 바깥(어두운 배경)을 눌렀을 때만 닫음: 창 안의 드롭다운 · 칸을 눌러도 닫히지 않게(모든 창 공통) */
+  if(el.classList.contains('ov')&&e.target!==el) return;
   if(S.ui.role==='school'){ const q=inqAct(a,el); if(q===false) return; if(q===true){ render(); return; } }
   if(S.ui.role==='admin'){ const q=inqAdminAct(a,el); if(q===false) return; if(q===true){ render(); return; } }
   if(S.ui.role==='admin'){ const ap=apAct(a,el); if(ap===false) return; if(ap===true){ render(); return; } }
