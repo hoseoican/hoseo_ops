@@ -5,6 +5,7 @@ document.addEventListener('click',async e=>{
   if(S.ui.role==='admin'){ const q=inqAdminAct(a,el); if(q===false) return; if(q===true){ render(); return; } }
   if(S.ui.role==='admin'){ const ap=apAct(a,el); if(ap===false) return; if(ap===true){ render(); return; } }
   if(S.ui.role==='admin'){ const rc=recAct(a,el); if(rc===false) return; if(rc===true){ render(); return; } }
+  if(S.ui.role==='admin'){ const sv=svAct(a,el); if(sv===false) return; if(sv===true){ render(); return; } }
   { const ca=csAct(a,el); if(ca===false) return; if(ca===true){ csNeedR=false; render(); return; } }
   { const ma=mwAct(a,el); if(ma===false) return; if(ma===true){ render(); return; } }
   { const ia=ivAct(a,el); if(ia===false) return; if(ia===true){ render(); return; } }
@@ -778,6 +779,7 @@ function liveSearch(id,waited){ clearTimeout(SQ_T); SQ_T=setTimeout(()=>{ const 
 document.addEventListener('change',e=>{
   const t=e.target, u=S.ui, r=t.dataset.r?R(t.dataset.r):null;
   if(u.role==='admin'&&typeof kitChange==='function'&&kitChange(t)) return;
+  if(u.role==='admin'&&svChange(t)) return;
   if(t.id==='cd-q'){ S.ui.cdQ=t.value; render(); return; }
   if(t.id==='mtprog'){ S.ui.mtProg=t.value; S.ui.mtPick=null; render(); return; }
   if(t.id&&/^mw-(k|s|l|o|sea)$/.test(t.id)){ const k=t.id.slice(3); u['mw'+(k==='sea'?'Sea':k.toUpperCase())]=t.value; render(); return; }

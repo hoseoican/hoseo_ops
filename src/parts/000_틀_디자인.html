@@ -1244,6 +1244,27 @@ tr:first-child>td{border-top:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* 글자 키우기: PC 화면 전체를 10% 크게 (휴대폰은 화면 폭 때문에 그대로) */
 @media (min-width:900px){body{zoom:1.1}}
+/* 사전·사후 짝짓기 */
+.sv-ups{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.sv-up{display:flex;align-items:center;gap:10px;border:1px dashed var(--line);border-radius:var(--r);padding:10px 14px;cursor:pointer;font-size:13.5px;background:var(--surface)}
+.sv-up:hover{border-color:var(--accent-2)}.sv-up.has{border-style:solid}.sv-up .lnk{margin-left:auto}
+.sv-upl{font-weight:700;min-width:30px}
+.sv-files{margin:0 0 10px}.sv-files summary{cursor:pointer;color:var(--muted);padding:4px 0}.sv-files table{font-size:12.5px;margin-top:6px}.sv-files select{font-size:12.5px;padding:2px 6px}
+.sv-kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sv-kp>div{background:var(--sunk);border-radius:var(--r);padding:10px 14px;display:flex;flex-direction:column;gap:2px}
+.sv-kp span{font-size:12.5px;color:var(--muted)}.sv-kp b{font-size:21px;font-variant-numeric:tabular-nums}.sv-kp em{font-style:normal;font-size:12px;color:var(--muted)}
+.sv-list{display:flex;flex-direction:column;gap:8px;max-height:620px;overflow:auto;padding-right:2px}
+.sv-case{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;background:var(--surface)}
+.sv-case.done{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.sv-ch{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:13.5px;margin-bottom:6px}
+.sv-why{margin-left:auto;font-size:12.5px;color:var(--warn)}
+.sv-row{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 8px;border-radius:6px;font-size:13.5px;min-height:34px}
+.sv-row.sv-post{background:var(--sunk)}.sv-row.on{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.sv-lb{font-size:12px;color:var(--muted)}
+.sv-qs{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;letter-spacing:2px;color:var(--muted);margin-left:6px}
+.sv-foot{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:4px}
+.sv-act{gap:8px;justify-content:flex-end;align-items:center;margin-top:12px;flex-wrap:wrap}
+@media (max-width:720px){.sv-ups,.sv-kp{grid-template-columns:1fr 1fr}}
 </style>
 
 <header class="top">
