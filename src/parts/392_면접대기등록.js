@@ -54,10 +54,13 @@ function ivPoolForm(edit){ const f=ivqF(), flds=IV_FIELDS, picked=[f.main,...(f.
    ${picked.map(fl=>`<div class="f"><span>${esc(fl)} 상세 과목 <em class="muted">3개까지</em></span><div class="ivqcs">${(IVQ_SUBJ[fl]||[]).map(v=>`<button type="button" class="ivqc ${((f.subj||{})[fl]||[]).includes(v)?'on':''}" data-act="ivqsubj" data-f="${esc(fl)}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div></div>`).join('')}
    ${picked.length?tx('etc','그 밖에 운영할 수 있는 과목 (선택)','placeholder="예: 클레이아트, 마술"'):''}
    <div class="ivqsec">지역</div>
-   <div class="ivgrid"><label class="f">거주 지역1 (도 · 광역시)<select data-ivqs="rg1"><option value="">고르세요</option>${Object.keys(IV_RG).map(x=>`<option ${x===f.rg1?'selected':''}>${x}</option>`).join('')}</select></label>
-    ${rg2L.length?`<label class="f">거주 지역2 (시 · 군 · 구)<select data-ivqs="rg2"><option value="">고르세요</option>${rg2L.map(x=>`<option ${x===f.rg2?'selected':''}>${x}</option>`).join('')}</select></label>`:''}
-    ${tx('addr','상세 주소 (읍 · 면 · 동까지)','placeholder="예: 서북구 불당동"')}</div>
-   <div class="f"><span>출강 가능 지역 (여러 개)</span>${Object.entries(IV_RG).map(([a,L])=>`<div class="ivqrg"><b>${esc(a.replace(/특별자치시|광역시/,''))}</b><div class="ivqcs">${(L.length?L:[a]).map(v=>{ const key=L.length?a+' '+v:a; return ivqChip('area',key,(f.area||[]).includes(key),L.length?v:'전체'); }).join('')}</div></div>`).join('')}</div>
+   <div class="ivqbox"><div class="ivqbox-h"><b>거주 지역</b><span class="small muted">지금 사는 곳 · 이력서 주소로 쓰입니다</span></div>
+    <div class="ivgrid"><label class="f">시 · 도<select data-ivqs="rg1"><option value="">고르세요</option>${Object.keys(IV_RG).map(x=>`<option ${x===f.rg1?'selected':''}>${x}</option>`).join('')}</select></label>
+    ${rg2L.length?`<label class="f">시 · 군 · 구<select data-ivqs="rg2"><option value="">고르세요</option>${rg2L.map(x=>`<option ${x===f.rg2?'selected':''}>${x}</option>`).join('')}</select></label>`:''}
+    ${tx('addr','상세 주소 (읍 · 면 · 동까지)','placeholder="예: 서북구 불당동"')}</div></div>
+   <div class="ivqbox"><div class="ivqbox-h"><b>출강 가능 지역</b><span class="small muted">수업하러 갈 수 있는 곳 · 여러 개 선택</span>${(()=>{ const home=f.rg1?((IV_RG[f.rg1]||[]).length?(f.rg2?f.rg1+' '+f.rg2:''):f.rg1):''; return home&&!(f.area||[]).includes(home)?`<button type="button" class="lnk small" data-act="ivqchip" data-k="area" data-v="${esc(home)}" style="margin-left:auto">+ 거주 지역(${esc(home.split(' ').pop())}) 넣기</button>`:''; })()}</div>
+    ${(f.area||[]).length?`<div class="small" style="margin-bottom:4px">고른 지역 <b>${(f.area||[]).length}곳</b> · ${esc((f.area||[]).map(x=>x.split(' ').pop()).join(', '))}</div>`:''}
+    ${Object.entries(IV_RG).map(([a,L])=>`<div class="ivqrg"><b>${esc(a.replace(/특별자치시|광역시/,''))}</b><div class="ivqcs">${(L.length?L:[a]).map(v=>{ const key=L.length?a+' '+v:a; return ivqChip('area',key,(f.area||[]).includes(key),L.length?v:'전체'); }).join('')}</div></div>`).join('')}</div>
    <div class="f"><span>자차</span><div class="ivqcs">${IVQ_CAR.map(v=>ivqChip('car',v,f.car===v)).join('')}</div></div>
    <div class="ivqsec">자기소개 · 경력기술 <em class="muted" style="font-weight:400">면접 참고용 · 학교로 보내는 이력서에는 들어가지 않습니다</em></div>
    <label class="f">자기소개서 <span class="small muted" id="ivq-n-intro">${String(f.intro||'').length}/500</span><textarea data-ivq="intro" rows="5" maxlength="520">${esc(f.intro||'')}</textarea></label>
