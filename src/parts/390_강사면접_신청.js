@@ -66,7 +66,7 @@ function ivTForm(){ const P=ivpS(), ivOpenR=x=>x.applyOpen!==false; if(ivTOn()&&
    <div class="row" style="gap:6px"><button class="btn pri" data-act="ivpsend">${mode==='local'?'사전 등록하기':P.slot?`${esc(ivSlotLab(P.slot))} 면접 신청하기`:'면접 신청하기'}</button></div></div>`; }
 /* 신규 강사: 신청 확인 */
 function ivLookBox(){ const L=ivpS().look;
-  return `<details class="panel ivlook" ${S.ui.ivLookOpen?'open':''}><summary><b>이미 신청했어요 · 신청 확인</b> <span class="small muted">참석 확정 · 일정 변경 · 취소</span></summary>
+  return `<details class="panel ivlook" ${S.ui.ivLookOpen?'open':''}><summary><b>이미 신청했어요 · 신청 확인</b> <span class="small muted">등록 내용 수정 · 면접 신청 · 참석 확정 · 일정 변경 · 취소</span></summary>
    <div class="ivgrid" style="margin-top:8px"><label class="f">이름<input id="ivl-name" value="${esc(L.name||'')}"></label><label class="f">휴대폰<input id="ivl-phone" value="${esc(L.phone||'')}" inputmode="tel"></label><label class="f">비밀번호<input id="ivl-pin" type="password" inputmode="numeric" maxlength="12"></label></div>
    <div class="row" style="gap:6px;margin-top:6px"><button class="btn" data-act="ivlook">신청 확인</button></div></details>`; }
 /* 신규 강사 등록 화면 머리: 선발 절차 3단계 + 지금 면접 회차 상황 */
