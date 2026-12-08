@@ -160,6 +160,9 @@
   .fld input, .fld select { width: 100%; min-width: 0; }
   .span2 { grid-column: span 2; } .span3 { grid-column: span 3; }
   .derived { font-size: 12.5px; color: var(--mute); margin-top: 10px; }
+  .norrn { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--mute); margin-top: 6px; font-weight: 400; cursor: pointer; }
+  .norrn input { width: auto; margin: 0; }
+  #birth { margin-top: 6px; }
   .derived b { color: var(--hs-d); }
 
   .schools .srow { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
@@ -1142,7 +1145,9 @@ if(EMBED) document.documentElement.classList.add('embed');
       <h3>인적사항 <span class="hint tip" tabindex="0"><i class="ti">i</i><span class="tipbody">여기 적은 내용이 0번 동의서, 1번 이력서, 11번 안전관리 서약서 등 여러 서류에 함께 들어갑니다.<br>생년월일은 주민등록번호에서 자동으로 만듭니다.</span></span></h3>
       <div class="grid g4">
         <label class="fld"><span>성명</span><input type="text" id="name" placeholder="홍길동" autocomplete="off"></label>
-        <label class="fld"><span>주민등록번호</span><input type="text" id="rrn" placeholder="900101-1234567" autocomplete="off"></label>
+        <div class="fld"><span>주민등록번호</span><input type="text" id="rrn" placeholder="900101-1234567" autocomplete="off" aria-label="주민등록번호">
+          <label class="norrn"><input type="checkbox" id="noRrn"> 주민등록번호 없이 진행 (여권 등)</label>
+          <input type="date" id="birth" aria-label="생년월일" title="생년월일" hidden></div>
         <label class="fld"><span>연락처</span><input type="tel" id="phone" placeholder="010-1234-5678" autocomplete="off"></label>
         <label class="fld"><span>작성일 <span class="hint tip" tabindex="0"><i class="ti">i</i><span class="tipbody">0·1·3·7·8·9·10번 서류의 날짜 칸에 들어갑니다.<br>11·12번은 양식에 적힌 날짜(2026. 2. 1.)를 그대로 둡니다.</span></span></span><input type="date" id="date"></label>
         <label class="fld span3"><span>주소</span><input type="text" id="address" autocomplete="off"></label>
@@ -1444,7 +1449,7 @@ if(EMBED) document.documentElement.classList.add('embed');
 <script src="jszip.min.js"></script>
 <script src="pdf-lib.min.js"></script>
 <script src="hwpcore.js"></script>
-<script src="forms.js"></script>
+<script src="forms.js?v=2"></script>
 <script src="importer.js?v=16"></script>
 <script src="cardcrop.js?v=2"></script>
 <script src="templates.js"></script>
@@ -1464,7 +1469,7 @@ if(EMBED) document.documentElement.classList.add('embed');
   function sweep(){ var L=document.querySelectorAll('input:not([data-af])'); for(var i=0;i<L.length;i++){ L[i].setAttribute('data-af',''); off(L[i]); } }
   try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
   sweep(); })();
-var APP_VERSION = '2026.12.04-4';
+var APP_VERSION = '2026.12.08-1';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -1687,7 +1692,7 @@ function rvCellBase(x, k){
   var fx=(p.fix||{})[k==='cv'?'career':k], pd=p.pdfs||{}, im=p.imgs||{};   /* 이력 칸 = 경력 보완(career) */
   if(fx) return {lv:'fix', t:'보완', why:fx.why||''};
   switch(k){
-    case 'rrn': return (p.rrn||'').replace(/\D/g,'').length===13 ? {lv:'ok'} : {lv:'miss', t:'없음'};
+    case 'rrn': if(p.noRrn) return p.birth ? {lv:'ok', t:'없이 진행'} : {lv:'miss', t:'생년월일 없음'}; return (p.rrn||'').replace(/\D/g,'').length===13 ? {lv:'ok'} : {lv:'miss', t:'없음'};
     case 'phone': return (p.phone||'').replace(/\D/g,'').length>=10 ? {lv:'ok'} : {lv:'miss', t:'없음'};
     case 'addr': return p.address ? {lv:'ok'} : {lv:'warn', t:'없음'};
     case 'cv': return (p.edu||[]).some(function(r){ return r&&r.school; }) ? {lv:'ok'} : {lv:'warn', t:'학력 없음'};
@@ -1812,7 +1817,7 @@ function rvPaint(x, focus, loading){
   var rowTxt=function(arr, fs){ return (arr||[]).filter(function(r){ return r && fs.some(function(f){ return r[f]; }); }).map(function(r){ return esc(fs.map(function(f){ return r[f]||''; }).filter(Boolean).join(' · ')); }).join('<br>') || '<span class="rvno">없음</span>'; };
   var val=function(v){ return v ? esc(v) : '<span class="rvno">없음</span>'; };
   h+='<div class="rvsec" data-rvs="info"><h4>인적사항</h4><table class="rvkv">'+
-     '<tr data-rvs="rrn"><th>주민등록번호</th><td>'+(rrn.length===13?esc(p.rrn)+' <span class="hint">('+birth+')</span>':'<span class="rvno">'+(rrn?'자릿수 확인 ('+rrn.length+'자리)':'없음')+'</span>')+'</td></tr>'+
+     '<tr data-rvs="rrn"><th>주민등록번호</th><td>'+(p.noRrn?'<span class="hint">없이 진행 (여권 등)</span> · 생년월일 '+(p.birth?esc(Forms.birthOf({birth:p.birth})):'<span class="rvno">없음</span>'):rrn.length===13?esc(p.rrn)+' <span class="hint">('+birth+')</span>':'<span class="rvno">'+(rrn?'자릿수 확인 ('+rrn.length+'자리)':'없음')+'</span>')+'</td></tr>'+
      '<tr data-rvs="phone"><th>연락처</th><td>'+val(p.phone)+'</td></tr><tr><th>이메일</th><td>'+val(p.email)+'</td></tr>'+
      '<tr data-rvs="addr"><th>주소</th><td>'+val(p.address)+'</td></tr>'+
      '<tr data-rvs="cv"><th>학력</th><td>'+rowTxt(p.edu,['period','school','major'])+'</td></tr><tr><th>경력</th><td>'+rowTxt(p.career,['period','place','note'])+'<div style="margin-top:4px">'+rvFixCtl(p,'career')+'</div></td></tr><tr><th>자격</th><td>'+rowTxt(p.cert,['date','name','issuer'])+'</td></tr></table></div>';
@@ -2204,7 +2209,7 @@ function pdfNeed(p, m){ return !!m.need && !(m.k==='grad' && gradOpt(p)); }
 function missingDocs(p){
   if(!p) return [];
   var out=[], pd=p.pdfs||{}, im=p.imgs||{};
-  if((p.rrn||'').replace(/\D/g,'').length!==13) out.push('rrn');
+  if(p.noRrn ? !p.birth : (p.rrn||'').replace(/\D/g,'').length!==13) out.push('rrn');
   if((p.phone||'').replace(/\D/g,'').length<10) out.push('phone');
   IMG_KEYS.forEach(function(m){ if(!im[m.k]) out.push(m.k); });
   if(!(pd.exam||[]).length) out.push('exam');
@@ -3260,7 +3265,8 @@ function checks(p){
   function add(sec, lv, t){ out.push({sec:sec, lv:lv, t:t}); }
   p.name.trim() ? add('info','ok','성명') : add('info','err','성명을 넣어 주세요');
   if(p.name.trim() && people.some(function(x){ return x!==p && x.name.replace(/\s/g,'')===p.name.replace(/\s/g,''); })) add('info','warn','같은 이름의 강사가 또 있습니다. 같은 사람이면 한쪽을 지워 주세요');
-  rrn.length===13 ? add('info','ok','주민등록번호') : add('info','err','주민등록번호 13자리를 넣어 주세요');
+  if(p.noRrn) p.birth ? add('info','ok','주민등록번호 없이 진행 · 생년월일') : add('info','err','생년월일을 넣어 주세요 (주민등록번호 없이 진행)');
+  else rrn.length===13 ? add('info','ok','주민등록번호') : add('info','err','주민등록번호 13자리를 넣어 주세요');
   (p.phone||'').replace(/\D/g,'').length>=10 ? add('info','ok','연락처') : add('info','err','연락처를 넣어 주세요');
   p.address ? add('info','ok','주소') : add('info','warn','주소가 비어 있습니다 (이력서)');
   p.email ? add('info','ok','이메일') : add('info','warn','이메일이 비어 있습니다 (이력서)');
@@ -3345,7 +3351,8 @@ function refresh(){
   $('phWho').textContent = cur.name.trim() ? '— '+cur.name.trim()+' ('+cur.role+')' : '';
   $('roleHint').textContent = cur.role==='주강사' ? (settings.include1112 ? '11·12번 서약서까지 만듭니다' : '11·12번 서약서는 ZIP에 포함하지 않습니다') : '11·12번 서약서는 만들지 않습니다';
   $('progBox').style.display = cur.role==='주강사' ? '' : 'none';
-  var b=Forms.birthFromRrn(cur.rrn); $('birthHint').innerHTML = b ? '생년월일 <b>'+b+'</b> · 주민등록번호에서 자동' : '';
+  var nr=!!cur.noRrn; $('noRrn').checked=nr; $('birth').hidden=!nr; $('birth').value=cur.birth||''; $('rrn').disabled=nr; $('rrn').placeholder=nr?'없음':'900101-1234567';
+  var b=nr?Forms.birthOf({birth:cur.birth}):Forms.birthFromRrn(cur.rrn); $('birthHint').innerHTML = b ? '생년월일 <b>'+b+'</b> · '+(nr?'직접 입력 (0번 동의서의 주민등록번호 칸은 비워 둠)':'주민등록번호에서 자동') : (nr?'생년월일을 넣어 주세요 (0번 동의서 · 1번 이력서에 들어감)':'');
   var e=examState(cur); $('examHint').innerHTML = e ? '<span style="color:'+({ok:'var(--ok)',warn:'var(--warn)',err:'var(--danger)'}[e.lv])+';font-weight:600">'+esc(e.t)+'</span>' : '첫 출강일을 비우면 작성일을 기준으로 봅니다.';
 }
 
@@ -3357,6 +3364,8 @@ function bind(){
   ['name','rrn','phone','address','email','date','police','programs','examDate','startDate'].forEach(function(k){ $(k).addEventListener('input', function(){ cur[k]=$(k).value; changed(); if(k==='examDate'){ var pe=document.querySelector('.pexam'); if(pe) pe.value=cur.examDate||''; } }); });
   $('phone').addEventListener('blur', function(){ cur.phone=Forms.fmtPhone(cur.phone); $('phone').value=cur.phone; changed(); });
   $('rrn').addEventListener('blur', function(){ cur.rrn=Forms.fmtRrn(cur.rrn); $('rrn').value=cur.rrn; changed(); });
+  $('noRrn').addEventListener('change', function(){ cur.noRrn=$('noRrn').checked; if(cur.noRrn && !cur.birth){ var b0=Forms.birthFromRrn(cur.rrn); if(b0){ var q=b0.match(/\d+/g); cur.birth=q[0]+'-'+('0'+q[1]).slice(-2)+'-'+('0'+q[2]).slice(-2); } } renderForm(); changed(); });
+  $('birth').addEventListener('input', function(){ cur.birth=$('birth').value; changed(); });
   // 기간·취득일자는 칸을 벗어날 때 날짜 표기를 통일한다(2025. 5. 27., 2025. 1.~2025. 4.)
   $('rows').addEventListener('focusout', function(e){ var t=e.target; if(!t.dataset||!t.dataset.row||(t.dataset.f!=='period'&&t.dataset.f!=='date')) return; var v=Forms.normDates(t.value); if(v===t.value) return; t.value=v; var arr=cur[t.dataset.row]=cur[t.dataset.row]||[{},{},{}]; arr[+t.dataset.r]=arr[+t.dataset.r]||{}; arr[+t.dataset.r][t.dataset.f]=v; changed(); });
   $('rows').addEventListener('input', function(e){ var t=e.target; if(!t.dataset.row) return; var arr=cur[t.dataset.row]=cur[t.dataset.row]||[{},{},{}]; arr[+t.dataset.r]=arr[+t.dataset.r]||{}; arr[+t.dataset.r][t.dataset.f]=t.value; changed(); });
@@ -3543,7 +3552,7 @@ async function addPersonFiles(zip, p, only, prefix, warns){
   await shrinkPersonPdfs(p); await shrinkStoredImgs(p); // 용량 줄이기(한 번 줄인 파일은 건너뜀)
   var env={HwpCore:HwpCore, deps:{CFB:CFB, pako:pako}, JSZip:JSZip};
   var imgs={}; Object.keys(p.imgs).forEach(function(k){ var v=p.imgs[k]; imgs[k]={bytes:v.data, ext:v.ext, pxW:v.pxW, pxH:v.pxH}; });
-  var d={ name:p.name.trim(), rrn:p.rrn, phone:p.phone, address:p.address, email:p.email, date:p.date, police:(p.police||'').trim(), programs:(p.programs||'').trim(),
+  var d={ name:p.name.trim(), rrn:p.noRrn?'':p.rrn, birth:p.birth||'', noRrn:!!p.noRrn, phone:p.phone, address:p.address, email:p.email, date:p.date, police:(p.police||'').trim(), programs:(p.programs||'').trim(),
     edu:p.edu, career:p.career, cert:p.cert };
   for(const f of plan(p, only)){
     if(f.pdf){ zip.file((prefix||'')+f.path, f.pdf.data); continue; }

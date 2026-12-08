@@ -12,6 +12,8 @@
     var g = +d[6], cent = (g === 1 || g === 2 || g === 5 || g === 6) ? 1900 : (g === 3 || g === 4 || g === 7 || g === 8) ? 2000 : (g === 9 || g === 0) ? 1800 : 1900;
     return (cent + +d.slice(0, 2)) + '. ' + (+d.slice(2, 4)) + '. ' + (+d.slice(4, 6)) + '.';
   }
+  /* 생년월일: 주민등록번호에서, 없으면(주민등록번호 없이 진행) 직접 넣은 생년월일(YYYY-MM-DD)에서 */
+  function birthOf(d) { var b = birthFromRrn(d && d.rrn); if (b) return b; var m = String(d && d.birth || '').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); return m ? (+m[1]) + '. ' + (+m[2]) + '. ' + (+m[3]) + '.' : ''; }
   /* 날짜 표기 통일(국립국어원 문장 부호 해설 기준)
      - 연월일은 마침표로: 2025. 5. 27.  (숫자 앞 0 없음, 마침표 뒤 한 칸, 끝에도 마침표)
      - 연·월만: 2025. 5.   연도만(2023년)은 그대로 둔다
@@ -81,7 +83,7 @@
         { i: 42, expect: '1. 이용기관 명칭', rep: ['○○초등학교', function (d, s) { return s; }] },
         { i: 61, expect: ' ( ■주민등록', rep: ['번호 :                            ', function (d) { return '번호 : ' + fmtRrn(d.rrn); }] },
         { i: 67, expect: '2026년', set: function (d) { return dateKor(d.date); } },
-        { i: 69, expect: '             대상자', gap: ['명 :', 'name'], rep2: [['생년월일 :', function (d) { return '생년월일 : ' + birthFromRrn(d.rrn); }], ['전화번호 :', function (d) { return '전화번호 : ' + fmtPhone(d.phone); }]], sign: { x: 100, y: -4 } },
+        { i: 69, expect: '             대상자', gap: ['명 :', 'name'], rep2: [['생년월일 :', function (d) { return '생년월일 : ' + birthOf(d); }], ['전화번호 :', function (d) { return '전화번호 : ' + fmtPhone(d.phone); }]], sign: { x: 100, y: -4 } },
         { i: 72, expect: '○○초등학교장', rep: ['○○초등학교장', function (d, s) { return s + '장'; }] }
       ]
     },
@@ -89,7 +91,7 @@
       no: '1', file: '1. 이력서 (강사명).hwp', out: '1. 이력서 ({name}).hwp', school: false, roles: ['주강사', '보조강사'],
       ops: [
         { i: 5, expect: '', set: function (d) { return d.name; } },
-        { i: 7, expect: '', set: function (d) { return birthFromRrn(d.rrn); } },
+        { i: 7, expect: '', set: function (d) { return birthOf(d); } },
         { i: 9, expect: '', set: function (d) { return fmtPhone(d.phone); } },
         { i: 11, expect: '', set: function (d) { return d.address; } },
         { i: 13, expect: '', set: function (d) { return d.email; } }
@@ -263,6 +265,6 @@
     return { bytes: await out.generateAsync({ type: 'uint8array', compression: 'DEFLATE' }), warn: warn };
   }
 
-  var api = { FORMS: FORMS, normDates: normDates, fillHwp: fillHwp, fillHwpx: fillHwpx, dateKor: dateKor, dateDot: dateDot, birthFromRrn: birthFromRrn, fmtRrn: fmtRrn, fmtPhone: fmtPhone, nameInGap: nameInGap };
+  var api = { FORMS: FORMS, normDates: normDates, fillHwp: fillHwp, fillHwpx: fillHwpx, dateKor: dateKor, dateDot: dateDot, birthFromRrn: birthFromRrn, birthOf: birthOf, fmtRrn: fmtRrn, fmtPhone: fmtPhone, nameInGap: nameInGap };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Forms = api;
 })(typeof self !== 'undefined' ? self : this);
