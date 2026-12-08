@@ -2651,7 +2651,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.307';
+const LIB_VER = '11.308';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -6303,6 +6303,8 @@ function recBack(r,x,d){ const old={start:r.start,end:r.end,days:(r.days||[]).sl
   else if(d.k==='days'){ r.days=DOW_ORDER.filter(k=>x.dow.includes(DOWS[k])); t=`요일 ${daysTxt(old.days)} → ${daysTxt(r.days)}`; }
   else if(d.k==='time'){ const m=v=>{ const [h,mm]=String(v).split(':').map(Number); return h*60+mm; }; r.ts=m(x.ts); r.te=m(x.te); t=`시간 ${old.ts==null?'-':hm(old.ts)+'~'+hm(old.te)} → ${x.ts}~${x.te}`; }
   else if(d.k==='dates'){ const L=x.dates.slice().sort(); r.daysList=L; r.sc.off=(r.sc.off||[]).filter(v=>L.includes(v)); if(L.length){ r.start=L[0]; r.end=L[L.length-1]; } t=`수업일을 시트대로 ${L.length}일로`; }
+  /* 수업일을 하나하나 정해 둔 학급(daysList)은 시작 · 종료일 · 요일만 바꾸면 불러올 때 예전 수업일로 되돌아감 → 새 기간 · 요일로 수업일을 다시 만듦 */
+  if(['start','end','days'].includes(d.k)&&r.daysList&&r.daysList.length){ const keep=r.daysList; delete r.daysList; const cd=classDays(r); r.daysList=cd.length?cd:keep; if(cd.length){ r.start=cd[0]; r.end=cd[cd.length-1]; } r.sc.off=(r.sc.off||[]).filter(v=>r.daysList.includes(v)); }
   if(!t) return false; (r.thread=r.thread||[]).push({who:'운영기관',at:now(),text:`운영 시트 대조: ${t}`}); return true; }
 const recFmt = (d,side) => { const v=side==='s'?d.sv:d.xv; if(d.k!=='dates') return esc(v);
   const A=side==='s'?d.sv:d.xv, B=side==='s'?d.xv:d.sv, Bs=new Set(B), only=A.filter(v=>!Bs.has(v));
@@ -11870,7 +11872,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.307';
+const APP_VER = '11.308';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
