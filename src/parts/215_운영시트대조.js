@@ -11,8 +11,10 @@ function recSheetOf(){ const O=scopeOut(), ss=season(), own=O?ss.sheetOut:ss.she
   const auto=O?ss.sheetOutAuto:ss.sheetAuto; if(S.adminOrg&&auto) return Promise.resolve({url:auto,label:'운영 시트'});
   const nm=ss.name, y=(String(nm).match(/20\d\d/)||[])[0], per=O?'학교밖':stPerOf(nm), saved=(S.kpi||{}).opsSheets||[];
   const getL=S.adminOrg?Promise.resolve(saved):docsOpsList().then(L=>(L&&L.length)?L:saved).catch(()=>saved);
-  return getL.then(L=>{ const hit=(L||[]).filter(o=>{ const lb=String(o.label||''); return (!y||lb.includes(y))&&stPerOf(lb)===per; })[0];
-    if(!hit) throw new Error(`「${y||''} ${per}」 운영 시트를 찾지 못했습니다. 아래에 시트 링크를 넣어 주세요`);
+  /* 사업 구분: 강사서류처럼 시트 이름(구분)에 「방학집중형」 · 「소외지역형」이 있으면 그 사업, 없으면 앵커늘봄 */
+  const lbBiz=lb=>/방학집중형/.test(lb)?'vac':/소외지역형/.test(lb)?'rural':'anchor', cb=curBiz();
+  return getL.then(L=>{ const B=(L||[]).filter(o=>lbBiz(String(o.label||''))===cb), Y=B.filter(o=>!y||String(o.label||'').includes(y)); const hit=Y.filter(o=>stPerOf(String(o.label||''))===per)[0]||(cb!=='anchor'&&Y.length===1?Y[0]:null);
+    if(!hit) throw new Error(`「${y||''} ${per}${cb!=='anchor'?' '+bizShort(cb):''}」 운영 시트를 찾지 못했습니다. 아래에 시트 링크를 넣어 주세요`);
     return {url:'https:/'+'/docs.google.com/spreadsheets/d/'+hit.id,label:hit.label||''}; }); }
 const recName = v => { const s=String(v??'').replace(/\([^)]*\)/g,' ').replace(/[^가-힣a-zA-Z]/g,''); return /^(구인|구인중|모집|모집중|재모집|미정|미배치|미배정|섭외|섭외중|대기|대기중|결원|배정중|배치중|없음|해당없음)$/.test(s)?'':s; };
 const recDow = v => { const s=String(v??''); return DOW_ORDER.filter(d=>s.includes(DOWS[d])).map(d=>DOWS[d]).join(''); };
