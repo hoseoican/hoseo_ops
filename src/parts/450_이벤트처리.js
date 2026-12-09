@@ -10,6 +10,7 @@ document.addEventListener('click',async e=>{
   { const ca=csAct(a,el); if(ca===false) return; if(ca===true){ csNeedR=false; render(); return; } }
   { const ma=mwAct(a,el); if(ma===false) return; if(ma===true){ render(); return; } }
   { const ia=ivAct(a,el); if(ia===false) return; if(ia===true){ render(); return; } }
+  { const tx=trxAct(a,el); if(tx===false) return; if(tx===true){ render(); return; } }
   { const it=ivTAct(a,el); if(it===false) return; if(it===true){ render(); return; } }
   { const iq=ivqAct(a,el); if(iq===false) return; if(iq===true){ render(); return; } }
   if(S.ui.role==='admin'){ const iqa=ivqAdmAct(a,el); if(iqa===false) return; if(iqa===true){ render(); return; } }

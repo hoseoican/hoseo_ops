@@ -126,7 +126,8 @@ function setupTabs(html){ const parts=html.split(/<!--§(\w+)-->/), head=parts[0
   Object.keys(sec).forEach(k=>{ sec[k]=sec[k].replace(/<span class="stepno">\d+<\/span>/g,''); });
   const grouped=new Set(SET_GROUPS.flatMap(g=>g[1]));
   const extra=SET_TABS.map(([k])=>k).filter(k=>k!=='all'&&!grouped.has(k)&&has(k));
-  const btn=k=>`<button type="button" role="tab" aria-selected="${cur===k}" class="${cur===k?'on':''}" data-act="settab" data-v="${k}">${lmIcon(k)}${esc(lab[k]||k)}</button>`;
+  const bdg={inst:S.adminOrg?0:(S.trx||[]).filter(o=>o.status==='wait').length};
+  const btn=k=>`<button type="button" role="tab" aria-selected="${cur===k}" class="${cur===k?'on':''}" data-act="settab" data-v="${k}">${lmIcon(k)}${esc(lab[k]||k)}${bdg[k]?` <span class="trxst w" title="외부 연수 이수증 확인 대기">${bdg[k]}</span>`:''}</button>`;
   const menu=`<nav class="lmenu" aria-label="기준정보 메뉴">${SET_GROUPS.map(([g,ks])=>{ const v=ks.filter(has); return v.length?`<div class="lg">${esc(g)}</div>${v.map(btn).join('')}`:''; }).join('')}${extra.length?`<div class="lg">기타</div>${extra.map(btn).join('')}`:''}</nav>`;
   const grp=(SET_GROUPS.find(g=>g[1].includes(cur))||['기준정보'])[0];
   const body=cur==='all'?SET_TABS.map(([k])=>k).filter(k=>sec[k]).concat(order.filter(k=>!SET_TABS.some(([x])=>x===k))).map(k=>sec[k]).join(''):sec[cur];
@@ -211,6 +212,7 @@ function viewSetupAll(){
    <div class="row">${S.holidays.slice().sort().map(d=>`<span class="chip mono">${ymd(d)} <button class="btn sm" style="padding:0 5px;border:0" data-act="delhol" data-d="${d}" aria-label="${d} 삭제">×</button></span>`).join('')}
     <input type="date" id="newhol" aria-label="추가할 날짜"><button class="btn sm" data-act="addhol">추가</button></div></div>
   <!--§inst-->
+  ${trxAdminPanel()}
   <div class="panel stack"><div class="row" style="gap:6px;align-items:center"><h3><span class="stepno">5</span>강사 명단 ${S.instructors.some(t=>t.example)?'<span class="ex">예시 포함</span>':''}</h3>${qt(['선발된 강사 명단','강사 로그인 때 이름·연락처를 이 명단과 맞춰 봄','명단에 없으면 신청 불가, 강사 모집 신청 링크 안내'])}</div>
    <div class="row"><label class="btn" for="idb">인력 명단 업로드 (.xlsx, .csv)</label><input id="idb" type="file" accept=".xlsx,.xls,.csv" hidden><button class="btn" data-act="idbtpl">명단 양식 다운로드</button><label class="btn" for="vmf" title="업체 등 다른 명단을 올려 지금 명단과 맞춰 보고 소속을 붙입니다">명단 대조 · 소속 붙이기</label><input id="vmf" type="file" accept=".xlsx,.xls,.csv" hidden><label class="btn pri" for="trfile2">연수 이력 엑셀 업로드</label><input id="trfile2" type="file" accept=".xlsx,.xls,.csv" hidden><button class="btn" data-act="trtpl">연수 양식</button><span class="small muted" id="idbmsg">양식 열: 이름, 연락처, 이메일, 지역, 분야, 비고(특이사항) · 이름과 연락처는 필수, 분야가 여러 개면 쉼표로 구분 · 비고는 운영기관만 봅니다</span></div>
    <div class="small"><span class="muted">분야 → 배치 가능 프로그램:</span> ${[...myFieldMap()].map(([f,ps])=>`<span class="chip">${esc(f)}</span> ${ps.map(p=>esc(p.name)).join(', ')}`).join(' &nbsp;')}</div>

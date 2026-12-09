@@ -1409,6 +1409,35 @@ tr:first-child>td{border-top:0}
 .tlog-help summary{cursor:pointer;color:var(--muted);list-style:none}.tlog-help summary::-webkit-details-marker{display:none}.tlog-help summary::after{content:' ⓘ'}
 .tlog-help[open] summary{color:var(--fg);font-weight:600;margin-bottom:4px}.tlog-help .small{line-height:1.6}
 .tlog-wrap .ivnew{padding:14px 16px}
+.trxst{display:inline-flex;align-items:center;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.trxst.w{color:var(--wait-fg);background:var(--wait-bg)}.trxst.ok{color:var(--fin-fg);background:var(--fin-bg)}.trxst.no{color:var(--blk-fg);background:var(--blk-bg)}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-2px;animation:trxspin .7s linear infinite}
+@keyframes trxspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:2s}}
+.trx{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 16px;display:flex;flex-direction:column;gap:10px;font-size:13.5px}
+.trx-ty>summary{cursor:pointer;color:var(--accent-ink);font-weight:600}.trx-ty ul{margin:8px 0 4px;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.trx-f{max-width:680px;border:1px solid var(--line);border-radius:10px;background:var(--sunk);padding:14px;display:flex;flex-direction:column;gap:10px}
+.trx-f .f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}.trx-f .f input,.trx-f .f select{font-weight:400}
+.trx-2{display:grid;grid-template-columns:1fr 140px;gap:10px}@media (max-width:520px){.trx-2{grid-template-columns:1fr 1fr}}
+.trx-tyi{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:12.5px;margin-top:-4px}.trx-tyi .small{flex-basis:100%}
+.trx-up{display:flex;align-items:center;gap:10px;border:1.5px dashed var(--line);border-radius:10px;background:var(--surface);padding:12px 14px;cursor:pointer;font-weight:400;transition:border-color .15s,background .15s}
+.trx-up:hover{border-color:var(--accent-2)}.trx-up.on{border-style:solid;border-color:var(--fin-fg);background:var(--fin-bg)}.trx-upi{color:var(--accent-ink);display:flex}
+.trx-l{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.trx-r{display:grid;grid-template-columns:1fr auto auto;gap:4px 10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.trx-r:last-child{border-bottom:0}
+.trx-rm{display:flex;flex-direction:column;gap:1px;min-width:0}.trx-r .trx-cx{grid-column:3}
+.trx-why{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:12.5px;color:var(--blk-fg);background:var(--blk-bg);border-radius:8px;padding:8px 10px}.trx-why .btn{margin-left:auto}
+.trx-tyset{display:flex;flex-direction:column;gap:8px;border-top:1px dashed var(--line);padding-top:10px}
+.trx-tyt td,.trx-tyt th{vertical-align:middle}.trx-tyt.ed input:not([type=checkbox]),.trx-tyt.ed select{width:100%;box-sizing:border-box}.trx-tyt td.c,.trx-t td.c,.trx-t th.c{text-align:center}
+.trxadm .pipe{grid-template-columns:repeat(4,minmax(0,150px))}
+.trx-t td:last-child .btn{white-space:nowrap}.trx-t tr.sel td{background:var(--tint,#fbf3f3)}.trx-h{width:72px}
+.ivqdm.trxv{width:min(880px,calc(100vw - 32px));max-height:calc(100vh - 40px);overflow:hidden;box-sizing:border-box}
+.trxv-in{flex:1;min-height:200px;max-height:calc(100vh - 250px);overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--sunk);display:flex;align-items:flex-start;justify-content:center}
+@media (min-width:900px){.ivqdm.trxv{max-height:calc(100vh / 1.1 - 40px)}.trxv-in{max-height:calc(100vh / 1.1 - 250px)}}
+img.trxv-doc{max-width:100%;height:auto;display:block}iframe.trxv-doc{width:100%;height:70vh;border:0;background:#fff}
+.trxv-ld{padding:60px 20px;color:var(--muted);font-size:13px}
+.trx-why-c{display:flex;flex-wrap:wrap;gap:6px}.trx-why-c button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:5px 12px;cursor:pointer}
+.trx-why-c button.on{border-color:var(--blk-fg);color:var(--blk-fg);background:var(--blk-bg);font-weight:600}
+.trx-rejin{border-top:1px solid var(--line);padding-top:10px}
 </style>
 
 <style>
@@ -2813,7 +2842,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.342';
+const LIB_VER = '11.343';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -4510,7 +4539,7 @@ function viewTeacherAsst(){ const t=S.instructors.find(x=>x.id===S.ui.tAuth), pa
     <li><button data-act="tgo" data-v="tmine"><b><span class="tno">2</span>결과 기다리는 중</b><span>${A.filter(r=>fa(r)!==t.id&&r.aOpen).length}개 · 내 신청 보기 ›</span></button></li>
     <li><button data-act="tgo" data-v="tmine"><b><span class="tno">3</span>배치 확정 · 일정</b><span>${mine.length}개 · 일정 보기 ›</span></button></li></ol>
    ${tDocsNotice(true)}
-   ${tTrainBanner(t)}
+   ${tTrainBanner(t)}${tTrxBox(t)}
    ${pan||`<div class="panel stack"><b>지금 모집 중인 보조강사 수업이 없습니다.</b></div>`}
    ${tHelp(true)}</div>`; }
 function teacherDenied(){
@@ -4674,7 +4703,7 @@ const carTxt = t => t&&t.car==='yes'?'차량 가능':t&&t.car==='no'?'차량 없
 const TS_DEF = {train:{need:10,from:'',to:'',course:'공통',mode:'warn'},w:{years:20,yearsFull:5,train:20,eval:20,place:15,placeFull:10,field:15,docs:10,iv:0},pen:{sub:2,cancel:5,c1:5,c2:10,c3:20,years:2},grade:{S:90,A:80,B:70,C:60}};
 /* 예전 배점(경력 25 · 운영 평가 25, 서류 제출 없음)으로 저장된 설정은 경력 · 운영 평가를 5점씩 줄여 서류 제출 10점을 넣어 봄 */
 const tsW = w => { if(!w||w.docs!=null) return w; const t=['years','train','eval','place','field'].reduce((a,k)=>a+(+w[k]||0),0); return t===100?{...w,years:(+w.years||0)-5,eval:(+w.eval||0)-5,docs:10}:{...w,docs:0}; };
-const tsSet = () => { const s=S.tScore||{}; return {train:{...TS_DEF.train,...(s.train||{})},w:{...TS_DEF.w,...tsW(s.w)},pen:{...TS_DEF.pen,...(s.pen||{})},grade:{...TS_DEF.grade,...(s.grade||{})}}; };
+const tsSet = () => { const s=S.tScore||{}; return {train:{...TS_DEF.train,...(s.train||{})},w:{...TS_DEF.w,...tsW(s.w)},pen:{...TS_DEF.pen,...(s.pen||{})},grade:{...TS_DEF.grade,...(s.grade||{})},trx:Array.isArray(s.trx)?s.trx:[]}; };
 const ISSUE_KINDS = ['민원','대체강사 진행','배정 후 취소','수업 운영 문제','기타'];
 const ISSUE_LV = [['1','경미'],['2','중대'],['3','심각']];
 const trainCourseOk = (tr,C) => !C.course||String(tr.course||'').replace(/\s/g,'').includes(String(C.course).replace(/\s/g,''));
@@ -4822,6 +4851,7 @@ function tsPanel(){ const Z=tsSet(), u=S.ui, T=S.instructors, n=T.filter(t=>!tra
     ${(()=>{ const D=u.trDraft||{}, v=k=>D[k]!=null?D[k]:Z.train[k], dirty=Object.keys(D).some(k=>String(D[k])!==String(Z.train[k]??''));
       return `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><span class="small">인정 기간</span><input type="date" id="ts-from" data-trd="from" value="${esc(v('from'))}"> ~ <input type="date" id="ts-to" data-trd="to" value="${esc(v('to'))}"><span class="small">과정</span><input id="ts-course" data-trd="course" value="${esc(v('course'))}" style="width:90px" placeholder="공통"><span class="small">필요</span><input id="ts-need" data-trd="need" type="number" min="0" value="${esc(v('need'))}" style="width:70px"><span class="small">차시 이상</span><button class="btn sm ${dirty?'pri':''}" data-act="trdsave" ${dirty?'':'disabled'}>저장</button>${dirty?'<button class="btn sm" data-act="trdcancel">취소</button><span class="small lv-warn">저장하지 않은 수정이 있습니다</span>':''}</div>`; })()}
     <div class="row" style="gap:8px;align-items:center"><span class="small">미충족 강사</span><span class="st-seg"><button class="${Z.train.mode!=='block'?'on':''}" data-act="tsmode" data-v="warn">경고만 (신청 가능)</button><button class="${Z.train.mode==='block'?'on':''}" data-act="tsmode" data-v="block">주강사 신청 막기</button></span>${qt(['예: 2026년 실적(2026-01-01~2026-12-31)으로 2027년 배치 참여 판단','과정 칸 글자가 연수 이력의 과정에 들어 있으면 인정 (예: 공통)','「주강사 신청 막기」면 미충족 강사는 주강사 신청 불가(서버도 거절)'])}</div>
+    ${trxTypeEditor()}
     <div class="row" style="gap:8px;flex-wrap:wrap"><label class="btn sm" for="trfile">연수 이수 명단 엑셀 업로드</label><input id="trfile" type="file" accept=".xlsx,.xls,.csv" hidden><button class="btn sm" data-act="trtpl">양식 다운로드</button><span class="small muted">열: 이름, 연락처, 연수명, 이수일, 차시, 과정</span></div>
     ${u.trPend?'<div class="small lv-info">연수 이력 미리 보기는 「5 강사 명단」 칸에 있습니다</div>':''}</div></div>
    <details><summary class="small"><b>배점 · 감점 · 등급 기준</b> <span class="muted">경력 ${Z.w.years} · 연수 ${Z.w.train} · 운영 평가 ${Z.w.eval} · 배치 실적 ${Z.w.place} · 분야 ${Z.w.field} · 서류 제출 ${Z.w.docs} · 면접 ${+Z.w.iv||0}</span></summary><div class="stack small" style="gap:8px;margin-top:8px">
@@ -4987,6 +5017,172 @@ function tHead(t){
     <div class="row">${window.ON_PAGES&&window.DOCS_API?'<button class="btn sm pri" data-act="tdocs" title="센터에서 서류 제출을 요청했을 때 강사 서류를 내고 보완합니다">서류 제출</button>':''}<button class="btn sm" data-act="trefresh">새로 고침</button><button class="btn sm" data-act="tlogout">로그아웃</button></div></div>
     <div class="notice small" style="margin:6px 0 0"><b>안내</b> 주강사·보조강사 모두 배치 확정 이후 개인 사정으로 배치를 취소하면 향후 강사 배치에 영향이 있을 수 있습니다. 신청 전에 수업 일정을 꼭 확인해 주세요.</div>`; }
 function tOffBanner(t){ const n=tLive().filter(r=>fi(r)===t.id&&r.status!=='cancel').flatMap(r=>(r.offLog||[]).filter(x=>(r.sc.off||[]).includes(x.d)&&!x.tSeen)).length; return n?`<div class="notice bad row between"><span><b>학교 휴강 알림 ${n}건</b>을 아직 확인하지 않으셨습니다.</span><button class="btn sm pri" data-act="tgo" data-v="tmine">확인하러 가기</button></div>`:''; }
+/* ===== 외부 연수 이수증 =====
+   기준정보 「강사 평가 · 연수」에서 인정 연수 유형(이름 · 과정 · 차시 상한 · 안내)을 정해 두면,
+   강사가 유형을 고르고 연수명 · 이수일 · 차시 · 이수증(사진 · PDF)을 냄 → 운영 담당자가 이수증을 보고 승인(연수 이력에 들어감) 또는 사유를 골라 반려(강사가 고쳐서 다시 냄).
+   서버: teacherTrxSubmit · teacherTrxCancel · adminTrxLoad · adminTrxFile · adminTrxDecide. 기록은 S.trx (관리자: 전체, 강사: 본인 것) */
+const TRX_COURSES = [['공통','공통과정'],['프로그램','프로그램 연수']];
+const TRX_ST = {wait:['확인 중','w'],ok:['승인','ok'],no:['반려','no']};
+const TRX_WHY = ['흐린 사진 · 글씨가 안 보임','차시 불일치','이수일 불일치','인정 유형 아님','본인 이름 불일치','이수증이 아님'];
+const trxTypes = () => (tsSet().trx||[]).filter(x=>x&&x.id&&x.name&&!x.off);
+const trxType = id => (tsSet().trx||[]).find(x=>x.id===id)||null;
+const trxCrs = c => (TRX_COURSES.find(x=>x[0]===c)||[c,c||'공통과정'])[1];
+const trxDt = v => { const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})/); return m?`${+m[1]}. ${+m[2]}. ${+m[3]}.`:''; };
+const trxAt = v => { const m=String(v||'').match(/^\d{4}-(\d{2})-(\d{2})\s+(\d{2}:\d{2})/); return m?`${+m[1]}/${+m[2]} ${m[3]}`:esc(v||''); };
+const trxChip = o => { const s=TRX_ST[o.status]||['',''], tip=o.status==='ok'?'승인되어 연수 이력에 들어갔습니다':''; return `<span class="trxst ${s[1]}"${tip?` title="${tip}"`:''}>${s[0]}</span>`; };
+const trxWait = () => (S.trx||[]).filter(o=>o.status==='wait');
+function trxErr(e){ return String((e&&e.message)||e||'').replace(/^Error:\s*/,''); }
+
+/* ---------- 강사 화면 ---------- */
+function trxMine(t){ return (S.trx||[]).filter(o=>o.tid===t.id).sort((a,b)=>String(b.at||'').localeCompare(String(a.at||''))); }
+function tTrxBox(t){ const TY=trxTypes(); if(!TY.length||!t||t.example) return ''; const L=trxMine(t), F=S.ui.trxF;
+  const row=o=>`<div class="trx-r ${o.status}"><div class="trx-rm"><b>${esc(o.tname||'')}</b><span class="small muted">${esc(o.typeName||'')} · ${trxDt(o.date)} · ${+o.hours||0}차시</span></div>${trxChip(o)}
+    ${o.status==='no'?`<div class="trx-why"><b>반려 사유</b> ${esc(o.why||'')}${o.memo?` · ${esc(o.memo)}`:''}<button class="btn sm pri" data-act="trxre" data-v="${esc(o.id)}">고쳐서 다시 제출</button></div>`:''}
+    ${o.status==='wait'?`<button class="btn sm ghost trx-cx" data-act="trxcx" data-v="${esc(o.id)}">제출 취소</button>`:''}</div>`;
+  return `<div class="trx" id="trx-box"><div class="row between" style="gap:8px;align-items:center"><div><b>외부 연수 이수증</b>${L.filter(o=>o.status==='wait').length?` <span class="trxst w">확인 중 ${L.filter(o=>o.status==='wait').length}건</span>`:''}</div>${F?'':'<button class="btn sm pri" data-act="trxnew">이수증 제출</button>'}</div>
+   <div class="small muted">호서대가 인정한 다른 기관 · 사이트 연수를 이수했다면 이수증을 올려 주세요. 운영 담당자가 확인하면 연수 이력에 들어갑니다.</div>
+   <details class="trx-ty"><summary class="small">인정 연수 유형 ${TY.length}개 보기</summary><ul>${TY.map(x=>`<li><b>${esc(x.name)}</b> <span class="muted">${esc(trxCrs(x.course))}${+x.max?` · 최대 ${+x.max}차시`:''}</span>${x.note?`<div class="small muted">${esc(x.note)}</div>`:''}</li>`).join('')}</ul><div class="small muted">목록에 없는 연수는 인정되지 않습니다.</div></details>
+   ${F?trxForm(F,TY):''}
+   ${L.length?`<div class="trx-l">${L.map(row).join('')}</div>`:''}</div>`; }
+function trxForm(F,TY){ const ty=TY.find(x=>x.id===F.type), today=kstNow().slice(0,10), re=!!F.id;
+  return `<div class="trx-f" role="group" aria-label="이수증 제출">
+   ${re?'<div class="notice small">반려된 제출을 고쳐서 다시 냅니다. 이수증 파일을 바꾸지 않으면 전에 올린 파일로 다시 확인합니다.</div>':''}
+   <label class="f">인정 연수 유형 *<select id="trx-type"><option value="">고르세요</option>${TY.map(x=>`<option value="${esc(x.id)}" ${F.type===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+   ${ty?`<div class="trx-tyi"><span class="trxst ok">${esc(trxCrs(ty.course))}</span>${+ty.max?` <span>최대 <b>${+ty.max}</b>차시까지 인정</span>`:''}${ty.note?`<div class="small muted">${esc(ty.note)}</div>`:''}</div>`:''}
+   <label class="f">연수명 *<input id="trx-tname" value="${esc(F.tname||'')}" placeholder="이수증에 적힌 연수명 그대로" maxlength="80"></label>
+   <div class="trx-2"><label class="f">이수일 *<input id="trx-date" type="date" max="${today}" value="${esc(F.date||'')}"></label><label class="f">차시 *<input id="trx-hours" type="number" inputmode="decimal" min="0.5" step="0.5" ${ty&&+ty.max?`max="${+ty.max}"`:''} value="${esc(F.hours||'')}" placeholder="${ty&&+ty.max?'최대 '+(+ty.max):'예: 15'}"></label></div>
+   <div class="f">이수증 *<label class="trx-up ${F.file?'on':''}" for="trx-file"><input id="trx-file" type="file" accept="image/jpeg,image/png,image/heic,image/webp,.pdf,application/pdf" hidden>
+     <span class="trx-upi" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></span>
+     <span>${F.file?`<b>${esc(F.fname||'이수증')}</b> <span class="muted">· 다른 파일로 바꾸려면 누르세요</span>`:F.reading?'파일을 읽는 중…':re?'새 이수증 올리기 <span class="muted">(바꾸지 않으면 전 파일 그대로)</span>':'사진 또는 PDF 올리기 <span class="muted">(PDF는 3MB 이하)</span>'}</span></label></div>
+   <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-act="trxfx" ${F.busy?'disabled':''}>취소</button><button class="btn pri" data-act="trxgo" ${F.busy||F.reading?'disabled':''}>${F.busy?'<span class="spin" aria-hidden="true"></span> 제출 중…':re?'다시 제출':'제출'}</button></div></div>`; }
+function trxRead(){ const F=S.ui.trxF; if(!F) return; const g=id=>document.getElementById(id);
+  if(g('trx-type')) F.type=g('trx-type').value; if(g('trx-tname')) F.tname=g('trx-tname').value; if(g('trx-date')) F.date=g('trx-date').value; if(g('trx-hours')) F.hours=g('trx-hours').value; }
+/* 사진은 긴 쪽 1800px · JPEG로 줄여서 보냄(휴대폰 사진도 1MB 안팎). PDF는 그대로(3MB 이하) */
+function trxFileRead(file){ return new Promise((ok,no)=>{
+  const isPdf=/pdf$/i.test(file.type)||/\.pdf$/i.test(file.name);
+  if(isPdf){ if(file.size>3*1024*1024) return no(new Error('PDF가 3MB를 넘습니다. 사진으로 찍어 올리거나 용량을 줄여 주세요.')); const r=new FileReader(); r.onload=()=>ok(String(r.result).replace(/^data:[^;]*;/,'data:application/pdf;')); r.onerror=()=>no(new Error('파일을 읽지 못했습니다.')); r.readAsDataURL(file); return; }
+  if(String(file.type||'').toLowerCase().indexOf('image')!==0&&!/\.(jpe?g|png|heic|webp)$/i.test(file.name)) return no(new Error('사진(jpg · png) 또는 PDF만 올릴 수 있습니다.'));
+  const url=URL.createObjectURL(file), im=new Image();
+  im.onload=()=>{ const k=Math.min(1,1800/Math.max(im.naturalWidth,im.naturalHeight)), c=document.createElement('canvas'); c.width=Math.round(im.naturalWidth*k); c.height=Math.round(im.naturalHeight*k);
+    const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg',0.85)); };
+  im.onerror=()=>{ URL.revokeObjectURL(url); no(new Error('이 사진 형식은 열 수 없습니다. jpg · png로 올려 주세요.')); };
+  im.src=url; }); }
+document.addEventListener('change',e=>{ const t=e.target; if(!t||!S||!S.ui) return;
+  if(t.id==='trx-type'){ trxRead(); render(); return; }
+  if(t.id==='trx-file'&&t.files&&t.files[0]){ const F=S.ui.trxF; if(!F) return; trxRead(); const f=t.files[0]; F.reading=true; render();
+    trxFileRead(f).then(d=>{ F.file=d; F.fname=f.name; F.reading=false; render(); }).catch(err=>{ F.reading=false; render(); toast(trxErr(err)); }); return; }
+  if(t.dataset&&t.dataset.trxh!=null){ const U=S.ui; U.trxH={...(U.trxH||{}),[t.dataset.trxh]:t.value}; return; }
+  if(t.dataset&&t.dataset.trxsel!=null){ const U=S.ui; U.trxSel={...(U.trxSel||{}),[t.dataset.trxsel]:t.checked}; render(); return; }
+  if(t.id==='trx-all'){ const U=S.ui, L=trxShown().filter(o=>o.status==='wait'); U.trxSel={...(U.trxSel||{})}; L.forEach(o=>{ U.trxSel[o.id]=t.checked; }); render(); return; }
+  if(t.dataset&&t.dataset.trxtyoff!=null){ const x=(S.ui.trxTy||[])[+t.dataset.trxtyoff]; if(x) x.off=t.checked; return; }
+  if(t.dataset&&t.dataset.trxty!=null){ const D=S.ui.trxTy; if(!D) return; const i=+t.dataset.trxty, k=t.dataset.k; if(D[i]) D[i][k]=t.value; return; }
+});
+/* 강사 쪽 서버 호출: App.html 의 window.trxTCall (토큰을 붙여 부르고 받은 자료로 화면을 다시 그림) */
+function trxTRun(fn,...args){ if(typeof window.trxTCall!=='function') return Promise.reject(new Error('지금은 제출할 수 없습니다. 새로 고침해 주세요.')); return window.trxTCall(fn,...args); }
+
+/* ---------- 기준정보 · 인정 연수 유형 ---------- */
+function trxTypeEditor(){ const U=S.ui, D=U.trxTy, L=D||(tsSet().trx||[]), ed=!!D;
+  const head=`<div class="row between" style="gap:8px;align-items:center"><span class="small"><b>인정 외부 연수 유형</b> <span class="muted">${trxTypes().length}개 · 강사가 이 유형만 골라 이수증을 냅니다</span></span>${ed?'':`<button class="btn sm" data-act="trxtyed">${L.length?'유형 수정':'유형 추가'}</button>`}</div>`;
+  if(!ed) return `<div class="trx-tyset">${head}${L.length?`<div class="tw"><table class="noenh trx-tyt"><thead><tr><th>유형</th><th>과정</th><th class="num">차시 상한</th><th>강사에게 보이는 안내</th></tr></thead><tbody>${L.map(x=>`<tr class="${x.off?'muted':''}"><td><b>${esc(x.name)}</b>${x.off?' <span class="chip sm">숨김</span>':''}</td><td>${esc(trxCrs(x.course))}</td><td class="num">${+x.max||'-'}</td><td class="small">${esc(x.note||'')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="small muted">아직 정한 유형이 없어 강사 화면에 이수증 제출 칸이 나오지 않습니다.</div>'}</div>`;
+  return `<div class="trx-tyset">${head}<div class="tw"><table class="noenh trx-tyt ed"><thead><tr><th>유형 *</th><th style="width:150px">과정</th><th style="width:96px">차시 상한 *</th><th>강사에게 보이는 안내</th><th style="width:70px">숨김</th><th style="width:40px"></th></tr></thead><tbody>
+    ${D.map((x,i)=>`<tr><td><input data-trxty="${i}" data-k="name" value="${esc(x.name||'')}" placeholder="예: 교육청 직무연수" aria-label="유형 이름"></td><td><select data-trxty="${i}" data-k="course" aria-label="과정">${TRX_COURSES.map(([v,l])=>`<option value="${v}" ${(x.course||'공통')===v?'selected':''}>${l}</option>`).join('')}</select></td><td><input data-trxty="${i}" data-k="max" type="number" min="0.5" step="0.5" value="${esc(x.max||'')}" aria-label="차시 상한"></td><td><input data-trxty="${i}" data-k="note" value="${esc(x.note||'')}" placeholder="예: 교육청 연수원 · 중앙교육연수원 온라인 직무연수" aria-label="안내"></td><td class="c"><input type="checkbox" data-trxtyoff="${i}" ${x.off?'checked':''} aria-label="강사 화면에서 숨김"></td><td><button type="button" class="ivqdelb" data-act="trxtydel" data-i="${i}" title="이 유형 빼기" aria-label="이 유형 빼기">×</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted small">「+ 유형 추가」를 눌러 주세요</td></tr>'}</tbody></table></div>
+    <div class="row between" style="gap:8px"><button class="btn sm" data-act="trxtyadd">+ 유형 추가</button><span class="row" style="gap:6px"><button class="btn sm" data-act="trxtyx">취소</button><button class="btn sm pri" data-act="trxtysave" ${U.trxTyBusy?'disabled':''}>${U.trxTyBusy?'<span class="spin" aria-hidden="true"></span> 저장 중…':'유형 저장'}</button></span></div>
+    <div class="small muted">이미 낸 이수증이 있는 유형은 빼지 말고 「숨김」으로 두세요. 숨긴 유형은 새로 낼 때 고를 수 없습니다.</div></div>`; }
+
+/* ---------- 운영 담당자 · 이수증 확인 ---------- */
+function trxShown(){ const f=S.ui.trxSt||'wait'; return (S.trx||[]).filter(o=>f==='all'||o.status===f).sort((a,b)=>f==='wait'?String(a.at||'').localeCompare(String(b.at||'')):String(b.decAt||b.at||'').localeCompare(String(a.decAt||a.at||''))); }
+const trxSelIds = () => trxShown().filter(o=>o.status==='wait'&&(S.ui.trxSel||{})[o.id]).map(o=>o.id);
+function trxAdminPanel(){ if(S.adminOrg) return ''; const L=S.trx||[]; if(!L.length&&!trxTypes().length) return '';
+  const U=S.ui, f=U.trxSt||'wait', shown=trxShown(), sel=trxSelIds(), n=k=>L.filter(o=>k==='all'||o.status===k).length, nw=n('wait');
+  const chip=(k,l)=>`<button class="stage ${f===k?'on':''}" data-act="trxst" data-v="${k}"><div class="n">${n(k)}</div><div class="l">${l}</div></button>`;
+  const allOn=shown.some(o=>o.status==='wait')&&shown.filter(o=>o.status==='wait').every(o=>(U.trxSel||{})[o.id]);
+  const row=o=>{ const w=o.status==='wait', ty=trxType(o.type), mx=ty&&+ty.max, hv=(U.trxH||{})[o.id]!=null?U.trxH[o.id]:o.hours;
+    return `<tr class="${w&&(U.trxSel||{})[o.id]?'sel':''}">${f==='wait'?`<td class="c">${w?`<input type="checkbox" data-trxsel="${esc(o.id)}" ${(U.trxSel||{})[o.id]?'checked':''} aria-label="${esc(o.name)} 선택">`:''}</td>`:''}
+     <td><b>${esc(o.name||'')}</b></td><td class="small">${esc(o.typeName||'')}<div class="muted">${esc(trxCrs(o.course))}</div></td><td>${esc(o.tname||'')}${(o.hist||[]).length?` <span class="chip sm" title="${esc((o.hist||[]).map(h=>'반려: '+(h.why||'')).join('\n'))}">다시 제출</span>`:''}</td><td class="mono nowrap">${trxDt(o.date)}</td>
+     <td class="num">${w?`<input class="trx-h" type="number" min="0.5" step="0.5" ${mx?`max="${mx}"`:''} data-trxh="${esc(o.id)}" value="${esc(hv)}" aria-label="${esc(o.name)} 인정 차시" title="이수증과 다르면 고쳐서 승인하세요">`:+o.hours||0}</td>
+     <td class="small nowrap">${trxAt(o.at)}</td>
+     <td>${trxChip(o)}${o.status==='no'?`<div class="small muted">${esc(o.why||'')}${o.memo?' · '+esc(o.memo):''}</div>`:''}${o.decAt?`<div class="small muted">${trxAt(o.decAt)} ${esc(o.decBy||'')}</div>`:''}</td>
+     <td><button class="btn sm${w?' pri':''}" data-act="trxview" data-v="${esc(o.id)}">이수증 보기</button></td></tr>`; };
+  return `<div class="panel stack trxadm" id="trx-adm"><div class="row between" style="gap:8px;align-items:center;flex-wrap:wrap"><div class="row" style="gap:6px;align-items:center"><h3>외부 연수 이수증 확인</h3>${nw?`<span class="trxst w">확인 대기 ${nw}건</span>`:''}${qt(['강사가 낸 다른 기관 · 사이트 연수 이수증','「이수증 보기」에서 보고 승인 · 반려(창 안에서 다음 건으로 넘어감)','승인하면 그 강사 연수 이력에 바로 들어가고 점수 · 연수 요건에 반영','반려하면 강사 화면에 사유가 보이고, 강사가 고쳐서 다시 낼 수 있음','인정 유형은 기준정보 「강사 평가 · 연수」에서 정함'])}</div><button class="btn sm" data-act="trxload" ${U.trxLoading?'disabled':''}>${U.trxLoading?'불러오는 중…':'새로 고침'}</button></div>
+   <div class="pipe">${chip('wait','확인 대기')}${chip('ok','승인')}${chip('no','반려')}${chip('all','전체')}</div>
+   ${shown.length?`<div class="tw"><table class="noenh trx-t"><thead><tr>${f==='wait'?`<th class="c" style="width:34px"><input type="checkbox" id="trx-all" ${allOn?'checked':''} aria-label="모두 선택"></th>`:''}<th>강사</th><th>유형</th><th>연수명</th><th>이수일</th><th class="num">차시</th><th>제출</th><th>상태</th><th></th></tr></thead><tbody>${shown.map(row).join('')}</tbody></table></div>`:`<div class="small muted">${f==='wait'?'확인할 이수증이 없습니다.':'해당하는 제출이 없습니다.'}</div>`}
+   ${f==='wait'&&shown.length?`<div class="row" style="justify-content:flex-end;gap:8px"><button class="btn sm" data-act="trxrej" ${sel.length?'':'disabled'}>선택한 ${sel.length}건 반려</button><button class="btn sm pri" data-act="trxok" ${sel.length&&!U.trxBusy?'':'disabled'}>${U.trxBusy==='ok'?'<span class="spin" aria-hidden="true"></span> 승인 중…':`선택한 ${sel.length}건 승인`}</button></div>`:''}
+   ${U.trxRej&&!U.trxView?trxRejForm(U.trxRej):''}
+   ${U.trxView?trxViewer(U.trxView):''}</div>`; }
+function trxRejForm(R){ const U=S.ui, L=(S.trx||[]).filter(o=>R.ids.includes(o.id));
+  return `<div class="ov ivqov" data-act="trxrejx"><div class="ivqdm" role="dialog" aria-modal="true" aria-label="이수증 반려"><div><b>이수증 반려 · ${L.length}건</b><div class="small muted">${L.map(o=>esc(o.name+' · '+o.tname)).join('<br>')}</div></div>
+   <div class="stack" style="gap:6px"><div class="small"><b>반려 사유 *</b></div><div class="trx-why-c">${TRX_WHY.map(w=>`<button type="button" class="${R.why===w?'on':''}" data-act="trxwhy" data-v="${esc(w)}">${esc(w)}</button>`).join('')}</div>
+    <label class="f small">강사에게 덧붙일 말 <input id="trx-memo" value="${esc(R.memo||'')}" maxlength="200" placeholder="예: 이수증에는 8차시로 적혀 있습니다"></label></div>
+   <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-act="trxrejx">취소</button><button class="btn danger" data-act="trxrejgo" ${R.why&&!U.trxBusy?'':'disabled'}>${U.trxBusy==='no'?'<span class="spin" aria-hidden="true"></span> 반려 중…':'반려'}</button></div></div></div>`; }
+const TRX_FILES = new Map();
+function trxViewer(V){ const o=(S.trx||[]).find(x=>x.id===V.id); if(!o) return ''; const U=S.ui, w=o.status==='wait', F=TRX_FILES.get(o.id), wl=trxShown().filter(x=>x.status==='wait'), i=wl.findIndex(x=>x.id===o.id), ty=trxType(o.type), hv=(U.trxH||{})[o.id]!=null?U.trxH[o.id]:o.hours;
+  const doc=!F?'<div class="trxv-ld"><span class="spin" aria-hidden="true"></span> 이수증을 불러오는 중…</div>':F.err?`<div class="trxv-ld lv-crit">${esc(F.err)}</div>`:/pdf/.test(F.mime)?`<iframe class="trxv-doc" src="${F.url}" title="이수증 PDF"></iframe>`:`<img class="trxv-doc" src="${F.url}" alt="${esc(o.name)} 이수증">`;
+  return `<div class="ov ivqov" data-act="trxviewx"><div class="ivqdm trxv" role="dialog" aria-modal="true" aria-label="이수증 보기">
+   <div class="row between" style="gap:8px;align-items:flex-start"><div><b>${esc(o.name)} · ${esc(o.tname)}</b><div class="small muted">${esc(o.typeName||'')} · ${esc(trxCrs(o.course))} · 이수일 ${trxDt(o.date)}${ty&&+ty.max?` · 상한 ${+ty.max}차시`:''}</div></div><div class="row" style="gap:6px">${w&&wl.length>1?`<span class="small muted">${i+1} / ${wl.length}</span>`:''}${F&&F.url?`<a class="btn sm" href="${F.url}" target="_blank" rel="noopener" download="${esc(F.name||'이수증')}">새 창</a>`:''}<button class="btn sm" data-act="trxviewx" aria-label="닫기">닫기</button></div></div>
+   <div class="trxv-in">${doc}</div>
+   <div class="row between" style="gap:8px;align-items:center;flex-wrap:wrap"><div>${w?`<label class="row small" style="gap:6px">인정 차시 <input class="trx-h" type="number" min="0.5" step="0.5" ${ty&&+ty.max?`max="${+ty.max}"`:''} data-trxh="${esc(o.id)}" value="${esc(hv)}" aria-label="인정 차시"> <span class="muted">강사 입력 ${+o.hours||0}차시</span></label>`:trxChip(o)}</div>
+    ${w?`<div class="row" style="gap:8px"><button class="btn" data-act="trxrej1" data-v="${esc(o.id)}">반려</button><button class="btn pri" data-act="trxok1" data-v="${esc(o.id)}" ${U.trxBusy?'disabled':''}>${U.trxBusy==='ok'?'<span class="spin" aria-hidden="true"></span> 승인 중…':`승인${wl.length>1?' · 다음':''}`}</button></div>`:''}</div>
+   ${U.trxRej?trxRejInline(U.trxRej):''}</div></div>`; }
+function trxRejInline(R){ const U=S.ui; return `<div class="trx-rejin stack" style="gap:6px"><div class="small"><b>반려 사유 *</b></div><div class="trx-why-c">${TRX_WHY.map(w=>`<button type="button" class="${R.why===w?'on':''}" data-act="trxwhy" data-v="${esc(w)}">${esc(w)}</button>`).join('')}</div>
+   <label class="f small">강사에게 덧붙일 말 <input id="trx-memo" value="${esc(R.memo||'')}" maxlength="200" placeholder="예: 이수증에는 8차시로 적혀 있습니다"></label>
+   <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn sm" data-act="trxrejx">반려 취소</button><button class="btn sm danger" data-act="trxrejgo" ${R.why&&!U.trxBusy?'':'disabled'}>${U.trxBusy==='no'?'<span class="spin" aria-hidden="true"></span> 반려 중…':'반려'}</button></div></div>`; }
+function trxFileLoad(id){ if(TRX_FILES.has(id)) return; TRX_FILES.set(id,null);
+  run('adminTrxFile',ADMIN_KEY,id).then(d=>{ try{ const b=atob(String(d.data).split(',')[1]), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); const bl=new Blob([u],{type:d.mime}); TRX_FILES.set(id,{url:URL.createObjectURL(bl),mime:d.mime,name:d.name}); }catch(e){ TRX_FILES.set(id,{err:'이수증을 열지 못했습니다.'}); } render(); })
+   .catch(e=>{ TRX_FILES.set(id,{err:trxErr(e)}); render(); }); }
+function trxLoad(){ const U=S.ui; U.trxLoading=true; return run('adminTrxLoad',ADMIN_KEY).then(d=>{ S.trx=d.list||[]; U.trxLoading=false; render(); }).catch(e=>{ U.trxLoading=false; render(); toast('불러오지 못했습니다: '+trxErr(e)); }); }
+function trxDecide(ids,act,why,memo){ const U=S.ui, H={}; ids.forEach(id=>{ const v=(U.trxH||{})[id]; if(v!=null&&v!=='') H[id]=+v; });
+  if(act==='ok'){ for(const id of ids){ const o=(S.trx||[]).find(x=>x.id===id), ty=o&&trxType(o.type), h=H[id]!=null?H[id]:+(o&&o.hours); if(!(h>0)){ toast(`${o?o.name:''} 인정 차시를 확인해 주세요`); return Promise.resolve(false); } if(ty&&+ty.max&&h>+ty.max){ toast(`${o.name} · ${ty.name} 유형은 최대 ${+ty.max}차시입니다`); return Promise.resolve(false); } } }
+  U.trxBusy=act; render();
+  return run('adminTrxDecide',ADMIN_KEY,ids,act,why||'',memo||'',H).then(d=>{ S.trx=d.list||S.trx; if(d.insts&&d.insts.length&&typeof ivMergeInsts==='function') ivMergeInsts(d.insts);
+    U.trxBusy=''; ids.forEach(id=>{ if(U.trxSel) delete U.trxSel[id]; if(U.trxH) delete U.trxH[id]; }); toast(act==='ok'?`${d.n}건 승인 · 연수 이력에 넣었습니다`:`${d.n}건 반려했습니다 · 강사 화면에 사유가 보입니다`); render(); return true; })
+   .catch(e=>{ U.trxBusy=''; render(); toast((act==='ok'?'승인':'반려')+'하지 못했습니다: '+trxErr(e)); return false; }); }
+/* 보기 창: 승인 · 반려 뒤 다음 확인 대기 건으로 */
+function trxNext(id){ const wl=trxShown().filter(x=>x.status==='wait'), U=S.ui; const nx=wl.find(x=>x.id!==id); if(nx){ U.trxView={id:nx.id}; trxFileLoad(nx.id); } else { U.trxView=null; toast('확인할 이수증을 모두 처리했습니다'); } render(); }
+
+function trxAct(a,el){ const U=S.ui;
+  switch(a){
+    /* 강사 */
+    case 'trxnew': U.trxF={type:'',tname:'',date:'',hours:''}; setTimeout(()=>{ const b=document.getElementById('trx-box'); if(b) b.scrollIntoView({block:'nearest',behavior:'smooth'}); },30); return true;
+    case 'trxre': { const t=S.instructors.find(x=>x.id===U.tAuth), o=t&&trxMine(t).find(x=>x.id===el.dataset.v); if(!o) return false; U.trxF={id:o.id,type:o.type,tname:o.tname,date:o.date,hours:String(o.hours||'')}; return true; }
+    case 'trxfx': { trxRead(); const F=U.trxF; if(F&&(F.file||F.tname||F.hours)&&!confirm('적던 내용을 지우고 닫을까요?')) return false; U.trxF=null; return true; }
+    case 'trxgo': { trxRead(); const F=U.trxF; if(!F||F.busy) return false; const ty=trxType(F.type), h=+F.hours;
+      if(!ty) { toast('인정 연수 유형을 골라 주세요'); return false; } if(!String(F.tname||'').trim()){ toast('연수명을 이수증에 적힌 대로 입력해 주세요'); return false; }
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(F.date||'')||F.date>kstNow().slice(0,10)){ toast('이수일을 확인해 주세요'); return false; }
+      if(!(h>0)||Math.round(h*2)!==h*2){ toast('차시를 숫자로 입력해 주세요 (0.5 단위)'); return false; } if(+ty.max&&h>+ty.max){ toast(`${ty.name} 유형은 최대 ${+ty.max}차시까지 인정됩니다`); return false; }
+      if(!F.file&&!F.id){ toast('이수증 파일을 올려 주세요'); return false; }
+      F.busy=true; render();
+      trxTRun('teacherTrxSubmit',{id:F.id||'',type:F.type,tname:F.tname.trim(),date:F.date,hours:h,file:F.file||'',fname:F.fname||''}).then(()=>{ S.ui.trxF=null; render(); toast(F.id?'다시 제출했습니다. 운영 담당자가 확인하면 연수 이력에 들어갑니다':'제출했습니다. 운영 담당자가 확인하면 연수 이력에 들어갑니다'); })
+       .catch(e=>{ if(S.ui.trxF) S.ui.trxF.busy=false; render(); toast(trxErr(e)); }); return true; }
+    case 'trxcx': { if(!confirm('이 이수증 제출을 취소할까요? 취소하면 확인 목록에서 빠집니다.')) return false; el.disabled=true;
+      trxTRun('teacherTrxCancel',el.dataset.v).then(()=>toast('제출을 취소했습니다')).catch(e=>{ el.disabled=false; toast(trxErr(e)); }); return false; }
+    /* 기준정보 · 유형 */
+    case 'trxtyed': U.trxTy=(tsSet().trx||[]).map(x=>({...x})); if(!U.trxTy.length) U.trxTy.push({id:'ty'+Date.now().toString(36),name:'',course:'공통',max:'',note:''}); return true;
+    case 'trxtyadd': U.trxTy=(U.trxTy||[]).concat([{id:'ty'+Date.now().toString(36),name:'',course:'공통',max:'',note:''}]); return true;
+    case 'trxtydel': { const i=+el.dataset.i, x=(U.trxTy||[])[i]; if(!x) return false; const used=(S.trx||[]).some(o=>o.type===x.id);
+      if(used){ toast('이 유형으로 낸 이수증이 있어 뺄 수 없습니다. 「숨김」으로 두세요'); return false; }
+      if((x.name||x.max||x.note)&&!confirm(`「${x.name||'이름 없는 유형'}」 유형을 뺄까요?`)) return false; U.trxTy.splice(i,1); return true; }
+    case 'trxtyx': { const cur=JSON.stringify(tsSet().trx||[]), dr=JSON.stringify((U.trxTy||[]).filter(x=>x.name||x.max||x.note)); if(cur!==dr&&!confirm('고친 내용을 저장하지 않고 닫을까요?')) return false; U.trxTy=null; return true; }
+    case 'trxtysave': { const L=(U.trxTy||[]).map(x=>({id:x.id,name:String(x.name||'').trim(),course:x.course||'공통',max:+x.max||0,note:String(x.note||'').trim(),...(x.off?{off:true}:{})})).filter(x=>x.name||x.max||x.note);
+      const bad=L.find(x=>!x.name||!(x.max>0)); if(bad){ toast('유형 이름과 차시 상한을 모두 입력해 주세요'); return false; }
+      const nm=L.map(x=>x.name.replace(/\s/g,'')); if(new Set(nm).size!==nm.length){ toast('같은 이름의 유형이 있습니다'); return false; }
+      U.trxTyBusy=true; render(); S.tScore={...tsSet(),trx:L}; save();
+      setTimeout(()=>{ U.trxTyBusy=false; U.trxTy=null; render(); toast(`인정 연수 유형 ${L.filter(x=>!x.off).length}개를 저장했습니다`); },500); return false; }
+    /* 운영 담당자 · 확인 */
+    case 'trxst': U.trxSt=el.dataset.v; return true;
+    case 'trxload': TRX_FILES.clear(); trxLoad(); return true;
+    case 'trxview': U.trxView={id:el.dataset.v}; U.trxRej=null; trxFileLoad(el.dataset.v); return true;
+    case 'trxviewx': if(U.trxBusy) return false; U.trxView=null; U.trxRej=null; return true;
+    case 'trxok': { const ids=trxSelIds(); if(!ids.length) return false; if(!confirm(`선택한 ${ids.length}건을 승인할까요?\n승인하면 강사 연수 이력에 바로 들어갑니다.`)) return false; trxDecide(ids,'ok'); return false; }
+    case 'trxok1': { const id=el.dataset.v; if(!confirm('이 이수증을 승인할까요?\n승인하면 강사 연수 이력에 바로 들어갑니다.')) return false; trxDecide([id],'ok').then(ok=>{ if(ok) trxNext(id); }); return false; }
+    case 'trxrej': { const ids=trxSelIds(); if(!ids.length) return false; U.trxRej={ids,why:'',memo:''}; return true; }
+    case 'trxrej1': U.trxRej={ids:[el.dataset.v],why:'',memo:''}; return true;
+    case 'trxwhy': { const R=U.trxRej; if(!R) return false; const m=document.getElementById('trx-memo'); if(m) R.memo=m.value; R.why=el.dataset.v; return true; }
+    case 'trxrejx': { if(U.trxBusy) return false; U.trxRej=null; return true; }
+    case 'trxrejgo': { const R=U.trxRej; if(!R||!R.why) return false; const m=document.getElementById('trx-memo'); if(m) R.memo=m.value.trim();
+      if(!confirm(`${R.ids.length}건을 「${R.why}」 사유로 반려할까요?`)) return false; const inV=!!U.trxView, one=R.ids[0];
+      trxDecide(R.ids,'no',R.why,R.memo).then(ok=>{ if(!ok) return; U.trxRej=null; if(inV) trxNext(one); else render(); }); return false; }
+  }
+}
 /* ---------- 사전·사후 검사 짝짓기 ----------
    사전 · 사후 응답 엑셀(구글폼 내려받기 · 스캔 판독본)을 올리면 학생별로 짝을 짓고 변화 분석 엑셀을 만듭니다.
    자동 짝: 같은 분야 · 학교 · 프로그램 · 이름(앞 두 글자)이 사전과 사후에 한 명씩만 있을 때.
@@ -5297,7 +5493,7 @@ function viewTeacher(){
     <li class="on"><div><b><span class="tno">1</span>수업 선택 · 신청</b><span>${canApplyNow()?`지금 신청할 수 있는 수업 ${can}개${all.length!==can?` · 모집 중 ${all.length}개`:''}`:`${applyState().st==='before'?'신청 기간 전':'신청 마감'} · 모집 수업 ${all.length}개`}</span></div></li>
     <li><button data-act="tgo" data-v="tmine"><b><span class="tno">2</span>결과 기다리는 중</b><span>${waiting}개 · 내 신청 보기 ›</span></button></li>
     <li><button data-act="tgo" data-v="tmine"><b><span class="tno">3</span>배정 확정 · 수업 일정</b><span>${assigned.length}개 · 일정 보기 ›</span></button></li></ol>`;
-  if(!all.length) return `<div class="stack tpage ${tMulti()?bzCls(curBiz()):''}">${tHead(t)}${tAckBanner(t)}${tBizTabs(t)}${tIvBanner(t)}${tOffBanner(t)}${flow}${tTrainBanner(t)}
+  if(!all.length) return `<div class="stack tpage ${tMulti()?bzCls(curBiz()):''}">${tHead(t)}${tAckBanner(t)}${tBizTabs(t)}${tIvBanner(t)}${tOffBanner(t)}${flow}${tTrainBanner(t)}${tTrxBox(t)}
    <div class="panel stack"><b>지금 모집 중인 수업이 없습니다.</b>${applied.length||assigned.length?'<div><button class="btn sm" data-act="tgo" data-v="tmine">내 신청 · 일정 보기</button></div>':''}</div></div>`;
   return `<div class="stack tpage ${tMulti()?bzCls(curBiz()):''}">
    ${tHead(t)}
@@ -5306,7 +5502,7 @@ function viewTeacher(){
    ${flow}
    ${tApplyBanner()}
    ${tDocsNotice(false)}
-   ${tTrainBanner(t)}
+   ${tTrainBanner(t)}${tTrxBox(t)}
    ${tIvBanner(t)}${tOffBanner(t)}
    <div class="hintbar">ⓘ <b>신청 방법</b> · 「자세히 · 신청」 → 수업일 확인 체크 → 「신청」 ${qt(['학교 이름을 눌러도 수업 정보가 열림','수업일에 모두 참여할 수 있어야 신청 가능','결과는 「내 신청 · 일정」에서 확인'])}</div>
    <div class="panel tbar2" aria-label="수업 찾기 조건">
@@ -5661,7 +5857,8 @@ function setupTabs(html){ const parts=html.split(/<!--§(\w+)-->/), head=parts[0
   Object.keys(sec).forEach(k=>{ sec[k]=sec[k].replace(/<span class="stepno">\d+<\/span>/g,''); });
   const grouped=new Set(SET_GROUPS.flatMap(g=>g[1]));
   const extra=SET_TABS.map(([k])=>k).filter(k=>k!=='all'&&!grouped.has(k)&&has(k));
-  const btn=k=>`<button type="button" role="tab" aria-selected="${cur===k}" class="${cur===k?'on':''}" data-act="settab" data-v="${k}">${lmIcon(k)}${esc(lab[k]||k)}</button>`;
+  const bdg={inst:S.adminOrg?0:(S.trx||[]).filter(o=>o.status==='wait').length};
+  const btn=k=>`<button type="button" role="tab" aria-selected="${cur===k}" class="${cur===k?'on':''}" data-act="settab" data-v="${k}">${lmIcon(k)}${esc(lab[k]||k)}${bdg[k]?` <span class="trxst w" title="외부 연수 이수증 확인 대기">${bdg[k]}</span>`:''}</button>`;
   const menu=`<nav class="lmenu" aria-label="기준정보 메뉴">${SET_GROUPS.map(([g,ks])=>{ const v=ks.filter(has); return v.length?`<div class="lg">${esc(g)}</div>${v.map(btn).join('')}`:''; }).join('')}${extra.length?`<div class="lg">기타</div>${extra.map(btn).join('')}`:''}</nav>`;
   const grp=(SET_GROUPS.find(g=>g[1].includes(cur))||['기준정보'])[0];
   const body=cur==='all'?SET_TABS.map(([k])=>k).filter(k=>sec[k]).concat(order.filter(k=>!SET_TABS.some(([x])=>x===k))).map(k=>sec[k]).join(''):sec[cur];
@@ -5746,6 +5943,7 @@ function viewSetupAll(){
    <div class="row">${S.holidays.slice().sort().map(d=>`<span class="chip mono">${ymd(d)} <button class="btn sm" style="padding:0 5px;border:0" data-act="delhol" data-d="${d}" aria-label="${d} 삭제">×</button></span>`).join('')}
     <input type="date" id="newhol" aria-label="추가할 날짜"><button class="btn sm" data-act="addhol">추가</button></div></div>
   <!--§inst-->
+  ${trxAdminPanel()}
   <div class="panel stack"><div class="row" style="gap:6px;align-items:center"><h3><span class="stepno">5</span>강사 명단 ${S.instructors.some(t=>t.example)?'<span class="ex">예시 포함</span>':''}</h3>${qt(['선발된 강사 명단','강사 로그인 때 이름·연락처를 이 명단과 맞춰 봄','명단에 없으면 신청 불가, 강사 모집 신청 링크 안내'])}</div>
    <div class="row"><label class="btn" for="idb">인력 명단 업로드 (.xlsx, .csv)</label><input id="idb" type="file" accept=".xlsx,.xls,.csv" hidden><button class="btn" data-act="idbtpl">명단 양식 다운로드</button><label class="btn" for="vmf" title="업체 등 다른 명단을 올려 지금 명단과 맞춰 보고 소속을 붙입니다">명단 대조 · 소속 붙이기</label><input id="vmf" type="file" accept=".xlsx,.xls,.csv" hidden><label class="btn pri" for="trfile2">연수 이력 엑셀 업로드</label><input id="trfile2" type="file" accept=".xlsx,.xls,.csv" hidden><button class="btn" data-act="trtpl">연수 양식</button><span class="small muted" id="idbmsg">양식 열: 이름, 연락처, 이메일, 지역, 분야, 비고(특이사항) · 이름과 연락처는 필수, 분야가 여러 개면 쉼표로 구분 · 비고는 운영기관만 봅니다</span></div>
    <div class="small"><span class="muted">분야 → 배치 가능 프로그램:</span> ${[...myFieldMap()].map(([f,ps])=>`<span class="chip">${esc(f)}</span> ${ps.map(p=>esc(p.name)).join(', ')}`).join(' &nbsp;')}</div>
@@ -11176,6 +11374,7 @@ document.addEventListener('click',async e=>{
   { const ca=csAct(a,el); if(ca===false) return; if(ca===true){ csNeedR=false; render(); return; } }
   { const ma=mwAct(a,el); if(ma===false) return; if(ma===true){ render(); return; } }
   { const ia=ivAct(a,el); if(ia===false) return; if(ia===true){ render(); return; } }
+  { const tx=trxAct(a,el); if(tx===false) return; if(tx===true){ render(); return; } }
   { const it=ivTAct(a,el); if(it===false) return; if(it===true){ render(); return; } }
   { const iq=ivqAct(a,el); if(iq===false) return; if(iq===true){ render(); return; } }
   if(S.ui.role==='admin'){ const iqa=ivqAdmAct(a,el); if(iqa===false) return; if(iqa===true){ render(); return; } }
@@ -12169,6 +12368,7 @@ window.addEventListener('click', e => {
 }, true);
 window.addEventListener('change', e => {
   const t = e.target; if (XL_OK() || !t || t.type !== 'file' || !t.files || !t.files.length) return;
+  if (t.accept && !/xls|csv/i.test(t.accept)) return; /* 사진 · PDF · 한글 파일은 엑셀 기능이 필요 없음 */
   e.stopImmediatePropagation();
   if (typeof toast === 'function') toast('엑셀 기능을 불러오는 중입니다…');
   loadXL().then(() => t.dispatchEvent(new Event('change', { bubbles: true }))).catch(err => toast(err.message));
@@ -12301,6 +12501,7 @@ function aUse(d, keepUi) {
   if (prevS) Object.keys(prevS).forEach(k => { if (k !== 'ui' && !(k in S) && prevS[k] != null) S[k] = prevS[k]; });
   S.serverVer = d.serverVer || '';
   S.plans = d.plans || (prevS && prevS.plans) || [];
+  S.trx = d.trx || (prevS && prevS.trx) || [];
   S.inqs = d.inqs || (prevS && prevS.inqs) || {};
   S.planCfg = set.planCfg || {};
   MY_ORG = S.adminOrg || '호서대학교';
@@ -12748,6 +12949,7 @@ function tUse(p) {
   S = { ...base(p.settings), rows: p.rows || [], contacts: p.contacts || {}, instructors: p.instructors || [], ctxSeason: p.ctxSeason || '', bizInfo: p.bizInfo || [], orgCt: p.orgCt || {},
     ui: { ...keep, role: 'teacher', view: keep.view || 'teacher', tAuth: p.me.id, teacher: p.me.id } };
   S.iv = p.iv || null;
+  S.trx = p.trx || [];
   /* 공지 주소(?b=사업)로 들어오면 그 사업 탭으로 바로 */
   if (!S.ui.tBiz && BIZ && (S.bizInfo || []).some(b => b.k === BIZ)) S.ui.tBiz = BIZ;
 }
@@ -12763,6 +12965,7 @@ function teacherOut(msg) {
   const keepName = S.ui && S.ui.tlName, keepPhone = S.ui && S.ui.tlPhone;
   S.ui = { role: 'teacher', view: 'teacher', tlName: keepName, tlPhone: keepPhone, tBiz: BIZ || undefined }; S.rows = []; S.instructors = []; render(); if (msg) toast(msg);
 }
+window.trxTCall = (fn, ...args) => run(fn, TK, ...args).then(p => { tUse(p); render(); return p; }).catch(e => { const m = errMsg(e); if (/만료/.test(m)) teacherOut(m); throw new Error(m); });
 window.ivTCall = (fn, ...args) => teacherCall(run(fn, TK, ...args), fn === 'teacherIvApply' ? '면접 신청이 접수되었습니다' : '처리했습니다');
 function teacherCall(promise, okMsg) {
   return promise.then(p => { tUse(p); render(); if (okMsg) toast(okMsg); })

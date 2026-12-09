@@ -73,6 +73,7 @@ window.addEventListener('click', e => {
 }, true);
 window.addEventListener('change', e => {
   const t = e.target; if (XL_OK() || !t || t.type !== 'file' || !t.files || !t.files.length) return;
+  if (t.accept && !/xls|csv/i.test(t.accept)) return; /* 사진 · PDF · 한글 파일은 엑셀 기능이 필요 없음 */
   e.stopImmediatePropagation();
   if (typeof toast === 'function') toast('엑셀 기능을 불러오는 중입니다…');
   loadXL().then(() => t.dispatchEvent(new Event('change', { bubbles: true }))).catch(err => toast(err.message));
@@ -205,6 +206,7 @@ function aUse(d, keepUi) {
   if (prevS) Object.keys(prevS).forEach(k => { if (k !== 'ui' && !(k in S) && prevS[k] != null) S[k] = prevS[k]; });
   S.serverVer = d.serverVer || '';
   S.plans = d.plans || (prevS && prevS.plans) || [];
+  S.trx = d.trx || (prevS && prevS.trx) || [];
   S.inqs = d.inqs || (prevS && prevS.inqs) || {};
   S.planCfg = set.planCfg || {};
   MY_ORG = S.adminOrg || '호서대학교';
@@ -652,6 +654,7 @@ function tUse(p) {
   S = { ...base(p.settings), rows: p.rows || [], contacts: p.contacts || {}, instructors: p.instructors || [], ctxSeason: p.ctxSeason || '', bizInfo: p.bizInfo || [], orgCt: p.orgCt || {},
     ui: { ...keep, role: 'teacher', view: keep.view || 'teacher', tAuth: p.me.id, teacher: p.me.id } };
   S.iv = p.iv || null;
+  S.trx = p.trx || [];
   /* 공지 주소(?b=사업)로 들어오면 그 사업 탭으로 바로 */
   if (!S.ui.tBiz && BIZ && (S.bizInfo || []).some(b => b.k === BIZ)) S.ui.tBiz = BIZ;
 }
@@ -667,6 +670,7 @@ function teacherOut(msg) {
   const keepName = S.ui && S.ui.tlName, keepPhone = S.ui && S.ui.tlPhone;
   S.ui = { role: 'teacher', view: 'teacher', tlName: keepName, tlPhone: keepPhone, tBiz: BIZ || undefined }; S.rows = []; S.instructors = []; render(); if (msg) toast(msg);
 }
+window.trxTCall = (fn, ...args) => run(fn, TK, ...args).then(p => { tUse(p); render(); return p; }).catch(e => { const m = errMsg(e); if (/만료/.test(m)) teacherOut(m); throw new Error(m); });
 window.ivTCall = (fn, ...args) => teacherCall(run(fn, TK, ...args), fn === 'teacherIvApply' ? '면접 신청이 접수되었습니다' : '처리했습니다');
 function teacherCall(promise, okMsg) {
   return promise.then(p => { tUse(p); render(); if (okMsg) toast(okMsg); })

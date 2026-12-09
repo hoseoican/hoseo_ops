@@ -141,7 +141,7 @@ function viewTeacherAsst(){ const t=S.instructors.find(x=>x.id===S.ui.tAuth), pa
     <li><button data-act="tgo" data-v="tmine"><b><span class="tno">2</span>결과 기다리는 중</b><span>${A.filter(r=>fa(r)!==t.id&&r.aOpen).length}개 · 내 신청 보기 ›</span></button></li>
     <li><button data-act="tgo" data-v="tmine"><b><span class="tno">3</span>배치 확정 · 일정</b><span>${mine.length}개 · 일정 보기 ›</span></button></li></ol>
    ${tDocsNotice(true)}
-   ${tTrainBanner(t)}
+   ${tTrainBanner(t)}${tTrxBox(t)}
    ${pan||`<div class="panel stack"><b>지금 모집 중인 보조강사 수업이 없습니다.</b></div>`}
    ${tHelp(true)}</div>`; }
 function teacherDenied(){
