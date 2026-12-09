@@ -453,7 +453,7 @@ document.addEventListener('click',async e=>{
       if(yrs!==''&&!/^\d{1,2}$/.test(yrs)){ toast('교육 경력은 숫자로 입력해 주세요'); return; }
       const dup=S.instructors.find(x=>x!==t&&digits(x.phone)===digits(phone)&&nname(x.name)===nname(name)); if(dup){ toast('같은 이름·연락처의 강사가 이미 있습니다'); return; }
       const fs=[...document.querySelectorAll('[data-ief]:checked')].map(x=>x.dataset.ief), keep=(t.progs||[]).filter(k=>prog(k)&&prog(k).org!==MY_ORG);
-      t.name=name; t.phone=phone; t.email=email; Object.assign(t,rgRead('ie')); t.kind=g('ie-kind').value; t.years=yrs===''?'':+yrs; t.note=g('ie-note').value.trim(); t.senior=g('ie-senior').checked;
+      t.name=name; t.phone=phone; t.email=email; Object.assign(t,rgRead('ie')); { const vv=((g('ie-vendor')||{}).value||'').trim(); if(vv) t.vendor=vv; else delete t.vendor; } t.kind=g('ie-kind').value; t.years=yrs===''?'':+yrs; t.note=g('ie-note').value.trim(); t.senior=g('ie-senior').checked;
       t.fields=fs; t.progs=[...new Set([...keep,...fs.flatMap(f=>progsOfField(f).map(p=>p.key))])]; if(t.fieldsSelf) t.fieldsReviewed=true; delete t.example;
       S.ui.iEdit=''; toast(`${name} 강사 정보를 저장했습니다`); break; }
     case 'iedelask': S.ui.iDelAsk=el.dataset.t; break;
@@ -635,6 +635,13 @@ document.addEventListener('click',async e=>{
         if(ex){ Object.assign(ex,{name:x.name,email:x.email||ex.email,region:x.region||ex.region,progs:x.progs.length?x.progs:ex.progs,fields:(x.fields||[]).length?x.fields:(ex.fields||[]),senior:x.senior||ex.senior,note:x.note||ex.note||''}); if(role==='main'&&ex.asstOnly) delete ex.asstOnly; else if(role==='asst'&&!ex.asstOnly) keep++; upd++; }
         else { S.instructors.push({id:'t'+Date.now().toString(36)+add,...x,...(role==='asst'?{asstOnly:true,src:'관리자 일괄 등록',joinedAt:now()}:{})}); add++; } });
       S.ui.idbPending=null; S.ui.idbDef=''; toast(`인력 ${add}명 추가${upd?`, ${upd}명 갱신`:''}${keep?` · 이미 주강사인 ${keep}명은 주강사로 둠`:''}`); break; }
+    case 'vmx': if(!confirm('명단 대조를 닫을까요? 고른 내용은 저장되지 않습니다.')) return; S.ui.vm=null; break;
+    case 'vmgo': { const V=S.ui.vm; if(!V) return; V.val=((document.getElementById('vm-val')||{}).value||'').trim(); if(!V.val){ toast('붙일 소속 업체 이름을 적어 주세요'); render(); return; }
+      const L=V.rows.filter(r=>r.m!=='none'&&r.ok&&r.tid), A=V.rows.filter(r=>r.m==='none'&&r.add&&digits(r.phone).length>=9), ch=L.filter(r=>{ const t=S.instructors.find(x=>x.id===r.tid); return t&&t.vendor&&t.vendor!==V.val; }).length;
+      if(!confirm(`${L.length}명에게 소속 「${V.val}」을(를) 붙이고${A.length?` ${A.length}명을 새로 추가하고`:''} 저장할까요?${ch?`\n이 중 ${ch}명은 다른 소속이 있어 새 소속으로 바뀝니다.`:''}`)) return;
+      L.forEach(r=>{ const t=S.instructors.find(x=>x.id===r.tid); if(t) t.vendor=V.val; });
+      A.forEach((r,k)=>S.instructors.push({id:'t'+Date.now().toString(36)+k,name:r.name,phone:r.phone,email:'',region:'',fields:[],progs:[],senior:false,note:'',vendor:V.val,...(r.add==='asst'?{asstOnly:true,src:'명단 대조로 추가',joinedAt:now()}:{src:'명단 대조로 추가'})}));
+      S.ui.vm=null; S.ui.if={...(S.ui.if||{}),vendor:V.val}; toast(`${L.length}명 소속 「${vendorShort(V.val)}」${A.length?` · ${A.length}명 추가`:''} · 저장 중…`); break; }
     case 'addinst': { const name=document.getElementById('ni-name').value.trim(), fields=[...document.querySelectorAll('[data-nf]:checked')].map(x=>x.dataset.nf), progs=[...new Set(fields.flatMap(f=>progsOfField(f).map(p=>p.key)))], asst=(document.getElementById('ni-role')||{}).value==='asst';
       if(!name){ toast('이름을 적어 주세요'); return; } if(!asst&&!fields.length){ toast('주강사는 분야를 하나 이상 골라 주세요'); return; }
       const phone=document.getElementById('ni-phone').value.trim(); if(digits(phone).length<9){ toast('연락처를 입력해 주세요'); return; } if(S.instructors.some(x=>digits(x.phone)===digits(phone))){ toast('같은 연락처의 강사가 이미 있습니다'); return; }
@@ -889,8 +896,10 @@ document.addEventListener('change',e=>{
   if(t.id==='spnokakao'){ u.spNoKakao=t.checked; render(); return; }
   if((t.id&&t.id.startsWith('ie-'))||t.dataset.ief!=null) return; /* 강사 수정 칸: 저장 버튼을 누를 때 읽음 */
   if(t.id==='idb-def'){ S.ui.idbDef=t.value; return; }
+  if(t.id==='vm-val'&&S.ui.vm){ S.ui.vm.val=t.value.trim(); return; }
+  if(S.ui.vm&&(t.dataset.vmpick!=null||t.dataset.vmadd!=null||t.dataset.vmok!=null)){ const r=S.ui.vm.rows[+(t.dataset.vmpick??t.dataset.vmadd??t.dataset.vmok)]; if(r){ if(t.dataset.vmpick!=null){ r.tid=t.value; r.ok=!!t.value; } else if(t.dataset.vmadd!=null) r.add=t.value; else r.ok=t.checked; } render(); return; }
   if(t.dataset.rg2){ const s2=document.getElementById(t.dataset.rg2); if(s2) s2.innerHTML=rg2Opts(t.value,''); return; }
-  if(['if-role','if-region','if-field','if-kind','if-pin'].includes(t.id)){ S.ui.if={...(S.ui.if||{}),[t.id.slice(3)]:t.value}; render(); return; }
+  if(['if-vendor','if-role','if-region','if-field','if-kind','if-pin'].includes(t.id)){ S.ui.if={...(S.ui.if||{}),[t.id.slice(3)]:t.value}; render(); return; }
   if(t.id==='mts'){ S.ui.mts=t.value; render(); return; }
   if(t.dataset&&t.dataset.cack){ const c=contactOf(S.ui.school), b=curBiz(), A={...(c.costAck||{})}; A[b]={...(A[b]||{}),[t.dataset.cack]:t.checked,at:now()}; c.costAck=A; save(); render(); return; }
   if(t.dataset&&t.dataset.trc!=null&&S.ui.trPend){ const P=S.ui.trPend; P.cmap={...(P.cmap||{}),[t.dataset.trc]:t.value}; return; }   /* 다시 그리지 않음: 목록 스크롤 · 순서를 그대로 두고 값만 기억(반영할 때 씀) */
@@ -918,6 +927,7 @@ document.addEventListener('change',e=>{
   else if(t.dataset.treg&&S.ui.tReg){ S.ui.tReg[t.dataset.treg]=t.value; return; }
   else if(t.dataset.tregp&&S.ui.tReg){ const k=t.dataset.tregp, g=S.ui.tReg; g.progs=t.checked?[...new Set([...g.progs,k])]:g.progs.filter(x=>x!==k); return; }
   else if(t.dataset.tregc&&S.ui.tReg){ S.ui.tReg[t.dataset.tregc]=t.checked; return; }
+  else if(t.id==='vmf'){ const f=t.files[0]; if(!f) return; f.arrayBuffer().then(b=>{ try{ u.vm={file:f.name,val:'',rows:vmBuild(parseNameList(b))}; }catch(err){ toast(err.message); } render(); }); t.value=''; return; }
   else if(t.id==='idb'){ const f=t.files[0]; if(!f) return; f.arrayBuffer().then(b=>{ try{ const r=parseInstDb(b); u.idbPending={file:f.name,...r}; }catch(err){ toast(err.message); } render(); }); return; }
   else if(t.dataset.ne!=null){ const x=R(u.drawer), o=decodeURIComponent(t.dataset.ne), v=t.value.trim(), ed=noteEd(x);
     if(!v){ if(!ed.hidden.includes(o)) ed.hidden.push(o); delete ed.replace[o]; } else if(v===o) delete ed.replace[o]; else ed.replace[o]=v; }

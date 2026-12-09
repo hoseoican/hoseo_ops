@@ -398,6 +398,13 @@ const opsWho = () => { const o=S.ops||{}; return [o.name,o.pos].filter(Boolean).
 const bizAsk = () => { const o=S.ops||{}; return [`호서대학교 ${bizOf(curBiz()).center||''}`.trim(),opsWho(),o.phone].filter(Boolean).join(' '); };
 const offShareTxt = r => { const o=orgOfRow(r), c=ORG_CONTACTS[o]; if(curBiz()!=='anchor') return `휴강이 생기면 달력에 표시해 주시고, <b>배치 강사와 운영 담당(${esc(bizAsk())})에게도 꼭 직접 연락해 알려 주세요.</b> 강사가 학교에 왔다가 돌아가는 일이 없도록 부탁드립니다.`; return `휴강이 생기면 달력에 표시해 주시고, <b>배치 강사${o?`와 운영 대학(${esc(orgShort(o))}${c?` ${esc(c.phone)}`:''})`:'와 운영 대학 담당자'}에게도 꼭 직접 연락해 알려 주세요.</b> 강사가 학교에 왔다가 돌아가는 일이 없도록 부탁드립니다.`; };
 const CAREERS=['1년 미만','1~3년','3~5년','5년 이상'];
+/* 명단 대조용: 이름 · 연락처만 읽음(연락처 없어도 됨) */
+function parseNameList(buf){ const wb=XLSX.read(buf,{type:'array'}), ws=wb.Sheets[wb.SheetNames[0]], A=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''});
+  const hi=A.findIndex(r=>r.some(c=>/이름|성명|강사명/.test(String(c)))); if(hi<0) throw new Error('"이름" 머리글을 찾지 못했습니다.');
+  const h=A[hi].map(c=>String(c).replace(/\s/g,'')), ci=h.findIndex(c=>/이름|성명|강사명/.test(c)), cp=h.findIndex(c=>/연락처|휴대폰|핸드폰|전화/.test(c)), seen=new Set(), out=[];
+  A.slice(hi+1).forEach(r=>{ const name=String(r[ci]||'').replace(/[\u00a0\u200b-\u200d\ufeff]/g,' ').replace(/\s+/g,' ').trim(); if(!name||/^(이름|성명|합계|계)$/.test(name)) return; const ps=cp<0?[]:phonesOf(String(r[cp]??'')), phone=ps.length?prettyPhone(ps[0]):'';
+    const k=normName(name)+'|'+digits(phone); if(seen.has(k)) return; seen.add(k); out.push({name,phone}); });
+  if(!out.length) throw new Error('읽을 이름이 없습니다.'); return out; }
 function parseInstDb(buf){
   const wb=XLSX.read(buf,{type:'array'}), ws=wb.Sheets[wb.SheetNames[0]], A=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''});
   const hi=A.findIndex(r=>r.some(c=>/이름|성명/.test(String(c)))); if(hi<0) throw new Error('"이름" 머리글을 찾지 못했습니다. 양식을 다운로드해 확인해 주세요.');

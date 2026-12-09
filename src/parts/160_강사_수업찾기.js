@@ -75,8 +75,12 @@ const tExp = t => !!t.senior || (t.years!=null&&t.years!==''&&+t.years>=T_EXP_YE
 /* 배치 후 강사가 직접 취소한 횟수 (운영기관이 취소한 것은 빼고 셈) */
 const cancelCount = tid => S.rows.reduce((n,r)=>n+(r.instCancels||[]).filter(x=>x.tid===tid&&x.by!=='운영기관').length,0);
 const subCount = tid => S.rows.reduce((n,r)=>n+(r.subLog||[]).filter(x=>x.tid===tid).length,0);
+/* 소속 업체 칩: 5글자 이상이면 흔한 꼬리말(교육협동조합 · 주식회사 등)을 떼고 앞 3~4글자로. 전체 이름은 마우스를 올리면 */
+const vendorShort = v => { v=String(v||'').replace(/\(주\)|㈜|주식회사|\s/g,'').trim(); if(v.length<5) return v; const c=v.replace(/(사회적)?(교육)?(협동조합|연구소|센터|아카데미|컴퍼니)$/,''); return c.length>=2&&c.length<=4?c:v.slice(0,4); };
+const vendorIdx = v => { let h=0; for(const ch of String(v||'')) h=(h*31+ch.charCodeAt(0))%997; return h%6; };
+const vendorChip = t => t&&t.vendor?`<span class="vdchip vd${vendorIdx(t.vendor)}" title="소속 업체 · ${esc(t.vendor)}">${esc(vendorShort(t.vendor))}</span> `:'';
 const tBanChip = t => t&&t.ban&&S.ui.role==='admin'?`<span class="chip bad" title="민원 관리 대장 · ${esc([t.ban.why,t.ban.org?orgShort(t.ban.org):'',String(t.ban.at||'').slice(0,10)].filter(Boolean).join(' · '))} · 관리자에게만 보임">배치 제한</span> `:'';
-const tKindChip = t => `${tBanChip(t)}${t.asstOnly?`<span class="chip info" title="${esc(t.src||'보조강사 가입')} · ${esc(t.joinedAt||'')}">보조강사</span> `:''}${t.asstOnly&&t.job?`<span class="chip" title="${esc(asstJobTxt(t))}">${esc(asstJobTxt(t))}</span> `:''}${carTxt(t)?`<span class="chip ${t.car==='yes'?'ok':''}">${carTxt(t)}</span> `:''}${tKindTxt(t)&&!(t.asstOnly&&t.job)?`<span class="chip">${esc(tKindTxt(t))}</span>`:''}${tNewStudent(t)?' <span class="chip warn" title="학부생 강사이면서 교육 경력 '+T_NEW_YEARS+'년 이하">신규 학생 강사</span>':''}`;
+const tKindChip = t => `${tBanChip(t)}${vendorChip(t)}${t.asstOnly?`<span class="chip info" title="${esc(t.src||'보조강사 가입')} · ${esc(t.joinedAt||'')}">보조강사</span> `:''}${t.asstOnly&&t.job?`<span class="chip" title="${esc(asstJobTxt(t))}">${esc(asstJobTxt(t))}</span> `:''}${carTxt(t)?`<span class="chip ${t.car==='yes'?'ok':''}">${carTxt(t)}</span> `:''}${tKindTxt(t)&&!(t.asstOnly&&t.job)?`<span class="chip">${esc(tKindTxt(t))}</span>`:''}${tNewStudent(t)?' <span class="chip warn" title="학부생 강사이면서 교육 경력 '+T_NEW_YEARS+'년 이하">신규 학생 강사</span>':''}`;
 /* 강사 사용 매뉴얼: 운영 담당자 설정(S.ops.manual 링크)이 있으면 강사가 처음 한 번(또는 「다시 확인 받기」 뒤 다시) 확인해야 신청 가능 */
 const manualUrl = () => { const u=String((S.ops||{}).manual||'').trim(); return /^https?:/i.test(u)?u:''; };
 /* 매뉴얼 링크에서 미리보기 · 다운로드 주소를 만듦 (구글 드라이브 파일 / 구글 문서·슬라이드). S.ops.manualDl을 넣으면 다운로드는 그 주소 */
