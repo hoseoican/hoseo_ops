@@ -1478,7 +1478,7 @@ if(EMBED) document.documentElement.classList.add('embed');
   function sweep(){ var L=document.querySelectorAll('input:not([data-af])'); for(var i=0;i<L.length;i++){ L[i].setAttribute('data-af',''); off(L[i]); } }
   try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
   sweep(); })();
-var APP_VERSION = '2026.12.09-1';
+var APP_VERSION = '2026.12.09-2';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -3667,8 +3667,10 @@ function topBizContact(){ try{ if(EMBED && window.top.opsBizContact) return wind
 function nbWord(t){ return String(t==null?'':t).replace(/(?<!앵커)늘봄학교 (강사|프로그램)/g, '앵커늘봄 $1').replace(/(?<!앵커)늘봄 (프로그램|강사|운영현황)/g, '앵커늘봄 $1'); }
 function bizTxt(t){ t=nbWord(t); if(docBiz==='anchor') return t; var d=bizDef(docBiz); return t.replace(/앵커늘봄총괄센터/g, d.center).replace(/앵커늘봄/g, d.name); }
 function bizSenderSaved(){ if(typeof mailCfg==='undefined' || !mailCfg) return {}; if(docBiz==='anchor') return mailCfg.sender||{}; return (mailCfg.senders||{})[docBiz]||{}; }
-function bizSender(){ var s=bizSenderSaved(); if(docBiz==='anchor') return { name:s.name||'', tel:s.tel||'', email:s.email||'' }; var t=topBizContact(); return { name:s.name||[t.pos,t.name].filter(Boolean).join(' '), tel:s.tel||t.phone||'', email:s.email||t.email||'' }; }
-function smC(k){ if(docBiz==='anchor') return smsCfg[k]||''; var o=((smsCfg.bizC||{})[docBiz]||{})[k]; if(o) return o; var b=bizSender(); return k==='who'?b.name:k==='tel'?b.tel:b.email; }
+/* 보내는 사람 이름에는 직위까지 (예: 최수지 연구원). 이름만 저장돼 있으면 운영 관리 담당자 · 로그인 정보에서 직위를 찾아 붙임 */
+function withPos(n){ n=String(n||'').trim(); if(!n||/\s/.test(n)) return n; var t=topBizContact(), pos=(t.name===n&&t.pos)||((meInfo||{}).name===n&&(meInfo||{}).pos)||''; return pos?n+' '+pos:n; }
+function bizSender(){ var s=bizSenderSaved(); if(docBiz==='anchor') return { name:withPos(s.name||''), tel:s.tel||'', email:s.email||'' }; var t=topBizContact(); return { name:withPos(s.name||'')||[t.name,t.pos].filter(Boolean).join(' '), tel:s.tel||t.phone||'', email:s.email||t.email||'' }; }
+function smC(k){ if(docBiz==='anchor') return k==='who'?withPos(smsCfg[k]||''):(smsCfg[k]||''); var o=((smsCfg.bizC||{})[docBiz]||{})[k]; if(o) return k==='who'?withPos(o):o; var b=bizSender(); return k==='who'?withPos(b.name):k==='tel'?b.tel:b.email; }
 function smCSet(k, v){ if(docBiz==='anchor'){ smsCfg[k]=v; return; } smsCfg.bizC=smsCfg.bizC||{}; var o=smsCfg.bizC[docBiz]=smsCfg.bizC[docBiz]||{}; o[k]=v; }
 function fileBiz(f){ var t=String(f||''); for(var i=1;i<BIZ_DEFS.length;i++) if(BIZ_DEFS[i].re.test(t)) return BIZ_DEFS[i].k; return 'anchor'; }
 function rowBizOk(r){ return r.src==='직접 추가' || fileBiz(rowFile(r))===docBiz; }

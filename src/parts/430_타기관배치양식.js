@@ -13,7 +13,7 @@ function baDlPanel(){ const D=S.ui.baDl; if(!D) return ''; const P=baProgs(), se
 async function baXls(){ const sel=(S.ui.baDl||{}).sel||{}, L=baPool().filter(r=>sel[r.prog]); if(!L.length){ toast('프로그램을 골라 주세요'); return; }
   if(!window.ExcelJS||!ExcelJS.Workbook){ toast('엑셀 도구를 불러오는 중입니다. 잠시 후 다시 눌러 주세요.'); return; }
   const ph=id=>{ const t=id&&S.instructors.find(x=>x.id===id); return t?[t.name||'',t.phone||'']:['','']; }, md=d=>String(d||'').slice(5).replace('-','.');
-  const pn=[...new Set(L.map(r=>(prog(r.prog)||{}).name||''))], org=myOrgS(), cont=[S.ops.name,S.ops.phone].filter(Boolean).join(' ');
+  const pn=[...new Set(L.map(r=>(prog(r.prog)||{}).name||''))], org=myOrgS(), cont=[opsWho(),S.ops.phone].filter(Boolean).join(' ');
   const wb=new ExcelJS.Workbook(), ws=wb.addWorksheet('배치 요청',{properties:{defaultRowHeight:20}});
   ws.columns=[10,8,10,24,12,22,10,13,16,12,15,12,15,22].map(w=>({width:w}));
   const N=14, thin=c=>({style:'thin',color:{argb:c}}), box=c=>({top:thin(c),left:thin(c),bottom:thin(c),right:thin(c)}), fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}}), F='맑은 고딕';

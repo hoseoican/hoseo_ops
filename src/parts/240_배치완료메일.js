@@ -45,7 +45,7 @@ function resultFill(tpl,sch){
   const ss=season(), c=S.contacts[sch]||{}, link=schoolLinkOf(sch);
   const list=resultRowsOf(sch).map(r=>{ const t=S.instructors.find(x=>x.id===r.inst), a=S.instructors.find(x=>x.id===r.asst), n=classDays(r).length;
     return `· ${clsName(r)} (${rowGrade(r)||''}, ${r.sc.count||r.expected||'-'}명) - ${prog(r.prog).name}\n  ${md(r.start)}~${md(r.end)} ${daysTxt(r.days)} ${hm(r.ts)}~${hm(r.te)} · ${n}회 ${n*r.perDay}차시\n  강사 ${t?`${t.name} ${t.phone||''}`.trim():'미배정'}${a?` · 보조 ${a.name} ${a.phone||''}`.trim():''}`; }).join('\n');
-  const m={학교:sch,담당자:c.name||'',차수:ss.name,학급목록:list,링크:link?`▶ 우리 학교 확인 링크: ${link}`:'',운영담당자:S.ops.name||'',운영연락처:S.ops.phone||'',운영메일:S.ops.email||'',카톡방:kakaoOf(S.rows.some(r=>r.school===sch&&isOut(r)),ss)};
+  const m={학교:sch,담당자:c.name||'',차수:ss.name,학급목록:list,링크:link?`▶ 우리 학교 확인 링크: ${link}`:'',운영담당자:opsWho(),운영연락처:S.ops.phone||'',운영메일:S.ops.email||'',카톡방:kakaoOf(S.rows.some(r=>r.school===sch&&isOut(r)),ss)};
   return bizWords(String(tpl||'').replace(/\{([^{}\s]+)\}/g,(all,k)=>k in m?m[k]:all));
 }
 function resultMailOf(sch){

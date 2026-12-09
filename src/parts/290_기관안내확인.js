@@ -46,7 +46,7 @@ function msVals(x,st){ const sch=x.school, c=S.contacts[sch]||{}, rs=msLive(x.ro
   const d=x.docs||{}, dd=String(d.date||'').split('-');
   return {기관:shortSch(sch),학교:shortSch(sch),담당자:c.name||'',시즌:season().name,수업목록:cls,강사목록:ins,강사수:d.count||ids.size||'',발송일:dd.length===3?`${+dd[1]}/${+dd[2]}`:String(d.date||''),받는메일:c.email||'',
     요청업무:out?'성범죄 · 아동학대 경력 조회':'강사 계약서 작성, 성범죄 · 아동학대 경력 조회, 강사료 지급 준비',접속링크:schoolLinkOf(sch)||'',
-    운영대학:curBiz()!=='anchor'?`호서대학교 ${bizOf(curBiz()).center||''} ${S.ops.name||''}`.replace(/\s+/g,' ').trim():hs?`호서대 ${S.ops.name||''}`.trim():(orgShort(o)||o),운영연락처:curBiz()!=='anchor'||hs?(S.ops.phone||''):(oc.phone||'')}; }
+    운영대학:curBiz()!=='anchor'?`호서대학교 ${bizOf(curBiz()).center||''} ${opsWho()}`.replace(/\s+/g,' ').trim():hs?`호서대 ${opsWho()}`.trim():(orgShort(o)||o),운영연락처:curBiz()!=='anchor'||hs?(S.ops.phone||''):(oc.phone||'')}; }
 function msFill(tpl,x,st){ const v=msVals(x,st), t0=v.접속링크?String(tpl||''):String(tpl||'').replace(/^[ \t]*\{접속링크\}[ \t]*\n?/m,'');
   const out=t0.replace(/\{([^{}\s]+)\}/g,(all,k)=>k in v?v[k]:all);
   return bizWords(out.split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n{3,}/g,'\n\n').trim()); }

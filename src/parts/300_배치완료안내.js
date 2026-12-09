@@ -13,7 +13,7 @@ function pdFill(tpl,sch){ const c=S.contacts[sch]||{}, rs=resultRowsOf(sch), ids
     const nm=x=>`${x.name} ${fmtPhone(mobileOf(x.phone)||x.phone||'')}`.trim();
     return `- ${shortSch(r.school)} ${clsName(r)}\n  ${(prog(r.prog)||{}).name||''} : ${t?nm(t):'미배정'}${a?` / 보조 ${nm(a)}`:''}`; }).join('\n');
   const link=schoolLinkOf(sch)||'';
-  const m={학교:shortSch(sch),기관:shortSch(sch),센터:shortSch(sch),담당자:c.name||'',시즌:season().name,강사목록:list,강사수:ids.size,접속링크:link,운영담당자:S.ops.name||'',운영연락처:S.ops.phone||'',운영메일:S.ops.email||''};
+  const m={학교:shortSch(sch),기관:shortSch(sch),센터:shortSch(sch),담당자:c.name||'',시즌:season().name,강사목록:list,강사수:ids.size,접속링크:link,운영담당자:opsWho(),운영연락처:S.ops.phone||'',운영메일:S.ops.email||''};
   const t0=link?String(tpl||''):String(tpl||'').replace(/^[ \t]*\{접속링크\}[ \t]*\n?/m,'');
   const out=t0.replace(/\{([^{}\s]+)\}/g,(all,k)=>k in m?m[k]:all);
   return bizWords(out.split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n{3,}/g,'\n\n').trim()); }

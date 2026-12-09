@@ -130,10 +130,10 @@ const SMS_TPL_DEF={
 const SMS_KEYS_BODY=['강사명','시즌','수업목록','수업수','접속주소','서류안내','문의처','담당자','담당자전화'];
 /* {문의처}: 그 사업 · 그 수업의 운영 담당자 연락처. 앵커늘봄 = 수업마다 운영 대학(호서대는 운영 담당자), 방학집중형 · 소외지역형 = 호서대학교 센터 + 그 사업 운영 담당자. 타대학 계정은 그 대학 담당자 */
 function smsAsk(rows){ const cb=curBiz(), o=S.ops||{}, j=(...a)=>a.filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
-  if(S.adminOrg) return j(myOrgS(),(S.adminMe||{}).name,smsTel());
-  if(cb!=='anchor') return j(`호서대학교 ${bizOf(cb).center||''}`,o.name,o.phone);
+  if(S.adminOrg) return j(myOrgS(),(S.adminMe||{}).name,(S.adminMe||{}).pos,smsTel());
+  if(cb!=='anchor') return j(`호서대학교 ${bizOf(cb).center||''}`,opsWho(),o.phone);
   const orgs=[...new Set((rows||[]).map(r=>orgOfRow(r)||'호서대학교'))]; if(!orgs.length) orgs.push('호서대학교');
-  return orgs.map(g=>{ const hs=!g||g==='미지정'||/호서/.test(g); return hs?j('호서대',o.name,o.phone||(ORG_CONTACTS['호서대학교']||{}).phone):j(orgShort(g)||g,(ORG_CONTACTS[g]||{}).phone); }).join(' / '); }
+  return orgs.map(g=>{ const hs=!g||g==='미지정'||/호서/.test(g); return hs?j('호서대',opsWho(),o.phone||(ORG_CONTACTS['호서대학교']||{}).phone):j(orgShort(g)||g,(ORG_CONTACTS[g]||{}).phone); }).join(' / '); }
 /* 예전에 저장한 문구: 「시스템 관련은 호서대 …」 문의 줄 · 「각 수업의 운영 대학 담당자」 글자를 {문의처}로 바꿔 씀 */
 const smsAskFix = t => String(t||'').replace(/^([ \t]*문의\s*[:：.]?)[^\n]*시스템 관련[^\n]*$/gm,'$1 {문의처}').replace(/^([ \t]*문의\s*[:：]\s*)호서대\s*\{담당자\}\s*\{담당자전화\}[ \t]*$/gm,'$1{문의처}').replace(/각 수업의 운영 대학 담당자/g,'{문의처}');
 /* 서류가 하나도 없는 강사(강사서류에 미등록 또는 올린 서류 0개): 배치 안내 문자에 {서류안내} 문구를 넣음. 문구에 {서류안내}가 없으면 끝에 붙임 */
@@ -148,7 +148,7 @@ function orgNotesLoad(force){ if(!window.DOCS_API) return Promise.resolve(); if(
 const orgNote = k => (ORGN.map||{})[k+myOrgS()]||null;
 function orgNotePut(k,v){ ORGN.map=ORGN.map||{}; const key=k+myOrgS(); if(v) ORGN.map[key]=v; else delete ORGN.map[key]; return docsCall('note',{items:[{k:'o:'+key,v:v||null}],by:S.adminName||''}); }
 const smsForm = () => { const f=orgNote('f:'); return f&&Array.isArray(f.head)&&f.map?f:null; };
-const smsWho = () => { const m=S.adminMe||{}; return S.adminOrg&&m.name?[myOrgS(),m.name,m.pos].filter(Boolean).join(' '):(S.ops.name||''); };
+const smsWho = () => { const m=S.adminMe||{}; return S.adminOrg&&m.name?[myOrgS(),m.name,m.pos].filter(Boolean).join(' '):opsWho(); };
 const smsTel = () => { const m=S.adminMe||{}; return S.adminOrg&&m.phone?m.phone:(S.ops.phone||''); };
 /* 학번·교번·사번 칸: 호서대 개별 문자 양식은 이 칸이 비면 올라가지 않아, 파일 안에서 겹치지 않는 8자리 숫자를 무작위로 넣음 */
 const sfRid = n => { const s=new Set(); while(s.size<n) s.add(String(10000000+Math.floor(Math.random()*90000000))); return [...s]; };

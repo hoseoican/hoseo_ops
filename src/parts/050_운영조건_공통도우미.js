@@ -393,7 +393,9 @@ const telA = p => p?`<a class="mono" href="tel:${esc(String(p).replace(/[^0-9+]/
 const schInstLine = (id,lab) => `<span class="ib-p"><span class="ib-l">${lab}</span><b>${esc(instName(id))}</b>${telA((instOf(id)||{}).phone)}</span>`;
 /* 휴강 공유 안내: 배치 강사 + 이 학급 운영 대학 담당자 */
 /* 방학집중형 · 소외지역형 문의처: 호서대학교 센터 + 그 사업 운영 담당자(앵커늘봄 대학 대표번호를 쓰지 않음) */
-const bizAsk = () => { const o=S.ops||{}; return [`호서대학교 ${bizOf(curBiz()).center||''}`.trim(),o.name,o.phone].filter(Boolean).join(' '); };
+/* 문자 · 메일에 들어가는 운영 담당자: 이름 + 직위 (예: 최수지 연구원) */
+const opsWho = () => { const o=S.ops||{}; return [o.name,o.pos].filter(Boolean).join(' '); };
+const bizAsk = () => { const o=S.ops||{}; return [`호서대학교 ${bizOf(curBiz()).center||''}`.trim(),opsWho(),o.phone].filter(Boolean).join(' '); };
 const offShareTxt = r => { const o=orgOfRow(r), c=ORG_CONTACTS[o]; if(curBiz()!=='anchor') return `휴강이 생기면 달력에 표시해 주시고, <b>배치 강사와 운영 담당(${esc(bizAsk())})에게도 꼭 직접 연락해 알려 주세요.</b> 강사가 학교에 왔다가 돌아가는 일이 없도록 부탁드립니다.`; return `휴강이 생기면 달력에 표시해 주시고, <b>배치 강사${o?`와 운영 대학(${esc(orgShort(o))}${c?` ${esc(c.phone)}`:''})`:'와 운영 대학 담당자'}에게도 꼭 직접 연락해 알려 주세요.</b> 강사가 학교에 왔다가 돌아가는 일이 없도록 부탁드립니다.`; };
 const CAREERS=['1년 미만','1~3년','3~5년','5년 이상'];
 function parseInstDb(buf){

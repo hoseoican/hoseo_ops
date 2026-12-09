@@ -18,14 +18,14 @@ const JOIN_SMS_DEFAULT = `[충남 1권역 앵커늘봄] {학교} {담당자} 선
 {링크}
 이 링크는 {학교} 전용입니다.
 문의: 운영기관 호서대학교 {운영담당자} {운영연락처}`;
-const JOIN_TAGS = [['학교','학교 이름'],['담당자','신청한 담당자 이름'],['링크','그 학교 확인 링크'],['차수','차수 이름'],['운영담당자','운영 담당자 이름'],['운영연락처','운영 담당자 연락처'],['운영메일','운영 담당자 메일'],['카톡방','차수 단체 카톡방 링크']];
+const JOIN_TAGS = [['학교','학교 이름'],['담당자','신청한 담당자 이름'],['링크','그 학교 확인 링크'],['차수','차수 이름'],['운영담당자','운영 담당자 이름 · 직위'],['운영연락처','운영 담당자 연락처'],['운영메일','운영 담당자 메일'],['카톡방','차수 단체 카톡방 링크']];
 const JST = {pending:['승인 대기','warn'],approved:['승인','ok'],rejected:['반려','muted'],revoked:['승인 취소','muted']};
 const joinReqs = () => (S.joinReqs = S.joinReqs || []);
 const joinMailTpl = () => { const m=S.joinMail||{}; return {subject:m.subject!=null?m.subject:JOIN_MAIL_DEFAULT.subject, body:m.body!=null?m.body:JOIN_MAIL_DEFAULT.body}; };
 const joinUrl = () => (S.webAppUrl||'https://script.google.com/macros/s/(웹앱 주소)/exec')+'?join=1'+(curBiz()!=='anchor'?'&b='+curBiz():'');
 const schoolLinkOf = sch => ((S.schoolLinks||[]).find(x=>x.school===sch)||{}).link||'';
 function joinFill(tpl,q){
-  const ss=season(), m={학교:q.school,담당자:q.name,링크:q.link||schoolLinkOf(q.school)||'(링크 없음)',차수:ss.name,운영담당자:S.ops.name||'',운영연락처:S.ops.phone||'',운영메일:S.ops.email||'',카톡방:kakaoOf(q.out||q.type==='out'||S.rows.some(r=>r.school===q.school&&isOut(r)),ss)};
+  const ss=season(), m={학교:q.school,담당자:q.name,링크:q.link||schoolLinkOf(q.school)||'(링크 없음)',차수:ss.name,운영담당자:opsWho(),운영연락처:S.ops.phone||'',운영메일:S.ops.email||'',카톡방:kakaoOf(q.out||q.type==='out'||S.rows.some(r=>r.school===q.school&&isOut(r)),ss)};
   return bizWords(String(tpl||'').replace(/\{([^{}\s]+)\}/g,(all,k)=>k in m?m[k]:all));
 }
 const joinSmsTpl = () => S.joinSms!=null ? S.joinSms : JOIN_SMS_DEFAULT;

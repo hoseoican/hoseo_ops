@@ -19,7 +19,7 @@ function alList(){
     const log=(c.alarm||[]).slice(-5), last=log.length?log[log.length-1]:null;
     return {school:sch, region:rs[0].region, rows:rs, sub, st, name, mobile, email:c.email||(q&&q.email)||'', rej:!!rej, last, log, out:isOut(rs[0])}; });
 }
-const alAsk = () => `호서대학교 ${(S.ops||{}).name||''} ${(S.ops||{}).phone||''}`.replace(/\s+/g,' ').trim();
+const alAsk = () => `호서대학교 ${opsWho()} ${(S.ops||{}).phone||''}`.replace(/\s+/g,' ').trim();
 function alText(x){ const m={'기관':x.school,'학교':x.school,'담당자':x.name||'담당','차수':season().name,'주소':joinUrl(),'문의':alAsk()};
   return bizWords(smsSafe(String(alTpl(x.st)||'').replace(/\{([^{}\s]+)\}/g,(a,k)=>k in m?m[k]:a)).trim()); }
 const alDaysAgo = x => { if(!x.last||!x.last.ts) return 9999; return Math.floor((Date.now()-x.last.ts)/86400000); };

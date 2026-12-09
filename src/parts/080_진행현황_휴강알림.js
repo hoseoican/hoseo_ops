@@ -48,7 +48,7 @@ function schoolProgressHtml(){
 /* ---------- 휴강 알림 (학교가 운영 중 알린 휴강) ---------- */
 function offAlerts(){ return matchRows().filter(r=>r.status!=='cancel').flatMap(r=>(r.offLog||[]).filter(x=>(r.sc.off||[]).includes(x.d)).map(x=>({r,x}))).sort((a,b)=>String(b.x.at).localeCompare(String(a.x.at))); }
 const offLab = d => `${md(d)}(${DOWS[dowOf(d)]})`;
-function offSms(r,x){ const t=S.instructors.find(y=>y.id===r.inst); return bizWords(smsSafe(`[충남 1권역 앵커늘봄] ${t?t.name+' 강사님, ':''}${r.school} ${prog(r.prog).name} 수업 ${offLab(x.d)} 휴강 안내드립니다.${x.why?' 사유: '+x.why+'.':''} 해당 날짜는 수업이 없습니다. 확인 부탁드립니다. 문의: ${curBiz()!=='anchor'?bizAsk():orgOfRow(r)===MY_ORG?`호서대학교 ${S.ops.name||''} ${S.ops.phone||''}`.trim():`${orgAsk(r)} ${(ORG_CONTACTS[orgOfRow(r)]||{}).phone||''}`.trim()}`).trim()); }
+function offSms(r,x){ const t=S.instructors.find(y=>y.id===r.inst); return bizWords(smsSafe(`[충남 1권역 앵커늘봄] ${t?t.name+' 강사님, ':''}${r.school} ${prog(r.prog).name} 수업 ${offLab(x.d)} 휴강 안내드립니다.${x.why?' 사유: '+x.why+'.':''} 해당 날짜는 수업이 없습니다. 확인 부탁드립니다. 문의: ${curBiz()!=='anchor'?bizAsk():orgOfRow(r)===MY_ORG?`호서대학교 ${opsWho()} ${S.ops.phone||''}`.trim():`${orgAsk(r)} ${(ORG_CONTACTS[orgOfRow(r)]||{}).phone||''}`.trim()}`).trim()); }
 /* 강사가 배치 후 직접 취소한 학급 알림 (휴강 알림과 같은 모양) */
 function cxAlerts(){ return matchRows().flatMap(r=>(r.instCancels||[]).filter(x=>x.by==='강사').map(x=>({r,x}))).sort((a,b)=>String(b.x.at).localeCompare(String(a.x.at))); }
 function cxPanel(){
