@@ -79,7 +79,7 @@ document.addEventListener('pointerdown',e=>{ const c=e.target; if(!c||c.id!=='iv
   const pt=v=>[(v.clientX-R.left)*k,(v.clientY-R.top)*k], [x,y]=pt(e); g.beginPath(); g.moveTo(x,y); g.lineTo(x+0.1,y+0.1); g.stroke(); IVQ_SGD={c,g,pt}; c.parentNode.classList.add('on'); });
 document.addEventListener('pointermove',e=>{ if(!IVQ_SGD) return; e.preventDefault(); const [x,y]=IVQ_SGD.pt(e); IVQ_SGD.g.lineTo(x,y); IVQ_SGD.g.stroke(); },{passive:false});
 ['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,()=>{ if(!IVQ_SGD) return; const c=IVQ_SGD.c; IVQ_SGD=null; const d=ivqSignCrop(c); if(typeof ivpS==='function'&&ivpS().pf) ivqF().sign=d; ivqNavUpd(); }));
-/* 이력서 파일(우리 양식 .hwp · .hwpx)로 칸 채우기: resume_read.js를 필요할 때 불러옴. 파일은 화면 안에서만 읽음 */
+/* 이력서 파일(지정 양식 .hwp · .hwpx)로 칸 채우기: resume_read.js를 필요할 때 불러옴. 파일은 화면 안에서만 읽음 */
 let IVQ_RR=null;
 function ivqRR(){ if(IVQ_RR) return IVQ_RR; const local=/github\.io$/.test(location.hostname)||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||location.protocol==='file:';
   const src=(local?'':'https:'+'/'+'/hoseoican.github.io/hoseo_ops/')+'resume_read.js?v='+LIB_VER;
@@ -117,7 +117,7 @@ function ivqFormPv(){ if(!ivpS().formPv) return '';
    <div class="row" style="justify-content:flex-end;gap:6px"><button class="btn" data-act="ivqformpvx">닫기</button><a class="btn pri" href="${IVQ_FORM_URL()}" download="신규강사_이력서_양식.hwp" target="_blank" rel="noopener">양식 내려받기 (.hwp)</a></div></div></div>`; }
 function ivqCvBox(edit){ const P=ivpS(), m=P.cvMsg;
   return `<div class="ivqcvup"><div class="ivqcvup-r"><span class="ivqcvup-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span>
-   <div style="flex:1;min-width:200px"><b>이력서 파일이 있으면 먼저 올려 주세요</b><div class="small muted">지정 이력서 양식으로 작성한 한글 파일(.hwp · .hwpx)을 올리면 칸을 자동으로 채웁니다.</div></div>
+   <div style="flex:1;min-width:200px"><b>이력서 파일이 있으면 먼저 올려 주세요</b><div class="small muted">사전에 작성한 지정 이력서 양식(한글 .hwp · .hwpx)을 올리면 칸을 자동으로 채웁니다.</div></div>
    <label class="btn sm pri" for="ivq-cvfile">${P.cvBusy?'읽는 중…':'이력서 파일 올리기'}</label><input type="file" id="ivq-cvfile" accept=".hwp,.hwpx" hidden ${P.cvBusy?'disabled':''}></div>
    <div class="ivqcvnote"><span><b>지정 양식만 올릴 수 있습니다.</b> 다른 이력서 양식 · PDF · 워드 · 사진 파일은 올릴 수 없으니, 아래 양식을 내려받아 작성해 주세요.</span><span class="row" style="gap:6px;flex-wrap:nowrap"><button type="button" class="btn sm" data-act="ivqformpv">양식 미리보기</button><a class="btn sm" href="${IVQ_FORM_URL()}" download="신규강사_이력서_양식.hwp" target="_blank" rel="noopener">양식 내려받기 (.hwp)</a></span></div>
    ${m&&m.err?`<div class="ivqcvmsg bad"><b>${esc(m.err)}</b></div>`:m?`<div class="ivqcvmsg"><b>이력서에서 ${m.n}개 항목을 채웠습니다.</b> 노란 칸이 파일에서 읽은 내용입니다. 맞는지 확인하고 고칠 곳은 고쳐 주세요.<div class="small" style="margin-top:2px">읽지 못한 항목 · ${esc(m.miss.join(', '))} → 아래에서 직접 입력해 주세요</div></div>`:''}</div>`; }

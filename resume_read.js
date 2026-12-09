@@ -1,6 +1,6 @@
-/* 신규 강사 등록: 우리 이력서 양식(한글 .hwp · .hwpx)을 화면에서 읽어 칸 값을 뽑음. 파일은 서버로 보내지 않음.
+/* 신규 강사 등록: 지정 이력서 양식(한글 .hwp · .hwpx)을 화면에서 읽어 칸 값을 뽑음. 파일은 서버로 보내지 않음.
    window.ResumeRead.read(File) → Promise<{ok, err, fields:{name,birth,phone,addr,email,edu[],career[],cert[],intro,cdesc}, photo:Blob|null, got:[항목]}>
-   우리 양식이 아니면 ok:false (양식 제목 · 칸 이름으로 확인) */
+   지정 양식이 아니면 ok:false (양식 제목 · 칸 이름으로 확인) */
 (function () {
   'use strict';
   var td = new TextDecoder('utf-16le');
@@ -147,7 +147,7 @@
     var head = S.slice(0, 40).join('|');
     var must = ['이력서', '성명', '생년월일', '학력사항', '경력사항', '자격증', '자기소개서'];
     var all = S.join('|'), miss = must.filter(function (w) { return all.indexOf(w) < 0; });
-    if (!/이력서/.test(head) || miss.length > 1) return { ok: false, err: '우리 이력서 양식이 아닙니다. 「양식 내려받기」로 받은 양식에 작성해 올려 주세요.' };
+    if (!/이력서/.test(head) || miss.length > 1) return { ok: false, err: '지정 이력서 양식이 아닙니다. 「양식 내려받기」로 받은 지정 이력서 양식에 사전에 작성해 올려 주세요.' };
     var isLab = function (t) { return /^(성명|생년월일|연락처|주소|이메일|사진.*|학력사항.*|경력사항.*|자격증.*|기간|학교명|전공|장소|비고|취득일자|자격사항|시행처|자기소개서|경력기술서)$/.test(t); };
     Object.keys(LAB).forEach(function (k) {
       var i = S.indexOf(LAB[k]); if (i < 0) return;
@@ -181,7 +181,7 @@
 
   function read(file) {
     var nm = String(file && file.name || '').toLowerCase();
-    if (!/\.(hwp|hwpx)$/.test(nm)) return Promise.resolve({ ok: false, err: '한글 파일(.hwp · .hwpx)만 올릴 수 있습니다. 「양식 내려받기」로 받은 우리 이력서 양식에 작성해 주세요.' });
+    if (!/\.(hwp|hwpx)$/.test(nm)) return Promise.resolve({ ok: false, err: '한글 파일(.hwp · .hwpx)만 올릴 수 있습니다. 「양식 내려받기」로 받은 지정 이력서 양식에 사전에 작성해 올려 주세요.' });
     return file.arrayBuffer().then(function (ab) {
       var u8 = new Uint8Array(ab);
       if (/\.hwpx$/.test(nm) || (u8[0] === 0x50 && u8[1] === 0x4B)) {
@@ -193,7 +193,7 @@
       var prop = new DataView(fh.buffer, fh.byteOffset, fh.byteLength).getUint32(36, true), comp = !!(prop & 1);
       if (prop & 2) return { ok: false, err: '암호가 걸린 한글 파일은 읽을 수 없습니다. 암호를 풀고 올려 주세요.' };
       return hwpItems(cf, comp).then(function (items) { var r = parse(items); if (!r.ok) return r; return hwpPhoto(cf, comp).then(function (ph) { r.photo = ph; if (ph) r.got.unshift('사진'); return r; }); });
-    }).catch(function (e) { return { ok: false, err: e && e.message && !/^(hwp|zip)$/.test(e.message) ? e.message : '파일을 읽지 못했습니다. 우리 이력서 양식(한글 파일)인지 확인해 주세요.' }; });
+    }).catch(function (e) { return { ok: false, err: e && e.message && !/^(hwp|zip)$/.test(e.message) ? e.message : '파일을 읽지 못했습니다. 지정 이력서 양식(한글 파일)인지 확인해 주세요.' }; });
   }
   var api = { read: read, _parse: parse, _cfb: cfbRead, _items: hwpItems };
   if (typeof window !== 'undefined') window.ResumeRead = api;
