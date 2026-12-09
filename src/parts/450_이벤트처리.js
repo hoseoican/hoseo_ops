@@ -453,7 +453,7 @@ document.addEventListener('click',async e=>{
       if(yrs!==''&&!/^\d{1,2}$/.test(yrs)){ toast('교육 경력은 숫자로 입력해 주세요'); return; }
       const dup=S.instructors.find(x=>x!==t&&digits(x.phone)===digits(phone)&&nname(x.name)===nname(name)); if(dup){ toast('같은 이름·연락처의 강사가 이미 있습니다'); return; }
       const fs=[...document.querySelectorAll('[data-ief]:checked')].map(x=>x.dataset.ief), keep=(t.progs||[]).filter(k=>prog(k)&&prog(k).org!==MY_ORG);
-      t.name=name; t.phone=phone; t.email=email; t.region=g('ie-region').value; t.kind=g('ie-kind').value; t.years=yrs===''?'':+yrs; t.note=g('ie-note').value.trim(); t.senior=g('ie-senior').checked;
+      t.name=name; t.phone=phone; t.email=email; Object.assign(t,rgRead('ie')); t.kind=g('ie-kind').value; t.years=yrs===''?'':+yrs; t.note=g('ie-note').value.trim(); t.senior=g('ie-senior').checked;
       t.fields=fs; t.progs=[...new Set([...keep,...fs.flatMap(f=>progsOfField(f).map(p=>p.key))])]; if(t.fieldsSelf) t.fieldsReviewed=true; delete t.example;
       S.ui.iEdit=''; toast(`${name} 강사 정보를 저장했습니다`); break; }
     case 'iedelask': S.ui.iDelAsk=el.dataset.t; break;
@@ -638,7 +638,7 @@ document.addEventListener('click',async e=>{
     case 'addinst': { const name=document.getElementById('ni-name').value.trim(), fields=[...document.querySelectorAll('[data-nf]:checked')].map(x=>x.dataset.nf), progs=[...new Set(fields.flatMap(f=>progsOfField(f).map(p=>p.key)))], asst=(document.getElementById('ni-role')||{}).value==='asst';
       if(!name){ toast('이름을 적어 주세요'); return; } if(!asst&&!fields.length){ toast('주강사는 분야를 하나 이상 골라 주세요'); return; }
       const phone=document.getElementById('ni-phone').value.trim(); if(digits(phone).length<9){ toast('연락처를 입력해 주세요'); return; } if(S.instructors.some(x=>digits(x.phone)===digits(phone))){ toast('같은 연락처의 강사가 이미 있습니다'); return; }
-      S.instructors.push({id:'t'+Date.now().toString(36),name,phone,email:document.getElementById('ni-email').value.trim(),region:document.getElementById('ni-region').value,fields,progs,senior:false,note:document.getElementById('ni-note').value.trim(),...(asst?{asstOnly:true,src:'관리자 등록',joinedAt:now()}:{})}); toast(name+(asst?' 보조강사를':' 강사를')+' 추가했습니다'); break; }
+      S.instructors.push({id:'t'+Date.now().toString(36),name,phone,email:document.getElementById('ni-email').value.trim(),...rgRead('ni'),fields,progs,senior:false,note:document.getElementById('ni-note').value.trim(),...(asst?{asstOnly:true,src:'관리자 등록',joinedAt:now()}:{})}); toast(name+(asst?' 보조강사를':' 강사를')+' 추가했습니다'); break; }
     case 'export': doExport(); return;
     case 'xrng': S.ui.xrng=el.dataset.v; break;
     case 'export-allbiz': doAllBizExport(el); return;
@@ -889,6 +889,7 @@ document.addEventListener('change',e=>{
   if(t.id==='spnokakao'){ u.spNoKakao=t.checked; render(); return; }
   if((t.id&&t.id.startsWith('ie-'))||t.dataset.ief!=null) return; /* 강사 수정 칸: 저장 버튼을 누를 때 읽음 */
   if(t.id==='idb-def'){ S.ui.idbDef=t.value; return; }
+  if(t.dataset.rg2){ const s2=document.getElementById(t.dataset.rg2); if(s2) s2.innerHTML=rg2Opts(t.value,''); return; }
   if(['if-role','if-region','if-field','if-kind','if-pin'].includes(t.id)){ S.ui.if={...(S.ui.if||{}),[t.id.slice(3)]:t.value}; render(); return; }
   if(t.id==='mts'){ S.ui.mts=t.value; render(); return; }
   if(t.dataset&&t.dataset.cack){ const c=contactOf(S.ui.school), b=curBiz(), A={...(c.costAck||{})}; A[b]={...(A[b]||{}),[t.dataset.cack]:t.checked,at:now()}; c.costAck=A; save(); render(); return; }

@@ -2784,7 +2784,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.331';
+const LIB_VER = '11.332';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -5505,11 +5505,19 @@ function orgsPanel(){
   </div>`;
 }
 /* 기준정보 강사 명단: 운영기관이 강사 정보 수정 · 삭제 (비밀번호는 그대로 유지) */
+/* 인력 지역: 지역1(시 · 도) · 지역2(시 · 군 · 구). t.region은 예전처럼 짧은 이름(천안 · 아산 · 청주 · 대전 유성구 · 세종)으로도 함께 남김 */
+const RG_SHORT = {'충청남도':'충남','충청북도':'충북','대전광역시':'대전','세종특별자치시':'세종'};
+const rgOfT = t => { if(t&&t.rg1) return [t.rg1,t.rg2||'']; const v=String((t&&t.region)||'').trim(); if(!v) return ['',''];
+  if(v==='천안·아산') return ['충청남도','천안·아산']; for(const [a,L] of Object.entries(IV_RG)){ if(v===a||v===RG_SHORT[a]) return [a,'']; const h=L.find(x=>x===v||x.replace(/[시군]$/,'')===v||`${RG_SHORT[a]} ${x}`===v); if(h) return [a,h]; } return ['','']; };
+const rgShortOf = (a,b) => b==='천안·아산'?'천안·아산':b?(a==='대전광역시'?'대전 '+b:b.replace(/[시군]$/,'')):(RG_SHORT[a]||a||'');
+const rg2Opts = (a,b) => `<option value="">${a&&!(IV_RG[a]||[]).length?'(전체)':'고르세요'}</option>${[...(IV_RG[a]||[]),...(a==='충청남도'?['천안·아산']:[])].map(x=>`<option ${x===b?'selected':''} value="${esc(x)}">${esc(x==='천안·아산'?'천안·아산 (둘 다)':x)}</option>`).join('')}`;
+const rgPick = (p,t) => { const [a,b]=rgOfT(t); return `<label class="f">지역1 (시 · 도)<select id="${p}-rg1" data-rg2="${p}-rg2"><option value="">고르세요</option>${Object.keys(IV_RG).map(x=>`<option ${x===a?'selected':''}>${x}</option>`).join('')}</select></label><label class="f">지역2 (시 · 군 · 구)<select id="${p}-rg2">${rg2Opts(a,b)}</select></label>`; };
+const rgRead = p => { const a=(document.getElementById(p+'-rg1')||{}).value||'', b=(document.getElementById(p+'-rg2')||{}).value||''; return {rg1:a,rg2:b,region:rgShortOf(a,b)}; };
 function instEditRow(t){ const regs=[...new Set(['천안','아산','천안·아산',...S.instructors.map(x=>x.region).filter(Boolean)])], mine=new Set(fieldsOf(t));
   const used=S.rows.filter(r=>r.status!=='cancel'&&(r.inst===t.id||r.asst===t.id)).length, apps=S.rows.filter(r=>r.apps.some(a=>a.tid===t.id)).length;
   return `<tr class="iedit"><td colspan="9"><div class="stack" style="gap:8px">
    <div class="fgrid"><label class="f">이름 *<input id="ie-name" value="${esc(t.name)}"></label><label class="f">연락처 *<input id="ie-phone" value="${esc(t.phone||'')}" inputmode="tel"></label><label class="f">이메일<input id="ie-email" type="email" value="${esc(t.email||'')}" inputmode="email"></label>
-    <label class="f">지역<select id="ie-region">${regs.map(v=>`<option ${t.region===v?'selected':''}>${esc(v)}</option>`).join('')}</select></label>
+    ${rgPick('ie',t)}
     <label class="f">강사 유형<select id="ie-kind"><option value="">미입력</option>${T_KINDS.map(k=>`<option ${tKind(t)===k?'selected':''}>${k}</option>`).join('')}</select></label>
     <label class="f">교육 경력(년)<input id="ie-years" type="number" min="0" max="60" step="1" value="${esc(t.years??'')}" style="width:90px"></label></div>
    <div class="row small" style="gap:10px"><span class="muted">분야</span>${fieldChecks('data-ief',mine)}<label class="row" style="gap:4px;margin-left:8px"><input type="checkbox" id="ie-senior" ${t.senior?'checked':''}>경력 강사로 표시</label></div>
@@ -5705,7 +5713,7 @@ function viewSetupAll(){
    ${instView().map(t=>`<tr class="${S.ui.iEdit===t.id||S.ui.iProf===t.id?'on':''}"><td class="nowrap">${esc(t.name)}${t.example?' <span class="ex">예시</span>':''} <button class="btn sm ie-btn" data-act="ieopen" data-t="${t.id}">${S.ui.iEdit===t.id?'수정 중':'수정'}</button> <button class="btn sm ie-btn" data-act="iprof" data-t="${t.id}">평가·이력</button><div style="margin-top:2px">${tGradeChip(t)}</div>${tKindTxt(t)||subCount(t.id)||cancelCount(t.id)?`<div class="small" style="margin-top:2px">${tKindChip(t)}${subCount(t.id)?` <span class="chip warn">대체 강의 ${subCount(t.id)}회</span>`:''}${cancelCount(t.id)?` <span class="chip warn">배치 후 취소 ${cancelCount(t.id)}회</span>`:''}</div>`:''}</td><td class="mono nowrap">${esc(t.phone||'-')}</td><td class="small">${esc(t.email||'')}</td><td class="nowrap">${esc(t.region)}</td><td>${fieldsOf(t).map(esc).join(', ')||'<span class="lv-warn">없음</span>'}${t.fieldsSelf&&!t.fieldsReviewed?` <div class="row" style="gap:4px;margin-top:3px"><span class="chip warn">강사 입력</span><button class="btn sm" data-act="tfreview" data-t="${t.id}">확인</button></div>`:''}</td><td class="small">${t.progs.map(k=>esc(prog(k)?.name||k)).join(', ')||'<span class="lv-warn">없음</span>'}</td><td class="small" style="max-width:220px">${esc(t.note||'')}</td><td class="small nowrap">${(t.hasPin!=null?t.hasPin:!!t.pin)?`<span class="lv-ok">설정됨</span> ${S.ui.pinAsk===t.id?`<div class="notice bad stack" style="gap:6px;margin-top:6px;white-space:normal;min-width:200px"><b>${esc(t.name)} 강사 비밀번호를 초기화할까요?</b><span>강사가 다음 로그인 때 비밀번호를 새로 정해야 합니다. 신청·배정 내역은 그대로 남습니다.</span><span class="row" style="gap:6px"><button class="btn sm danger" data-act="tpinreset" data-t="${t.id}">초기화 확정</button><button class="btn sm" data-act="tpinask" data-t="">취소</button></span></div>`:`<button class="btn sm" data-act="tpinask" data-t="${t.id}">초기화…</button>`}`:'<span class="muted">첫 로그인 전</span>'}</td>
      <td class="small nowrap">${t.isNew?(t.reviewed?'<span class="lv-ok">신규 · 검토 완료</span>':`<span class="lv-warn">신규 등록 · 검토 대기</span>`):'선발 강사'}${t.profile?`<details><summary>이력 보기</summary><div style="margin-top:4px;white-space:pre-wrap">${esc(t.email||'')}\n늘봄·방과후 경험: ${esc(t.profile.nb)}\n${esc(t.profile.history)}${t.profile.cert?'\n자격증: '+esc(t.profile.cert):''}\n등록 ${esc(t.profile.at)}</div></details>`:''}${t.isNew&&!t.reviewed?` <button class="btn sm" data-act="treview" data-t="${t.id}">검토 완료</button>`:''}</td></tr>${S.ui.iEdit===t.id?instEditRow(t):''}${S.ui.iProf===t.id?instProfRow(t):''}`).join('')||`<tr><td colspan="9" class="muted">${S.instructors.length?'조건에 맞는 강사가 없습니다.':'아직 강사 명단이 없습니다.'}</td></tr>`}</tbody></table></div></details>
    <div class="small muted">직접 추가</div>
-   <div class="fgrid"><label class="f">구분<select id="ni-role"><option value="main">주강사</option><option value="asst">보조강사</option></select></label><label class="f">이름<input id="ni-name"></label><label class="f">연락처<input id="ni-phone" inputmode="tel"></label><label class="f">이메일<input id="ni-email" type="email" inputmode="email"></label><label class="f">지역<select id="ni-region"><option>천안</option><option>아산</option><option>천안·아산</option></select></label></div>
+   <div class="fgrid"><label class="f">구분<select id="ni-role"><option value="main">주강사</option><option value="asst">보조강사</option></select></label><label class="f">이름<input id="ni-name"></label><label class="f">연락처<input id="ni-phone" inputmode="tel"></label><label class="f">이메일<input id="ni-email" type="email" inputmode="email"></label>${rgPick('ni',null)}</div>
    <label class="f">비고 (특이사항 · 운영기관만 봅니다)<input id="ni-note"></label>
    <div class="row small" style="gap:10px"><span class="muted">분야 <span class="small">(보조강사는 비워 둬도 됨)</span></span>${fieldChecks('data-nf',new Set())}</div>
    <div><button class="btn" data-act="addinst">인력 추가</button></div></div>
@@ -11508,7 +11516,7 @@ document.addEventListener('click',async e=>{
       if(yrs!==''&&!/^\d{1,2}$/.test(yrs)){ toast('교육 경력은 숫자로 입력해 주세요'); return; }
       const dup=S.instructors.find(x=>x!==t&&digits(x.phone)===digits(phone)&&nname(x.name)===nname(name)); if(dup){ toast('같은 이름·연락처의 강사가 이미 있습니다'); return; }
       const fs=[...document.querySelectorAll('[data-ief]:checked')].map(x=>x.dataset.ief), keep=(t.progs||[]).filter(k=>prog(k)&&prog(k).org!==MY_ORG);
-      t.name=name; t.phone=phone; t.email=email; t.region=g('ie-region').value; t.kind=g('ie-kind').value; t.years=yrs===''?'':+yrs; t.note=g('ie-note').value.trim(); t.senior=g('ie-senior').checked;
+      t.name=name; t.phone=phone; t.email=email; Object.assign(t,rgRead('ie')); t.kind=g('ie-kind').value; t.years=yrs===''?'':+yrs; t.note=g('ie-note').value.trim(); t.senior=g('ie-senior').checked;
       t.fields=fs; t.progs=[...new Set([...keep,...fs.flatMap(f=>progsOfField(f).map(p=>p.key))])]; if(t.fieldsSelf) t.fieldsReviewed=true; delete t.example;
       S.ui.iEdit=''; toast(`${name} 강사 정보를 저장했습니다`); break; }
     case 'iedelask': S.ui.iDelAsk=el.dataset.t; break;
@@ -11693,7 +11701,7 @@ document.addEventListener('click',async e=>{
     case 'addinst': { const name=document.getElementById('ni-name').value.trim(), fields=[...document.querySelectorAll('[data-nf]:checked')].map(x=>x.dataset.nf), progs=[...new Set(fields.flatMap(f=>progsOfField(f).map(p=>p.key)))], asst=(document.getElementById('ni-role')||{}).value==='asst';
       if(!name){ toast('이름을 적어 주세요'); return; } if(!asst&&!fields.length){ toast('주강사는 분야를 하나 이상 골라 주세요'); return; }
       const phone=document.getElementById('ni-phone').value.trim(); if(digits(phone).length<9){ toast('연락처를 입력해 주세요'); return; } if(S.instructors.some(x=>digits(x.phone)===digits(phone))){ toast('같은 연락처의 강사가 이미 있습니다'); return; }
-      S.instructors.push({id:'t'+Date.now().toString(36),name,phone,email:document.getElementById('ni-email').value.trim(),region:document.getElementById('ni-region').value,fields,progs,senior:false,note:document.getElementById('ni-note').value.trim(),...(asst?{asstOnly:true,src:'관리자 등록',joinedAt:now()}:{})}); toast(name+(asst?' 보조강사를':' 강사를')+' 추가했습니다'); break; }
+      S.instructors.push({id:'t'+Date.now().toString(36),name,phone,email:document.getElementById('ni-email').value.trim(),...rgRead('ni'),fields,progs,senior:false,note:document.getElementById('ni-note').value.trim(),...(asst?{asstOnly:true,src:'관리자 등록',joinedAt:now()}:{})}); toast(name+(asst?' 보조강사를':' 강사를')+' 추가했습니다'); break; }
     case 'export': doExport(); return;
     case 'xrng': S.ui.xrng=el.dataset.v; break;
     case 'export-allbiz': doAllBizExport(el); return;
@@ -11944,6 +11952,7 @@ document.addEventListener('change',e=>{
   if(t.id==='spnokakao'){ u.spNoKakao=t.checked; render(); return; }
   if((t.id&&t.id.startsWith('ie-'))||t.dataset.ief!=null) return; /* 강사 수정 칸: 저장 버튼을 누를 때 읽음 */
   if(t.id==='idb-def'){ S.ui.idbDef=t.value; return; }
+  if(t.dataset.rg2){ const s2=document.getElementById(t.dataset.rg2); if(s2) s2.innerHTML=rg2Opts(t.value,''); return; }
   if(['if-role','if-region','if-field','if-kind','if-pin'].includes(t.id)){ S.ui.if={...(S.ui.if||{}),[t.id.slice(3)]:t.value}; render(); return; }
   if(t.id==='mts'){ S.ui.mts=t.value; render(); return; }
   if(t.dataset&&t.dataset.cack){ const c=contactOf(S.ui.school), b=curBiz(), A={...(c.costAck||{})}; A[b]={...(A[b]||{}),[t.dataset.cack]:t.checked,at:now()}; c.costAck=A; save(); render(); return; }
@@ -12329,7 +12338,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.331';
+const APP_VER = '11.332';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
