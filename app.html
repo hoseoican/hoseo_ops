@@ -1348,6 +1348,9 @@ tr:first-child>td{border-top:0}
 .ivqpv-in{overflow:auto;border:1px solid var(--line);border-radius:10px;padding:18px;background:#fff;flex:0 1 auto;min-height:0;max-height:calc(100vh - 210px)}
 @media (min-width:900px){.ivqdm.ivqpvm{max-height:calc(100vh / 1.1 - 40px)}.ivqpv-in{max-height:calc(100vh / 1.1 - 200px)}}
 .ivqpv-in .ivqcv-t td,.ivqpv-in .ivqcv-tx{color:#8a8a8a}.ivqpv-in .ivqcv-t th{color:#222}
+.ivqt th.ivqdelh,.ivqt td.ivqdel{width:34px;padding-left:2px;padding-right:0;text-align:center}
+.ivqdelb{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:16px;line-height:1;cursor:pointer;transition:color .15s,border-color .15s,background .15s}
+.ivqdelb:hover{color:#b91c1c;border-color:#f3c3c3;background:#fdf1f1}
 .ivqnav{display:none}
 @media (min-width:1000px){
  .ivqlay{display:grid;grid-template-columns:168px minmax(0,1fr);gap:22px;align-items:start}
@@ -2810,7 +2813,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.341';
+const LIB_VER = '11.342';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -9585,7 +9588,8 @@ function ivqPhoto(file){ if(file.type&&String(file.type).indexOf('image/')!==0){
 const ivqChip = (k,v,on,l) => `<button type="button" class="ivqc ${on?'on':''}" data-act="ivqchip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${!!on}">${esc(l||v)}</button>`;
 const ivqRowN = (g,f) => { if(g==='career') return 3; const L=f[g]||[], last=L.reduce((n,r,i)=>Object.values(r||{}).some(v=>String(v||'').trim())?i+1:n,0); return Math.min(3,Math.max(1,last,(f.rn||{})[g]||1)); };
 function ivqRowsHtml(g,f){ const C=IVQ_ROWS[g], L=f[g]||[{},{},{}], n=ivqRowN(g,f), cr=g==='career', off=cr&&f.noCareer;
-  return `<table class="ivqt ${off?'off':''}"><thead><tr>${cr?'<th class="ivqrl"></th>':''}${C.map(([k,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${[0,1,2].slice(0,n).map(i=>`<tr>${cr?`<td class="ivqrl">${IVQ_CAREER_TIP[i].replace(' 이력','')}</td>`:''}${C.map(([k,l,ph])=>`<td><input class="${ivqRd(g).trim()}" data-ivqr="${g}|${i}|${k}" value="${off?'':esc((L[i]||{})[k]||'')}" placeholder="${i===0&&!off?esc(ph):''}" aria-label="${cr?IVQ_CAREER_TIP[i]+' ':''}${l}${cr?'':' '+(i+1)}" ${off?'disabled':''}></td>`).join('')}</tr>`).join('')}</tbody></table>${n<3?`<button type="button" class="lnk small ivqadd" data-act="ivqrow" data-g="${g}">+ ${({edu:'학력',career:'경력',cert:'자격증'})[g]} 추가 (최대 3)</button>`:''}`; }
+  const del=!cr&&n>1;   /* 학력 · 자격증: 2줄 이상이면 줄마다 빼기(경력은 3칸 필수라 없음) */
+  return `<table class="ivqt ${off?'off':''}"><thead><tr>${cr?'<th class="ivqrl"></th>':''}${C.map(([k,l])=>`<th>${l}</th>`).join('')}${del?'<th class="ivqdelh"></th>':''}</tr></thead><tbody>${[0,1,2].slice(0,n).map(i=>`<tr>${cr?`<td class="ivqrl">${IVQ_CAREER_TIP[i].replace(' 이력','')}</td>`:''}${C.map(([k,l,ph])=>`<td><input class="${ivqRd(g).trim()}" data-ivqr="${g}|${i}|${k}" value="${off?'':esc((L[i]||{})[k]||'')}" placeholder="${i===0&&!off?esc(ph):''}" aria-label="${cr?IVQ_CAREER_TIP[i]+' ':''}${l}${cr?'':' '+(i+1)}" ${off?'disabled':''}></td>`).join('')}${del?`<td class="ivqdel"><button type="button" class="ivqdelb" data-act="ivqrowdel" data-g="${g}" data-i="${i}" title="이 줄 빼기" aria-label="${({edu:'학력',cert:'자격증'})[g]} ${i+1}번째 줄 빼기">×</button></td>`:''}</tr>`).join('')}</tbody></table>${n<3?`<button type="button" class="lnk small ivqadd" data-act="ivqrow" data-g="${g}">+ ${({edu:'학력',career:'경력',cert:'자격증'})[g]} 추가 (최대 3)</button>`:''}`; }
 /* 묶음별 다 채웠는지 (왼쪽 목차 체크 · 제출 전 빈 칸 알림) */
 const IVQ_SECS = ['인적사항','희망 분야 · 출강','학력 · 자격','경력','자기소개','비밀번호 · 동의'];
 const ivqRowOk = (f,g,i) => { const r=(f[g]||[])[i]||{}; return IVQ_ROWS[g].every(([k])=>String(r[k]||'').trim()); };
@@ -9772,6 +9776,9 @@ function ivqAct(a,el){ const U=S.ui, P=ivpS(), f=()=>ivqF();
     case 'ivqformpvx': P.formPv=false; return true;
     case 'ivqdonego': { P.qdone=false; const a0=(S.ivMine&&S.ivMine.apps||[]).find(x=>x.status==='pool'), R=ivTRounds().filter(r=>r.applyOpen!==false); if(a0&&R.length){ U.ivqApp=a0.id; U.ivqRid=R[0].id; U.ivqSlot=''; } setTimeout(()=>{ const c=document.querySelector('.ivchg'); if(c) c.scrollIntoView({behavior:'smooth',block:'center'}); },60); return true; }
     case 'ivqsignclr': { const F=f(); if(F.sign&&!confirm('지금 서명을 지우고 다시 쓸까요?')) return false; F.sign=''; F.signRedo=true; return true; }
+    case 'ivqrowdel': { const F=f(), g=el.dataset.g, i=+el.dataset.i, L=(F[g]||[{},{},{}]).map(x=>({...(x||{})})), has=Object.values(L[i]||{}).some(v=>String(v||'').trim());
+      if(has&&!confirm(`이 ${({edu:'학력',cert:'자격증'})[g]||''} 줄을 뺄까요? 적어 둔 내용이 지워집니다.`)) return false;
+      const n=ivqRowN(g,F); L.splice(i,1); while(L.length<3) L.push({}); F[g]=L; F.rn={...(F.rn||{}),[g]:Math.max(1,n-1)}; ivqNavUpd(); return true; }
     case 'ivqrow': { const F=f(), g=el.dataset.g; F.rn={...(F.rn||{}),[g]:Math.min(3,ivqRowN(g,F)+1)}; return true; }
     case 'ivqjump': { const sec=document.getElementById('ivq-s'+el.dataset.v); if(sec) sec.scrollIntoView({behavior:'smooth',block:'start'}); return false; }
     case 'ivqapp': U.ivqApp=el.dataset.v; U.ivqRid=''; U.ivqSlot=''; return true;
@@ -12444,7 +12451,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.341';
+const APP_VER = '11.342';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
