@@ -107,10 +107,19 @@ async function ivqCvFile(file,edit){ const P=ivpS(); P.cvBusy=true; P.cvMsg=null
     render(); ivqNavUpd(); }
   catch(e){ P.cvBusy=false; P.cvMsg={err:e.message||'이력서를 읽지 못했습니다'}; render(); } }
 const ivqRd = k => (ivpS().cvFrom||[]).includes(k)?' ivqrd':'';
+/* 지정 이력서 양식 미리보기: 양식과 같은 칸 배치(예시 줄 · 안내 문구 포함) */
+function ivqFormPv(){ if(!ivpS().formPv) return '';
+  const EX={name:'',phone:'',email:'',at:'',cv:{edu:[{p:'2025.01. ~ 2025.04.',s:'호서대학교',m:'컴퓨터공학과'}],career:[{p:'2025.01. ~ 2025.04.',s:'천안초등학교',m:'에듀테크 방과후 교사'}],cert:[{d:'2021.03.01',n:'컴퓨터활용능력 1급',o:'대한상공회의소'}],
+    intro:'글자크기 11pt 고정 · 글자색 검정 · 양쪽정렬, 줄간격 160%로 고정 · 500자 이내로 작성해 주세요.',cdesc:'가장 최근 이력 1개, 대표 이력 1개, 가장 첫 교육 관련 이력 1개 이렇게 3개 써 주세요. (글자크기 11pt · 500자 이내)'}};
+  const h=ivqCvHtml(EX,true,'','').replace(ivqAtDate(''),'20&nbsp;&nbsp;&nbsp;&nbsp;년&nbsp;&nbsp;&nbsp;&nbsp;월&nbsp;&nbsp;&nbsp;&nbsp;일').replace('<td rowspan="5" class="ivqcv-ph">사진</td>','<td rowspan="5" class="ivqcv-ph">사진<br><span style="font-size:11px">(3×4)<br>필수</span></td>');
+  return `<div class="ov ivqov" data-act="ivqformpvx"><div class="ivqdm ivqpvm" role="dialog" aria-modal="true" aria-label="이력서 양식 미리보기"><div class="row between" style="gap:8px"><div><b>지정 이력서 양식 미리보기</b><div class="small muted">회색 글씨는 예시 · 안내입니다. 내려받은 한글 파일에 그대로 작성해 올려 주세요.</div></div><button class="btn sm" data-act="ivqformpvx">닫기</button></div>
+   <div class="ivqpv-in">${h}</div>
+   <div class="row" style="justify-content:flex-end;gap:6px"><button class="btn" data-act="ivqformpvx">닫기</button><a class="btn pri" href="${IVQ_FORM_URL()}" download="신규강사_이력서_양식.hwp" target="_blank" rel="noopener">양식 내려받기 (.hwp)</a></div></div></div>`; }
 function ivqCvBox(edit){ const P=ivpS(), m=P.cvMsg;
   return `<div class="ivqcvup"><div class="ivqcvup-r"><span class="ivqcvup-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span>
-   <div style="flex:1;min-width:200px"><b>이력서 파일이 있으면 먼저 올려 주세요</b><div class="small muted">우리 이력서 양식(한글 .hwp · .hwpx)으로 작성한 파일을 올리면 칸을 자동으로 채웁니다. 다른 양식 · PDF는 올릴 수 없습니다.</div></div>
-   <label class="btn sm pri" for="ivq-cvfile">${P.cvBusy?'읽는 중…':'이력서 파일 올리기'}</label><input type="file" id="ivq-cvfile" accept=".hwp,.hwpx" hidden ${P.cvBusy?'disabled':''}><a class="btn sm" href="${IVQ_FORM_URL()}" download="신규강사_이력서_양식.hwp" target="_blank" rel="noopener">양식 내려받기</a></div>
+   <div style="flex:1;min-width:200px"><b>이력서 파일이 있으면 먼저 올려 주세요</b><div class="small muted">지정 이력서 양식으로 작성한 한글 파일(.hwp · .hwpx)을 올리면 칸을 자동으로 채웁니다.</div></div>
+   <label class="btn sm pri" for="ivq-cvfile">${P.cvBusy?'읽는 중…':'이력서 파일 올리기'}</label><input type="file" id="ivq-cvfile" accept=".hwp,.hwpx" hidden ${P.cvBusy?'disabled':''}></div>
+   <div class="ivqcvnote"><span><b>지정 양식만 올릴 수 있습니다.</b> 다른 이력서 양식 · PDF · 워드 · 사진 파일은 올릴 수 없으니, 아래 양식을 내려받아 작성해 주세요.</span><span class="row" style="gap:6px;flex-wrap:nowrap"><button type="button" class="btn sm" data-act="ivqformpv">양식 미리보기</button><a class="btn sm" href="${IVQ_FORM_URL()}" download="신규강사_이력서_양식.hwp" target="_blank" rel="noopener">양식 내려받기 (.hwp)</a></span></div>
    ${m&&m.err?`<div class="ivqcvmsg bad"><b>${esc(m.err)}</b></div>`:m?`<div class="ivqcvmsg"><b>이력서에서 ${m.n}개 항목을 채웠습니다.</b> 노란 칸이 파일에서 읽은 내용입니다. 맞는지 확인하고 고칠 곳은 고쳐 주세요.<div class="small" style="margin-top:2px">읽지 못한 항목 · ${esc(m.miss.join(', '))} → 아래에서 직접 입력해 주세요</div></div>`:''}</div>`; }
 const ivqSec = (i,sub) => `<div class="ivqsec" id="ivq-s${i}"><span class="ivqno">${i+1}</span>${IVQ_SECS[i]}${sub?`<span class="ivqsub">${sub}</span>`:''}</div>`;
 /* 등록 화면 (edit: 고치기 · 신청 확인에서) */
@@ -160,7 +169,7 @@ function ivPoolForm(edit){ const f=ivqF(), flds=IV_FIELDS, picked=[f.main,...(f.
     <details class="ivagree"><summary>개인정보 수집 · 이용 안내</summary><dl class="kv small"><dt>수집 목적</dt><dd>강사 면접 안내 · 진행, 선발 시 강사 명단 등록과 계약 서류(이력서) 작성</dd><dt>수집 항목</dt><dd>이름, 휴대폰, 이메일, 생년월일, 주소, 사진, 서명, 학력 · 경력 · 자격, 소속 · 직업, 운영 분야, 지역, 자차 여부, 자기소개 · 경력기술</dd><dt>보유 기간</dt><dd>등록 후 1년 (선발 시 강사 명단 등록 기간)</dd></dl></details>
     <label class="ivradio"><input type="checkbox" data-ivq="agree" ${f.agree?'checked':''}><span>개인정보 수집 · 이용에 동의합니다</span></label>`}
    ${edit?`<div class="ivqsec" style="border-top:1px solid var(--line);padding-top:12px">서명</div>${ivqSignBox(f,true,cur)}`:''}
-   <div class="row" style="gap:6px"><button class="btn pri" data-act="${edit?'ivqsave':'ivqsend'}" ${ivpS().qbusy?'disabled':''}>${ivpS().qbusy?(edit?'저장 중…':'제출하는 중…'):edit?'고친 내용 저장':'제출하기'}</button>${edit?'<button class="btn" data-act="ivqeditx">취소</button>':''}</div></div></div>`; }
+   <div class="row" style="gap:6px"><button class="btn pri" data-act="${edit?'ivqsave':'ivqsend'}" ${ivpS().qbusy?'disabled':''}>${ivpS().qbusy?(edit?'저장 중…':'제출하는 중…'):edit?'고친 내용 저장':'제출하기'}</button>${edit?'<button class="btn" data-act="ivqeditx">취소</button>':''}</div></div></div>${ivqFormPv()}`; }
 /* 꼭 필요한 칸이 다 있어도, 빈 항목이 남아 있으면 한 번 더 확인 */
 function ivqMissOk(edit){ const M=ivqMiss(ivqF(),edit).flat(); if(!M.length) return true;
   return confirm(`아래 항목이 비어 있습니다.\n\n· ${M.join('\n· ')}\n\n빠진 항목이 있으면 서류 미흡으로 서류 평가에서 탈락할 수 있습니다.\n이대로 ${edit?'저장':'제출'}할까요?`); }
@@ -218,6 +227,8 @@ function ivqAct(a,el){ const U=S.ui, P=ivpS(), f=()=>ivqF();
     case 'ivqeditx': { if(!confirm('고친 내용을 저장하지 않고 닫을까요?')) return; P.qedit=''; P.pf=null; return true; }
     case 'ivqsave': { const x=ivqInfo(true); if(x.err){ toast(x.err); return; } if(!ivqMissOk(P.qedit)) return; ivqPoolAct(P.qedit,'update',x.info,'등록 내용을 저장했습니다'); return; }
     case 'ivqdonex': P.qdone=false; return true;
+    case 'ivqformpv': P.formPv=true; return true;
+    case 'ivqformpvx': P.formPv=false; return true;
     case 'ivqdonego': { P.qdone=false; const a0=(S.ivMine&&S.ivMine.apps||[]).find(x=>x.status==='pool'), R=ivTRounds().filter(r=>r.applyOpen!==false); if(a0&&R.length){ U.ivqApp=a0.id; U.ivqRid=R[0].id; U.ivqSlot=''; } setTimeout(()=>{ const c=document.querySelector('.ivchg'); if(c) c.scrollIntoView({behavior:'smooth',block:'center'}); },60); return true; }
     case 'ivqsignclr': { const F=f(); if(F.sign&&!confirm('지금 서명을 지우고 다시 쓸까요?')) return false; F.sign=''; F.signRedo=true; return true; }
     case 'ivqrow': { const F=f(), g=el.dataset.g; F.rn={...(F.rn||{}),[g]:Math.min(3,ivqRowN(g,F)+1)}; return true; }
