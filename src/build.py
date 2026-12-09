@@ -12,6 +12,8 @@ if subprocess.run([sys.executable, 'to_gas.py'], cwd=HERE, env=dict(os.environ, 
 lib = open(os.path.join(tmp, 'Lib.html'), encoding='utf-8').read()
 if '//' in lib: sys.exit('Lib.html 에 // 가 남아 있습니다 (to_gas.py 확인)')
 rd = lambda p: open(p, encoding='utf-8').read()
+_lv = re.search(r"LIB_VER = '([\d.]+)'", lib); _av = re.search(r"const APP_VER = '([\d.]+)'", rd(os.path.join(HERE, 'App.html')))
+if not _lv or not _av or _lv.group(1) != _av.group(1): sys.exit('버전이 다릅니다: Lib %s · App %s (parts/070 LIB_VER 와 App.html APP_VER 를 같이 올리세요)' % (_lv and _lv.group(1), _av and _av.group(1)))
 SHIM = open(os.path.join(HERE, 'shim.html'), encoding='utf-8').read()
 app = rd(os.path.join(HERE, 'App.html'))
 app = app.replace("<?!= include('Styles') ?>", rd(os.path.join(tmp, 'Styles.html'))).replace("<?!= include('Lib') ?>", lib)
