@@ -445,9 +445,12 @@
   .bar .b1 { background: var(--ok); } .bar .b2 { background: #E9B44C; } .bar .b3 { background: #E58A80; } .bar .b4 { background: #D8CFCE; }
   .legend { display: flex; gap: 14px; font-size: 12px; color: var(--mute); margin: -8px 0 12px; flex-wrap: wrap; }
   .legend span::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; background: var(--c); }
-  table.stt { border-collapse: collapse; width: 100%; font-size: 13px; }
-  table.stt th { background: #F3ECEB; font-weight: 600; padding: 6px 8px; border: 1px solid var(--line); text-align: left; font-size: 12.5px; position: sticky; top: 0; z-index: 1; }
-  table.stt td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; }
+  /* 테두리는 칸마다 따로(separate): collapse로 그리면 스크롤할 때 고정 머리글 위아래 틈으로 아래 줄이 비쳐 보임 */
+  table.stt { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; }
+  table.stt th { background: #F3ECEB; font-weight: 600; padding: 6px 8px; border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: left; font-size: 12.5px; position: sticky; top: 0; z-index: 2; }
+  table.stt td { border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 6px 8px; vertical-align: top; }
+  table.stt tr > :first-child { border-left: 1px solid var(--line); }
+  table.stt tr:first-child > th { border-top: 1px solid var(--line); }
   table.stt td.nm b { color: var(--ink); }
   table.stt td small { color: var(--mute); font-size: 11.5px; display: block; line-height: 1.5; }
   table.stt .miss { color: var(--danger); font-size: 12px; line-height: 1.5; }
@@ -1478,7 +1481,7 @@ if(EMBED) document.documentElement.classList.add('embed');
   function sweep(){ var L=document.querySelectorAll('input:not([data-af])'); for(var i=0;i<L.length;i++){ L[i].setAttribute('data-af',''); off(L[i]); } }
   try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
   sweep(); })();
-var APP_VERSION = '2026.12.09-2';
+var APP_VERSION = '2026.12.09-3';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
