@@ -395,7 +395,17 @@ const schInstLine = (id,lab) => `<span class="ib-p"><span class="ib-l">${lab}</s
 /* 방학집중형 · 소외지역형 문의처: 호서대학교 센터 + 그 사업 운영 담당자(앵커늘봄 대학 대표번호를 쓰지 않음) */
 /* 문자 · 메일에 들어가는 운영 담당자: 이름 + 직위 (예: 최수지 연구원) */
 const opsWho = () => { const o=S.ops||{}; return [o.name,o.pos].filter(Boolean).join(' '); };
-const bizAsk = () => { const o=S.ops||{}; return [`호서대학교 ${bizOf(curBiz()).center||''}`.trim(),opsWho(),o.phone].filter(Boolean).join(' '); };
+/* ===== 문자 · 메일 · 엑셀의 문의 줄은 한 모양으로: 「문의. 이름 직위 연락처」 (여러 곳이면 「 / 」로 이음) =====
+   askMeP: 지금 운영 담당자(대학 계정은 그 계정) · askOrgP: 앵커늘봄 수업의 운영 대학 담당자 · askRowsP: 수업들의 담당자
+   askFix: 문구 안 「문의 …」로 시작하는 줄(문의: / 문의 / 문의.)을 이 모양으로 바꿈. 「문의사항」 같은 말이나 「~주세요」로 끝나는 문장은 그대로 */
+const askMeP = () => { const m=S.adminMe||{}, o=S.ops||{}; return S.adminOrg&&m.name?{name:m.name,pos:m.pos||'',phone:m.phone||''}:{name:o.name||'',pos:o.pos||'',phone:o.phone||((ORG_CONTACTS['호서대학교']||{}).phone)||''}; };
+const askOrgP = g => { if(!g||g==='미지정'||/호서/.test(g)||S.adminOrg) return askMeP(); const a=(S.admins||[]).find(x=>x.org===g&&x.name)||orgPeople(g)[0]; const ph=(ORG_CONTACTS[g]||{}).phone||'';
+  return a?{name:a.name,pos:a.pos||'',phone:a.phone||ph}:{name:`${orgShort(g)||g} 담당자`,pos:'',phone:ph}; };
+const askRowsP = rows => { if(S.adminOrg||curBiz()!=='anchor') return [askMeP()]; const gs=[...new Set((rows||[]).map(r=>orgOfRow(r)||'호서대학교'))]; return (gs.length?gs:['호서대학교']).map(askOrgP); };
+const askTxt = L => [...new Set((L&&L.length?L:[askMeP()]).map(p=>[p.name,p.pos,p.phone].filter(Boolean).join(' ').replace(/\s+/g,' ').trim()).filter(Boolean))].join(' / ');
+const askLine = L => ('문의. '+askTxt(L)).trim();
+const askFix = (t,L) => String(t==null?'':t).replace(/^[ \t]*문의(?![가-힣])[^\n]*$/gm,ln=>/(니다|세요|주십시오|바랍니다)[.!]?\s*$/.test(ln)?ln:askLine(L));
+const bizAsk = () => askTxt();
 const offShareTxt = r => { const o=orgOfRow(r), c=ORG_CONTACTS[o]; if(curBiz()!=='anchor') return `휴강이 생기면 달력에 표시해 주시고, <b>배치 강사와 운영 담당(${esc(bizAsk())})에게도 꼭 직접 연락해 알려 주세요.</b> 강사가 학교에 왔다가 돌아가는 일이 없도록 부탁드립니다.`; return `휴강이 생기면 달력에 표시해 주시고, <b>배치 강사${o?`와 운영 대학(${esc(orgShort(o))}${c?` ${esc(c.phone)}`:''})`:'와 운영 대학 담당자'}에게도 꼭 직접 연락해 알려 주세요.</b> 강사가 학교에 왔다가 돌아가는 일이 없도록 부탁드립니다.`; };
 const CAREERS=['1년 미만','1~3년','3~5년','5년 이상'];
 /* 명단 대조용: 이름 · 연락처만 읽음(연락처 없어도 됨) */

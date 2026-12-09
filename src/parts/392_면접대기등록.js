@@ -246,7 +246,7 @@ function ivqAct(a,el){ const U=S.ui, P=ivpS(), f=()=>ivqF();
   return undefined; }
 
 /* ===== 관리자: 면접 대기 목록 ===== */
-const IV_POOL_SMS_DEF = '[{대학}] {이름}님, 강사 면접 일정이 열렸습니다.\n회차: {회차}\n신청 기간: {신청기간}\n\n아래 주소에서 「이미 신청했어요 · 신청 확인」에 이름 · 휴대폰 · 등록 때 정한 비밀번호를 넣고 「이 정보로 면접 신청」을 눌러 시간을 골라 주세요.\n{접속주소}\n문의 {담당자} {담당자전화}';
+const IV_POOL_SMS_DEF = '[{대학}] {이름}님, 강사 면접 일정이 열렸습니다.\n회차: {회차}\n신청 기간: {신청기간}\n\n아래 주소에서 「이미 신청했어요 · 신청 확인」에 이름 · 휴대폰 · 등록 때 정한 비밀번호를 넣고 「이 정보로 면접 신청」을 눌러 시간을 골라 주세요.\n{접속주소}\n문의. {담당자} {직위} {연락처}';
 /* ===== 보완 요청: 담당자가 항목 · 사유를 골라 보내면(a.sup) 강사 화면에 보이고, 강사가 고쳐 저장하면 서버가 a.sup.doneAt(보완 제출)을 붙임. 등록 확인 때 supHist로 옮김 =====
    항목 [키, 이름, 등록 화면 칸 번호(-1 서명, -2 칸 없음)] */
 const IVQ_SUP = [['photo','사진',0],['info','인적사항',0],['field','분야 · 과목',1],['area','출강 가능 지역',1],['edu','학력',2],['cert','자격증',2],['career','경력',3],['intro','자기소개서',4],['cdesc','경력기술서',4],['sign','서명',-1],['etc','기타',-2]];
@@ -256,7 +256,7 @@ const ivqSupNow = () => { const P=ivpS(); if(!P.qedit) return null; const a=((S.
 const ivqSupChip = i => { const s=ivqSupNow(); if(!s) return ''; const L=(s.items||[]).filter(k=>(IVQ_SUP.find(x=>x[0]===k)||[])[2]===i); return L.length?`<span class="ivqsupc">보완 · ${L.map(ivqSupLab).join(' · ')}</span>`:''; };
 function ivqSupBanner(sup,id){ return `<div class="ivqsupb"><b>등록 내용 보완이 필요합니다</b><div class="ivqsupb-i">${(sup.items||[]).map(k=>`<span class="ivqsupc">${esc(ivqSupLab(k))}</span>`).join('')}</div>${sup.why?`<div class="ivqsupb-w">${esc(sup.why)}</div>`:''}
   ${id?`<div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span class="small muted">${esc(sup.at||'')} 요청 · 고쳐서 저장하면 담당자에게 전달됩니다</span><button class="btn pri" data-act="ivqedit" data-v="${esc(id)}">등록 내용 고치기</button></div>`:'<span class="small muted">노란 표시가 있는 칸을 고친 뒤 아래 「보완해서 저장」을 눌러 주세요.</span>'}</div>`; }
-const IV_SUP_SMS_DEF = '[{대학}] {이름}님, 신규 강사 등록 내용에 보완이 필요합니다.\n보완 항목: {보완항목}\n{사유}\n\n아래 주소에서 「이미 신청했어요 · 신청 확인」에 이름 · 휴대폰 · 등록 때 정한 비밀번호를 넣고 「등록 내용 고치기」로 보완해 주세요.\n{접속주소}\n문의 {담당자} {담당자전화}';
+const IV_SUP_SMS_DEF = '[{대학}] {이름}님, 신규 강사 등록 내용에 보완이 필요합니다.\n보완 항목: {보완항목}\n{사유}\n\n아래 주소에서 「이미 신청했어요 · 신청 확인」에 이름 · 휴대폰 · 등록 때 정한 비밀번호를 넣고 「등록 내용 고치기」로 보완해 주세요.\n{접속주소}\n문의. {담당자} {직위} {연락처}';
 const IVQ_SK = {iv:['면접 신청 안내','poolSms'],sup:['보완 요청 안내','supSms']};
 const ivqTplK = k => { const c=(ivDB().list||[]).find(o=>o.kind==='cfg'), v=c&&c[IVQ_SK[k][1]]; return v&&String(v).trim()?v:(k==='sup'?IV_SUP_SMS_DEF:IV_POOL_SMS_DEF); };
 function ivqSupText(a){ const url=S.webAppUrl?S.webAppUrl+'?r=teacher&v=iv':'', sp=a.sup||{};

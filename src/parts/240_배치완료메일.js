@@ -17,7 +17,7 @@ const RESULT_MAIL_DEFAULT = {subject:'[충남 1권역 앵커늘봄] {차수} 앵
 · 아래 학교 확인 페이지에서 배치 내용을 보고 「확인했습니다」를 눌러 주세요.
 {링크}
 
-문의: {운영담당자} {운영연락처} {운영메일}
+문의. {담당자} {직위} {연락처}
 충남 1권역 앵커늘봄 운영기관 호서대학교`};
 const RESULT_TAGS = [['학교','학교 이름'],['담당자','학교 담당자 이름'],['차수','차수 이름'],['학급목록','학급별 프로그램·일정·강사 요약'],['링크','그 학교 확인 링크'],['운영담당자','운영 담당자 이름'],['운영연락처','운영 담당자 연락처'],['운영메일','운영 담당자 메일'],['카톡방','차수 단체 카톡방 링크']];
 const RESULT_HEAD = ['순번','운영기관(대학명)','지역1','지역2','학교명(초등학교)','시기','교실명/위치','프로그램명','분야','총차시','학년','예상인원','시작일','종료일','요일','시작시간','종료시간','강사명','연락처','강사메일주소'];
@@ -46,7 +46,7 @@ function resultFill(tpl,sch){
   const list=resultRowsOf(sch).map(r=>{ const t=S.instructors.find(x=>x.id===r.inst), a=S.instructors.find(x=>x.id===r.asst), n=classDays(r).length;
     return `· ${clsName(r)} (${rowGrade(r)||''}, ${r.sc.count||r.expected||'-'}명) - ${prog(r.prog).name}\n  ${md(r.start)}~${md(r.end)} ${daysTxt(r.days)} ${hm(r.ts)}~${hm(r.te)} · ${n}회 ${n*r.perDay}차시\n  강사 ${t?`${t.name} ${t.phone||''}`.trim():'미배정'}${a?` · 보조 ${a.name} ${a.phone||''}`.trim():''}`; }).join('\n');
   const m={학교:sch,담당자:c.name||'',차수:ss.name,학급목록:list,링크:link?`▶ 우리 학교 확인 링크: ${link}`:'',운영담당자:opsWho(),운영연락처:S.ops.phone||'',운영메일:S.ops.email||'',카톡방:kakaoOf(S.rows.some(r=>r.school===sch&&isOut(r)),ss)};
-  return bizWords(String(tpl||'').replace(/\{([^{}\s]+)\}/g,(all,k)=>k in m?m[k]:all));
+  return bizWords(askFix(String(tpl||'').replace(/\{([^{}\s]+)\}/g,(all,k)=>k in m?m[k]:all),askRowsP(resultRowsOf(sch))));
 }
 function resultMailOf(sch){
   const t=resultMailTpl(), c=S.contacts[sch]||{}, P=resultPlans(sch);

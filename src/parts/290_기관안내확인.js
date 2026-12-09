@@ -25,18 +25,18 @@ const MS_STL = {due:['안내 전','lv-crit'],chg:['다시 안내 필요','lv-cri
 const msDaysSince = iso => { const t=Date.parse(iso||''); return isNaN(t)?0:Math.max(0,Math.floor((Date.now()-t)/864e5)); };
 /* 문구: S.ops.ms[단계] = {sms, subj, mail}. 기본 문구에는 접속 링크와 확인 요청이 꼭 들어감 */
 const MS_DEF = {
-  fix:{sms:'[충남 1권역 앵커늘봄] {기관} {담당자} 담당자님, 안녕하세요.\n{시즌} 앵커늘봄 프로그램 운영이 확정되었습니다.\n\n{수업목록}\n\n아래 링크에서 확정 내용을 보고 「확인했습니다」를 눌러 주세요.\n{접속링크}\n\n강사 배치가 끝나면 다시 안내드립니다. 강사 배치 이후에는 일정 변경이 어려울 수 있으니, 바꿔야 할 일정이 있으면 지금 알려 주세요.\n문의: {운영대학} {운영연락처}',
+  fix:{sms:'[충남 1권역 앵커늘봄] {기관} {담당자} 담당자님, 안녕하세요.\n{시즌} 앵커늘봄 프로그램 운영이 확정되었습니다.\n\n{수업목록}\n\n아래 링크에서 확정 내용을 보고 「확인했습니다」를 눌러 주세요.\n{접속링크}\n\n강사 배치가 끝나면 다시 안내드립니다. 강사 배치 이후에는 일정 변경이 어려울 수 있으니, 바꿔야 할 일정이 있으면 지금 알려 주세요.\n문의. {담당자} {직위} {연락처}',
     subj:'[충남 1권역 앵커늘봄] {시즌} 운영 확정 안내 ({기관})',
-    mail:'{기관} {담당자} 담당자님, 안녕하세요.\n{시즌} 앵커늘봄 프로그램 운영이 아래와 같이 확정되었습니다.\n\n{수업목록}\n\n아래 링크에서 확정 내용을 보고 「확인했습니다」를 눌러 주세요.\n{접속링크}\n\n강사 배치가 끝나면 다시 안내드립니다. 강사 배치 이후에는 일정 변경이 어려울 수 있으니, 바꿔야 할 일정이 있으면 지금 알려 주세요.\n기관에서 하실 일: {요청업무}\n\n문의: {운영대학} {운영연락처}'},
-  place:{sms:'[충남 1권역 앵커늘봄] {기관} {담당자} 담당자님, 안녕하세요.\n{시즌} 앵커늘봄 프로그램 강사 배치가 완료되었습니다.\n\n{강사목록}\n\n강사 배치 이후에는 일정 변경이 어려울 수 있습니다. 강사 서류는 모이는 대로 메일로 보내 드리겠습니다.\n아래 링크에서 배치 내용을 보고 「확인했습니다」를 눌러 주세요.\n{접속링크}\n문의: {운영대학} {운영연락처}',
+    mail:'{기관} {담당자} 담당자님, 안녕하세요.\n{시즌} 앵커늘봄 프로그램 운영이 아래와 같이 확정되었습니다.\n\n{수업목록}\n\n아래 링크에서 확정 내용을 보고 「확인했습니다」를 눌러 주세요.\n{접속링크}\n\n강사 배치가 끝나면 다시 안내드립니다. 강사 배치 이후에는 일정 변경이 어려울 수 있으니, 바꿔야 할 일정이 있으면 지금 알려 주세요.\n기관에서 하실 일: {요청업무}\n\n문의. {담당자} {직위} {연락처}'},
+  place:{sms:'[충남 1권역 앵커늘봄] {기관} {담당자} 담당자님, 안녕하세요.\n{시즌} 앵커늘봄 프로그램 강사 배치가 완료되었습니다.\n\n{강사목록}\n\n강사 배치 이후에는 일정 변경이 어려울 수 있습니다. 강사 서류는 모이는 대로 메일로 보내 드리겠습니다.\n아래 링크에서 배치 내용을 보고 「확인했습니다」를 눌러 주세요.\n{접속링크}\n문의. {담당자} {직위} {연락처}',
     subj:'[충남 1권역 앵커늘봄] {시즌} 강사 배치 완료 안내 ({기관})',
-    mail:'{기관} {담당자} 담당자님, 안녕하세요.\n{시즌} 앵커늘봄 프로그램 강사 배치가 완료되어 안내드립니다.\n\n{강사목록}\n\n강사 배치 이후에는 일정 변경이 어려울 수 있습니다. 강사 서류는 모이는 대로 메일로 보내 드리겠습니다.\n아래 링크에서 배치 내용을 보고 「확인했습니다」를 눌러 주세요.\n{접속링크}\n\n문의: {운영대학} {운영연락처}'},
-  cnt:{sms:'[충남 1권역 앵커늘봄] {기관} {담당자} 담당자님, 안녕하세요.\n{시즌} 앵커늘봄 프로그램 운영을 앞두고 확정 인원 확인을 부탁드립니다.\n\n{수업목록}\n\n아래 링크에서 수업별 확정 인원을 학년별로 입력해 주세요. 인원 증빙과 교구재 준비 수량에 씁니다.\n{접속링크}\n문의: {운영대학} {운영연락처}',
+    mail:'{기관} {담당자} 담당자님, 안녕하세요.\n{시즌} 앵커늘봄 프로그램 강사 배치가 완료되어 안내드립니다.\n\n{강사목록}\n\n강사 배치 이후에는 일정 변경이 어려울 수 있습니다. 강사 서류는 모이는 대로 메일로 보내 드리겠습니다.\n아래 링크에서 배치 내용을 보고 「확인했습니다」를 눌러 주세요.\n{접속링크}\n\n문의. {담당자} {직위} {연락처}'},
+  cnt:{sms:'[충남 1권역 앵커늘봄] {기관} {담당자} 담당자님, 안녕하세요.\n{시즌} 앵커늘봄 프로그램 운영을 앞두고 확정 인원 확인을 부탁드립니다.\n\n{수업목록}\n\n아래 링크에서 수업별 확정 인원을 학년별로 입력해 주세요. 인원 증빙과 교구재 준비 수량에 씁니다.\n{접속링크}\n문의. {담당자} {직위} {연락처}',
     subj:'[충남 1권역 앵커늘봄] {시즌} 확정 인원 입력 요청 ({기관})',
-    mail:'{기관} {담당자} 담당자님, 안녕하세요.\n{시즌} 앵커늘봄 프로그램 운영을 앞두고 확정 인원 확인을 부탁드립니다.\n\n{수업목록}\n\n처음에 입력하신 예상 인원이 아니라, 운영 직전 확정된 학생 수를 학년별로 입력해 주세요. 인원 증빙과 교구재 준비 수량에 씁니다.\n아래 링크에서 입력해 주세요.\n{접속링크}\n\n문의: {운영대학} {운영연락처}'},
-  docs:{sms:'[충남 1권역 앵커늘봄] {기관} {담당자} 담당자님, 안녕하세요.\n{기관}에 배치된 강사 {강사수}명의 강사 서류를 {발송일} 메일({받는메일})로 보내 드렸습니다.\n메일 내용을 참고하여 요청드린 업무({요청업무})를 확인해 주세요.\n아래 링크에서 「확인했습니다」를 눌러 주세요.\n{접속링크}\n문의: {운영대학} {운영연락처}',
+    mail:'{기관} {담당자} 담당자님, 안녕하세요.\n{시즌} 앵커늘봄 프로그램 운영을 앞두고 확정 인원 확인을 부탁드립니다.\n\n{수업목록}\n\n처음에 입력하신 예상 인원이 아니라, 운영 직전 확정된 학생 수를 학년별로 입력해 주세요. 인원 증빙과 교구재 준비 수량에 씁니다.\n아래 링크에서 입력해 주세요.\n{접속링크}\n\n문의. {담당자} {직위} {연락처}'},
+  docs:{sms:'[충남 1권역 앵커늘봄] {기관} {담당자} 담당자님, 안녕하세요.\n{기관}에 배치된 강사 {강사수}명의 강사 서류를 {발송일} 메일({받는메일})로 보내 드렸습니다.\n메일 내용을 참고하여 요청드린 업무({요청업무})를 확인해 주세요.\n아래 링크에서 「확인했습니다」를 눌러 주세요.\n{접속링크}\n문의. {담당자} {직위} {연락처}',
     subj:'[충남 1권역 앵커늘봄] {시즌} 강사 서류 발송 안내 ({기관})',
-    mail:'{기관} {담당자} 담당자님, 안녕하세요.\n{기관}에 배치된 강사 {강사수}명의 강사 서류를 {발송일} 메일로 보내 드렸습니다.\n메일 내용을 참고하여 요청드린 업무({요청업무})를 확인해 주세요.\n아래 링크에서 「확인했습니다」를 눌러 주세요.\n{접속링크}\n\n문의: {운영대학} {운영연락처}'} };
+    mail:'{기관} {담당자} 담당자님, 안녕하세요.\n{기관}에 배치된 강사 {강사수}명의 강사 서류를 {발송일} 메일로 보내 드렸습니다.\n메일 내용을 참고하여 요청드린 업무({요청업무})를 확인해 주세요.\n아래 링크에서 「확인했습니다」를 눌러 주세요.\n{접속링크}\n\n문의. {담당자} {직위} {연락처}'} };
 const MS_KEYS = ['기관','담당자','시즌','수업목록','강사목록','강사수','발송일','받는메일','요청업무','접속링크','운영대학','운영연락처'];
 const msTpl = (st,k) => { const o=(((S.ops||{}).ms)||{})[st]||{}; return String(o[k]!=null&&String(o[k]).trim()?o[k]:MS_DEF[st][k]); };
 function msVals(x,st){ const sch=x.school, c=S.contacts[sch]||{}, rs=msLive(x.rows), out=rs.some(isOut), o=rs[0]?orgOfRow(rs[0]):'', hs=!o||o==='미지정'||/호서/.test(o), oc=ORG_CONTACTS[o]||{};
@@ -49,7 +49,7 @@ function msVals(x,st){ const sch=x.school, c=S.contacts[sch]||{}, rs=msLive(x.ro
     운영대학:curBiz()!=='anchor'?`호서대학교 ${bizOf(curBiz()).center||''} ${opsWho()}`.replace(/\s+/g,' ').trim():hs?`호서대 ${opsWho()}`.trim():(orgShort(o)||o),운영연락처:curBiz()!=='anchor'||hs?(S.ops.phone||''):(oc.phone||'')}; }
 function msFill(tpl,x,st){ const v=msVals(x,st), t0=v.접속링크?String(tpl||''):String(tpl||'').replace(/^[ \t]*\{접속링크\}[ \t]*\n?/m,'');
   const out=t0.replace(/\{([^{}\s]+)\}/g,(all,k)=>k in v?v[k]:all);
-  return bizWords(out.split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n{3,}/g,'\n\n').trim()); }
+  return bizWords(askFix(out.split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n{3,}/g,'\n\n').trim(),askRowsP(msLive(x.rows)))); }
 /* 안내 기록 (서버 모드에서는 App이 서버 기록으로 바꿈) */
 let msMark = (st,list,how) => { const at=now(), iso=new Date().toISOString(); (list||[]).forEach(x=>{ const c=S.contacts[x.school]=S.contacts[x.school]||{}; c.ms=c.ms||{}; const p=c.ms[st]||{}, same=p.sig===x.sig;
   c.ms[st]={at,ts:iso,sig:x.sig,n:same?(p.n||1)+1:1,sms:how!=='mail'?at:same?p.sms||'':'',mail:how!=='sms'?at:same?p.mail||'':'',...(x.date?{date:x.date}:{})}; }); save(); render(); return Promise.resolve(); };
@@ -58,14 +58,14 @@ const msHow = () => S.ui.msHow||'sms';
 const msOn = (x,st) => { const v=((S.ui.msSel||{})[st]||{})[x.school]; if(v!=null) return v; const h=msHow(), c=S.contacts[x.school]||{}; if((h==='sms'&&!pdMobile(c))||(h==='mail'&&!c.email)||(h==='both'&&!pdMobile(c)&&!c.email)) return false; const s=msState(x,st); return ['due','chg'].includes(s)||(S.ui.msF==='wait'&&s==='wait'); };
 function msCounts(st){ const L=msList(st), n={all:L.length,due:0,chg:0,wait:0,ok:0}; L.forEach(x=>n[msState(x,st)]++); return n; }
 /* 재안내(확인 대기 기관): 단계마다 같은 틀, S.ops.msRe = {sms, subj, mail} */
-const MS_RE_DEF = {sms:'[충남 1권역 앵커늘봄] {기관} {담당자} 담당자님, 안녕하세요.\n{안내일} 보내 드린 「{단계}」 안내를 아직 {확인}하지 않으셨습니다.\n\n아래 링크에서 내용을 보고 「{버튼}」을 눌러 주세요.\n{접속링크}\n문의: {운영대학} {운영연락처}',
+const MS_RE_DEF = {sms:'[충남 1권역 앵커늘봄] {기관} {담당자} 담당자님, 안녕하세요.\n{안내일} 보내 드린 「{단계}」 안내를 아직 {확인}하지 않으셨습니다.\n\n아래 링크에서 내용을 보고 「{버튼}」을 눌러 주세요.\n{접속링크}\n문의. {담당자} {직위} {연락처}',
   subj:'[충남 1권역 앵커늘봄] {단계} 안내 {확인} 요청 ({기관})',
-  mail:'{기관} {담당자} 담당자님, 안녕하세요.\n{안내일} 보내 드린 「{단계}」 안내를 아직 {확인}하지 않으셨습니다.\n\n아래 링크에서 내용을 보고 「{버튼}」을 눌러 주세요.\n{접속링크}\n\n문의: {운영대학} {운영연락처}'};
+  mail:'{기관} {담당자} 담당자님, 안녕하세요.\n{안내일} 보내 드린 「{단계}」 안내를 아직 {확인}하지 않으셨습니다.\n\n아래 링크에서 내용을 보고 「{버튼}」을 눌러 주세요.\n{접속링크}\n\n문의. {담당자} {직위} {연락처}'};
 const MS_RE_KEYS = ['기관','담당자','단계','안내일','확인','버튼','접속링크','운영대학','운영연락처'];
 const msReTpl = k => { const o=((S.ops||{}).msRe)||{}; return String(o[k]!=null&&String(o[k]).trim()?o[k]:MS_RE_DEF[k]); };
 function msReFill(tpl,x,st){ const m=msOf(x.school,st)||{}, v={...msVals(x,st),단계:msName(st),안내일:sdMd(m.sms||m.mail||m.at)||'지난번',확인:st==='cnt'?'입력':'확인',버튼:st==='cnt'?'확정 인원 입력하기':'확인했습니다'};
   const t0=v.접속링크?String(tpl||''):String(tpl||'').replace(/^[ \t]*\{접속링크\}[ \t]*\n?/m,'');
-  return bizWords(t0.replace(/\{([^{}\s]+)\}/g,(all,k)=>k in v?v[k]:all).split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n{3,}/g,'\n\n').trim()); }
+  return bizWords(askFix(t0.replace(/\{([^{}\s]+)\}/g,(all,k)=>k in v?v[k]:all).split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n{3,}/g,'\n\n').trim(),askRowsP(msLive(x.rows)))); }
 const msReJobs = (L,st) => L.map(x=>{ const c=S.contacts[x.school]||{}; return {key:`msre:${st}:${x.school}`,name:`${shortSch(x.school)} ${c.name||''}`.trim(),phone:pdMobile(c),title:`${msName(st)} 재안내`,body:msReFill(msReTpl('sms'),x,st)}; });
 function msPanel(st){ const u=S.ui, L0=msList(st), h=msHow(), f=u.msF||'all', re=f==='wait', n=msCounts(st), q=String(u.msQ||'').replace(/\s/g,'');
   const ed=re?u.msReEdit===st:u.msEdit===st, D=re?(u.msReDraft||{}):(u.msDraft||{});

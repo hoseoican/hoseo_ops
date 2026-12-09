@@ -18,7 +18,7 @@ async function baXls(){ const sel=(S.ui.baDl||{}).sel||{}, L=baPool().filter(r=>
   ws.columns=[10,8,10,24,12,22,10,13,16,12,15,12,15,22].map(w=>({width:w}));
   const N=14, thin=c=>({style:'thin',color:{argb:c}}), box=c=>({top:thin(c),left:thin(c),bottom:thin(c),right:thin(c)}), fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}}), F='맑은 고딕';
   ws.mergeCells(1,1,1,N); const t=ws.getCell(1,1); t.value=bizWords(`${season().name} 강사 배치 요청 · ${org}`); t.font={name:F,size:15,bold:true,color:{argb:'FF791F1F'}}; t.alignment={vertical:'middle'}; ws.getRow(1).height=30;
-  ws.mergeCells(2,1,2,N); const g=ws.getCell(2,1); g.value=`노란 칸에 강사 이름과 휴대폰만 적어 보내 주세요. 회색 칸(학급 정보)은 고칠 수 없습니다.  ·  ${pn[0]}${pn.length>1?` 외 ${pn.length-1}`:''} · ${L.length}학급${cont?`  ·  문의 ${cont}`:''}`; g.font={name:F,size:10,color:{argb:'FF5F5E5A'}}; g.alignment={vertical:'middle',wrapText:true}; ws.getRow(2).height=22;
+  ws.mergeCells(2,1,2,N); const g=ws.getCell(2,1); g.value=`노란 칸에 강사 이름과 휴대폰만 적어 보내 주세요. 회색 칸(학급 정보)은 고칠 수 없습니다.  ·  ${pn[0]}${pn.length>1?` 외 ${pn.length-1}`:''} · ${L.length}학급  ·  ${askLine()}`; g.font={name:F,size:10,color:{argb:'FF5F5E5A'}}; g.alignment={vertical:'middle',wrapText:true}; ws.getRow(2).height=22;
   const band=[[1,9,'학급 정보','FFF1EFE8','FF444441'],[10,11,'주강사','FFFAC775','FF633806'],[12,13,'보조강사 (필요한 학급만)','FFFAEEDA','FF633806'],[14,14,'비고','FFF1EFE8','FF444441']];
   band.forEach(([c1,c2,l,bg,fg])=>{ if(c2>c1) ws.mergeCells(3,c1,3,c2); const c=ws.getCell(3,c1); c.value=l; c.font={name:F,size:10,bold:true,color:{argb:fg}}; c.fill=fill(bg); c.alignment={horizontal:'center',vertical:'middle'}; for(let k=c1;k<=c2;k++){ ws.getCell(3,k).border=box('FFB4B2A9'); ws.getCell(3,k).fill=fill(bg); } });
   ws.getRow(3).height=22;

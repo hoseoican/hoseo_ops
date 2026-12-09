@@ -1,8 +1,8 @@
 /* ===== 배치 완료 안내(문자 · 메일): 모든 학급 배치가 끝난 학교 담당자에게 학급별 강사명 · 연락처만 간단히. 자세한 내용은 학교 접속 링크로 =====
    문구는 S.ops.pdSms / pdSubj / pdMail (관리자 수정). 보낸 기록은 S.smsSent['pdone:sms|mail:시즌:학교'] */
-const PD_SMS_DEF='[충남 1권역 앵커늘봄] {학교} {담당자} 담당자님, 안녕하세요.\n{시즌} 앵커늘봄 프로그램 강사 배치가 완료되었습니다.\n\n{강사목록}\n\n자세한 내용은 이전에 안내드린 학교 접속 링크에서 확인해 주세요.\n문의: 호서대 {운영담당자} {운영연락처}';
+const PD_SMS_DEF='[충남 1권역 앵커늘봄] {학교} {담당자} 담당자님, 안녕하세요.\n{시즌} 앵커늘봄 프로그램 강사 배치가 완료되었습니다.\n\n{강사목록}\n\n자세한 내용은 이전에 안내드린 학교 접속 링크에서 확인해 주세요.\n문의. {담당자} {직위} {연락처}';
 const PD_SUBJ_DEF='[충남 1권역 앵커늘봄] {시즌} 강사 배치 완료 안내 ({학교})';
-const PD_MAIL_DEF='{학교} {담당자} 담당자님, 안녕하세요.\n{시즌} 앵커늘봄 프로그램 강사 배치가 완료되어 안내드립니다.\n\n{강사목록}\n\n학급별 일정 등 자세한 내용은 이전에 안내드린 학교 접속 링크에서 확인해 주세요.\n{접속링크}\n\n문의: 호서대 {운영담당자} {운영연락처} {운영메일}';
+const PD_MAIL_DEF='{학교} {담당자} 담당자님, 안녕하세요.\n{시즌} 앵커늘봄 프로그램 강사 배치가 완료되어 안내드립니다.\n\n{강사목록}\n\n학급별 일정 등 자세한 내용은 이전에 안내드린 학교 접속 링크에서 확인해 주세요.\n{접속링크}\n\n문의. {담당자} {직위} {연락처}';
 const PD_KEYS=['학교','담당자','시즌','강사목록','강사수','접속링크','운영담당자','운영연락처','운영메일'];
 const pdTpl = k => String((S.ops||{})[k]||({pdSms:PD_SMS_DEF,pdSubj:PD_SUBJ_DEF,pdMail:PD_MAIL_DEF})[k]);
 const pdKey = (w,sch) => `pdone:${w}:${curSK()}:${sch}`;
@@ -16,7 +16,7 @@ function pdFill(tpl,sch){ const c=S.contacts[sch]||{}, rs=resultRowsOf(sch), ids
   const m={학교:shortSch(sch),기관:shortSch(sch),센터:shortSch(sch),담당자:c.name||'',시즌:season().name,강사목록:list,강사수:ids.size,접속링크:link,운영담당자:opsWho(),운영연락처:S.ops.phone||'',운영메일:S.ops.email||''};
   const t0=link?String(tpl||''):String(tpl||'').replace(/^[ \t]*\{접속링크\}[ \t]*\n?/m,'');
   const out=t0.replace(/\{([^{}\s]+)\}/g,(all,k)=>k in m?m[k]:all);
-  return bizWords(out.split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n{3,}/g,'\n\n').trim()); }
+  return bizWords(askFix(out.split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n{3,}/g,'\n\n').trim(),askRowsP(rs))); }
 const pdHow = () => S.ui.pdHow||'sms';
 const pdOn = sch => { const v=(S.ui.pdSel||{})[sch]; if(v!=null) return v; const h=pdHow(), c=S.contacts[sch]||{}; if((h==='sms'&&!pdMobile(c))||(h==='mail'&&!c.email)||(h==='both'&&!pdMobile(c)&&!c.email)) return false; return h==='mail'?!smsSentOf(pdKey('mail',sch)):h==='sms'?!smsSentOf(pdKey('sms',sch)):!pdSentAny(sch); };
 function pdPanel(){ const u=S.ui, L=resultSchools().ready, h=pdHow(), ed=u.pdEdit, P=L.filter(x=>pdOn(x.school));

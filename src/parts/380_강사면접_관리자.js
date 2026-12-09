@@ -131,7 +131,7 @@ function ivFormEdit(E){ const max=(E.items||[]).reduce((n,it)=>n+Math.max(0,...(
    <div class="row" style="gap:6px"><button class="btn pri" data-act="ivfsave">저장</button><button class="btn" data-act="ivfx">취소</button>${E._new?'':`<button class="btn danger" data-act="ivfdel" style="margin-left:auto">양식 지우기</button>`}</div></div>`; }
 
 /* 신청자 · 안내 문자 */
-const IV_SMS_DEF = '[{대학}] {이름}님, 강사 면접 일정을 안내드립니다.\n일시: {일시}\n장소: {장소}\n주소: {주소}\n\n강사 페이지에 접속해 「참석합니다」를 눌러 확정해 주세요. 일정이 어려우면 「일정 변경 요청」을 눌러 주세요.\n{접속주소}\n문의 {담당자} {담당자전화}';
+const IV_SMS_DEF = '[{대학}] {이름}님, 강사 면접 일정을 안내드립니다.\n일시: {일시}\n장소: {장소}\n주소: {주소}\n\n강사 페이지에 접속해 「참석합니다」를 눌러 확정해 주세요. 일정이 어려우면 「일정 변경 요청」을 눌러 주세요.\n{접속주소}\n문의. {담당자} {직위} {연락처}';
 const ivSmsTpl = r => (r&&r.sms&&String(r.sms).trim())?r.sms:IV_SMS_DEF;
 function ivSmsText(a,r){ const url=S.webAppUrl?S.webAppUrl+'?r=teacher':'';
   return smsSafe(String(ivSmsTpl(r)).replace(/\{([^{}\s]+)\}/g,(all,k)=>({대학:orgShort(r.org||MY_ORG),이름:a.name,일시:ivSlotLab(a.slot),장소:r.place||'',주소:r.addr||'',접속주소:url,담당자:smsWho(),담당자전화:smsTel(),회차:r.title||''}[k]??all)).replace(/\n{3,}/g,'\n\n').trim()); }

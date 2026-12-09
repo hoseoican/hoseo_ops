@@ -98,7 +98,7 @@ function gcText(role){ const {A,w,st,rec,pre,link}=gcInfo(role), O=S.ops||{}, ki
    L.length?`■ 모집 학급: ${L.length}학급${Object.keys(by).length?` (학교 ${Object.keys(by).length}곳)`:''}${!rec.length&&pre.length?' · 공개 예정':''}`:'■ 모집 학급: 신청 링크에서 확인', sch?`  - ${sch}`:'','',
    `■ 신청 방법: 아래 ${kind} 신청 링크에 접속해 ${A?'로그인(처음이면 가입)':'로그인'}한 뒤 원하는 수업을 신청해 주세요.`, link||'(신청 링크: 웹앱 주소가 정해지면 들어갑니다)','',
    A?'※ 보조강사는 배치 확정된 학급의 수업일에 함께 참여합니다. 주강사 수업과 시간이 겹치면 신청할 수 없습니다.':'※ 시간이 겹치는 수업은 함께 신청할 수 없습니다. 배치 결과는 확정 후 문자로 안내드립니다.',
-   `문의: 호서대 ${O.name||''} ${O.phone||''}`.trim()];
+   askLine()];
   return bizWords(out.join('\n').replace(/\n{3,}/g,'\n\n').trim()); }
 function gcPanel(role){ const u=S.ui, k=role==='asst'?'asst':'main', on=(u.gcOpen||{})[k];
   const {st,link}=gcInfo(k);

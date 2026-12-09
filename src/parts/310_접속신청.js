@@ -11,13 +11,13 @@ const JOIN_MAIL_DEFAULT = {subject:'[충남 1권역 앵커늘봄] {차수} 운�
 · 이 링크는 {학교} 전용입니다. 학교 밖으로 공유하지 말아 주세요.
 · 담당자가 바뀌면 운영기관으로 알려 주세요.
 
-문의: {운영담당자} {운영연락처} {운영메일}
+문의. {담당자} {직위} {연락처}
 충남 1권역 앵커늘봄 운영기관 호서대학교`};
 const JOIN_SMS_DEFAULT = `[충남 1권역 앵커늘봄] {학교} {담당자} 선생님, 접속 신청이 승인되었습니다.
 아래 링크에서 {차수} 학급별 운영 정보(예상 인원·교실·일정·운영 조건)를 확인하고 입력해 주세요.
 {링크}
 이 링크는 {학교} 전용입니다.
-문의: 운영기관 호서대학교 {운영담당자} {운영연락처}`;
+문의. {담당자} {직위} {연락처}`;
 const JOIN_TAGS = [['학교','학교 이름'],['담당자','신청한 담당자 이름'],['링크','그 학교 확인 링크'],['차수','차수 이름'],['운영담당자','운영 담당자 이름 · 직위'],['운영연락처','운영 담당자 연락처'],['운영메일','운영 담당자 메일'],['카톡방','차수 단체 카톡방 링크']];
 const JST = {pending:['승인 대기','warn'],approved:['승인','ok'],rejected:['반려','muted'],revoked:['승인 취소','muted']};
 const joinReqs = () => (S.joinReqs = S.joinReqs || []);
@@ -26,12 +26,12 @@ const joinUrl = () => (S.webAppUrl||'https://script.google.com/macros/s/(웹앱 
 const schoolLinkOf = sch => ((S.schoolLinks||[]).find(x=>x.school===sch)||{}).link||'';
 function joinFill(tpl,q){
   const ss=season(), m={학교:q.school,담당자:q.name,링크:q.link||schoolLinkOf(q.school)||'(링크 없음)',차수:ss.name,운영담당자:opsWho(),운영연락처:S.ops.phone||'',운영메일:S.ops.email||'',카톡방:kakaoOf(q.out||q.type==='out'||S.rows.some(r=>r.school===q.school&&isOut(r)),ss)};
-  return bizWords(String(tpl||'').replace(/\{([^{}\s]+)\}/g,(all,k)=>k in m?m[k]:all));
+  return bizWords(askFix(String(tpl||'').replace(/\{([^{}\s]+)\}/g,(all,k)=>k in m?m[k]:all)));
 }
 const joinSmsTpl = () => S.joinSms!=null ? S.joinSms : JOIN_SMS_DEFAULT;
 const joinSmsOf = q => smsSafe(joinFill(joinSmsTpl(),q)).trim();
 /* 문자 발송 시스템용: 이모지·특수 기호를 빼고 한글·영문·숫자·기본 기호만 남김 */
-const smsSafe = t => String(t||'').replace(/[·•∙ㆍ]/g,', ').replace(/[「」『』“”]/g,'"').replace(/[‘’]/g,"'").replace(/[–—]/g,'-').replace(/[▶►▷→]/g,'>').replace(/[^\n\x20-\x7E\uAC00-\uD7A3\u3131-\u318E]/g,'').replace(/[ \t]+\n/g,'\n').replace(/ {2,}/g,' ');
+const smsSafe = (t,L) => askFix(t,L).replace(/[·•∙ㆍ]/g,', ').replace(/[「」『』“”]/g,'"').replace(/[‘’]/g,"'").replace(/[–—]/g,'-').replace(/[▶►▷→]/g,'>').replace(/[^\n\x20-\x7E\uAC00-\uD7A3\u3131-\u318E]/g,'').replace(/[ \t]+\n/g,'\n').replace(/ {2,}/g,' ');
 const smsBytes = t => [...String(t||'')].reduce((n,c)=>n+(c.charCodeAt(0)<128?1:2),0);
 const smsKind = b => b<=90?'단문(SMS)':b<=2000?'장문(LMS)':'2000바이트 초과';
 const smsTo = q => { const d=v=>String(v||'').replace(/\D/g,''), m=d(q.mobile), p=d(q.phone); return /^01\d{8,9}$/.test(m)?m:/^01\d{8,9}$/.test(p)?p:''; };

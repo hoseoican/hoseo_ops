@@ -1481,7 +1481,7 @@ if(EMBED) document.documentElement.classList.add('embed');
   function sweep(){ var L=document.querySelectorAll('input:not([data-af])'); for(var i=0;i<L.length;i++){ L[i].setAttribute('data-af',''); off(L[i]); } }
   try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
   sweep(); })();
-var APP_VERSION = '2026.12.09-3';
+var APP_VERSION = '2026.12.09-4';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -2680,11 +2680,15 @@ function smsText(x, prev){
   if(!v['제출링크']) tpl=tpl.replace(/\(링크 대신 (\{이메일\}|[^()\s]+@[^()\s]+) ?로 보내셔도 됩니다\)/g, '($1 로 보내 주세요)')
     .replace(/기한 안에 내기 어려운 서류는 링크의 「제출 지연 사유」에 사유와 제출 예정일을 꼭 남겨 주세요/g, '기한 안에 내기 어려운 서류는 사유와 제출 예정일을 꼭 알려 주세요')
     .replace(/아래 링크의 「제출 지연 사유」에 사유와 제출 예정일을 꼭 입력해 주세요/g, '사유와 제출 예정일을 문자나 메일({이메일})로 꼭 알려 주세요');
-  return tpl.split('\n').filter(function(line){
+  return askFixD(tpl.split('\n').filter(function(line){
     var ks=(line.match(/\{(요청서류|부족서류|보완서류|제출링크)\}/g)||[]); if(!ks.length) return true;
     return ks.some(function(t){ return v[t.slice(1,-1)]; });
-  }).join('\n').replace(/\{([^{}]+)\}/g, function(m,k){ return v[k]!=null ? v[k] : m; }).replace(/^아래 링크에서 직접 입력·제출하실 수 있습니다\(본인만 열람\)\.\n(?!https?:|\(문자를 보낼 때)/m, '');
+  }).join('\n').replace(/\{([^{}]+)\}/g, function(m,k){ return v[k]!=null ? v[k] : m; }).replace(/^아래 링크에서 직접 입력·제출하실 수 있습니다\(본인만 열람\)\.\n(?!https?:|\(문자를 보낼 때)/m, ''), askWhoD(''), v['연락처']);
 }
+/* 문자의 문의 줄은 한 모양으로: 「문의. 이름 직위 연락처」. 「문의 …」로 시작하는 줄을 바꿈(「~주세요」로 끝나는 문장은 그대로) */
+function askWhoD(n){ if(!isHQ() && (meInfo.name||sy.me)) return [meInfo.name||sy.me, meInfo.pos||''].filter(Boolean).join(' '); return n ? withPos(n) : smC('who'); }
+function askFixD(t, who, tel){ var line=('문의. '+[who, tel].filter(Boolean).join(' ')).replace(/\s+/g,' ').trim();
+  return String(t==null?'':t).replace(/^[ \t]*문의(?![가-힣])[^\n]*$/gm, function(ln){ return /(니다|세요|주십시오|바랍니다)[.!]?\s*$/.test(ln) ? ln : line; }); }
 function smsBytes(t){ var n=0; for(var i=0;i<t.length;i++) n += t.charCodeAt(i)>127 ? 2 : 1; return n; }
 /* 검토에서 「보완 필요」로 표시한 뒤 아직 요청 문자를 보내지 않은 강사 (마지막 요청 이후에 표시한 보완이 있음) */
 function smsFixNew(x){ if(x.unreg) return false; var lg=smsLog[x.p.id], t=lg ? (lg.at||0) : 0, fx=x.p.fix||{}; return Object.keys(fx).some(function(k){ return fx[k] && (fx[k].at||0) > t; }); }
@@ -4154,9 +4158,9 @@ function sdVals(o){ var c=contacts[o.school]||{}, t=sdTopContacts()[o.school]||{
   return { 학교명:o.school, 담당자:c.name||t.name||'', 강사수:o.sent, 발송일:d.length===3?(+d[1])+'/'+(+d[2]):'', 받는메일:c.email||t.email||'', 사업명:bizDef(docBiz).name, 보내는사람:sd.name||smC('who'), 연락처:sd.tel||smC('tel') }; }
 function sdFill(tpl, v){ var out=bizTxt(tpl||'').split('\n').filter(function(l){ var ks=l.match(/\{[^{}\s]+\}/g); return !ks || !(l.replace(/\{[^{}\s]+\}/g,'').trim()==='' && ks.every(function(k){ return !v[k.slice(1,-1)]; })); }).join('\n');
   return out.replace(/\{([^{}\s]+)\}/g, function(a,k){ return k in v ? v[k] : a; }).replace(/\(\)/g,'').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim(); }
-function sdSmsText(o){ return sdFill(sdTpl('sms'), sdVals(o)); }
+function sdSmsText(o){ var v=sdVals(o), sd=bizSender(); return askFixD(sdFill(sdTpl('sms'), v), askWhoD(sd.name), v['연락처']); }
 function sdKakaoText(){ var L=sdSchools(), sd=bizSender();
-  return sdFill(sdTpl('kakao'), { 기관목록:L.map(function(o){ return '- '+sdShort(o.school); }).join('\n'), 기관수:L.length, 사업명:bizDef(docBiz).name, 연락처:sd.tel||smC('tel') }); }
+  return askFixD(sdFill(sdTpl('kakao'), { 기관목록:L.map(function(o){ return '- '+sdShort(o.school); }).join('\n'), 기관수:L.length, 사업명:bizDef(docBiz).name, 연락처:sd.tel||smC('tel') }), askWhoD(sd.name), sd.tel||smC('tel')); }
 function sdMark(sch){ sdLog[docBiz+'|'+sch]={ date:today(), at:Date.now() }; delete sdPick[sch]; kvPut('sdLog', sdLog); if(page==='sdone') renderSdone(); renderFlow(); toast(sdShort(sch)+' 담당자 문자 전송을 요청함으로 기록했습니다'); }
 function renderSdone(){ var L=sdSchools(), sel=L.filter(sdOn);
   $('sdInfo').textContent=L.length ? '서류 메일을 보낸 학교·기관 '+L.length+'곳' : '';
