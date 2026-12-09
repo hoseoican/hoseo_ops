@@ -272,6 +272,7 @@ document.addEventListener('click',async e=>{
       if(!confirm(`${go.length}학급을 보조강사 배치 대상에서 뺍니다.\n모집 중이면 모집을 닫고, 가배치는 해제합니다. 받은 신청 기록은 남습니다.${fin.length?`\n(보조강사가 확정된 ${fin.length}학급은 빼지 않습니다)`:''}`)) return;
       go.forEach(x=>{ x.asNo={at:now(),by:S.adminName||''}; delete x.aOpen; if(x.asstPend){ x.asst=''; delete x.asstPend; } }); S.ui.asSel={}; toast(`${go.length}학급을 보조강사 배치 안 함으로 옮겼습니다 · 「배치 안 함 보기」에서 되돌릴 수 있습니다`); break; }
     case 'mcmp': S.ui.mCmp=S.ui.mCmp===el.dataset.id?'':el.dataset.id; break;
+    case 'mapps': { const o={...(S.ui.mApps||{})}; if(o[el.dataset.id]) delete o[el.dataset.id]; else o[el.dataset.id]=1; S.ui.mApps=o; break; }
     case 'msch': S.ui.mSch=S.ui.mSch===el.dataset.id?'':el.dataset.id; break;
     case 'cmpdet': S.ui.cmpDet={r:el.dataset.id,t:el.dataset.t}; break;
     case 'cmpdetx': if(el.dataset.self&&e.target!==el) return; S.ui.cmpDet=null; break;
