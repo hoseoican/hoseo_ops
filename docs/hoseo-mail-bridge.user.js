@@ -1,7 +1,9 @@
 // ==UserScript==
 // @name         호서대 운영 관리 · 강사서류 → 호서대 메일 보내기
 // @namespace    https://hoseoican.github.io/hoseo_docs/
-// @version      0.5.1
+// @version      0.5.2
+// @updateURL    https://hoseoican.github.io/hoseo_ops/docs/hoseo-mail-bridge.user.js
+// @downloadURL  https://hoseoican.github.io/hoseo_ops/docs/hoseo-mail-bridge.user.js
 // @description  운영 관리(접속 승인·배치 완료 메일)와 강사서류(학교별 발송)에서 메일을 보내면 호서대 웹메일 쓰기 창에 받는 사람·제목·본문·첨부를 채웁니다.
 // @match        https://hoseoican.github.io/hoseo_ops/*
 // @match        https://hoseoican.github.io/hoseo_docs/*
@@ -19,7 +21,7 @@
 // ==/UserScript==
 (function () {
   'use strict';
-  var VERSION = '0.5.1';
+  var VERSION = '0.5.2';
   var MAIL_HOME = 'https://mail.hoseo.edu/mail/allmail';
   var JOB_TTL = 20 * 60 * 1000; // 20분 지난 작업은 버림
 
@@ -264,14 +266,20 @@
     box.innerHTML = '<div style="font-weight:700;color:#89171A;margin-bottom:6px">' + esc(job.label || ('강사서류 메일 · ' + job.school)) + '</div>' +
       (msg ? '<div style="margin-bottom:6px">' + esc(msg) + '</div>' : '') +
       list.map(function (s) { return '<div>' + (s.ok ? '<span style="color:#1a7f37;font-weight:700">완료</span>' : '<span style="color:#b42318;font-weight:700">확인</span>') + ' <b>' + esc(s.name) + '</b>' + (s.note ? ' <span style="color:#666">' + esc(s.note) + '</span>' : '') + '</div>'; }).join('') +
-      '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">' +
-      '<button data-a="refill" style="border:1px solid #89171A;background:#89171A;color:#fff;border-radius:6px;padding:4px 8px;cursor:pointer">다시 채우기</button>' +
-      '<button data-a="mark" style="border:1px solid #ccc;background:#fff;border-radius:6px;padding:4px 8px;cursor:pointer">발송 완료 처리</button>' +
-      '<button data-a="cancel" style="border:1px solid #ccc;background:#fff;border-radius:6px;padding:4px 8px;cursor:pointer">취소</button></div>' +
-      '<div style="margin-top:6px;color:#888;font-size:11px">확인한 뒤 웹메일의 「보내기」를 누르세요 · v' + VERSION + '</div>';
-    box.querySelector('[data-a=refill]').onclick = function () { fill(); };
-    box.querySelector('[data-a=mark]').onclick = function () { job.state = 'done'; GM_setValue('hsJob', job); GM_setValue('hsResult', { ok: true, id: job.id, kind: job.kind || 'docs', reqId: job.reqId || '', school: job.school, names: job.names, at: Date.now() }); panel('발송 완료 처리했습니다.', steps); };
-    box.querySelector('[data-a=cancel]').onclick = function () { GM_deleteValue('hsJob'); box.remove(); box = null; };
+      (job.state === 'done'
+        ? '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button data-a="close" style="border:1px solid #89171A;background:#89171A;color:#fff;border-radius:6px;padding:4px 12px;cursor:pointer">닫기</button></div>' +
+          '<div style="margin-top:6px;color:#888;font-size:11px">발송 완료로 기록했습니다 · v' + VERSION + '</div>'
+        : '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">' +
+          '<button data-a="refill" style="border:1px solid #89171A;background:#89171A;color:#fff;border-radius:6px;padding:4px 8px;cursor:pointer">다시 채우기</button>' +
+          '<button data-a="mark" style="border:1px solid #ccc;background:#fff;border-radius:6px;padding:4px 8px;cursor:pointer">발송 완료 처리</button>' +
+          '<button data-a="cancel" style="border:1px solid #ccc;background:#fff;border-radius:6px;padding:4px 8px;cursor:pointer">취소</button></div>' +
+          '<div style="margin-top:6px;color:#888;font-size:11px">확인한 뒤 웹메일의 「보내기」를 누르세요 · v' + VERSION + '</div>');
+    var q = function (a) { return box.querySelector('[data-a=' + a + ']'); };
+    /* 발송 완료 뒤에는 「닫기」만: 누르면 상자를 닫고 이 메일 작업을 지움 */
+    if (q('close')) q('close').onclick = function () { GM_deleteValue('hsJob'); box.remove(); box = null; };
+    if (q('refill')) q('refill').onclick = function () { fill(); };
+    if (q('mark')) q('mark').onclick = function () { if (!confirm('이 메일을 발송 완료로 기록할까요?\n웹메일에서 실제로 보낸 뒤에 눌러 주세요.')) return; job.state = 'done'; GM_setValue('hsJob', job); GM_setValue('hsResult', { ok: true, id: job.id, kind: job.kind || 'docs', reqId: job.reqId || '', school: job.school, names: job.names, at: Date.now() }); panel('발송 완료 처리했습니다.', steps); };
+    if (q('cancel')) q('cancel').onclick = function () { if (!confirm('이 메일 보내기를 취소할까요?')) return; GM_deleteValue('hsJob'); box.remove(); box = null; };
   }
   function render() { panel('', steps); }
 
