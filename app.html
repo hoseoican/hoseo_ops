@@ -1461,6 +1461,10 @@ img.trxv-doc{max-width:100%;height:auto;display:block}iframe.trxv-doc{width:100%
 .ivqres{margin-top:3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .ivflow.ivflow6{grid-template-columns:repeat(6,minmax(0,1fr))}.ivflow .ivfs[disabled]{opacity:.55;cursor:not-allowed}
 @media (max-width:900px){.ivflow.ivflow6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.progline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 5%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 14%,transparent)}
+.progline-i{color:var(--accent);display:flex}.progline>span:nth-child(2){flex:1;min-width:220px;line-height:1.5}
+.progline a{color:var(--accent);font-weight:700;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}.progline a:hover{text-decoration:underline}
+.progcard .ivnew-btn{display:inline-flex;align-items:center;gap:5px;text-decoration:none}
 </style>
 
 <style>
@@ -2875,7 +2879,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.348';
+const LIB_VER = '11.349';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -4436,6 +4440,13 @@ function schoolCard(r,idx,tot){
 const PIN_MASK = typeof CSS!=='undefined'&&!!CSS.supports&&CSS.supports('-webkit-text-security','disc');
 /* 비밀번호 초기화 요청을 보낸 뒤 로그인 화면에 남기는 안내 */
 const tPinReqNote = () => { const q=S.ui.tPinReqOk; if(!q) return ''; return `<div class="notice stack" style="gap:4px"><b>${q.already?'이미 비밀번호 초기화 요청이 접수되어 있습니다':'비밀번호 초기화 요청을 접수했습니다'}</b><span class="small">관리자가 확인하고 초기화하면, 같은 이름·연락처로 다시 로그인해 앞으로 쓸 새 비밀번호를 정해 주세요. 업무 시간(평일 9시~18시) 외에는 초기화 승인이 늦어질 수 있습니다.</span></div>`; };
+/* 운영 프로그램 소개 페이지 안내 (강사 포털 · 모든 사업 같은 링크) */
+const PROG_LINK = 'https:'+'/'+'/nb.hoseo.ac.kr/main/menu?gc=1115GEBD';
+const PROG_NOTE = '방학집중형 · 소외지역형 프로그램도 추가로 올릴 예정입니다.';
+const PROG_ICO = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h12v15H6a2 2 0 0 0-2 2z"/><path d="M8 7h6M8 11h6"/></svg>';
+const PROG_EXT = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+const tProgCard = () => `<div class="panel ivnew progcard"><span class="ivnew-i" aria-hidden="true">${PROG_ICO}</span><div class="ivnew-b"><div class="ivnew-t"><b>운영 프로그램 둘러보기</b></div><div class="small muted">호서대학교가 운영하는 초등방과후 프로그램을 볼 수 있습니다. ${PROG_NOTE}</div></div><a class="btn ivnew-btn" href="${PROG_LINK}" target="_blank" rel="noopener">보러 가기 ${PROG_EXT}</a></div>`;
+const tProgLine = () => `<div class="progline"><span class="progline-i" aria-hidden="true">${PROG_ICO}</span><span>어떤 프로그램이 있는지 궁금하면 프로그램 소개 페이지에서 볼 수 있습니다. <span class="muted">${PROG_NOTE}</span></span><a href="${PROG_LINK}" target="_blank" rel="noopener">프로그램 둘러보기 ${PROG_EXT}</a></div>`;
 function teacherGate(){
   const ps=S.ui.tPinSetup;
   if(ps) return `<div class="stack" style="max-width:640px"><div class="panel stack"><span class="logo-h" role="img" aria-label="호서대학교"></span>
@@ -4463,6 +4474,7 @@ function teacherGate(){
     ${tPinReqNote()}<button class="btn pri tlog-go" data-act="tlogin">로그인</button>
     <div class="tlog-l"><details class="tlog-help"><summary>처음 로그인 안내</summary><div class="small muted">처음 로그인한다면 앞으로 쓸 비밀번호(숫자 6~12자리)를 정해 입력하세요. 다음부터 같은 번호로 로그인합니다. 비밀번호를 잊었다면 이름 · 연락처를 넣고 「비밀번호를 잊었어요」를 누르세요. 관리자가 초기화하면 같은 이름 · 연락처로 다시 로그인해 새 비밀번호를 정합니다. 업무 시간(평일 9시~18시) 외에는 초기화가 늦어질 수 있습니다.</div></details><button class="lnk" data-act="tpinreq">비밀번호를 잊었어요</button></div></div>
    <div class="panel ivnew"><span class="ivnew-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/><path d="M19 8v6M16 11h6"/></svg></span><div class="ivnew-b"><div class="ivnew-t"><b>신규 강사 등록</b><span class="ivnew-tag">처음이신가요?</span></div><div class="small muted">강사 명단에 없는 분은 등록 후 면접을 거쳐 수업 배치 신청을 할 수 있습니다.</div><div class="ivnew-l"><span>이미 등록했나요?</span><button class="ivnew-look" data-act="ivgo" data-look="1">등록 내용 확인 · 수정 →</button></div></div><button class="btn ivnew-btn" data-act="ivgo">등록하기 →</button></div>
+   ${tProgCard()}
    <details class="tlog-qd"><summary><span class="o">문의 안내 열기</span><span class="c">문의 안내 닫기</span></summary>${tHelp(false)}</details></div>
    <aside class="tlog-side">${tHelp(false)}</aside></div>`;
 }
@@ -4571,6 +4583,7 @@ function viewTeacherAsst(){ const t=S.instructors.find(x=>x.id===S.ui.tAuth), pa
    <ol class="tflow" aria-label="신청 진행 단계"><li class="on"><div><b><span class="tno">1</span>보조강사 수업 신청</b><span>모집 ${tLive().filter(r=>tInBiz(r)&&asOk(r)&&r.aOpen&&fi(r)!==t.id&&fa(r)!==t.id).length}개</span></div></li>
     <li><button data-act="tgo" data-v="tmine"><b><span class="tno">2</span>결과 기다리는 중</b><span>${A.filter(r=>fa(r)!==t.id&&r.aOpen).length}개 · 내 신청 보기 ›</span></button></li>
     <li><button data-act="tgo" data-v="tmine"><b><span class="tno">3</span>배치 확정 · 일정</b><span>${mine.length}개 · 일정 보기 ›</span></button></li></ol>
+   ${tProgLine()}
    ${tDocsNotice(true)}
    ${tTrainBanner(t)}${tTrxBox(t)}
    ${pan||`<div class="panel stack"><b>지금 모집 중인 보조강사 수업이 없습니다.</b></div>`}
@@ -5526,13 +5539,13 @@ function viewTeacher(){
     <li class="on"><div><b><span class="tno">1</span>수업 선택 · 신청</b><span>${canApplyNow()?`지금 신청할 수 있는 수업 ${can}개${all.length!==can?` · 모집 중 ${all.length}개`:''}`:`${applyState().st==='before'?'신청 기간 전':'신청 마감'} · 모집 수업 ${all.length}개`}</span></div></li>
     <li><button data-act="tgo" data-v="tmine"><b><span class="tno">2</span>결과 기다리는 중</b><span>${waiting}개 · 내 신청 보기 ›</span></button></li>
     <li><button data-act="tgo" data-v="tmine"><b><span class="tno">3</span>배정 확정 · 수업 일정</b><span>${assigned.length}개 · 일정 보기 ›</span></button></li></ol>`;
-  if(!all.length) return `<div class="stack tpage ${tMulti()?bzCls(curBiz()):''}">${tHead(t)}${tAckBanner(t)}${tBizTabs(t)}${tIvBanner(t)}${tOffBanner(t)}${flow}${tTrainBanner(t)}${tTrxBox(t)}
+  if(!all.length) return `<div class="stack tpage ${tMulti()?bzCls(curBiz()):''}">${tHead(t)}${tAckBanner(t)}${tBizTabs(t)}${tIvBanner(t)}${tOffBanner(t)}${flow}${tProgLine()}${tTrainBanner(t)}${tTrxBox(t)}
    <div class="panel stack"><b>지금 모집 중인 수업이 없습니다.</b>${applied.length||assigned.length?'<div><button class="btn sm" data-act="tgo" data-v="tmine">내 신청 · 일정 보기</button></div>':''}</div></div>`;
   return `<div class="stack tpage ${tMulti()?bzCls(curBiz()):''}">
    ${tHead(t)}
    ${tAckBanner(t)}
    ${tBizTabs(t)}
-   ${flow}
+   ${flow}${tProgLine()}
    ${tApplyBanner()}
    ${tDocsNotice(false)}
    ${tTrainBanner(t)}${tTrxBox(t)}
@@ -12763,7 +12776,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.348';
+const APP_VER = '11.349';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
