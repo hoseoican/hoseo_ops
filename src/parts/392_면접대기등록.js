@@ -300,20 +300,22 @@ const ivqPoolOf = a => { const k=ivqKey(a), L=ivPoolAll().filter(x=>ivqKey(x)===
 const ivqRoundsOf = p => { const k=ivqKey(p); return ivAll('app').filter(x=>x.rid&&x.status!=='cancel'&&ivqKey(x)===k); };
 const ivqResChip = p => { const b=ivqBucket(p); return b==='done'?'<span class="ivp ok">이력서 확인 완료</span>':b==='sup'?'<span class="ivp sr">보완 요청 중</span>':b==='new'?(ivqSupSt(p)==='done'?'<span class="ivp sd">보완 제출</span>':'<span class="ivp w">이력서 확인 전</span>'):b==='cancel'?'<span class="ivp g">등록 취소</span>':''; };
 /* 회차별 신청자 줄: 이력서 상태 + 신규 등록자로 이동 */
+/* 신규 등록자가 고른 면접은 이력서 확인을 마쳐야 「일정 확인」 */
+const ivqResOk = a => { if(a.mode==='pool') return true; const p=ivqPoolOf(a); return !p||p.status!=='pool'||!!p.chk; };
+const ivqStOk = (a,k) => k==='all'?a.status==='pool':k==='time'?ivqBucket(a)==='done'&&!ivqRoundsOf(a).length:ivqBucket(a)===k;
 const ivqResCell = a => { if(a.mode==='pool') return ''; const p=ivqPoolOf(a); return p?`<div class="ivqres">${ivqResChip(p)} <button class="lnk small" data-act="ivqgo" data-v="${esc(p.id)}">이력서 보기 →</button></div>`:''; };
 let IVQ_HINT=(()=>{ try{ return localStorage.getItem('ivqHint')==='1'; }catch(e){ return false; } })();
 const ivqHintDone = () => { if(IVQ_HINT) return; IVQ_HINT=true; try{ localStorage.setItem('ivqHint','1'); }catch(e){} };
-const ivqSeg = () => { const n=ivPoolAll().filter(a=>a.status==='pool').length, on=!!S.ui.ivPoolV; return `<div class="ssub"><button class="${on?'':'on'}" data-act="ivqv" data-v="0">회차별 신청자</button><button class="${on?'on':''}" data-act="ivqv" data-v="1">신규 등록자 ${n}${ivqBadge(ivqNew())}</button></div>`; };
-function ivqView(){ const U=S.ui, Q=U.ivqf||{}, q=String(U.ivqQ||'').trim(), all=ivPoolAll(), st=['new','sup','done','all','cancel'].includes(Q.st)?Q.st:(all.some(a=>ivqBucket(a)==='new')?'new':'all');
-  const stOk=(a,k)=>k==='all'?a.status==='pool':ivqBucket(a)===k;
+function ivqView(stForce){ const U=S.ui, Q=U.ivqf||{}, q=String(U.ivqQ||'').trim(), all=ivPoolAll(), st=stForce||(['new','sup','done','all','cancel'].includes(Q.st)?Q.st:(all.some(a=>ivqBucket(a)==='new')?'new':'all'));
+  const stOk=ivqStOk;
   const L=all.filter(a=>stOk(a,st)).filter(a=>{ const c=a.cv||{};
     return (!Q.fld||c.main===Q.fld||(c.add||[]).includes(Q.fld))&&(!Q.rg||[c.rg1,c.rg2].join(' ').includes(Q.rg))&&(!Q.area||ivqArea(a).includes(Q.area))&&(!Q.role||(c.role||[]).includes(Q.role))&&(!Q.org||a.org===Q.org)&&(!q||[a.name,a.phone,a.region,a.field,c.aff,c.job].join(' ').includes(q)); })
     .sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')));
   const sel=U.ivqSel||{}, P=L.filter(a=>sel[a.id]&&a.status==='pool'), R=ivRounds(), r=ivqCurR(), sk=U.ivqSk==='sup'?'sup':'iv', PJ=P.filter(a=>ivqSmsJob(a,sk,r).job);
   const areas=[...new Set(all.flatMap(ivqArea))].sort((a,b)=>a.localeCompare(b,'ko')), rgs=[...new Set(all.map(a=>((a.cv||{}).rg2)||((a.cv||{}).rg1)||'').filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko'));
   const n=k=>all.filter(a=>stOk(a,k)).length, PN=P.filter(a=>!a.chk);
-  return `<div class="panel stack">
-   <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><div class="fchips">${[['new','확인 전','보완 제출 포함 · 이력서를 보고 등록 확인할 사람'],['sup','보완 요청','강사가 고치는 중'],['done','확인 완료',''],['all','모두','확인 전 + 보완 요청 + 확인 완료'],['cancel','등록 취소','']].map(([k,l,t])=>`${k==='all'?'<span class="fsep" aria-hidden="true"></span>':''}<button class="fchip ${st===k?'on':''} ${k==='new'&&n('new')?'ivqfnew':''}" data-act="ivqfst" data-v="${k}"${t?` title="${t}"`:''}>${l} <em>${n(k)}</em></button>`).join('')}</div>
+  return `<div class="stack">
+   <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><div class="fchips" ${stForce?'style="display:none"':''}>${[['new','확인 전','보완 제출 포함 · 이력서를 보고 등록 확인할 사람'],['sup','보완 요청','강사가 고치는 중'],['done','확인 완료',''],['all','모두','확인 전 + 보완 요청 + 확인 완료'],['cancel','등록 취소','']].map(([k,l,t])=>`${k==='all'?'<span class="fsep" aria-hidden="true"></span>':''}<button class="fchip ${st===k?'on':''} ${k==='new'&&n('new')?'ivqfnew':''}" data-act="ivqfst" data-v="${k}"${t?` title="${t}"`:''}>${l} <em>${n(k)}</em></button>`).join('')}</div>
     <select data-ivqf="fld" aria-label="분야"><option value="">분야 전체</option>${IV_FIELDS.map(x=>`<option ${Q.fld===x?'selected':''}>${x}</option>`).join('')}</select>
     <select data-ivqf="role" aria-label="역할"><option value="">역할 전체</option>${['주강사','보조강사'].map(x=>`<option ${Q.role===x?'selected':''}>${x}</option>`).join('')}</select>
     ${S.adminOrg?'':`<select data-ivqf="org" aria-label="소속 대학"><option value="">대학 전체</option>${IVQ_UNIV().map(x=>`<option value="${x}" ${Q.org===x?'selected':''}>${orgShort(x)}</option>`).join('')}</select>`}
@@ -360,13 +362,12 @@ function ivqPrint(a){ const ph=IVQ_PH[a.id]||'', w=window.open('','_blank'); if(
   w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>이력서_${esc(a.name)}</title><style>body{font-family:'Malgun Gothic',sans-serif;margin:24px;color:#111;font-size:13px}.ivqcv h2{text-align:center;letter-spacing:12px;font-size:24px;margin:0 0 14px}.ivqcv h4{margin:16px 0 6px;font-size:14px}.ivqcv-t{width:100%;border-collapse:collapse}.ivqcv-t th,.ivqcv-t td{border:1px solid #444;padding:6px 8px;height:22px}.ivqcv-t th{background:#f1f1f1;width:110px;font-weight:600}.ivqcv-ph{width:110px;text-align:center;vertical-align:middle;color:#888}.ivqcv-ph img{width:100px;height:130px;object-fit:cover}.ivqcv-ok{text-align:center;margin-top:18px;line-height:1.9}.ivqcv-sg{position:relative;display:inline-block;min-width:60px}.ivqcv-sg img{position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);height:42px;max-width:130px;object-fit:contain}.ivqcv-pg{page-break-before:always}.ivqcv-tx{border:1px solid #444;padding:10px;min-height:220px;white-space:pre-wrap;line-height:1.6;text-align:justify}@media print{body{margin:10mm}}</style></head><body>${ivqCvHtml(a,true,ph,IVQ_SGI[a.id]||'')}<script>setTimeout(function(){ window.print(); },400)<\/script></body></html>`); w.document.close(); }
 function ivqAdmAct(a,el){ const U=S.ui;
   switch(a){
-    case 'ivqv': U.ivPoolV=el.dataset.v==='1'; return true;
     case 'ivqfst': U.ivqf={...(U.ivqf||{}),st:el.dataset.v}; U.ivqSel={}; return true;
     case 'ivqsel': U.ivqSel={...(U.ivqSel||{}),[el.dataset.v]:el.checked}; return true;
     case 'ivqselall': { const on=el.checked, M={}; if(on) [...document.querySelectorAll('[data-act="ivqsel"]')].forEach(x=>{ M[x.dataset.v]=true; }); U.ivqSel=M; return true; }
     case 'ivqopen': U.ivqOpen=U.ivqOpen===el.dataset.v?'':el.dataset.v; ivqHintDone(); return true;
     case 'ivqhintx': ivqHintDone(); return true;
-    case 'ivqgo': { const x=ivFind(el.dataset.v); if(!x) return false; U.ivPoolV=true; U.ivqf={st:ivqBucket(x)==='cancel'?'cancel':'all'}; U.ivqQ=''; U.ivqOpen=x.id; ivqHintDone();
+    case 'ivqgo': { const x=ivFind(el.dataset.v); if(!x) return false; U.ivF=({new:'p1',sup:'psup',cancel:'pcancel'})[ivqBucket(x)]||(ivqStOk(x,'time')?'p2':'pall'); U.ivqf={}; U.ivqQ=''; U.ivqSel={}; U.ivqOpen=x.id; ivqHintDone();
       setTimeout(()=>{ const t=document.querySelector(`[data-ivqrow="${CSS.escape(x.id)}"]`); if(t) t.scrollIntoView({block:'center',behavior:'smooth'}); },60); return true; }
     case 'ivqprint': { const x=ivFind(el.dataset.v); if(!x) return; if(IVQ_PH[x.id]===null){ toast('사진을 불러오는 중입니다. 잠시 뒤 다시 눌러 주세요'); return; } ivqPrint(x); return false; }
     case 'ivqcx': { const x=ivFind(el.dataset.v); if(!x) return; if(!confirm(`${x.name}님의 신규 강사 등록을 취소할까요?`)) return false; ivPut([{...x,status:'cancel'}],'등록을 취소했습니다'); return true; }
