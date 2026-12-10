@@ -303,7 +303,7 @@ const ivqResChip = p => { const b=ivqBucket(p); return b==='done'?'<span class="
 /* 신규 등록자가 고른 면접은 이력서 확인을 마쳐야 「일정 확인」 */
 const ivqResOk = a => { if(a.mode==='pool') return true; const p=ivqPoolOf(a); return !p||p.status!=='pool'||!!p.chk; };
 const ivqStOk = (a,k) => k==='all'?a.status==='pool':k==='time'?ivqBucket(a)==='done'&&!ivqRoundsOf(a).length:ivqBucket(a)===k;
-const ivqResCell = a => { if(a.mode==='pool') return ''; const p=ivqPoolOf(a); return p?`<div class="ivqres">${ivqResChip(p)} <button class="lnk small" data-act="ivqgo" data-v="${esc(p.id)}">이력서 보기 →</button></div>`:''; };
+const ivqResCell = a => { if(a.mode==='pool') return ''; const p=ivqPoolOf(a); return p?`<div class="ivqres">${ivqResChip(p)}</div>`:''; };
 let IVQ_HINT=(()=>{ try{ return localStorage.getItem('ivqHint')==='1'; }catch(e){ return false; } })();
 const ivqHintDone = () => { if(IVQ_HINT) return; IVQ_HINT=true; try{ localStorage.setItem('ivqHint','1'); }catch(e){} };
 /* 신청자 목록 위 처리 줄: 아무도 안 고르면 안내만, 고르면 그 단계에서 할 일만(① 등록 확인 · 보완 요청 중 → 보완 요청 안내 문자 · ② 면접 신청 안내 문자) */
