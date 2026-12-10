@@ -18,19 +18,23 @@ function parseHub(A,name){
     const hasK=K.s>=0&&g(K.s);
     if(g(C.appNo)){ cur={r,K:[]}; apps.push(cur); if(hasK) cur.K.push(r); }
     else if(cur&&hasK) cur.K.push(r); }
-  const out=[], info={apps:0,matched:0,applied:0,cancel:0,classes:0};
+  /* 방학집중형 · 소외지역형은 늘봄허브 계정을 같이 씀: 프로그램명에 「[소외지역형]」이 붙으면 소외지역형, 없으면 방학집중형 신청 → 지금 사업 것만 올림(소외지역형은 이름의 꼬리표를 뗌) */
+  const HUB_RURAL=/^\s*\[\s*소외지역형\s*\]\s*/, cb=curBiz(), bizCut=cb==='rural'?(n=>!HUB_RURAL.test(n)):cb==='vac'?(n=>HUB_RURAL.test(n)):null;
+  const out=[], info={apps:0,matched:0,applied:0,cancel:0,classes:0,other:0,otherBiz:cb==='rural'?'방학집중형':cb==='vac'?'소외지역형':''};
   apps.forEach(a=>{ const r=a.r, g=i=>i>=0?String(r[i]??'').trim():'', st=g(C.st);
+    if(bizCut&&bizCut(g(C.prog))){ info.other++; return; }
     if(/취소/.test(st)){ info.cancel++; return; }
     info.apps++; if(/매칭확정/.test(st)) info.matched++; else info.applied++;
+    const pn=cb==='rural'?g(C.prog).replace(HUB_RURAL,''):g(C.prog);
     const ph=hubPhones(g(C.contact)), addr=g(C.addr), sgg=(addr.split(/\s+/)[1]||''), field=(g(C.cls).split('>')[0]||'').replace(/·/g,'/');
     const hub={appNo:g(C.appNo),progNo:g(C.pno),appAt:g(C.appAt),status:st,kind:g(C.kind),center:g(C.center),org:g(C.org),type:g(C.type),sido:g(C.sido),sigungu:sgg,edu:g(C.edu),island:/^y/i.test(g(C.island)),tel:g(C.tel),req:g(C.req),period:g(C.per)};
     const ex=c=>({hub:{...hub,...c},out:!!hub.kind&&hub.kind!=='학교',addr,field,contact:{phone:ph.phone||hub.tel,mobile:ph.mobile}});
     const region=hub.sido&&!/충청남도|충남/.test(hub.sido)?hub.sido.replace(/광역시|특별시|특별자치시|도$/,''):(hub.edu||sgg.replace(/[시군구]$/,''));
     if(a.K.length) a.K.forEach(k=>{ const gk=i=>i>=0?String(k[i]??'').trim():'', T=hubTime(gk(K.sch)); const n=Math.max(1,+gk(K.n)||1);
-      for(let j=0;j<n;j++){ out.push([g(C.appNo),region,g(C.sch),g(C.prog),gk(K.s),gk(K.e),hubGrade(gk(K.grade)),T.time,T.days,+gk(K.tot)||0,+gk(K.stu)||0,g(C.room),[g(C.req),gk(K.note),T.multi?'요일별 시간: '+T.multi:''].filter(Boolean).join(' / '),ex({type:gk(K.type)||hub.type,cost:gk(K.cost),contract:true})]); info.classes++; } });
+      for(let j=0;j<n;j++){ out.push([g(C.appNo),region,g(C.sch),pn,gk(K.s),gk(K.e),hubGrade(gk(K.grade)),T.time,T.days,+gk(K.tot)||0,+gk(K.stu)||0,g(C.room),[g(C.req),gk(K.note),T.multi?'요일별 시간: '+T.multi:''].filter(Boolean).join(' / '),ex({type:gk(K.type)||hub.type,cost:gk(K.cost),contract:true})]); info.classes++; } });
     else { const T=hubTime(g(C.reqSch)), n=Math.max(1,+g(C.reqN)||1);
-      for(let j=0;j<n;j++){ out.push([g(C.appNo),region,g(C.sch),g(C.prog),'','','',T.time,T.days,+g(C.reqSes)||0,+g(C.reqStu)||0,g(C.room),[g(C.req),T.multi?'요일별 시간: '+T.multi:''].filter(Boolean).join(' / '),ex({contract:false})]); info.classes++; } } });
-  if(!out.length) throw new Error('늘봄허브 목록에서 학급을 만들 신청을 찾지 못했습니다(모두 신청취소이거나 신청이 없음).');
+      for(let j=0;j<n;j++){ out.push([g(C.appNo),region,g(C.sch),pn,'','','',T.time,T.days,+g(C.reqSes)||0,+g(C.reqStu)||0,g(C.room),[g(C.req),T.multi?'요일별 시간: '+T.multi:''].filter(Boolean).join(' / '),ex({contract:false})]); info.classes++; } } });
+  if(!out.length) throw new Error(info.other&&!info.apps&&!info.cancel?`이 목록에는 ${bizOf(cb).name} 신청이 없습니다. (${info.otherBiz} 신청 ${info.other}건만 있음 · 프로그램명의 [소외지역형] 표시로 나눔)`:'늘봄허브 목록에서 학급을 만들 신청을 찾지 못했습니다(모두 신청취소이거나 신청이 없음).');
   return {file:name,rows:out,out:false,hub:true,mixed:true,info};
 }
 function parseUpload(buf,name,out){

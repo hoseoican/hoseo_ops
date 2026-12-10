@@ -2868,7 +2868,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.345';
+const LIB_VER = '11.346';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -3039,8 +3039,8 @@ function viewBoard(){
   const pct=s=>rows.length?cnt[s]/rows.length*100:0;
   return `<div class="stack">
   ${S.ui.manual&&S.ui.manual.open&&!!S.ui.manual.out===!!O?manualPanel(O):''}${nameFixNotice(O)}
-  ${u.pending&&mgHasOld(u.pending)?mergePanel():u.pending&&u.pending.hub?`<div class="notice"><b>${esc(u.pending.file)}</b> · 늘봄허브 신청 목록 ${qt(['신청취소는 뺌','매칭확정: 계약정보(학급별 일정·학년·인원)로 학급을 만듦','신청완료: 신청 내용으로 학급을 만들고 학교 확인 때 정함','학교가 아닌 신청 기관(거점형 늘봄센터 등)은 「학교밖」으로 들어감','담당자 연락처(전화·휴대폰)는 학교 담당자 정보에 미리 넣음'])}
-     <div class="small" style="margin-top:4px">신청 ${u.pending.info.apps}건 (매칭확정 ${u.pending.info.matched} · 신청완료 ${u.pending.info.applied}) → <b>${u.pending.info.classes}학급</b> · 학교·기관 ${new Set(u.pending.rows.map(r=>r[2])).size}곳 · <span class="muted">신청취소 ${u.pending.info.cancel}건 제외</span></div>
+  ${u.pending&&mgHasOld(u.pending)?mergePanel():u.pending&&u.pending.hub?`<div class="notice"><b>${esc(u.pending.file)}</b> · 늘봄허브 신청 목록 ${qt(['신청취소는 뺌','매칭확정: 계약정보(학급별 일정·학년·인원)로 학급을 만듦','신청완료: 신청 내용으로 학급을 만들고 학교 확인 때 정함','학교가 아닌 신청 기관(거점형 늘봄센터 등)은 「학교밖」으로 들어감','담당자 연락처(전화·휴대폰)는 학교 담당자 정보에 미리 넣음','방학집중형 · 소외지역형은 같은 계정 목록을 나눠 올림: 프로그램명에 [소외지역형]이 붙은 신청은 소외지역형, 없는 신청은 방학집중형'])}
+     <div class="small" style="margin-top:4px">신청 ${u.pending.info.apps}건 (매칭확정 ${u.pending.info.matched} · 신청완료 ${u.pending.info.applied}) → <b>${u.pending.info.classes}학급</b> · 학교·기관 ${new Set(u.pending.rows.map(r=>r[2])).size}곳 · <span class="muted">신청취소 ${u.pending.info.cancel}건 제외</span>${u.pending.info.other?` · <span class="muted" title="프로그램명에 [소외지역형]이 붙으면 소외지역형, 없으면 방학집중형 신청">${esc(u.pending.info.otherBiz)} 신청 ${u.pending.info.other}건 제외</span>`:''}</div>
      <div class="small" style="margin-top:4px">${esc(season().name)} 학급을 이 목록으로 새로 시작합니다. 학교 운영 건과 학교밖 운영 건을 함께 바꿉니다.</div>
      <label class="row small" style="margin-top:6px"><input type="checkbox" id="up-fixed"> 이미 확정된 운영현황입니다 · 학교 확인 단계 없이 바로 「운영 확정」으로 </label>
      <label class="row small" style="margin-top:6px"><input type="checkbox" id="up-reset" checked> 학교 담당자 정보(연락처·동의·카톡방 입장)도 비우기 (새 차수라면 권장)</label>
@@ -8821,19 +8821,23 @@ function parseHub(A,name){
     const hasK=K.s>=0&&g(K.s);
     if(g(C.appNo)){ cur={r,K:[]}; apps.push(cur); if(hasK) cur.K.push(r); }
     else if(cur&&hasK) cur.K.push(r); }
-  const out=[], info={apps:0,matched:0,applied:0,cancel:0,classes:0};
+  /* 방학집중형 · 소외지역형은 늘봄허브 계정을 같이 씀: 프로그램명에 「[소외지역형]」이 붙으면 소외지역형, 없으면 방학집중형 신청 → 지금 사업 것만 올림(소외지역형은 이름의 꼬리표를 뗌) */
+  const HUB_RURAL=/^\s*\[\s*소외지역형\s*\]\s*/, cb=curBiz(), bizCut=cb==='rural'?(n=>!HUB_RURAL.test(n)):cb==='vac'?(n=>HUB_RURAL.test(n)):null;
+  const out=[], info={apps:0,matched:0,applied:0,cancel:0,classes:0,other:0,otherBiz:cb==='rural'?'방학집중형':cb==='vac'?'소외지역형':''};
   apps.forEach(a=>{ const r=a.r, g=i=>i>=0?String(r[i]??'').trim():'', st=g(C.st);
+    if(bizCut&&bizCut(g(C.prog))){ info.other++; return; }
     if(/취소/.test(st)){ info.cancel++; return; }
     info.apps++; if(/매칭확정/.test(st)) info.matched++; else info.applied++;
+    const pn=cb==='rural'?g(C.prog).replace(HUB_RURAL,''):g(C.prog);
     const ph=hubPhones(g(C.contact)), addr=g(C.addr), sgg=(addr.split(/\s+/)[1]||''), field=(g(C.cls).split('>')[0]||'').replace(/·/g,'/');
     const hub={appNo:g(C.appNo),progNo:g(C.pno),appAt:g(C.appAt),status:st,kind:g(C.kind),center:g(C.center),org:g(C.org),type:g(C.type),sido:g(C.sido),sigungu:sgg,edu:g(C.edu),island:/^y/i.test(g(C.island)),tel:g(C.tel),req:g(C.req),period:g(C.per)};
     const ex=c=>({hub:{...hub,...c},out:!!hub.kind&&hub.kind!=='학교',addr,field,contact:{phone:ph.phone||hub.tel,mobile:ph.mobile}});
     const region=hub.sido&&!/충청남도|충남/.test(hub.sido)?hub.sido.replace(/광역시|특별시|특별자치시|도$/,''):(hub.edu||sgg.replace(/[시군구]$/,''));
     if(a.K.length) a.K.forEach(k=>{ const gk=i=>i>=0?String(k[i]??'').trim():'', T=hubTime(gk(K.sch)); const n=Math.max(1,+gk(K.n)||1);
-      for(let j=0;j<n;j++){ out.push([g(C.appNo),region,g(C.sch),g(C.prog),gk(K.s),gk(K.e),hubGrade(gk(K.grade)),T.time,T.days,+gk(K.tot)||0,+gk(K.stu)||0,g(C.room),[g(C.req),gk(K.note),T.multi?'요일별 시간: '+T.multi:''].filter(Boolean).join(' / '),ex({type:gk(K.type)||hub.type,cost:gk(K.cost),contract:true})]); info.classes++; } });
+      for(let j=0;j<n;j++){ out.push([g(C.appNo),region,g(C.sch),pn,gk(K.s),gk(K.e),hubGrade(gk(K.grade)),T.time,T.days,+gk(K.tot)||0,+gk(K.stu)||0,g(C.room),[g(C.req),gk(K.note),T.multi?'요일별 시간: '+T.multi:''].filter(Boolean).join(' / '),ex({type:gk(K.type)||hub.type,cost:gk(K.cost),contract:true})]); info.classes++; } });
     else { const T=hubTime(g(C.reqSch)), n=Math.max(1,+g(C.reqN)||1);
-      for(let j=0;j<n;j++){ out.push([g(C.appNo),region,g(C.sch),g(C.prog),'','','',T.time,T.days,+g(C.reqSes)||0,+g(C.reqStu)||0,g(C.room),[g(C.req),T.multi?'요일별 시간: '+T.multi:''].filter(Boolean).join(' / '),ex({contract:false})]); info.classes++; } } });
-  if(!out.length) throw new Error('늘봄허브 목록에서 학급을 만들 신청을 찾지 못했습니다(모두 신청취소이거나 신청이 없음).');
+      for(let j=0;j<n;j++){ out.push([g(C.appNo),region,g(C.sch),pn,'','','',T.time,T.days,+g(C.reqSes)||0,+g(C.reqStu)||0,g(C.room),[g(C.req),T.multi?'요일별 시간: '+T.multi:''].filter(Boolean).join(' / '),ex({contract:false})]); info.classes++; } } });
+  if(!out.length) throw new Error(info.other&&!info.apps&&!info.cancel?`이 목록에는 ${bizOf(cb).name} 신청이 없습니다. (${info.otherBiz} 신청 ${info.other}건만 있음 · 프로그램명의 [소외지역형] 표시로 나눔)`:'늘봄허브 목록에서 학급을 만들 신청을 찾지 못했습니다(모두 신청취소이거나 신청이 없음).');
   return {file:name,rows:out,out:false,hub:true,mixed:true,info};
 }
 function parseUpload(buf,name,out){
@@ -12727,7 +12731,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.345';
+const APP_VER = '11.346';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
