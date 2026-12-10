@@ -2,7 +2,7 @@
    한 건 = {id, biz, season, seasonName, date, src, kind(org 운영기관/site 참여기관/inst 강사), target, targetName, role(주/보조), rowId, school, org(운영 대학),
             type, level(1~3), desc, acts:[{d,who,t}], status(open/doing/done), reflect(평가 반영, 기본 true), by, at, upd}
    강사 민원은 강사 평가 감점에 들어감(종결 + 평가 반영인 것만). 강사 명단에 예전부터 있던 이슈 기록도 대장에 함께 보여 줌 */
-const MW_KIND=[['org','운영기관'],['site','참여기관'],['inst','강사 · 보조강사']];
+const MW_KIND=[['inst','강사 · 보조강사'],['org','운영기관'],['site','참여기관']];
 const MW_KL=k=>(MW_KIND.find(x=>x[0]===k)||['',''])[1];
 const MW_TYPES={org:['강사 미배치·배치 지연','일정 임의 변경','보고·제출 지연','교구 미준비','민원 대응 미흡','기타'],
   site:['운영 조건 미충족(장비·교실)','일정 임의 변경·취소','학생 수 급변','연락 두절','협조 미흡','기타'],
@@ -73,7 +73,7 @@ function mwFindHtml(q){ const F=S.ui.mwForm; if(!F) return ''; const k=String(q|
 /* 강사 민원에 운영 대학이 비어 있으면(관련 학급 없음·예전 기록) 그 강사가 배치된 학급의 운영 대학으로 */
 function mwInstOrg(id){ const L=S.rows.filter(r=>r.inst===id||r.asst===id); const c={}; L.forEach(r=>{ const o=orgOfRow(r); if(o&&o!=='미지정') c[o]=(c[o]||0)+1; }); return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||''; }
 const mwToday=()=>fmtD(new Date());
-function mwNew(o){ const r=o.rowId?S.rows.find(x=>x.id===o.rowId):null, kind=o.kind||'site';
+function mwNew(o){ const r=o.rowId?S.rows.find(x=>x.id===o.rowId):null, kind=o.kind||'inst';
   const D={id:'mw'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),biz:curBiz(),season:curSK(),seasonName:season().name,date:mwToday(),src:MW_SRC[0],kind,target:o.target||'',rowId:o.rowId||'',type:MW_TYPES[kind][0],level:'1',desc:'',status:'open',reflect:true,first:'',isNew:true};
   if(r){ if(kind==='site') D.target=r.school; D.school=r.school; if(kind==='inst'&&!D.target) D.target=r.inst||''; if(kind==='inst') D.role=r.asst===D.target?'보조':'주'; }
   if(kind==='inst'&&D.target&&!r){ const t=instOf(D.target); D.role=t&&t.asstOnly?'보조':'주'; }
@@ -150,7 +150,7 @@ function mwDetail(x){ const ed=!x.legacy&&mwCanEdit(x);
    :x.legacy?'<div class="small muted">강사 명단에 있던 기록입니다. 고치거나 지우려면 강사 관리의 강사 상세 「민원」 탭에서 합니다.</div>':'<div class="small muted">호서대가 관리하는 기록입니다.</div>'}</div>`; }
 function mwAct(a,el){ const U=S.ui, D=mwDB(), find=id=>D.list.find(x=>x.id===id);
   switch(a){
-    case 'mwnew': mwLoad(); U.mwForm=mwNew({kind:el.dataset.k||(mwMine()?'site':'site'),rowId:el.dataset.r||'',target:el.dataset.t||''}); return true;
+    case 'mwnew': mwLoad(); U.mwForm=mwNew({kind:el.dataset.k||'inst',rowId:el.dataset.r||'',target:el.dataset.t||''}); return true;
     case 'mwx': U.mwForm=null; return true;
     case 'mwfpick': { mwFormRead(); const F=U.mwForm; if(!F) return true; F.target=el.dataset.v; F.rowId=''; const RW=mwRowsFor(F.kind,F.target); if(RW.length===1) F.rowId=RW[0].id; if(F.kind==='inst'&&F.rowId){ const r=RW[0]; F.role=r.asst===F.target?'보조':'주'; } else if(F.kind==='inst'){ const t=instOf(F.target); F.role=t&&t.asstOnly?'보조':'주'; } return true; }
     case 'mwfclr': { mwFormRead(); const F=U.mwForm; if(F){ F.target=''; F.rowId=''; } setTimeout(()=>{ const i=document.getElementById('mwf-find'); if(i) i.focus(); },0); return true; }
