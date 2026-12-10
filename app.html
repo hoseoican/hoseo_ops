@@ -2879,7 +2879,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.349';
+const LIB_VER = '11.350';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -4186,6 +4186,7 @@ function viewSchoolDone(o){ const {sch,rs,c,cFilled,orgBlock,kakaoBlock,headBloc
   return `<div class="stack">${headBlock}${S.ui.schFull?'<div class="small" style="text-align:right"><button class="lnk" data-act="schfull" data-v="0">간단히 보기</button></div>':''}
    <div class="panel stack" style="gap:10px"><div class="row between" style="align-items:flex-end"><div class="titled"><span class="emb" role="img" aria-label="호서대학교"></span><div><h2>${esc(sch)}</h2><div class="muted small">${esc(season().name)} 앵커늘봄 · 운영 대학 ${esc(orgs.join(' · ')||'호서대학교')} · ${live.length}${schIsOut()?'개 수업':'학급'}</div></div></div></div>
     ${schSteps(sch,live,true)}</div>
+   ${tab==='home'?tProgLine():''}
    <nav class="schtabs" role="tablist" aria-label="기관 화면 메뉴">${TB.map(([k,l,n])=>`<button type="button" role="tab" aria-selected="${k===tab}" class="${k===tab?'on':''}" data-act="schtab" data-v="${k}">${esc(l)}${n?`<i class="bd">${n}</i>`:''}</button>`).join('')}</nav>
    ${body}
    <div class="small muted" style="text-align:center"><button class="lnk" data-act="schfull" data-v="1">예전 화면(모든 칸 펼쳐 보기)</button></div>
@@ -4250,6 +4251,7 @@ function viewSchool(){
    ${schTodo(sch,rs,c,cFilled)}
    ${msBanner(sch,rs)}
    ${progressPanel(sch,rs)}
+   ${tProgLine()}
    ${fillPanel(rs)}
    ${orgBlock}
    ${grPanel(rs)}
@@ -4445,7 +4447,7 @@ const PROG_LINK = 'https:'+'/'+'/nb.hoseo.ac.kr/main/menu?gc=1115GEBD';
 const PROG_NOTE = '방학집중형 · 소외지역형 프로그램도 추가로 올릴 예정입니다.';
 const PROG_ICO = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h12v15H6a2 2 0 0 0-2 2z"/><path d="M8 7h6M8 11h6"/></svg>';
 const PROG_EXT = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
-const tProgCard = () => `<div class="panel ivnew progcard"><span class="ivnew-i" aria-hidden="true">${PROG_ICO}</span><div class="ivnew-b"><div class="ivnew-t"><b>운영 프로그램 둘러보기</b></div><div class="small muted">호서대학교가 운영하는 초등방과후 프로그램을 볼 수 있습니다. ${PROG_NOTE}</div></div><a class="btn ivnew-btn" href="${PROG_LINK}" target="_blank" rel="noopener">보러 가기 ${PROG_EXT}</a></div>`;
+const tProgCard = () => `<div class="panel ivnew progcard"><span class="ivnew-i" aria-hidden="true">${PROG_ICO}</span><div class="ivnew-b"><div class="ivnew-t"><b>운영 프로그램 둘러보기</b></div><div class="small muted">운영 중인 초등방과후 프로그램을 볼 수 있습니다. ${PROG_NOTE}</div></div><a class="btn ivnew-btn" href="${PROG_LINK}" target="_blank" rel="noopener">보러 가기 ${PROG_EXT}</a></div>`;
 const tProgLine = () => `<div class="progline"><span class="progline-i" aria-hidden="true">${PROG_ICO}</span><span>어떤 프로그램이 있는지 궁금하면 프로그램 소개 페이지에서 볼 수 있습니다. <span class="muted">${PROG_NOTE}</span></span><a href="${PROG_LINK}" target="_blank" rel="noopener">프로그램 둘러보기 ${PROG_EXT}</a></div>`;
 function teacherGate(){
   const ps=S.ui.tPinSetup;
@@ -12776,7 +12778,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.349';
+const APP_VER = '11.350';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;

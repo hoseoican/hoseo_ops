@@ -62,6 +62,7 @@ function viewSchoolDone(o){ const {sch,rs,c,cFilled,orgBlock,kakaoBlock,headBloc
   return `<div class="stack">${headBlock}${S.ui.schFull?'<div class="small" style="text-align:right"><button class="lnk" data-act="schfull" data-v="0">간단히 보기</button></div>':''}
    <div class="panel stack" style="gap:10px"><div class="row between" style="align-items:flex-end"><div class="titled"><span class="emb" role="img" aria-label="호서대학교"></span><div><h2>${esc(sch)}</h2><div class="muted small">${esc(season().name)} 앵커늘봄 · 운영 대학 ${esc(orgs.join(' · ')||'호서대학교')} · ${live.length}${schIsOut()?'개 수업':'학급'}</div></div></div></div>
     ${schSteps(sch,live,true)}</div>
+   ${tab==='home'?tProgLine():''}
    <nav class="schtabs" role="tablist" aria-label="기관 화면 메뉴">${TB.map(([k,l,n])=>`<button type="button" role="tab" aria-selected="${k===tab}" class="${k===tab?'on':''}" data-act="schtab" data-v="${k}">${esc(l)}${n?`<i class="bd">${n}</i>`:''}</button>`).join('')}</nav>
    ${body}
    <div class="small muted" style="text-align:center"><button class="lnk" data-act="schfull" data-v="1">예전 화면(모든 칸 펼쳐 보기)</button></div>
@@ -128,6 +129,7 @@ function viewSchool(){
    ${schTodo(sch,rs,c,cFilled)}
    ${msBanner(sch,rs)}
    ${progressPanel(sch,rs)}
+   ${tProgLine()}
    ${fillPanel(rs)}
    ${orgBlock}
    ${grPanel(rs)}
