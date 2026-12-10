@@ -1164,6 +1164,9 @@ if(EMBED) document.documentElement.classList.add('embed');
         <label class="fld"><span>작성일 <span class="hint tip" tabindex="0"><i class="ti">i</i><span class="tipbody">0·1·3·7·8·9·10번 서류의 날짜 칸에 들어갑니다.<br>11·12번은 양식에 적힌 날짜(2026. 2. 1.)를 그대로 둡니다.</span></span></span><input type="date" id="date"></label>
         <label class="fld span3"><span>주소</span><input type="text" id="address" autocomplete="off"></label>
         <label class="fld"><span>이메일</span><input type="email" id="email" autocomplete="off"></label>
+        <label class="fld"><span>은행</span><input type="text" id="bankName" placeholder="농협" autocomplete="off"></label>
+        <label class="fld span2"><span>계좌번호</span><input type="text" id="acctNo" placeholder="312-0000-0000-00" inputmode="numeric" autocomplete="off"></label>
+        <label class="fld"><span>예금주</span><input type="text" id="acctHolder" autocomplete="off"></label>
       </div>
       <div class="derived" id="birthHint"></div>
     </div>
@@ -1481,7 +1484,7 @@ if(EMBED) document.documentElement.classList.add('embed');
   function sweep(){ var L=document.querySelectorAll('input:not([data-af])'); for(var i=0;i<L.length;i++){ L[i].setAttribute('data-af',''); off(L[i]); } }
   try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
   sweep(); })();
-var APP_VERSION = '2026.12.09-4';
+var APP_VERSION = '2026.12.10-1';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -1833,6 +1836,7 @@ function rvPaint(x, focus, loading){
      '<tr data-rvs="rrn"><th>주민등록번호</th><td>'+(p.noRrn?'<span class="hint">없이 진행 (여권 등)</span> · 생년월일 <input type="date" class="rvbirth" data-rvbirth value="'+esc(p.birth||'')+'" aria-label="생년월일">'+(p.birth?'':' <span class="rvno">생년월일을 넣어 주세요</span>'):rrn.length===13?esc(p.rrn)+' <span class="hint">('+birth+')</span>':'<span class="rvno">'+(rrn?'자릿수 확인 ('+rrn.length+'자리)':'없음')+'</span>')+(p.noRrn||rrn.length!==13?' <label class="norrn rvnr"><input type="checkbox" data-rvnorrn'+(p.noRrn?' checked':'')+'> 주민등록번호 없이 진행 (여권 등)</label>':'')+'</td></tr>'+
      '<tr data-rvs="phone"><th>연락처</th><td>'+val(p.phone)+'</td></tr><tr><th>이메일</th><td>'+val(p.email)+'</td></tr>'+
      '<tr data-rvs="addr"><th>주소</th><td>'+val(p.address)+'</td></tr>'+
+     '<tr data-rvs="acct"><th>계좌</th><td>'+(p.acctNo?esc([p.bankName,p.acctNo,p.acctHolder||p.name].filter(Boolean).join(' · ')):'<span class="rvno">없음</span>')+'</td></tr>'+
      '<tr data-rvs="cv"><th>학력</th><td>'+rowTxt(p.edu,['period','school','major'])+'</td></tr><tr><th>경력</th><td>'+rowTxt(p.career,['period','place','note'])+'<div style="margin-top:4px">'+rvFixCtl(p,'career')+'</div></td></tr><tr><th>자격</th><td>'+rowTxt(p.cert,['date','name','issuer'])+'</td></tr></table></div>';
   // 이미지
   h+='<div class="rvsec"><h4>서명·증명사진·신분증·통장</h4><div class="rvimgs">'+IMG_KEYS.map(function(m){ var v=(p.imgs||{})[m.k], img='';
@@ -2944,7 +2948,8 @@ function askDelete(id){
   renderAll();
 }
 function renderForm(){
-  ['name','rrn','phone','address','email','date','police','programs','examDate','startDate'].forEach(function(k){ $(k).value = cur[k]||''; });
+  ['name','rrn','phone','address','email','bankName','acctNo','acctHolder','date','police','programs','examDate','startDate'].forEach(function(k){ $(k).value = cur[k]||''; });
+  $('acctHolder').placeholder = String(cur.name||'').trim() || '성명과 같으면 비워 두기';
   each('label', function(b){ b.classList.toggle('on', b.dataset.v===cur.role); }, $('role'));
   each('[data-row]', function(inp){ var row=(cur[inp.dataset.row]||[])[+inp.dataset.r]||{}; inp.value=row[inp.dataset.f]||''; });
   renderSchools(); renderImgs(); renderPdfs();
@@ -3381,7 +3386,7 @@ var saveT=null;
 function save(){ cur.updated=Date.now(); if(!String(cur.name||'').trim()) return; dbPut(cur); if(people.indexOf(cur)<0) people.push(cur); }
 function changed(){ refresh(); var li=document.querySelector('#people li.on .nm'); if(li) li.textContent=cur.name.trim()||'(이름 없음)'; clearTimeout(saveT); saveT=setTimeout(function(){ save(); renderList(); }, 400); }
 function bind(){
-  ['name','rrn','phone','address','email','date','police','programs','examDate','startDate'].forEach(function(k){ $(k).addEventListener('input', function(){ cur[k]=$(k).value; changed(); if(k==='examDate'){ var pe=document.querySelector('.pexam'); if(pe) pe.value=cur.examDate||''; } }); });
+  ['name','rrn','phone','address','email','bankName','acctNo','acctHolder','date','police','programs','examDate','startDate'].forEach(function(k){ $(k).addEventListener('input', function(){ cur[k]=$(k).value; changed(); if(k==='examDate'){ var pe=document.querySelector('.pexam'); if(pe) pe.value=cur.examDate||''; } }); });
   $('phone').addEventListener('blur', function(){ cur.phone=Forms.fmtPhone(cur.phone); $('phone').value=cur.phone; changed(); });
   $('rrn').addEventListener('blur', function(){ cur.rrn=Forms.fmtRrn(cur.rrn); $('rrn').value=cur.rrn; changed(); });
   $('noRrn').addEventListener('change', function(){ cur.noRrn=$('noRrn').checked; if(cur.noRrn && !cur.birth){ var b0=Forms.birthFromRrn(cur.rrn); if(b0){ var q=b0.match(/\d+/g); cur.birth=q[0]+'-'+('0'+q[1]).slice(-2)+'-'+('0'+q[2]).slice(-2); } } renderForm(); changed(); });
