@@ -306,6 +306,18 @@ const ivqStOk = (a,k) => k==='all'?a.status==='pool':k==='time'?ivqBucket(a)==='
 const ivqResCell = a => { if(a.mode==='pool') return ''; const p=ivqPoolOf(a); return p?`<div class="ivqres">${ivqResChip(p)} <button class="lnk small" data-act="ivqgo" data-v="${esc(p.id)}">이력서 보기 →</button></div>`:''; };
 let IVQ_HINT=(()=>{ try{ return localStorage.getItem('ivqHint')==='1'; }catch(e){ return false; } })();
 const ivqHintDone = () => { if(IVQ_HINT) return; IVQ_HINT=true; try{ localStorage.setItem('ivqHint','1'); }catch(e){} };
+/* 신청자 목록 위 처리 줄: 아무도 안 고르면 안내만, 고르면 그 단계에서 할 일만(① 등록 확인 · 보완 요청 중 → 보완 요청 안내 문자 · ② 면접 신청 안내 문자) */
+function ivqActBar(st,P,r,R){ const U=S.ui, n=P.length, PN=P.filter(a=>!a.chk), J=k=>P.filter(a=>ivqSmsJob(a,k,r).job).length;
+  const tpl=`<button class="lnk small" data-act="ivqtpl">${U.ivqTplOn?'문구 설정 닫기':'문자 문구 설정'}</button>`;
+  if(!n) return `<div class="ivqtip"><span>왼쪽 체크칸으로 사람을 고르면 여기에서 한꺼번에 처리할 수 있습니다.</span>${tpl}</div>`;
+  const sms=k=>{ const j=J(k), lab=IVQ_SK[k][0]; return `${smsBrBtn('ivqsms',j,`${lab} 문자${j!==n?` (${j}명)`:''}`,`data-k="${k}"`)}<button class="btn sm" data-act="ivqsmsx" data-k="${k}" ${j?'':'disabled'} title="${lab} 문자 엑셀">엑셀</button>`; };
+  const chk=['new','sup','all'].includes(st), sup=['sup','all'].includes(st), iv=['time','all'].includes(st);
+  return `<div class="ivqselbar" role="toolbar" aria-label="고른 사람 처리"><b>${n}명 선택</b>
+   ${chk?`<button class="btn sm pri" data-act="ivqchkall" ${PN.length?'':'disabled'}>등록 확인${PN.length!==n?` (${PN.length}명)`:''}</button>`:''}
+   ${sup?`<span class="ivqselg">${sms('sup')}</span>`:''}
+   ${iv?`<span class="ivqselg">${sms('iv')}<select id="ivq-rid" aria-label="안내할 면접 회차">${R.length?R.map(x=>`<option value="${esc(x.id)}" ${r&&x.id===r.id?'selected':''}>${esc(x.title||'(제목 없음)')} · ${esc(ivState(x)[0])}</option>`).join(''):'<option value="">회차가 없습니다</option>'}</select></span>`:''}
+   ${!chk&&!sup&&!iv?'<span class="small">이 목록에서는 한꺼번에 처리할 일이 없습니다</span>':''}
+   <span class="ivqselsp"></span>${tpl}<button class="lnk small" data-act="ivqselx">선택 풀기</button></div>`; }
 function ivqView(stForce){ const U=S.ui, Q=U.ivqf||{}, q=String(U.ivqQ||'').trim(), all=ivPoolAll(), st=stForce||(['new','sup','done','all','cancel'].includes(Q.st)?Q.st:(all.some(a=>ivqBucket(a)==='new')?'new':'all'));
   const stOk=ivqStOk;
   const L=all.filter(a=>stOk(a,st)).filter(a=>{ const c=a.cv||{};
@@ -322,11 +334,8 @@ function ivqView(stForce){ const U=S.ui, Q=U.ivqf||{}, q=String(U.ivqQ||'').trim
     <select data-ivqf="rg" aria-label="거주 지역"><option value="">거주 지역 전체</option>${rgs.map(x=>`<option ${Q.rg===x?'selected':''}>${esc(x)}</option>`).join('')}</select>
     <select data-ivqf="area" aria-label="출강 가능 지역"><option value="">출강 가능 지역 전체</option>${areas.map(x=>`<option value="${esc(x)}" ${Q.area===x?'selected':''}>${esc(x.split(' ').pop())}</option>`).join('')}</select>
     <input id="ivq-q" value="${esc(U.ivqQ||'')}" placeholder="이름 · 휴대폰 · 소속 찾기" style="margin-left:auto;min-width:180px"></div>
-   <div class="ivqsmsbar"><span class="st-seg" role="group" aria-label="안내 종류">${Object.entries(IVQ_SK).map(([k,[l]])=>`<button class="${sk===k?'on':''}" data-act="ivqsk" data-v="${k}">${l}</button>`).join('')}</span>
-    ${sk==='iv'?`<select id="ivq-rid" aria-label="안내할 회차">${R.length?R.map(x=>`<option value="${esc(x.id)}" ${r&&x.id===r.id?'selected':''}>${esc(x.title||'(제목 없음)')} · ${esc(ivState(x)[0])}</option>`).join(''):'<option value="">회차가 없습니다</option>'}</select>`:`<span class="small muted">보완 요청 중인 사람에게만 보냅니다${P.length>PJ.length?` · 선택 ${P.length}명 중 ${PJ.length}명`:''}</span>`}
-    ${smsBrBtn('ivqsms',PJ.length,`선택한 ${PJ.length}명 문자 보내기`)}<button class="btn sm" data-act="ivqsmsx" ${PJ.length?'':'disabled'}>엑셀</button><button class="btn sm" data-act="ivqtpl">${U.ivqTplOn?'문구 닫기':'문구 수정'}</button>
-    <span class="small muted" style="margin-left:auto">선택 ${P.length}명</span><button class="btn sm pri" data-act="ivqchkall" ${PN.length?'':'disabled'}>선택한 ${PN.length}명 등록 확인</button></div>
-   ${U.ivqTplOn?`<div class="ivtpl"><div class="small"><b>${IVQ_SK[sk][0]}</b> 문구</div><textarea id="ivq-sms" rows="7">${esc(ivqTplK(sk))}</textarea><div class="small muted">넣을 수 있는 말: ${sk==='sup'?'{이름} {보완항목} {사유} {대학} {접속주소} {담당자} {담당자전화}':'{이름} {회차} {신청기간} {대학} {접속주소} {담당자} {담당자전화}'}</div><div class="row" style="gap:6px"><button class="btn sm pri" data-act="ivqtplsave">문구 저장</button><button class="btn sm" data-act="ivqtpldef">기본 문구로</button></div><div class="ivpv">${esc(sk==='sup'?ivqSupText(L.find(a=>ivqSupSt(a)==='req')||{name:'김하늘',sup:{items:['photo','edu'],why:'사진이 흐립니다. 학력 기간을 채워 주세요.'}}):ivqSmsText(L[0]||{name:'김하늘'},r))}</div></div>`:''}
+   ${ivqActBar(st,P,r,R)}
+   ${U.ivqTplOn?`<div class="ivtpl"><div class="row" style="gap:8px;align-items:center"><b class="small">문자 문구 설정</b><select id="ivq-tplk" aria-label="문구 종류">${Object.entries(IVQ_SK).map(([k,[l]])=>`<option value="${k}" ${sk===k?'selected':''}>${l}</option>`).join('')}</select></div><textarea id="ivq-sms" rows="7">${esc(ivqTplK(sk))}</textarea><div class="small muted">넣을 수 있는 말: ${sk==='sup'?'{이름} {보완항목} {사유} {대학} {접속주소} {담당자} {담당자전화}':'{이름} {회차} {신청기간} {대학} {접속주소} {담당자} {담당자전화}'}</div><div class="row" style="gap:6px"><button class="btn sm pri" data-act="ivqtplsave">문구 저장</button><button class="btn sm" data-act="ivqtpldef">기본 문구로</button></div><div class="ivpv">${esc(sk==='sup'?ivqSupText(L.find(a=>ivqSupSt(a)==='req')||{name:'김하늘',sup:{items:['photo','edu'],why:'사진이 흐립니다. 학력 기간을 채워 주세요.'}}):ivqSmsText(L[0]||{name:'김하늘'},r))}</div></div>`:''}
    ${!IVQ_HINT&&L.length?'<div class="ivqhint"><span>줄을 누르면 이력서가 펼쳐지고, 그 안에서 「등록 확인」 · 「보완 요청」을 할 수 있습니다.</span><button class="btn sm" data-act="ivqhintx">알겠어요</button></div>':''}
    <div class="tw" style="max-height:600px;overflow:auto"><table class="noenh ivqlist"><thead><tr><th style="width:30px"><input type="checkbox" data-act="ivqselall" ${L.length&&L.filter(a=>a.status==='pool').every(a=>sel[a.id])?'checked':''} aria-label="모두 선택"></th><th>이름</th><th>휴대폰 · 등록일</th><th>분야</th><th>역할 · 학위 · 경력</th><th>거주</th><th>출강 가능 지역</th><th>면접 신청</th><th>안내</th><th>이력서 확인</th></tr></thead><tbody>
    ${L.length?L.map(a=>{ const c=a.cv||{}, op=U.ivqOpen===a.id, ar=ivqArea(a); return `<tr class="ivqrowc ${a.status==='cancel'?'muted':''} ${op?'on':''}" data-act="ivqopen" data-v="${esc(a.id)}" data-ivqrow="${esc(a.id)}"><td>${a.status==='pool'?`<input type="checkbox" data-act="ivqsel" data-v="${esc(a.id)}" ${sel[a.id]?'checked':''} aria-label="${esc(a.name)} 선택">`:''}</td>
@@ -395,7 +404,8 @@ function ivqAdmAct(a,el){ const U=S.ui;
       D.busy=true; render(); Promise.resolve(ivPut([y],'보완 요청을 보냈습니다')).then(()=>{ U.ivqSup=null; render(); });
       if(sms){ const j=ivqSmsJob(y,'sup',null); if(j.job) smsBrSend([j.job],`보완 요청 안내 · ${x.name}`); } return true; }
     case 'ivqsupcx': { const x=ivFind(el.dataset.v); if(!x||!x.sup) return false; if(!confirm(`${x.name}님에게 보낸 보완 요청을 취소할까요?\n강사 화면에서 보완 안내가 사라집니다.`)) return false; ivPut([ivqSupClose({...x},'취소')],'보완 요청을 취소했습니다'); return true; }
-    case 'ivqsmsx': case 'ivqsms': { const sk=U.ivqSk==='sup'?'sup':'iv', r=ivqCurR(); if(sk==='iv'&&!r){ toast('안내할 면접 회차를 먼저 열어 주세요'); return false; }
+    case 'ivqselx': U.ivqSel={}; return true;
+    case 'ivqsmsx': case 'ivqsms': { const sk=el.dataset.k||(U.ivqSk==='sup'?'sup':'iv'), r=ivqCurR(); if(sk==='iv'&&!r){ toast('안내할 면접 회차를 먼저 열어 주세요'); return false; }
       const sel=U.ivqSel||{}, L=ivPoolAll().filter(x=>sel[x.id]&&ivqSmsJob(x,sk,r).job); if(!L.length){ toast(sk==='sup'?'보완 요청 중인 사람을 골라 주세요':'안내할 사람을 골라 주세요'); return false; }
       const mark=()=>ivPut(L.map(x=>ivqSmsMark(x,sk,r)));
       if(a==='ivqsms'){ smsBrSend(L.map(x=>ivqSmsJob(x,sk,r).job),sk==='sup'?'신규 강사 등록 보완 요청':'강사 면접 대기 안내'); mark(); return false; }
@@ -406,4 +416,5 @@ function ivqAdmAct(a,el){ const U=S.ui;
   return undefined; }
 document.addEventListener('change',e=>{ const t=e.target; if(!t||!t.dataset) return;
   if(t.dataset.ivqf){ S.ui.ivqf={...(S.ui.ivqf||{}),[t.dataset.ivqf]:t.value}; render(); }
-  else if(t.id==='ivq-rid'){ S.ui.ivqRid=t.value; render(); } });
+  else if(t.id==='ivq-rid'){ S.ui.ivqRid=t.value; render(); }
+  else if(t.id==='ivq-tplk'){ S.ui.ivqSk=t.value; render(); } });
