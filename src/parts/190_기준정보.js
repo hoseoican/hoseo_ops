@@ -117,10 +117,14 @@ function orgTabsPanel(){ const c=orgTabsCfg(), U=ORGS.filter(o=>o!=='미지정'&
    ${T.map(([k,l])=>`<tr><td class="nowrap">${esc(l)}</td><td><label class="row small" style="gap:4px"><input type="checkbox" data-otd="${k}" ${dv(k)?'checked':''}> 공개</label></td>${U.map(o=>{ const v=st(k,o), eff=orgTabOk(k,o); return `<td><select data-oto="${esc(o)}" data-otk="${k}" class="${eff?'ot-on':'ot-off'}"><option value="" ${v===''?'selected':''}>기본 (${dv(k)?'공개':'비공개'})</option><option value="on" ${v==='on'?'selected':''}>공개</option><option value="off" ${v==='off'?'selected':''}>비공개</option></select></td>`; }).join('')}</tr>`).join('')}
    </tbody></table></div>
    <div class="small muted">9 강사서류: 대학 계정은 그 대학 학급에 배치된 강사를 기본으로 보고, 검토 · 학교 발송 기록에 대학 이름이 남습니다.</div></div>`; }
+/* 보려는 기준정보 탭: 고른 탭 → 지난번 탭(이 브라우저) → 첫 탭 */
+const setTabWant = () => S.ui.setTab||(()=>{ try{ return localStorage.getItem('anchorSetTab')||''; }catch(e){ return ''; } })()||'cycle';
+/* 무거운 칸(인력 명단 · 링크)은 그 탭을 볼 때만 만듦. 안 볼 때는 「칸이 있다」는 표시만 남겨 메뉴에는 그대로 나옴 */
+const SET_LATER = '<i hidden>이 탭을 열 때 만듦</i>';
 function setupTabs(html){ const parts=html.split(/<!--§(\w+)-->/), head=parts[0], sec={}, order=[]; let tail='';
   for(let i=1;i<parts.length;i+=2){ const k=parts[i], v=parts[i+1]||''; if(k==='end'){ tail=v; continue; } sec[k]=v; order.push(k); }
   const has=k=>k==='all'||(sec[k]&&sec[k].replace(/<!--[\s\S]*?-->/g,'').trim());
-  let cur=S.ui.setTab||(()=>{ try{ return localStorage.getItem('anchorSetTab')||''; }catch(e){ return ''; } })()||'cycle'; if(!has(cur)) cur='cycle';
+  let cur=setTabWant(); if(!has(cur)) cur='cycle';
   const lab=Object.fromEntries(SET_TABS);
   /* 왼쪽 메뉴로 바꾸며 칸 제목 앞 번호는 뺌 */
   Object.keys(sec).forEach(k=>{ sec[k]=sec[k].replace(/<span class="stepno">\d+<\/span>/g,''); });
@@ -161,9 +165,10 @@ function accountsPanel(fo){ const L=(S.admins||[]).filter(a=>fo?a.org===fo:!a.or
     <div class="row" style="gap:10px;flex-wrap:wrap"><label class="small"><input type="checkbox" id="acc-ops" checked> 이 사업 운영 담당자 연락처로도 쓰기 <span class="muted">(대학 관리자는 제외)</span></label><button class="btn sm pri" data-act="accadd">계정 생성</button></div></div></div>`; }
 /* 지금 보고 있는 사업이면 운영 담당자 칸도 바로 바꿈(서버는 adminAccounts에서 저장) */
 function accOpsLocal(d){ if(d.biz!==curBiz()) return; if(S.ops.accId&&S.ops.accId===d.id) d={...d,asOps:true}; if(!d.asOps){ if(S.ops.name&&S.ops.name===d.name&&(S.ops.pos||'')!==(d.pos||'')){ S.ops={...S.ops,pos:d.pos||''}; if(typeof SAVED==='object'&&SAVED&&SAVED.set) SAVED.set.ops=JSON.stringify(S.ops); render(); } return; } S.ops={...S.ops,name:d.name,pos:d.pos||'',title:bizOf(d.biz).center||S.ops.title,phone:d.phone||'',chat:d.chat||''}; if(typeof SAVED==='object'&&SAVED&&SAVED.set) SAVED.set.ops=JSON.stringify(S.ops); render(); }
-function viewSetup(){ return setupTabs(viewSetupAll()); }
-function viewSetupAll(){
-  const ed=S.programs.find(p=>p.key===S.ui.condEdit);
+function viewSetup(){ return setupTabs(viewSetupAll(setTabWant())); }
+/* only: 보려는 탭. 비우거나 'all'이면 모든 칸을 만듦 */
+function viewSetupAll(only){
+  const ed=S.programs.find(p=>p.key===S.ui.condEdit), want=k=>!only||only==='all'||only===k;
   return `<div class="stack">${pageHead(season().name,'기준정보',qt(['「프로그램 · 운영 조건」 설정대로 교육청 목록이 대학별로 나뉨','그래서 목록을 업로드 전에 맞춰 두기','다 마치면 「3 운영현황」에서 목록 업로드']))}
   <!--§cycle-->
   <div class="panel stack"><div class="row" style="gap:6px;align-items:center"><h3><span class="stepno">1</span>차수 · 카톡방</h3>${qt(['차수별 학교 · 학교밖(기관) 담당자 단체 카톡방','학교 화면과 확인 요청 문구에 입장 안내로 나감','학교밖 기관 화면에는 학교밖 카톡방이 나감(비어 있으면 안내 없음)','공지 전용: 카톡방 설정에서 방장만 메시지 보내기'])}</div>
@@ -211,7 +216,7 @@ function viewSetupAll(){
   <div class="panel"><h3><span class="stepno">4</span>공휴일 · 미운영일</h3>
    <div class="row">${S.holidays.slice().sort().map(d=>`<span class="chip mono">${ymd(d)} <button class="btn sm" style="padding:0 5px;border:0" data-act="delhol" data-d="${d}" aria-label="${d} 삭제">×</button></span>`).join('')}
     <input type="date" id="newhol" aria-label="추가할 날짜"><button class="btn sm" data-act="addhol">추가</button></div></div>
-  <!--§inst-->
+  <!--§inst-->${want('inst')?`
   ${trxAdminPanel()}
   <div class="panel stack"><div class="row" style="gap:6px;align-items:center"><h3><span class="stepno">5</span>강사 명단 ${S.instructors.some(t=>t.example)?'<span class="ex">예시 포함</span>':''}</h3>${qt(['선발된 강사 명단','강사 로그인 때 이름·연락처를 이 명단과 맞춰 봄','명단에 없으면 신청 불가, 강사 모집 신청 링크 안내'])}</div>
    <div class="row"><label class="btn" for="idb">인력 명단 업로드 (.xlsx, .csv)</label><input id="idb" type="file" accept=".xlsx,.xls,.csv" hidden><button class="btn" data-act="idbtpl">명단 양식 다운로드</button><label class="btn" for="vmf" title="업체 등 다른 명단을 올려 지금 명단과 맞춰 보고 소속을 붙입니다">명단 대조 · 소속 붙이기</label><input id="vmf" type="file" accept=".xlsx,.xls,.csv" hidden><label class="btn pri" for="trfile2">연수 이력 엑셀 업로드</label><input id="trfile2" type="file" accept=".xlsx,.xls,.csv" hidden><button class="btn" data-act="trtpl">연수 양식</button><span class="small muted" id="idbmsg">양식 열: 이름, 연락처, 이메일, 지역, 분야, 비고(특이사항) · 이름과 연락처는 필수, 분야가 여러 개면 쉼표로 구분 · 비고는 운영기관만 봅니다</span></div>
@@ -233,7 +238,7 @@ function viewSetupAll(){
    <label class="f">비고 (특이사항 · 운영기관만 봅니다)<input id="ni-note"></label>
    <div class="row small" style="gap:10px"><span class="muted">분야 <span class="small">(보조강사는 비워 둬도 됨)</span></span>${fieldChecks('data-nf',new Set())}</div>
    <div><button class="btn" data-act="addinst">인력 추가</button></div></div>
-  <!--§eval-->
+  `:SET_LATER}<!--§eval-->
   ${tsPanel()}
   <!--§form-->
   ${formCfgPanel()}
@@ -254,7 +259,7 @@ function viewSetupAll(){
     ${manualUrl()?(()=>{ const L=manualLinks(); return `<div class="row small" style="gap:8px">강사 화면 버튼 확인: <a href="${esc(L.view)}" target="_blank" rel="noopener">미리보기</a>${L.dl?` · <a href="${esc(L.dl)}" target="_blank" rel="noopener">다운로드</a>`:' · <span class="lv-warn">다운로드 주소를 만들 수 없는 링크입니다. 다운로드 링크를 따로 넣어 주세요.</span>'}</div>`; })():''}
     <div class="small muted">링크를 넣으면 강사가 로그인할 때 매뉴얼 안내와 확인 문항이 나오고, 체크해야 수업을 신청할 수 있습니다.${manualUrl()?` 확인한 강사 <b>${S.instructors.filter(t=>!manualNeed(t)).length}</b> / ${S.instructors.length}명.`:''}</div>
     ${manualUrl()?`<div class="row">${S.ui.manRevAsk?'<span class="small">모든 강사가 다음 로그인 때 매뉴얼을 다시 확인해야 합니다. 진행할까요?</span><button class="btn sm danger" data-act="manrev">다시 확인 받기</button><button class="btn sm" data-act="manrevno">취소</button>':'<button class="btn sm" data-act="manrevask">매뉴얼을 고쳤어요 · 모든 강사에게 다시 확인 받기…</button>'}${S.ops.manualRev?`<span class="small muted">마지막 다시 확인 요청 ${esc(S.ops.manualRev)}</span>`:''}</div>`:''}</div></div>
-  <!--§links-->${setupLinksPanel()}<!--§end--></div>`;
+  <!--§links-->${want('links')?setupLinksPanel():SET_LATER}<!--§end--></div>`;
 }
 
 const EXTRA_COLS=['협의 수정 이력','개인정보 수집 동의','강사 제공 동의','카톡방 입장','진행 상태','학교 확인 일시','신청 프로그램(원본)','프로그램 변경 사유','운영 조건 확인','요청사항','학교 미운영일','신청 강사','학교와 주고받은 내용'];

@@ -124,11 +124,27 @@ function snapDatesAll(){ let n=0; (S.rows||[]).forEach(r=>{ if(!r||r.status==='c
    안 그러면 화면을 다시 열 때 snapDatesAll이 예전 목록으로 시작일 · 종료일을 되돌림. 휴강일(sc.off)은 새 목록 안의 것만 남김 */
 function rowRedays(r){ if(!r||!r.daysList||!r.daysList.length) return; const keep=r.daysList, off=(r.sc&&r.sc.off)||[]; delete r.daysList; if(r.sc) r.sc.off=[];
   const cd=classDays(r); r.daysList=cd.length?cd:keep; if(r.sc) r.sc.off=off.filter(v=>r.daysList.includes(v)); }
-function classDays(r){
+/* 학급의 수업일 목록. 화면을 한 번 그릴 때 같은 학급으로 여러 번 불리므로, 학급마다 지난 계산의 입력값(시작 · 종료 · 요일 · 휴강일 · 공휴일)을 적어 두고
+   입력이 그대로면 그 결과를 다시 씀. 입력이 하나라도 바뀌면 classDays0 으로 새로 계산 → 결과는 항상 classDays0 과 같음. 돌려주는 배열은 매번 새 사본 */
+function classDays0(r){
   const out=[]; if(r.daysList&&r.daysList.length){ const off=new Set(r.sc.off); return r.daysList.filter(d=>!off.has(d)); }
   if(!r.start||!r.end||r.end<r.start||!r.days.length) return out;
   const hol=new Set((S&&S.holidays)||[]), off=new Set(r.sc.off);
   for(let d=r.start,k=0; d<=r.end&&k<200; d=addDay(d,1),k++){ if(r.days.includes(dowOf(d))&&!hol.has(d)&&!off.has(d)) out.push(d); }
+  return out;
+}
+const CD_MEMO = new WeakMap(), CD_NONE = [];
+const cdPrim = a => { for(let i=0;i<a.length;i++){ const x=a[i]; if(x!==null&&(typeof x==='object'||typeof x==='function')) return false; } return true; };
+const cdSame = (a,b) => { if(!Array.isArray(b)||a.length!==b.length) return false; for(let i=0;i<a.length;i++) if(a[i]!==b[i]) return false; return true; };
+function classDays(r){
+  if(r.daysList&&r.daysList.length) return classDays0(r);           /* 수업일 목록이 따로 있는 학급: 원래 계산이 가벼움 */
+  if(!r.start||!r.end||r.end<r.start||!r.days.length) return [];
+  const m=CD_MEMO.get(r), H=(S&&S.holidays)||CD_NONE;
+  if(m!==undefined&&m.s===r.start&&m.e===r.end&&cdSame(m.d,r.days)&&(m.o===null?r.sc.off==null:cdSame(m.o,r.sc.off))&&cdSame(m.h,H)) return m.out.slice();
+  const out=classDays0(r), off=r.sc.off;
+  if(typeof r.start==='string'&&typeof r.end==='string'&&Array.isArray(r.days)&&cdPrim(r.days)&&(off==null||(Array.isArray(off)&&cdPrim(off)))&&Array.isArray(H)&&cdPrim(H))
+    CD_MEMO.set(r,{s:r.start,e:r.end,d:r.days.slice(),o:off==null?null:off.slice(),h:H.slice(),out:out.slice()});
+  else CD_MEMO.delete(r);
   return out;
 }
 function allDays(r){ const out=[]; if(!r.start||!r.end||r.end<r.start) return out; for(let d=r.start,k=0;d<=r.end&&k<200;d=addDay(d,1),k++) if(r.days.includes(dowOf(d))) out.push(d); return out; }

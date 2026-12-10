@@ -37,8 +37,15 @@ const fieldsOf = t => [...new Set([...(t.fields||[]).map(normField).filter(Boole
 const tFits = (t,r) => (t.progs||[]).includes(r.prog) || (()=>{ const f=normField((prog(r.prog)||{}).field); return !!f&&(t.fields||[]).map(normField).includes(f); })();
 const fieldChecks = (attr,sel) => INST_FIELDS.map(f=>`<label class="row" style="gap:4px"><input type="checkbox" ${attr}="${esc(f)}" ${sel.has(f)?'checked':''}>${esc(f)}</label>`).join('');
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const addDay = (iso,n)=>{const t=new Date(iso+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
-const dowOf = iso => new Date(iso+'T00:00:00Z').getUTCDay();
+/* 날짜 더하기 · 요일: 같은 날짜로 수없이 불리므로(수업일 계산) 한 번 계산한 값을 기억해 둠. 계산 자체는 addDay0 · dowOf0 그대로(결과 같음) */
+const addDay0 = (iso,n)=>{const t=new Date(iso+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
+const dowOf0 = iso => new Date(iso+'T00:00:00Z').getUTCDay();
+const DAY_MEMO = {add:new Map(), dow:new Map(), n:0};
+const addDay = (iso,n) => { if(typeof iso!=='string'||typeof n!=='number') return addDay0(iso,n);
+  let m=DAY_MEMO.add.get(n); if(!m){ m=new Map(); DAY_MEMO.add.set(n,m); } let v=m.get(iso);
+  if(v===undefined){ v=addDay0(iso,n); if(++DAY_MEMO.n>60000){ DAY_MEMO.add.clear(); DAY_MEMO.dow.clear(); DAY_MEMO.n=0; } else m.set(iso,v); }
+  return v; };
+const dowOf = iso => { if(typeof iso!=='string') return dowOf0(iso); let v=DAY_MEMO.dow.get(iso); if(v===undefined){ v=dowOf0(iso); DAY_MEMO.dow.set(iso,v); DAY_MEMO.n++; } return v; };
 const md = iso => iso ? `${+iso.slice(5,7)}월 ${+iso.slice(8,10)}일` : '-';
 const ymd = iso => iso ? iso.replace(/-/g,'.') : '-';
 const hm = m => m==null ? '-' : `${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
