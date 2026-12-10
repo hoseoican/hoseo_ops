@@ -90,7 +90,7 @@ async def teacher_page(ctx, log):
 async def admin_page(ctx, log, server_ver=None):
     pg = await open_page(ctx, '?admin', log)
     await pg.evaluate(SETUP)
-    await pg.evaluate("""(v)=>{ S.serverVer=v||window.__SRV.__ver; S.ops={...S.ops,name:'유경민',pos:'팀장',phone:'041-423-2429'}; window.SENT=[]; smsBrSend=(jobs,l)=>{ SENT.push([l,jobs.map(j=>j.name+'|'+j.body.slice(0,50))]); };
+    await pg.evaluate("""(v)=>{ S.serverVer=v||window.__SRV.__ver; S.ops={...S.ops,name:'김담당',pos:'팀장',phone:'041-423-2429'}; window.SENT=[]; smsBrSend=(jobs,l)=>{ SENT.push([l,jobs.map(j=>j.name+'|'+j.body.slice(0,50))]); };
       S.ivDB={list:[],loaded:false}; Object.assign(S.ui,{role:'admin',view:'iv',ivTab:'apps'}); render(); }""", server_ver)
     await pg.wait_for_timeout(500)
     return pg

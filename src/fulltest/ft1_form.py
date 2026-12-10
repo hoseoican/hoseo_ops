@@ -27,7 +27,7 @@ async def main():
         # 2) 칸 채우기
         async def ty(sel, v):
             await pg.fill(sel, v); await pg.wait_for_timeout(40)
-        await ty('[data-ivq="name"]', '조원희'); await ty('[data-ivq="phone"]', '010-2345-6789'); await ty('[data-ivq="email"]', 'cho@example.com')
+        await ty('[data-ivq="name"]', '홍길동'); await ty('[data-ivq="phone"]', '010-2345-6789'); await ty('[data-ivq="email"]', 'hong@example.com')
         await pg.fill('[data-ivq="birth"]', '1992-03-04'); await ty('[data-ivq="aff"]', '프리랜서'); await ty('[data-ivq="job"]', '전문강사')
         await pg.set_input_files('#ivq-photo', SHOTS + '/ph.png'); await pg.wait_for_timeout(500)
         await pg.select_option('[data-ivqs="rg1"]', '충청남도'); await pg.wait_for_timeout(150); await pg.select_option('[data-ivqs="rg2"]', '천안시'); await pg.wait_for_timeout(150)

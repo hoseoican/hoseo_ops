@@ -16,7 +16,7 @@ def info(name, phone, **kw):
 SEEDJS = """(X)=>{ const S0=window.__SRV, out={};
   const reg=(k,i)=>{ const r=S0.ivPool(i); out[k]=r.app.id; return r.app.id; };
   const pick=(i,id,slot)=>S0.ivPoolAct(i.name,i.phone,i.pin,id,'apply',{rid:X.rid,slot});
-  pick(X.A,reg('A',X.A),X.day+' 10:00');                       /* A 조원희: 등록 → 바로 시간 고름 */
+  pick(X.A,reg('A',X.A),X.day+' 10:00');                       /* A 홍길동: 등록 → 바로 시간 고름 */
   reg('B',X.B);                                                /* B 김하늘: 등록만 */
   out.C=S0.ivApply({rid:X.rid,name:'박서준',phone:'010-3333-0003',agree:true,pin:'123456',region:'충청남도 아산시',field:'체육',years:'1',mode:'slot',slot:X.day+' 10:30'}).app.id;   /* C: 예전 신청서(이력서 없음) */
   reg('D',X.D); out.D2=S0.ivApply({rid:X.rid,name:X.D.name,phone:X.D.phone,agree:true,pin:'654321',region:'충청남도 천안시',field:'창의과학',years:'2',mode:'slot',slot:X.day+' 11:00'}).app.id;   /* D 이하은: 등록 + 예전 신청서로 따로 신청 */
@@ -31,7 +31,7 @@ async def scenario(p, srv, label):
     b, ctx = await new_ctx(p, srv)
     await seed(ctx, [round_rec()])
     sp = await ctx.new_page(); await sp.goto('file://' + ROOT + '/app.html?v=iv'); await sp.wait_for_timeout(600)
-    X = dict(rid='ivr-t1', day=day(7), A=info('조원희', '010-1111-0001'), B=info('김하늘', '010-2222-0002'), D=info('이하은', '010-4444-0004'), E=info('최가람', '010-5555-0005', noCert=False, cert=[dict(d='2021.03.01', n='정보처리기사', o='한국산업인력공단')]))
+    X = dict(rid='ivr-t1', day=day(7), A=info('홍길동', '010-1111-0001'), B=info('김하늘', '010-2222-0002'), D=info('이하은', '010-4444-0004'), E=info('최가람', '010-5555-0005', noCert=False, cert=[dict(d='2021.03.01', n='정보처리기사', o='한국산업인력공단')]))
     try:
         ids = await sp.evaluate(SEEDJS, X)
     except Exception as e:
@@ -44,7 +44,7 @@ async def scenario(p, srv, label):
     # 이 회차 신청자 전체
     await adm.evaluate("()=>{ S.ui.ivF=''; render(); }"); await adm.wait_for_timeout(200)
     print('회차 신청자 전체:'); [print('   ', r) for r in await adm.evaluate(ROWS)]
-    # A(조원희) 줄 펼치기 → 이력서
+    # A(홍길동) 줄 펼치기 → 이력서
     await adm.click(f'[data-act="ivropen"][data-v="{ids["A"]}"]'); await adm.wait_for_timeout(700)
     print('A detail:', await adm.evaluate("()=>{ const d=document.querySelector('.cmprow'); return d?[[...d.querySelectorAll('button')].map(b=>b.textContent+(b.disabled?'(꺼짐)':'')), !!d.querySelector('.ivqcv'), (d.querySelector('.ivqcv-na')||{}).textContent, !!d.querySelector('.ivqcv-ph img'), d.querySelector('.ivqcv-ok').innerText.slice(0,60)]:'(없음)'; }"))
     await adm.screenshot(path=SHOTS + f'/f2_{label}_A.png', full_page=True)
@@ -82,7 +82,7 @@ async def scenario(p, srv, label):
         # 강사 화면: 신청 확인 → 보완 안내 → 고치기 → 저장
         tp = await teacher_page(ctx, log); await tp.wait_for_timeout(500)
         await tp.evaluate("()=>{ S.ui.ivLookOpen=true; render(); }"); await tp.wait_for_timeout(200)
-        await tp.fill('#ivl-name', '조원희'); await tp.fill('#ivl-phone', '010-1111-0001'); await tp.fill('#ivl-pin', '123456'); await tp.click('[data-act="ivlook"]'); await tp.wait_for_timeout(700)
+        await tp.fill('#ivl-name', '홍길동'); await tp.fill('#ivl-phone', '010-1111-0001'); await tp.fill('#ivl-pin', '123456'); await tp.click('[data-act="ivlook"]'); await tp.wait_for_timeout(700)
         print('teacher card:', await tp.evaluate("()=>[...document.querySelectorAll('.ivtc')].map(e=>e.innerText.replace(/\\s+/g,' ').slice(0,260))"))
         await tp.click('.ivqsupb [data-act="ivqedit"]'); await tp.wait_for_timeout(500)
         print('edit form:', await tp.evaluate("()=>[document.querySelector('.ivq h3').textContent, document.querySelector('[data-ivq=job]').value, (document.querySelector('#ivq-needbox b')||{}).textContent, [...document.querySelectorAll('.ivqsupc')].map(e=>e.textContent)]"))

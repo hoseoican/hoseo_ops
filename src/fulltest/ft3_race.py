@@ -15,7 +15,7 @@ async def main():
         D7 = day(7)
         ids = await sp.evaluate("""(X)=>X.P.map((i,k)=>{ const id=window.__SRV.ivPool(i).app.id; if(k<4) window.__SRV.ivPoolAct(i.name,i.phone,i.pin,id,'apply',{rid:'ivr-t1',slot:X.d+' '+['10:00','10:30','11:00','11:30'][k]}); return id; })""", dict(P=P, d=D7))
         # 관리자가 등록 확인 → 일정 확인까지 해 둔 상태로 (서버 함수로)
-        await sp.evaluate("""(ids)=>{ const S0=window.__SRV; S0.adminIvPatch('k',ids.slice(0,4).map(id=>({id,set:{chk:{at:'2026-12-10 09:00',by:'유경민'}}})));
+        await sp.evaluate("""(ids)=>{ const S0=window.__SRV; S0.adminIvPatch('k',ids.slice(0,4).map(id=>({id,set:{chk:{at:'2026-12-10 09:00',by:'김담당'}}})));
           const L=S0.__get().filter(o=>ids.slice(0,3).includes(o.id)).map(o=>({...o,status:'sent',sent:new Date().toISOString()})); S0.adminIvPut('k',L); }""", ids)
         adm = await admin_page(ctx, log); await adm.wait_for_timeout(600)
         st = lambda: adm.evaluate("(ids)=>ids.map(id=>{ const o=ivFind(id); return o?[o.name,o.status,(o.slot||'').slice(11)].join(' '):'?'; })", ids)
