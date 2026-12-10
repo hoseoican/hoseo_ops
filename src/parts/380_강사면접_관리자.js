@@ -22,11 +22,16 @@ const ivId = p => p+Date.now().toString(36)+Math.random().toString(36).slice(2,6
 const ivMyOrg = () => S.adminOrg||MY_ORG;
 const ivSee = o => !S.adminOrg||o.org===S.adminOrg;
 function ivDB(){ return S.ivDB||(S.ivDB={list:[],loaded:false}); }
+/* 서버에서 받은 면접 자료를 화면 자료로: sv = 기록마다 불러올 때의 판(upd) — 저장할 때 함께 보내 그 뒤에 강사가 바꿨는지 서버가 가림, at = 불러온 때 */
+const ivUse = d => { const L=(d&&d.list)||[]; S.ivDB={list:L,loaded:true,sv:Object.fromEntries(L.map(o=>[o.id,o.upd||''])),at:Date.now()}; };
+/* 예전 서버(IV_SRV_PATCH 전)에서만: 저장 직전에 최신 자료를 다시 받아 옴. 예전 서버는 받은 기록으로 통째로 덮어쓰므로, 화면이 예전 자료면 강사가 그사이 고른 면접 시간이 지워짐
+   → 최신 자료 위에 고칠 것만 얹어 보내 그 틈을 몇 초로 줄임. 새 서버는 서버가 가려 주므로 바로 진행 (모든 서버가 IV_SRV_PATCH 이상이 되면 이 함수는 지워도 됨) */
+const ivFreshFirst = () => !kitOnGas()||ivPatchOn()?Promise.resolve():run('adminIvLoad',ADMIN_KEY).then(ivUse);
 function ivLoad(fresh){ const D=ivDB(); if((D.loaded&&!fresh)||D.loading) return;
   if(!kitOnGas()){ if(!D.loaded){ S.ivDB={list:ivDemo(),loaded:true}; } return; }
   const t0=Date.now(); D.loading=true; D.t0=t0;
   setTimeout(()=>{ const X=ivDB(); if(X.loading&&X.t0===t0){ X.loading=false; if(!X.loaded){ X.loaded=true; X.list=X.list||[]; } X.err='서버가 30초 넘게 답하지 않습니다. 운영관리 Code.gs를 최신으로 배포했는지 확인하고 「다시 불러오기」를 눌러 주세요.'; render(); } },30000);
-  run('adminIvLoad',ADMIN_KEY).then(d=>{ if(ivDB().t0!==t0&&ivDB().loaded&&!ivDB().loading) return; S.ivDB={list:(d&&d.list)||[],loaded:true}; bgRender(); })
+  run('adminIvLoad',ADMIN_KEY).then(d=>{ if(ivDB().t0!==t0&&ivDB().loaded&&!ivDB().loading) return; ivUse(d); bgRender(); })
     .catch(e=>{ const X=ivDB(); if(X.t0!==t0) return; X.loading=false; X.loaded=true; X.list=X.list||[]; X.err='면접 자료를 불러오지 못했습니다: '+(typeof errMsg==='function'?errMsg(e):String(e&&e.message||e)); render(); }); }
 const ivAll = k => ivDB().list.filter(o=>o.kind===k&&ivSee(o));
 const ivRounds = () => ivAll('round').sort((a,b)=>String(b.from||'').localeCompare(String(a.from||'')));
@@ -36,10 +41,29 @@ const ivForms = () => { const L=ivAll('form'); L.forEach(ivFormFix); return L.le
 const ivFind = id => ivDB().list.find(o=>o.id===id);
 const ivFormOf = r => ivFind(r&&r.fid)||ivForms()[0];
 const ivAppsOf = rid => ivAll('app').filter(a=>a.rid===rid);
-function ivPut(recs,msg){ recs=[].concat(recs); const D=ivDB();
+/* 서버 버전이 v 이상인지 ('2026.12.10-1' 꼴: 연.월.일-차수). 서버 버전을 모르면 false */
+const srvAtLeast = v => { const n=s=>String(s||'').split(/[.-]/).map(x=>+x||0), a=n(S.serverVer), b=n(v); if(a.length<3) return false; for(let i=0;i<Math.max(a.length,b.length);i++){ if((a[i]||0)!==(b[i]||0)) return (a[i]||0)>(b[i]||0); } return true; };
+/* 이 버전부터 서버에 adminIvPatch(이력서 확인 쪽 칸만 고치기)가 있고, 시간을 고른 사람의 보완 요청이 강사 화면에 보임 */
+const IV_SRV_PATCH = '2026.12.10-1';
+const ivPatchOn = () => srvAtLeast(IV_SRV_PATCH);
+/* 기록 전체 저장(회차 · 양식 · 상태 · 심사 점수 등). 이력서 확인 쪽 칸(등록 확인 · 보완 요청 · 안내 문자 표시)은 ivPatch 로 따로 고침
+   → 새 서버에는 keepRes 를 알려, 이 저장이 그 칸을 화면의 예전 값으로 되돌리지 않게 함 */
+function ivPut(recs,msg){ recs=[].concat(recs); const D=ivDB(), sv=D.sv||(D.sv={}), on=ivPatchOn();
   recs.forEach(o=>{ o.upd=now(); const i=D.list.findIndex(x=>x.id===o.id); if(i>=0) D.list[i]=o; else D.list.push(o); });
   if(!kitOnGas()){ if(msg) toast(msg); return Promise.resolve(); }
-  return run('adminIvPut',ADMIN_KEY,recs).then(d=>{ if(d&&d.insts&&d.insts.length&&typeof ivMergeInsts==='function'){ ivMergeInsts(d.insts); toast(`강사 명단에 반영했습니다: ${d.insts.map(t=>t.name).join(', ')}`); } (d&&d.tids||[]).forEach(([id,tid])=>{ const o=ivFind(id); if(o&&tid) o.tid=tid; }); if(msg&&!(d&&d.insts&&d.insts.length)) toast(msg); bgRender(); }).catch(e=>{ toast('저장하지 못했습니다: '+(typeof errMsg==='function'?errMsg(e):e)); ivLoad(true); }); }
+  return run('adminIvPut',ADMIN_KEY,on?recs.map(o=>({...o,_base:sv[o.id]||''})):recs,{keepRes:on}).then(d=>{ if(d&&d.at){ const v=ivDB().sv||(ivDB().sv={}); recs.forEach(o=>{ v[o.id]=d.at; }); }
+    if(d&&d.moved&&d.moved.length){ msg=''; toast('그사이 강사가 신청 내용을 바꿨습니다. 최신 자료로 다시 불러오니, 방금 한 처리를 확인해 주세요'); ivLoad(true); } if(d&&d.insts&&d.insts.length&&typeof ivMergeInsts==='function'){ ivMergeInsts(d.insts); toast(`강사 명단에 반영했습니다: ${d.insts.map(t=>t.name).join(', ')}`); } (d&&d.tids||[]).forEach(([id,tid])=>{ const o=ivFind(id); if(o&&tid) o.tid=tid; }); if(msg&&!(d&&d.insts&&d.insts.length)) toast(msg); bgRender(); }).catch(e=>{ toast('저장하지 못했습니다: '+(typeof errMsg==='function'?errMsg(e):e)); ivLoad(true); }); }
+/* 이력서 확인 쪽 칸만 고침: list=[{id, set:{칸: 값 | null(지움)}}]. 기록 전체를 보내지 않으므로, 화면이 예전 자료여도
+   강사가 그사이 고른 면접 시간 · 고친 이력서나 다른 담당자가 한 일을 덮어쓰지 않음. 서버가 고친 뒤의 기록을 돌려주어 화면도 최신이 됨.
+   예전 서버(adminIvPatch 없음) · 미리보기에서는 기록 전체 저장(ivPut)으로 */
+function ivPatch(list,msg){ list=[].concat(list); const put=(o,set)=>{ const y={...o}; Object.entries(set).forEach(([k,v])=>{ if(v==null) delete y[k]; else y[k]=v; }); return y; };
+  const next=list.map(x=>{ const o=ivFind(x.id); return o?put(o,x.set):null; }).filter(Boolean);
+  const swap=o=>{ const L=ivDB().list, i=L.findIndex(x=>x.id===o.id); if(i>=0) L[i]=o; };
+  if(!kitOnGas()) return ivPut(next,msg);
+  next.forEach(swap);
+  if(!ivPatchOn()) return ivFreshFirst().then(()=>ivPut(list.map(x=>{ const o=ivFind(x.id); return o?put(o,x.set):null; }).filter(Boolean),msg)).catch(e=>{ toast('저장하지 못했습니다: '+(typeof errMsg==='function'?errMsg(e):e)); ivLoad(true); });
+  return run('adminIvPatch',ADMIN_KEY,list).then(d=>{ ((d&&d.recs)||[]).forEach(o=>{ swap(o); (ivDB().sv||(ivDB().sv={}))[o.id]=o.upd||''; }); if(d&&d.miss&&d.miss.length){ toast('찾을 수 없는 신청이 있어 최신 자료로 다시 불러옵니다'); ivLoad(true); } else if(msg) toast(msg); bgRender(); })
+    .catch(e=>{ toast('저장하지 못했습니다: '+(typeof errMsg==='function'?errMsg(e):e)); ivLoad(true); }); }
 function ivDel(ids,msg){ const D=ivDB(); D.list=D.list.filter(o=>!ids.includes(o.id));
   if(!kitOnGas()){ if(msg) toast(msg); return Promise.resolve(); }
   return run('adminIvDel',ADMIN_KEY,ids).then(()=>{ if(msg) toast(msg); }).catch(e=>{ toast('지우지 못했습니다: '+(typeof errMsg==='function'?errMsg(e):e)); ivLoad(true); }); }
@@ -64,10 +88,25 @@ function ivDemo(){ const d=new Date(); d.setDate(d.getDate()+14); const D=d.toIS
   const A=(i,n,slot,st,x)=>({kind:'app',id:'iva-demo'+i,org:MY_ORG,rid:R.id,slot,name:n,phone:'010-2000-10'+String(10+i),region:'아산시',mode:'slot',field:'로봇 코딩',years:2,status:st,at:now(),...(x||{})});
   return [F,R,A(1,'이두리',D+' 10:00','ok',{sent:new Date(Date.now()-30*36e5).toISOString(),ack:now()}),A(2,'박세찌',D+' 10:15','sent',{sent:new Date(Date.now()-30*36e5).toISOString(),tid:'x'}),A(3,'김하늘',D+' 10:30','applied'),A(4,'최네찌','', 'wait',{mode:'local',region:'당진시'}),A(5,'정다섯',D+' 13:00','chg',{note:'오후로 바꾸고 싶어요',sent:new Date(Date.now()-5*36e5).toISOString()})]; }
 
+/* ===== 예전 서버(2026.12.10-1 전)에서 지워진 면접 시간 점검 — 한 번만 =====
+   그때는 담당자 화면의 예전 자료(면접 대기)가 통째로 저장되면 강사가 그사이 고른 면접 시간이 지워졌음.
+   서버가 「시간을 골랐다는 로그는 있는데 기록은 다시 면접 대기」인 신청을 찾아 주면(adminIvLost) 신청자 화면 위에 띄워 되살리게 함.
+   하나도 없거나 담당자가 확인을 마치면 설정(cfg.lostOk)에 적어 다시 묻지 않음 */
+let IV_LOST=null, IV_LOST_ASKED=false;
+const ivCfgRec = () => ivDB().list.find(o=>o.kind==='cfg')||{kind:'cfg',id:'ivcfg',org:MY_ORG};
+function ivLostLoad(){ if(IV_LOST_ASKED||!kitOnGas()||!ivPatchOn()) return; IV_LOST_ASKED=true; if(ivCfgRec().lostOk) return;
+  run('adminIvLost',ADMIN_KEY).then(d=>{ IV_LOST=(d&&d.list)||[]; if(!IV_LOST.length&&!(d&&d.err)&&!S.adminOrg) ivPut({...ivCfgRec(),lostOk:grToday()}); bgRender(); }).catch(()=>{}); }
+const ivLostNow = () => (IV_LOST||[]).filter(x=>{ const a=ivFind(x.id); return a&&ivqIsPool(a)&&a.status==='pool'; });
+function ivLostBox(){ const L=ivLostNow(); if(!L.length) return '';
+  return `<div class="notice bad ivlost"><div class="row between" style="gap:8px;flex-wrap:wrap"><b>면접 시간이 지워진 신청 ${L.length}건</b>${S.adminOrg?'':'<button class="btn sm" data-act="ivlostok">확인했습니다 · 이 안내 닫기</button>'}</div>
+   <div class="small">강사가 면접 시간을 골랐는데, 그 뒤 담당자 화면의 예전 자료가 저장되면서 시간이 지워진 신청입니다. 강사는 신청된 줄 알고 있으니 되살리거나 연락해 주세요. 서버 ${IV_SRV_PATCH}부터는 더 생기지 않습니다.</div>
+   <div class="tw"><table class="noenh"><thead><tr><th>이름</th><th>휴대폰</th><th>골랐던 면접 시간</th><th>고른 때</th><th>처리</th></tr></thead><tbody>${L.map(x=>`<tr><td class="nowrap"><b>${esc(x.name)}</b></td><td class="mono small">${esc(x.phone||'')}</td><td>${esc(x.title||'')} · <b>${esc(ivSlotLab(x.slot))}</b></td><td class="small muted nowrap">${esc(x.at||'')}</td>
+     <td>${x.past?'<span class="small muted">이미 지난 시간 · 강사에게 연락</span>':x.rid&&x.free?`<button class="btn sm pri" data-act="ivlostfix" data-v="${esc(x.id)}">이 시간으로 되살리기</button>`:'<span class="small lv-crit">그 시간에 다른 신청이 있음 · 강사에게 연락</span>'}</td></tr>`).join('')}</tbody></table></div></div>`; }
 /* ===== 관리자 화면 ===== */
 function viewIv(){ ivLoad(); const D=ivDB(), U=S.ui, tab=['apps','judge','round','form','score'].includes(U.ivTab)?U.ivTab:'apps';
   const head=pageHead(S.adminOrg?orgShort(S.adminOrg):'호서대학교 · 앵커늘봄 · 방학집중형 · 소외지역형','강사 면접');
   if(!D.loaded) return `<div class="stack">${head}<div class="panel row between" style="gap:8px"><span class="muted">면접 자료를 불러오는 중…</span><button class="btn sm" data-act="ivreload">다시 불러오기</button></div></div>`;
+  ivLostLoad();
   const R=ivRounds(), seg=`<div class="seg ivseg">${[['apps',`신청자${ivqBadge(ivqNew())}`],['judge','면접 평가'],['round',`회차 · 일정표 ${R.length}`],['form','심사표 양식'],['score','기존 강사 점수']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-act="ivtab" data-v="${k}">${l}</button>`).join('')}</div>`;
   const err=D.err?`<div class="notice bad row between" style="gap:8px"><span>${esc(D.err)}</span><button class="btn sm" data-act="ivreload">다시 불러오기</button></div>`:'';
   return `<div class="stack">${head}${err}${seg}${tab==='judge'?ivJudgeView():tab==='round'?ivRoundView():tab==='form'?ivFormView():tab==='score'?ivScoreView():ivAppView()}${ivScoreModal()}</div>`; }
@@ -140,7 +179,7 @@ const IV_F = [['','전체',()=>true],['s1','신청',a=>a.mode!=='local'&&a.statu
 /* 신청자 화면 맨 위 한 줄 절차(업무 순서): ①② 신규 등록자(모든 회차 공통) → ③~⑥ 고른 회차의 면접 신청. 노란 칸 = 관리자 차례. 숫자를 누르면 그 단계만 */
 const IV_PF = {p1:'new',p2:'time',psup:'sup',pall:'all',pcancel:'cancel'};
 const IV_FLOW = [['p1','관리자','① 이력서 확인','등록 확인 · 보완 요청',true],['p2','강사','② 면접 시간 선택','안내 문자 → 시간 고름',false],['need','관리자','③ 일정 확인','「일정 확인」 + 안내 문자',true],['sent','강사','④ 참석 응답','응답 대기 · 24시간 재안내',false],['ok','관리자','⑤ 면접 · 심사표','면접관마다 입력 → 평균',true],['done','관리자','⑥ 결과','합격 = 강사 명단 등록',true]];
-const ivFlowN = (k,all) => IV_PF[k]?ivPoolAll().filter(a=>ivqStOk(a,IV_PF[k])).length:all.filter((IV_F.find(x=>x[0]===k)||IV_F[0])[2]).length;
+const ivFlowN = (k,all) => IV_PF[k]?ivRegAll().filter(a=>ivqStOk(a,IV_PF[k])).length:all.filter((IV_F.find(x=>x[0]===k)||IV_F[0])[2]).length;
 function ivFlowBar(all,cur,extra,hasR){ const n=k=>ivFlowN(k,all);
   const side=[['psup','보완 요청 중'],['pall','신규 등록자 전체'],['res','결과 나옴'],['wait','지역 면접 대기'],['cancel','취소 · 불참'],['pcancel','등록 취소']].map(([k,l])=>n(k)?`<button class="ivp ${cur===k?'on':''}" data-act="ivf" data-v="${k}">${l} ${n(k)}</button>`:'').join('');
   return `<div class="ivflow ivflow6" role="group" aria-label="면접 진행 단계">${IV_FLOW.map(([k,who,t,d,adm])=>{ const c=n(k), off=!IV_PF[k]&&!hasR; return `<button class="ivfs ${adm&&c?'go':''} ${cur===k?'on':''}" data-act="ivf" data-v="${cur===k?'':k}" aria-pressed="${cur===k}" ${off?'disabled title="면접 회차를 열면 보입니다"':''}><span class="ivw ${adm?'a':'t'}">${who}</span><span><b>${t}</b> <span class="ivn">${off?'-':c}</span></span><span class="ivd">${d}</span></button>`; }).join('')}</div>
@@ -152,20 +191,22 @@ function ivAckCell(a){ if(a.status==='ok') return `<span class="ivp ok">강사 �
   if(a.status!=='sent') return a.mode==='local'?'<span class="small muted">관리자가 직접 안내</span>':'<span class="small muted">-</span>';
   const h=ackHrs(a.sent), re=a.n?` · 재안내 ${a.n}회`:'';
   return h>=ACK_H.call?`<span class="ivp bad">전화 필요</span> <span class="small muted">${h}시간${re}</span>`:h>=ACK_H.re?`<span class="ivp w">재안내 필요</span> <span class="small muted">${h}시간${re}</span>`:`<span class="ivp g">미확인 ${h}시간</span><span class="small muted">${re}</span>`; }
-function ivAppView(){ const U=S.ui, R=ivRounds(), r=R.find(x=>x.id===U.ivRid)||R[0]||null, pool=ivPoolAll();
+function ivAppView(){ const U=S.ui, R=ivRounds(), r=R.find(x=>x.id===U.ivRid)||R[0]||null, pool=ivRegAll();
   if(!r&&!pool.length) return `<div class="panel muted">아직 신청자가 없습니다. 「회차 · 일정표」에서 면접 회차를 열면 강사가 신청할 수 있습니다.</div>`;
   const all=r?ivAppsOf(r.id).sort((a,b)=>(a.mode==='local')-(b.mode==='local')||String(a.slot||'').localeCompare(String(b.slot||''))):[];
   if(U.ivF===undefined) U.ivF=['p1','need','ok','done'].find(k=>(IV_PF[k]||r)&&ivFlowN(k,all))||(r?'':'pall');
   if(!r&&!IV_PF[U.ivF]) U.ivF='pall';
   const fk=U.ivF||'', pf=IV_PF[fk], f=IV_F.find(x=>x[0]===fk)||IV_F[0];
+  const D=ivDB(), hm=D.at?(d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))(new Date(D.at)):'';
+  const fresh=`<span class="ivfresh">${hm?`<span class="small muted">${hm} 기준</span>`:''}<button class="btn sm" data-act="ivreload" title="강사가 그사이 한 등록 · 면접 신청 · 변경을 다시 불러옵니다">새로 고침</button></span>`;
   const top=r?`<div class="row between" style="gap:8px;flex-wrap:wrap"><label class="f" style="min-width:260px">면접 회차 · ③~⑥<select id="iv-rid">${R.map(x=>`<option value="${esc(x.id)}" ${x.id===r.id?'selected':''}>${esc(x.title||'(제목 없음)')}${S.adminOrg?'':' · '+esc(orgShort(x.org))}</option>`).join('')}</select></label>
-    <div class="small muted">${esc(r.place||'')} · 신청 ${esc(r.from?md(r.from):'-')} ~ ${esc(r.to?md(r.to):'-')} · <span class="ivp ${ivState(r)[1]}">${ivState(r)[0]}</span></div></div>`:'<div class="small muted">열린 면접 회차가 없습니다. ③~⑥은 「회차 · 일정표」에서 회차를 열면 보입니다.</div>';
+    <div class="small muted">${esc(r.place||'')} · 신청 ${esc(r.from?md(r.from):'-')} ~ ${esc(r.to?md(r.to):'-')} · <span class="ivp ${ivState(r)[1]}">${ivState(r)[0]}</span></div>${fresh}</div>`:`<div class="row between" style="gap:8px;flex-wrap:wrap"><div class="small muted">열린 면접 회차가 없습니다. ③~⑥은 「회차 · 일정표」에서 회차를 열면 보입니다.</div>${fresh}</div>`;
   const flow=ivFlowBar(all,fk,pf?'':`<input id="iv-q" value="${esc(U.ivQ||'')}" placeholder="이름 · 휴대폰 · 지역 찾기" style="margin-left:auto;min-width:200px">`,!!r);
-  return `<div class="panel stack">${top}${flow}${pf?ivqView(pf):ivRoundList(r,all,f)}</div>`; }
-/* 회차 신청자 줄을 펼치면: 신규 강사는 신규 등록 기록(이력서 · 등록 확인 · 보완 요청), 기존 강사는 강사 명단 정보 */
-function ivRDetail(a){ const p=a.mode==='pool'?null:ivqPoolOf(a); if(p) return ivqDetail(p);
+  return `<div class="panel stack">${top}${ivLostBox()}${flow}${pf?ivqView(pf):ivRoundList(r,all,f)}${ivqSupDlg()}</div>`; }   /* 보완 요청 창은 두 목록(등록자 · 회차 신청자) 어디서 눌러도 뜨게 여기서 한 번 */
+/* 회차 신청자 줄을 펼치면: 이력서가 있으면(자기 기록 · 같은 사람의 신규 등록) 이력서 · 등록 확인 · 보완 요청, 기존 강사는 강사 명단 정보, 둘 다 아니면 이력서 미등록 안내 */
+function ivRDetail(a){ const p=ivqCvRec(a); if(p) return ivqDetail(p);
   const t=a.tid&&(S.instructors||[]).find(x=>x.id===a.tid);
-  if(!t) return `<div class="small muted">신규 등록 기록이 없는 신청입니다. 신청 때 적은 정보: ${esc([a.region,a.field,a.years!=null&&a.years!==''?a.years+'년':''].filter(Boolean).join(' · ')||'-')}</div>`;
+  if(!t) return `<div class="ivqlock"><b>이력서 미등록</b><span>신규 강사 등록(이력서) 없이 면접 시간만 신청한 분입니다. 신청 때 적은 정보: ${esc([a.region,a.field,a.years!=null&&a.years!==''?a.years+'년':''].filter(Boolean).join(' · ')||'-')}</span><span>강사 신청 페이지 「면접」의 「이미 신청했어요 · 신청 확인」으로 들어와 강사 정보를 입력하도록 안내해 주세요. 같은 이름 · 휴대폰으로 내면 이 신청에 이력서가 연결됩니다.</span></div>`;
   const kv=(k,v)=>v?`<div><span class="muted">${k}</span> ${esc(v)}</div>`:'';
   return `<div class="ivrinst"><div class="small"><b>기존 강사</b> <span class="muted">강사 명단에 있는 분이라 이력서 확인 없이 면접을 진행합니다</span></div>
    <div class="ivrinst-g small">${kv('소속',t.org||t.univ||'')}${kv('구분',t.kind||'')}${kv('분야',[].concat(t.fields||t.field||[]).join(', '))}${kv('경력',t.years!=null&&t.years!==''?t.years+'년':'')}${kv('지역',t.region||a.region||'')}${kv('연락처',a.phone||t.phone||'')}</div></div>`; }
@@ -197,6 +238,12 @@ function ivAct(a,el){ const U=S.ui;
   switch(a){
     case 'ivcfg': { const c=ivDB().list.find(o=>o.kind==='cfg')||{kind:'cfg',id:'ivcfg',org:MY_ORG}; ivPut({...c,noScoreNotice:el.checked},el.checked?'강사 화면에 면접 완료 기록 없음 안내를 띄웁니다':'면접 완료 기록 없음 안내를 껐습니다'); return true; }
     case 'ivreload': S.ivDB={list:(S.ivDB&&S.ivDB.list)||[],loaded:false}; ivLoad(true); return true;
+    case 'ivlostfix': { const x=ivLostNow().find(y=>y.id===el.dataset.v); if(!x) return false;
+      if(!confirm(`${x.name}님을 ${x.title||'면접'} ${ivSlotLab(x.slot)} 면접 신청으로 되살릴까요?\n되살린 뒤 「③ 일정 확인」에서 평소처럼 일정 확인 · 안내 문자를 보내 주세요.`)) return false;
+      el.disabled=true; el.textContent='되살리는 중…';
+      run('adminIvRestore',ADMIN_KEY,x.id,x.rid,x.slot).then(d=>{ if(d&&d.rec){ const L=ivDB().list, i=L.findIndex(o=>o.id===d.rec.id); if(i>=0) L[i]=d.rec; (ivDB().sv||(ivDB().sv={}))[d.rec.id]=d.rec.upd||''; } toast(`${x.name}님의 면접 시간을 되살렸습니다`); bgRender(); })
+        .catch(e=>{ toast('되살리지 못했습니다: '+(typeof errMsg==='function'?errMsg(e):e)); ivLoad(true); }); return false; }
+    case 'ivlostok': { if(!confirm('지워진 면접 시간 안내를 닫을까요?\n되살리지 않은 신청은 강사에게 따로 연락해 주세요. 닫으면 다시 보이지 않습니다.')) return false; IV_LOST=[]; ivPut({...ivCfgRec(),lostOk:grToday()},'안내를 닫았습니다'); return true; }
     case 'ivtab': U.ivTab=el.dataset.v; U.ivEdit=null; U.ivFEdit=null; if(U.ivSc&&U.ivSc.inline) U.ivSc=null; if(el.dataset.v==='judge') ivLoad(true); return true;
     case 'ivjd': U.ivJD=el.dataset.v; U.ivJA=''; U.ivSc=null; return true;
     case 'ivja': U.ivJA=el.dataset.v; U.ivSc=null; return true;

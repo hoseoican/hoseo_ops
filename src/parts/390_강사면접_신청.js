@@ -16,6 +16,8 @@ function ivPubLoad(force){ const P=S.ivPub||(S.ivPub={}); if((P.loaded&&!force)|
 const ivTRounds = () => ivTOn()?(S.iv.rounds||[]):((S.ivMine&&S.ivMine.rounds)||((S.ivPub||{}).rounds)||[]);
 const ivTApps = () => ivTOn()?(S.iv.apps||[]):((S.ivMine&&S.ivMine.apps)||[]);
 const IV_LIVE = ['applied','sent','ok','chg','wait'];
+/* 「접수 완료」 화면에 띄워 둔 신청(P.done)을 서버가 돌려준 최신 것으로 바꿈: 그 화면에서 시간을 고르거나 취소한 뒤 예전 내용이 남지 않게 */
+const ivDoneSync = () => { const P=ivpS(); if(P.done){ const n=ivTApps().find(x=>x.id===P.done.id); if(n) P.done=n; } };
 const IV_FIELDS = ['창의과학','문화예술','체육','교과교육','기후환경','학교적응정서','인문사회'];
 const ivFldTxt = L => (L&&L.length)?L.join(', '):'고르세요 (여러 개 가능)';
 const ivNeedMode = (r,reg) => !!(r&&(r.near||[]).length&&reg&&ivRgGrp(reg));
@@ -37,14 +39,23 @@ function ivTAppCard(a){ if(a.status==='pool') return ivPoolCard(a); const st0=iv
      ${r?ivSlotPick(r,U.ivChgSlot||'','ivcslot',grToday()):'<div class="small muted">고를 수 있는 시간이 없습니다. 사유를 적어 변경 요청을 보내 주세요.</div>'}
      <label class="f">사유 (선택 · 시간을 고르지 않으면 꼭 적어 주세요)<textarea id="ivc-note" rows="2" maxlength="300" placeholder="예: 1/15 오전은 어렵고 오후는 가능합니다"></textarea></label>
      <div class="row" style="gap:6px"><button class="btn pri" data-act="ivachg" data-v="${esc(a.id)}">${U.ivChgSlot?'이 시간으로 바꾸기':'변경 요청 보내기'}</button><button class="btn" data-act="ivchgx">돌아가기</button></div></div>`:'';
+  /* 신규 등록 이력서(a.cv: 면접이 끝나기 전까지 서버가 함께 보냄): 보완 요청 · 보완 제출 안내, 등록 확인 전이면 고치기 */
+  const cvOn=live&&!!a.cv&&!ivTOn(), supReq=cvOn&&!a.chk&&a.sup&&!a.sup.doneAt, canEdit=cvOn&&!a.chk&&!supReq;
+  const cvNote=supReq?ivqSupBanner(a.sup,a.id):cvOn&&!a.chk&&a.sup&&a.sup.doneAt?`<div class="ivqlock ok"><b>보완 내용을 제출했습니다 (${esc(a.sup.doneAt)}).</b><span>담당자가 확인하면 등록 확인이 완료됩니다.</span></div>`:'';
+  const cvBtn=canEdit?`<button class="btn sm" data-act="ivqedit" data-v="${esc(a.id)}">등록 내용 고치기</button>`:'';
   return `<div class="ivtc ${live?'':'end'} ${a.status==='sent'?'ask':''}"><div class="row between" style="gap:8px"><div><b>${esc(a.title||'강사 면접')}</b> <span class="small muted">${esc(orgShort(a.org||''))}</span></div><span class="ivp ${st[2]}">${st[1]}</span></div>
-    <div style="margin-top:6px">${when}</div><div class="small" style="margin-top:4px">${esc(IV_TMSG[a.status]||'')}</div>${a.note&&['chg','applied'].includes(a.status)?`<div class="small muted">${esc(a.note)}</div>`:''}${chgNote}
+    <div style="margin-top:6px">${when}</div><div class="small" style="margin-top:4px">${esc(IV_TMSG[a.status]||'')}</div>${a.note&&['chg','applied'].includes(a.status)?`<div class="small muted">${esc(a.note)}</div>`:''}${chgNote}${cvNote}
     ${a.status==='sent'&&U.ivChg!==a.id?`<div class="ivask"><b>면접 일정이 확정되었습니다.</b> ${esc(ivSlotLab(a.slot))} · ${esc(a.place||'')}${a.addr?`<div class="small">주소 ${esc(a.addr)}</div>`:''}<div class="small">참석하시면 「참석합니다」를, 일정이 어려우면 「일정 변경 요청」을 눌러 주세요.</div><div class="row" style="gap:6px;margin-top:8px"><button class="btn pri" data-act="ivaok" data-v="${esc(a.id)}">참석합니다</button>${canChg?`<button class="btn" data-act="ivchg" data-v="${esc(a.id)}">일정 변경 요청</button>`:''}</div></div>`:''}
-    ${live&&U.ivChg!==a.id&&a.status!=='sent'?`<div class="row" style="gap:6px;margin-top:8px">${canChg?`<button class="btn sm" data-act="ivchg" data-v="${esc(a.id)}">${a.mode==='local'?'호서대 대면 면접으로 바꾸기':a.status==='ok'?'일정 변경':'일정 변경 요청'}</button>`:''}<button class="btn sm" data-act="ivacancel" data-v="${esc(a.id)}">신청 취소</button></div>`:''}${chg}</div>`; }
+    ${live&&U.ivChg!==a.id&&a.status!=='sent'?`<div class="row" style="gap:6px;margin-top:8px">${canChg?`<button class="btn sm" data-act="ivchg" data-v="${esc(a.id)}">${a.mode==='local'?'호서대 대면 면접으로 바꾸기':a.status==='ok'?'일정 변경':'일정 변경 요청'}</button>`:''}${cvBtn}<button class="btn sm" data-act="ivacancel" data-v="${esc(a.id)}">신청 취소</button></div>`:a.status==='sent'&&U.ivChg!==a.id&&cvBtn?`<div class="row" style="gap:6px;margin-top:8px">${cvBtn}</div>`:''}${chg}</div>`; }
 /* 신청서 */
 function ivTForm(){ const P=ivpS(), ivOpenR=x=>x.applyOpen!==false; if(ivTOn()&&!P.f._pre){ const t0=S.instructors.find(x=>x.id===S.ui.tAuth); if(t0){ P.f={...P.f,_pre:1,fields:(typeof fieldsOf==='function'?fieldsOf(t0):[]).filter(x=>IV_FIELDS.includes(x)),years:t0.years!=null&&t0.years!==''?String(t0.years):''}; } } const f=P.f, R=ivTRounds().filter(ivOpenR).filter(r=>!ivTApps().some(a=>a.rid===r.id&&a.status!=='cancel')), t=ivTOn()?S.instructors.find(x=>x.id===S.ui.tAuth):null;
-  /* 신규 강사(로그인 안 함)는 면접 회차가 열려 있어도 항상 강사 정보부터 입력 → 제출 뒤 「면접 시간 고르기」 */
-  if(!t&&!ivTApps().some(a=>a.status==='pool'||IV_LIVE.includes(a.status))) return ivPoolForm();
+  /* 신규 강사(로그인 안 함)는 늘 강사 정보(이력서)부터: 등록이 없으면 등록 화면, 있으면 위 카드의 「이 정보로 면접 신청」으로 시간을 고름.
+     아래 예전 신청서(이력서 없이 시간만 고르기)는 로그인한 기존 강사만 씀 — 신규 강사에게 보이면 이력서와 따로 노는 신청이 생김.
+     예전 신청서로 이미 시간만 고른 사람(진행 중인 신청은 있는데 이력서가 없음 · hasCv 는 새 서버가 보냄)에게는 강사 정보 입력을 다시 보여 줌 */
+  if(!t){ const on=ivTApps().filter(a=>a.status==='pool'||IV_LIVE.includes(a.status)); if(!on.length) return ivPoolForm();
+    const noCv=on.every(a=>a.status!=='pool'&&a.hasCv===false);
+    if(noCv){ const f=ivqF(), C=(S.ivMine&&S.ivMine.cred)||{}; if(C.name&&C.phone) Object.assign(f,{name:C.name,phone:C.phone,idLock:true}); }   /* 신청한 면접과 같은 이름 · 휴대폰이어야 이력서가 그 신청에 연결됨 → 고정 */
+    return noCv?`<div class="ivqlock"><b>강사 정보(이력서)가 아직 등록되지 않았습니다.</b><span>면접 전에 아래 강사 정보를 입력해 제출해 주세요. 신청한 면접 시간은 그대로 유지됩니다.</span></div>${ivPoolForm()}`:''; }
   if(!R.length) return ivTRounds().filter(ivOpenR).length||ivTApps().some(a=>a.status==='pool'||IV_LIVE.includes(a.status))?'':`<div class="panel muted">지금 신청할 수 있는 면접 회차가 없습니다. 면접 일정이 열리면 이 화면에서 신청할 수 있습니다.</div>`;
   const r=R.find(x=>x.id===P.rid)||R[0], need=ivNeedMode(r,f.region), mode=need?(P.mode||''):'slot';
   const fld=(k,l,x)=>`<label class="f">${l}<input data-ivp="${k}" value="${esc(f[k]??'')}" ${x||''}></label>`;
@@ -106,7 +117,7 @@ function ivTInfo(){ const P=ivpS(), f=P.f, t=ivTOn()?S.instructors.find(x=>x.id=
     Object.assign(info,{name:f.name.trim(),phone:f.phone,email:f.email||'',agree:true,pin:p1}); }
   return {info}; }
 function ivMineAct(id,act,note,slot){ const C=(S.ivMine||{}).cred; if(!C) return;
-  ivCall('ivAct',C.name,C.phone,C.pin,id,act,note||'',slot||'').then(d=>{ ivpS().busy=false; S.ivMine={...S.ivMine,apps:d.apps||[],rounds:d.rounds||[]}; S.ui.ivChg=''; S.ui.ivChgSlot=''; render(); toast({ok:'참석을 확정했습니다. 담당자에게도 확정으로 표시됩니다',chg:slot?'면접 시간을 바꿨습니다':'변경 요청을 보냈습니다',cancel:'신청을 취소했습니다'}[act]); }).catch(e=>{ ivpS().busy=false; render(); toast(ivErr(e)); }); }
+  ivCall('ivAct',C.name,C.phone,C.pin,id,act,note||'',slot||'').then(d=>{ ivpS().busy=false; S.ivMine={...S.ivMine,apps:d.apps||[],rounds:d.rounds||[]}; ivDoneSync(); S.ui.ivChg=''; S.ui.ivChgSlot=''; render(); toast({ok:'참석을 확정했습니다. 담당자에게도 확정으로 표시됩니다',chg:slot?'면접 시간을 바꿨습니다':'변경 요청을 보냈습니다',cancel:'신청을 취소했습니다'}[act]); }).catch(e=>{ ivpS().busy=false; render(); toast(ivErr(e)); }); }
 function ivTAct(a,el){ const U=S.ui, P=ivpS();
   switch(a){
     case 'ivgo': { if(el.dataset.look) U.ivLookOpen=true; const g=U.tDenied; if(g){ P.f={...P.f,name:g.name,phone:g.phone}; U.tDenied=null; } P.done=null; goView('tiv'); return true; }
@@ -130,7 +141,7 @@ function ivTAct(a,el){ const U=S.ui, P=ivpS();
       if(act==='chg'&&!slot&&!note){ toast('어떤 일정이 어려운지 적거나 바꿀 시간을 골라 주세요'); return; }
       if(act==='cancel'&&!confirm('면접 신청을 취소할까요?')) return;
       P.busy=true; el.disabled=true; el.textContent='처리하는 중…';
-      if(ivTOn()&&typeof window.ivTCall==='function'){ window.ivTCall('teacherIvAct',id,act,note,slot).then(()=>{ P.busy=false; U.ivChg=''; U.ivChgSlot=''; render(); }); return; }
+      if(ivTOn()&&typeof window.ivTCall==='function'){ window.ivTCall('teacherIvAct',id,act,note,slot).then(()=>{ P.busy=false; ivDoneSync(); U.ivChg=''; U.ivChgSlot=''; render(); }); return; }
       ivMineAct(id,act,note,slot); return; }
   }
   return null; }

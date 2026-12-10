@@ -1314,9 +1314,29 @@ tr:first-child>td{border-top:0}
 .ivqlock.ok{border-color:#bfe0c9;background:#f0faf3;color:#1f6b3a}.ivqlock.ok::before{content:'✓';background:#2f9e5b}.ivqlock.ok span{color:#3f7a54}
 .ivtc .ivqlock{margin-top:8px}
 .ivqrl{width:92px;font-size:12px;color:var(--muted);white-space:nowrap}.ivqt td.ivqrl{padding-left:2px}
-.ivqt.off input{background:var(--sunk);opacity:.6}
-.ivqnoc{margin:0}.ivqnoc em{font-style:normal;font-size:12px;margin-left:4px}
-.ivqcv-nc{border:1px solid #999;padding:8px;text-align:center;font-size:13px}
+/* 이력서 입력: 「해당 없음」 체크(자격증 · 경력) · 빈 칸 빨간 표시 · 제출 버튼 위 남은 칸 안내 */
+.ivqlab{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}
+.ivqna-ck{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--fg);padding:4px 12px 4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);cursor:pointer;white-space:nowrap}
+.ivqna-ck input{margin:0;width:15px;height:15px;accent-color:var(--accent)}
+.ivqna-ck:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent)}
+.ivqt td.ivqna{text-align:center;color:var(--muted);font-size:13px;padding:10px;background:var(--sunk);border-radius:8px}
+.ivqcv-t td.ivqcv-na{text-align:center;color:var(--muted)}
+.ivq [data-miss]>input,.ivq [data-miss]>select,.ivq [data-miss]>textarea,.ivq [data-miss] .ivqt input:placeholder-shown,.ivq .ivgrid[data-miss] input{border-color:var(--crit)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--crit) 14%,transparent)}
+.ivq label.f[data-miss],.ivq .f[data-miss]>span:first-child,.ivq .ivqbox[data-miss] .ivqbox-h b,.ivq .ivradio[data-miss]>span,.ivq .ivgrid[data-miss]>label.f{color:var(--crit)}
+.ivq label.f[data-miss]>textarea{color:var(--fg)}
+.ivq .ivqpbox[data-miss],.ivq .ivqbox[data-miss],.ivq [data-miss] .ivqsignbox{border-color:var(--crit)}
+.ivq .ivqpbox[data-miss]>span{color:var(--crit)}
+.ivq [data-need]{scroll-margin-top:80px}
+.ivqneedbox{display:flex;flex-direction:column;gap:3px;font-size:13px;line-height:1.6;padding:11px 14px;border-radius:10px;border:1px solid #f3c3c3;background:#fdf1f1;color:#8a1c1c}
+.ivqneedbox .small{color:#9b3b3b}
+.ivqneedbox.ok{border-color:#bfe0c9;background:#f0faf3;color:#1f6b3a}.ivqneedbox.ok .small{color:#3f7a54}
+.ivqneed-l{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.ivqneed-c{font:inherit;font-size:12.5px;line-height:1.4;padding:3px 10px;border-radius:999px;border:1px solid #f3c3c3;background:#fff;color:#8a1c1c;cursor:pointer}
+.ivqneed-c:hover{background:#fde4e4}
+.ivqlab em{font-style:normal;font-size:12px}
+/* 면접 신청자 화면: 새로 고침 · 지워진 면접 시간 안내 */
+.ivfresh{display:inline-flex;align-items:center;gap:8px;margin-left:auto}
+.ivlost{display:flex;flex-direction:column;gap:8px}.ivlost table{background:var(--surface)}
 .ivnew-l{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:12.5px;color:var(--muted)}
 .ivnew-look{border:0;cursor:pointer;font-size:12.5px;font-weight:700;color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent);padding:5px 12px;border-radius:999px;transition:background .15s}
 .ivnew-look:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
