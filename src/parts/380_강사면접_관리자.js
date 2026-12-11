@@ -195,15 +195,16 @@ function ivSlotSave(x,nw,rid){ const U=S.ui, mv=!!rid&&rid!==x.rid; U.ivSlotBusy
   run('adminIvSlot',ADMIN_KEY,x.id,nw,mv?rid:'').then(d=>{ const D=ivDB(), o=d&&d.rec; if(!o){ U.ivSlotBusy=false; render(); return; } const i=D.list.findIndex(y=>y.id===o.id); if(i>=0) D.list[i]=o; (D.sv||(D.sv={}))[o.id]=o.upd||''; done(o); })
    .catch(e=>{ U.ivSlotBusy=false; toast('바꾸지 못했습니다: '+(typeof errMsg==='function'?errMsg(e):e)); ivLoad(true); render(); }); }
 /* 일정 초기화: 회차 신청(접수 · 일정 확인 · 참석 확정 · 변경 요청)의 시간을 지우고 면접 대기(② 면접 시간 선택)로 돌림 — 서버 adminIvReset(2026.12.11-6).
-   이력서가 이 기록에 없어도 같은 사람이 따로 낸 신규 등록이 있으면 됨(서버가 그 등록을 대기로 씀: ivResetSrc_). 이력서가 어디에도 없는 예전 신청만 대상이 아님.
+   이력서가 이 기록에 없어도 같은 사람이 따로 낸 신규 등록이 있으면 그 등록을 대기로 씀(서버 ivResetSrc_). 이력서가 어디에도 없으면(기존 강사 · 예전 신청) 이력서 없이 대기로 —
+   기존 강사는 등록 확인을 붙여 ② 로. 그 사람이 다시 신청하면 서버가 그 대기 기록을 이어 씀(ivResetLeft_).
    끝나면 ② 단계를 열고 대기로 돌아간 기록들을 골라 「다시 선택 안내」 문자를 바로 보낼 수 있게 */
-const ivResetOk = a => !!a.rid&&a.mode!=='local'&&IV_SLOT_ST.includes(a.status)&&!!ivqCvRec(a);
+const ivResetOk = a => !!a.rid&&a.mode!=='local'&&IV_SLOT_ST.includes(a.status);
 function ivResetRun(L){ const U=S.ui, ids=L.map(x=>x.id); toast('일정을 초기화하는 중…');
   const done=recs=>{ const D=ivDB(); recs.forEach(o=>{ const i=D.list.findIndex(y=>y.id===o.id); if(i>=0) D.list[i]=o; (D.sv||(D.sv={}))[o.id]=o.upd||''; });
     const P=recs.filter(o=>o.status==='pool'); U.ivSel={}; U.ivF='p2'; U.ivqSk='rs'; U.ivqSel=Object.fromEntries(P.map(o=>[o.id,true])); toast(`${P.length}명 일정을 초기화했습니다. 「다시 선택 안내」 문자를 보내 주세요`); render(); };
   if(!kitOnGas()){ const at=ivqChkStamp().at, R=[]; L.forEach(x=>{ const rs={at,rid:x.rid,slot:x.slot,title:ivRTitle(x.rid)}, c=ivqCvRec(x), p=!x.cv&&c&&ivqIsPool(c)&&c.status==='pool'?c:null;
     if(p){ R.push({...x,status:'cancel',reset:rs,note:'관리자 일정 초기화'},{...p,reset:rs}); return; }
-    const o={...x,...(x.cv?{}:{cv:c.cv,chk:x.chk||c.chk}),reset:rs,rid:'',slot:'',mode:'pool',status:'pool',at:x.poolAt||x.at,note:'관리자 일정 초기화'}; ['sent','ack','n','re','poolAt'].forEach(k=>delete o[k]); R.push(o); }); ivPut(R); done(R); return; }
+    const o={...x,...(x.cv||!c?{}:{cv:c.cv,chk:x.chk||c.chk}),...(!x.cv&&!c&&x.tid&&!x.chk?{chk:{at,by:'기존 강사 · 일정 초기화'}}:{}),reset:rs,rid:'',slot:'',mode:'pool',status:'pool',at:x.poolAt||x.at,note:'관리자 일정 초기화'}; ['sent','ack','n','re','poolAt'].forEach(k=>delete o[k]); R.push(o); }); ivPut(R); done(R); return; }
   run('adminIvReset',ADMIN_KEY,ids).then(d=>done((d&&d.recs)||[])).catch(e=>{ toast('초기화하지 못했습니다: '+(typeof errMsg==='function'?errMsg(e):e)); ivLoad(true); render(); }); }
 /* 삭제(되돌릴 수 없음): 확인 두 번. 신청 기록과 그 안의 이력서가 함께 지워짐 */
 function ivDelAsk(L){ const nm=L.slice(0,5).map(x=>x.name).join(', ')+(L.length>5?` 외 ${L.length-5}명`:''), cv=L.filter(x=>x.cv).length;
@@ -326,7 +327,7 @@ function ivAct(a,el){ const U=S.ui;
     case 'ivtpl': U.ivTpl=!U.ivTpl; return true;
     case 'ivtplsave': case 'ivtpldef': { const {r}=ivPick(), R=ivRounds(), rr=r||R.find(x=>x.id===U.ivRid)||R[0]; if(!rr) return; const v=a==='ivtpldef'?'':((document.getElementById('iv-sms')||{}).value||''); ivPut({...rr,sms:v},a==='ivtpldef'?'기본 문구로 돌렸습니다':'문구를 저장했습니다'); return true; }
     case 'ivreset': { const L=ivSelL(), R=L.filter(ivResetOk), X=L.filter(x=>!ivResetOk(x)); if(!R.length){ toast('초기화할 수 있는 사람이 없습니다'); return; }
-      if(!confirm(`${R.length}명의 면접 시간을 지울까요?\n${R.slice(0,6).map(x=>x.name+' '+ivSlotLab(x.slot)).join(' · ')}${R.length>6?` 외 ${R.length-6}명`:''}\n이력서와 등록 확인은 그대로 두고 고른 시간만 지웁니다. 「② 면접 시간 선택」으로 돌아가 강사가 「신청 확인」에서 시간을 다시 고르고, 비운 시간은 다른 사람이 고를 수 있습니다.${X.length?`\n\n${X.length}명은 빠집니다(이력서가 어디에도 없는 예전 신청이거나 면접이 끝난 신청). 예전 신청은 상태를 「취소」로 바꾸면 강사가 다시 신청할 수 있습니다.`:''}`)) return;
+      if(!confirm(`${R.length}명의 면접 시간을 지울까요?\n${R.slice(0,6).map(x=>x.name+' '+ivSlotLab(x.slot)).join(' · ')}${R.length>6?` 외 ${R.length-6}명`:''}\n이력서와 등록 확인은 그대로 두고 고른 시간만 지웁니다. 「② 면접 시간 선택」으로 돌아가 강사가 「신청 확인」에서 시간을 다시 고르고, 비운 시간은 다른 사람이 고를 수 있습니다.${X.length?`\n\n${X.length}명은 빠집니다(면접이 끝났거나 취소된 신청 · 지역 면접 대기).`:''}`)) return;
       ivResetRun(R); return; }
     case 'ivdelsel': { const L=ivSelL(); if(!L.length) return; if(!ivDelAsk(L)) return; U.ivSel={}; U.ivROpen=''; U.ivSlotEd=''; ivDelRun(L); return true; }
     case 'ivslotx': if(U.ivSlotBusy) return; U.ivSlotEd=el.dataset.v&&U.ivSlotEd!==el.dataset.v?el.dataset.v:''; U.ivSlotNew=''; U.ivSlotRid=''; return true;
