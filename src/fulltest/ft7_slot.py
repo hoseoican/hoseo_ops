@@ -18,7 +18,8 @@ async def main():
     async with async_playwright() as p:
         b, ctx = await new_ctx(p)
         r = round_rec('ivr-t1'); r['days'].append({'d': D8, 'sp': '10:00-12:00'})
-        await seed(ctx, [r])
+        r2 = round_rec('ivr-t2'); r2['title'] = '공통연수 면접'
+        await seed(ctx, [r, r2])
         sp = await ctx.new_page(); await sp.goto('file://' + ROOT + '/app.html?v=iv'); await sp.wait_for_timeout(600)
         A = info('시간변', '010-6300-0001'); B = info('옆사람', '010-6300-0002'); C = info('새등록', '010-6300-0003')
         X = await sp.evaluate("""(X)=>{ const S0=window.__SRV, o={};
@@ -32,10 +33,10 @@ async def main():
         adm = await admin_page(ctx, log); await adm.wait_for_timeout(500)
         await adm.evaluate("()=>{ S.ui.ivTab='app'; S.ui.ivRid='ivr-t1'; S.ui.ivF=''; render(); }"); await adm.wait_for_timeout(300)
         n = await adm.evaluate("()=>document.querySelectorAll('[data-act=ivslotx][data-v]').length")
-        check('신청자 줄마다 「시간 변경」', n == 2, n)
+        check('신청자 줄마다 「시간 · 회차 변경」', n == 2, n)
         await adm.click(f'[data-act="ivslotx"][data-v="{X["A"]}"]'); await adm.wait_for_timeout(300)
         box = await adm.evaluate("()=>(document.querySelector('.ivslotbox')||{}).innerText||''")
-        check('변경 칸: 이름 · 지금 시간', '시간변 님 면접 시간 변경' in box and '빨간 칸' in box, box[:60])
+        check('변경 칸: 이름 · 지금 시간', '시간변 님 면접 시간 · 회차 변경' in box and '빨간 칸' in box, box[:60])
         now = await adm.evaluate("()=>[...document.querySelectorAll('.ivslotbox .ivsl.now')].map(b=>b.textContent+(b.disabled?'(막힘)':''))")
         check('지금 시간 10:00 빨간 칸 · 못 고름', now == ['10:00(막힘)'], now)
         await adm.click(f'.ivslotbox [data-act="ivday1"][data-v="{D8}"]'); await adm.wait_for_timeout(200)
@@ -55,6 +56,24 @@ async def main():
         check('바꾼 줄은 선택됨(안내 문자용) · 변경 칸 닫힘', sel and not await adm.evaluate("()=>!!document.querySelector('.ivslotbox')"))
         e = await sp.evaluate("(X)=>{ try{ window.__SRV.adminIvSlot('k',X.id,X.s); return '받음'; }catch(e){ return e.message; } }", dict(id=X['A'], s=D8 + ' 10:30'))
         check('서버: 다른 사람 시간으로는 못 바꿈', '다른 신청' in e or '관리자' in e or '로그인' in e, e[:40])
+
+        # 회차 옮기기: 옆사람(접수)을 공통연수 회차로
+        await adm.click(f'[data-act="ivslotx"][data-v="{X["B"]}"]'); await adm.wait_for_timeout(300)
+        await adm.click('.ivslotbox [data-act="ivslotrd"][data-v="ivr-t2"]'); await adm.wait_for_timeout(200)
+        now = await adm.evaluate("()=>document.querySelectorAll('.ivslotbox .ivsl.now').length")
+        await adm.click('.ivslotbox [data-act="ivslotpk"][data-v="' + D7 + ' 13:00"]'); await adm.wait_for_timeout(200)
+        btn = await adm.evaluate("()=>document.querySelector('[data-act=ivslotgo]').innerText")
+        check('회차를 바꾸면 빨간 칸 없음 · 단추에 회차 이름', now == 0 and '공통연수 면접' in btn and '옮기기' in btn, [now, btn])
+        n0 = len(log)
+        await adm.click('[data-act="ivslotgo"]'); await adm.wait_for_timeout(900)
+        dl = [x for x in log[n0:] if x.startswith('dialog')]
+        check('옮기기 전 확인 창(회차 · 시간)', dl and '회차와 시간' in dl[0] and '공통연수 면접' in dl[0], dl[:1])
+        D = {o['id']: o for o in await db(adm)}; bb = D[X['B']]
+        check('서버: 회차 · 시간 옮김 · 상태 그대로(접수)', bb['rid'] == 'ivr-t2' and bb['slot'] == D7 + ' 13:00' and bb['status'] == 'applied', [bb['rid'], bb['slot'], bb['status']])
+        rows = await adm.evaluate("()=>[...document.querySelectorAll('table tbody tr')].map(t=>t.innerText).filter(t=>t.includes('옆사람')).length")
+        check('옮긴 사람은 원래 회차 목록에서 빠짐', rows == 0, rows)
+        e = await sp.evaluate("(X)=>{ const S0=window.__SRV, L=S0.__get(); const c={...L.find(o=>o.id===X.b),id:'iv-dup-7',rid:'ivr-t1',slot:X.d+' 11:30'}; L.push(c); S0.__set(L); try{ S0.adminIvSlot('k','iv-dup-7',X.d+' 13:15','ivr-t2'); return '받음'; }catch(e){ return e.message; } }", dict(b=X['B'], d=D7))
+        check('서버: 같은 사람이 있는 회차로는 못 옮김', '같은 사람' in e, e[:40])
 
         # 강사: 날짜를 바꾸면 고른 시간 지움
         tp = await teacher_page(ctx, log); await look(tp, C['name'], C['phone'])
