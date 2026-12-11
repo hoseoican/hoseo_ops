@@ -789,7 +789,7 @@
   #flowBar .fl2.on{border:1.5px solid var(--hs);background:#FBF1F1}
   #flowBar .flbar{grid-column:1/-1;display:flex;height:8px;border-radius:4px;overflow:hidden;background:#EEE}
   #flowBar .flbar i{display:block;height:100%}
-  .sthd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sthd b{font-size:15px}.sthd .hint{margin-left:auto}.sthd .stact{display:flex;gap:6px}.sthd .stact:empty{display:none}
+  .sthd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sthd b{font-size:15px}.sthd .hint{margin-left:auto}.sthd .stact{display:flex;gap:6px}.mtag.rd{background:#E3F1E6;color:#2E6B3A;border-color:#BFDCC6}.mtag.lk{background:#F3EFEE;color:#6B6262;border-color:#E2DADA}.mtag.lk.on{background:#E8F0FB;color:#24508F;border-color:#C7D8F0}.sthd .stact:empty{display:none}
   .orgsel{font-size:13px;padding:4px 8px;border-radius:8px}
   @media (max-width:760px){ #flowBar.flow{grid-template-columns:repeat(2,minmax(0,1fr))} }
 .ctneed{display:flex;flex-direction:column;gap:2px;margin:0 0 12px;padding:11px 14px;border-radius:10px;border:1px solid #f1d9a8;background:#fff8eb;color:#7c4a03;font-size:13px;line-height:1.6;max-width:1080px}.ctneed span{color:#8a5a14}
@@ -1301,6 +1301,7 @@ if(EMBED) document.documentElement.classList.add('embed');
           <label class="fld" style="margin:8px 0"><span>본문 (등록 강사 · 미제출·보완 요청)</span><textarea id="smBody" style="min-height:150px"></textarea></label>
           <label class="fld" style="margin:8px 0"><span>본문 (미등록 강사 · 서류 전체 제출 요청)</span><textarea id="smBodyNew" style="min-height:130px"></textarea></label>
           <label class="fld" style="margin:8px 0"><span>본문 (기한 임박 무응답 · 제출 또는 지연 사유 입력 요청)</span><textarea id="smBodyLate" style="min-height:130px"></textarea></label>
+          <label class="fld" style="margin:8px 0"><span>본문 (구비 완료 강사 · 정보 확인·수정 요청)</span><textarea id="smBodyReady" style="min-height:110px"></textarea></label>
           <div class="ph-list" id="smPh"></div>
           <div class="row" style="margin:0;gap:6px;align-items:center"><button type="button" class="ghost sm" id="smReset">기본값 초기화</button><span style="flex:1"></span><span class="hint" id="smCfgDirty"></span><button type="button" class="ghost" id="smCfgCancel">취소</button><button type="button" class="save" id="smCfgSave">저장</button></div>
         </div>
@@ -1483,7 +1484,7 @@ if(EMBED) document.documentElement.classList.add('embed');
   function sweep(){ var L=document.querySelectorAll('input:not([data-af])'); for(var i=0;i<L.length;i++){ L[i].setAttribute('data-af',''); off(L[i]); } }
   try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
   sweep(); })();
-var APP_VERSION = '2026.12.11-1';
+var APP_VERSION = '2026.12.11-2';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -2578,11 +2579,12 @@ var smsCfg = JSON.parse(JSON.stringify(DEFAULT_SMS)), smsLog = {}, smsPick = {},
 /* 요청 기록: 요청 뒤에 강사가 제출 링크로 다시 냈으면 그 요청은 처리된 것으로 보고, 새로 보완을 요청하면 새 요청으로 셈 */
 function smsCfgDirty(){ var e=$('smCfgDirty'); if(e) e.textContent='저장하지 않은 수정이 있습니다'; }
 function smsLogDone(p){ var lg=p && smsLog[p.id]; return !!(lg && p.lsub && p.lsub.at && p.lsub.at > (lg.at||0)); }
-function smsLogOf(p){ var lg=p && smsLog[p.id]; return lg && !smsLogDone(p) ? lg : null; }
+function smsLogOf(p){ var lg=p && smsLog[p.id]; return lg && !lg.info && !smsLogDone(p) ? lg : null; }
 function smsPrevTxt(p){ var lg=p && smsLog[p.id]; if(lg && smsLogDone(p)) return dotDate(lg.date)+' 요청 → '+dotDate(p.lsub.at)+' 제출'; var pv=lg && lg.prev; return pv ? '지난 요청 '+dotDate(pv.date)+' → '+dotDate(pv.done)+' 제출' : ''; }
 function smsLogSet(id, x){
   if(!x) delete smsLog[id];
-  else { var old=smsLog[id], prev=old && old.prev;
+  else if(x.ready){ smsLog[id]={ date:today(), at:Date.now(), name:x.name, by:sy.me||'', org:meOrg(), info:true, items:['정보 확인'] }; }
+  else { var old=smsLog[id], prev=old && old.prev; if(old && old.info){ old=null; prev=null; }
     if(old && smsLogDone(x.p)){ prev={ date:old.date, n:old.n||1, done:x.p.lsub.at }; old=null; }   /* 지난 요청은 처리됨 → 새 요청 1회부터 */
     var same=old && old.date===today();
     smsLog[id]={ date:today(), at:Date.now(), name:x.name, by:sy.me||'', org:meOrg(), n:(old ? (old.n||1) : 0)+(same?0:1), first:old ? (old.first||old.date) : today(),
@@ -2593,6 +2595,9 @@ function smsLogSet(id, x){
    이 탭에서 보낸 문자는 「지연 사유 요청」(smsLog[id].la)으로 따로 기록하고, 요청 날짜는 그대로 둠 */
 var SMS_LATE_DEF='[호서대 앵커늘봄] {성명} 강사님, 계약 서류 제출기한({제출기한})이 다가왔으나 아직 서류 제출이나 제출 지연 사유가 확인되지 않았습니다.\n{요청서류}\n기한 안에 제출이 어려우면 아래 링크의 「제출 지연 사유」에 사유와 제출 예정일을 꼭 입력해 주세요(미응답 시 배치·계약에 제한이 있을 수 있습니다).\n{제출링크}\n문의 {연락처}';
 function smsLateMode(){ return $('smReq') && $('smReq').value==='late'; }
+/* 구비 완료 강사에게 보내는 정보 확인 문자(제출 링크로 인적사항·계좌 등을 확인·수정) */
+var SMS_READY_DEF='[호서대 앵커늘봄] {성명} 강사님, 등록하신 강사 서류 정보(인적사항·계좌 등) 확인을 부탁드립니다.\n'+SMS_LINK_LINE+'\n바뀐 내용이 있으면 {제출기한}까지 고쳐 주세요(링크 대신 {이메일} 로 보내셔도 됩니다).\n문의 {연락처}';
+function smsReadyMode(){ return $('smReq') && $('smReq').value==='ready'; }
 function smsDueIso(lg){ if(smsCfg.dueD) return smsCfg.dueD; var d=new Date((lg&&lg.date||today())+'T00:00:00'); d.setDate(d.getDate()+7); return d.toISOString().slice(0,10); }
 function smsDueLeft(lg){ return Math.round((new Date(smsDueIso(lg)+'T00:00:00')-new Date(today()+'T00:00:00'))/86400000); }
 function smsNoReply(x){ if(x.unreg) return false; var lg=smsLogOf(x.p); if(!lg) return false; var l=lateOf(x.p); if(l && (l.at||0) > (lg.at||0)) return false; return smsDueLeft(lg)<=2; }
@@ -2657,6 +2662,11 @@ function smsNeeds(x){ return x.unreg || !!x.exp || x.miss.some(function(k){ retu
 function inBatch(name){ if(typeof opsHasRows!=='function' || !opsHasRows()) return true; var n=String(name||'').replace(/\s/g,''); var pp=personBy(n); if(pp && (pp.subs||[]).length) return true; /* 대체 강의 강사 */ if(pp && xOut(pp)) return false; return !!opsPersonOf(n) || ((opsExtra || xIn(pp)) && !opsAllNames()[n]); }
 /* 보완 요청 대상: 보완·미제출이 있는 등록 강사 전부(+ 운영현황에 있는 미등록 강사). 배치 여부는 걸러 내지 않고 표시만 */
 function smsOrgOk(name){ if(!orgView || !(typeof opsHasRows==='function' && opsHasRows())) return true; var L=personOrgs(name); return L.indexOf(orgView)>=0 || (orgView==='호서대' && !L.length); }
+/* 구비 완료 강사(미제출·보완 없음): 「구비 완료」 칸에서 정보 확인용 제출 링크를 보냄 */
+function smsReadyList(){ return people.map(rosterInfo).filter(function(x){ return x.name && !smsNeeds(x) && smsOrgOk(x.name); }).map(function(x){ x.ready=true; x.batch=batchNow(x.p); return x; }); }
+function smsReadyTags(p){ var ls=linkState(p), lg=smsLog[p.id];
+  return '<div class="mtags"><span class="mtag rd">구비 완료</span><span class="mtag lk'+(ls.st==='ok'?' on':'')+'">'+(ls.st==='ok'?'링크 '+esc(ls.t.replace(/ \(.*$/,''))+'까지':ls.st==='none'?'링크 없음':esc(ls.t))+'</span>'+(lg&&lg.info?'<span class="mtag lk">'+dotDate(lg.date)+' 정보 확인 보냄</span>':'')+'</div>'; }
+function smsAll(){ return smsTargets().concat(smsReadyList()); }
 function smsTargets(){ return people.map(rosterInfo).filter(function(x){ return x.name && smsNeeds(x) && smsOrgOk(x.name); }).concat(unregList()).map(function(x){ x.batch=x.unreg || batchNow(x.p); return x; }); }
 /* 이번 배치: 운영현황(적용 학기)에 이름이 있거나 대체 강의가 있음. 운영현황을 안 불러왔으면 판단하지 않음(null) */
 function batchNow(p){ if(typeof opsHasRows!=='function' || !opsHasRows()) return null; if(p && (p.subs||[]).length) return true; return !!opsPersonOf(String(p && p.name || '').replace(/\s/g,'')); }
@@ -2670,11 +2680,11 @@ var SMS_LINK_PH='(문자를 보낼 때 본인 전용 제출 링크가 자동으�
 function smsText(x, prev){
   var docs=x.miss.filter(function(k){ return k!=='phone'; }).map(missText), fixes=x.fix.map(function(f){ return fixName(f.k)+': '+f.why; }).concat(x.exp?[x.exp.t]:[]);
   var all=(docs.length ? '[미제출]\n- '+docs.join('\n- ') : '')+(docs.length&&fixes.length ? '\n' : '')+(fixes.length ? '[보완 필요]\n- '+fixes.join('\n- ') : '');
-  var isNew = x.unreg || (x.p.regNew && !x.p.lsub && !Object.keys(x.p.pdfs||{}).length && !Object.keys(x.p.imgs||{}).length);
+  var isNew = !x.ready && (x.unreg || (x.p.regNew && !x.p.lsub && !Object.keys(x.p.pdfs||{}).length && !Object.keys(x.p.imgs||{}).length));
   if(isNew){ docs=SMS_NEW_DOCS.slice(); all='- '+docs.join('\n- '); }
   var v={ '성명':x.name, '요청서류':all, '부족서류':docs.join('\n- '), '보완서류':fixes.join('\n- '), '배치학교':(subsPending(x.p).length ? subsPending(x.p).map(function(r){ return r.school; }).filter(function(v,i,a){ return a.indexOf(v)===i; }) : x.schools).join(', '), '제출기한':smsCfg.due||smsDueDefault(), '담당자':smC('who'), '연락처':smC('tel'), '이메일':smC('email'), '제출링크':linkOf(x.p) || (prev && smsAutoLink(x) ? SMS_LINK_PH : '') };
   // 목록 자리표시자만 있는 줄이 비면 그 줄을 지운다(예: 「- {보완서류}」인데 보완할 서류가 없을 때)
-  var tpl=String((smsLateMode() && !isNew ? (smsCfg.bodyLate||SMS_LATE_DEF) : isNew ? (smsCfg.bodyNew||DEFAULT_SMS.bodyNew) : smsCfg.body)||'');
+  var tpl=String((x.ready ? (smsCfg.bodyReady||SMS_READY_DEF) : smsLateMode() && !isNew ? (smsCfg.bodyLate||SMS_LATE_DEF) : isNew ? (smsCfg.bodyNew||DEFAULT_SMS.bodyNew) : smsCfg.body)||'');
   tpl=bizTxt(tpl);
   if(!isHQ()){ tpl=tpl.replace(/\[호서대 앵커늘봄\]/g, '['+meOrg()+' 앵커늘봄]'); if(smC('tel')==='041-423-2427' && meInfo.phone) v['연락처']=meInfo.phone; }
   /* 대체 강의: 양식에 학교 자리가 없으면 첫 줄 뒤에 대체 출강 정보를 넣음 */
@@ -2702,6 +2712,7 @@ function smsMatch(x){
   if(q && x.name.replace(/\s/g,'').indexOf(q)<0) return false;
   if(smsBatchOnly && x.batch===false) return false;
   var rq=$('smReq').value, lg=smsLogOf(x.p);
+  if(rq==='ready' || x.ready) return rq==='ready' && !!x.ready;
   /* 보낼 사람: 아직 요청 안 함 · 요청 뒤 냈는데도 부족 · 요청 뒤 새로 보완 표시 / 보낸 사람: 요청 뒤 아직 안 냄 */
   if(rq==='send') return !lg || smsFixNew(x);
   if(rq==='sent') return !!lg && !smsFixNew(x);
@@ -2717,7 +2728,7 @@ window.addEventListener('message', function(e){ var d=e.data; if(!d || typeof d!
   if(d.type==='hs-sms-hello' && !SMS_BR.on){ SMS_BR.on=true; SMS_BR.ver=d.ver||''; if(page==='sms') renderSmsPreview(); }
   if(d.type==='hs-sms-sent' && d.key && String(d.key).indexOf('sdn:')===0){ sdMark(String(d.key).slice(4)); return; }
   if(d.type==='hs-sms-sent' && d.key && String(d.key).indexOf('lat:')===0){ var lid=String(d.key).slice(4); smsLateSet(lid); kvPut('smsLog', smsLog); if(page==='sms') renderSms(); var lp=people.filter(function(y){ return y.id===lid; })[0]; toast((lp?lp.name+' 강사 ':'')+'지연 사유 입력 요청 문자를 기록했습니다'); return; }
-  if(d.type==='hs-sms-sent' && d.key && String(d.key).indexOf('lec:')===0){ var id=String(d.key).slice(4), x=smsTargets().filter(function(y){ return y.p.id===id; })[0]; if(x){ smsLogSet(id, x); kvPut('smsLog', smsLog); if(page==='sms') renderSms(); toast(x.name+' 강사 문자 전송을 요청함으로 기록했습니다'); } } });
+  if(d.type==='hs-sms-sent' && d.key && String(d.key).indexOf('lec:')===0){ var id=String(d.key).slice(4), x=smsAll().filter(function(y){ return y.p.id===id; })[0]; if(x){ smsLogSet(id, x); kvPut('smsLog', smsLog); if(page==='sms') renderSms(); toast(x.name+' 강사 문자 전송을 요청함으로 기록했습니다'); } } });
 setTimeout(function(){ smsBrPost({ type:'hs-sms-ping' }); }, 1200); setInterval(function(){ if(!SMS_BR.on) smsBrPost({ type:'hs-sms-ping' }); }, 6000);
 function smsBrSend(list){
   var jobs=(list||[]).filter(Boolean).map(function(x){ return { key:(smsLateMode()?'lat:':'lec:')+x.p.id, name:x.name, phone:phoneOf(x.p), title:'강사 서류 제출·보완 요청', body:smsText(x) }; }).filter(function(j){ return /^01\d{8,9}$/.test(j.phone) && j.body; });
@@ -2814,7 +2825,7 @@ function smsIndSend(){ var jobs=smsIndList(smsPicked()); if(!jobs.length){ toast
   smsBrPost({ type:'hs-sms-send', mode:'ind', req:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), label:'강사 서류 요청', title:'강사 서류 제출·보완 요청', file:b64, fname:'개별문자_'+jobs.length+'명.xlsx', jobs:jobs.map(function(j){ return { key:j.key, name:j.name, phone:j.phone, body:j.body }; }) });
   toast('i-ONE 캠퍼스 개별 문자 화면을 엽니다 · '+jobs.length+'명. 미리보기를 확인한 뒤 「전송」을 눌러 주세요'); }
 function renderSms(){
-  var all=smsTargets(), ids={}; all.forEach(function(x){ ids[x.p.id]=1; });
+  var all=smsAll(), ids={}; all.forEach(function(x){ ids[x.p.id]=1; });
   Object.keys(smsPick).forEach(function(id){ if(!ids[id]) delete smsPick[id]; });
   // 걸러 보기 선택지(학교·부족 서류): 고른 값은 그대로 둔다
   var scN={}, itN={}; all.forEach(function(x){ x.schools.forEach(function(s){ scN[s]=(scN[s]||0)+1; }); x.miss.forEach(function(k){ itN[k]=(itN[k]||0)+1; }); x.fix.forEach(function(f){ itN['fix:'+f.k]=(itN['fix:'+f.k]||0)+1; }); if(x.unreg) itN.unreg=(itN.unreg||0)+1; if(x.exp) itN.exp=(itN.exp||0)+1; });
@@ -2825,48 +2836,49 @@ function renderSms(){
   var how=$('smSort').value, rk=function(x){ var lg=smsLogOf(x.p); return how==='school' ? 0 : how==='miss' ? -(x.unreg ? 99 : x.miss.length+x.fix.length) : how==='req' ? (lg ? lg.at||0 : 9e15) : how==='noreq' ? (lg ? 1 : 0) : how==='smart' ? (lg ? lg.at||1 : 0) : 0; };
   /* 상태 탭: 요청 전 · 다시 요청 필요(7일 지남) · 요청함 · 전체 (조건 · 검색은 함께 적용) */
   var rq0=$('smReq').value, cnt=function(v){ $('smReq').value=v; var n=all.filter(smsMatch).length; return n; };
-  if(['send','sent','late','d7',''].indexOf(rq0)<0){ rq0='send'; $('smReq').value='send'; }
-  var TB=[['send','보낼 사람'],['sent','보낸 사람 · 답 기다림']], TN=TB.map(function(t){ return cnt(t[0]); }), nLate=cnt('late'), nD7=cnt('d7'), nAll=cnt(''); $('smReq').value=rq0;
+  if(['send','sent','late','d7','','ready'].indexOf(rq0)<0){ rq0='send'; $('smReq').value='send'; }
+  var TB=[['send','보낼 사람'],['sent','보낸 사람 · 답 기다림'],['ready','구비 완료']], TN=TB.map(function(t){ return cnt(t[0]); }), nLate=cnt('late'), nD7=cnt('d7'), nAll=cnt(''); $('smReq').value=rq0;
   var inSent=/^(sent|late|d7)$/.test(rq0);
-  $('smTabs').innerHTML=TB.map(function(t,i){ var on=t[0]==='sent'?inSent:rq0===t[0]; return '<button type="button" data-smtab="'+t[0]+'" class="'+(on?'on':'')+'" title="'+(t[0]==='send'?'보완·미제출 서류가 있는데 아직 요청하지 않았거나, 요청 뒤 냈는데도 부족하거나, 요청 뒤 새로 보완을 표시한 강사':'요청한 뒤 아직 서류를 내지 않은 강사')+'"><b>'+TN[i]+'</b>'+t[1]+'</button>'; }).join('');
+  $('smTabs').innerHTML=TB.map(function(t,i){ var on=t[0]==='sent'?inSent:rq0===t[0]; return '<button type="button" data-smtab="'+t[0]+'" class="'+(on?'on':'')+'" title="'+(t[0]==='ready'?'서류가 다 갖춰진 강사 · 인적사항·계좌 등을 확인·수정하도록 본인 제출 링크를 보냅니다':t[0]==='send'?'보완·미제출 서류가 있는데 아직 요청하지 않았거나, 요청 뒤 냈는데도 부족하거나, 요청 뒤 새로 보완을 표시한 강사':'요청한 뒤 아직 서류를 내지 않은 강사')+'"><b>'+TN[i]+'</b>'+t[1]+'</button>'; }).join('');
   $('smSub').innerHTML=(inSent?[['sent','전체 '+TN[1]],['late','기한 임박 무응답 '+nLate],['d7','7일 지남 '+nD7]].map(function(t){ return '<button type="button" class="chipb'+(rq0===t[0]?' on':'')+'" data-smtab="'+t[0]+'"'+(t[0]==='late'?' title="요청한 뒤 제출도, 제출 지연 사유 입력도 없고 제출기한이 2일 이내로 남았거나 지난 강사 · 이 칸을 고르면 「지연 사유 입력 요청」 문자 양식을 씁니다"':'')+'>'+t[1]+'</button>'; }).join(''):'')
     +'<span style="flex:1"></span>'+(batchNow({})!==null?'<label class="chipb'+(smsBatchOnly?' on':'')+'"><input type="checkbox" id="smBatch"'+(smsBatchOnly?' checked':'')+' style="margin:0 4px 0 0">이번 배치만 보기</label>':'')+'<button type="button" class="chipb'+(rq0===''?' on':'')+'" data-smtab="">전체 '+nAll+'</button>';
   if($('smBatch')) $('smBatch').onchange=function(){ smsBatchOnly=this.checked; renderSms(); };
   [$('smTabs'), $('smSub')].forEach(function(box){ each('[data-smtab]', function(b){ b.onclick=function(){ $('smReq').value=b.dataset.smtab; renderSms(); }; }, box); });
   var cn=($('smSchool').value?1:0)+($('smItem').value?1:0); $('smCondN').textContent=cn?cn:'';
   var list=all.filter(smsMatch).sort(function(a,b){ return ((b.batch===true?1:0)-(a.batch===true?1:0)) || (how==='school' ? natSort(a.schools.join(',')||'힣', b.schools.join(',')||'힣') : rk(a)-rk(b)) || natSort(a.name,b.name); });
-  var nUn=all.filter(function(x){ return x.unreg; }).length; $('smBasis').textContent='미제출·보완 서류가 있는 강사 '+(all.length-nUn)+'명'+(nUn?' · 미등록 '+nUn+'명':'');
+  var nUn=all.filter(function(x){ return x.unreg; }).length, nRd=all.filter(function(x){ return x.ready; }).length; $('smBasis').textContent=rq0==='ready' ? '서류가 다 갖춰진 강사 '+nRd+'명 · 정보 확인·수정용 링크' : '미제출·보완 서류가 있는 강사 '+(all.length-nUn-nRd)+'명'+(nUn?' · 미등록 '+nUn+'명':'');
   $('smCount').textContent=list.length+'명 표시';
   $('smList').innerHTML = list.length ? list.map(function(x){
     var p=x.p, ph=phoneOf(p), lg=smsLogOf(p), pvt=smsPrevTxt(p);
-    return '<li data-smli="'+esc(p.id)+'" class="'+(smsPick[p.id]?'on':'')+(ph.length<10?' nophone':'')+'"><input type="checkbox" data-sm="'+esc(p.id)+'"'+(smsPick[p.id]?' checked':'')+'><div><div class="who"><b>'+esc(x.name)+orgDots(x.name)+'</b><small>'+p.role+(x.schools.length?' · '+esc(x.schools.join(', ')):'')+'</small><small>'+(ph.length>=10?esc(Forms.fmtPhone(ph)):'연락처 없음')+'</small>'+(x.batch===true?'<span class="badge bt">이번 배치</span>':x.batch===false?'<span class="badge nb0">배치 없음</span>':'')+(smsLateTxt(p)?'<span class="badge wait">'+smsLateTxt(p)+'</span>':'')+(lg&&smsNoReply(x)?'<span class="badge wait">기한 '+(smsDueLeft(lg)<0?(-smsDueLeft(lg))+'일 지남':smsDueLeft(lg)===0?'오늘':smsDueLeft(lg)+'일 남음')+' · 무응답</span>':'')+(lg?'<span class="badge '+(reqDays(lg)>=7?'wait':'sent')+'">'+reqText(lg)+'</span>':(pvt?'<span class="badge" style="background:#F1EBEA;color:var(--mute)" title="지난 요청은 강사가 다시 제출해 처리됐습니다. 남은 보완은 새 요청으로 보냅니다">'+esc(pvt)+'</span>':''))+'</div>'+missTags(x)+(x.exp||lateOf(p)?'<div class="mtags" style="margin-top:3px">'+(x.exp?'<span class="mtag fx">'+esc(x.exp.tag)+'</span>':'')+lateTag(p)+'</div>':'')+'</div></li>';
-  }).join('') : '<li class="empty">'+(all.length?'해당하는 강사가 없습니다':'미제출·보완 서류가 있는 강사가 없습니다')+'</li>';
+    return '<li data-smli="'+esc(p.id)+'" class="'+(smsPick[p.id]?'on':'')+(ph.length<10?' nophone':'')+'"><input type="checkbox" data-sm="'+esc(p.id)+'"'+(smsPick[p.id]?' checked':'')+'><div><div class="who"><b>'+esc(x.name)+orgDots(x.name)+'</b><small>'+p.role+(x.schools.length?' · '+esc(x.schools.join(', ')):'')+'</small><small>'+(ph.length>=10?esc(Forms.fmtPhone(ph)):'연락처 없음')+'</small>'+(x.batch===true?'<span class="badge bt">이번 배치</span>':x.batch===false?'<span class="badge nb0">배치 없음</span>':'')+(smsLateTxt(p)?'<span class="badge wait">'+smsLateTxt(p)+'</span>':'')+(lg&&smsNoReply(x)?'<span class="badge wait">기한 '+(smsDueLeft(lg)<0?(-smsDueLeft(lg))+'일 지남':smsDueLeft(lg)===0?'오늘':smsDueLeft(lg)+'일 남음')+' · 무응답</span>':'')+(lg?'<span class="badge '+(reqDays(lg)>=7?'wait':'sent')+'">'+reqText(lg)+'</span>':(pvt?'<span class="badge" style="background:#F1EBEA;color:var(--mute)" title="지난 요청은 강사가 다시 제출해 처리됐습니다. 남은 보완은 새 요청으로 보냅니다">'+esc(pvt)+'</span>':''))+'</div>'+(x.ready?smsReadyTags(p):missTags(x))+(x.exp||lateOf(p)?'<div class="mtags" style="margin-top:3px">'+(x.exp?'<span class="mtag fx">'+esc(x.exp.tag)+'</span>':'')+lateTag(p)+'</div>':'')+'</div></li>';
+  }).join('') : '<li class="empty">'+(rq0==='ready'?'구비 완료 강사가 없습니다':all.length?'해당하는 강사가 없습니다':'미제출·보완 서류가 있는 강사가 없습니다')+'</li>';
   each('[data-smli]', function(li){ li.onclick=function(e){ var id=li.dataset.smli, cb=li.querySelector('input'); if(e.target!==cb) cb.checked=!cb.checked; if(cb.checked) smsPick[id]=1; else delete smsPick[id]; li.classList.toggle('on', cb.checked); renderSmsPreview(); }; }, $('smList'));
   // 양식
   if(document.activeElement!==$('smBody')) $('smBody').value=smsCfg.body;
   if(document.activeElement!==$('smBodyNew')) $('smBodyNew').value=smsCfg.bodyNew||DEFAULT_SMS.bodyNew;
   if(document.activeElement!==$('smBodyLate')) $('smBodyLate').value=smsCfg.bodyLate||SMS_LATE_DEF;
+  if(document.activeElement!==$('smBodyReady')) $('smBodyReady').value=smsCfg.bodyReady||SMS_READY_DEF;
   [['smWho','who'],['smTel','tel'],['smMail','email']].forEach(function(f){ if(document.activeElement!==$(f[0])) $(f[0]).value=smC(f[1]); });
   if(document.activeElement!==$('smDueD') && document.activeElement!==$('smDueT')) smsDueFill();
   $('smPh').innerHTML='자리표시자(누르면 본문에 삽입): '+SMS_PH.map(function(x){ return '<code data-smph="'+x[0]+'" title="'+x[1]+'">{'+x[0]+'}</code>'; }).join(' ');
-  each('[data-smph]', function(el){ el.onclick=function(){ var ta=smsLastTa==='bodyNew' ? $('smBodyNew') : smsLastTa==='bodyLate' ? $('smBodyLate') : $('smBody'), at=ta.selectionStart||ta.value.length; ta.value=ta.value.slice(0,at)+'{'+el.dataset.smph+'}'+ta.value.slice(at); smsCfg[smsLastTa]=ta.value; smsCfgDirty(); renderSmsPreview(); }; }, $('smPh'));
+  each('[data-smph]', function(el){ el.onclick=function(){ var ta=smsLastTa==='bodyNew' ? $('smBodyNew') : smsLastTa==='bodyLate' ? $('smBodyLate') : smsLastTa==='bodyReady' ? $('smBodyReady') : $('smBody'), at=ta.selectionStart||ta.value.length; ta.value=ta.value.slice(0,at)+'{'+el.dataset.smph+'}'+ta.value.slice(at); smsCfg[smsLastTa]=ta.value; smsCfgDirty(); renderSmsPreview(); }; }, $('smPh'));
   renderSmsPreview();
 }
-function smsPicked(){ return smsTargets().filter(function(x){ return smsPick[x.p.id]; }).sort(function(a,b){ return natSort(a.name,b.name); }); }
+function smsPicked(){ return smsAll().filter(function(x){ return smsPick[x.p.id]; }).sort(function(a,b){ return natSort(a.name,b.name); }); }
 function renderSmsPreview(){
   var pk=smsPicked(); $('smSetup').innerHTML=setupBar('sms'); setupBind($('smSetup')); if(!sfDraft || !$('smFormIn').firstChild) renderSmForm();
   $('smSelInfo').innerHTML = pk.length ? '<b>'+pk.length+'명</b> 선택'+(pk.some(function(x){ return phoneOf(x.p).length<10; })?' · 연락처 없는 강사 '+pk.filter(function(x){ return phoneOf(x.p).length<10; }).length+'명':'') : '선택한 강사 없음';
   ['smCopyAll','smCsv','smMark','smNone','smLink'].forEach(function(id){ $(id).disabled=!pk.length; });
-  { var vis=smsTargets().filter(smsMatch).filter(function(x){ return phoneOf(x.p).length>=10; }); $('smAllCk').checked=vis.length>0 && vis.every(function(x){ return smsPick[x.p.id]; }); $('smAllCk').indeterminate=!$('smAllCk').checked && vis.some(function(x){ return smsPick[x.p.id]; }); }
+  { var vis=smsAll().filter(smsMatch).filter(function(x){ return phoneOf(x.p).length>=10; }); $('smAllCk').checked=vis.length>0 && vis.every(function(x){ return smsPick[x.p.id]; }); $('smAllCk').indeterminate=!$('smAllCk').checked && vis.some(function(x){ return smsPick[x.p.id]; }); }
   $('smCfgSum').textContent='제출기한 '+(smsCfg.due||smsDueDefault())+' · 담당 '+(smC('who')||'미입력')+' · '+(smC('tel')||'연락처 미입력')+' · '+(smC('email')||'메일 미입력')+(docBiz!=='anchor'?' ('+bizDef(docBiz).name+')':'');
   var nSend=pk.filter(function(x){ return phoneOf(x.p).length>=10; }).length; $('smSendAll').disabled=!nSend; $('smSendAll').textContent='1명씩 보내기'+(nSend?' ('+nSend+'명)':''); $('smSendInd').disabled=!nSend; $('smIndXlsx').disabled=!nSend; var uni=!isHQ(), sff=sfGet(); $('smSendAll').hidden=uni; $('smIndXlsx').hidden=uni && !sff;
-  $('smSendInd').textContent=uni ? '문자 엑셀 받기'+(sff?' · '+meOrg()+' 양식':'')+(nSend?' ('+nSend+'명)':'') : '서류 요청 문자 보내기'+(nSend?' ('+nSend+'명)':'')+(SMS_BR.on?'':' · 설치 필요');
+  $('smSendInd').textContent=uni ? '문자 엑셀 받기'+(sff?' · '+meOrg()+' 양식':'')+(nSend?' ('+nSend+'명)':'') : (pk.length&&pk.every(function(x){ return x.ready; })?'정보 확인 문자 보내기':'서류 요청 문자 보내기')+(nSend?' ('+nSend+'명)':'')+(SMS_BR.on?'':' · 설치 필요');
   $('smIndXlsx').textContent=uni ? '기본 양식으로 받기' : '개별 문자 엑셀 받기'+(sff?' · '+meOrg()+' 양식':'');
   $('smPrev').innerHTML = pk.length ? pk.map(function(x){
     var p=x.p, t=smsText(x, true), ph=phoneOf(p), b=smsBytes(t), lg=smsLogOf(p);
     return '<div class="smsitem"><div class="hd"><b>'+esc(x.name)+'</b><small>'+(ph.length>=10?esc(Forms.fmtPhone(ph)):'연락처 없음')+'</small>'+(smsLateTxt(p)?'<span class="badge wait">'+smsLateTxt(p)+'</span>':'')+(lg&&smsNoReply(x)?'<span class="badge wait">기한 '+(smsDueLeft(lg)<0?(-smsDueLeft(lg))+'일 지남':smsDueLeft(lg)===0?'오늘':smsDueLeft(lg)+'일 남음')+' · 무응답</span>':'')+(lg?'<span class="badge '+(reqDays(lg)>=7?'wait':'sent')+'">'+reqText(lg)+'</span>':'')+(function(){ var l=linkState(p); return l.st==='ok' ? '<span class="badge ok" title="'+esc(linkOf(p))+'">링크 ~'+dotDate(p.lnk.exp)+'</span>' : l.st==='none' ? '' : '<span class="badge err" title="「제출 링크 생성」를 누르면 새 링크를 만듭니다">링크 '+(l.st==='lock'?'잠김':'기간 지남')+'</span>'; })()+'<span class="by">'+b+'바이트 · '+(b<=90?'단문':'장문')+'</span></div>'+
       '<pre>'+esc(t)+'</pre><div class="ft">'+(ph.length>=10?'<button type="button" class="save sm" data-smsend="'+esc(p.id)+'">문자 보내기</button>':'')+(t.indexOf(SMS_LINK_PH)>=0?'<button type="button" class="ghost sm" data-smlink="'+esc(p.id)+'" title="보내기 전에 이 강사의 제출 링크를 지금 만들어 문자에 넣어 봅니다'+(x.unreg?' (운영현황 정보로 강사 등록도 함께 합니다)':'')+'">링크 지금 만들기</button>':'')+'<button type="button" class="ghost sm" data-smcopy="'+esc(p.id)+'">문자 내용 복사</button>'+(ph.length>=10?'<button type="button" class="ghost sm" data-smtel="'+esc(p.id)+'">전화번호 복사</button><a href="sms:'+ph+'?body='+encodeURIComponent(t)+'">휴대폰 문자 열기</a>':'')+
-      '<span style="flex:1"></span>'+(lg?'<button type="button" class="ghost sm" data-smunreq="'+esc(p.id)+'">요청 기록 삭제</button>':'')+'<button type="button" class="ghost sm" data-smreq="'+esc(p.id)+'">'+(smsLateMode()?(smsLateTxt(p).indexOf(dotDate(today()))>=0?'오늘 지연 사유 요청함':'지연 사유 요청함 처리'):lg?(lg.date===today()?'오늘 요청함':'다시 요청함 처리'):'요청함 처리')+'</button></div></div>';
+      '<span style="flex:1"></span>'+(lg||(x.ready&&smsLog[p.id])?'<button type="button" class="ghost sm" data-smunreq="'+esc(p.id)+'">요청 기록 삭제</button>':'')+'<button type="button" class="ghost sm" data-smreq="'+esc(p.id)+'">'+(x.ready?(smsLog[p.id]&&smsLog[p.id].info&&smsLog[p.id].date===today()?'오늘 보냄':'보냄 처리'):smsLateMode()?(smsLateTxt(p).indexOf(dotDate(today()))>=0?'오늘 지연 사유 요청함':'지연 사유 요청함 처리'):lg?(lg.date===today()?'오늘 요청함':'다시 요청함 처리'):'요청함 처리')+'</button></div></div>';
   }).join('') : '<p class="hint" style="margin:6px 0">선택한 강사가 없습니다.</p>';
   var byId={}; pk.forEach(function(x){ byId[x.p.id]=x; });
   var fresh=function(x){ return smsPicked().filter(function(y){ return y.name===x.name; })[0] || x; };
@@ -2896,21 +2908,23 @@ function bindSms(){
   each('.smmore .menu button', function(b){ b.addEventListener('click', function(){ var d=b.closest('details'); if(d) d.open=false; }); });
   document.addEventListener('click', function(e){ each('.smmore[open], .smcond[open]', function(d){ if(!d.contains(e.target)) d.open=false; }); });
   $('smAllCk').onchange=function(){ if($('smAllCk').checked) $('smAll').click(); else $('smNone').click(); };
-  $('smAll').onclick=function(){ smsTargets().filter(smsMatch).forEach(function(x){ if(phoneOf(x.p).length>=10) smsPick[x.p.id]=1; }); renderSms(); };
+  $('smAll').onclick=function(){ smsAll().filter(smsMatch).forEach(function(x){ if(phoneOf(x.p).length>=10) smsPick[x.p.id]=1; }); renderSms(); };
   $('smNone').onclick=function(){ smsPick={}; renderSms(); };
   ['smDueD','smDueT'].forEach(function(id){ $(id).addEventListener('input', function(){ smsCfg.dueD=$('smDueD').value; smsCfg.dueT=$('smDueD').value ? $('smDueT').value : ''; smsCfg.due=smsDueFmt(smsCfg.dueD, smsCfg.dueT); $('smDueHint').textContent=smsCfg.dueD ? '' : '(비우면 7일 뒤 '+smsDueDefault()+')'; smsCfgDirty(); renderSmsPreview(); }); });
   [['smWho','who'],['smTel','tel'],['smMail','email']].forEach(function(f){ $(f[0]).addEventListener('input', function(){ smCSet(f[1], $(f[0]).value.trim()); smsCfgDirty(); renderSmsPreview(); }); });
   $('smBody').addEventListener('input', function(){ smsCfg.body=$('smBody').value; smsCfgDirty(); renderSmsPreview(); });
   $('smBodyNew').addEventListener('input', function(){ smsCfg.bodyNew=$('smBodyNew').value; smsCfgDirty(); renderSmsPreview(); });
   $('smBodyLate').addEventListener('input', function(){ smsCfg.bodyLate=$('smBodyLate').value; smsCfgDirty(); renderSmsPreview(); });
+  $('smBodyReady').addEventListener('input', function(){ smsCfg.bodyReady=$('smBodyReady').value; smsCfgDirty(); renderSmsPreview(); });
+  $('smBodyReady').addEventListener('focus', function(){ smsLastTa='bodyReady'; });
   $('smBody').addEventListener('focus', function(){ smsLastTa='body'; }); $('smBodyNew').addEventListener('focus', function(){ smsLastTa='bodyNew'; }); $('smBodyLate').addEventListener('focus', function(){ smsLastTa='bodyLate'; });
   /* 양식 수정: 열 때 원래 값을 기억 → 「저장」해야 반영, 「취소」하면 되돌림 */
   var smSnap=null, smReopen=false;
   $('smCfgBox').addEventListener('toggle', function(){ if($('smCfgBox').open){ if(smReopen){ smReopen=false; return; } smSnap=JSON.stringify(smsCfg); $('smCfgDirty').textContent=''; } else if(smSnap && JSON.stringify(smsCfg)!==smSnap){ smReopen=true; $('smCfgBox').open=true; toast('수정한 내용이 있습니다. 「저장」 또는 「취소」를 눌러 주세요'); } });
   $('smCfgSave').onclick=function(){ kvPut('smsCfg', smsCfg); smSnap=null; $('smCfgDirty').textContent=''; $('smCfgBox').open=false; renderSmsPreview(); toast('기한·담당자·문자 양식을 저장했습니다'); };
-  $('smCfgCancel').onclick=function(){ if(smSnap){ smsCfg=JSON.parse(smSnap); [['smWho','who'],['smTel','tel'],['smMail','email']].forEach(function(f){ $(f[0]).value=smC(f[1]); }); smsDueFill(); $('smBody').value=smsCfg.body||''; $('smBodyNew').value=smsCfg.bodyNew||''; $('smBodyLate').value=smsCfg.bodyLate||SMS_LATE_DEF; } smSnap=null; $('smCfgDirty').textContent=''; $('smCfgBox').open=false; renderSmsPreview(); toast('수정을 취소했습니다'); };
+  $('smCfgCancel').onclick=function(){ if(smSnap){ smsCfg=JSON.parse(smSnap); [['smWho','who'],['smTel','tel'],['smMail','email']].forEach(function(f){ $(f[0]).value=smC(f[1]); }); smsDueFill(); $('smBody').value=smsCfg.body||''; $('smBodyNew').value=smsCfg.bodyNew||''; $('smBodyLate').value=smsCfg.bodyLate||SMS_LATE_DEF; $('smBodyReady').value=smsCfg.bodyReady||SMS_READY_DEF; } smSnap=null; $('smCfgDirty').textContent=''; $('smCfgBox').open=false; renderSmsPreview(); toast('수정을 취소했습니다'); };
   $('smTplGo').onclick=function(){ var b=$('smCfgBox'); b.open=true; $('smBody').scrollIntoView({behavior:'smooth', block:'center'}); setTimeout(function(){ $('smBody').focus(); }, 300); };
-  $('smReset').onclick=function(){ smsCfg.body=DEFAULT_SMS.body; smsCfg.bodyNew=DEFAULT_SMS.bodyNew; smsCfg.ver=DEFAULT_SMS.ver; $('smBody').value=smsCfg.body; $('smBodyNew').value=smsCfg.bodyNew; smsCfgDirty(); renderSmsPreview(); toast('기본 문구로 바꿨습니다. 「저장」을 눌러야 반영됩니다'); };
+  $('smReset').onclick=function(){ smsCfg.body=DEFAULT_SMS.body; smsCfg.bodyNew=DEFAULT_SMS.bodyNew; smsCfg.ver=DEFAULT_SMS.ver; delete smsCfg.bodyReady; $('smBody').value=smsCfg.body; $('smBodyNew').value=smsCfg.bodyNew; $('smBodyReady').value=SMS_READY_DEF; smsCfgDirty(); renderSmsPreview(); toast('기본 문구로 바꿨습니다. 「저장」을 눌러야 반영됩니다'); };
   $('smCopyAll').onclick=async function(){ await smsEnsureLinks($('smCopyAll')); var pk=smsPicked(); copyText(pk.map(function(x){ var ph=phoneOf(x.p); return x.name+' '+(ph.length>=10?Forms.fmtPhone(ph):'(연락처 없음)')+'\n'+smsText(x); }).join('\n\n'), pk.length+'명의 문자 내용을 복사했습니다'); };
   $('smCsv').onclick=async function(){ await smsEnsureLinks($('smCsv')); smsCsv(); };
   $('smLink').onclick=function(){ makeLinks($('smLink')); };
@@ -2931,7 +2945,10 @@ function bindSms(){
   $('rsTerm').onclick=function(){ var n=0; rsSelected().forEach(function(p){ if(applyTerm(p)) n++; }); renderAll(); toast(n ? n+'명의 배치 학교·프로그램명·첫 출강일을 운영현황에 맞췄습니다' : '바꿀 내용이 없습니다'); };
   $('rsDrive').onclick=function(){ var sel=rsSelected(), ok=sel.filter(function(p){ return !checks(p).some(function(x){ return x.lv==='err'; }); }); if(!ok.length){ toast('서류를 만들 수 있는 강사가 없습니다. 빨간 항목을 먼저 채워 주세요'); return; } driveSave($('rsDrive'), ok.map(function(p){ return { p:p, only:null }; }), '강사별', sel.length-ok.length); };
   $('rsReg').onclick=function(){ var un=rsSelUnreg(); if(!un.length) return; un.forEach(function(x){ registerUnreg(x.ops); delete rsSel[x.p.id]; }); renderAll(); toast('미등록 강사 '+un.length+'명을 등록했습니다 (운영현황의 연락처·배치 학교·프로그램을 넣었습니다)'); };
-  $('rsSms').onclick=function(){ var sel=rsSelected(), un=rsSelUnreg(), n=0; smsPick={}; sel.forEach(function(p){ var x=rosterInfo(p); if(x.name && smsNeeds(x)){ smsPick[p.id]=1; n++; } }); un.forEach(function(x){ smsPick[x.p.id]=1; n++; }); var tot=sel.length+un.length; go('sms'); toast(n ? n+'명을 서류 제출·보완 요청 대상으로 골랐습니다'+(n<tot?' (미제출·보완 서류가 없는 '+(tot-n)+'명은 뺐습니다)':'') : '선택한 강사 중 미제출·보완 서류가 있는 강사가 없습니다'); };
+  $('rsSms').onclick=function(){ var sel=rsSelected(), un=rsSelUnreg(), n=0, r=0; smsPick={}; sel.forEach(function(p){ var x=rosterInfo(p); if(!x.name) return; smsPick[p.id]=1; if(smsNeeds(x)) n++; else r++; }); un.forEach(function(x){ smsPick[x.p.id]=1; n++; });
+    if(!n && !r){ toast('선택한 강사가 없습니다'); return; }
+    $('smReq').value = n ? 'send' : 'ready'; go('sms');
+    toast((n ? n+'명은 서류 제출·보완 요청' : '')+(n&&r ? ', ' : '')+(r ? r+'명은 정보 확인 링크' : '')+' 대상으로 골랐습니다'+(n&&r ? ' · 「구비 완료」 칸에서도 확인하세요' : '')); };
   // 사이드바
   function sideSave(){ try{ localStorage.setItem('lecSide', JSON.stringify({f:sideF, s:sideS})); }catch(e){} }
   $('pq').addEventListener('input', renderList);
