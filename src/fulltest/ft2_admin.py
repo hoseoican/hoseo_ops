@@ -11,7 +11,7 @@ def info(name, phone, **kw):
               addr='서북구 불당동', area=['충청남도 천안시'], car='보유', birth='1990-01-01', edu=[dict(p='2009.03. ~ 2013.02.', s='호서대학교', m='컴퓨터공학과')],
               career=[dict(p='2025.03. ~ 2025.12.', s='천안초등학교', m='방과후 강사')] * 3, noCareer=False, cert=[], noCert=True, intro='안녕하세요', cdesc='경력입니다')
     cv.update(kw)
-    return dict(name=name, phone=phone, agree=True, pin='123456', cv=cv, email=name + '@example.com', years='2', photo=PX, sign=PX)
+    return dict(name=name, phone=phone, agree=True, pin='123456', cv=cv, otherIv={'has': False}, email=name + '@example.com', years='2', photo=PX, sign=PX)
 
 SEEDJS = """(X)=>{ const S0=window.__SRV, out={};
   const reg=(k,i)=>{ const r=S0.ivPool(i); out[k]=r.app.id; return r.app.id; };

@@ -202,9 +202,9 @@ module.exports = function scenario(T) {
   const cv = { univ: '호서대학교', role: ['주강사'], aff: '시험 소속', job: '강사', degree: '학사', main: '창의과학', add: [], subj: { '창의과학': ['과학'] }, etc: '', rg1: '충청남도', rg2: '천안시', addr: '시험로 1', area: ['천안시'], car: '있음', birth: '1990-01-01',
     edu: [{ p: '2010-2014', s: '시험대학교', m: '교육' }], career: [1, 2, 3].map(i => ({ p: '202' + i, s: '시험 기관', m: '수업' })), cert: [], noCert: true, intro: '소개', cdesc: '경력' };
   const N = ['홍길동', '010-7000-0001', '111111'];
-  const IP = call('신규 강사 등록', 'ivPool', { name: N[0], phone: N[1], pin: N[2], agree: true, email: 'h@example.invalid', years: 2, cv, photo: 'data:image/jpeg;base64,AAAA', sign: 'data:image/png;base64,AAAA' }) || {};
+  const IP = call('신규 강사 등록', 'ivPool', { name: N[0], phone: N[1], pin: N[2], agree: true, email: 'h@example.invalid', years: 2, cv, otherIv: { has: false }, photo: 'data:image/jpeg;base64,AAAA', sign: 'data:image/png;base64,AAAA' }) || {};
   const aid = (IP.app || {}).id;
-  call('신규 강사 등록(빈 칸 · 막힘)', 'ivPool', { name: '김빈칸', phone: '010-7000-0009', pin: '111111', agree: true, email: '', years: 2, cv, photo: 'data:image/jpeg;base64,AAAA', sign: 'data:image/png;base64,AAAA' });
+  call('신규 강사 등록(빈 칸 · 막힘)', 'ivPool', { name: '김빈칸', phone: '010-7000-0009', pin: '111111', agree: true, email: '', years: 2, cv, otherIv: { has: false }, photo: 'data:image/jpeg;base64,AAAA', sign: 'data:image/png;base64,AAAA' });
   call('신청 확인', 'ivMine', N[0], N[1], N[2]);
   call('등록 내용 고치기', 'ivPoolAct', N[0], N[1], N[2], aid, 'update', { cv: Object.assign({}, cv, { aff: '시험 소속 2' }), email: 'h2@example.invalid', years: 3 });
   let IA = (call('면접 자료 불러오기', 'adminIvLoad', K) || { list: [] }).list.filter(o => o.id === aid)[0] || {};
@@ -229,6 +229,28 @@ module.exports = function scenario(T) {
   call('로그인한 강사 면접 취소', 'teacherIvAct', T1, TI.id, 'cancel', '사정');
   call('예전 신청서', 'ivApply', { rid: 'ivr-t1', name: '옛신청', phone: '010-7000-0002', agree: true, region: '충청남도 아산시', mode: 'slot', slot: '2026-12-16 11:00', pin: '222222', field: '체육', years: 1 });
   call('심사표 지우기', 'adminIvDel', K, ['ivf-t1']);
+
+  /* ---------- 면접 대상 가리기 · 타대학 면접 결과 대기 (서버 2026.12.11-1부터) ---------- */
+  call('면접 점수 다시 등록', 'adminIvScoreImport', K, [{ id: 'ivs-t2', tid: 't1', org: '호서대학교', date: '2026-12-01', judge: '심사3', items: [40], total: 40 }]);
+  call('면접 완료 강사의 신규 등록(막힘)', 'ivPool', { name: '강사일', phone: '010-1000-0001', pin: '111111', agree: true, email: 'x@example.invalid', years: 2, cv, otherIv: { has: false }, photo: 'data:image/jpeg;base64,AAAA', sign: 'data:image/png;base64,AAAA' });
+  call('타대학 질문 빠짐(막힘)', 'ivPool', { name: '김질문', phone: '010-7000-0011', pin: '111111', agree: true, email: 'q@example.invalid', years: 2, cv, photo: 'data:image/jpeg;base64,AAAA', sign: 'data:image/png;base64,AAAA' });
+  const O1 = call('타대학 면접 봤다고 등록', 'ivPool', { name: '이타대', phone: '010-7000-0012', pin: '121212', agree: true, email: 'o@example.invalid', years: 2, cv: Object.assign({}, cv, { univ: '호서대학교' }), otherIv: { has: true, orgs: ['상명대학교'], year: '2025' }, photo: 'data:image/jpeg;base64,AAAA', sign: 'data:image/png;base64,AAAA' }) || {};
+  const oid = (O1.app || {}).id;
+  call('타대학 신청 확인', 'ivMine', '이타대', '010-7000-0012', '121212');
+  call('상명대 계정 대기 목록', 'adminIvLoad', KO);
+  call('상명대 결과 등록(빈 점수 · 막힘)', 'adminIvOther', KO, oid, 'score', { date: '2025-08-20', total: '' });
+  call('상명대 결과 등록', 'adminIvOther', KO, oid, 'score', { date: '2025-08-20', total: 82, judge: '심사' });
+  call('결과 등록 뒤 신청 확인', 'ivMine', '이타대', '010-7000-0012', '121212');
+  call('결과 등록 뒤 면접 신청(막힘)', 'ivPoolAct', '이타대', '010-7000-0012', '121212', oid, 'apply', { rid: 'ivr-t1', slot: '2026-12-17 10:00' });
+  const O2 = call('타대학 2곳 · 기록 없음 시험 등록', 'ivPool', { name: '박없음', phone: '010-7000-0013', pin: '131313', agree: true, email: 'n@example.invalid', years: 1, cv, otherIv: { has: true, orgs: ['상명대학교', '유원대학교'], year: '2026' }, photo: 'data:image/jpeg;base64,AAAA', sign: 'data:image/png;base64,AAAA' }) || {};
+  call('상명대 기록 없음', 'adminIvOther', KO, (O2.app || {}).id, 'none');
+  call('총괄이 유원대 대신 기록 없음', 'adminIvOther', K, (O2.app || {}).id, 'none', { org: '유원대학교' });
+  call('다른 대학 계정 처리(막힘)', 'adminIvOther', KO, oid, 'none');
+  call('신청 확인에서 타대학 답 고치기', 'ivPoolAct', N[0], N[1], N[2], aid, 'other', { otherIv: { has: true, orgs: ['연암대학교'], year: '2026' } });
+  const P3 = call('강사 3 첫 로그인', 'teacherLogin', '강사삼', '010-1000-0003', '345678', '345678', '') || {};
+  call('로그인 강사 타대학 결과 요청', 'teacherIvOther', P3.token, { has: true, orgs: ['단국대학교'], year: '2025' });
+  call('로그인 강사 요청 고치기', 'teacherIvOther', P3.token, { has: true, orgs: ['단국대학교', '연암대학교'], year: '2026' });
+  call('면접 완료 강사의 면접 신청(막힘)', 'teacherIvApply', T1, { rid: 'ivr-t1', region: '충청남도 천안시', mode: 'slot', slot: '2026-12-17 11:00', field: '체육', years: 3 });
 
   /* ---------- 공개 시기 바꾸기 · 끝 ---------- */
   call('공개 시기 바꾸기', 'adminSave', K, { settings: { season: '2027-1' } });

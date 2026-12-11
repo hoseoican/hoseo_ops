@@ -31,7 +31,7 @@ window.__SRV=(function(){
 POST = r'''
   withLock_=function(fn){ return fn(); };
   requireAdmin_=function(){ return '시험관리자'; };
-  admOrg_=function(){ return ''; };
+  admOrg_=function(){ try{ return localStorage.getItem('__admorg')||''; }catch(e){ return ''; } };   /* 대학 계정 시험: localStorage('__admorg') 에 대학 이름 */
   /* 로그 시트 = localStorage('__ivlog') : 페이지가 달라도(강사 · 관리자) 같은 로그를 봄 */
   var __logGet=function(){ try{ return JSON.parse(localStorage.getItem('__ivlog')||'[]'); }catch(e){ return []; } };
   log_=function(){ var L=__logGet(); L.push([stamp_()].concat([].slice.call(arguments).map(function(x){ return String(x==null?'':x); }))); localStorage.setItem('__ivlog',JSON.stringify(L)); };

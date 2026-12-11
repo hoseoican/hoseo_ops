@@ -79,6 +79,28 @@ function ivImpParse(buf,file){ const wb=XLSX.read(buf,{type:'array'}), aoa=XLSX.
 function ivImpSave(L){ const P=L.map(x=>({tid:x.tid,src:x.src||'import',org:x.org,date:x.date,judge:x.judge,pos:x.pos||'',items:x.items,total:x.total,memo:x.memo,form:x.form,by:ivJudge(),id:x.id}));
   if(!kitOnGas()){ P.forEach(e=>{ const t=S.instructors.find(x=>x.id===e.tid); if(t){ t.ivScores=(t.ivScores||[]).concat([{...e,id:e.id||ivId('ivs'),at:now()}]); } }); try{ save(); }catch(_){} toast(`면접 점수 ${P.length}건을 등록했습니다`); return Promise.resolve(); }
   return run('adminIvScoreImport',ADMIN_KEY,P).then(d=>{ ivMergeInsts(d&&d.insts); toast(`면접 점수 ${(d&&d.n)||0}건을 등록했습니다`); render(); }).catch(e=>toast('등록하지 못했습니다: '+ivErr(e))); }
+/* ---------- 면접 결과 등록을 기다리는 강사 (다른 대학에서 면접을 봤다고 한 강사) ----------
+   대학 계정: 우리 대학에서 봤다고 한 강사만 · 총괄: 모든 대학. 점수 입력 → 강사 명단 등록 + 점수, 기록 없음 → 강사에게 면접 신청 안내 */
+function ivoRows(){ const AO=S.adminOrg, L=[]; ivDB().list.forEach(a=>{ const o=a.otherIv; if(a.kind!=='app'||!o||!o.has||a.status==='cancel') return; (o.orgs||[]).forEach(g=>{ if(AO&&g!==AO) return; L.push({a,org:g,res:(o.res||{})[g]||null}); }); }); return L; }
+const ivoDone = x => !!x.res||((ivqInstOf(x.a)||{}).ivScores||[]).some(e=>e.org===x.org);
+const ivoWaitN = () => { try{ return ivDB().loaded===false?0:ivoRows().filter(x=>!ivoDone(x)).length; }catch(e){ return 0; } };
+const ivoResTxt = x => { const r=x.res||{}; return r.st==='none'?`<span class="ivp g">기록 없음</span> <span class="small muted">${esc(r.at||'')} ${esc(r.by||'')}</span> <button class="lnk small" data-act="ivoundo" data-v="${esc(x.a.id+'|'+x.org)}">되돌리기</button>`
+  :`<span class="ivp ok">결과 등록</span> <span class="small muted">${esc(r.at||'')} ${esc(r.by||'')}</span>`; };
+function ivOtherPanel(){ const U=S.ui, AO=S.adminOrg, R=ivoRows(); if(!R.length) return '';
+  const W=R.filter(x=>!ivoDone(x)), Dn=R.filter(ivoDone), cols=AO?5:6;
+  const row=x=>{ const a=x.a, k=a.id+'|'+x.org, ed=U.ivoSc&&U.ivoSc.k===k, no=U.ivoNo===k, busy=U.ivoBusy===k;
+    return `<tr><td class="nowrap"><b>${esc(a.name)}</b>${a.tid?' <span class="ivp g">기존</span>':' <span class="ivp p" title="강사 명단에 없는 사람 · 점수를 넣으면 명단에 올라갑니다">신규</span>'}</td><td class="mono small nowrap">${esc(a.phone||'')}</td>${AO?'':`<td class="nowrap">${esc(orgShort(x.org))}</td>`}<td class="nowrap">${esc((a.otherIv||{}).year||'')}년</td><td class="small nowrap">${esc((a.otherIv||{}).at||'')}</td>
+     <td class="nowrap">${ivoDone(x)?ivoResTxt(x):busy&&!ed?'<span class="small muted">저장 중…</span>':no?`<span class="small">기록 없음으로 처리할까요? 강사에게 면접 신청 안내가 뜹니다.</span> <button class="btn sm pri" data-act="ivonook" data-v="${esc(k)}">기록 없음 확정</button> <button class="btn sm" data-act="ivox">취소</button>`:ed?'':`<button class="btn sm pri" data-act="ivoscore" data-v="${esc(k)}">점수 입력</button> <button class="btn sm" data-act="ivono" data-v="${esc(k)}">기록 없음</button>`}</td></tr>
+     ${ed?`<tr class="ivoed"><td colspan="${cols+1}"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><label class="small">면접일 <input type="date" id="ivo-date" value="${esc(U.ivoSc.date||'')}"></label><label class="small">점수 <input type="number" id="ivo-total" min="0" max="100" step="0.1" style="width:80px" value="${esc(U.ivoSc.total??'')}"></label><label class="small">심사위원 <input id="ivo-judge" style="width:120px" value="${esc(U.ivoSc.judge||'')}" placeholder="선택"></label><button class="btn sm pri" data-act="ivosave" data-v="${esc(k)}" ${busy?'disabled':''}>${busy?'저장 중…':'저장'}</button><button class="btn sm" data-act="ivox" ${busy?'disabled':''}>취소</button><span class="small muted">심사위원 평균 점수(100점 만점) · 저장하면 강사 명단에 오르고 면접 완료로 처리됩니다</span></div></td></tr>`:''}`; };
+  const byOrg=AO?'':[...new Set(W.map(x=>x.org))].map(g=>`<span class="ivp w">${esc(orgShort(g))} ${W.filter(x=>x.org===g).length}</span>`).join(' ');
+  return `<div class="panel stack ivopanel"><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">면접 결과 등록을 기다리는 강사 ${W.length}명</h3>${byOrg}</div>
+   <div class="small muted">${AO?`${esc(orgShort(AO))}에서 면접을 봤다고 한 강사입니다. 면접 점수를 넣으면 면접 완료로 처리되고, ${esc(orgShort(AO))} 면접 기록이 없으면 「기록 없음」을 눌러 주세요.`:'다른 대학에서 면접을 봤다고 한 강사입니다. 그 대학이 결과를 등록하면 자동으로 빠집니다. 대학에 요청할 때 이 명단을 쓰세요.'}</div>
+   <div class="tw"><table class="noenh"><thead><tr><th>이름</th><th>휴대폰</th>${AO?'':'<th>면접 본 대학</th>'}<th>면접 본 해</th><th>요청일</th><th></th></tr></thead><tbody>${W.length?W.map(row).join(''):`<tr><td colspan="${cols+1}" class="muted">기다리는 강사가 없습니다</td></tr>`}</tbody></table></div>
+   ${Dn.length?`<details><summary class="small">처리한 강사 ${Dn.length}명</summary><div class="tw"><table class="noenh"><tbody>${Dn.map(row).join('')}</tbody></table></div></details>`:''}</div>`; }
+function ivoRun(k,act,sc){ const U=S.ui, i=k.indexOf('|'), id=k.slice(0,i), org=k.slice(i+1); if(U.ivoBusy) return; U.ivoBusy=k; render();
+  run('adminIvOther',ADMIN_KEY,id,act,{...(sc||{}),org}).then(d=>{ const D=ivDB(), j=D.list.findIndex(o=>o.id===id); if(j>=0&&d&&d.app) D.list[j]=d.app; if(d&&d.insts&&d.insts.length) ivMergeInsts(d.insts);
+    U.ivoBusy=''; U.ivoSc=null; U.ivoNo=''; render(); toast(act==='score'?'면접 결과를 등록했습니다 · 강사 명단에 반영했습니다':act==='none'?'기록 없음으로 처리했습니다':'되돌렸습니다'); })
+  .catch(e=>{ U.ivoBusy=''; render(); toast(typeof errMsg==='function'?errMsg(e):String(e&&e.message||e)); }); }
 function ivScoreView(){ const U=S.ui, T=S.instructors.filter(t=>!t.asstOnly), has=t=>!!tIvScore(t), f=U.ivSF||'no', q=String(U.ivSQ||'').trim(), I=U.ivImp;
   const L=T.filter(t=>f==='all'||(f==='no'?!has(t):has(t))).filter(t=>!q||[t.name,t.phone,t.region].join(' ').includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
   const imp=I?(()=>{ const can=x=>x.tid&&!x.err, on=I.list.filter(x=>can(x)&&x.on), nOk=I.list.filter(x=>x.mt==='ok'&&!x.err).length, nChk=I.list.filter(x=>can(x)&&x.mt!=='ok').length, nNo=I.list.filter(x=>!can(x)).length, allOn=I.list.filter(can).every(x=>x.on);
@@ -100,6 +122,14 @@ function ivScoreView(){ const U=S.ui, T=S.instructors.filter(t=>!t.asstOnly), ha
    </tbody></table></div>${L.length>300?`<div class="small muted">앞의 300명만 보입니다. 찾기로 좁혀 주세요.</div>`:''}</div>`; }
 function ivSAct(a,el){ const U=S.ui, D=U.ivSc;
   switch(a){
+    case 'ivoscore': U.ivoSc={k:el.dataset.v,date:'',total:'',judge:''}; U.ivoNo=''; return true;
+    case 'ivono': U.ivoNo=el.dataset.v; U.ivoSc=null; return true;
+    case 'ivox': if(U.ivoBusy) return; U.ivoNo=''; U.ivoSc=null; return true;
+    case 'ivosave': { const g=i=>(document.getElementById(i)||{}).value||'', sc={date:g('ivo-date'),total:g('ivo-total'),judge:g('ivo-judge').trim()}; if(U.ivoSc) Object.assign(U.ivoSc,sc);
+      if(!sc.date){ toast('면접일을 넣어 주세요'); return; } if(sc.total===''||isNaN(+sc.total)){ toast('면접 점수를 숫자로 넣어 주세요'); return; } if(+sc.total<0||+sc.total>100){ toast('점수는 0~100 사이로 넣어 주세요'); return; }
+      ivoRun(el.dataset.v,'score',{date:sc.date,total:+sc.total,judge:sc.judge}); return; }
+    case 'ivonook': ivoRun(el.dataset.v,'none'); return;
+    case 'ivoundo': { if(!confirm('「기록 없음」을 되돌릴까요? 다시 결과 등록을 기다리는 강사로 돌아갑니다.')) return; ivoRun(el.dataset.v,'undo'); return; }
     case 'ivsc': { const x=ivFind(el.dataset.v); if(x) ivScOpenApp(x); return true; }
     case 'ivsman': { const t=S.instructors.find(x=>x.id===el.dataset.t); if(!t) return; ivScOpenManual(t); U.ivTab='score'; if(route()!=='iv') goView('iv'); return true; }
     case 'ivscx': U.ivSc=null; return true;

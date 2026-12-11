@@ -46,7 +46,7 @@ async def main():
         print('(나) legacy applicant sees:', await tp2.evaluate("()=>[[...document.querySelectorAll('.ivtc')].length, (document.querySelector('.tpage > .ivqlock, .ivqlock')||{}).innerText, !!document.querySelector('.ivq'), document.querySelector('[data-ivq=name]')?document.querySelector('[data-ivq=name]').value:'', !!document.querySelector('[data-act=\"ivpsend\"]')]"))
         # 강사 정보 입력(값을 직접 넣고 제출 버튼)
         full = info('옛신청', '010-7000-0002')
-        await tp2.evaluate("""(X)=>{ const f=ivqF(), c=X.cv; Object.assign(f,{email:X.email,years:X.years,photo:X.photo,sign:X.sign,agree:true,birth:c.birth,aff:c.aff,job:c.job,rg1:c.rg1,rg2:c.rg2,addr:c.addr,univ:c.univ,role:c.role,main:c.main,add:[],subj:c.subj,area:c.area,car:c.car,degree:c.degree,edu:[c.edu[0],{},{}],career:c.career,noCert:true,intro:c.intro,cdesc:c.cdesc}); IVQPIN.a=IVQPIN.b='777777'; render(); }""", full)
+        await tp2.evaluate("""(X)=>{ const f=ivqF(), c=X.cv; Object.assign(f,{oiv:'no',email:X.email,years:X.years,photo:X.photo,sign:X.sign,agree:true,birth:c.birth,aff:c.aff,job:c.job,rg1:c.rg1,rg2:c.rg2,addr:c.addr,univ:c.univ,role:c.role,main:c.main,add:[],subj:c.subj,area:c.area,car:c.car,degree:c.degree,edu:[c.edu[0],{},{}],career:c.career,noCert:true,intro:c.intro,cdesc:c.cdesc}); IVQPIN.a=IVQPIN.b='777777'; render(); }""", full)
         await tp2.wait_for_timeout(300)
         r = await tp2.evaluate(NEED); print('    form filled →', r['n'], r['chips'])
         await tp2.click('[data-act="ivqsend"]'); await tp2.wait_for_timeout(900)

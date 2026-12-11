@@ -37,6 +37,7 @@ async def main():
         await pg.click('[data-act="ivqsubj"][data-f="창의과학"][data-v="코딩"]'); await pg.wait_for_timeout(120)
         await pg.click('[data-act="ivqchip"][data-k="area"][data-v="충청남도 천안시"]'); await pg.wait_for_timeout(120)
         await pg.click('[data-act="ivqchip"][data-k="car"][data-v="보유"]'); await pg.wait_for_timeout(120)
+        await pg.click('[data-act="ivqchip"][data-k="oiv"][data-v="no"]'); await pg.wait_for_timeout(120)   # 다른 대학 면접 여부 (서버 2026.12.11-1)
         await pg.select_option('[data-ivqs="degree"]', '학사 졸업'); await pg.wait_for_timeout(150)
         await ty('[data-ivqr="edu|0|p"]', '2011.03. ~ 2015.02.'); await ty('[data-ivqr="edu|0|s"]', '호서대학교')   # 전공은 일부러 비움
         await ty('[data-ivq="intro"]', '안녕하세요. 코딩을 가르칩니다.'); await ty('[data-ivq="cdesc"]', '2025년 천안초 방과후 코딩 강사')

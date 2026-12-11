@@ -22,7 +22,10 @@ function play(path, patch) {
   return { steps, ver: srv.version() };
 }
 const total = c => KINDS.reduce((n, k) => n + (c[k] || 0), 0);
-const norm = out => JSON.stringify(out, (k, v) => (k === 'ms' || k === 'loadMs' ? undefined : v));
+/* IGNORE=키1,키2 : 일부러 새로 넣은 칸을 빼고 견줌(응답의 칸 · 시트에 저장된 JSON 안의 칸) */
+const IGN = (process.env.IGNORE || '').split(',').filter(Boolean);
+const norm = out => JSON.stringify(out, (k, v) => (k === 'ms' || k === 'loadMs' || IGN.indexOf(k) >= 0 ? undefined : v));
+const snapN = t => IGN.reduce((x, k) => x.replace(new RegExp('\\\\"' + k + '\\\\":\\{[^{}]*\\},?', 'g'), ''), t);
 function firstDiff(a, b) { let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; return '…' + a.slice(Math.max(0, i - 70), i + 110) + '\n      새: …' + b.slice(Math.max(0, i - 70), i + 110); }
 
 const [, , p1, p2] = process.argv;
@@ -41,7 +44,7 @@ if (A.steps.length !== B.steps.length) { console.log('요청 수가 다름: ' + 
 A.steps.forEach((a, i) => { const b = B.steps[i]; if (!b) return;
   const o1 = norm(a.out), o2 = norm(b.out);
   if (o1 !== o2) { diff++; if (diff <= 8) console.log('  응답 다름  ' + a.label + ' (' + a.fn + ')\n      예: ' + firstDiff(o1, o2)); }
-  if (a.snap !== b.snap) { diff++; if (diff <= 8) console.log('  남은 자료 다름  ' + a.label + ' (' + a.fn + ')\n      예: ' + firstDiff(a.snap, b.snap)); } });
+  if (snapN(a.snap) !== snapN(b.snap)) { diff++; if (diff <= 8) console.log('  남은 자료 다름  ' + a.label + ' (' + a.fn + ')\n      예: ' + firstDiff(a.snap, b.snap)); } });
 console.log(diff ? '다른 곳 ' + diff + '개' : '응답 · 남은 자료가 모든 요청에서 같음 (' + A.steps.length + '개)');
 const sum = S => S.steps.reduce((n, s) => n + total(s.counts), 0);
 console.log('\n구글 서비스 호출 횟수 (예전 → 새)   전체 ' + sum(A) + ' → ' + sum(B));
