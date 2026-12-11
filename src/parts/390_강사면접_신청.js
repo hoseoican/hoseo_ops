@@ -26,14 +26,14 @@ const ivDoneSync = () => { const P=ivpS(); if(P.done){ const n=ivTApps().find(x=
 const IV_FIELDS = ['창의과학','문화예술','체육','교과교육','기후환경','학교적응정서','인문사회'];
 const ivFldTxt = L => (L&&L.length)?L.join(', '):'고르세요 (여러 개 가능)';
 const ivNeedMode = (r,reg) => !!(r&&(r.near||[]).length&&reg&&ivRgGrp(reg));
-function ivSlotPick(r,cur,act,minD){ const tk=new Set(r.taken||[]), nk=ivNowKey(), D=ivSlots(r).filter(x=>!minD||x.d>minD).map(x=>({...x,list:x.list.filter(s=>s.key>nk)})).filter(x=>x.list.length);
+function ivSlotPick(r,cur,act,minD,mark){ const tk=new Set(r.taken||[]), nk=ivNowKey(), D=ivSlots(r).filter(x=>!minD||x.d>minD).map(x=>({...x,list:x.list.filter(s=>s.key>nk)})).filter(x=>x.list.length);
   if(!D.length) return '<div class="small muted">열린 면접 시간이 없습니다.</div>';
   const free=x=>x.list.filter(s=>!(r.off||{})[s.key]&&(!tk.has(s.key)||s.key===cur)).length, U=S.ui, dk='ivd_'+r.id+'_'+act, per=10;
-  let sel=U[dk]||(cur?cur.split(' ')[0]:''); if(!D.some(x=>x.d===sel)) sel=(D.find(x=>free(x))||D[0]).d;
+  let sel=U[dk]||((cur||mark)?(cur||mark).split(' ')[0]:''); if(!D.some(x=>x.d===sel)) sel=(D.find(x=>free(x))||D[0]).d;
   const idx=D.findIndex(x=>x.d===sel), pg=U[dk+'p']!=null?Math.max(0,Math.min(U[dk+'p'],Math.ceil(D.length/per)-1)):Math.floor(idx/per), P=D.slice(pg*per,pg*per+per), day=D[idx];
   const chips=`<div class="ivdcs">${pg>0?`<button class="ivdc nav" data-act="ivdpg" data-k="${dk}" data-v="${pg-1}">← 이전</button>`:''}${P.map(x=>{ const f=free(x); return `<button class="ivdc ${x.d===sel?'on':''} ${f?'':'full'}" data-act="ivday1" data-k="${dk}" data-v="${esc(x.d)}" ${f||x.d===sel?'':'disabled'}><b>${esc(ivDayLab(x.d).replace(/\(.\)/,''))}</b><i>${DOWS[dowOf(x.d)]} · ${f?`빈칸 ${f}`:'마감'}</i></button>`; }).join('')}${(pg+1)*per<D.length?`<button class="ivdc nav" data-act="ivdpg" data-k="${dk}" data-v="${pg+1}">다음 →</button>`:''}</div>`;
   const half=[...new Set(day.list.map(s=>ivHalf(s.t)))];
-  return chips+half.map(h=>{ const L=day.list.filter(s=>ivHalf(s.t)===h); return `<div class="ivdayg"><div class="ivdl">${esc(ivDayLab(day.d))} <span class="small muted">${h}</span></div><div>${L.map(s=>{ const off=(r.off||{})[s.key], t=tk.has(s.key)&&s.key!==cur, on=s.key===cur; return `<button class="ivsl ${on?'tk':off||t?'off':''}" data-act="${act}" data-v="${esc(s.key)}" ${off||t?'disabled':''} aria-pressed="${on}">${s.t}</button>`; }).join('')}</div></div>`; }).join(''); }
+  return chips+`<div class="small muted">면접은 하루, 한 시간만 고릅니다. 다른 날짜를 누르면 고른 시간은 지워집니다.</div>`+half.map(h=>{ const L=day.list.filter(s=>ivHalf(s.t)===h); return `<div class="ivdayg"><div class="ivdl">${esc(ivDayLab(day.d))} <span class="small muted">${h}</span></div><div>${L.map(s=>{ const off=(r.off||{})[s.key], t=tk.has(s.key)&&s.key!==cur, on=s.key===cur, nw=!!mark&&s.key===mark; return `<button class="ivsl ${on?'tk':nw?'now':off||t?'off':''}" data-act="${act}" data-v="${esc(s.key)}" ${off||t?'disabled':''} aria-pressed="${on}">${s.t}</button>`; }).join('')}</div></div>`; }).join(''); }
 const IV_TST = {applied:'접수 완료',sent:'참석 확인 필요',ok:'참석 확정',chg:'변경 요청함',wait:'지역 면접 대기'};
 const IV_TMSG = {applied:'접수 완료되었습니다. 담당자가 면접 일정을 확인하면 이 화면과 문자로 알려 드립니다.',sent:'담당자가 면접 일정을 확정했습니다. 참석 여부를 알려 주세요.',ok:'참석이 확정되었습니다. 면접 당일 시간에 맞춰 와 주세요.',chg:'일정 변경 요청을 보냈습니다. 담당자가 확인 후 연락드립니다.',wait:'지역 연수 때 면접을 보는 사전 등록입니다. 지역 면접 일정이 정해지면 담당자가 직접 안내합니다.',done:'면접을 마쳤습니다. 결과는 담당자가 안내합니다.',noshow:'면접에 참석하지 않은 것으로 기록되었습니다. 문의는 면접을 연 대학 담당자에게 해 주세요.',cancel:'취소한 신청입니다.',pass:'합격하셨습니다. 강사 명단에 등록되어 강사 배치 신청을 할 수 있습니다.',hold:'결과를 검토하고 있습니다. 담당자가 안내합니다.',fail:'이번 면접 결과 선발되지 않았습니다.'};
 function ivTAppCard(a){ if(a.status==='pool') return ivPoolCard(a);
@@ -129,7 +129,9 @@ function ivTAct(a,el){ const U=S.ui, P=ivpS();
   switch(a){
     case 'ivgo': { if(el.dataset.look) U.ivLookOpen=true; const g=U.tDenied; if(g){ P.f={...P.f,name:g.name,phone:g.phone}; U.tDenied=null; } P.done=null; goView('tiv'); return true; }
     case 'ivback': goView('teacher'); return true;
-    case 'ivday1': U[el.dataset.k]=el.dataset.v; return true;
+    case 'ivday1': { U[el.dataset.k]=el.dataset.v; const act=String(el.dataset.k).split('_').pop(), d=el.dataset.v;   /* 면접은 하루 · 한 칸만: 다른 날을 누르면 고른 시간을 지움 */
+      const G={ivpslot:[()=>P.slot,v=>{ P.slot=v; }],ivqslot:[()=>U.ivqSlot,v=>{ U.ivqSlot=v; }],ivcslot:[()=>U.ivChgSlot,v=>{ U.ivChgSlot=v; }],ivslotpk:[()=>U.ivSlotNew,v=>{ U.ivSlotNew=v; }]}[act];
+      if(G&&G[0]()&&String(G[0]()).split(' ')[0]!==d) G[1](''); return true; }
     case 'ivdpg': U[el.dataset.k+'p']=+el.dataset.v; return true;
     case 'ivorgs': U.ivOrgs=!U.ivOrgs; return true;
     case 'ivprid': P.rid=el.dataset.v; P.slot=''; return true;
