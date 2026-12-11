@@ -789,7 +789,7 @@
   #flowBar .fl2.on{border:1.5px solid var(--hs);background:#FBF1F1}
   #flowBar .flbar{grid-column:1/-1;display:flex;height:8px;border-radius:4px;overflow:hidden;background:#EEE}
   #flowBar .flbar i{display:block;height:100%}
-  .sthd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sthd b{font-size:15px}.sthd .hint{margin-left:auto}
+  .sthd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sthd b{font-size:15px}.sthd .hint{margin-left:auto}.sthd .stact{display:flex;gap:6px}.sthd .stact:empty{display:none}
   .orgsel{font-size:13px;padding:4px 8px;border-radius:8px}
   @media (max-width:760px){ #flowBar.flow{grid-template-columns:repeat(2,minmax(0,1fr))} }
 .ctneed{display:flex;flex-direction:column;gap:2px;margin:0 0 12px;padding:11px 14px;border-radius:10px;border:1px solid #f1d9a8;background:#fff8eb;color:#7c4a03;font-size:13px;line-height:1.6;max-width:1080px}.ctneed span{color:#8a5a14}
@@ -1004,7 +1004,6 @@ if(EMBED) document.documentElement.classList.add('embed');
       </div>
       <div id="stFilter" hidden></div><div id="stTerm" hidden></div>
       <div class="gview"><table class="stt" id="stTable"></table></div>
-      <div class="row" id="stAct" style="margin:10px 0 0;gap:6px;justify-content:flex-end"></div>
     </div>
   </section>
 
@@ -1484,7 +1483,7 @@ if(EMBED) document.documentElement.classList.add('embed');
   function sweep(){ var L=document.querySelectorAll('input:not([data-af])'); for(var i=0;i<L.length;i++){ L[i].setAttribute('data-af',''); off(L[i]); } }
   try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
   sweep(); })();
-var APP_VERSION = '2026.12.10-1';
+var APP_VERSION = '2026.12.11-1';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -3974,7 +3973,7 @@ function renderStatus(){
   var stCards=[['all','전체 배치 (강사 '+Object.keys(nP).length+'명 · '+Object.keys(nS).length+'곳)', cnt.all, ''], ['sent','발송 완료', cnt.sent, 'ok'], ['ready','구비 완료·미발송', cnt.ready, 'warn']].concat(bySch?[]:[['hold','구비·같은 곳 강사 대기', cnt.hold, '']]).concat([['notready','미구비', cnt.notready, 'err'], ['none','미등록', cnt.none, ''], ['unsent','미발송 전체', cnt.unsent, '']]);
   var plc = stView==='person' && stPSub==='unplaced';
   var FL={all:'전체',miss:'서류 미구비',notready:'서류 미구비',none:'미등록',ready:'발송 대기',hold:'구비 완료 · 같은 곳 강사 대기',sent:'발송 완료',unsent:'미발송'}, fN=stFilter==='miss'?cnt.notready+cnt.none:stFilter==='unsent'?cnt.unsent:(cnt[stFilter]!=null?cnt[stFilter]:cnt.all);
-  $('stStats').innerHTML='<div class="sthd"><b>'+esc(FL[stFilter]||'전체')+' '+fN+(bySch?'곳':'건')+'</b>'+(stFilter!=='all'?' <button type="button" class="ghost sm" data-sf="all">전체 보기 ('+cnt.all+(bySch?'곳':'건')+')</button>':'')+'<span class="hint">위 단계 카드를 누르면 바뀝니다 · 전체 '+Object.keys(nP).length+'명 · '+Object.keys(nS).length+'곳'+(cnt.none?' · 미등록 '+cnt.none:'')+'</span></div>';
+  $('stStats').innerHTML='<div class="sthd"><b>'+esc(FL[stFilter]||'전체')+' '+fN+(bySch?'곳':'건')+'</b>'+(stFilter!=='all'?' <button type="button" class="ghost sm" data-sf="all">전체 보기 ('+cnt.all+(bySch?'곳':'건')+')</button>':'')+'<span class="hint">위 단계 카드를 누르면 바뀝니다 · 전체 '+Object.keys(nP).length+'명 · '+Object.keys(nS).length+'곳'+(cnt.none?' · 미등록 '+cnt.none:'')+'</span><span class="stact" id="stAct"></span></div>';
   if(false) $('stStats').innerHTML=stCards.map(function(x){
     return '<button type="button" class="st2 '+x[3]+(stFilter===x[0]&&!plc?' on':'')+'" data-sf="'+x[0]+'"'+(plc?' disabled':'')+'><b>'+x[2]+(bySch?'<small style="font-size:.55em;font-weight:600;margin-left:2px">곳</small>':'')+'</b><span>'+x[1]+(cnt.all&&x[0]!=='all'?' · '+Math.round(x[2]/cnt.all*100)+'%':'')+'</span><span class="pk">표에 보는 중</span></button>'; }).join('');
   each('[data-sf]', function(b){ b.onclick=function(){ stFilter=b.dataset.sf; renderStatus(); }; }, $('stStats'));
