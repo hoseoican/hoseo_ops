@@ -234,7 +234,7 @@ function ivqInfo(edit){ const f=ivqF(), rows=g=>(f[g]||[]).map(r=>r||{}).filter(
     Object.assign(info,{name:f.name.trim(),phone:f.phone,agree:true,pin:IVQPIN.a}); }
   return {info}; }
 /* 지금 이 사람이 새로 신청할 수 있는 회차(신청 받는 중 + 아직 신청하지 않은 회차) */
-const ivqOpenRounds = () => ivTRounds().filter(r=>r.applyOpen!==false&&!ivTApps().some(x=>x.rid===r.id&&x.status!=='cancel'));
+const ivqOpenRounds = () => ivTFreeRounds();
 /* 제출 뒤 팝업: 이후 절차 */
 function ivqDoneModal(){ if(!ivpS().qdone) return ''; const has=ivqOpenRounds().length>0, booked=ivTApps().some(x=>x.rid&&IV_LIVE.includes(x.status));
   const st=[['접수 완료','제출한 이력서와 정보가 담당자에게 전달되었습니다.'],['면접 안내',has?'지금 열린 면접이 있습니다. 「이 정보로 면접 신청」을 눌러 시간을 고르세요.':booked?'이미 신청해 둔 면접 시간 그대로 진행됩니다.':'면접 일정이 열리면 문자로 안내해 드립니다.'],['면접 신청','안내를 받으면 이 화면 「신청 확인」에서 이름 · 휴대폰 · 비밀번호로 들어와 면접 시간을 고릅니다. 등록 내용은 담당자가 등록 확인을 하기 전까지만 고칠 수 있습니다.'],['선발 · 강사 등록','면접에서 선발되면 강사 명단에 등록되어 수업 배치 신청을 할 수 있습니다.']];
@@ -268,7 +268,7 @@ function ivPoolCard(a){ const U=S.ui, R=ivqOpenRounds(), booked=ivTApps().some(x
    ${!a.chk&&a.sup&&!a.sup.doneAt?ivqSupBanner(a.sup,a.id):!a.chk&&a.sup&&a.sup.doneAt?`<div class="ivqlock ok"><b>보완 내용을 제출했습니다 (${esc(a.sup.doneAt)}).</b><span>담당자가 확인하면 등록 확인이 완료됩니다. 더 고칠 내용이 있으면 확인 전까지 「등록 내용 고치기」로 고칠 수 있습니다.</span></div>`:a.chk?`<div class="ivqlock ok"><b>담당자가 등록 내용을 확인했습니다.</b><span>이제 등록 내용은 고칠 수 없습니다. 고칠 내용이 있으면 담당자에게 문의해 주세요.</span></div>`:`<div class="ivqlock"><b>등록 내용은 담당자가 등록 확인을 하기 전까지만 고칠 수 있습니다.</b><span>고칠 내용이 있으면 지금 「등록 내용 고치기」를 눌러 주세요.</span></div>`}
    ${a.other===null||U.ivoEdit===a.id?ivqOtherAsk(a.id):ivqOtherBox(a)}
    <div class="small" style="margin-top:6px">${cv.univ?`<b>${esc(orgShort(cv.univ))}</b> · `:''}${esc([cv.main,...(cv.add||[])].filter(Boolean).join(' · '))} · 거주 ${esc([cv.rg1,cv.rg2].filter(Boolean).join(' '))} · 출강 가능 ${esc((cv.area||[]).map(x=>x.split(' ').pop()).join(', '))}</div>
-   <div class="small muted" style="margin-top:4px">${R.length?'지금 신청할 수 있는 면접 회차가 있습니다. 「이 정보로 면접 신청」을 눌러 시간을 고르세요.':booked?'신청한 면접은 아래 면접 신청 카드에서 확인할 수 있습니다.':'면접 일정이 열리면 문자로 안내해 드립니다.'}</div>
+   <div class="small muted" style="margin-top:4px">${R.length?'지금 신청할 수 있는 면접 회차가 있습니다. 「이 정보로 면접 신청」을 눌러 시간을 고르세요.':booked?'신청한 면접은 아래 면접 신청 카드에서 확인할 수 있습니다. '+IV_ONE_TXT:'면접 일정이 열리면 문자로 안내해 드립니다.'}</div>
    ${ap&&r?`<div class="ivchg">${R.length>1?`<div class="ivrsel">${R.map(x=>`<button class="ivtc pick ${x.id===r.id?'on':''}" data-act="ivqrid" data-v="${esc(x.id)}"><b>${esc(x.title)}</b><span class="small muted">${esc(orgShort(x.org))} · ${esc(x.place||'')}</span></button>`).join('')}</div>`:`<div class="small"><b>${esc(r.title)}</b> · ${esc(r.place||'')}</div>`}${ivSlotPick(r,U.ivqSlot||'','ivqslot')}
      <div class="row" style="gap:6px"><button class="btn pri" data-act="ivqgo" data-v="${esc(a.id)}" ${U.ivqSlot?'':'disabled'}>${U.ivqSlot?esc(ivSlotLab(U.ivqSlot))+' 면접 신청하기':'시간을 고르세요'}</button><button class="btn" data-act="ivqappx">돌아가기</button></div></div>`:''}
    ${ap?'':`<div class="row" style="gap:6px;margin-top:8px">${R.length?`<button class="btn sm pri" data-act="ivqapp" data-v="${esc(a.id)}">이 정보로 면접 신청</button>`:''}${a.chk||(a.sup&&!a.sup.doneAt)?'':`<button class="btn sm" data-act="ivqedit" data-v="${esc(a.id)}">등록 내용 고치기</button>`}${ivqOtherWaitT(a)&&U.ivoEdit!==a.id?`<button class="btn sm" data-act="ivqoedit" data-v="${esc(a.id)}">면접 본 대학 · 해 고치기</button>`:''}<button class="btn sm" data-act="ivacancel" data-v="${esc(a.id)}">등록 취소</button></div>`}</div>`; }

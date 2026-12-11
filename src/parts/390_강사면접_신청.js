@@ -16,6 +16,11 @@ function ivPubLoad(force){ const P=S.ivPub||(S.ivPub={}); if((P.loaded&&!force)|
 const ivTRounds = () => ivTOn()?(S.iv.rounds||[]):((S.ivMine&&S.ivMine.rounds)||((S.ivPub||{}).rounds)||[]);
 const ivTApps = () => ivTOn()?(S.iv.apps||[]):((S.ivMine&&S.ivMine.apps)||[]);
 const IV_LIVE = ['applied','sent','ok','chg','wait'];
+/* 면접은 한 회차만: 진행 중인 회차 신청이 있으면 신청할 수 있는 회차 없음(서버 2026.12.11-2도 막음) */
+const ivTBooked = () => ivTApps().find(x=>x.rid&&IV_LIVE.includes(x.status));
+const ivTFreeRounds = () => ivTBooked()?[]:ivTRounds().filter(r=>r.applyOpen!==false&&!ivTApps().some(a=>a.rid===r.id&&a.status!=='cancel'));
+const IV_ONE_TXT = '면접은 한 회차만 신청할 수 있습니다. 회차를 바꾸려면 면접 신청 카드에서 지금 신청을 취소한 뒤 다시 신청해 주세요.';
+const ivTOneNote = () => { const b=ivTBooked(); return b&&ivTRounds().some(x=>x.applyOpen!==false&&x.id!==b.rid)?`<div class="ivqlock wait"><b>다른 회차 면접은 신청할 수 없습니다</b><span>${IV_ONE_TXT}</span></div>`:''; };
 /* 「접수 완료」 화면에 띄워 둔 신청(P.done)을 서버가 돌려준 최신 것으로 바꿈: 그 화면에서 시간을 고르거나 취소한 뒤 예전 내용이 남지 않게 */
 const ivDoneSync = () => { const P=ivpS(); if(P.done){ const n=ivTApps().find(x=>x.id===P.done.id); if(n) P.done=n; } };
 const IV_FIELDS = ['창의과학','문화예술','체육','교과교육','기후환경','학교적응정서','인문사회'];
@@ -50,15 +55,15 @@ function ivTAppCard(a){ if(a.status==='pool') return ivPoolCard(a);
     ${a.status==='sent'&&U.ivChg!==a.id?`<div class="ivask"><b>면접 일정이 확정되었습니다.</b> ${esc(ivSlotLab(a.slot))} · ${esc(a.place||'')}${a.addr?`<div class="small">주소 ${esc(a.addr)}</div>`:''}<div class="small">참석하시면 「참석합니다」를, 일정이 어려우면 「일정 변경 요청」을 눌러 주세요.</div><div class="row" style="gap:6px;margin-top:8px"><button class="btn pri" data-act="ivaok" data-v="${esc(a.id)}">참석합니다</button>${canChg?`<button class="btn" data-act="ivchg" data-v="${esc(a.id)}">일정 변경 요청</button>`:''}</div></div>`:''}
     ${live&&U.ivChg!==a.id&&a.status!=='sent'?`<div class="row" style="gap:6px;margin-top:8px">${canChg?`<button class="btn sm" data-act="ivchg" data-v="${esc(a.id)}">${a.mode==='local'?'호서대 대면 면접으로 바꾸기':a.status==='ok'?'일정 변경':'일정 변경 요청'}</button>`:''}${cvBtn}<button class="btn sm" data-act="ivacancel" data-v="${esc(a.id)}">신청 취소</button></div>`:a.status==='sent'&&U.ivChg!==a.id&&cvBtn?`<div class="row" style="gap:6px;margin-top:8px">${cvBtn}</div>`:''}${chg}</div>`; }
 /* 신청서 */
-function ivTForm(){ const P=ivpS(), ivOpenR=x=>x.applyOpen!==false; if(ivTOn()&&!P.f._pre){ const t0=S.instructors.find(x=>x.id===S.ui.tAuth); if(t0){ P.f={...P.f,_pre:1,fields:(typeof fieldsOf==='function'?fieldsOf(t0):[]).filter(x=>IV_FIELDS.includes(x)),years:t0.years!=null&&t0.years!==''?String(t0.years):''}; } } const f=P.f, R=ivTRounds().filter(ivOpenR).filter(r=>!ivTApps().some(a=>a.rid===r.id&&a.status!=='cancel')), t=ivTOn()?S.instructors.find(x=>x.id===S.ui.tAuth):null;
+function ivTForm(){ const P=ivpS(), ivOpenR=x=>x.applyOpen!==false; if(ivTOn()&&!P.f._pre){ const t0=S.instructors.find(x=>x.id===S.ui.tAuth); if(t0){ P.f={...P.f,_pre:1,fields:(typeof fieldsOf==='function'?fieldsOf(t0):[]).filter(x=>IV_FIELDS.includes(x)),years:t0.years!=null&&t0.years!==''?String(t0.years):''}; } } const f=P.f, R=ivTFreeRounds(), t=ivTOn()?S.instructors.find(x=>x.id===S.ui.tAuth):null;
   /* 신규 강사(로그인 안 함)는 늘 강사 정보(이력서)부터: 등록이 없으면 등록 화면, 있으면 위 카드의 「이 정보로 면접 신청」으로 시간을 고름.
      아래 예전 신청서(이력서 없이 시간만 고르기)는 로그인한 기존 강사만 씀 — 신규 강사에게 보이면 이력서와 따로 노는 신청이 생김.
      예전 신청서로 이미 시간만 고른 사람(진행 중인 신청은 있는데 이력서가 없음 · hasCv 는 새 서버가 보냄)에게는 강사 정보 입력을 다시 보여 줌 */
   if(!t){ const on=ivTApps().filter(a=>a.status==='pool'||IV_LIVE.includes(a.status)); if(!on.length) return ivPoolForm();
     const noCv=on.every(a=>a.status!=='pool'&&a.hasCv===false);
     if(noCv){ const f=ivqF(), C=(S.ivMine&&S.ivMine.cred)||{}; if(C.name&&C.phone) Object.assign(f,{name:C.name,phone:C.phone,idLock:true}); }   /* 신청한 면접과 같은 이름 · 휴대폰이어야 이력서가 그 신청에 연결됨 → 고정 */
-    return noCv?`<div class="ivqlock"><b>강사 정보(이력서)가 아직 등록되지 않았습니다.</b><span>면접 전에 아래 강사 정보를 입력해 제출해 주세요. 신청한 면접 시간은 그대로 유지됩니다.</span></div>${ivPoolForm()}`:''; }
-  if(!R.length) return ivTRounds().filter(ivOpenR).length||ivTApps().some(a=>a.status==='pool'||IV_LIVE.includes(a.status))?'':`<div class="panel muted">지금 신청할 수 있는 면접 회차가 없습니다. 면접 일정이 열리면 이 화면에서 신청할 수 있습니다.</div>`;
+    return noCv?`<div class="ivqlock"><b>강사 정보(이력서)가 아직 등록되지 않았습니다.</b><span>면접 전에 아래 강사 정보를 입력해 제출해 주세요. 신청한 면접 시간은 그대로 유지됩니다.</span></div>${ivPoolForm()}`:ivTOneNote(); }
+  if(!R.length) return ivTOneNote()||(ivTRounds().filter(ivOpenR).length||ivTApps().some(a=>a.status==='pool'||IV_LIVE.includes(a.status))?'':`<div class="panel muted">지금 신청할 수 있는 면접 회차가 없습니다. 면접 일정이 열리면 이 화면에서 신청할 수 있습니다.</div>`);
   const r=R.find(x=>x.id===P.rid)||R[0], need=ivNeedMode(r,f.region), mode=need?(P.mode||''):'slot';
   const fld=(k,l,x)=>`<label class="f">${l}<input data-ivp="${k}" value="${esc(f[k]??'')}" ${x||''}></label>`;
   return `<div class="panel stack ivform"><h3>면접 신청</h3>
@@ -105,7 +110,7 @@ function tIvAskBanner(){ const I=S.iv, A=((I&&I.apps)||[]).filter(a=>a.status===
 function tIvBanner(t){ const ask=tIvAskBanner(); if(ask) return ask; const I=S.iv; if(!t||!I||!I.notice||I.hasScore||(I.apps||[]).some(a=>IV_LIVE.includes(a.status))) return '';
   return `<div class="ivnote"><b>면접 완료 기록이 없습니다.</b> 면접을 아직 보지 않았다면 <b>면접 신청</b>을 해 주세요. 이미 면접을 봤다면 면접을 본 기관(대학)에 면접 결과 등록을 요청해 주세요.
    <div class="row" style="gap:6px;margin-top:8px"><button class="btn sm pri" data-act="ivgo">면접 신청하기</button><button class="btn sm" data-act="ivorgs">${S.ui.ivOrgs?'문의처 닫기':'운영 대학별 문의처 보기'}</button></div>${S.ui.ivOrgs?`<div style="margin-top:8px">${orgContactTable()}</div>`:''}</div>`; }
-function ivTInfo(){ const P=ivpS(), f=P.f, t=ivTOn()?S.instructors.find(x=>x.id===S.ui.tAuth):null, R=ivTRounds().filter(x=>x.applyOpen!==false).filter(r=>!ivTApps().some(a=>a.rid===r.id&&a.status!=='cancel')), r=R.find(x=>x.id===P.rid)||R[0];
+function ivTInfo(){ const P=ivpS(), f=P.f, t=ivTOn()?S.instructors.find(x=>x.id===S.ui.tAuth):null, R=ivTFreeRounds(), r=R.find(x=>x.id===P.rid)||R[0];
   if(!r) return {err:'신청할 수 있는 면접 회차가 없습니다'};
   const need=ivNeedMode(r,f.region), mode=need?P.mode:'slot';
   if(!t){ if(!String(f.name||'').trim()) return {err:'이름을 적어 주세요'}; if(!/^010\d{8}$/.test(digits(f.phone))) return {err:'휴대폰 번호(010)를 정확히 적어 주세요'}; }
