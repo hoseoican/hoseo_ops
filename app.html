@@ -2935,7 +2935,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.360';
+const LIB_VER = '11.361';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -9672,13 +9672,16 @@ function ivSlotSave(x,nw,rid){ const U=S.ui, mv=!!rid&&rid!==x.rid; U.ivSlotBusy
   if(!kitOnGas()){ const r2=mv?ivRounds().find(y=>y.id===rid):null, o={...x,slot:nw,mode:'slot',...(r2?{rid:r2.id,org:r2.org}:{}),note:'관리자 '+(mv?'회차 이동':'시간 변경')+' (이전 '+(mv?ivRTitle(x.rid)+' ':'')+ivSlotLab(x.slot)+')'}; if(o.status!=='applied'){ o.status='sent'; o.sent=new Date().toISOString(); o.ack=''; o.n=0; delete o.re; } ivPut(o); done(o); return; }
   run('adminIvSlot',ADMIN_KEY,x.id,nw,mv?rid:'').then(d=>{ const D=ivDB(), o=d&&d.rec; if(!o){ U.ivSlotBusy=false; render(); return; } const i=D.list.findIndex(y=>y.id===o.id); if(i>=0) D.list[i]=o; (D.sv||(D.sv={}))[o.id]=o.upd||''; done(o); })
    .catch(e=>{ U.ivSlotBusy=false; toast('바꾸지 못했습니다: '+(typeof errMsg==='function'?errMsg(e):e)); ivLoad(true); render(); }); }
-/* 일정 초기화: 이력서가 있는 회차 신청(접수 · 일정 확인 · 참석 확정 · 변경 요청)의 시간을 지우고 면접 대기(② 면접 시간 선택)로 돌림 — 서버 adminIvReset(2026.12.11-5).
-   이력서가 없는 예전 신청은 대상이 아님(상태를 「취소」로 바꾸면 강사가 다시 신청). 끝나면 ② 단계를 열고 그 사람들을 골라 「다시 선택 안내」 문자를 바로 보낼 수 있게 */
-const ivResetOk = a => !!a.rid&&a.mode!=='local'&&!!a.cv&&IV_SLOT_ST.includes(a.status);
+/* 일정 초기화: 회차 신청(접수 · 일정 확인 · 참석 확정 · 변경 요청)의 시간을 지우고 면접 대기(② 면접 시간 선택)로 돌림 — 서버 adminIvReset(2026.12.11-6).
+   이력서가 이 기록에 없어도 같은 사람이 따로 낸 신규 등록이 있으면 됨(서버가 그 등록을 대기로 씀: ivResetSrc_). 이력서가 어디에도 없는 예전 신청만 대상이 아님.
+   끝나면 ② 단계를 열고 대기로 돌아간 기록들을 골라 「다시 선택 안내」 문자를 바로 보낼 수 있게 */
+const ivResetOk = a => !!a.rid&&a.mode!=='local'&&IV_SLOT_ST.includes(a.status)&&!!ivqCvRec(a);
 function ivResetRun(L){ const U=S.ui, ids=L.map(x=>x.id); toast('일정을 초기화하는 중…');
   const done=recs=>{ const D=ivDB(); recs.forEach(o=>{ const i=D.list.findIndex(y=>y.id===o.id); if(i>=0) D.list[i]=o; (D.sv||(D.sv={}))[o.id]=o.upd||''; });
-    U.ivSel={}; U.ivF='p2'; U.ivqSk='rs'; U.ivqSel=Object.fromEntries(ids.map(i=>[i,true])); toast(`${recs.length}명 일정을 초기화했습니다. 「다시 선택 안내」 문자를 보내 주세요`); render(); };
-  if(!kitOnGas()){ const at=ivqChkStamp().at, R=L.map(x=>{ const o={...x,reset:{at,rid:x.rid,slot:x.slot,title:ivRTitle(x.rid)},rid:'',slot:'',mode:'pool',status:'pool',at:x.poolAt||x.at,note:'관리자 일정 초기화'}; ['sent','ack','n','re'].forEach(k=>delete o[k]); return o; }); ivPut(R); done(R); return; }
+    const P=recs.filter(o=>o.status==='pool'); U.ivSel={}; U.ivF='p2'; U.ivqSk='rs'; U.ivqSel=Object.fromEntries(P.map(o=>[o.id,true])); toast(`${P.length}명 일정을 초기화했습니다. 「다시 선택 안내」 문자를 보내 주세요`); render(); };
+  if(!kitOnGas()){ const at=ivqChkStamp().at, R=[]; L.forEach(x=>{ const rs={at,rid:x.rid,slot:x.slot,title:ivRTitle(x.rid)}, c=ivqCvRec(x), p=!x.cv&&c&&ivqIsPool(c)&&c.status==='pool'?c:null;
+    if(p){ R.push({...x,status:'cancel',reset:rs,note:'관리자 일정 초기화'},{...p,reset:rs}); return; }
+    const o={...x,...(x.cv?{}:{cv:c.cv,chk:x.chk||c.chk}),reset:rs,rid:'',slot:'',mode:'pool',status:'pool',at:x.poolAt||x.at,note:'관리자 일정 초기화'}; ['sent','ack','n','re','poolAt'].forEach(k=>delete o[k]); R.push(o); }); ivPut(R); done(R); return; }
   run('adminIvReset',ADMIN_KEY,ids).then(d=>done((d&&d.recs)||[])).catch(e=>{ toast('초기화하지 못했습니다: '+(typeof errMsg==='function'?errMsg(e):e)); ivLoad(true); render(); }); }
 /* 삭제(되돌릴 수 없음): 확인 두 번. 신청 기록과 그 안의 이력서가 함께 지워짐 */
 function ivDelAsk(L){ const nm=L.slice(0,5).map(x=>x.name).join(', ')+(L.length>5?` 외 ${L.length-5}명`:''), cv=L.filter(x=>x.cv).length;
@@ -9801,7 +9804,7 @@ function ivAct(a,el){ const U=S.ui;
     case 'ivtpl': U.ivTpl=!U.ivTpl; return true;
     case 'ivtplsave': case 'ivtpldef': { const {r}=ivPick(), R=ivRounds(), rr=r||R.find(x=>x.id===U.ivRid)||R[0]; if(!rr) return; const v=a==='ivtpldef'?'':((document.getElementById('iv-sms')||{}).value||''); ivPut({...rr,sms:v},a==='ivtpldef'?'기본 문구로 돌렸습니다':'문구를 저장했습니다'); return true; }
     case 'ivreset': { const L=ivSelL(), R=L.filter(ivResetOk), X=L.filter(x=>!ivResetOk(x)); if(!R.length){ toast('초기화할 수 있는 사람이 없습니다'); return; }
-      if(!confirm(`${R.length}명의 면접 시간을 지울까요?\n${R.slice(0,6).map(x=>x.name+' '+ivSlotLab(x.slot)).join(' · ')}${R.length>6?` 외 ${R.length-6}명`:''}\n이력서와 등록 확인은 그대로 두고 고른 시간만 지웁니다. 「② 면접 시간 선택」으로 돌아가 강사가 「신청 확인」에서 시간을 다시 고르고, 비운 시간은 다른 사람이 고를 수 있습니다.${X.length?`\n\n${X.length}명은 빠집니다(이력서가 없는 예전 신청이거나 면접이 끝난 신청). 예전 신청은 상태를 「취소」로 바꾸면 강사가 다시 신청할 수 있습니다.`:''}`)) return;
+      if(!confirm(`${R.length}명의 면접 시간을 지울까요?\n${R.slice(0,6).map(x=>x.name+' '+ivSlotLab(x.slot)).join(' · ')}${R.length>6?` 외 ${R.length-6}명`:''}\n이력서와 등록 확인은 그대로 두고 고른 시간만 지웁니다. 「② 면접 시간 선택」으로 돌아가 강사가 「신청 확인」에서 시간을 다시 고르고, 비운 시간은 다른 사람이 고를 수 있습니다.${X.length?`\n\n${X.length}명은 빠집니다(이력서가 어디에도 없는 예전 신청이거나 면접이 끝난 신청). 예전 신청은 상태를 「취소」로 바꾸면 강사가 다시 신청할 수 있습니다.`:''}`)) return;
       ivResetRun(R); return; }
     case 'ivdelsel': { const L=ivSelL(); if(!L.length) return; if(!ivDelAsk(L)) return; U.ivSel={}; U.ivROpen=''; U.ivSlotEd=''; ivDelRun(L); return true; }
     case 'ivslotx': if(U.ivSlotBusy) return; U.ivSlotEd=el.dataset.v&&U.ivSlotEd!==el.dataset.v?el.dataset.v:''; U.ivSlotNew=''; U.ivSlotRid=''; return true;
@@ -13129,7 +13132,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.360';
+const APP_VER = '11.361';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;

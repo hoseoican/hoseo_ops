@@ -60,6 +60,24 @@ async def main():
         check('등록자 목록에 「시간 다시 선택」 표시', len(chip) == 2, chip)
         await adm.screenshot(path=SHOTS + '/f8_reset.png', full_page=False)
 
+        # 이력서가 따로 있는 신청(예전 신청서로 시간을 고른 뒤 등록) · 이력서가 취소된 기록에만 있는 신청
+        F = info('따로등', '010-6400-0006'); G = info('옮겨붙', '010-6400-0007')
+        Y = await sp.evaluate("""(X)=>{ const S0=window.__SRV, o={};
+          o.F=S0.ivApply({...X.F,rid:'ivr-t1',slot:X.d+' 14:00',agree:true,region:'충청남도 천안시'}).app.id; o.Fp=S0.ivPool(X.F).app.id;
+          o.Gp=S0.ivPool(X.G).app.id; S0.ivPoolAct(X.G.name,X.G.phone,X.G.pin,o.Gp,'apply',{rid:'ivr-t1',slot:X.d+' 14:15'});
+          let L=S0.__get(); L.forEach(a=>{ if(a.id===o.Gp) a.status='cancel'; if(a.id===o.Fp) a.chk={at:'2026-12-10 09:00',by:'관리자'}; }); S0.__set(L);
+          o.G=S0.ivApply({...X.G,rid:'ivr-t1',slot:X.d+' 14:30',agree:true,region:'충청남도 천안시'}).app.id; return o; }""", dict(F=F, G=G, d=D7))
+        await adm.evaluate("()=>{ ivLoad(true); }"); await adm.wait_for_timeout(900)
+        await adm.evaluate("(Y)=>{ S.ui.ivTab='app'; S.ui.ivRid='ivr-t1'; S.ui.ivF=''; S.ui.ivSel={[Y.F]:true,[Y.G]:true}; render(); }", Y); await adm.wait_for_timeout(400)
+        bt = await adm.evaluate("()=>document.querySelector('[data-act=ivreset]').innerText")
+        check('이력서가 따로 있는 신청도 초기화 대상', bt == '일정 초기화 (2명)', bt)
+        await adm.click('[data-act="ivreset"]'); await adm.wait_for_timeout(1000)
+        Dm = {o['id']: o for o in await db(adm)}
+        check('따로 낸 등록이 대기면: 회차 신청 취소 · 그 등록에 다시 선택 표시', Dm[Y['F']]['status'] == 'cancel' and Dm[Y['Fp']]['status'] == 'pool' and (Dm[Y['Fp']].get('reset') or {}).get('slot') == D7 + ' 14:00', [Dm[Y['F']]['status'], Dm[Y['Fp']].get('reset')])
+        check('이력서가 취소 기록에만 있으면: 이력서를 옮겨 붙여 대기로', Dm[Y['G']]['status'] == 'pool' and bool(Dm[Y['G']].get('cv')) and not Dm[Y['G']].get('rid'), [Dm[Y['G']]['status'], bool(Dm[Y['G']].get('cv'))])
+        sel = await adm.evaluate("()=>Object.keys(S.ui.ivqSel||{}).sort()")
+        check('문자용으로 대기 기록이 골라짐', sel == sorted([Y['Fp'], Y['G']]), sel)
+
         # 강사: 다시 시간 고르기
         tp = await teacher_page(ctx, log); await look(tp, A['name'], A['phone'])
         has = await tp.evaluate("()=>!!document.querySelector('[data-act=ivqapp]')")
