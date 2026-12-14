@@ -42,7 +42,7 @@ function finSheetVals(x){ const R=x._raw||{}, g=k=>R[hKey(k)], no=g('순번')??g
 function finSheetRows(){ const P=(S.ui.shPeek||{})[sheetPeekKey(false)], f=S.ui.shOrg||''; return P&&P.rows?P.rows.filter(r=>!f||(r.org||'미지정')===f):[]; }
 async function finDoeSheet(L){ if(!L.length){ toast('양식에 넣을 학급이 없습니다'); return; }
   const f=S.ui.shOrg?` (${orgShort(S.ui.shOrg)})`:'';
-  return finDoeBook(L.map((x,i)=>{ const v=finSheetVals(x); return {v,rg:x.region,o:[typeof v[0]==='number'?v[0]:1e9,i]}; }),null,f); }
+  return finDoeBook(L.map((x,i)=>({v:finSheetVals(x),rg:x.region,o:[i,0],rn:true})),null,f); }   /* 시트 순서 그대로(대학 탭 순서 → 탭 안 줄 순서), 순번은 지역 시트마다 1부터 새로 (대학 탭마다 1부터인 시트 순번을 쓰면 섞임) */
 async function finDoeBook(items,name,tail){ if(!window.ExcelJS||!ExcelJS.Workbook){ toast('엑셀 도구를 불러오는 중입니다. 잠시 후 다시 눌러 주세요.'); return; }
   const wb=new ExcelJS.Workbook(), F='맑은 고딕', yr=String((season().k||'').match(/\d{4}/)||[new Date().getFullYear()]), title=`${yr}학년도 ${/여름/.test(season().name)?'여름방학':/겨울/.test(season().name)?'겨울방학':season().name} 앵커 늘봄학교 고도화 수강 인원 조사`;
   const box={top:{style:'thin'},left:{style:'thin'},bottom:{style:'thin'},right:{style:'thin'}}, fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
@@ -51,7 +51,7 @@ async function finDoeBook(items,name,tail){ if(!window.ExcelJS||!ExcelJS.Workboo
     ws.columns=[5.25,10.6,7.6,13,19.3,9,19.8,9.4,31.8,13,8.3,13,12.3,13,12.6,9.3,13,13,13.4,15.1].map(w=>({width:w}));
     ws.mergeCells(1,1,1,20); const t=ws.getCell(1,1); t.value=title; t.font={name:F,size:16,bold:true}; t.alignment={horizontal:'center',vertical:'middle'}; ws.getRow(1).height=32;
     const H=ws.getRow(2); FIN_HEAD.forEach((h,i)=>{ const c=H.getCell(i+1); c.value=h; c.font={name:F,size:10,bold:true}; c.alignment={horizontal:'center',vertical:'middle',wrapText:true}; c.fill=fill(i>=18?'FFFFFF00':'FFF2F2F2'); c.border=box; }); H.height=24;
-    R.forEach((it,j)=>{ const row=ws.getRow(3+j); it.v.forEach((v,i)=>{ const c=row.getCell(i+1); c.value=v===''?null:v; c.font={name:F,size:10}; c.border=box; c.alignment={horizontal:[4,6,8].includes(i)?'left':'center',vertical:'middle'};
+    R.forEach((it,j)=>{ if(it.rn) it.v[0]=j+1; const row=ws.getRow(3+j); it.v.forEach((v,i)=>{ const c=row.getCell(i+1); c.value=v===''?null:v; c.font={name:F,size:10}; c.border=box; c.alignment={horizontal:[4,6,8].includes(i)?'left':'center',vertical:'middle'};
       if(i===12||i===13) c.numFmt='yyyy-mm-dd'; if(i===15||i===16) c.numFmt='h:mm'; if(i>=18) c.fill=fill('FFFFFF00'); }); });
     const tr=3+R.length, T=ws.getRow(tr); T.getCell(18).value='합계'; T.getCell(19).value={formula:`SUM(S3:S${tr-1})`}; T.getCell(20).value={formula:`SUM(T3:T${tr-1})`}; [18,19,20].forEach(i=>{ const c=T.getCell(i); c.font={name:F,size:10,bold:true}; c.border=box; c.alignment={horizontal:'center'}; });
     ws.mergeCells(tr+1,1,tr+1,20); const n=ws.getCell(tr+1,1); n.value='<작성 시 유의사항>\n‣ 노란 음영처리된 부분의 데이터 기재 요망\n‣ 진행한 모든 학급에 대한 인원 기재 (동일 학생이 여러 프로그램 참여 시 각각 기재)\n‣ 해당 학급에 다문화 학생 인원에 대한 체크 요망\n‣ 행 추가 필요 시 해당 셀 복사하여 사용\n‣ 순번 변경 금지'; n.font={name:F,size:10}; n.alignment={wrapText:true,vertical:'top'}; ws.getRow(tr+1).height=96;
