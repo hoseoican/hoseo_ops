@@ -35,7 +35,7 @@ async def main():
         hd = await adm.evaluate("()=>[...document.querySelectorAll('table thead th')].map(t=>t.innerText).slice(0,3)")
         rows = await adm.evaluate("()=>[...document.querySelectorAll('table tbody tr')].map(t=>t.innerText.replace(/\\s+/g,' ')).filter(t=>t.includes('010-'))")
         check('표에 「회차」 칸 · 세 사람(면접 일시 순)', hd[1].startswith('회차') and len(rows) == 3 and rows[0].strip().startswith('상시') and rows[2].strip().startswith('공통연수'), [hd, [r[:30] for r in rows]])
-        chips = await adm.evaluate("()=>[...document.querySelectorAll('.ivbar .ivp')].map(b=>b.innerText.trim())")
+        chips = await adm.evaluate("()=>[...document.querySelectorAll('.ivtool .ivp')].map(b=>b.innerText.trim())")
         check('칩: 전체 회차 신청자 3 · 상시 2 · 공통연수 1', '전체 회차 신청자 3' in chips and '상시 2' in chips and '공통연수 1' in chips, chips)
         brk = await adm.evaluate("()=>[...document.querySelectorAll('.ivbrk')].map(b=>b.innerText)")
         check('③ 일정 확인 아래 회차별 숫자', any('상시 2' in x and '공통연수 1' in x for x in brk), brk)
@@ -61,7 +61,7 @@ async def main():
         # 취소한 사람은 「전체」에서 빠지고 「취소 · 불참」에서만
         await adm.evaluate("(X)=>{ S.ui.ivSel={}; ivPut({...ivFind(X.b),status:'cancel'}); S.ui.ivF=''; render(); }", X); await adm.wait_for_timeout(600)
         rows = await adm.evaluate("()=>[...document.querySelectorAll('table tbody tr')].map(t=>t.innerText).filter(t=>t.includes('010-')).length")
-        chips = await adm.evaluate("()=>[...document.querySelectorAll('.ivbar .ivp')].map(b=>b.innerText.trim())")
+        chips = await adm.evaluate("()=>[...document.querySelectorAll('.ivtool .ivp')].map(b=>b.innerText.trim())")
         check('취소한 사람은 전체 목록에서 빠짐 · 칩 숫자도', rows == 2 and '전체 회차 신청자 2' in chips and '상시 1' in chips and any(c.startswith('취소 · 불참 1') for c in chips), [rows, chips])
         # 닫힌 회차도 함께 보기
         await adm.click('[data-act="ivallclosed"]'); await adm.wait_for_timeout(300)

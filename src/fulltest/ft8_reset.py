@@ -42,7 +42,7 @@ async def main():
         adm = await admin_page(ctx, log); await adm.wait_for_timeout(500)
         await adm.evaluate("(X)=>{ S.ui.ivTab='app'; S.ui.ivRid='ivr-t1'; S.ui.ivF=''; S.ui.ivSel={[X.A]:true,[X.B]:true,[X.C]:true}; render(); }", X); await adm.wait_for_timeout(300)
         bt = await adm.evaluate("()=>[...document.querySelectorAll('[data-act=ivreset],[data-act=ivdelsel]')].map(b=>b.innerText+(b.disabled?'(막힘)':''))")
-        check('단추: 일정 초기화 3명(예전 신청 포함) · 선택 삭제 3명', bt == ['일정 초기화 (3명)', '선택 삭제 (3명)'], bt)
+        check('단추: 일정 초기화 3명(예전 신청 포함) · 선택 삭제 3명', bt == ['일정 초기화 (3)', '선택 삭제 (3)'], bt)
         n0 = len(log)
         await adm.click('[data-act="ivreset"]'); await adm.wait_for_timeout(1000)
         dl = [x for x in log[n0:] if x.startswith('dialog')]
@@ -70,7 +70,7 @@ async def main():
         await adm.evaluate("()=>{ ivLoad(true); }"); await adm.wait_for_timeout(900)
         await adm.evaluate("(Y)=>{ S.ui.ivTab='app'; S.ui.ivRid='ivr-t1'; S.ui.ivF=''; S.ui.ivSel={[Y.F]:true,[Y.G]:true}; render(); }", Y); await adm.wait_for_timeout(400)
         bt = await adm.evaluate("()=>document.querySelector('[data-act=ivreset]').innerText")
-        check('이력서가 따로 있는 신청도 초기화 대상', bt == '일정 초기화 (2명)', bt)
+        check('이력서가 따로 있는 신청도 초기화 대상', bt == '일정 초기화 (2)', bt)
         await adm.click('[data-act="ivreset"]'); await adm.wait_for_timeout(1000)
         Dm = {o['id']: o for o in await db(adm)}
         check('따로 낸 등록이 대기면: 회차 신청 취소 · 그 등록에 다시 선택 표시', Dm[Y['F']]['status'] == 'cancel' and Dm[Y['Fp']]['status'] == 'pool' and (Dm[Y['Fp']].get('reset') or {}).get('slot') == D7 + ' 14:00', [Dm[Y['F']]['status'], Dm[Y['Fp']].get('reset')])

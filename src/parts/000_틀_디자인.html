@@ -737,12 +737,6 @@ button.ivtc.pick{display:flex;flex-direction:column;gap:2px;text-align:left;font
 .ivask{border:1px solid #0f6e56;background:#effaf5;border-radius:10px;padding:10px 12px;margin-top:8px;font-size:14px}.ivask .small{color:#3b5b50;margin-top:2px}
 .ivtc.ask{border-color:#0f6e56}
 .btn.busy{opacity:.75;cursor:progress}
-.ivflow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.ivfs{font:inherit;text-align:left;display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:0;border-right:1px solid var(--line);background:#fff;cursor:pointer;min-width:0}.ivfs:last-child{border-right:0}
-.ivfs b{font-size:13px}.ivfs .ivn{font-size:16px;font-weight:800}.ivfs .ivd{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ivfs.go{background:#fff8eb}.ivfs.on{box-shadow:inset 0 -3px 0 #1f2937;background:#f3f5f7}.ivfs.go.on{background:#fdeccc}
-.ivw{align-self:flex-start;font-size:11px;font-weight:700;padding:0 7px;border-radius:999px}.ivw.a{background:#eeedfe;color:#3c3489}.ivw.t{background:#e1f5ee;color:#085041}
-@media (max-width:760px){.ivflow{grid-template-columns:repeat(2,minmax(0,1fr))}.ivfs{border-bottom:1px solid var(--line)}}
 .ivjg{display:grid;grid-template-columns:300px minmax(0,1fr);gap:12px;align-items:start}
 .ivjl{position:sticky;top:8px}.ivjlist{display:flex;flex-direction:column;gap:4px;max-height:60vh;overflow:auto}
 .ivji{font:inherit;display:grid;grid-template-columns:1fr auto;gap:2px 6px;align-items:center;text-align:left;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}.ivji.on{background:#e1f5ee;border-color:#0f6e56;box-shadow:0 0 0 1px #0f6e56 inset}.ivjav{grid-column:1/3}
@@ -1483,8 +1477,6 @@ img.trxv-doc{max-width:100%;height:auto;display:block}iframe.trxv-doc{width:100%
 .ivqhint{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;font-size:13px;padding:8px 12px;border-radius:10px;background:var(--conf-bg);color:var(--conf-fg)}
 .fchips .fsep{display:inline-block;width:1px;height:18px;background:var(--line);margin:0 4px;vertical-align:middle}
 .ivqres{margin-top:3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.ivflow.ivflow6{grid-template-columns:repeat(6,minmax(0,1fr))}.ivflow .ivfs[disabled]{opacity:.55;cursor:not-allowed}
-@media (max-width:900px){.ivflow.ivflow6{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .progline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 5%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 14%,transparent)}
 .progline-i{color:var(--accent);display:flex}.progline>span:nth-child(2){flex:1;min-width:220px;line-height:1.5}
 .progline a{color:var(--accent);font-weight:700;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}.progline a:hover{text-decoration:underline}
@@ -1718,6 +1710,22 @@ button.bchip{cursor:pointer;transition:transform 140ms var(--ez),border-color 16
 #app [data-act][tabindex]:focus-visible,#app .tw[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 
 .ivqcvway{margin:4px 0 4px;padding-left:20px;display:grid;gap:2px}.ivqcvway li::marker{font-weight:700;color:var(--accent)}
+
+/* ===== 3단계 ④ 강사 면접 (11.388): 공통 단계 막대 · 도구 줄 · 선택 작업 줄 ===== */
+.ivstg{margin-top:12px}
+.ivstg .stg-b[disabled]{opacity:.55;cursor:not-allowed}
+.ivstg .ivbrk{font-size:11px;margin-top:2px;white-space:normal}
+.ivtool{margin:12px 0 4px;flex-wrap:wrap}
+.ivtool-n{margin-left:auto}
+.ivtool #iv-q{margin-left:0!important}
+.ivactbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--accent) 3%,var(--surface));position:sticky;top:0;z-index:3}
+.ivsel{font-size:13px;padding-right:10px;border-right:1px solid var(--line);white-space:nowrap}
+.ivsel b{color:var(--accent);font-size:15px;font-variant-numeric:tabular-nums}
+.ivgrp{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ivgl{font-size:11.5px;color:var(--muted);font-weight:700;margin-right:2px}
+.ivdanger{margin-left:auto;padding-left:10px;border-left:1px solid var(--line)}
+.ivactnote{margin:6px 2px 2px}
+@media (max-width:760px){.ivactbar{position:static}.ivdanger{margin-left:0;border-left:0;padding-left:0}.ivtool-n{margin-left:0}}
 </style>
 
 <header class="top">

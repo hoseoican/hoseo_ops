@@ -10,7 +10,7 @@ from fullstack import *
 from ft2_admin import info, PX
 from ft4_legacy import look
 
-FLOW = "()=>[...document.querySelectorAll('.ivfs')].map(b=>b.innerText.replace(/\\s+/g,' ').slice(0,22)).concat([...document.querySelectorAll('.ivbar .ivp')].map(b=>b.innerText.trim()))"
+FLOW = "()=>[...document.querySelectorAll('.ivstg .stg-b')].map(b=>b.innerText.replace(/\\s+/g,' ').slice(0,22)).concat([...document.querySelectorAll('.ivtool .ivp')].map(b=>b.innerText.trim()))"
 ok_all = True
 def check(label, cond, extra=''):
     global ok_all
@@ -61,7 +61,7 @@ async def main():
         # 3) 호서대(총괄) 신청자 화면
         adm = await admin_page(ctx, log); await adm.wait_for_timeout(600)
         fl = await adm.evaluate(FLOW)
-        check('① 이력서 확인 = 한일반 · 구등록 2명 (송타대는 빠짐)', any(x.startswith('관리자 ① 이력서 확인 2') for x in fl), fl[:1])
+        check('① 이력서 확인 = 한일반 · 구등록 2명 (송타대는 빠짐)', any(x.startswith('1 이력서 확인 2') for x in fl), fl[:1])
         check('「타대학 결과 대기 1」 칩', '타대학 결과 대기 1' in fl, [x for x in fl if '타대학' in x])
         await adm.evaluate("()=>{ S.ui.ivF='pother'; render(); }"); await adm.wait_for_timeout(300)
         rows = await adm.evaluate("()=>[...document.querySelectorAll('.ivqlist tbody tr.ivqrowc')].map(tr=>tr.innerText.replace(/\\s+/g,' ').slice(0,140))")

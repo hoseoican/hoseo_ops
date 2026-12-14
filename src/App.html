@@ -72,7 +72,7 @@ window.addEventListener('click', e => {
   const a = el.dataset.act || ''; if (!XL_ACTS.has(a) && !XL_RE.test(a)) return;
   e.stopImmediatePropagation(); e.preventDefault();
   if (typeof toast === 'function') toast('엑셀 기능을 불러오는 중입니다…');
-  loadXL().then(() => el.click()).catch(err => toast(err.message));
+  loadXL().then(() => { if (!XL_OK()) { toast('엑셀 기능을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'); XL_P = null; return; } el.click(); }).catch(err => toast(err.message));   /* 불러왔는데도 엑셀 도구가 없으면 다시 누르지 않음(무한 반복 막기) */
 }, true);
 window.addEventListener('change', e => {
   const t = e.target; if (XL_OK() || !t || t.type !== 'file' || !t.files || !t.files.length) return;
@@ -360,7 +360,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.387';
+const APP_VER = '11.388';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;

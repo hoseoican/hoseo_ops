@@ -23,7 +23,7 @@ SEEDJS = """(X)=>{ const S0=window.__SRV, out={};
   reg('E',X.E);                                                /* E 최가람: 등록만(나중에 시간 고름) */
   return out; }"""
 ROWS = "()=>[...document.querySelectorAll('tbody tr:not(.cmprow)')].map(tr=>tr.innerText.replace(/\\s+/g,' ').slice(0,150))"
-FLOW = "()=>[...document.querySelectorAll('.ivfs')].map(b=>b.innerText.replace(/\\s+/g,' ').slice(0,26)).concat([...document.querySelectorAll('.ivbar .ivp')].map(b=>b.innerText.trim()))"
+FLOW = "()=>[...document.querySelectorAll('.ivstg .stg-b')].map(b=>b.innerText.replace(/\\s+/g,' ').slice(0,26)).concat([...document.querySelectorAll('.ivtool .ivp')].map(b=>b.innerText.trim()))"
 
 async def scenario(p, srv, label):
     print('\n==========', label, '==========')
