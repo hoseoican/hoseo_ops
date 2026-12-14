@@ -456,8 +456,9 @@ document.addEventListener('click',async e=>{
       if(email&&!emailOk(email)){ toast('이메일 주소를 확인해 주세요'); return; }
       if(yrs!==''&&!/^\d{1,2}$/.test(yrs)){ toast('교육 경력은 숫자로 입력해 주세요'); return; }
       const dup=S.instructors.find(x=>x!==t&&digits(x.phone)===digits(phone)&&nname(x.name)===nname(name)); if(dup){ toast('같은 이름·연락처의 강사가 이미 있습니다'); return; }
+      const sk=!!(g('ie-ivskip')||{}).checked; if(sk!==!!t.ivSkip&&!confirm(sk?`${name} 강사를 면접 면제로 지정할까요?\n면접 점수가 없어도 강사 화면에 면접 신청이 뜨지 않습니다.`:`${name} 강사의 면접 면제를 풀까요?\n면접 점수가 없으면 강사 화면에 면접 대상으로 보입니다.`)) return;
       const fs=[...document.querySelectorAll('[data-ief]:checked')].map(x=>x.dataset.ief), keep=(t.progs||[]).filter(k=>prog(k)&&prog(k).org!==MY_ORG);
-      t.name=name; t.phone=phone; t.email=email; Object.assign(t,rgRead('ie')); { const vv=((g('ie-vendor')||{}).value||'').trim(); if(vv) t.vendor=vv; else delete t.vendor; } t.kind=g('ie-kind').value; t.years=yrs===''?'':+yrs; t.note=g('ie-note').value.trim(); t.senior=g('ie-senior').checked;
+      t.name=name; t.phone=phone; t.email=email; Object.assign(t,rgRead('ie')); { const vv=((g('ie-vendor')||{}).value||'').trim(); if(vv) t.vendor=vv; else delete t.vendor; } t.kind=g('ie-kind').value; t.years=yrs===''?'':+yrs; t.note=g('ie-note').value.trim(); t.senior=g('ie-senior').checked; if(sk) t.ivSkip=true; else delete t.ivSkip;
       t.fields=fs; t.progs=[...new Set([...keep,...fs.flatMap(f=>progsOfField(f).map(p=>p.key))])]; if(t.fieldsSelf) t.fieldsReviewed=true; delete t.example;
       S.ui.iEdit=''; toast(`${name} 강사 정보를 저장했습니다`); break; }
     case 'iedelask': S.ui.iDelAsk=el.dataset.t; break;

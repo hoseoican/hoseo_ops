@@ -17,7 +17,7 @@ function tTopPaint(){ const me=document.getElementById('tMe'), bz=document.getEl
   if(me) me.innerHTML=t?tMeHtml(t):'';
   if(bz){ const h=ok?tBizTabs(t):''; bz.innerHTML=h?`<div class="wrap">${h}</div>`:''; bz.hidden=!h; } }
 function tMeHtml(t){
-  const tags=[t.example?'<span class="ex">예시 강사</span>':'',t.isNew&&!t.reviewed?'<span class="pill st-wait">신규 등록 · 이력 검토 중</span>':'',S.iv&&S.iv.hasScore&&!t.vendor?'<span class="ivp ok tivdone">면접 완료</span>':''].filter(Boolean).join(' ');
+  const tags=[t.example?'<span class="ex">예시 강사</span>':'',t.isNew&&!t.reviewed?'<span class="pill st-wait">신규 등록 · 이력 검토 중</span>':'',S.iv&&S.iv.hasScore?`<span class="ivp ok tivdone">${S.iv.skip?'면접 면제':'면접 완료'}</span>`:''].filter(Boolean).join(' ');
   return `<span class="tme-av" aria-hidden="true">${esc(String(t.name||'').slice(0,1))}</span><span class="tme-n"><b>${esc(t.name)} 강사님</b>${tags?' '+tags:''}</span>
    <button class="btn sm tme-b" data-act="trefresh" aria-label="최신 내용으로 다시 불러오기" title="새로 고침"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
    <button class="btn sm" data-act="tlogout">로그아웃</button>`; }
@@ -82,6 +82,6 @@ function tMyInfo(t){ const A=tRoleA(), I=S.iv, kv=(k,v)=>`<dt>${k}</dt><dd>${v||
   const docs=`<section class="panel tmyc" aria-labelledby="tmy-d"><h3 id="tmy-d">서류 · 면접</h3>
     ${window.ON_PAGES&&window.DOCS_API?row('서류 제출','센터에서 서류 제출을 요청했을 때 강사 서류를 내고 보완합니다.','<button class="btn sm pri" data-act="tdocs">서류 제출</button>'):''}
     ${row('제출 서류 · 비용 안내','배정되면 내야 하는 서류와 본인 부담 비용','<button class="btn sm" data-act="tgo" data-v="tnotice">공지사항에서 보기</button>')}
-    ${A?'':row('면접 기록',I&&I.hasScore?'면접 완료':'기록 없음',I&&I.hasScore?'':'<button class="btn sm" data-act="tgo" data-v="tiv">면접 메뉴로</button>')}</section>`;
+    ${A?'':row('면접 기록',I&&I.hasScore?(I.skip?'면접 면제':'면접 완료'):'기록 없음',I&&I.hasScore?'':'<button class="btn sm" data-act="tgo" data-v="tiv">면접 메뉴로</button>')}</section>`;
   const tr=tTrainBanner(t)+tTrxBox(t);
   return `<div class="tmyg">${info}${docs}</div>${tr?`<section class="stack tmytr" aria-label="연수 이수">${tr}</section>`:''}`; }
