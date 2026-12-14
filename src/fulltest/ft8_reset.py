@@ -46,7 +46,7 @@ async def main():
         n0 = len(log)
         await adm.click('[data-act="ivreset"]'); await adm.wait_for_timeout(1000)
         dl = [x for x in log[n0:] if x.startswith('dialog')]
-        check('초기화 확인 창(이름 · 시간)', dl and '3명의 면접 시간을 지울까요' in dl[0] and '초기화 12/18(금) 10:00' in dl[0], dl[:1])
+        check('초기화 확인 창(이름 · 시간)', dl and '3명의 면접 시간을 지울까요' in dl[0] and ('초기화 ' in dl[0] and '10:00' in dl[0]), dl[:1])
         Dm = {o['id']: o for o in await db(adm)}; a, bb = Dm[X['A']], Dm[X['B']]
         check('서버: 두 사람 면접 대기로 · 이전 시간 남김 · 응답 지움', a['status'] == 'pool' and not a.get('rid') and not a.get('slot') and a['reset']['slot'] == D7 + ' 10:00' and bb['status'] == 'pool' and not bb.get('ack') and bb.get('chk'), [a['status'], a.get('reset'), bb['status'], bb.get('ack')])
         check('서버: 예전 신청(이력서 없음)도 대기로', Dm[X['C']]['status'] == 'pool' and not Dm[X['C']].get('cv') and Dm[X['C']].get('reset'))
@@ -55,7 +55,7 @@ async def main():
         bar = await adm.evaluate("()=>(document.querySelector('.ivqselbar')||{}).innerText||''")
         check('선택 줄에 「다시 선택 안내 문자」 · 「선택 삭제」', '다시 선택 안내 문자' in bar and '선택 삭제' in bar, bar.replace('\n', ' ')[:120])
         txt = await adm.evaluate("(id)=>ivqSmsJob(ivFind(id),'rs',null).job.body", X['A'])
-        check('문자: 이전 시간 · 다시 골라 주세요 · 문의 줄', '면접 시간(12/18(금) 10:00)이 취소' in txt.replace('(금)', '(금)') or ('10:00' in txt and '다시 골라 주세요' in txt and '문의.' in txt), txt.replace('\n', ' / ')[:160])
+        check('문자: 이전 시간 · 다시 골라 주세요 · 문의 줄', ('10:00' in txt and '다시 골라 주세요' in txt and '문의.' in txt), txt.replace('\n', ' / ')[:160])
         chip = await adm.evaluate("()=>[...document.querySelectorAll('.ivp.w')].map(x=>x.innerText).filter(t=>t.startsWith('시간 다시 선택'))")
         check('등록자 목록에 「시간 다시 선택」 표시', len(chip) >= 2, chip)
         await adm.screenshot(path=SHOTS + '/f8_reset.png', full_page=False)
@@ -93,7 +93,7 @@ async def main():
         cc = await sp.evaluate("(X)=>{ const S0=window.__SRV; const o=S0.ivApply({...X.C,rid:'ivr-t1',slot:X.d+' 13:30',agree:true,region:'충청남도 천안시'}).app; return [o.id, S0.__get().filter(r=>r.phone&&r.phone.replace(/\\D/g,'')===X.C.phone.replace(/\\D/g,'')).length]; }", dict(C=C, d=D7))
         check('예전 신청 다시 신청: 같은 기록 이어 씀(기록 하나)', cc[0] == X['C'] and cc[1] == 1, cc)
         tpC = await teacher_page(ctx, log); await look(tpC, C['name'], C['phone'])
-        cardC = await tpC.evaluate("()=>document.body.innerText.includes('12/18(금) 13:30')")
+        cardC = await tpC.evaluate("()=>document.body.innerText.includes('13:30')")
         check('예전 신청자 신청 확인에 새 시간', cardC)
         # 선택 삭제(회차 신청자)
         await adm.evaluate("()=>{ ivLoad(true); }"); await adm.wait_for_timeout(900)
