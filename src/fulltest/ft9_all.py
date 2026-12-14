@@ -58,6 +58,11 @@ async def main():
         Dm = {o['id']: o for o in await db(adm)}
         check('일정 확인 처리가 두 회차 모두에', all(Dm[X[k]]['status'] == 'sent' for k in 'abc'), [Dm[X[k]]['status'] for k in 'abc'])
 
+        # 취소한 사람은 「전체」에서 빠지고 「취소 · 불참」에서만
+        await adm.evaluate("(X)=>{ S.ui.ivSel={}; ivPut({...ivFind(X.b),status:'cancel'}); S.ui.ivF=''; render(); }", X); await adm.wait_for_timeout(600)
+        rows = await adm.evaluate("()=>[...document.querySelectorAll('table tbody tr')].map(t=>t.innerText).filter(t=>t.includes('010-')).length")
+        chips = await adm.evaluate("()=>[...document.querySelectorAll('.ivbar .ivp')].map(b=>b.innerText.trim())")
+        check('취소한 사람은 전체 목록에서 빠짐 · 칩 숫자도', rows == 2 and '전체 회차 신청자 2' in chips and '상시 1' in chips and any(c.startswith('취소 · 불참 1') for c in chips), [rows, chips])
         # 닫힌 회차도 함께 보기
         await adm.click('[data-act="ivallclosed"]'); await adm.wait_for_timeout(300)
         o0 = await adm.evaluate("()=>document.getElementById('iv-rid').options[0].text")
