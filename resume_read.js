@@ -8,9 +8,11 @@
   /* ---------- 압축 풀기 (raw deflate) ---------- */
   function inflateRaw(u8) {
     if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('이 브라우저에서는 이력서 파일을 읽을 수 없습니다. 크롬 · 엣지 최신 버전으로 열어 주세요.'));
-    var ds = new DecompressionStream('deflate-raw');
-    var s = new Blob([u8]).stream().pipeThrough(ds);
-    return new Response(s).arrayBuffer().then(function (b) { return new Uint8Array(b); });
+    /* 한글 본문 압축 뒤에 덧붙은 몇 바이트(압축 끝 표시 뒤 여분)가 있으면 최근 크롬 · 엣지가 「Failed to fetch」 오류를 냄 → 그때까지 풀린 내용을 그대로 씀 */
+    var rd = new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(), parts = [], n = 0;
+    var fin = function () { var o = new Uint8Array(n), k = 0; parts.forEach(function (p) { o.set(p, k); k += p.length; }); return o; };
+    var pump = function () { return rd.read().then(function (x) { if (x.done) return fin(); parts.push(x.value); n += x.value.length; return pump(); }, function (e) { if (n) return fin(); throw new Error('한글 파일 압축을 풀지 못했습니다.'); }); };
+    return pump();
   }
 
   /* ---------- 한글 .hwp: 복합 문서(CFB) 읽기 ---------- */
