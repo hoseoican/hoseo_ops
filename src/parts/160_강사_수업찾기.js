@@ -96,7 +96,7 @@ function manualLinks(u0,dl0){ const u=u0||manualUrl(); if(!u) return null; const
   if(m) return {view:`https://docs.google.com/${m[1]}/d/${m[2]}/preview`, dl:own||`https://docs.google.com/${m[1]}/d/${m[2]}/export?format=${m[1]==='spreadsheets'?'xlsx':'pdf'}`};
   return {view:u, dl:own}; }
 const manualNeed = t => !!manualUrl() && (!t.manualAt || (!!(S.ops||{}).manualRev && t.manualRev!==S.ops.manualRev));
-const tNeed = t => { const A=tRoleA(); return {manual:manualNeed(t),email:!String(t.email||'').trim(), fields:!A&&!fieldsOf(t).length, kind:!A&&!T_KINDS.includes(tKind(t)), years:t.years==null||t.years==='', car:A&&t.car!=='yes'&&t.car!=='no'}; };
+const tNeed = t => { const A=tRoleA(); return {manual:manualNeed(t),email:!String(t.email||'').trim(), fields:!A&&!(t.progs||[]).length&&!(t.fields||[]).length, kind:!A&&!T_KINDS.includes(tKind(t)), years:t.years==null||t.years==='', car:A&&t.car!=='yes'&&t.car!=='no'}; };
 /* 보조강사 가입 규칙 (서버 asstSignup과 같음) */
 const ASST_JOBS=['대학생','대학원생','전문강사','일반인'], ASST_FIELDS=['창의과학','문화예술','체육','학교적응정서','기후환경','인문사회','교과교육'], ASST_REGIONS=['천안','아산','당진','홍성','공주','예산','대전','세종','기타'];
 const mobileOk = v => /^010\d{8}$/.test(digits(v));

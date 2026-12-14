@@ -1602,7 +1602,8 @@ const fieldCmp = (a,b) => fieldRank(a)-fieldRank(b)||String(a||'').localeCompare
 const myFieldMap = () => { const m=new Map(); S.programs.filter(p=>p.org===MY_ORG).sort((a,b)=>fieldCmp(a.field||'기타',b.field||'기타')||String(a.name).localeCompare(String(b.name),'ko')).forEach(p=>{ const f=p.field||'기타'; if(!m.has(f)) m.set(f,[]); m.get(f).push(p); }); return m; };
 const progsOfField = v => S.programs.filter(p=>p.org===MY_ORG&&nk(p.field)===nk(v));
 /* 강사 분야: 정해진 6가지(프로그램 목록과 따로 t.fields에 저장, 예전 강사는 프로그램에서 계산) */
-const INST_FIELDS=['창의과학','문화예술','체육','학교적응정서','교과교육','인문사회'];
+/* 강사 분야: 분야 순서 규칙과 같은 순서, 기후환경 포함(서버 INST_FIELDS_ 와 같게) */
+const INST_FIELDS=['창의과학','문화예술','체육','교과교육','기후환경','학교적응정서','인문사회'];
 const normField = v => { const x=nk(v); return INST_FIELDS.find(f=>nk(f)===x)||''; };
 const fieldsOf = t => [...new Set([...(t.fields||[]).map(normField).filter(Boolean),...(t.progs||[]).map(k=>normField(prog(k)?.field)||prog(k)?.field).filter(Boolean)])];
 /* 이 학급 프로그램을 맡을 수 있는 강사: 프로그램을 직접 골랐거나 분야가 같음 */
@@ -2935,7 +2936,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.362';
+const LIB_VER = '11.363';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -4794,7 +4795,7 @@ function manualLinks(u0,dl0){ const u=u0||manualUrl(); if(!u) return null; const
   if(m) return {view:`https:\/\/docs.google.com/${m[1]}/d/${m[2]}/preview`, dl:own||`https:\/\/docs.google.com/${m[1]}/d/${m[2]}/export?format=${m[1]==='spreadsheets'?'xlsx':'pdf'}`};
   return {view:u, dl:own}; }
 const manualNeed = t => !!manualUrl() && (!t.manualAt || (!!(S.ops||{}).manualRev && t.manualRev!==S.ops.manualRev));
-const tNeed = t => { const A=tRoleA(); return {manual:manualNeed(t),email:!String(t.email||'').trim(), fields:!A&&!fieldsOf(t).length, kind:!A&&!T_KINDS.includes(tKind(t)), years:t.years==null||t.years==='', car:A&&t.car!=='yes'&&t.car!=='no'}; };
+const tNeed = t => { const A=tRoleA(); return {manual:manualNeed(t),email:!String(t.email||'').trim(), fields:!A&&!(t.progs||[]).length&&!(t.fields||[]).length, kind:!A&&!T_KINDS.includes(tKind(t)), years:t.years==null||t.years==='', car:A&&t.car!=='yes'&&t.car!=='no'}; };
 /* 보조강사 가입 규칙 (서버 asstSignup과 같음) */
 const ASST_JOBS=['대학생','대학원생','전문강사','일반인'], ASST_FIELDS=['창의과학','문화예술','체육','학교적응정서','기후환경','인문사회','교과교육'], ASST_REGIONS=['천안','아산','당진','홍성','공주','예산','대전','세종','기타'];
 const mobileOk = v => /^010\d{8}$/.test(digits(v));
@@ -13135,7 +13136,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.362';
+const APP_VER = '11.363';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;

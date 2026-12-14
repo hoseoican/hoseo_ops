@@ -30,7 +30,8 @@ const fieldCmp = (a,b) => fieldRank(a)-fieldRank(b)||String(a||'').localeCompare
 const myFieldMap = () => { const m=new Map(); S.programs.filter(p=>p.org===MY_ORG).sort((a,b)=>fieldCmp(a.field||'기타',b.field||'기타')||String(a.name).localeCompare(String(b.name),'ko')).forEach(p=>{ const f=p.field||'기타'; if(!m.has(f)) m.set(f,[]); m.get(f).push(p); }); return m; };
 const progsOfField = v => S.programs.filter(p=>p.org===MY_ORG&&nk(p.field)===nk(v));
 /* 강사 분야: 정해진 6가지(프로그램 목록과 따로 t.fields에 저장, 예전 강사는 프로그램에서 계산) */
-const INST_FIELDS=['창의과학','문화예술','체육','학교적응정서','교과교육','인문사회'];
+/* 강사 분야: 분야 순서 규칙과 같은 순서, 기후환경 포함(서버 INST_FIELDS_ 와 같게) */
+const INST_FIELDS=['창의과학','문화예술','체육','교과교육','기후환경','학교적응정서','인문사회'];
 const normField = v => { const x=nk(v); return INST_FIELDS.find(f=>nk(f)===x)||''; };
 const fieldsOf = t => [...new Set([...(t.fields||[]).map(normField).filter(Boolean),...(t.progs||[]).map(k=>normField(prog(k)?.field)||prog(k)?.field).filter(Boolean)])];
 /* 이 학급 프로그램을 맡을 수 있는 강사: 프로그램을 직접 골랐거나 분야가 같음 */
