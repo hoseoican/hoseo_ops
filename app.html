@@ -1607,6 +1607,59 @@ nav.tabs a.on .tno,nav.tabs .tabbtn.on .tno{color:var(--accent-ink)}
 .gjmore-m hr{border:0;border-top:1px solid var(--line);margin:4px 0}
 
 .ivqnm{display:flex;flex-direction:column;gap:4px;min-width:0}
+
+/* ───── 2단계 공통 부품 (11.373): 단계 막대 · 단계 카드 · 알림 · 하위 칸 · 칩 · 단추 · 표 · 상태 색 ───── */
+:root{--st-cr:#8f1a28;--st-crb:#f8dfe2;--st-wa:#6e5010;--st-wab:#f6ecd0;--st-ok:#1f5e34;--st-okb:#dcefe1;--st-in:#1b4f86;--st-inb:#e2ecf6;--ez:cubic-bezier(.23,1,.32,1)}
+.stg{display:grid;grid-template-columns:repeat(var(--stgn,8),minmax(118px,1fr));gap:4px 8px;padding:10px 12px 12px;overflow-x:auto}
+.stg-gl{font-size:11.5px;font-weight:700;color:var(--muted);border-bottom:2px solid var(--line2,var(--line));padding:0 2px 3px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stg-b{flex:none;min-width:0;gap:3px;padding:9px 9px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);transition:transform 140ms var(--ez),border-color 160ms ease,background-color 160ms ease}
+.stg-b:active{transform:scale(.97)}
+.stg-b.on{background:color-mix(in srgb,var(--accent) 5%,var(--surface));border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+@media (hover:hover) and (pointer:fine){.stg-b:hover{background:var(--sunk)}.stg-b.on:hover{background:color-mix(in srgb,var(--accent) 7%,var(--surface))}}
+.stg-t{font-size:13px;font-weight:700;gap:5px;letter-spacing:-.01em;min-width:0;max-width:100%}.stg-tt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.stg-d{width:18px;height:18px;flex:0 0 18px;font-size:11px}
+.stg-b.now .stg-d{background:var(--st-crb);color:var(--st-cr)}
+.stg-b.on .stg-d{background:var(--accent);color:var(--on-accent)}
+.stg-n{margin-top:2px;font-size:22px;font-weight:700;line-height:1.1}
+.stg-b.done{background:color-mix(in srgb,var(--sunk) 45%,var(--surface))}.stg-b.done .stg-n{font-size:22px;font-weight:700;color:#857d7e}.stg-b.done .stg-t{font-weight:600}
+.stg-b.now .stg-n{color:var(--st-cr)}
+.stg-s{font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 7px;background:var(--line2,var(--sunk));color:var(--muted);white-space:nowrap}
+.stg-s.done{background:var(--st-okb);color:var(--st-ok)}.stg-s.now{background:var(--st-crb);color:var(--st-cr)}
+.scard-h{padding:16px 20px 12px;align-items:flex-start}
+.scard-h h2{font-size:18px;font-weight:700;gap:8px}
+.scard-d{font-size:13px;margin-top:3px;max-width:900px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;cursor:default;border-radius:4px}
+.scard-d:hover,.scard-d:focus{-webkit-line-clamp:unset}
+.sbadge{border-radius:6px;padding:2px 8px}.sbadge.now{background:var(--st-crb);color:var(--st-cr)}.sbadge.done{background:var(--st-okb);color:var(--st-ok)}
+.scard-b{padding:12px 20px 18px}
+.ssub{display:inline-flex;gap:2px;background:color-mix(in srgb,var(--fg) 7%,var(--bg));border-radius:10px;padding:3px;width:max-content;max-width:100%;overflow-x:auto}
+.ssub button{height:32px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-weight:600;font-size:13.5px;white-space:nowrap;transition:transform 140ms var(--ez),background-color 160ms ease,color 160ms ease}
+.ssub button.on{background:var(--surface);color:var(--fg);border:0;box-shadow:0 1px 2px rgba(0,0,0,.12);font-weight:700}
+.ssub button:active{transform:scale(.97)}
+.ntbar{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:4px 0 10px}
+.pcl.bad{display:block;background:#fdf3f4;border:1px solid #efc9cd;border-radius:12px;padding:0;box-shadow:none}
+.pcl.bad>summary{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;list-style:none;flex-wrap:nowrap;min-width:0}
+.pcl.bad>summary::-webkit-details-marker{display:none}
+.pcl.bad>summary b{font-size:13.5px;white-space:nowrap}
+.pcl-n{font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;background:var(--st-crb);color:var(--st-cr);white-space:nowrap}
+.pcl-1{flex:1;min-width:0;font-size:13px;color:#5a4a4c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcl-m::after{content:'자세히 ▾';font-size:12.5px;font-weight:600;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:4px 10px;white-space:nowrap}
+.pcl.bad[open] .pcl-m::after{content:'접기 ▴'}
+.pcl.bad[open]>.tw{margin:0 12px 12px!important}
+.fchip.on:not(.org):not(.day){background:var(--fg);border-color:var(--fg);color:var(--surface)}
+.fchip{transition:transform 140ms var(--ez),border-color 160ms ease,background-color 160ms ease}
+.fchip:active:not(:disabled),.btn:active:not(:disabled){transform:scale(.97)}
+.btn{transition:transform 140ms var(--ez),background-color .12s,border-color .12s,color .12s,box-shadow .12s}
+.btn.danger-o{border-color:#e6b9be}
+.tw thead th{position:sticky;top:0;z-index:1}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr:has(> td:first-child > input[type=checkbox]:checked) > td{background:color-mix(in srgb,var(--accent) 4%,var(--surface))}
+.chip.x{background:var(--st-crb);color:var(--st-cr)}.chip.warn{background:var(--st-wab);color:var(--st-wa)}.chip.ok{background:var(--st-okb);color:var(--st-ok)}.chip.info{background:var(--st-inb);color:var(--st-in)}
+
+.seg,.seg2,.st-seg{border:0;background:color-mix(in srgb,var(--fg) 7%,var(--bg));border-radius:10px;padding:3px;gap:2px}
+.seg button,.seg2 button,.st-seg button{border:0!important;border-radius:8px;background:transparent;color:var(--muted);font-weight:600;transition:transform 140ms var(--ez),background-color 160ms ease,color 160ms ease}
+.seg button.on,.seg2 button.on,.st-seg button.on{background:var(--surface);color:var(--fg);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.seg button:active:not(:disabled),.seg2 button:active,.st-seg button:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.stg-b,.ssub button,.fchip,.btn{transition:none}.stg-b:active,.ssub button:active,.fchip:active,.btn:active{transform:none}}
 </style>
 
 <style>
@@ -3060,7 +3113,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.372';
+const LIB_VER = '11.373';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -3670,7 +3723,8 @@ function placeClashes(){ const by=new Map(), add=(tid,r,k)=>{ if(!tid) return; i
 function placeClashHtml(){ const L=placeClashes(), crit=L.filter(x=>x.crit).length;
   const cls=e=>`<button class="lnk" data-act="mopen" data-id="${e.r.id}">${esc(shortSch(e.r.school))} · ${esc(clsName(e.r))}</button> ${tOrgTag(e.r)}<div class="small muted">${esc(prog(e.r.prog).name)} · ${daysTxt(e.r.days)} ${hm(e.r.ts)}~${hm(e.r.te)} · ${md(e.r.start)}~${md(e.r.end)}</div><span class="chip ${e.k==='확정'?'x':'warn'}">${esc(e.k)}</span>`;
   if(!L.length) return `<div class="panel row between pcl ok"><span><b>강사 배치 겹침 점검</b> <span class="lv-ok small">겹치는 강사가 없습니다</span></span></div>`;
-  return `<details class="panel pcl bad" data-uiopen="pclOpen" ${S.ui.pclOpen!==false?'open':''}><summary class="row between"><span><b>강사 배치 겹침 점검</b> <span class="lv-crit">겹침 ${L.length}건</span>${crit?` <span class="small lv-crit">(배치 확정 관련 ${crit}건)</span>`:''}</span></summary>
+  const f=L[0], one=`${instName(f.tid)} · ${shortSch(f.a.r.school)} ${clsName(f.a.r)} ↔ ${shortSch(f.b.r.school)} ${clsName(f.b.r)} · ${f.d.length}일 같은 시간${L.length>1?` 외 ${L.length-1}건`:''}`;
+  return `<details class="pcl bad" data-uiopen="pclOpen" ${S.ui.pclOpen?'open':''}><summary><b>강사 배치 겹침</b><span class="pcl-n">${L.length}건</span>${crit?`<span class="small lv-crit">배치 확정 관련 ${crit}건</span>`:''}<span class="pcl-1">${esc(one)}</span><span class="pcl-m" aria-hidden="true"></span></summary>
    <div class="tw" style="margin-top:8px"><table><thead><tr><th>강사</th><th>수업 1</th><th>수업 2</th><th>겹치는 날</th></tr></thead><tbody>
    ${L.map(x=>`<tr class="${x.crit?'crit':''}"><td class="nowrap"><b>${esc(instName(x.tid))}</b><div class="small muted">${esc((S.instructors.find(t=>t.id===x.tid)||{}).phone||'')}</div></td><td>${cls(x.a)}</td><td>${cls(x.b)}</td><td class="nowrap"><b>${x.d.length}일</b><div class="small muted">${x.d.slice(0,3).map(md).join(', ')}${x.d.length>3?' …':''}</div></td></tr>`).join('')}
    </tbody></table></div></details>`; }
@@ -3797,10 +3851,12 @@ function matchLayerHtml(){ const r=S.rows.find(x=>x.id===S.ui.mDrawer); if(!r) r
 const stgCur = (g,defs) => { const v=(S.ui.stg||{})[g]; return defs.some(d=>d.k===v)?v:((defs.find(d=>d.st==='now')||defs[0]).k); };
 const pageHead = (sea,title,right) => `<div class="ph"><div><div class="ph-sea">${esc(sea||'')}</div><h1>${esc(title)}</h1></div><div class="ph-r">${right||''}</div></div>`;
 const roleSeg = (g,opts,cur) => `<div class="rseg" role="tablist" aria-label="보기 전환">${opts.map(([k,l,n])=>`<button class="${cur===k?'on':''}" data-act="rolesw" data-g="${g}" data-v="${k}" role="tab" aria-selected="${cur===k}">${esc(l)}${n!=null&&n!==''?` <em>${esc(String(n))}</em>`:''}</button>`).join('')}</div>`;
-function stageBar(g,defs,cur){ let no=0;
-  return `<div class="stg" role="tablist" aria-label="진행 단계">${defs.map(d=>{ const done=d.st==='done', all=d.k==='all'; if(!all) no++;
-    return `<button class="stg-b ${d.k===cur?'on':''} ${done?'done':''} ${d.st==='now'?'now':''}" data-act="stgsw" data-g="${g}" data-v="${d.k}" role="tab" aria-selected="${d.k===cur}"><span class="stg-g">${esc(d.g||(all?'보기':''))}</span><span class="stg-t"><span class="stg-d">${done?'✓':all?'≡':no}</span>${esc(d.t)}</span><span class="stg-n">${done?'완료':`${esc(String(d.n))}<small>${esc(d.u||'')}</small>`}</span></button>`; }).join('')}</div>`; }
-const stageCard = o => `<section class="scard"><div class="scard-h"><div style="min-width:0"><h2>${esc(o.title)}${o.badge?`<span class="sbadge ${o.tone||''}">${esc(o.badge)}</span>`:''}</h2>${o.desc?`<div class="scard-d">${o.desc}</div>`:''}</div>${o.acts?`<div class="scard-a">${o.acts}</div>`:''}</div><div class="scard-b">${o.body||''}</div></section>`;
+function stageBar(g,defs,cur){ let no=0; const gl=d=>d.g||(d.k==='all'?'보기':''), G=[];
+  defs.forEach(d=>{ const l=gl(d), L=G[G.length-1]; if(L&&L.l===l) L.n++; else G.push({l,n:1}); });
+  const stl=d=>d.k==='all'?['보기','']:d.st==='done'?['완료','done']:d.st==='now'?[`할 일 ${d.n}`,'now']:[d.n?`${d.n}${d.u||''}`:'대기',''];
+  return `<div class="stg" role="tablist" aria-label="진행 단계" style="--stgn:${defs.length}">${G.map(x=>`<span class="stg-gl" aria-hidden="true" style="grid-column:span ${x.n}">${esc(x.l)}</span>`).join('')}${defs.map(d=>{ const done=d.st==='done', all=d.k==='all'; if(!all) no++; const [sl,sc]=stl(d);
+    return `<button class="stg-b ${d.k===cur?'on':''} ${done?'done':''} ${d.st==='now'?'now':''}" data-act="stgsw" data-g="${g}" data-v="${d.k}" role="tab" aria-selected="${d.k===cur}" title="${esc(d.t)}"><span class="stg-t"><span class="stg-d" aria-hidden="true">${done?'✓':all?'≡':no}</span><span class="stg-tt">${esc(d.t)}</span></span><span class="stg-n">${esc(String(d.n))}<small>${esc(d.u||'')}</small></span><span class="stg-s ${sc}">${esc(sl)}</span></button>`; }).join('')}</div>`; }
+const stageCard = o => `<section class="scard"><div class="scard-h"><div style="min-width:0;flex:1"><h2>${esc(o.title)}${o.badge?`<span class="sbadge ${o.tone||''}">${esc(o.badge)}</span>`:''}</h2>${o.desc?`<div class="scard-d" tabindex="0" title="${esc(String(o.desc).replace(/<[^>]+>/g,''))}">${o.desc}</div>`:''}</div>${o.acts?`<div class="scard-a">${o.acts}</div>`:''}</div><div class="scard-b">${o.body||''}</div></section>`;
 const stageDone = (nextT,g,nextK) => `<div class="sempty"><div class="sempty-i">✓</div><div style="font-size:16px;font-weight:800;margin-top:12px">이 단계는 모두 끝났습니다</div>${nextK?`<button class="btn" style="margin-top:14px" data-act="stgsw" data-g="${g}" data-v="${nextK}">다음 단계: ${esc(nextT)} →</button>`:''}</div>`;
 const stageBadge = d => d.st==='done'?['완료','done']:d.k==='all'?[`${d.n}${d.u||''}`,'']:d.st==='now'?[`${d.n}${d.u||''} 남음`,'now']:[`${d.n}${d.u||''}`,''];
 /* 단계 탭 · 역할 전환 · 하위 탭 동작 (모든 탭 공통). 단계를 바꾸면 화면 맨 위로 */
@@ -13551,7 +13607,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.372';
+const APP_VER = '11.373';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
