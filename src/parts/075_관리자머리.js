@@ -18,3 +18,13 @@ document.addEventListener('click',e=>{ if(!S||!S.ui||!S.ui.ctxOpen) return; cons
   if(t.closest&&t.closest('.actx-w')){ const b=t.closest('[data-act]'); if(b&&b.closest('.actx-m')&&!['seasondel','seasonsem'].includes(b.dataset.act)) S.ui.ctxOpen=false; return; }
   S.ui.ctxOpen=false; render(); },true);
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S&&S.ui&&S.ui.ctxOpen){ S.ui.ctxOpen=false; render(); const p=document.querySelector('.actx-p'); if(p) p.focus(); } });
+
+/* ===== 화면을 그린 뒤 접근성 보정 (web-interface-guidelines 점검, 11.385) =====
+   ① role=tablist 안의 단추에 tab 역할 · 선택 상태(on 클래스) ② 가로로 스크롤되는 표 상자는 키보드로 닿게 ③ 단추가 아닌데 누르는 줄(data-act 붙은 tr · td · div)은 키보드 초점 + Enter · 스페이스로 누름 */
+function a11yFix(){ queueMicrotask(a11yFix0); }   /* render 가 본문을 다 그린 뒤에 돌게 */
+function a11yFix0(){ const A=document.getElementById('app'); if(!A) return;
+  A.querySelectorAll('[role=tablist]>button:not([role])').forEach(b=>{ b.setAttribute('role','tab'); b.setAttribute('aria-selected',String(b.classList.contains('on'))); });
+  requestAnimationFrame(()=>A.querySelectorAll('.tw:not([tabindex])').forEach(t=>{ if(t.scrollWidth>t.clientWidth+1||t.scrollHeight>t.clientHeight+1){ t.tabIndex=0; if(!t.getAttribute('aria-label')) t.setAttribute('aria-label','표 (화살표 키로 스크롤)'); } }));
+  A.querySelectorAll('tr[data-act]:not([tabindex]),td[data-act]:not([tabindex]),div[data-act]:not([tabindex]),span[data-act]:not([tabindex]),li[data-act]:not([tabindex])').forEach(e=>{ if(!e.closest('button,a')) e.tabIndex=0; }); }
+document.addEventListener('keydown',e=>{ const t=e.target; if(!t||!t.dataset||!t.dataset.act||(e.key!=='Enter'&&e.key!==' ')||e.isComposing) return;
+  if(/^(BUTTON|A|INPUT|SELECT|TEXTAREA|LABEL|SUMMARY)$/.test(t.tagName)) return; e.preventDefault(); t.click(); });

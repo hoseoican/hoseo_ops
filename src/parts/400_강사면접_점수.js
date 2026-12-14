@@ -168,13 +168,13 @@ function viewCons(){
   if(!S.ui.stLoaded&&!S.ui.stLoading&&typeof statsLoad==='function') setTimeout(statsLoad,0);
   const M=csMine()?CS_MENU_ORG:CS_MENU, all=M.flatMap(g=>g[1]); let cur=S.ui.csTab==='judge'?'dash':S.ui.csTab; if(!all.some(x=>x[0]===cur)) cur=all[0][0];
   const BD=csMine()?{}:csMenuBadge();
-  const btn=([k,l])=>`<button type="button" role="tab" aria-selected="${cur===k}" class="${cur===k?'on':''}" data-act="cstab" data-v="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CS_IC[k]||''}</svg>${esc(l)}${BD[k]&&BD[k][0]?`<span class="lb ${BD[k][1]||''}" title="${esc(BD[k][2]||'')}">${BD[k][0]}</span>`:''}</button>`;
+  const btn=([k,l])=>`<button type="button" aria-current="${cur===k?'page':'false'}" class="${cur===k?'on':''}" data-act="cstab" data-v="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CS_IC[k]||''}</svg>${esc(l)}${BD[k]&&BD[k][0]?`<span class="lb ${BD[k][1]||''}" title="${esc(BD[k][2]||'')}">${BD[k][0]}</span>`:''}</button>`;
   const menu=`<nav class="lmenu" aria-label="컨소시엄 관리 메뉴">${M.map(([g,L])=>`<div class="lg">${esc(g)}</div>${L.map(btn).join('')}`).join('')}</nav>`;
   const grp=M.find(g=>g[1].some(x=>x[0]===cur)), lab=all.find(x=>x[0]===cur)[1];
   const body={dash:csDash,sum:csDash,judge:csJudge,mile:csMile,rep:csRep,gong:csGongV,gtpl:csGTplV,mygong:csMyGong,rule:csRule,mw:csMw}[cur]()+csAskModal();
   const right=cur==='dash'?csQSeg('dash',S.ui.csQ||csQNow()):'';
   return `<div class="stack noenh">${pageHead(csMine()?orgShort(csMine()):'사업 연도 '+csYear(),'운영 점검',right)}<div class="lwrap">${menu}<div class="lbody"><div class="lcrumb">운영 점검 › ${esc(grp[0])} › ${esc(lab)}</div>${['dash','rep'].includes(cur)?stSyncBar():''}${body}</div></div></div>`; }
-const csQSeg = (k,q) => `<div class="seg2" role="tablist">${[1,2,3,4].map(i=>`<button class="${q===i?'on':''}" data-act="csq" data-k="${k}" data-v="${i}">${CS_QN[i]}</button>`).join('')}</div>`;
+const csQSeg = (k,q) => `<div class="seg2" role="tablist">${[1,2,3,4].map(i=>`<button class="${q===i?'on':''}" data-act="csq" data-k="${k}" data-v="${i}" role="tab" aria-selected="${q===i}">${CS_QN[i]}</button>`).join('')}</div>`;
 /* 제출 전 확인 창: 제출하면 고칠 수 없음을 한 번 더 확인 */
 function csAskModal(){ const A=S.ui.csAsk; if(!A) return ''; const lab=A.k==='mile'?`${+(S.ui.csYm||csYm()).slice(5)}월 마일스톤 점검표`:`${CS_QN[A.q]} 운영 보고`;
   return `<div class="cs-modal" role="dialog" aria-modal="true" aria-label="제출 확인"><div class="cs-mbox stack" style="gap:12px">

@@ -14,7 +14,7 @@
   --wait-fg:#7d5d10; --wait-bg:#fbf0d2; --conf-fg:#1c58a0; --conf-bg:#e2ecf8; --prop-fg:#5f43a8; --prop-bg:#ece6f8;
   --chg-fg:#a8401a; --chg-bg:#fbe4da; --fin-fg:#28703a; --fin-bg:#dff0e2; --blk-fg:#a3192b; --blk-bg:#f9dde1;
   --rec-fg:#0d6a72; --rec-bg:#d6eff0; --can-fg:#66706c; --can-bg:#e4e8e6;
-  --crit:#c0392b; --warn:#a8720a; --info:#3f6f8f; --ok:#2a7a3e;
+  --crit:#a93226; --warn:#8f6008; --info:#3f6f8f; --ok:#2a7a3e;
   --font:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
   --r:8px; --shadow:0 1px 2px rgba(40,20,20,.06),0 4px 16px rgba(40,20,20,.06);
@@ -263,14 +263,14 @@ button.cd.on:hover{border-style:dashed}
 .denied h2{color:var(--chg-fg)}
 .waivebox{border:1.5px dashed #c0392b;border-radius:10px;padding:10px 12px;background:color-mix(in srgb,#c0392b 4%,var(--surface))}
 .chip.waive{background:#fff4e5;color:#9a5b00;border-color:#f0c98a}
-.alarmp .stage.al0 .n{color:#b3261e}.alarmp .stage.al1 .n{color:#9a5b00}.alarmp .stage.al2 .n{color:#2f5fb3}.alarmp .stage.al3 .n{color:#7a4bb3}.alarmp .stage.al4 .n{color:#1f8a63}
-.pill.al0{background:#fdecea;color:#b3261e}.pill.al1{background:#fff4e5;color:#9a5b00}.pill.al2{background:#eaf1fb;color:#2f5fb3}.pill.al3{background:#f3ecfb;color:#7a4bb3}.pill.al4{background:#e8f5ee;color:#1f8a63}
+.alarmp .stage.al0 .n{color:#b3261e}.alarmp .stage.al1 .n{color:#9a5b00}.alarmp .stage.al2 .n{color:#2f5fb3}.alarmp .stage.al3 .n{color:#7a4bb3}.alarmp .stage.al4 .n{color:#177052}
+.pill.al0{background:#fdecea;color:#b3261e}.pill.al1{background:#fff4e5;color:#9a5b00}.pill.al2{background:#eaf1fb;color:#2f5fb3}.pill.al3{background:#f3ecfb;color:#7a4bb3}.pill.al4{background:#e8f5ee;color:#177052}
 .mgp{display:flex;flex-direction:column;gap:10px}
 .mgcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media (max-width:700px){.mgcards{grid-template-columns:repeat(2,1fr)}}
 .mgc{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);font:inherit;color:inherit;cursor:pointer;text-align:left}
 .mgc b{font-size:22px;line-height:1.1}.mgc span{font-weight:700;font-size:13px}.mgc small{color:var(--muted);font-size:11.5px}
-.mgc.g b{color:#1f8a63}.mgc.o b{color:#b26a00}.mgc.r b{color:#b3261e}.mgc.n b{color:var(--muted)}
-.mgc.on{border-color:currentColor;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent,#8c1d22) 18%,transparent)}.mgc.g.on{border-color:#1f8a63}.mgc.o.on{border-color:#b26a00}.mgc.r.on{border-color:#b3261e}.mgc.n.on{border-color:#888}
+.mgc.g b{color:#177052}.mgc.o b{color:#b26a00}.mgc.r b{color:#b3261e}.mgc.n b{color:var(--muted)}
+.mgc.on{border-color:currentColor;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent,#8c1d22) 18%,transparent)}.mgc.g.on{border-color:#177052}.mgc.o.on{border-color:#b26a00}.mgc.r.on{border-color:#b3261e}.mgc.n.on{border-color:#888}
 .chip.mg-add{background:#e8f5ee;color:#17694b;border-color:#bfe3cf}.chip.mg-chg{background:#fff4e5;color:#9a5b00;border-color:#f0c98a}.chip.mg-gone{background:#fdecea;color:#b3261e;border-color:#f3b8b2}
 .manbar{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding:12px 16px;border:1.5px solid color-mix(in srgb,var(--accent,#8c1d22) 30%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--accent,#8c1d22) 5%,var(--surface))}
 .manbar>div:first-child{display:flex;flex-direction:column;gap:2px}.manbar b{font-size:15px}
@@ -662,7 +662,7 @@ table.mtt td{vertical-align:top}
 .ackpop textarea{width:100%;box-sizing:border-box}
 @media (max-width:640px){.ackbz-r{grid-template-columns:1fr}.ackbz-r>div:last-child{text-align:left!important}.ackbtns{justify-content:flex-start!important}}
 .ack{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
-.ack.ok{background:#e7f6ec;color:#15803d}.ack.bad{background:#fdecec;color:#b91c1c}.ack.warn{background:#fff4e0;color:#b45309}.ack.mute{background:#eef0f3;color:#5b6472}
+.ack.ok{background:#e7f6ec;color:#166534}.ack.bad{background:#fdecec;color:#b91c1c}.ack.warn{background:#fff4e0;color:#b45309}.ack.mute{background:#eef0f3;color:#5b6472}
 .ackbar button.ack{border:1px solid transparent;cursor:pointer;font:inherit;font-size:12px;font-weight:700}
 .ackbar button.ack:hover{border-color:currentColor}
 .ackbar button.ack.on{border-color:currentColor;box-shadow:0 0 0 1px currentColor inset}
@@ -673,7 +673,7 @@ table.mtt td{vertical-align:top}
 .ivp{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;border:1px solid transparent;background:#eef0f3;color:#5b6472}
 button.ivp{cursor:pointer;font:inherit;font-size:12px;font-weight:700}button.ivp:hover{border-color:currentColor}button.ivp.on{border-color:currentColor;box-shadow:0 0 0 1px currentColor inset}
 .ivp.all{background:#fff;color:#374151;border-color:var(--line)}.ivp.all.on{background:#1f2937;color:#fff;box-shadow:none}
-.ivp.ok{background:#e7f6ec;color:#15803d}.ivp.w{background:#fff4e0;color:#b45309}.ivp.bad{background:#fdecec;color:#b91c1c}.ivp.p{background:#eeedfe;color:#3c3489}
+.ivp.ok{background:#e7f6ec;color:#166534}.ivp.w{background:#fff4e0;color:#b45309}.ivp.bad{background:#fdecec;color:#b91c1c}.ivp.p{background:#eeedfe;color:#3c3489}
 .ivrc{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .ivgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .ivchk span:last-child{display:flex;gap:6px;align-items:center;font-size:13px;padding-top:6px}
@@ -1714,6 +1714,8 @@ button.bchip{cursor:pointer;transition:transform 140ms var(--ez),border-color 16
 .sprep-t{margin-left:auto;font-size:12px;color:var(--wait-fg)}
 @media (prefers-reduced-motion:reduce){.lmenu .lfold,.sprep .sp-no{transition:none}.lmenu .lfold:active,.sprep .sp-no:active{transform:none}}
 @media (max-width:860px){.lwrap,.lwrap.fold{grid-template-columns:minmax(0,1fr)}.lwrap .lmenu{max-height:none;position:static}.lmenu.lrail{flex-direction:row;justify-content:flex-start;padding:6px 10px}.lrail-t,.lmenu.lrail .sbd{writing-mode:horizontal-tb}.lmenu.lrail .sbd{width:auto;padding:0 7px}}
+
+#app [data-act][tabindex]:focus-visible,#app .tw[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 </style>
 
 <header class="top">
