@@ -3138,7 +3138,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.381';
+const LIB_VER = '11.382';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -10185,7 +10185,27 @@ function ivListBase(){ const U=S.ui, R=ivRounds();
   if(U.ivRid===IV_ALL&&R.length){ const RR=ivAllRounds(), ids=new Set(RR.map(x=>x.id)); return {r:null,all:ivAll('app').filter(a=>ids.has(a.rid)).sort(ivSortF),rounds:RR,on:true}; }
   const r=R.find(x=>x.id===U.ivRid)||R[0]||null; return {r,all:r?ivAppsOf(r.id).sort(ivSortF):[],rounds:r?[r]:[],on:false}; }
 function ivListL(B){ const U=S.ui, f=IV_F.find(x=>x[0]===(U.ivF||''))||IV_F[0], q=String(U.ivQ||'').trim(), rr=B.on&&U.ivAllR&&B.rounds.some(x=>x.id===U.ivAllR)?U.ivAllR:'';
-  return B.all.filter(f[2]).filter(a=>!rr||a.rid===rr).filter(a=>!q||[a.name,a.phone,a.region,a.field].join(' ').includes(q)); }
+  const L0=B.all.filter(f[2]).filter(a=>!rr||a.rid===rr).filter(a=>!q||[a.name,a.phone,a.region,a.field].join(' ').includes(q)), C=ivrCols(L0);
+  CF_REG.ivr={rows:L0,cols:C,sort:(k,d)=>{ U.ivSo={k,d}; }};   /* 머리글 거르기 · 정렬: 선택 · 문자 · 초기화도 이 목록을 씀(보이는 줄 = 처리할 줄) */
+  return ivSortBy(cfApply('ivr',L0,C),U.ivSo,IVR_SORT); }
+/* ===== 신청자 목록 머리글 정렬 · 거르기 (11.382) =====
+   회차 · 상태 칸은 위 회차 칩 · 단계 칸(①~⑥)과 같은 일이라 정렬만. 조건은 S.ui.cf.ivr, 정렬은 S.ui.ivSo {k,d}(없으면 면접 일시순 그대로) */
+const ivCvLab = a => { if(ivqIvDone(a)) return '면접 완료 기록'; const p=ivqCvRec(a); return p?(p.chk?'이력서 확인 완료':ivqSupSt(p)==='req'?'보완 요청 중':'이력서 확인 전'):a.tid?'이력서 미작성':'이력서 없음'; };
+const IV_CV_ORD = ['기존','신규','이력서 확인 전','보완 요청 중','이력서 확인 완료','이력서 미작성','이력서 없음','면접 완료 기록'];
+const ivSlotCf = a => a.mode==='local'?'지역 면접 대기':a.slot?ivDayLab(String(a.slot).slice(0,10)):'시간 없음';
+const ivFldL = v => String(v||'').split(/\s*,\s*/).filter(Boolean);
+const ivrCols = L0 => [{k:'slot',l:'면접 일시',v:ivSlotCf,ord:()=>[...new Set(L0.slice().sort((x,y)=>String(x.slot||'~').localeCompare(String(y.slot||'~'))).map(ivSlotCf))]},
+  {k:'name',l:'이름 · 이력서',v:a=>[a.tid?'기존':'신규',ivCvLab(a)],ord:()=>IV_CV_ORD},{k:'region',l:'지역',v:a=>a.region||''},
+  {k:'field',l:'희망 분야',v:a=>ivFldL(a.field),ord:()=>IV_FIELDS},{k:'score',l:'심사',v:a=>ivAppAvg(a)?'심사함':'심사 전'},{k:'ack',l:'안내 문자',v:a=>a.re?'다시 안내함':a.sent?'안내 문자 보냄':'안내 전',ord:()=>['안내 전','안내 문자 보냄','다시 안내함']}];
+const IVR_SORT = {rid:a=>[ivRounds().findIndex(x=>x.id===a.rid),a.slot||''],slot:a=>[a.mode==='local'?'~':a.slot||'~'],name:a=>[a.name],region:a=>[a.region||'힣',a.name],field:a=>[(i=>i<0?99:i)(IV_FIELDS.indexOf(ivFldL(a.field)[0])),-(+a.years||0)],
+  score:a=>[(ivAppAvg(a)||{avg:-1}).avg],status:a=>[IV_ST.findIndex(x=>x[0]===a.status),a.slot||'']};
+/* 정렬 공용(두 목록): 첫 값만 오름 · 내림, 나머지는 같은 값끼리의 순서. 정렬 안 고르면 원래 순서 */
+function ivSortBy(L,so,K){ const f=so&&K[so.k]; if(!f) return L; const sg=so.d==='desc'?-1:1;
+  return L.map((a,i)=>[a,i]).sort(([a,i],[b,j])=>{ const x=f(a), y=f(b); for(let n=0;n<x.length;n++){ const c=typeof x[n]==='number'&&typeof y[n]==='number'?x[n]-y[n]:String(x[n]).localeCompare(String(y[n]),'ko',{numeric:true}); if(c) return n===0?c*sg:c; } return i-j; }).map(z=>z[0]); }
+/* 머리글 칸 하나: 글자 = 정렬(sk 있을 때), 깔때기 = 거르기(cols 에 그 칸이 있을 때) */
+function ivTh(t,so,k,l,cols,sk,extra){ const c=cols.find(x=>x.k===k), on=so&&so.k===k;
+  return `<th class="${c&&cfOn(t,k)?'cfth-on':''}"${extra||''}${sk?` aria-sort="${on?(so.d==='desc'?'descending':'ascending'):'none'}"`:''}>${sk?`<button class="thsort ${on?'on':''}" data-act="ivsortk" data-t="${t}" data-v="${k}">${l} <span class="thsort-i">${on?(so.d==='desc'?'▼':'▲'):'↕'}</span></button>`:l}${c?cfBtn(t,c):''}</th>`; }
+const ivCfBar = (t,total,shown) => { const R=CF_REG[t], it=R?cfItems(t,R.cols):[]; return it.length?fActive(total,shown,it,t==='ivr'?'ivrcfx':'ivqcfx','명'):''; };
 const ivSendOk = a => a.mode!=='local'&&!!a.slot&&!!mobileOf(a.phone)&&ivqResOk(a)&&!['cancel','done','noshow','pass','hold','fail'].includes(a.status);
 const ivRChip = a => { const R=ivRounds(), i=R.findIndex(x=>x.id===a.rid), x=R[i]; return x?`<span class="ivrc c${i%6}" title="${esc([x.title,x.place,x.from?md(x.from)+' ~ '+(x.to?md(x.to):''):''].filter(Boolean).join(' · '))}">${esc(ivRShort(x))}</span>`:''; };
 const IV_PF = {p1:'new',p2:'time',psup:'sup',pall:'all',pcancel:'cancel',pother:'other',pdone:'ivdone'};
@@ -10272,15 +10292,16 @@ function ivPreSync(){ if(IV_PRE.on||!ivCvOn()||!pfOn()||typeof docsCall!=='funct
     ch=ch.then(()=>docsCall('profiles',{who:part.map(t=>({id:t.id,name:String(t.name||'').replace(/\s/g,''),tel4:digits(t.phone).slice(-4)}))})).then(j=>{ const P=j.profiles||{}; part.forEach(t=>{ const p=P[t.id]; t.cvPre=p&&typeof p==='object'?ivPreOf(p):{at:day}; if(p&&typeof p==='object'){ DOC_PF.map[t.id]=p; n++; } }); }); }
   ch.then(()=>{ if(n) toast(`강사서류 학력 · 경력 ${n}명을 이력서 미리 채우기에 넣었습니다 · 저장 중…`); save(); }).catch(e=>{ console.warn('강사서류 이력 가져오기',e); }); }
 function ivRoundList(B){ if(ivCvOn()) setTimeout(ivPreSync,0); const U=S.ui, r=B.r, all=B.all, on=B.on, cs=on?10:9, rOf=a=>ivFind(a.rid)||r;
-  const L=ivListL(B), sel=U.ivSel||{}, P=L.filter(a=>sel[a.id]), sendable=P.filter(ivSendOk);
+  const L=ivListL(B), sel=U.ivSel||{}, P=L.filter(a=>sel[a.id]), sendable=P.filter(ivSendOk), RC=CF_REG.ivr, th=(k,l,sk)=>ivTh('ivr',U.ivSo,k,l,RC.cols,sk);
   const stSel=a=>`<select data-ivst="${esc(a.id)}" aria-label="${esc(a.name)} 상태">${IV_ST.filter(s=>a.mode==='local'||s[0]!=='wait').map(s=>`<option value="${s[0]}" ${s[0]===a.status?'selected':''}>${s[1]}</option>`).join('')}</select>`;
   return `<div class="stack">
    <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm pri" data-act="ivsmsx" ${sendable.length?'':'disabled'}>안내 문자 엑셀 받기 (${sendable.length}명)</button>${smsBrBtn('ivsms',sendable.length,`안내 문자 보내기 (${sendable.length}명)`)}<button class="btn sm" data-act="ivsent" ${sendable.length?'':'disabled'}>일정 확인 처리</button>${ivCvOn()?smsBrBtn('ivcvreq',P.filter(ivCvNeed).length,`이력서 작성 요청 문자 (${P.filter(ivCvNeed).length}명)`):''}<button class="btn sm" data-act="ivtpl" ${on?'disabled title="안내 문자 문구는 회차마다 따로 있습니다. 회차를 하나 고르면 고칠 수 있습니다"':''}>${U.ivTpl&&!on?'문구 닫기':'문구 수정'}</button><button class="btn sm danger-o" data-act="ivreset" ${P.some(ivResetOk)?'':'disabled'} title="고른 면접 시간을 지우고 강사가 다시 고르게 합니다">일정 초기화 (${P.filter(ivResetOk).length}명)</button><button class="btn sm danger-o" data-act="ivdelsel" ${P.length?'':'disabled'}>선택 삭제 (${P.length}명)</button><span class="small muted" style="margin-left:auto">선택 ${P.length}명 · 안내 문자는 시간을 고른 신청자에게만 갑니다</span></div>
    ${U.ivTpl&&!on?`<div class="ivtpl"><textarea id="iv-sms" rows="7">${esc(ivSmsTpl(r))}</textarea><div class="small muted">넣을 수 있는 말: {이름} {일시} {장소} {주소} {회차} {대학} {접속주소} {담당자} {담당자전화}</div><div class="row" style="gap:6px"><button class="btn sm pri" data-act="ivtplsave">문구 저장</button><button class="btn sm" data-act="ivtpldef">기본 문구로</button></div><div class="ivpv">${esc(L[0]?ivSmsText(L[0],r):ivSmsText({name:'김하늘',slot:''},r))}</div></div>`:''}
-   <div class="tw" style="max-height:560px;overflow:auto"><table class="noenh"><thead><tr><th style="width:30px"><input type="checkbox" data-act="ivselall" ${L.length&&P.length===L.length?'checked':''} aria-label="모두 선택"></th>${on?'<th>회차</th>':''}<th>면접 일시</th><th>이름</th><th>휴대폰</th><th>지역</th><th>희망 분야 · 경력</th><th>심사</th><th>상태</th><th>안내 · 확인</th></tr></thead><tbody>
+   ${ivCfBar('ivr',RC.rows.length,L.length)}
+   <div class="tw" style="max-height:560px;overflow:auto"><table class="noenh"><thead><tr><th style="width:30px"><input type="checkbox" data-act="ivselall" ${L.length&&P.length===L.length?'checked':''} aria-label="모두 선택"></th>${on?th('rid','회차',1):''}${th('slot','면접 일시',1)}${th('name','이름',1)}<th>휴대폰</th>${th('region','지역',1)}${th('field','희망 분야 · 경력',1)}${th('score','심사',1)}${th('status','상태',1)}${th('ack','안내 · 확인',0)}</tr></thead><tbody>
    ${L.length?L.map(a=>`<tr class="${a.status==='cancel'?'muted':''}"><td><input type="checkbox" data-act="ivsel" data-v="${esc(a.id)}" ${sel[a.id]?'checked':''} aria-label="${esc(a.name)} 선택"></td>${on?`<td>${ivRChip(a)}</td>`:''}
      <td class="nowrap">${a.mode==='local'?`<span class="ivp g">${esc(a.lvenue||'지역')} 대기</span>`:!a.slot&&a.status==='chg'?`<span class="ivp bad" title="강사가 변경 요청을 보내 고른 시간을 비웠습니다. 강사가 새 시간을 고르거나 「시간 · 회차 변경」으로 정해 주세요">시간 비움</span>${ivPrevTxt(a)?`<div class="small muted">${esc(ivPrevTxt(a))}</div>`:''}`:esc(ivSlotLab(a.slot)||'-')}${ivSlotChgOk(a)?`<div><button class="btn sm ivslotb ${U.ivSlotEd===a.id?'on':''}" data-act="ivslotx" data-v="${esc(a.id)}" aria-expanded="${U.ivSlotEd===a.id}">시간 · 회차 변경</button></div>`:''}</td><td class="nowrap ivrname" data-act="ivropen" data-v="${esc(a.id)}"><b>${esc(a.name)}</b> ${a.tid?'<span class="ivp g" title="강사 명단에 있는 사람(이름 · 휴대폰 같음)">기존</span>':'<span class="ivp p">신규</span>'}${!['pass','hold','fail','cancel'].includes(a.status)&&ivqIvDone(a)?' <span class="ivp ok" title="강사 명단에 면접 점수가 이미 있습니다. 면접을 다시 보지 않아도 되는지 확인해 주세요">면접 완료 기록</span>':''}${ivDupChip(a)}${ivqResCell(a)}${ivCvNeedChip(a)}<div class="ivqopenh">${U.ivROpen===a.id?'접기 ▴':'이력서 보기 ▾'}</div></td>
-     <td class="mono small">${esc(a.phone||'')}</td><td class="small">${esc(a.region||'')}</td><td class="small">${esc(a.field||'')}${a.years!=null&&a.years!==''?` · ${esc(a.years)}년`:''}</td><td class="nowrap">${(()=>{ const v=ivAppAvg(a); return v?`<b>${v.avg}</b> <span class="small muted">(${v.n}명)</span> `:''; })()}${ivCanScore(rOf(a))&&a.mode!=='local'&&a.status!=='cancel'?`<button class="btn sm" data-act="ivsc" data-v="${esc(a.id)}">${(a.scores||{})[ivJudge()]?'내 심사표':'심사표'}</button>`:''}</td><td>${stSel(a)}</td><td class="small">${ivAckCell(a)}</td></tr>${U.ivSlotEd===a.id?`<tr class="cmprow"><td colspan="${cs}" style="padding:12px 14px;background:var(--sunk)">${ivSlotEdBox(a,rOf(a))}</td></tr>`:''}${U.ivROpen===a.id?`<tr class="cmprow"><td colspan="${cs}" style="padding:10px 12px;background:var(--sunk)">${ivRDetail(a)}</td></tr>`:''}`).join(''):`<tr><td colspan="${cs}" class="muted small">${all.length?'이 조건에 맞는 신청자가 없습니다.':'아직 신청자가 없습니다. 강사 신청 페이지에서 면접 신청을 받으면 여기에 쌓입니다.'}</td></tr>`}
+     <td class="mono small">${esc(a.phone||'')}</td><td class="small">${esc(a.region||'')}</td><td class="small">${esc(a.field||'')}${a.years!=null&&a.years!==''?` · ${esc(a.years)}년`:''}</td><td class="nowrap">${(()=>{ const v=ivAppAvg(a); return v?`<b>${v.avg}</b> <span class="small muted">(${v.n}명)</span> `:''; })()}${ivCanScore(rOf(a))&&a.mode!=='local'&&a.status!=='cancel'?`<button class="btn sm" data-act="ivsc" data-v="${esc(a.id)}">${(a.scores||{})[ivJudge()]?'내 심사표':'심사표'}</button>`:''}</td><td>${stSel(a)}</td><td class="small">${ivAckCell(a)}</td></tr>${U.ivSlotEd===a.id?`<tr class="cmprow"><td colspan="${cs}" style="padding:12px 14px;background:var(--sunk)">${ivSlotEdBox(a,rOf(a))}</td></tr>`:''}${U.ivROpen===a.id?`<tr class="cmprow"><td colspan="${cs}" style="padding:10px 12px;background:var(--sunk)">${ivRDetail(a)}</td></tr>`:''}`).join(''):`<tr><td colspan="${cs}" class="muted small">${RC.rows.length&&!L.length?'머리글 거르기 조건에 맞는 신청자가 없습니다. 위 조건 칩의 ×로 풀 수 있습니다.':all.length?'이 조건에 맞는 신청자가 없습니다.':'아직 신청자가 없습니다. 강사 신청 페이지에서 면접 신청을 받으면 여기에 쌓입니다.'}</td></tr>`}
    </tbody></table></div>
    ${all.some(a=>a.mode==='local')?`<div class="small muted">지역 면접 대기: 천안·아산 밖 시군에서 「지역 연수 때 면접」을 고른 분입니다. 지역 면접 일정이 정해지면 직접 안내해 주세요. (${[...new Set(all.filter(a=>a.mode==='local').map(a=>a.lvenue||'지역'))].map(v=>`${esc(v)} ${all.filter(a=>a.mode==='local'&&(a.lvenue||'지역')===v).length}명`).join(' · ')})</div>`:''}</div>`; }
 function ivSendMark(ids,re){ const iso=new Date().toISOString(), L=[];
@@ -10360,6 +10381,8 @@ function ivAct(a,el){ const U=S.ui;
       ivPut({...x,status:'cancel',note:'다른 회차 중복 신청 정리'},`${x.name} · ${ivRTitle(x.rid)} 신청 취소`); render(); return; }
     case 'ivconf': { const x=ivFind(el.dataset.v); if(!x) return; ivSendMark([x.id]); toast(`${x.name} 일정 확인 처리 · 강사 화면에 참석 여부를 묻는 알림이 뜹니다. 안내 문자도 보내 주세요`); return true; }
     case 'ivsent': { const {L}=ivPick(); ivSendMark(L.map(x=>x.id)); toast(`${L.length}명 일정 확인 처리 · 강사 화면에 참석 여부를 묻는 알림이 뜹니다`); return true; }
+    case 'ivsortk': { const t=el.dataset.t, sk=t==='ivq'?'ivqSo':'ivSo', k=el.dataset.v, cur=S.ui[sk]; S.ui[sk]=cur&&cur.k===k?(cur.d==='asc'?{k,d:'desc'}:null):{k,d:['score','reg'].includes(k)?'desc':'asc'}; return true; }   /* 같은 칸을 세 번 누르면 원래 순서 */
+    case 'ivrcfx': case 'ivqcfx': { const C=S.ui.cf||(S.ui.cf={}); C[a==='ivrcfx'?'ivr':'ivq']={}; return true; }
     case 'ivsmsx': { const {r,L}=ivPick(); if(!L.length) return; ivSmsXlsx(L,r).then(ok=>{ if(ok){ ivSendMark(L.map(x=>x.id)); render(); } }); return false; }
     case 'ivcvreq': case 'ivcvreq1': { const L=a==='ivcvreq1'?[ivFind(el.dataset.v)].filter(Boolean):ivSelL(); ivCvReqSend(L.filter(ivCvNeed)); return true; }
     case 'ivsms': { const {L}=ivPick(); if(!L.length) return; smsBrSend(L.map(x=>({key:'ivsms:'+x.id,name:x.name,phone:mobileOf(x.phone),title:'강사 면접 안내',body:ivSmsText(x,ivFind(x.rid))})),'강사 면접 안내'); return false; }
@@ -10997,24 +11020,20 @@ function ivqActBar(st,P,r,R){ const U=S.ui, n=P.length, PN=P.filter(a=>!a.chk), 
    <span class="ivqselsp"></span>${tpl}<button class="btn sm danger-o" data-act="ivqdelsel">선택 삭제 (${n}명)</button><button class="lnk small" data-act="ivqselx">선택 풀기</button></div>`; }
 function ivqView(stForce){ const U=S.ui, Q=U.ivqf||{}, q=String(U.ivqQ||'').trim(), all=ivRegAll(), st=stForce||(['new','sup','done','all','cancel','other','ivdone'].includes(Q.st)?Q.st:(all.some(a=>ivqBucket(a)==='new')?'new':'all'));
   const stOk=ivqStOk;
-  const L=all.filter(a=>stOk(a,st)).filter(a=>{ const c=a.cv||{};
-    return (!Q.fld||c.main===Q.fld||(c.add||[]).includes(Q.fld))&&(!Q.rg||[c.rg1,c.rg2].join(' ').includes(Q.rg))&&(!Q.area||ivqArea(a).includes(Q.area))&&(!Q.role||(c.role||[]).includes(Q.role))&&(!Q.org||a.org===Q.org)&&(!q||[a.name,a.phone,a.region,a.field,c.aff,c.job].join(' ').includes(q)); })
-    .sort((a,b)=>ivqAtKey(ivqRegAt(b)).localeCompare(ivqAtKey(ivqRegAt(a))));
+  /* 분야 · 역할 · 대학 · 거주 · 출강 지역은 머리글 거르기로(11.382, 예전 드롭다운 5개를 합침). 정렬 S.ui.ivqSo, 없으면 등록일 최근순 */
+  const L0=all.filter(a=>stOk(a,st)).filter(a=>{ const c=a.cv||{}; return !q||[a.name,a.phone,a.region,a.field,c.aff,c.job].join(' ').includes(q); })
+    .sort((a,b)=>ivqAtKey(ivqRegAt(b)).localeCompare(ivqAtKey(ivqRegAt(a)))), QC=ivqCols();
+  CF_REG.ivq={rows:L0,cols:QC,sort:(k,d)=>{ U.ivqSo={k,d}; }}; const L=ivSortBy(cfApply('ivq',L0,QC),U.ivqSo,IVQ_SORT), th=(k,l,sk)=>ivTh('ivq',U.ivqSo,k,l,QC,sk);
   const sel=U.ivqSel||{}, P=L.filter(a=>sel[a.id]&&ivqLive(a)), R=ivRounds(), r=ivqCurR(), sk=ivqSkNow(), PJ=P.filter(a=>ivqSmsJob(a,sk,r).job);
-  const areas=[...new Set(all.flatMap(ivqArea))].sort((a,b)=>a.localeCompare(b,'ko')), rgs=[...new Set(all.map(a=>((a.cv||{}).rg2)||((a.cv||{}).rg1)||'').filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko'));
   const n=k=>all.filter(a=>stOk(a,k)).length, PN=P.filter(a=>!a.chk);
   return `<div class="stack">
    <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><div class="fchips" ${stForce?'style="display:none"':''}>${[['new','확인 전','보완 제출 포함 · 이력서를 보고 등록 확인할 사람'],['sup','보완 요청','강사가 고치는 중'],['done','확인 완료',''],['all','모두','확인 전 + 보완 요청 + 확인 완료'],['cancel','등록 취소',''],['other','타대학 결과 대기','다른 대학에서 면접을 봤다고 한 사람 · 그 대학이 결과를 등록하면 빠짐'],['ivdone','면접 완료 기록','강사 명단에 면접 점수가 있는 사람']].filter(([k])=>!['other','ivdone'].includes(k)||n(k)).map(([k,l,t])=>`${k==='all'?'<span class="fsep" aria-hidden="true"></span>':''}<button class="fchip ${st===k?'on':''} ${k==='new'&&n('new')?'ivqfnew':''}" data-act="ivqfst" data-v="${k}"${t?` title="${t}"`:''}>${l} <em>${n(k)}</em></button>`).join('')}</div>
-    <select data-ivqf="fld" aria-label="분야"><option value="">분야 전체</option>${IV_FIELDS.map(x=>`<option ${Q.fld===x?'selected':''}>${x}</option>`).join('')}</select>
-    <select data-ivqf="role" aria-label="역할"><option value="">역할 전체</option>${['주강사','보조강사'].map(x=>`<option ${Q.role===x?'selected':''}>${x}</option>`).join('')}</select>
-    ${S.adminOrg?'':`<select data-ivqf="org" aria-label="소속 대학"><option value="">대학 전체</option>${IVQ_UNIV().map(x=>`<option value="${x}" ${Q.org===x?'selected':''}>${orgShort(x)}</option>`).join('')}</select>`}
-    <select data-ivqf="rg" aria-label="거주 지역"><option value="">거주 지역 전체</option>${rgs.map(x=>`<option ${Q.rg===x?'selected':''}>${esc(x)}</option>`).join('')}</select>
-    <select data-ivqf="area" aria-label="출강 가능 지역"><option value="">출강 가능 지역 전체</option>${areas.map(x=>`<option value="${esc(x)}" ${Q.area===x?'selected':''}>${esc(x.split(' ').pop())}</option>`).join('')}</select>
     <input id="ivq-q" value="${esc(U.ivqQ||'')}" placeholder="이름 · 휴대폰 · 소속 찾기" style="margin-left:auto;min-width:180px"></div>
    ${ivqActBar(st,P,r,R)}
    ${U.ivqTplOn?`<div class="ivtpl"><div class="row" style="gap:8px;align-items:center"><b class="small">문자 문구 설정</b><select id="ivq-tplk" aria-label="문구 종류">${Object.entries(IVQ_SK).map(([k,[l]])=>`<option value="${k}" ${sk===k?'selected':''}>${l}</option>`).join('')}</select></div><textarea id="ivq-sms" rows="7">${esc(ivqTplK(sk))}</textarea><div class="small muted">넣을 수 있는 말: ${sk==='sup'?'{이름} {보완항목} {사유} {대학} {접속주소} {담당자} {담당자전화}':sk==='rs'?'{이름} {이전시간} {이전회차} {대학} {접속주소} {담당자} {담당자전화}':'{이름} {회차} {신청기간} {대학} {접속주소} {담당자} {담당자전화}'}</div><div class="row" style="gap:6px"><button class="btn sm pri" data-act="ivqtplsave">문구 저장</button><button class="btn sm" data-act="ivqtpldef">기본 문구로</button></div><div class="ivpv">${esc(sk==='rs'?ivqRsText(L.find(ivqIsReset)||{name:'김하늘',reset:{slot:'2027-01-16 10:00'}}):sk==='sup'?ivqSupText(L.find(a=>ivqSupSt(a)==='req')||{name:'김하늘',sup:{items:['photo','edu'],why:'사진이 흐립니다. 학력 기간을 채워 주세요.'}}):ivqSmsText(L[0]||{name:'김하늘'},r))}</div></div>`:''}
    ${!IVQ_HINT&&L.length?'<div class="ivqhint"><span>줄을 누르면 이력서가 펼쳐지고, 그 안에서 「등록 확인」 · 「보완 요청」을 할 수 있습니다.</span><button class="btn sm" data-act="ivqhintx">알겠어요</button></div>':''}
-   <div class="tw" style="max-height:600px;overflow:auto"><table class="noenh ivqlist"><thead><tr><th style="width:30px"><input type="checkbox" data-act="ivqselall" ${L.some(ivqLive)&&L.filter(ivqLive).every(a=>sel[a.id])?'checked':''} aria-label="모두 선택"></th><th>이름</th><th>휴대폰 · 등록일</th><th>분야</th><th>역할 · 학위 · 경력</th><th>거주</th><th>출강 가능 지역</th><th>면접 신청</th><th>안내</th><th>이력서 확인</th></tr></thead><tbody>
+   ${ivCfBar('ivq',L0.length,L.length)}
+   <div class="tw" style="max-height:600px;overflow:auto"><table class="noenh ivqlist"><thead><tr><th style="width:30px"><input type="checkbox" data-act="ivqselall" ${L.some(ivqLive)&&L.filter(ivqLive).every(a=>sel[a.id])?'checked':''} aria-label="모두 선택"></th>${th('name','이름',1)}${th('reg','휴대폰 · 등록일',1)}${th('field','분야',1)}${th('role','역할 · 경력',1)}${th('home','거주',1)}${th('area','출강 지역',0)}${th('iv','면접 신청',1)}${th('msg','안내',0)}${th('chk','이력서 확인',1)}</tr></thead><tbody>
    ${L.length?L.map(a=>{ const c=a.cv||{}, op=U.ivqOpen===a.id, ar=ivqArea(a); return `<tr class="ivqrowc ${a.status==='cancel'?'muted':''} ${op?'on':''}" data-act="ivqopen" data-v="${esc(a.id)}" data-ivqrow="${esc(a.id)}"><td>${ivqLive(a)?`<input type="checkbox" data-act="ivqsel" data-v="${esc(a.id)}" ${sel[a.id]?'checked':''} aria-label="${esc(a.name)} 선택">`:''}</td>
      <td class="nowrap"><b>${esc(a.name)}</b> ${a.tid?'<span class="ivp g" title="강사 명단에 있는 사람(이름 · 휴대폰 같음)">기존</span>':'<span class="ivp p">신규</span>'}${S.adminOrg?'':` <span class="ivqorg">${esc(orgShort(a.org||'')||'-')}</span>`}${ivqOtherTxt(a)}${ivqRsChip(a)}<div class="ivqopenh">${op?'접기 ▴':'이력서 보기 ▾'}</div></td><td class="mono small nowrap">${esc(a.phone||'')}<div class="muted">${esc(String(ivqRegAt(a)).slice(0,10))} 등록</div></td>
      <td class="small"><b>${esc(c.main||'')}</b>${(c.add||[]).length?` · ${esc(c.add.join(', '))}`:''}</td><td class="small">${esc((c.role||[]).join(' · '))}${c.degree?` · ${esc(c.degree)}`:''}${a.years!=null&&a.years!==''?` · ${esc(a.years)}년`:''}</td>
@@ -11023,6 +11042,16 @@ function ivqView(stForce){ const U=S.ui, Q=U.ivqf||{}, q=String(U.ivqQ||'').trim
        ${U.ivqMenu===a.id?`<div class="ivqmenu" role="menu">${Object.entries(IVQ_SK).map(([k,[l]])=>{ const x=ivqSmsJob(a,k,r); return `<button role="menuitem" data-act="ivqtxt1" data-v="${esc(a.id)}" data-k="${k}" ${x.job?'':'disabled'} title="${esc(x.why||'')}">${l}${x.why?`<span>${esc(x.why)}</span>`:''}</button>`; }).join('')}</div>`:''}</div></td>
      <td class="nowrap">${!ivqLive(a)?'<span class="muted small">-</span>':ivqSupSt(a)==='req'?`<span class="ivp sr" title="${esc((a.sup.at||'')+(a.sup.by?' · '+a.sup.by:'')+' · '+(a.sup.items||[]).map(ivqSupLab).join(', '))}">보완 요청 ${esc(ivqMd(a.sup.at))}</span>`:ivqSupSt(a)==='done'?`<span class="ivp sd" title="${esc('보완 제출 '+(a.sup.doneAt||''))}">보완 제출</span> <button class="btn sm" data-act="ivqchk" data-v="${esc(a.id)}">확인</button>`:a.chk?`<span class="ivp ok" title="${esc((a.chk.at||'')+(a.chk.by?' · '+a.chk.by:''))}">확인 ${esc(String(a.chk.at||'').slice(5,10).replace('-','/'))}</span> <button class="lnk small" data-act="ivqunchk" data-v="${esc(a.id)}">취소</button>`:`<span class="ivp w">확인 전</span> <button class="btn sm" data-act="ivqchk" data-v="${esc(a.id)}">확인</button>`}</td></tr>${op?`<tr class="cmprow"><td colspan="10" style="padding:10px 12px;background:var(--sunk)">${ivqDetail(a)}</td></tr>`:''}`; }).join(''):`<tr><td colspan="10" class="muted small">${all.length?'이 조건에 맞는 등록자가 없습니다.':'아직 신규 등록자가 없습니다. 열린 면접 회차가 없을 때 강사 신청 페이지 「면접」에서 등록을 받습니다.'}</td></tr>`}
    </tbody></table></div></div>`; }
+/* 신규 등록자 목록 머리글 거르기 · 정렬 */
+const ivqRgTxt = c => [c.rg1&&c.rg1.replace(/특별자치시|광역시|특별자치도/,''),c.rg2].filter(Boolean).join(' ');
+const ivqCols = () => [{k:'name',l:'이름 · 대학',v:a=>[a.tid?'기존':'신규'].concat(S.adminOrg?[]:[orgShort(a.org||'')||'미지정']),ord:()=>['기존','신규',...IVQ_UNIV().map(orgShort)]},
+  {k:'field',l:'분야',v:a=>{ const c=a.cv||{}; return [c.main,...(c.add||[])].filter(Boolean); },ord:()=>IV_FIELDS},
+  {k:'role',l:'역할 · 학위',v:a=>{ const c=a.cv||{}; return [...(c.role||[]),c.degree].filter(Boolean); },ord:()=>['주강사','보조강사',...IVQ_DEG]},
+  {k:'home',l:'거주',v:a=>ivqRgTxt(a.cv||{})},{k:'area',l:'출강 가능 지역',v:a=>ivqArea(a).map(x=>x.replace(/특별자치시|광역시|특별자치도/,''))},
+  {k:'iv',l:'면접 신청',v:a=>ivqRoundsOf(a).length?'시간 고름':'아직 안 고름'},
+  {k:'msg',l:'안내',v:a=>{ const L=[a.psent?'면접 안내 보냄':'',a.ssent?'보완 안내 보냄':''].filter(Boolean); return L.length?L:['보낸 문자 없음']; }}];
+const IVQ_SORT = {name:a=>[a.name],reg:a=>[ivqAtKey(ivqRegAt(a))],field:a=>[(i=>i<0?99:i)(IV_FIELDS.indexOf((a.cv||{}).main)),a.name],role:a=>[-(+a.years||0),a.name],home:a=>[ivqRgTxt(a.cv||{})||'힣',a.name],
+  iv:a=>[ivqRoundsOf(a).length?0:1,a.name],chk:a=>[['new','sup','done','cancel',''].indexOf(ivqBucket(a)),a.name]};
 const IVQ_PH = {};
 const IVQ_SGI = {};
 function ivqPhotoLoad(id){ if(IVQ_PH[id]!==undefined) return; IVQ_PH[id]=null; if(typeof run!=='function'){ IVQ_PH[id]=''; return; } run('adminIvPhoto',ADMIN_KEY,id).then(d=>{ IVQ_PH[id]=(d&&d.data)||''; IVQ_SGI[id]=(d&&d.sign)||''; render(); }).catch(()=>{ IVQ_PH[id]=''; }); }
@@ -13706,7 +13735,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.381';
+const APP_VER = '11.382';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
