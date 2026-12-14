@@ -94,19 +94,24 @@ function dopsPanel(){ if(!S.ui.dopsOpen||!Array.isArray(S.ui.docsOps)) return ''
    <div class="small muted">강사서류에 등록된 운영현황 시트 ${S.ui.docsOps.length}개 : ${S.ui.docsOps.map(x=>esc(x.label)).join(', ')||'없음'}</div></div>`; }
 function dopsSave(url){ const nm=dopsName(), list=S.ui.docsOps.filter(x=>!dopsHit(x)).map(x=>({label:x.label,id:x.id})); if(url) list.push({label:nm,url});
   toast('저장 중…'); return docsCall('setops',{list}).then(j=>{ S.ui.docsOps=j.ops||[]; S.ui.dopsOpen=false; render(); toast(url?'운영현황 시트를 연결했습니다 (강사서류에도 반영)':'연결을 해제했습니다'); }).catch(e=>toast(e.message)); }
-function seasonBar(sc){
+/* 관리자 머리 「사업 · 시기」 창 안의 조작 (075 admTopPaint) */
+function seasonCtl(){
   const L=S.seasons||[], cur=curSK(), pub=S.season, ny=nextSeason(), yf=(S.yearFiles||{})[String(parseInt(cur,10))];
   const ys=[...new Set(L.map(x=>parseInt(x.k,10)))].sort((a,b)=>b-a);
   const canDel=cur!==pub&&!S.rows.some(r=>rowSeason(r)===cur);
-  return `<div class="seasonbar">${bizSel()}<label class="sb-l" for="seasonSel">시기</label>
+  const tips=['시기마다 학급·학교 링크·접속 승인·프로그램·신청 기간을 따로 관리','「공개 중」 시기만 학교 접속 신청과 강사 신청 화면에 보임','강사 명단은 모든 시기 공통','구글 시트: 연도마다 파일 하나, 같은 연도는 「시기」 열로 구분','학급이 없고 공개 중이 아닌 시기는 삭제 가능'];
+  return `<div class="actx-r">${bizSel()}</div><div class="actx-r"><label class="sb-l" for="seasonSel">시기</label>
    <select id="seasonSel" class="sb-sel" aria-label="관리할 시기">${ys.map(y=>`<optgroup label="${y}년">${L.filter(x=>parseInt(x.k,10)===y).map(x=>`<option value="${esc(x.k)}" ${x.k===cur?'selected':''}>${esc(x.name)}${x.k===pub?' · 공개 중':''}</option>`).join('')}</optgroup>`).join('')}</select>
    ${cur===pub?'<span class="sb-pub" title="학교·강사에게 공개 중">공개 중</span>':''}
    ${noScope()&&bizSM()==='vac'?`${/-(w|s)$/.test(cur)?`<span class="small muted">학기 운영</span><button class="btn sm" data-act="seasonsem" title="이 시기에 학기 운영을 함께 하는지 바꾸기">${semOf(season())?'함께 ('+esc(semOf(season()))+')':'안 함'} ⇄</button>`:''}<button class="btn sm" data-act="seasonadd" title="새 시기 생성">+ 새 시기 생성…</button>`:`<button class="btn sm" data-act="seasonadd" title="다음 시기 생성">+ ${esc(ny.name)} 생성</button>`}
-   ${canDel?(S.ui.sdelAsk?`<button class="btn sm danger" data-act="seasondel2">${esc(season().name)} 삭제</button><button class="btn sm" data-act="seasondel">취소</button>`:'<button class="btn sm" data-act="seasondel" title="학급이 없는 시기만 지울 수 있음">이 시기 삭제…</button>'):''}
-   ${qt(['시기마다 학급·학교 링크·접속 승인·프로그램·신청 기간을 따로 관리','「공개 중」 시기만 학교 접속 신청과 강사 신청 화면에 보임','강사 명단은 모든 시기 공통','구글 시트: 연도마다 파일 하나, 같은 연도는 「시기」 열로 구분','학급이 없고 공개 중이 아닌 시기는 삭제 가능'],'r')}
-   ${dopsBar()}
-   ${sc?scopeBar(true):''}${yf?`<a class="btn sm" href="${esc(yf)}" target="_blank" rel="noopener" style="margin-left:auto">${parseInt(cur,10)}년 시트 열기 ↗</a>`:''}</div>
-   ${noScope()&&bizSM()==='vac'&&S.ui.sAddOpen?seasonAddPanel():''}
+   ${canDel?(S.ui.sdelAsk?`<button class="btn sm danger" data-act="seasondel2">${esc(season().name)} 삭제</button><button class="btn sm" data-act="seasondel">취소</button>`:'<button class="btn sm" data-act="seasondel" title="학급이 없는 시기만 지울 수 있음">이 시기 삭제…</button>'):''}</div>
+   <div class="actx-r">${dopsBar()}</div>${yf?`<div class="actx-r"><a class="btn sm" href="${esc(yf)}" target="_blank" rel="noopener">${parseInt(cur,10)}년 시트 열기 ↗</a></div>`:''}
+   <details class="actx-tip"><summary>알아 두기</summary><ul>${tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`;
+}
+/* 본문 위: 새 시기 패널 · 운영현황 시트 패널 · 공개 중이 아닌 시기를 볼 때 안내 (조작은 머리 창으로 옮김) */
+function seasonBar(sc){
+  const L=S.seasons||[], cur=curSK(), pub=S.season;
+  return `${noScope()&&bizSM()==='vac'&&S.ui.sAddOpen?seasonAddPanel():''}
    ${dopsPanel()}
    ${cur!==pub?`<div class="notice small row lv-warnbox" style="gap:8px;align-items:center;margin:-4px 0 12px;background:#FAEEDA;color:#633806;border-color:#EF9F27"><span><b>지금 ${esc(season().name)}을(를) 보고 있습니다.</b> 이 화면에서 고치면 이 시기에 저장됩니다. 학교·강사에게 공개 중인 시기는 <b>${esc(((L.find(x=>x.k===pub))||{}).name||'-')}</b>입니다.</span>${pub?`<button class="btn sm" data-act="seasonback" data-k="${esc(pub)}">공개 시기로 돌아가기</button>`:''}${S.ui.spubAsk?`<button class="btn sm pri" data-act="seasonpub2">${esc(season().name)} 공개로 바꾸기</button><button class="btn sm" data-act="seasonpub">취소</button>`:`<button class="btn sm" data-act="seasonpub">이 시기를 공개 시기로…</button>`} ${qt(['공개 시기를 바꾸면 학교 접속 신청 화면과 강사 신청 화면이 이 시기로 바뀜','이전 시기 학교 링크는 계속 열림','강사 화면에는 바로 앞 시기의 배정 수업(끝나지 않은 것)도 함께 보임'])}</div>`:''}`;
 }

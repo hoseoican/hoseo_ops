@@ -34,6 +34,7 @@ body.docs-on{overflow:hidden}
     <div class="topin">
       <span class="logo-h" role="img" aria-label="호서대학교"></span><span class="hsep"></span>
       <div class="brand"><b id="brandTitle">초등방과후 프로그램 운영 관리</b><span id="seasonLbl"></span></div>
+      <div class="actx" id="admCtx"></div>
       <div class="savestate" id="saveState" role="status"></div>
       <div class="admwho" id="admWho"></div>
       <div class="tme" id="tMe"></div>
@@ -359,7 +360,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.370';
+const APP_VER = '11.371';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -383,9 +384,17 @@ function afterRender() {
   if (w.dataset.who === who) return;
   w.dataset.who = who;
   const lv = typeof LIB_VER !== 'undefined' ? LIB_VER : '';
-  w.innerHTML = `<span class="muted">${esc(who)}</span><span class="small" style="color:${lv === APP_VER ? 'var(--muted)' : '#c0392b'}" title="${lv === APP_VER ? '화면 코드(App·Lib)가 같은 버전입니다' : 'Lib.html이 예전 버전입니다. Lib.html을 바꾸고 새 버전으로 배포해 주세요'}">${lv === APP_VER ? '버전 ' + APP_VER + (S && S.serverVer ? ' · 서버 ' + esc(S.serverVer) : '') : 'Lib 예전 버전 · 교체 필요'}</span>${S.isMaster ? '' : '<button class="btn sm" id="admPw" type="button">비밀번호 변경</button>'}<button class="btn sm" id="admOut" type="button">로그아웃</button>`;
-  w.querySelector('#admOut').addEventListener('click', ev => { ev.stopPropagation(); adminLogoutGo(); });
-  const pb = w.querySelector('#admPw'); if (pb) pb.addEventListener('click', ev => { ev.stopPropagation(); pwChangeOpen(); });
+  const verOk = lv === APP_VER, ini = esc(String(S.adminName || (S.isMaster ? '총괄' : '관리')).slice(0, 1));
+  /* 계정 단추: 누르면 버전 · 비밀번호 변경 · 로그아웃. 화면 코드 버전이 다르면 빨간 안내는 밖에 그대로 */
+  w.innerHTML = `${verOk ? '' : '<span class="small" style="color:#c0392b" title="Lib.html이 예전 버전입니다. Lib.html을 바꾸고 새 버전으로 배포해 주세요">Lib 예전 버전 · 교체 필요</span>'}<div class="accw"><button class="accb" id="admAcc" type="button" aria-haspopup="menu" aria-expanded="false"><span class="acc-av" aria-hidden="true">${ini}</span><span class="acc-n">${esc(who)}</span><span class="acc-c" aria-hidden="true">▾</span></button>
+    <div class="accm" id="admAccM" role="menu" hidden><div class="accm-v">${verOk ? '버전 ' + APP_VER + (S && S.serverVer ? ' · 서버 ' + esc(S.serverVer) : '') : '화면 코드 버전이 다릅니다'}</div>${S.isMaster ? '' : '<button role="menuitem" id="admPw" type="button">비밀번호 변경</button>'}<button role="menuitem" id="admOut" type="button">로그아웃</button></div></div>`;
+  const ab = w.querySelector('#admAcc'), am = w.querySelector('#admAccM');
+  const accSet = on => { am.hidden = !on; ab.setAttribute('aria-expanded', String(on)); };
+  ab.addEventListener('click', ev => { ev.stopPropagation(); accSet(am.hidden); if (!am.hidden) { const f = am.querySelector('button'); if (f) f.focus(); } });
+  if (!window.__accDoc) { window.__accDoc = 1; document.addEventListener('click', ev => { const m = document.getElementById('admAccM'), b = document.getElementById('admAcc'); if (m && !m.hidden && !ev.target.closest('.accw')) { m.hidden = true; if (b) b.setAttribute('aria-expanded', 'false'); } }); }
+  am.addEventListener('keydown', ev => { if (ev.key === 'Escape') { accSet(false); ab.focus(); } });
+  w.querySelector('#admOut').addEventListener('click', ev => { ev.stopPropagation(); accSet(false); adminLogoutGo(); });
+  const pb = w.querySelector('#admPw'); if (pb) pb.addEventListener('click', ev => { ev.stopPropagation(); accSet(false); pwChangeOpen(); });
 }
 function adminLogoutGo() {
   let n = 0;
@@ -397,6 +406,7 @@ function adminLogoutGo() {
       try { sessionStorage.removeItem(ADM_SS); sessionStorage.removeItem('anc_admdata'); } catch (e) {}
       ADMIN_KEY = '';
       const w = document.getElementById('admWho'); if (w) { w.innerHTML = ''; delete w.dataset.who; }
+      const cx = document.getElementById('admCtx'); if (cx) cx.innerHTML = '';
       document.getElementById('tabs').innerHTML = ''; document.getElementById('seasonLbl').textContent = ''; setSave(''); docsShow(false);
       if (!ADMIN_LINK) { document.getElementById('app').innerHTML = '<div class="notice" style="margin-top:24px">로그아웃했습니다. 운영자 링크로 다시 들어와 주세요.</div>'; return; }
       document.getElementById('app').innerHTML = '<div class="boot">로그아웃했습니다.</div>';

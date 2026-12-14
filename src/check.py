@@ -18,7 +18,7 @@ SETUP = r"""()=>{
   S.inqs={'시험초등학교':[{id:'q1',cat:'sched',rows:['r1'],labels:['늘봄1반 · 시험 뉴스포츠'],text:'문의',coord:'done',want:'1월 13일',orgs:['호서대학교'],st:'new',at:'2026-12-03 10:00:00',by:'박담당',upd:'2026-12-03 10:00:00',seenS:'',msgs:[{who:'school',name:'박담당',text:'문의',at:'2026-12-03 10:00:00'}]}]};
   return true; }"""
 DRAW = r"""(o)=>{ try{ Object.keys(S.ui).forEach(k=>{ if(!['role','view'].includes(k)) delete S.ui[k]; }); Object.assign(S.ui,o); if(o.me) S.me=o.me; render();
-  const n=(document.getElementById('app').textContent||'').trim().length; return n>20?'':'화면이 비어 있음'; }catch(e){ return String(e&&e.stack||e).split('\n').slice(0,2).join(' ← '); } }"""
+  const tx=(document.getElementById('app').textContent||'').trim(), n=tx.length; return n>20||/불러오는 중/.test(tx)?'':'화면이 비어 있음'; }catch(e){ return String(e&&e.stack||e).split('\n').slice(0,2).join(' ← '); } }"""
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg = await b.new_page(viewport={'width': 1300, 'height': 900})

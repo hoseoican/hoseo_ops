@@ -6,13 +6,26 @@
    S.ops 에 두지 않음: ops 는 학교 · 공개 화면에도 내려가서 방 주소가 새어 나감. gjoin 은 관리자만 받는 설정 칸
    선택 · 걸러 보기 = S.ui.gjG(칸) · gjF(안내 전 · 보냄) · gjR(주 · 보조) · gjSel · gjQ */
 const GJ_G = [['sc','학교 수업 강사'],['out','학교밖 수업 강사']];
-const GJ_TPL_DEF = '[충남 1권역 앵커늘봄] {강사명} 강사님, 안녕하세요.\n{시즌} {운영대학} 운영 {구분} 수업 강사 공지방(카카오톡 오픈채팅) 입장 안내드립니다.\n\n■ 입장 주소: {입장주소}\n■ 참여 코드: {참여코드}\n■ 프로필 이름: {프로필이름}\n\n출강 일정, 휴강 · 변경 공지, 서류 안내 등 운영 공지를 이 방에서 드립니다. 꼭 입장해 주세요.\n\n문의. {문의처}';
+const GJ_TPL_OLD = '[충남 1권역 앵커늘봄] {강사명} 강사님, 안녕하세요.\n{시즌} {운영대학} 운영 {구분} 수업 강사 공지방(카카오톡 오픈채팅) 입장 안내드립니다.\n\n■ 입장 주소: {입장주소}\n■ 참여 코드: {참여코드}\n■ 프로필 이름: {프로필이름}\n\n출강 일정, 휴강 · 변경 공지, 서류 안내 등 운영 공지를 이 방에서 드립니다. 꼭 입장해 주세요.\n\n문의. {문의처}';
+const GJ_TPL_DEF = '[충남 1권역 앵커늘봄] {강사명} 강사님, 안녕하세요.\n{시즌} {운영대학} 운영 {구분} 수업 강사 공지방(카카오톡 오픈채팅) 입장 안내드립니다.\n\n■ 입장 주소: {입장주소}\n■ 참여 코드: {참여코드}\n■ 프로필 이름: {프로필이름}\n※ 입장할 때 오픈채팅 프로필 이름을 꼭 본명(위 형식)으로 설정해 주세요. 별명으로 들어오면 강사 확인이 어렵습니다.\n\n출강 일정, 휴강 · 변경 공지, 서류 안내 등 운영 공지를 이 방에서 드립니다. 꼭 입장해 주세요.\n\n문의. {문의처}';
 const GJ_KEYS = ['강사명','시즌','운영대학','구분','입장주소','참여코드','프로필이름','문의처'];
 const gjG = () => S.ui.gjG==='out'?'out':'sc';
+/* i-ONE 「개별메시지/사진 문자발송」(강사서류 「문자 보내기」와 같은 방식): 강사마다 다른 내용을 업로드 양식 하나로 한 번에.
+   학번/교번 칸이 비면 수신자로 안 올라가 8자리 번호를 넣고, 쓰지 않는 개별메시지2~10 칸은 「-」, 문자에 못 쓰는 글자(EUC-KR 밖)는 바꾸거나 뺌 */
+const IND_HEAD = ['학번/교번','이름','연락처','개별메시지1','개별메시지2','개별메시지3','개별메시지4','개별메시지5','개별메시지6','개별메시지7','개별메시지8','개별메시지9','개별메시지10'];
+let KR_SET = null;
+function krSet(){ if(KR_SET) return KR_SET; KR_SET={}; try{ const dec=new TextDecoder('euc-kr'); for(let a=0xA1;a<=0xFE;a++) for(let b=0xA1;b<=0xFE;b++){ const c=dec.decode(new Uint8Array([a,b])); if(c&&c!=='\ufffd') KR_SET[c]=1; } }catch(e){ KR_SET=null; } return KR_SET; }
+function smsSafeKr(t){ const M={'\u2022':'·','\u2027':'·','\u30fb':'·','\u2013':'-','\u2014':'-','\u2212':'-','\u2018':"'",'\u2019':"'",'\u201c':'"','\u201d':'"','\u2026':'...','\u00a0':' ','\u200b':'','\u200c':'','\u200d':'','\ufeff':'','\t':' '}, K=krSet();
+  return String(t||'').replace(/\r\n?/g,'\n').split('').map(c=>{ if(M[c]!=null) return M[c]; const n=c.charCodeAt(0); if(n<128||!K) return c; return K[c]?c:''; }).join(''); }
+function smsIndBook(jobs){ const used={}, sid=()=>{ let v; do{ v=String(10000000+Math.floor(Math.random()*90000000)); }while(used[v]); used[v]=1; return v; };
+  const aoa=[IND_HEAD].concat(jobs.map(j=>{ const r=[sid(),j.name,j.phone,smsSafeKr(j.body)]; while(r.length<IND_HEAD.length) r.push('-'); return r; })), ws=XLSX.utils.aoa_to_sheet(aoa);
+  for(let i=0;i<aoa.length;i++) for(let c=0;c<IND_HEAD.length;c++){ const x=ws[XLSX.utils.encode_cell({r:i,c})]; if(x){ x.t='s'; x.z='@'; } }
+  ws['!cols']=[{wch:10},{wch:10},{wch:14},{wch:60}]; const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Sheet'); return wb; }
+const smsIndOk = jobs => { const big=jobs.filter(j=>smsBytes(j.body)>2000); if(big.length){ toast('2,000바이트를 넘는 문자가 있습니다: '+big.map(j=>j.name).join(', ')+' · 문구를 줄여 주세요'); return false; } return true; };
 const gjSlot = () => curBiz()+':'+curSK()+':'+MY_ORG;
 const gjAll = () => S.gjoin||{};
 const gjCfg = g => ((gjAll().slot||{})[gjSlot()]||{})[g]||{};
-const gjTpl = g => (gjAll().tpl||{})[g]||GJ_TPL_DEF;
+const gjTpl = g => { const t=(gjAll().tpl||{})[g]; return t&&t!==GJ_TPL_OLD?t:GJ_TPL_DEF; };
 /* 이 대학 · 이 시기 · 배치 확정 학급의 강사 (주강사 · 확정된 보조강사) */
 function gjList(g){ const by=new Map(), O=g==='out';
   S.rows.filter(r=>mine(r)&&r.status==='final'&&isOut(r)===O&&rowSeason(r)===curSK()&&rowBiz(r)===curBiz()).forEach(r=>[[r.inst,'주강사'],[r.asstPend?'':r.asst,'보조강사']].forEach(([id,role])=>{
@@ -56,8 +69,13 @@ function gjBody(){ const u=S.ui, g=gjG(), L=gjList(g), c=gjCfg(g), f=u.gjF||'', 
     <label class="f">참여 코드<input id="gj-code" autocomplete="off" spellcheck="false" placeholder="없으면 비워 두세요" value="${esc(c.code||'')}"></label>
     <button class="btn" data-act="gjsave" ${u.gjBusy?'disabled':''}>${gjBtnLab('l:'+g,'저장')}</button></div>
     ${ok?'':`<div class="notice warn small">방 주소를 넣고 저장해야 문자를 보낼 수 있습니다.</div>`}`;
-  const bar=ntBar('',ntEditBtn('gjwords',!!u.gjEd,'문구 수정'),`<button class="btn sm" data-act="gjsheet" ${ok&&P.length?'':'disabled'}>문자 엑셀 받기 (${P.length}명)</button>`,
-    S.adminOrg?'':`<button class="btn sm pri" data-act="gjsend" ${ok&&pn?'':'disabled'}>선택 ${pn}명 문자 보내기</button>`);
+  const dis=ok&&pn?'':'disabled';
+  const more=`<details class="gjmore"><summary class="btn sm">다른 방법</summary><div class="gjmore-m" role="menu">
+     <button role="menuitem" data-act="gjsend" ${dis} title="i-ONE 「메시지전송(문자)」 화면에 1명씩 채웁니다">1명씩 보내기</button>
+     <button role="menuitem" data-act="gjindsheet" ${dis} title="i-ONE 「개별메시지/사진 문자발송」 업로드 양식">개별 문자 엑셀 받기</button>
+     <button role="menuitem" data-act="gjsheet" ${ok&&P.length?'':'disabled'}>문자 엑셀 받기 · ${smsForm()?esc(myOrgS())+' 양식':'기본 양식'}</button>
+     <hr><button role="menuitem" data-act="gjmark" ${P.length?'':'disabled'}>선택 ${P.length}명 보낸 것으로 기록</button></div></details>`;
+  const bar=ntBar('',ntEditBtn('gjwords',!!u.gjEd,'문구 수정'),more,`<button class="btn sm pri" data-act="gjind" ${dis} title="강사마다 다른 내용을 i-ONE 「개별메시지/사진 문자발송」으로 한 번에 보냅니다">선택 ${pn}명 개별 문자 보내기</button>`);
   const n=k=>L.filter(x=>k==='due'?!gjSent(g,x.t.id):k==='sent'?!!gjSent(g,x.t.id):x.roles.has(k)).length;
   const chips=ntChip('gjf','data-v=""',!f,'전체',L.length)+ntChip('gjf','data-v="due"',f==='due','안내 전',n('due'))+ntChip('gjf','data-v="sent"',f==='sent','보냄',n('sent'))
     +'<span class="gjsep" aria-hidden="true"></span>'+ntChip('gjr','data-v="주강사"',rf==='주강사','주강사',n('주강사'))+ntChip('gjr','data-v="보조강사"',rf==='보조강사','보조강사',n('보조강사'));
@@ -80,6 +98,16 @@ function gjBody(){ const u=S.ui, g=gjG(), L=gjList(g), c=gjCfg(g), f=u.gjF||'', 
     <div class="small muted">학교 · 학교밖에 모두 배치된 강사는 두 칸에 모두 나오고, 칸마다 그 방 주소로 따로 받습니다. 다른 대학이 배치한 학급은 넣지 않습니다.</div></div>
    <aside class="gjpv" aria-label="문자 미리 보기"><h3>미리 보기${x0?` · ${esc(x0.t.name)}`:''}</h3><pre>${x0?esc(gjText(x0,g)):'배치 확정된 강사가 생기면 실제 내용으로 보입니다.'}</pre></aside></div></div>`; }
 function gjPicked(g){ return gjList(g).filter(x=>gjOn(g,x)); }
+const gjJobs = g => gjPicked(g).map(x=>({key:`gj:${g}:${x.t.id}`,name:String(x.t.name||'').replace(/\s+/g,''),phone:digits(mobileOf(x.t.phone)),title:'단톡방 입장 안내',body:gjText(x,g)})).filter(j=>/^01\d{8,9}$/.test(j.phone)&&j.body);
+function gjIndSend(){ const g=gjG(), jobs=gjJobs(g); if(!jobs.length){ toast('휴대폰 번호가 있는 받는 사람이 없습니다'); return; } if(!smsIndOk(jobs)) return;
+  if(!SMS_BR.on||!/^0\.([2-9]|\d{2,})\./.test(SMS_BR.ver||'')){ S.ui.smsBrDlg=true; render(); smsBrPing(); if(SMS_BR.on) toast('문자 보내기 스크립트를 0.2.0 이상으로 업데이트해 주세요'); return; }
+  const b64=XLSX.write(smsIndBook(jobs),{bookType:'xlsx',type:'base64',bookSST:true});
+  smsBrPost({type:'hs-sms-send',mode:'ind',req:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),label:`${g==='out'?'학교밖':'학교'} 강사 단톡방 입장 안내`,title:'단톡방 입장 안내',file:b64,fname:`개별문자_단톡방입장_${jobs.length}명.xlsx`,jobs:jobs.map(j=>({key:j.key,name:j.name,phone:j.phone,body:j.body}))});
+  toast(`i-ONE 캠퍼스 개별 문자 화면을 엽니다 · ${jobs.length}명. 미리보기를 확인한 뒤 「전송」을 눌러 주세요`); }
+function gjIndSheet(){ const g=gjG(), jobs=gjJobs(g); if(!jobs.length){ toast('휴대폰 번호가 있는 받는 사람이 없습니다'); return; } if(!smsIndOk(jobs)) return;
+  const out=XLSX.write(smsIndBook(jobs),{bookType:'xlsx',type:'array',bookSST:true}), a=document.createElement('a'), d=kstNow().slice(0,10).replace(/-/g,'');
+  a.href=URL.createObjectURL(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); a.download=`개별문자_단톡방입장_${g==='out'?'학교밖':'학교'}_${jobs.length}명_${d}.xlsx`; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500);
+  toast('i-ONE 「개별메시지/사진 문자발송」에 올린 뒤, 보냈으면 「보낸 것으로 기록」을 눌러 주세요'); }
 async function gjSheet(){ const g=gjG(), P=gjPicked(g), ok=P.filter(x=>mobileOf(x.t.phone)), no=P.filter(x=>!mobileOf(x.t.phone)); if(!ok.length){ toast('휴대폰 번호가 있는 받는 사람이 없습니다'); return; }
   await orgNotesLoad(true); const msg={set textContent(v){ toast(v); }}, nm=`${season().name} ${g==='out'?'학교밖':'학교'} 강사 단톡방 입장 안내 문자 (${ok.length}명)`;
   const mark=()=>{ gjMark(g,ok.map(x=>x.t.id)); render(); };
@@ -88,7 +116,7 @@ async function gjSheet(){ const g=gjG(), P=gjPicked(g), ok=P.filter(x=>mobileOf(
     const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=[14,10,80,8,10,40].map(w=>({wch:w})); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'문자 발송');
     let bad=''; await saveXlsx(wb,nm+'.xlsx',{set textContent(v){ bad=v; toast(v); }}); if(!/못했|취소|쓸 수 없/.test(bad)) mark(); }
   if(no.length) toast(`휴대폰 번호가 없는 강사 ${no.length}명(${no.map(x=>x.t.name).join(', ')})은 빠졌습니다`); }
-function gjAct(a,el){ const u=S.ui, g=gjG();
+function gjAct(a,el){ const u=S.ui, g=gjG(); { const dd=el.closest&&el.closest('details.gjmore'); if(dd) dd.open=false; }
   switch(a){
     case 'gjg': u.gjG=el.dataset.v==='out'?'out':'sc'; u.gjSel={}; u.gjEd=false; u.gjDraft=null; return true;
     case 'gjf': u.gjF=el.dataset.v||''; return true;
@@ -109,4 +137,7 @@ function gjAct(a,el){ const u=S.ui, g=gjG();
     case 'gjsend': { if(!gjUrlOk(gjCfg(g).url)){ toast('방 주소를 먼저 저장해 주세요'); return false; }
       smsBrSend(gjPicked(g).map(x=>({key:`gj:${g}:${x.t.id}`,name:x.t.name,phone:digits(mobileOf(x.t.phone)),title:'단톡방 입장 안내',body:gjText(x,g)})),`${g==='out'?'학교밖':'학교'} 강사 단톡방 입장 안내`); return false; }
     case 'gjsheet': gjSheet(); return false;
+    case 'gjind': if(!gjUrlOk(gjCfg(g).url)){ toast('방 주소를 먼저 저장해 주세요'); return false; } gjIndSend(); return false;
+    case 'gjindsheet': gjIndSheet(); return false;
+    case 'gjmark': { const P=gjPicked(g); if(!P.length) return false; if(!confirm(`선택한 ${P.length}명을 「보냄」으로 기록할까요?\n문자를 실제로 보낸 경우에만 기록해 주세요.`)) return false; gjMark(g,P.map(x=>x.t.id)); toast(`${P.length}명을 보낸 것으로 기록했습니다`); return true; }
   } }

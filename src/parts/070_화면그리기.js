@@ -30,10 +30,10 @@ function render(){ RENDER_EPOCH++; if(S&&S.ui&&S.ui.role==='admin'&&typeof mwLoa
   { const ru=document.getElementById('role-univ'); if(ru) ru.classList.toggle('on',S.ui.role==='univ'); }
   /* 강사 페이지: 로그인 전에는 메뉴를 숨기고 로그인이 화면의 중심 */
   if(S.ui.role==='teacher'&&!S.ui.tAuth) document.getElementById('tabs').innerHTML='';
-  tTopPaint();
+  tTopPaint(); admTopPaint(cur);
   const V={inq:viewInq,univ:viewUniv,join:viewJoin,joinadm:viewJoinAdmin,board:viewBoard,match:viewMatch,iv:viewIv,setup:viewSetup,export:viewExport,stats:viewStats,dev:viewDev,kit:viewKit,cons:viewCons,docs:()=>'',school:viewSchool,teacher:viewTeacher,tmine:viewTeacherMine,tiv:viewTeacherIv,tnotice:viewTeacherNotice};
   if(S.ui.role==='teacher') tBizApply();
-  document.getElementById('seasonLbl').textContent=S.ui.role==='teacher'&&(S.bizInfo||[]).length>1?'호서대학교 · 초등방과후 프로그램':`${season().name} · ${bizTitle()}`;
+  document.getElementById('seasonLbl').textContent=S.ui.role==='teacher'&&(S.bizInfo||[]).length>1?'호서대학교 · 초등방과후 프로그램':S.ui.role==='admin'&&document.getElementById('admCtx')?bizTitle():`${season().name} · ${bizTitle()}`;
   migratePrograms();
   if(S.ui.role==='admin'){ const k0=S.ctxSeason||S.season; S.rows.forEach(r=>{ if(!r.season) r.season=k0; }); }
   const sc=S.ui.role==='admin'&&SCOPED_VIEWS.includes(cur)&&!noScope();
@@ -120,11 +120,12 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.370';
+const LIB_VER = '11.371';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
   /* 평소에는 접어 둠: 「링크 · 미리보기」 한 버튼 */
+  if(!u.qnOpen&&document.getElementById('admCtx')) return '';
   if(!u.qnOpen) return `<div class="qnav qnav2" role="navigation" aria-label="바로가기"><button class="btn sm" data-act="qnopen">링크 · 미리보기 ▾</button><span class="small muted">주강사·보조강사 신청 주소 · 접속 신청 주소 · 학교·대학 담당자 화면 미리보기</span></div>`;
   const bk=curBiz();
   const pub=kind=>{ if(!base) return ''; const bq=bk!=='anchor'?'b='+bk:''; return kind==='t'?base+'?r=teacher'+(bq?'&'+bq:''):kind==='a'?base+'?r=asst'+(bq?'&'+bq:''):base+'?join=1'+(bq?'&'+bq:''); };

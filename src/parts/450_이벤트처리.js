@@ -212,6 +212,7 @@ document.addEventListener('click',async e=>{
     case 'seasonpub': S.ui.spubAsk=!S.ui.spubAsk; break;
     case 'seasonback': seasonGo(el.dataset.k); return;
     case 'qnopen': S.ui.qnOpen=!S.ui.qnOpen; break;
+    case 'ctxopen': S.ui.ctxOpen=!S.ui.ctxOpen; break;
     case 'seasonpub2': S.season=curSK(); S.ui.spubAsk=false; toast(`${season().name}을(를) 학교·강사 공개 시기로 바꿨습니다`); break;
     case 'scope': S.ui.scope=el.dataset.v==='out'?'out':''; S.ui.st=''; S.ui.q=''; S.ui.sel=''; S.ui.mDrawer=''; S.ui.drawer=''; S.ui.asOpen=false; S.ui.afAsk=false; S.ui.spAsk=false; break;
     case 'up-no': S.ui.pending=null; S.ui.mgOpen=''; break;
@@ -884,8 +885,8 @@ document.addEventListener('change',e=>{
   if(t.id==='opstpl'){ const f=t.files[0]; t.value=''; if(f) opsSheetExport(f); return; }
   if(t.id==='foundtpl'){ const f=t.files[0]; t.value=''; if(f) foundExport(f); return; }
   if(t.id==='opsall'){ S.ui.opsAll=t.checked; render(); return; }
-  if(t.id==='seasonSel'){ seasonGo(t.value); return; }
-  if(t.id==='bizSel'){ bizGo(t.value); return; }
+  if(t.id==='seasonSel'){ S.ui.ctxOpen=false; seasonGo(t.value); return; }
+  if(t.id==='bizSel'){ S.ui.ctxOpen=false; bizGo(t.value); return; }
   if(t.id==='oo-org'){ S.ui.orOrg=t.value; render(); return; }
   if(t.id==='up'){ const f=t.files[0]; t.value=''; if(!f) return; f.arrayBuffer().then(b=>{ try{ u.pending=parseUpload(b,f.name,scopeOut()); if(noScope()&&u.pending) u.pending.mixed=true; }catch(err){ toast(err.message); } render(); }); return; }
   if(t.dataset.assel!=null){ (u.asSel=u.asSel||{})[t.dataset.assel]=t.checked; render(); return; }
