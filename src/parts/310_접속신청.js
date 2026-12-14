@@ -25,7 +25,7 @@ const joinMailTpl = () => { const m=S.joinMail||{}; return {subject:m.subject!=n
 const joinUrl = () => (S.webAppUrl||'https://script.google.com/macros/s/(웹앱 주소)/exec')+'?join=1'+(curBiz()!=='anchor'?'&b='+curBiz():'');
 const schoolLinkOf = sch => ((S.schoolLinks||[]).find(x=>x.school===sch)||{}).link||'';
 function joinFill(tpl,q){
-  const ss=season(), m={학교:q.school,담당자:q.name,링크:q.link||schoolLinkOf(q.school)||'(링크 없음)',차수:ss.name,운영담당자:opsWho(),운영연락처:S.ops.phone||'',운영메일:S.ops.email||'',카톡방:kakaoOf(q.out||q.type==='out'||S.rows.some(r=>r.school===q.school&&isOut(r)),ss)};
+  const ss=season(), m={학교:q.school,담당자:q.name,링크:q.link||schoolLinkOf(q.school)||'(링크 없음)',차수:ss.name,운영담당자:sendWho(),운영연락처:sendTel(),운영메일:S.ops.email||'',카톡방:kakaoOf(q.out||q.type==='out'||S.rows.some(r=>r.school===q.school&&isOut(r)),ss)};
   return bizWords(askFix(String(tpl||'').replace(/\{([^{}\s]+)\}/g,(all,k)=>k in m?m[k]:all)));
 }
 const joinSmsTpl = () => S.joinSms!=null ? S.joinSms : JOIN_SMS_DEFAULT;

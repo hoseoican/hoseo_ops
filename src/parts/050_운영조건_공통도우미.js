@@ -398,7 +398,13 @@ const opsWho = () => { const o=S.ops||{}; return [o.name,o.pos].filter(Boolean).
 /* ===== 문자 · 메일 · 엑셀의 문의 줄은 한 모양으로: 「문의. 이름 직위 연락처」 (여러 곳이면 「 / 」로 이음) =====
    askMeP: 지금 운영 담당자(대학 계정은 그 계정) · askOrgP: 앵커늘봄 수업의 운영 대학 담당자 · askRowsP: 수업들의 담당자
    askFix: 문구 안 「문의 …」로 시작하는 줄(문의: / 문의 / 문의.)을 이 모양으로 바꿈. 「문의사항」 같은 말이나 「~주세요」로 끝나는 문장은 그대로 */
-const askMeP = () => { const m=S.adminMe||{}, o=S.ops||{}; return S.adminOrg&&m.name?{name:m.name,pos:m.pos||'',phone:m.phone||''}:{name:o.name||'',pos:o.pos||'',phone:o.phone||((ORG_CONTACTS['호서대학교']||{}).phone)||''}; };
+/* 문의처는 두 가지: 강사 · 기관 화면에 보이는 문의처 = 그 사업 대표 운영 담당자(S.ops, 기준정보 「운영 담당자」),
+   관리자가 보내는 문자 · 메일의 문의 줄 = 보내는 사람(로그인한 관리자 계정의 이름 · 직위 · 내선번호). 내선번호가 없는 호서대 계정 · 총괄 로그인은 대표 담당자.
+   대학 계정은 내선번호가 없어도 그 계정(다른 대학 대표번호가 나가지 않게) */
+const sendMe = () => { const m=S.adminMe||{}; return m.name&&(S.adminOrg||m.phone)?m:null; };
+const sendWho = () => { const p=askMeP(); return [p.name,p.pos].filter(Boolean).join(' '); };   /* 보내는 사람 이름 · 직위 (문자 · 메일 · 양식) */
+const sendTel = () => askMeP().phone||'';
+const askMeP = () => { const m=sendMe()||{}, o=S.ops||{}; return m.name?{name:m.name,pos:m.pos||'',phone:m.phone||''}:{name:o.name||'',pos:o.pos||'',phone:o.phone||((ORG_CONTACTS['호서대학교']||{}).phone)||''}; };
 const askOrgP = g => { if(!g||g==='미지정'||/호서/.test(g)||S.adminOrg) return askMeP(); const a=(S.admins||[]).find(x=>x.org===g&&x.name)||orgPeople(g)[0]; const ph=(ORG_CONTACTS[g]||{}).phone||'';
   return a?{name:a.name,pos:a.pos||'',phone:a.phone||ph}:{name:`${orgShort(g)||g} 담당자`,pos:'',phone:ph}; };
 const askRowsP = rows => { if(S.adminOrg||curBiz()!=='anchor') return [askMeP()]; const gs=[...new Set((rows||[]).map(r=>orgOfRow(r)||'호서대학교'))]; return (gs.length?gs:['호서대학교']).map(askOrgP); };

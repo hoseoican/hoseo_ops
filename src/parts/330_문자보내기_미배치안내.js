@@ -144,8 +144,8 @@ function orgNotesLoad(force){ if(!window.DOCS_API) return Promise.resolve(); if(
 const orgNote = k => (ORGN.map||{})[k+myOrgS()]||null;
 function orgNotePut(k,v){ ORGN.map=ORGN.map||{}; const key=k+myOrgS(); if(v) ORGN.map[key]=v; else delete ORGN.map[key]; return docsCall('note',{items:[{k:'o:'+key,v:v||null}],by:S.adminName||''}); }
 const smsForm = () => { const f=orgNote('f:'); return f&&Array.isArray(f.head)&&f.map?f:null; };
-const smsWho = () => { const m=S.adminMe||{}; return S.adminOrg&&m.name?[myOrgS(),m.name,m.pos].filter(Boolean).join(' '):opsWho(); };
-const smsTel = () => { const m=S.adminMe||{}; return S.adminOrg&&m.phone?m.phone:(S.ops.phone||''); };
+const smsWho = () => { const m=sendMe(); return m?[S.adminOrg?myOrgS():'',m.name,m.pos].filter(Boolean).join(' '):opsWho(); };   /* 보내는 사람(sendMe) · 없으면 대표 운영 담당자 */
+const smsTel = () => { const m=sendMe(); return m&&m.phone?m.phone:(S.ops.phone||''); };
 /* 학번·교번·사번 칸: 호서대 개별 문자 양식은 이 칸이 비면 올라가지 않아, 파일 안에서 겹치지 않는 8자리 숫자를 무작위로 넣음 */
 const sfRid = n => { const s=new Set(); while(s.size<n) s.add(String(10000000+Math.floor(Math.random()*90000000))); return [...s]; };
 const sfMapOf = (f,i) => { const m=f.map[i]||''; return m||(/학번|교번|사번/.test(String(f.head[i]||'').replace(/\s/g,''))?'rid':''); };

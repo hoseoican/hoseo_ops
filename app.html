@@ -2539,7 +2539,13 @@ const opsWho = () => { const o=S.ops||{}; return [o.name,o.pos].filter(Boolean).
 /* ===== 문자 · 메일 · 엑셀의 문의 줄은 한 모양으로: 「문의. 이름 직위 연락처」 (여러 곳이면 「 / 」로 이음) =====
    askMeP: 지금 운영 담당자(대학 계정은 그 계정) · askOrgP: 앵커늘봄 수업의 운영 대학 담당자 · askRowsP: 수업들의 담당자
    askFix: 문구 안 「문의 …」로 시작하는 줄(문의: / 문의 / 문의.)을 이 모양으로 바꿈. 「문의사항」 같은 말이나 「~주세요」로 끝나는 문장은 그대로 */
-const askMeP = () => { const m=S.adminMe||{}, o=S.ops||{}; return S.adminOrg&&m.name?{name:m.name,pos:m.pos||'',phone:m.phone||''}:{name:o.name||'',pos:o.pos||'',phone:o.phone||((ORG_CONTACTS['호서대학교']||{}).phone)||''}; };
+/* 문의처는 두 가지: 강사 · 기관 화면에 보이는 문의처 = 그 사업 대표 운영 담당자(S.ops, 기준정보 「운영 담당자」),
+   관리자가 보내는 문자 · 메일의 문의 줄 = 보내는 사람(로그인한 관리자 계정의 이름 · 직위 · 내선번호). 내선번호가 없는 호서대 계정 · 총괄 로그인은 대표 담당자.
+   대학 계정은 내선번호가 없어도 그 계정(다른 대학 대표번호가 나가지 않게) */
+const sendMe = () => { const m=S.adminMe||{}; return m.name&&(S.adminOrg||m.phone)?m:null; };
+const sendWho = () => { const p=askMeP(); return [p.name,p.pos].filter(Boolean).join(' '); };   /* 보내는 사람 이름 · 직위 (문자 · 메일 · 양식) */
+const sendTel = () => askMeP().phone||'';
+const askMeP = () => { const m=sendMe()||{}, o=S.ops||{}; return m.name?{name:m.name,pos:m.pos||'',phone:m.phone||''}:{name:o.name||'',pos:o.pos||'',phone:o.phone||((ORG_CONTACTS['호서대학교']||{}).phone)||''}; };
 const askOrgP = g => { if(!g||g==='미지정'||/호서/.test(g)||S.adminOrg) return askMeP(); const a=(S.admins||[]).find(x=>x.org===g&&x.name)||orgPeople(g)[0]; const ph=(ORG_CONTACTS[g]||{}).phone||'';
   return a?{name:a.name,pos:a.pos||'',phone:a.phone||ph}:{name:`${orgShort(g)||g} 담당자`,pos:'',phone:ph}; };
 const askRowsP = rows => { if(S.adminOrg||curBiz()!=='anchor') return [askMeP()]; const gs=[...new Set((rows||[]).map(r=>orgOfRow(r)||'호서대학교'))]; return (gs.length?gs:['호서대학교']).map(askOrgP); };
@@ -2938,7 +2944,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.365';
+const LIB_VER = '11.366';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -5992,7 +5998,7 @@ function accountsPanel(fo){ const L=(S.admins||[]).filter(a=>fo?a.org===fo:!a.or
      <label class="f small"><span>내선번호</span><input id="acc-phone" placeholder="예: 041-623-0000" inputmode="tel" autocomplete="off" value=""></label>
      <label class="f small" style="grid-column:span 2"><span>오픈채팅 링크 <span class="muted">강사·학교 문의용</span></span><input id="acc-chat" placeholder="open.kakao.com/o/…" inputmode="url" autocomplete="off" value="${esc((UNIV_CONTACT[fo]||{}).chat||'')}"></label></div>
     <div class="row"><input type="checkbox" id="acc-ops" hidden><button class="btn sm pri" data-act="accadd">계정 생성</button><span class="small muted">만든 뒤 「접속 링크 복사」로 링크를 보내고, 비밀번호는 따로 알려 주세요.</span></div></div></div>`;
-  return `<div class="panel stack"><div class="row" style="gap:6px;align-items:center"><h3>관리자 계정</h3>${nOrg?`<span class="small muted">대학 관리자 ${nOrg}명은 「참여 대학 › 대학별 관리」에서 관리</span>`:''}${qt(['사업(센터)별 관리자는 자기 사업만 관리','로그인: 운영자 링크 → 접속 구분에서 센터 선택 → 이름 → 비밀번호','총괄관리자(지금 계정)는 모든 사업을 바꿔 가며 관리','비밀번호는 서버에만 보관, 화면에 보이지 않음','「운영 담당자 연락처로도」: 그 사업 강사·학교 화면의 문의처(이름·내선번호·오픈채팅)로 넣음'])}</div>
+  return `<div class="panel stack"><div class="row" style="gap:6px;align-items:center"><h3>관리자 계정</h3>${nOrg?`<span class="small muted">대학 관리자 ${nOrg}명은 「참여 대학 › 대학별 관리」에서 관리</span>`:''}${qt(['사업(센터)별 관리자는 자기 사업만 관리','로그인: 운영자 링크 → 접속 구분에서 센터 선택 → 이름 → 비밀번호','총괄관리자(지금 계정)는 모든 사업을 바꿔 가며 관리','비밀번호는 서버에만 보관, 화면에 보이지 않음','「운영 담당자 연락처로도」: 그 사업 강사·학교 화면의 문의처(이름·내선번호·오픈채팅)로 넣음','관리자마다 내선번호를 넣어 두면 그 관리자가 보내는 문자 · 메일의 「문의.」 줄에 그 사람 이름 · 직위 · 내선번호가 들어감'])}</div>
    ${S.adminLinkUrl?`<div class="row small" style="gap:8px;flex-wrap:wrap"><span class="muted">총괄관리자 접속 링크</span><button class="btn sm" data-act="copytext" data-t="${esc(S.adminLinkUrl)}">복사</button><span class="muted">· 관리자별 「접속 링크 복사」는 그 센터·이름이 미리 골라진 링크입니다. 비밀번호는 따로 알려 주세요.</span></div>`:''}
    <div class="tw"><table><thead><tr><th>사업 · 센터</th><th>관리자 이름</th><th>직위</th><th>내선번호</th><th>오픈채팅</th><th>만든 날</th><th></th></tr></thead><tbody>
     ${L.length?L.map(row).join(''):'<tr><td colspan="7" class="muted small">아직 계정이 없습니다.</td></tr>'}
@@ -6089,6 +6095,7 @@ function viewSetupAll(only){
    <div class="stack" style="gap:6px;border-top:1px dashed var(--line);padding-top:10px"><div class="small"><b>사업 소개</b> <span class="muted">강사 · 학교 화면 「문의 안내」에서 사업 이름 아래에 보입니다. 비워 두면 기본 문구를 씁니다.</span></div>
     ${(()=>{ const d=BIZ_INTRO[curBiz()]||{}; return `<div class="fgrid"><label class="f" style="grid-column:span 2">한 줄 소개<input data-ops="bizDesc" value="${esc(S.ops.bizDesc||'')}" placeholder="${esc(d.desc||'예: 충남 초등방과후 프로그램 운영 사업')}"></label><label class="f">운영 형태<input data-ops="bizSolo" value="${esc(S.ops.bizSolo||'')}" placeholder="${esc(d.solo||'예: 호서대 단독')}"></label><label class="f">주관 기관<input data-ops="bizHost" value="${esc(S.ops.bizHost||'')}" placeholder="${esc(d.host||'예: 한국과학창의재단')}"></label></div>`; })()}
     <div class="hb-card hb-c${bzIdx(curBiz())}" style="max-width:640px"><div class="hb-head"><span class="hb-tag">사업</span><b>${esc(bizName())}</b><span class="hb-ctr">미리 보기</span></div>${bizIntroHtml(curBiz(),S.ops)}</div></div>
+   <div class="ivqlock" style="margin:0"><b>문의처는 두 곳에 따로 쓰입니다</b><span>강사 · 기관 화면의 문의처 = 이 대표 운영 담당자. 관리자가 보내는 문자 · 메일의 「문의.」 줄 = 보내는 사람(로그인한 관리자 계정의 이름 · 직위 · 내선번호). 내선번호가 없는 계정이나 총괄 로그인으로 보내면 이 대표 담당자로 나갑니다.${(()=>{ const m=sendMe(); return `<br>지금 로그인으로 보내면: <b>${esc(askTxt([askMeP()]))}</b>${m?'':' (대표 담당자)'}`; })()}</span></div>
    <div class="small">강사 화면 표시: <b>${esc(S.ops.name)}</b>${S.ops.pos?' '+esc(S.ops.pos):''} <span class="muted">(${esc(S.ops.title)})</span>${S.ops.phone?' · '+esc(S.ops.phone):''}</div>
    <div class="stack" style="gap:6px;border-top:1px dashed var(--line);padding-top:10px"><label class="f">강사 사용 매뉴얼 링크 <span class="muted small">(구글 드라이브 공유 링크 등 · 「링크가 있는 모든 사용자」 보기 권한)</span><input id="ops-manual" data-ops="manual" value="${esc(S.ops.manual||'')}" placeholder="구글 드라이브 공유 링크를 붙여 넣으세요" inputmode="url"></label>
     <label class="f">다운로드 링크 <span class="muted small">(선택 · 비워 두면 위 링크로 자동 생성)</span><input id="ops-manualdl" data-ops="manualDl" value="${esc(S.ops.manualDl||'')}" placeholder="따로 받을 파일이 있으면 붙여 넣으세요" inputmode="url"></label>
@@ -7238,7 +7245,7 @@ function resultFill(tpl,sch){
   const ss=season(), c=S.contacts[sch]||{}, link=schoolLinkOf(sch);
   const list=resultRowsOf(sch).map(r=>{ const t=S.instructors.find(x=>x.id===r.inst), a=S.instructors.find(x=>x.id===r.asst), n=classDays(r).length;
     return `· ${clsName(r)} (${rowGrade(r)||''}, ${r.sc.count||r.expected||'-'}명) - ${prog(r.prog).name}\n  ${md(r.start)}~${md(r.end)} ${daysTxt(r.days)} ${hm(r.ts)}~${hm(r.te)} · ${n}회 ${n*r.perDay}차시\n  강사 ${t?`${t.name} ${t.phone||''}`.trim():'미배정'}${a?` · 보조 ${a.name} ${a.phone||''}`.trim():''}`; }).join('\n');
-  const m={학교:sch,담당자:c.name||'',차수:ss.name,학급목록:list,링크:link?`▶ 우리 학교 확인 링크: ${link}`:'',운영담당자:opsWho(),운영연락처:S.ops.phone||'',운영메일:S.ops.email||'',카톡방:kakaoOf(S.rows.some(r=>r.school===sch&&isOut(r)),ss)};
+  const m={학교:sch,담당자:c.name||'',차수:ss.name,학급목록:list,링크:link?`▶ 우리 학교 확인 링크: ${link}`:'',운영담당자:sendWho(),운영연락처:sendTel(),운영메일:S.ops.email||'',카톡방:kakaoOf(S.rows.some(r=>r.school===sch&&isOut(r)),ss)};
   return bizWords(askFix(String(tpl||'').replace(/\{([^{}\s]+)\}/g,(all,k)=>k in m?m[k]:all),askRowsP(resultRowsOf(sch))));
 }
 function resultMailOf(sch){
@@ -7791,7 +7798,7 @@ function msVals(x,st){ const sch=x.school, c=S.contacts[sch]||{}, rs=msLive(x.ro
   const d=x.docs||{}, dd=String(d.date||'').split('-');
   return {기관:shortSch(sch),학교:shortSch(sch),담당자:c.name||'',시즌:season().name,수업목록:cls,강사목록:ins,강사수:d.count||ids.size||'',발송일:dd.length===3?`${+dd[1]}/${+dd[2]}`:String(d.date||''),받는메일:c.email||'',
     요청업무:out?'성범죄 · 아동학대 경력 조회':'강사 계약서 작성, 성범죄 · 아동학대 경력 조회, 강사료 지급 준비',접속링크:schoolLinkOf(sch)||'',
-    운영대학:curBiz()!=='anchor'?`호서대학교 ${bizOf(curBiz()).center||''} ${opsWho()}`.replace(/\s+/g,' ').trim():hs?`호서대 ${opsWho()}`.trim():(orgShort(o)||o),운영연락처:curBiz()!=='anchor'||hs?(S.ops.phone||''):(oc.phone||'')}; }
+    운영대학:curBiz()!=='anchor'?`호서대학교 ${bizOf(curBiz()).center||''} ${sendWho()}`.replace(/\s+/g,' ').trim():hs?`호서대 ${sendWho()}`.trim():(orgShort(o)||o),운영연락처:curBiz()!=='anchor'||hs?(S.ops.phone||''):(oc.phone||'')}; }
 function msFill(tpl,x,st){ const v=msVals(x,st), t0=v.접속링크?String(tpl||''):String(tpl||'').replace(/^[ \t]*\{접속링크\}[ \t]*\n?/m,'');
   const out=t0.replace(/\{([^{}\s]+)\}/g,(all,k)=>k in v?v[k]:all);
   return bizWords(askFix(out.split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n{3,}/g,'\n\n').trim(),askRowsP(msLive(x.rows)))); }
@@ -8091,7 +8098,7 @@ const joinMailTpl = () => { const m=S.joinMail||{}; return {subject:m.subject!=n
 const joinUrl = () => (S.webAppUrl||'https:\/\/script.google.com/macros/s/(웹앱 주소)/exec')+'?join=1'+(curBiz()!=='anchor'?'&b='+curBiz():'');
 const schoolLinkOf = sch => ((S.schoolLinks||[]).find(x=>x.school===sch)||{}).link||'';
 function joinFill(tpl,q){
-  const ss=season(), m={학교:q.school,담당자:q.name,링크:q.link||schoolLinkOf(q.school)||'(링크 없음)',차수:ss.name,운영담당자:opsWho(),운영연락처:S.ops.phone||'',운영메일:S.ops.email||'',카톡방:kakaoOf(q.out||q.type==='out'||S.rows.some(r=>r.school===q.school&&isOut(r)),ss)};
+  const ss=season(), m={학교:q.school,담당자:q.name,링크:q.link||schoolLinkOf(q.school)||'(링크 없음)',차수:ss.name,운영담당자:sendWho(),운영연락처:sendTel(),운영메일:S.ops.email||'',카톡방:kakaoOf(q.out||q.type==='out'||S.rows.some(r=>r.school===q.school&&isOut(r)),ss)};
   return bizWords(askFix(String(tpl||'').replace(/\{([^{}\s]+)\}/g,(all,k)=>k in m?m[k]:all)));
 }
 const joinSmsTpl = () => S.joinSms!=null ? S.joinSms : JOIN_SMS_DEFAULT;
@@ -8543,8 +8550,8 @@ function orgNotesLoad(force){ if(!window.DOCS_API) return Promise.resolve(); if(
 const orgNote = k => (ORGN.map||{})[k+myOrgS()]||null;
 function orgNotePut(k,v){ ORGN.map=ORGN.map||{}; const key=k+myOrgS(); if(v) ORGN.map[key]=v; else delete ORGN.map[key]; return docsCall('note',{items:[{k:'o:'+key,v:v||null}],by:S.adminName||''}); }
 const smsForm = () => { const f=orgNote('f:'); return f&&Array.isArray(f.head)&&f.map?f:null; };
-const smsWho = () => { const m=S.adminMe||{}; return S.adminOrg&&m.name?[myOrgS(),m.name,m.pos].filter(Boolean).join(' '):opsWho(); };
-const smsTel = () => { const m=S.adminMe||{}; return S.adminOrg&&m.phone?m.phone:(S.ops.phone||''); };
+const smsWho = () => { const m=sendMe(); return m?[S.adminOrg?myOrgS():'',m.name,m.pos].filter(Boolean).join(' '):opsWho(); };   /* 보내는 사람(sendMe) · 없으면 대표 운영 담당자 */
+const smsTel = () => { const m=sendMe(); return m&&m.phone?m.phone:(S.ops.phone||''); };
 /* 학번·교번·사번 칸: 호서대 개별 문자 양식은 이 칸이 비면 올라가지 않아, 파일 안에서 겹치지 않는 8자리 숫자를 무작위로 넣음 */
 const sfRid = n => { const s=new Set(); while(s.size<n) s.add(String(10000000+Math.floor(Math.random()*90000000))); return [...s]; };
 const sfMapOf = (f,i) => { const m=f.map[i]||''; return m||(/학번|교번|사번/.test(String(f.head[i]||'').replace(/\s/g,''))?'rid':''); };
@@ -11367,7 +11374,7 @@ function baDlPanel(){ const D=S.ui.baDl; if(!D) return ''; const P=baProgs(), se
 async function baXls(){ const sel=(S.ui.baDl||{}).sel||{}, L=baPool().filter(r=>sel[r.prog]); if(!L.length){ toast('프로그램을 골라 주세요'); return; }
   if(!window.ExcelJS||!ExcelJS.Workbook){ toast('엑셀 도구를 불러오는 중입니다. 잠시 후 다시 눌러 주세요.'); return; }
   const ph=id=>{ const t=id&&S.instructors.find(x=>x.id===id); return t?[t.name||'',t.phone||'']:['','']; }, md=d=>String(d||'').slice(5).replace('-','.');
-  const pn=[...new Set(L.map(r=>(prog(r.prog)||{}).name||''))], org=myOrgS(), cont=[opsWho(),S.ops.phone].filter(Boolean).join(' ');
+  const pn=[...new Set(L.map(r=>(prog(r.prog)||{}).name||''))], org=myOrgS(), cont=[sendWho(),sendTel()].filter(Boolean).join(' ');
   const wb=new ExcelJS.Workbook(), ws=wb.addWorksheet('배치 요청',{properties:{defaultRowHeight:20}});
   ws.columns=[10,8,10,24,12,22,10,13,16,12,15,12,15,22].map(w=>({width:w}));
   const N=14, thin=c=>({style:'thin',color:{argb:c}}), box=c=>({top:thin(c),left:thin(c),bottom:thin(c),right:thin(c)}), fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}}), F='맑은 고딕';
@@ -13157,7 +13164,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.365';
+const APP_VER = '11.366';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
