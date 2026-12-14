@@ -688,6 +688,7 @@ button.ivp{cursor:pointer;font:inherit;font-size:12px;font-weight:700}button.ivp
 .ivrc{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap;cursor:default}.ivrc.c0{background:#e2ecf8;color:#1c58a0}.ivrc.c1{background:#fbe9dc;color:#8a4310}.ivrc.c2{background:#e3f1e6;color:#28703a}.ivrc.c3{background:#ece6f8;color:#5f43a8}.ivrc.c4{background:#f9e1ea;color:#99284f}.ivrc.c5{background:#e6eef0;color:#2f5a66}
 .ivbrk{display:block;font-weight:600;color:#7d5d10}.ivallinfo{display:flex;flex-direction:column;gap:4px;flex:1 1 320px}
 .ivslotbox{display:flex;flex-direction:column;gap:8px}.ivslotb{margin-top:4px;padding:2px 8px;font-size:11px}.ivslotb.on{border-color:var(--accent);color:var(--accent)}
+.ivsl.gone{background:#fbe4da;color:#8a3416;border-color:#e8a98e;text-decoration:none}.ivhl{border:1px dashed #c9b9b9;border-radius:8px;background:#fff;padding:5px 9px;text-align:left;cursor:pointer;font:inherit;font-weight:700;font-size:13px;color:inherit}.ivhl:hover{border-color:var(--accent)}.ivhl.x{background:#f6eded;border-style:solid;border-color:#e8b5bb;color:#a3192b}
 .ivsl.off{background:#eef0f3;color:#9aa1ab;text-decoration:line-through}.ivsl.tk{background:#e1f5ee;color:#085041;border-color:#0f6e56;cursor:default}.ivsl i{font-style:normal;font-size:11px}
 .ivfi{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}.ivfi2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ivfi2 textarea{width:100%;box-sizing:border-box;font:inherit;font-size:13px}
 .ivbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -2944,7 +2945,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.367';
+const LIB_VER = '11.368';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -9612,6 +9613,16 @@ function ivRoundView(){ const U=S.ui, E=U.ivEdit, R=ivRounds();
     <div class="small muted">회차마다 신청 기간과 면접 날짜 · 시간을 정하면 ${IV_STEP}분 칸(면접 ${IV_LEN}분 + 교대 ${IV_STEP-IV_LEN}분)이 만들어지고, 강사는 빈칸 하나를 골라 신청합니다.</div>
     ${R.length?R.map(card).join(''):'<div class="muted">아직 연 회차가 없습니다. 「새 회차」를 눌러 주세요.</div>'}</div>`; }
 function ivRoundNew(){ const d=new Date(); d.setDate(d.getDate()+14); return {kind:'round',id:ivId('ivr'),org:ivMyOrg(),title:'',place:ivMyOrg()===MY_ORG?'호서대학교 KTX캠퍼스':'',from:grToday(),to:'',open:false,fid:(ivForms()[0]||{}).id||'',range:{from:d.toISOString().slice(0,10),to:addDay(d.toISOString().slice(0,10),30),dows:IV_DOWS_DEF.slice(),sp:'10:00-12:00, 13:00-17:00',ex:[]},days:[],off:{},_new:true}; }
+/* 회차 · 일정표에서 시간을 닫거나(칸 · 반나절) 「하루 운영 시간」 · 기간을 바꿔 없어진 시간에 신청한 사람.
+   저장할 때 이 사람들을 일정 초기화(② 면접 시간 선택)로 돌릴지 묻고, 저장 뒤 골라 두어 「다시 선택 안내」 문자를 바로 보내게 함 */
+const IV_GONE_ST = ['applied','sent','ok','chg'];
+function ivGoneApps(E){ if(!E||E._new) return []; const keys=new Set(ivSlots(E).flatMap(x=>x.list.map(s=>s.key))), off=E.off||{};
+  return ivAppsOf(E.id).filter(a=>a.mode!=='local'&&a.slot&&IV_GONE_ST.includes(a.status)&&(!keys.has(a.slot)||off[a.slot])); }
+function ivSaveAskDlg(E){ const ids=S.ui.ivSaveAsk; if(!ids) return ''; const L=ivGoneApps(E).filter(a=>ids.includes(a.id)), bz=!!S.ui.ivSaveBusy;
+  return `<div class="ov ivqov" data-act="ivsaveno"><div class="ivqdm" role="dialog" aria-modal="true" aria-label="닫은 시간의 신청자"><div><b>닫은 시간에 신청한 사람이 ${L.length}명 있습니다</b></div>
+   <div class="tw" style="max-height:260px;overflow:auto"><table class="noenh"><tbody>${L.map(a=>`<tr><td><b>${esc(a.name)}</b></td><td class="nowrap">${esc(ivSlotLab(a.slot))}</td><td class="small muted">${esc(ivSt(a.status)[1])}</td></tr>`).join('')}</tbody></table></div>
+   <div class="small muted">이 사람들의 면접 시간을 비우고(일정 초기화) 「② 면접 시간 선택」으로 돌립니다. 저장 뒤 바로 「다시 선택 안내」 문자를 보낼 수 있게 이 ${L.length}명을 골라 둡니다.</div>
+   <div class="row" style="gap:6px;justify-content:flex-end"><button class="btn" data-act="ivsaveno" ${bz?'disabled':''}>돌아가기</button><button class="btn pri" data-act="ivsavego" ${bz?'disabled':''}>${bz?'저장하는 중…':`${L.length}명 일정 초기화하고 저장`}</button></div></div></div>`; }
 function ivRoundEdit(E){ const F=ivForms(), sl=ivSlots(E), A=ivAppsOf(E.id), taken={}; A.forEach(a=>{ if(a.slot&&a.status!=='cancel') taken[a.slot]=a; });
   const n=sl.reduce((k,x)=>k+x.list.filter(s=>!(E.off||{})[s.key]).length,0);
   return `<div class="panel stack"><div class="row between"><h3>${E._new?'새 회차':'회차 수정'}</h3><button class="btn sm" data-act="ivedx">닫기</button></div>
@@ -9635,8 +9646,13 @@ function ivRoundEdit(E){ const F=ivForms(), sl=ivSlots(E), A=ivAppsOf(E.id), tak
    ${(()=>{ if(!sl.length) return '<div class="small muted">기간과 시간을 넣으면 일정표가 보입니다.</div>'; const U=S.ui, pv=sl.find(x=>x.d===U.ivPvD)||sl[0], openN=x=>x.list.filter(s=>!(E.off||{})[s.key]).length;
      return `<div class="ivsec"><div><b>일정표 미리보기</b> <span class="small muted">면접일 ${sl.length}일 · 열린 칸 ${n}개 · 날짜를 고르면 그날 칸이 보이고, 칸을 누르면 닫기/열기</span></div>
       <div class="ivdcs">${sl.map(x=>{ const k=x.list.filter(s=>taken[s.key]).length; return `<button class="ivdc ${x.d===pv.d?'on':''}" data-act="ivpvd" data-v="${esc(x.d)}"><b>${esc(ivDayLab(x.d).replace(/\(.\)/,''))}</b><i>${DOWS[dowOf(x.d)]} · ${openN(x)}${k?` · 신청 ${k}`:''}</i></button>`; }).join('')}</div>
-      <div class="ivdayg"><div class="ivdl">${esc(ivDayLab(pv.d))}</div><div>${pv.list.map(s=>{ const off=(E.off||{})[s.key], a=taken[s.key]; return `<button class="ivsl ${a?'tk':off?'off':''}" data-act="ivoff" data-v="${esc(s.key)}" ${a?`disabled title="${esc(a.name)} 신청"`:''}>${s.t}${a?`<i>${esc(a.name)}</i>`:''}</button>`; }).join('')}</div></div></div>`; })()}
-   <div class="row" style="gap:6px"><button class="btn pri" data-act="ivsave">저장</button><button class="btn" data-act="ivedx">취소</button>${E._new?'':`<button class="btn danger" data-act="ivrdel" style="margin-left:auto" ${A.length?'disabled title="신청자가 있는 회차는 지울 수 없습니다"':''}>회차 지우기</button>`}</div></div>`; }
+      ${(()=>{ const off=E.off||{}, gone=ivGoneApps(E).filter(a=>a.slot.slice(0,10)===pv.d&&!pv.list.some(s=>s.key===a.slot));
+        const cell=s=>{ const o=off[s.key], a=taken[s.key]; return `<button class="ivsl ${a&&o?'gone':a?'tk':o?'off':''}" data-act="ivoff" data-v="${esc(s.key)}" title="${a?esc(a.name)+(o?' · 닫힌 시간(저장할 때 일정 초기화)':' 신청 · 누르면 이 시간을 닫음'):o?'닫힘 · 누르면 다시 열림':'누르면 닫힘'}">${s.t}${a?`<i>${esc(a.name)}${o?' · 닫힘':''}</i>`:''}</button>`; };
+        return ['오전','오후'].map(h=>{ const L=pv.list.filter(s=>ivHalf(s.t)===h); if(!L.length) return ''; const allOff=L.every(s=>off[s.key]);
+          return `<div class="ivdayg"><button class="ivdl ivhl ${allOff?'x':''}" data-act="ivoffh" data-v="${esc(pv.d+'|'+h)}" title="누르면 ${esc(ivDayLab(pv.d))} ${h} 전체를 ${allOff?'다시 엽니다':'닫습니다'}" aria-pressed="${allOff}">${esc(ivDayLab(pv.d))} ${h}${allOff?' · 닫힘':''}</button><div>${L.map(cell).join('')}</div></div>`; }).join('')
+          +(gone.length?`<div class="ivdayg"><div class="ivdl small">없어진 시간</div><div>${gone.map(a=>`<span class="ivsl gone" title="「하루 운영 시간」 · 기간을 바꿔 일정표에서 빠진 시간입니다. 저장할 때 일정 초기화">${esc(a.slot.slice(11))}<i>${esc(a.name)}</i></span>`).join('')}</div></div>`:'')
+          +`<div class="small muted">칸이나 「오전 · 오후」 이름을 누르면 닫기 / 열기. 모든 날의 오전 · 오후는 위 「하루 운영 시간」(따로 넣는 날은 그 날 시간)을 고칩니다. 주황 = 닫혔거나 없어진 시간에 신청한 사람(저장할 때 일정 초기화)</div>`; })()}</div>`; })()}
+   <div class="row" style="gap:6px"><button class="btn pri" data-act="ivsave">저장</button><button class="btn" data-act="ivedx">취소</button>${E._new?'':`<button class="btn danger" data-act="ivrdel" style="margin-left:auto">회차 지우기</button>`}</div>${ivSaveAskDlg(E)}</div>`; }
 
 /* 심사표 양식 */
 function ivFormView(){ const U=S.ui, E=U.ivFEdit, F=ivForms();
@@ -9811,7 +9827,13 @@ function ivAct(a,el){ const U=S.ui;
     case 'ivexx': { const E=U.ivEdit; if(!E||!E.range) return; E.range.ex=(E.range.ex||[]).filter(d=>d!==el.dataset.v); return true; }
     case 'ivpvd': U.ivPvD=el.dataset.v; return true;
     case 'ivoff': { const E=U.ivEdit; if(!E) return; const k=el.dataset.v, o={...(E.off||{})}; if(o[k]) delete o[k]; else o[k]=1; E.off=o; return true; }
+    case 'ivoffh': { const E=U.ivEdit; if(!E) return; const [d,h]=String(el.dataset.v).split('|'), day=ivSlots(E).find(x=>x.d===d); if(!day) return; const L=day.list.filter(s=>ivHalf(s.t)===h), o={...(E.off||{})}, all=L.every(s=>o[s.key]);
+      L.forEach(s=>{ if(all) delete o[s.key]; else o[s.key]=1; }); E.off=o; return true; }
+    case 'ivsaveno': if(U.ivSaveBusy) return; U.ivSaveAsk=null; return true;
+    case 'ivsavego': { const E=U.ivEdit, ids=U.ivSaveAsk; if(!E||!ids||U.ivSaveBusy) return; const L=ivGoneApps(E).filter(a=>ids.includes(a.id));
+      const o=JSON.parse(JSON.stringify(E)); delete o._new; ivPut(o,'회차를 저장했습니다'); U.ivSaveAsk=null; U.ivEdit=null; U.ivTab='apps'; if(L.length) ivResetRun(L); return true; }
     case 'ivsave': { const E=U.ivEdit; if(!E) return; if(!String(E.title||'').trim()){ toast('회차 이름을 적어 주세요'); return; } if(!ivDays(E).length){ toast('면접 진행 기간(또는 날짜)과 시간을 넣어 주세요'); return; } if(E.range&&E.range.from&&E.range.to&&E.range.to<E.range.from){ toast('면접 종료일이 시작일보다 빠릅니다'); return; } if(E.from&&E.to&&E.to<E.from){ toast('신청 마감이 시작보다 빠릅니다'); return; }
+      const G=ivGoneApps(E); if(G.length){ U.ivSaveAsk=G.map(a=>a.id); return true; }
       const o=JSON.parse(JSON.stringify(E)); delete o._new; ivPut(o,'회차를 저장했습니다'); U.ivEdit=null; return true; }
     case 'ivrdel': { const E=U.ivEdit; if(!E) return; const A=ivAppsOf(E.id);
       if(!A.length){ if(!confirm(`「${E.title||'이 회차'}」를 지울까요?`)) return; ivDel([E.id],'회차를 지웠습니다'); U.ivEdit=null; return true; }
@@ -13165,7 +13187,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.367';
+const APP_VER = '11.368';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
