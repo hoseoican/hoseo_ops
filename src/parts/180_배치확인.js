@@ -140,20 +140,15 @@ function viewTeacher(){
   const sN=stars.filter(id=>all.some(j=>j.r.id===id)).length;
   const flow=`<ol class="tflow" aria-label="신청 진행 단계">
     <li class="on"><div><b><span class="tno">1</span>수업 선택 · 신청</b><span>${canApplyNow()?`지금 신청할 수 있는 수업 ${can}개${all.length!==can?` · 모집 중 ${all.length}개`:''}`:`${applyState().st==='before'?'신청 기간 전':'신청 마감'} · 모집 수업 ${all.length}개`}</span></div></li>
-    <li><button data-act="tgo" data-v="tmine"><b><span class="tno">2</span>결과 기다리는 중</b><span>${waiting}개 · 내 신청 보기 ›</span></button></li>
-    <li><button data-act="tgo" data-v="tmine"><b><span class="tno">3</span>배정 확정 · 수업 일정</b><span>${assigned.length}개 · 일정 보기 ›</span></button></li></ol>`;
-  if(!all.length) return `<div class="stack tpage ${tMulti()?bzCls(curBiz()):''}">${tHead(t)}${tAckBanner(t)}${tBizTabs(t)}${tIvBanner(t)}${tOffBanner(t)}${flow}${tProgLine()}${tTrainBanner(t)}${tTrxBox(t)}
-   <div class="panel stack"><b>지금 모집 중인 수업이 없습니다.</b>${applied.length||assigned.length?'<div><button class="btn sm" data-act="tgo" data-v="tmine">내 신청 · 일정 보기</button></div>':''}</div></div>`;
-  return `<div class="stack tpage ${tMulti()?bzCls(curBiz()):''}">
-   ${tHead(t)}
-   ${tAckBanner(t)}
-   ${tBizTabs(t)}
-   ${flow}${tProgLine()}
+    <li><button data-act="tgo" data-v="tmine" data-sub="sched"><b><span class="tno">2</span>결과 기다리는 중</b><span>${waiting}개 · 마이페이지에서 보기 ›</span></button></li>
+    <li><button data-act="tgo" data-v="tmine" data-sub="sched"><b><span class="tno">3</span>배정 확정 · 수업 일정</b><span>${assigned.length}개 · 마이페이지에서 보기 ›</span></button></li></ol>`;
+  const pg=`stack tpage ${tMulti()?bzCls(curBiz()):''}${tSwap('teacher')}`;
+  if(!all.length) return `<div class="${pg}">${tTodo(t)}${flow}${tApplyBanner()}
+   <div class="panel stack"><b>지금 모집 중인 수업이 없습니다.</b>${applied.length||assigned.length?'<div><button class="btn sm" data-act="tgo" data-v="tmine" data-sub="sched">내 신청 · 일정 보기</button></div>':''}</div></div>`;
+  return `<div class="${pg}">
+   ${tTodo(t)}
+   ${flow}
    ${tApplyBanner()}
-   ${tDocsNotice(false)}
-   ${tTrainBanner(t)}${tTrxBox(t)}
-   ${tIvBanner(t)}${tOffBanner(t)}
-   <div class="hintbar">ⓘ <b>신청 방법</b> · 「자세히 · 신청」 → 수업일 확인 체크 → 「신청」 ${qt(['학교 이름을 눌러도 수업 정보가 열림','수업일에 모두 참여할 수 있어야 신청 가능','결과는 「내 신청 · 일정」에서 확인'])}</div>
    <div class="panel tbar2" aria-label="수업 찾기 조건">
     <div class="tb-search"><input id="tq" type="search" value="${esc(f.q)}" placeholder="학교 이름, 프로그램, 지역, 운영 대학 검색" autocomplete="off" aria-label="검색">${act.length?`<button class="btn sm" data-act="tfreset" title="보는 조건(필터)만 지웁니다">필터 해제 (${act.length})</button>`:''}</div>
     ${(()=>{ const b2=all.filter(j=>tMatch(j,{...f,need:''}));
@@ -179,7 +174,6 @@ function viewTeacher(){
      ${sN?`<div class="cbar"><span>관심 수업 <b>${sN}</b>개</span><button class="btn sm pri" data-act="tcompare">나란히 비교하기</button><button class="btn sm" data-act="tflag" data-k="starOnly">${f.starOnly?'모든 수업 보기':'관심 수업만 보기'}</button><button class="btn sm" data-act="tstarclear">비우기</button></div>`
        :all.length?'':''}
     </section>
-   ${tHelp(true)}
   </div>`;
 }
 /* 같은 학교에 같은 프로그램 학급이 여럿이면 학급 이름을 함께 보여 줍니다 */
@@ -361,8 +355,10 @@ function viewTeacherMine(){
   const mineAssigned=tLive().filter(r=>(fi(r)===t.id||fa(r)===t.id)&&r.status!=='cancel');
   const myD=r=>fa(r)===t.id&&fi(r)!==t.id?aDaysOf(r):classDays(r), myDays=new Set(mineAssigned.flatMap(myD));
   const appState=r=> fi(r)===t.id?['배정됨','lv-ok']:fi(r)?['미배치','muted']:r.status==='recruit'?['검토 중','lv-info']:['모집 마감','muted'];
-  return `<div class="stack">
-   ${tHead(t)}
+  const sub=tMySub(), top=`<div class="stack tpage">${tMyTabs(t)}<div class="stack tpane${tSwap('tmine:'+sub)}">`;
+  if(sub==='info') return `${top}${tMyInfo(t)}</div></div>`;
+  return `${top}
+   ${tMulti()?'<p class="small muted tmy-note">모든 사업의 신청 · 일정을 함께 보여 줍니다.</p>':''}
    ${tAckBanner(t)}
    ${(()=>{const al=mineAssigned.filter(r=>fi(r)===t.id).flatMap(r=>(r.offLog||[]).filter(x=>r.sc.off.includes(x.d)).map(x=>({r,x}))), un=al.filter(o=>!o.x.tSeen);return al.length?`<div class="notice ${un.length?'bad':''} stack" style="gap:6px"><b>학교 휴강 알림 ${al.length}건${un.length?` · 확인 전 ${un.length}건`:''}</b>${al.map(({r,x})=>`<div class="row small" style="gap:8px"><span><b>${md(x.d)}(${DOWS[dowOf(x.d)]})</b> ${esc(shortSch(r.school))} ${esc(prog(r.prog).name)} 휴강${x.why?' · '+esc(x.why):''} <span class="muted">${esc(String(x.at||'').slice(0,16))} 알림</span></span>${x.tSeen?'<span class="lv-ok">확인함</span>':`<button class="btn sm pri" data-act="toffseen" data-id="${r.id}" data-d="${x.d}">확인했습니다</button>`}</div>`).join('')}<div class="small muted">휴강일에는 수업이 없습니다. 「확인했습니다」를 누르면 운영기관에 확인 여부가 전달됩니다.</div></div>`:''})()}
    ${tRoleA()?'':`<div class="panel"><div class="row between"><h3>내 신청 현황 ${applied.length}개</h3><button class="btn sm" data-act="tgo" data-v="teacher">수업 더 찾기</button></div><div class="tw" style="margin-top:10px"><table><thead><tr><th>학교 · 학급</th><th>프로그램</th><th>일정</th><th>결과</th><th></th></tr></thead><tbody>
@@ -371,8 +367,7 @@ function viewTeacherMine(){
      return `<div class="panel"><h3>보조강사 신청 ${A.length}개</h3><div class="tw" style="margin-top:10px"><table><thead><tr><th>학교 · 학급</th><th>프로그램</th><th>일정</th><th>결과</th><th></th></tr></thead><tbody>${A.map(r=>{ const [x,c]=s(r); return `<tr class="bzrow ${bzCls(rowBiz(r))}"><td>${tBizChip(r)}${tOrgTag(r)} ${esc(shortSch(r.school))} · ${esc(clsName(r))}</td><td>${esc(prog(r.prog).name)}</td><td class="small">${daysTxt(r.days)} <span class="mono">${hm(r.ts)}</span> · ${asRng(r)} · ${aDaysOf(r).length}회</td><td class="${c}">${x}</td><td class="nowrap"><button class="btn sm" data-act="tdetail" data-id="${r.id}">자세히</button>${r.aOpen&&fa(r)!==t.id?(canAsstNow()?` <button class="btn sm" data-act="aunapply" data-id="${r.id}">신청 취소</button>`:`<div class="small lv-warn" style="margin-top:4px">신청 기간이 끝나 직접 취소할 수 없습니다. 취소하려면 ${esc(orgAsk(r))}에게 직접 연락해 주세요.</div>`):''}</td></tr>`; }).join('')}</tbody></table></div></div>`; })()}
    <div class="panel"><h3>내 수업 일정 (${mineAssigned.length}학급 · ${myDays.size}일)</h3><div class="tw" style="margin-top:10px"><table><thead><tr><th>학교 · 학급</th><th>요일 · 시간</th><th>수업일</th><th>학교 연락</th><th>상태</th><th></th></tr></thead><tbody>
     ${mineAssigned.map(r=>`<tr class="click bzrow ${bzCls(rowBiz(r))}" data-act="tdetail" data-id="${r.id}"><td>${tBizChip(r)}${tOrgTag(r)} ${fi(r)===t.id?'<span class="chip ok">주강사</span>':'<span class="chip info">보조강사</span>'} ${r.prevSeason?`<span class="chip">${esc(r.seasonName||'')}</span> `:''}<button class="lnk" data-act="tdetail" data-id="${r.id}">${esc(shortSch(r.school))} · ${esc(clsName(r))}</button><div class="small muted">${esc(prog(r.prog).name)}</div></td><td class="nowrap">${daysTxt(r.days)} <span class="mono">${hm(r.ts)}~${hm(r.te)}</span></td><td class="small">${byMonth(myD(r))}${fa(r)===t.id&&fi(r)!==t.id?'<div class="small lv-info">보조강사'+(aDaysPart(r)?' · 참여 '+aDaysOf(r).length+'회':'')+'</div>':''}${(r.offLog||[]).filter(x=>r.sc.off.includes(x.d)).length?`<div class="lv-crit" style="margin-top:3px">휴강: ${(r.offLog||[]).filter(x=>r.sc.off.includes(x.d)).map(x=>`${md(x.d)}(${DOWS[dowOf(x.d)]})${x.why?' '+esc(x.why):''}`).join(', ')}</div>`:''}${notesHtml(r,true)}</td><td class="small">${teacherContact(r)}</td><td>${r.status==='final'?stPill('final'):'<span class="small muted">배치 확정 전</span>'}${ackLive(r)?`<div style="margin-top:6px">${tAckBtns(r,t,true)}</div>`:''}${fi(r)===t.id&&r.status==='final'?`<div style="margin-top:6px"><button class="btn sm danger-o" data-act="tcxopen" data-id="${r.id}" data-open="1">배정 취소…</button></div>`:''}</td><td><button class="btn sm" data-act="tdetail" data-id="${r.id}">수업 정보</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">배정된 수업이 없습니다.</td></tr>'}</tbody></table></div></div>
-   ${tHelp(true)}
-  </div>`;
+  </div></div>`;
 }
 function goView(v){ location.hash=v; }
 

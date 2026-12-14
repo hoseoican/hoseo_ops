@@ -1497,6 +1497,49 @@ img.trxv-doc{max-width:100%;height:auto;display:block}iframe.trxv-doc{width:100%
 .ivqselg{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;padding-left:8px;border-left:1px solid rgba(255,255,255,.25)}.ivqselsp{flex:1}
 td.ivrname{cursor:pointer}td.ivrname:hover{background:var(--tint,#fbf3f3)}
 .ivrinst{display:flex;flex-direction:column;gap:8px}.ivrinst-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px 16px}
+
+/* ───── 강사 포털 틀 (11.369): 머리 계정 · 사업 선택 · 지금 할 일 · 공지사항 · 마이페이지 ───── */
+.tme{display:flex;align-items:center;gap:8px;margin-left:auto;min-width:0}.tme:empty{display:none}
+.tme-av{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:14px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent-ink)}
+.tme-n{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;font-size:14px}.tme-n b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:16em}
+.tme .btn{min-height:36px}.tme-b{display:inline-grid;place-items:center;min-width:36px;padding-inline:8px}
+.tbizbar{border-top:1px solid var(--line);background:var(--surface)}.tbizbar[hidden]{display:none}
+.tbizbar .wrap{padding-block:10px}
+.tbizbar .tbiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.tbizbar .tbiz button{min-width:0;min-height:52px;padding:8px 14px;transition:transform 140ms cubic-bezier(.23,1,.32,1),border-color 160ms ease,background-color 160ms ease}
+.tbizbar .tbiz button b{overflow-wrap:anywhere}
+.tbizbar .tbiz button:active,.tdo .btn:active,.tnl .btn:active,.tmyt button:active,.tmyc .btn:active,.tflow button:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.tbizbar .tbiz button:hover{border-color:var(--accent-2)}}
+@media (max-width:620px){.tbizbar .wrap{padding-block:8px}.tbizbar .tbiz{display:flex;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:2px}.tbizbar .tbiz button{flex:0 0 auto;width:min(72%,260px);min-height:48px;padding:6px 12px;scroll-snap-align:start}.tbizbar .tbiz button b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.tme-n .ex,.tme-n .pill,.tme-n .ivp{display:none}
+ header.top:has(.tbizbar:not([hidden])){position:static}}
+@media (max-width:480px){body[data-mode="teacher"] nav.tabs a{padding-inline:10px}}
+.tin{animation:tin 200ms cubic-bezier(.23,1,.32,1) both}
+@keyframes tin{from{opacity:0;transform:translateY(4px)}}
+.ttag{display:inline-block;flex:none;font-size:12px;font-weight:700;line-height:1.4;border-radius:6px;padding:2px 8px;white-space:nowrap;background:var(--sunk);color:var(--muted)}
+.ttag.crit{background:#f8dfe2;color:#8f1a28}.ttag.warn{background:#f6ecd0;color:#6e5010}.ttag.ok{background:#dcefe1;color:#1f5e34}.ttag.info{background:#e2ecf6;color:#1b4f86}
+.tdo{background:var(--surface);border:1px solid #ecdcb4;border-radius:14px;padding:4px 16px}
+.tdo h2{font-size:15px;margin:12px 0 4px;color:#6e5010;display:flex;align-items:center;gap:6px}
+.tdo-n{min-width:20px;height:20px;border-radius:10px;padding:0 6px;display:inline-grid;place-items:center;font-size:12px;background:#6e5010;color:#fff}
+.tdo-r{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #f4ecd8;flex-wrap:wrap}
+.tdo-r p{flex:1 1 300px;margin:0;min-width:0;overflow-wrap:anywhere}.tdo-b{display:flex;gap:6px;flex-wrap:wrap}
+.tnl{padding:4px 18px}.tnl-r{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--line)}.tnl-r:first-child{border-top:0}
+.tnl-dot{width:8px;height:8px;border-radius:50%;margin-top:8px;flex:none;border:1px solid var(--line)}.tnl-dot.on{background:var(--focus);border-color:var(--focus)}
+.tnl-m{flex:1;min-width:0}.tnl-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tnl-h h3{font-size:15px;margin:0}
+.tnl-m p{margin:4px 0 0;color:color-mix(in srgb,var(--fg) 82%,var(--muted));overflow-wrap:anywhere}.tnl-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tsr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tmyt{display:inline-flex;align-self:flex-start;gap:2px;background:color-mix(in srgb,var(--fg) 7%,var(--bg));border-radius:12px;padding:4px;max-width:100%;overflow-x:auto}
+.tmyt button{min-height:40px;padding:0 16px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:inherit;font-weight:600;cursor:pointer;white-space:nowrap;transition:transform 140ms cubic-bezier(.23,1,.32,1),background-color 160ms ease,color 160ms ease}
+@media (hover:hover) and (pointer:fine){.tmyt button:not(.on):hover{color:var(--fg);background:color-mix(in srgb,var(--surface) 55%,transparent)}}
+@media (pointer:coarse){.tme .btn{min-height:44px}.tme-b{min-width:44px}}
+.tmyt button.on{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.tmyt-n{min-width:18px;height:18px;border-radius:9px;padding:0 5px;display:inline-grid;place-items:center;font-size:11px;background:var(--accent);color:var(--on-accent);margin-left:2px}
+.tmy-note{margin:0}
+.tmyg{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;align-items:start}
+.tmyc h3{font-size:16px;margin:0 0 8px}
+.tmydl{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px 12px;margin:0}.tmydl dt{color:var(--muted)}.tmydl dd{margin:0;overflow-wrap:anywhere}
+.tmyr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}.tmyr:first-of-type{border-top:0}
+.tmyr>div{flex:1 1 200px;display:flex;flex-direction:column;gap:2px;min-width:0}.tmyr>div span{font-size:13px;color:var(--muted)}
+.tivh h2{margin:0}.tivh p{margin:4px 0 0}
 </style>
 
 <header class="top">
