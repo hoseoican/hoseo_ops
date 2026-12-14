@@ -290,7 +290,19 @@ function ivRDetail0(a){ const p=ivqCvRec(a); if(p) return ivqDetail(p);
   if(!t) return `<div class="ivqlock"><b>이력서 미등록</b><span>신규 강사 등록(이력서) 없이 면접 시간만 신청한 분입니다. 신청 때 적은 정보: ${esc([a.region,a.field,a.years!=null&&a.years!==''?a.years+'년':''].filter(Boolean).join(' · ')||'-')}</span><span>강사 신청 페이지 「면접」의 「이미 신청했어요 · 신청 확인」으로 들어와 강사 정보를 입력하도록 안내해 주세요. 같은 이름 · 휴대폰으로 내면 이 신청에 이력서가 연결됩니다.</span></div>`;
   const kv=(k,v)=>v?`<div><span class="muted">${k}</span> ${esc(v)}</div>`:'';
   return `<div class="ivrinst"><div class="small"><b>기존 강사</b> <span class="muted">강사 명단에 있는 분이라 이력서 확인 없이 면접을 진행합니다</span></div>
-   <div class="ivrinst-g small">${kv('소속',t.org||t.univ||'')}${kv('구분',t.kind||'')}${kv('분야',[].concat(t.fields||t.field||[]).join(', '))}${kv('경력',t.years!=null&&t.years!==''?t.years+'년':'')}${kv('지역',t.region||a.region||'')}${kv('연락처',a.phone||t.phone||'')}</div></div>`; }
+   <div class="ivrinst-g small">${kv('소속',t.org||t.univ||'')}${kv('구분',t.kind||'')}${kv('분야',[].concat(t.fields||t.field||[]).join(', '))}${kv('경력',t.years!=null&&t.years!==''?t.years+'년':'')}${kv('지역',t.region||a.region||'')}${kv('연락처',a.phone||t.phone||'')}</div>${ivInstCvBox(t)}</div>`; }
+/* 기존 강사 이력서: ① 강사 명단에 옮겨 둔 이력서(t.cv, 면접 합격 때 서버가 옮김) → 같은 이력서 모양 · 인쇄 ② 없으면 강사서류에 등록한 학력 · 경력(호서대 계정, docsCall profiles) ③ 둘 다 없으면 없음 안내 */
+const ivInstCvApp = t => t&&t.cv&&Object.keys(t.cv).length?{id:'inst:'+t.id,pid:t.id,name:t.name,phone:t.phone||'',email:t.email||'',cv:t.cv}:null;
+function ivInstCvBox(t){ const x=ivInstCvApp(t);
+  if(x){ ivqPhotoLoad(t.id); const ph=IVQ_PH[t.id]; return `<div class="ivrcv"><div class="row" style="gap:6px;align-items:center;margin:8px 0"><b class="small">등록된 이력서</b><span class="small muted">강사 명단에 저장된 이력서</span><button class="btn sm pri" data-act="ivqprint" data-v="${esc(x.id)}">이력서 보기 · 인쇄</button></div>${ivqCvHtml(x,false,ph||'',IVQ_SGI[t.id]||'')}</div>`; }
+  if(!pfOn()) return `<div class="small muted" style="margin-top:6px">강사 명단에 저장된 이력서가 없습니다.</div>`;
+  docProfLoad([t.id]); const P=pfOf(t), head='<b class="small">강사서류 이력</b> <span class="small muted">강사서류에 등록한 학력 · 경력</span>';
+  if(P===undefined||(P===null&&DOC_PF.busy)) return `<div class="ivrcv small" style="margin-top:8px">${head}<div class="muted">불러오는 중…</div></div>`;
+  if(P===null) return `<div class="ivrcv small" style="margin-top:8px">${head}<div class="muted">강사서류에서 불러오지 못했습니다. ${esc(DOC_PF.err||'')}</div></div>`;
+  if(!P) return `<div class="small muted" style="margin-top:8px">강사 명단 · 강사서류 모두 등록된 이력서가 없습니다.</div>`;
+  const txt=o=>o&&typeof o==='object'?Object.values(o).filter(v=>typeof v==='string'||typeof v==='number').map(String).filter(Boolean).join(' · '):String(o||''),
+    tb=(lab,L)=>`<tr><th>${lab}</th><td>${(L||[]).length?(L||[]).map(o=>`<div>${esc(txt(o))}</div>`).join(''):'<span class="muted">-</span>'}</td></tr>`;
+  return `<div class="ivrcv small" style="margin-top:8px">${head}<table class="ivqcv-t" style="margin-top:4px">${P.birth?`<tr><th>생년월일</th><td>${esc(P.birth)}</td></tr>`:''}${tb('학력',P.edu)}${tb('경력',P.career)}${P.cert||P.certs||P.lic?tb('자격증',P.cert||P.certs||P.lic):''}</table></div>`; }
 function ivRoundList(B){ const U=S.ui, r=B.r, all=B.all, on=B.on, cs=on?10:9, rOf=a=>ivFind(a.rid)||r;
   const L=ivListL(B), sel=U.ivSel||{}, P=L.filter(a=>sel[a.id]), sendable=P.filter(ivSendOk);
   const stSel=a=>`<select data-ivst="${esc(a.id)}" aria-label="${esc(a.name)} 상태">${IV_ST.filter(s=>a.mode==='local'||s[0]!=='wait').map(s=>`<option value="${s[0]}" ${s[0]===a.status?'selected':''}>${s[1]}</option>`).join('')}</select>`;
