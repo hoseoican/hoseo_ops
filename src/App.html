@@ -309,7 +309,7 @@ function showAdminLogin(pwSet, after, bizL) {
     ${master ? '' : (b && b.admins.length ? `<label class="f">관리자<select id="adm-name">${b.admins.map(n => `<option ${n === pickN ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : '<div class="notice small">이 사업의 관리자 계정이 아직 없습니다. 총괄 관리자가 「기준정보 → 관리자 계정」에서 만들어 주세요.</div>')}
     <input type="text" name="username" value="${master ? '총괄 관리자' : (b ? b.center : '')}" autocomplete="username" hidden>
     <label class="f">비밀번호<input type="password" id="adm-pw" autocomplete="${master && !pwSet ? 'new-password' : 'current-password'}" required></label>
-    ${master ? '' : '<div class="notice small" style="margin:0">처음 접속하시면 비밀번호는 <b>담당자 연락처 뒷번호 4자리</b>입니다. 들어간 뒤 새 비밀번호로 바꿔 주세요.</div>'}
+    ${master ? '' : '<div class="notice small" style="margin:0">처음 접속하시면 총괄 관리자에게 받은 <b>최초 비밀번호</b>로 들어간 뒤, 앞으로 쓸 비밀번호로 바꿔 주세요.</div>'}
     ${master && !pwSet ? '<div class="small muted">처음 접속입니다. 총괄 관리자 비밀번호(8자 이상)를 정해 주세요.</div><label class="f">비밀번호 한 번 더<input type="password" id="adm-pw2" autocomplete="new-password" required></label>' : ''}
     <button class="btn pri" type="submit" ${!master && !(b && b.admins.length) ? 'disabled' : ''}>${master && !pwSet ? '비밀번호 정하고 들어가기' : '들어가기'}</button>
     <div class="small lv-crit" id="adm-msg" role="alert"></div>
@@ -360,7 +360,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.373';
+const APP_VER = '11.374';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
