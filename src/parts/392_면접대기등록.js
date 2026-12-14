@@ -137,7 +137,7 @@ async function ivqCvFile(file,edit){ const P=ivpS(); P.cvBusy=true; P.cvMsg=null
   try{ const RR=await ivqRR(), r=await RR.read(file); P.cvBusy=false;
     if(!r.ok){ P.cvMsg={err:r.err}; render(); return; }
     const f=ivqF(), F=r.fields||{}, put={};
-    if(!edit){ if(F.name) put.name=F.name; if(F.phone) put.phone=F.phone; }
+    if(!edit&&!ivqTM()){ if(F.name) put.name=F.name; if(F.phone) put.phone=F.phone; }   /* 로그인한 강사는 이름 · 휴대폰을 로그인 것 그대로 */
     if(F.email) put.email=F.email; const b=ivqBirth(F.birth); if(b) put.birth=b; if(F.addr){ put.addr=F.addr; const g=ivqAddrRg(F.addr); if(g.rg1){ put.rg1=g.rg1; if(g.rg2) put.rg2=g.rg2; } }
     if(F.intro) put.intro=F.intro.slice(0,500); if(F.cdesc) put.cdesc=F.cdesc.slice(0,500);
     const none=[]; ['edu','career','cert'].forEach(k=>{ if(!(F[k]||[]).length) return; if(IVQ_NO[k]&&ivqNoneRows(F[k])){ none.push(k); return; } const L=F[k].slice(0,3); while(L.length<3) L.push({}); put[k]=L; });
