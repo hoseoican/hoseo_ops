@@ -1720,6 +1720,8 @@ button.bchip{cursor:pointer;transition:transform 140ms var(--ez),border-color 16
 @media (max-width:860px){.lwrap,.lwrap.fold{grid-template-columns:minmax(0,1fr)}.lwrap .lmenu{max-height:none;position:static}.lmenu.lrail{flex-direction:row;justify-content:flex-start;padding:6px 10px}.lrail-t,.lmenu.lrail .sbd{writing-mode:horizontal-tb}.lmenu.lrail .sbd{width:auto;padding:0 7px}}
 
 #app [data-act][tabindex]:focus-visible,#app .tw[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+
+.ivqcvway{margin:4px 0 4px;padding-left:20px;display:grid;gap:2px}.ivqcvway li::marker{font-weight:700;color:var(--accent)}
 </style>
 
 <style>
@@ -3173,7 +3175,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.386';
+const LIB_VER = '11.387';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -10793,9 +10795,9 @@ function ivqFormPv(){ if(!ivpS().formPv) return '';
    <div class="row" style="justify-content:flex-end;gap:6px"><button class="btn" data-act="ivqformpvx">닫기</button><a class="btn pri" href="${IVQ_FORM_URL()}" download="신규강사_이력서_양식.hwp" target="_blank" rel="noopener">양식 내려받기 (.hwp)</a></div></div></div>`; }
 function ivqCvBox(edit){ const P=ivpS(), m=P.cvMsg;
   return `<div class="ivqcvup"><div class="ivqcvup-r"><span class="ivqcvup-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span>
-   <div style="flex:1;min-width:200px"><b>이력서 파일이 있으면 먼저 올려 주세요</b><div class="small muted">사전에 작성한 지정 이력서 양식(한글 .hwp · .hwpx)을 올리면 칸을 자동으로 채웁니다.</div></div>
+   <div style="flex:1;min-width:200px"><b>아래 두 방법 중 하나만 하시면 됩니다</b><ol class="ivqcvway small"><li><b>아래 칸에 바로 입력</b> · 파일 없이 이 화면에서 입력합니다.</li><li><b>지정 양식 파일 올리기</b> · 지정 이력서 양식(한글 .hwp · .hwpx)에 미리 작성해 둔 파일이 있으면 올려 주세요. 아래 칸이 자동으로 채워집니다.</li></ol><div class="small muted">파일을 올린 경우에도 양식에 없는 항목(소속 대학 · 강사 역할 · 분야 · 출강 가능 지역 · 자차 · 최종 학위)은 아래에서 골라 주세요.</div></div>
    <label class="btn sm pri" for="ivq-cvfile">${P.cvBusy?'읽는 중…':'이력서 파일 올리기'}</label><input type="file" id="ivq-cvfile" accept=".hwp,.hwpx" hidden ${P.cvBusy?'disabled':''}></div>
-   <div class="ivqcvnote"><span><b>지정 양식만 올릴 수 있습니다.</b> 다른 이력서 양식 · PDF · 워드 · 사진 파일은 올릴 수 없으니, 아래 양식을 내려받아 작성해 주세요.</span><span class="row" style="gap:6px;flex-wrap:nowrap"><button type="button" class="btn sm" data-act="ivqformpv">양식 미리보기</button><a class="btn sm" href="${IVQ_FORM_URL()}" download="신규강사_이력서_양식.hwp" target="_blank" rel="noopener">양식 내려받기 (.hwp)</a></span></div>
+   <div class="ivqcvnote"><span><b>지정 양식만 올릴 수 있습니다.</b> 다른 이력서 양식 · PDF · 워드 · 사진 파일은 올릴 수 없습니다. 파일이 없으면 양식을 내려받지 말고 아래 칸에 바로 입력해 주세요.</span><span class="row" style="gap:6px;flex-wrap:nowrap"><button type="button" class="btn sm" data-act="ivqformpv">양식 미리보기</button><a class="btn sm" href="${IVQ_FORM_URL()}" download="신규강사_이력서_양식.hwp" target="_blank" rel="noopener">양식 내려받기 (.hwp)</a></span></div>
    ${m&&m.err?`<div class="ivqcvmsg bad"><b>${esc(m.err)}</b></div>`:m?`<div class="ivqcvmsg"><b>이력서에서 ${m.n}개 항목을 채웠습니다.</b> 노란 칸이 파일에서 읽은 내용입니다. 맞는지 확인하고 고칠 곳은 고쳐 주세요.<div class="small" style="margin-top:2px">읽지 못한 항목 · ${esc(m.miss.join(', '))} → 아래에서 직접 입력해 주세요</div></div>`:''}</div>`; }
 const ivqSec = (i,sub) => `<div class="ivqsec" id="ivq-s${i}"><span class="ivqno">${i+1}</span>${IVQ_SECS[i]}${sub?`<span class="ivqsub">${sub}</span>`:''}${ivqSupChip(i)}</div>`;
 /* 기존 강사 이력서 작성 머리말: 면접 시간을 이미 골랐는지에 따라 안내 */
@@ -13801,7 +13803,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.386';
+const APP_VER = '11.387';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
