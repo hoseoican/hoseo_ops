@@ -211,8 +211,9 @@ function viewMatch(){
     else if(cur==='confirm'){ o.desc='확정하면 강사 화면에 배치 결과가 공개됩니다.'; o.acts=btn('afask',S.ui.afAsk?'확정 창 닫기':`${ready}학급 배치 확정…`,true,!ready); o.body=(S.ui.afAsk?afPanel():'')+(ready?MT(afReady()):done()); }
     else if(cur==='school'){ o.title='기관 안내 · 확인'; o.desc='단계를 마칠 때마다 기관(학교 · 학교밖 센터)에 문자 · 메일로 안내하고, 기관이 링크에서 「확인했습니다」를 눌렀는지 봅니다. 강사 배치 안내 전에 배치 결과를 기관 화면에 공개해 주세요.'; o.acts=btn('spask',S.ui.spAsk?'공개 창 닫기':`${nSp}학급 기관 화면에 공개…`,!!nSp,!nSp); o.body=(S.ui.spAsk?spPanel():'')+msStageBody(); }
     else if(cur==='docs'){ o.desc='수업이 끝난 학급마다 주강사가 낸 서류를 체크합니다. 미제출 1건마다 강사 평가 「서류 제출」에서 1점씩 빠집니다.'; const ck=u.cdTab||'chk'; o.body=`<div class="ssub" style="margin-bottom:12px">${[['chk','서류 제출 체크'],['pp','사전 · 사후 짝짓기']].map(([k,l])=>`<button class="${ck===k?'on':''}" data-act="cdtab" data-v="${k}">${l}</button>`).join('')}</div>`+(ck==='pp'?svPanel():cdPanel(fin)); }
-    else if(cur==='teacher'){ const tk=u.tsTab||'placed'; o.title='강사 안내 · 확인'; o.desc='배치된 강사에게 배치 안내를, 신청했지만 배치되지 않은 강사에게 결과 안내를 보냅니다. 강사가 강사 페이지에서 「확인했습니다」를 눌렀는지 봅니다.';
-      o.body=`<div class="ssub">${[['placed',`배치 안내 ${instSmsList().length}명`],['none',`미배치 안내 ${nsList('main').filter(x=>!x.wait).length}명`]].map(([k,l])=>`<button class="${tk===k?'on':''}" data-act="tstab" data-v="${k}">${l}</button>`).join('')}</div>`+(tk==='none'?nsPanel('main',true):instSmsBody('main')); }
+    else if(cur==='teacher'){ const tk=u.tsTab||'placed'; o.title='강사 안내 · 확인'; o.desc=`배치된 강사에게 배치 안내를, 신청했지만 배치되지 않은 강사에게 결과 안내를${S.adminOrg?'':', 운영 공지 단톡방 입장 안내를'} 보냅니다. 강사가 강사 페이지에서 「확인했습니다」를 눌렀는지 봅니다.`;
+      const gjN=S.adminOrg?0:new Set([...gjList('sc'),...gjList('out')].map(x=>x.t.id)).size;
+      o.body=`<div class="ssub">${[['placed',`배치 안내 ${instSmsList().length}명`],['none',`미배치 안내 ${nsList('main').filter(x=>!x.wait).length}명`],...(S.adminOrg?[]:[['gjoin',`단톡방 입장 안내 ${gjN}명`]])].map(([k,l])=>`<button class="${tk===k?'on':''}" data-act="tstab" data-v="${k}">${l}</button>`).join('')}</div>`+(tk==='none'?nsPanel('main',true):tk==='gjoin'&&!S.adminOrg?gjBody():instSmsBody('main')); }
   } else {
     const AP=(f,view)=>asPanel({embed:true,f,view});
     if(cur==='all'){ o.title='보조강사 전체'; o.desc='배치 확정된 학급 중 보조강사를 두는 학급을 관리합니다. 필요한 학급만 골라 모집합니다.'; o.body=AP(null,null); }

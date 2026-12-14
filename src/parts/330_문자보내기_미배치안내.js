@@ -11,6 +11,7 @@ function smsSentMark(key,at){ const t=(at?new Date(at):new Date()), st=`${t.getM
   S.smsSent={...(S.smsSent||{}),[key]:st};
   if(key.startsWith('alarm:')){ const m=key.match(/^alarm:(\d):(.+)$/); if(m){ alMark(m[2],+m[1],'문자'); try{ save(); }catch(_){} } }
   { const m=key.match(/^ms:(fix|place|docs):(.+)$/); if(m) msMarkOne(m[1],m[2],'sms'); }
+  { const m=key.match(/^gj:(sc|out):(.+)$/); if(m) gjMark(m[1],[m[2]],st); }
   { const m=key.match(/^(inst|ackre):(main|asst):(.+)$/); if(m){ const x=instSmsList(m[2]==='asst'?'asst':undefined).find(y=>y.t.id===m[3]); if(x) ackMark(x.t.id,x.items.map(i=>i.r),m[1]==='ackre',m[1]==='inst'); } }
   if(key.startsWith('ivsms:')&&typeof ivSendMark==='function') ivSendMark([key.slice(6)]);
   if(key.startsWith('join:')){ const id=key.slice(5), q=joinReqs().find(x=>x.id===id); if(q) q.smsAt=st; if(typeof window.joinSmsMark==='function') window.joinSmsMark(id); }

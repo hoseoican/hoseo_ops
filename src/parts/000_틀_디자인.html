@@ -1540,6 +1540,26 @@ td.ivrname{cursor:pointer}td.ivrname:hover{background:var(--tint,#fbf3f3)}
 .tmyr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}.tmyr:first-of-type{border-top:0}
 .tmyr>div{flex:1 1 200px;display:flex;flex-direction:column;gap:2px;min-width:0}.tmyr>div span{font-size:13px;color:var(--muted)}
 .tivh h2{margin:0}.tivh p{margin:4px 0 0}
+
+/* ───── 단톡방 입장 안내 (11.370) ───── */
+.gjw{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.gjcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.gjc{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:56px;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--surface);color:inherit;font:inherit;cursor:pointer;transition:transform 140ms cubic-bezier(.23,1,.32,1),border-color 160ms ease,background-color 160ms ease}
+.gjc b{font-size:15px}.gjc span{font-size:12.5px;color:var(--muted)}
+.gjc.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--surface))}.gjc.on b{color:var(--accent-ink)}
+.gjc:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.gjc:not(.on):hover{border-color:var(--accent-2)}}
+.gjg{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+@media (max-width:980px){.gjg{grid-template-columns:minmax(0,1fr)}}
+.gjlk{display:grid;grid-template-columns:minmax(0,1fr) 160px auto;gap:10px;align-items:end;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:color-mix(in srgb,var(--sunk) 60%,var(--surface))}
+.gjlk .f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600}.gjlk input{min-width:0}
+@media (max-width:620px){.gjlk{grid-template-columns:minmax(0,1fr)}}
+.gjsep{width:1px;align-self:stretch;background:var(--line);margin:0 4px}
+.gjr{font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 7px}.gjr.m{background:#e3f0e6;color:#1f5e34}.gjr.a{background:#e2ecf6;color:#1b4f86}
+.gjalso{font-size:11.5px;font-weight:600;background:#f6ecd0;color:#6e5010;border-radius:6px;padding:1px 6px}
+.gjpv{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;position:sticky;top:120px}
+.gjpv h3{font-size:14px;margin:0 0 8px}.gjpv pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sunk);border-radius:10px;padding:12px;margin:0;font-family:inherit;font-size:13px;line-height:1.6}
+@media (max-width:980px){.gjpv{position:static}}
 </style>
 
 <header class="top">
