@@ -1484,7 +1484,7 @@ if(EMBED) document.documentElement.classList.add('embed');
   function sweep(){ var L=document.querySelectorAll('input:not([data-af])'); for(var i=0;i<L.length;i++){ L[i].setAttribute('data-af',''); off(L[i]); } }
   try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
   sweep(); })();
-var APP_VERSION = '2026.12.11-2';
+var APP_VERSION = '2026.12.14-1';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -2466,7 +2466,7 @@ async function subsMail(pid, rid, btn){
   var lab=btn.textContent; btn.disabled=true; btn.textContent='ZIP 만드는 중…';
   try{
     var q=Object.assign({}, p, { date:r.date||today(), schools:[r.school], programs:r.prog||p.programs });
-    var zip=new JSZip(), warns=[]; await addPersonFiles(zip, q, r.school, '', warns);
+    var zip=new JSZip(), warns=[]; await addPersonFiles(zip, q, r.school, '', warns); zipLostTell();
     var buf=await (await zip.generateAsync({type:'blob', compression:'DEFLATE'})).arrayBuffer();
     var picked=[{ name:p.name, role:p.role||'주강사', classes:[{ program:r.prog||p.programs||'', field:'', start:r.from||'', end:r.to||r.from||'' }].filter(function(cl){ return cl.program; }), person:q }];
     var sv=subVals(p, r), tp=subTpl(), subj=subFill(tp.subject, sv), body=subFill(tp.body, sv);
@@ -2482,7 +2482,7 @@ async function subsDownload(pid, rid, btn){
   try{
     /* 기존 자료는 그대로 두고, 이 학교·발송일·프로그램으로 바꾼 복사본으로 서류를 만듦 */
     var q=Object.assign({}, p, { date:r.date||today(), schools:[r.school], programs:r.prog||p.programs });
-    var zip=new JSZip(), warns=[]; await addPersonFiles(zip, q, r.school, '', warns);
+    var zip=new JSZip(), warns=[]; await addPersonFiles(zip, q, r.school, '', warns); zipLostTell();
     var blob=await zip.generateAsync({type:'blob', compression:'DEFLATE'});
     await saveBlob(blob, cleanFile('대체_'+r.school+'_'+p.name+'_'+(r.date||today()))+'.zip', warns);
     r.dl=today(); p.updated=Date.now(); dbPut(p); renderSubs();
@@ -2554,7 +2554,7 @@ async function rosterZip(){
     }
     btn.textContent='묶는 중…';
     var blob=await zip.generateAsync({type:'blob', compression:'DEFLATE'});
-    await saveBlob(blob, '강사서류_'+ok.length+'명_'+today()+'.zip', skip.length ? ['빨간 항목이 있어 뺀 강사: '+skip.map(function(p){ return p.name.trim()||'(이름 없음)'; }).join(', ')] : warns.slice(0,3));
+    await saveBlob(blob, '강사서류_'+ok.length+'명_'+today()+'.zip', (skip.length ? ['빨간 항목이 있어 뺀 강사: '+skip.map(function(p){ return p.name.trim()||'(이름 없음)'; }).join(', ')] : []).concat(warns.slice(0,3)));
   }catch(e){ console.error(e); toast('만들지 못했습니다: '+(e.message||e)); }
   finally{ btn.textContent=label; rsSelInfo(); }
 }
@@ -3610,15 +3610,28 @@ function getDownloads(){
   if(!downloadsP) downloadsP = (window.claude && window.claude.use) ? Promise.race([window.claude.use('downloads').catch(function(){return null;}), new Promise(function(r){ setTimeout(function(){ r(null); }, 4000); })]) : Promise.resolve(null);
   return downloadsP;
 }
+/* 서류 만들기 전 스캔본 받기: 하나씩 받아, 못 받은 것만 이름을 돌려줌(예전에는 하나만 실패해도 ZIP 전체가 멈춤) */
+async function syEnsureSoft(p){
+  var need = syMissing(p); if(!need.length) return [];
+  if(!gasOn()) return need.map(function(x){ return x.label; });
+  var lost = [], got = 0;
+  await syPool(need, 3, async function(x){ try{ var r = await gasCall('fget', { fid: x.h._fid }); x.h.data = b64ToU8(r.b64); got++; } catch(e){ console.error('스캔본 받기 실패', x.label, e); lost.push(x.label); } });
+  if(got) dbPut(p, true);
+  return lost;
+}
+var ZIP_LOST = [];   /* 이번에 만든 ZIP 에서 뺀 서류 「강사: 서류」 — 저장한 뒤 알림 창으로 알림 */
+function zipLostTell(){ if(!ZIP_LOST.length) return; var L = ZIP_LOST.slice(); ZIP_LOST = [];
+  setTimeout(function(){ alert('공유 폴더에서 받지 못한 서류는 빼고 만들었습니다.\n\n'+L.join('\n')+'\n\n그 강사의 「서명·사진·증빙 / 증빙서류」 화면에서 해당 서류를 다시 올린 뒤 다시 만들어 주세요.'); }, 300); }
 async function addPersonFiles(zip, p, only, prefix, warns){
-  if(!(await syEnsure(p))) throw new Error((p.name||'')+' 강사의 스캔본을 공유 폴더에서 받지 못했습니다');
+  var lost = await syEnsureSoft(p);
+  if(lost.length){ var lt = (p.name||'').trim()+': '+lost.join(', '); if(ZIP_LOST.indexOf(lt)<0) ZIP_LOST.push(lt); var wt = (p.name||'').trim()+' 서류 '+lost.length+'개 빼고 만듦'; if(warns.indexOf(wt)<0) warns.unshift(wt); }
   await shrinkPersonPdfs(p); await shrinkStoredImgs(p); // 용량 줄이기(한 번 줄인 파일은 건너뜀)
   var env={HwpCore:HwpCore, deps:{CFB:CFB, pako:pako}, JSZip:JSZip};
-  var imgs={}; Object.keys(p.imgs).forEach(function(k){ var v=p.imgs[k]; imgs[k]={bytes:v.data, ext:v.ext, pxW:v.pxW, pxH:v.pxH}; });
+  var imgs={}; Object.keys(p.imgs).forEach(function(k){ var v=p.imgs[k]; if(!v||!v.data) return; imgs[k]={bytes:v.data, ext:v.ext, pxW:v.pxW, pxH:v.pxH}; });   /* 못 받은 사진 · 서명은 빼고 채움 */
   var d={ name:p.name.trim(), rrn:p.noRrn?'':p.rrn, birth:p.birth||'', noRrn:!!p.noRrn, phone:p.phone, address:p.address, email:p.email, date:p.date, police:(p.police||'').trim(), programs:(p.programs||'').trim(),
     edu:p.edu, career:p.career, cert:p.cert };
   for(const f of plan(p, only)){
-    if(f.pdf){ zip.file((prefix||'')+f.path, f.pdf.data); continue; }
+    if(f.pdf){ if(f.pdf.data) zip.file((prefix||'')+f.path, f.pdf.data); continue; }
     var tpl=b64(TEMPLATES[f.form.file]);
     var r = f.form.hwpx ? await Forms.fillHwpx(env, f.form, tpl, d, f.school, imgs, settings) : Forms.fillHwp(env, f.form, tpl, d, f.school, imgs, settings);
     r.warn.forEach(function(w){ var t=p.name.trim()+': '+w; if(warns.indexOf(t)<0) warns.push(t); });
@@ -3638,12 +3651,13 @@ async function driveSave(btn, list, base, skipped){
       var flush=async function(){ if(!batch.length) return; btn.textContent='올리는 중… '+(i+1)+'/'+list.length+' ('+done+'/'+names.length+')'; await gasCall('gsave', { reset: first ? [base+'/'+subject(p)] : [], files: batch, by: sy.me||'' }); first=false; batch=[]; size=0; };
       for(const n of names){ var u8=await zip.files[n].async('uint8array'); if(batch.length && size+u8.length>5*1024*1024) await flush(); batch.push({ path: base+'/'+n, b64: u8ToB64(u8) }); size+=u8.length; done++; if(batch.length>=25) await flush(); }
       await flush(); nFiles+=names.length;
-    }
+    } zipLostTell();
     toast('공유드라이브에 저장했습니다: 생성서류 › '+base.replace(/\//g,' › ')+' · 강사 '+list.length+'명, 파일 '+nFiles+'개'+(skipped?' (빨간 항목이 있는 '+skipped+'명은 뺐습니다)':'')+(warns.length?' · '+warns.slice(0,2).join(', '):''));
   }catch(e){ console.error(e); toast(e && e.code==='action' ? '공유드라이브 저장은 앱스 스크립트를 새 버전으로 바꿔야 됩니다 (Code.gs 교체 후 새 버전 배포)' : '공유드라이브에 저장하지 못했습니다: '+((e && e.message)||e)); }
   finally{ btn.textContent=label; btn.disabled=false; }
 }
 async function saveBlob(blob, fname, warns){
+  zipLostTell();
   var dl = await getDownloads();
   if(!dl){
     var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fname; document.body.appendChild(a); a.click();
@@ -3657,7 +3671,7 @@ async function make(){
   var btn=$('btnMake'); btn.disabled=true; btn.textContent='만드는 중…';
   try{
     var p=cur, zip=new JSZip(), warns=[];
-    await addPersonFiles(zip, p, null, '', warns);
+    await addPersonFiles(zip, p, null, '', warns); zipLostTell();
     var blob = await zip.generateAsync({type:'blob', compression:'DEFLATE'});
     var fname = subject(p)+'.zip';
     var dl = await getDownloads();
@@ -4359,6 +4373,7 @@ function renderMailPreview(){
 async function schoolZipBlob(picked, warns){
   var zip=new JSZip();
   for(const x of picked){ var pp=(x.person && x.role && x.role!==x.person.role) ? Object.assign({}, x.person, { role:x.role }) : x.person; await addPersonFiles(zip, pp, mailSchool, '', warns); }
+  zipLostTell();
   return zip.generateAsync({type:'blob', compression:'DEFLATE'});
 }
 /* ---------- 웹메일 발송 (Tampermonkey 스크립트와 연결) ---------- */
