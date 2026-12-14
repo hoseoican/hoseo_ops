@@ -1675,6 +1675,16 @@ button.bchip{cursor:pointer;transition:transform 140ms var(--ez),border-color 16
 .btool-o{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:2px 4px 2px 10px;background:var(--surface)}
 .btool-sum{margin-left:auto;font-size:13px;color:var(--muted);white-space:nowrap}.btool-sum b{color:var(--fg);font-variant-numeric:tabular-nums}
 .scard-a .seg{flex:none}
+
+/* 3단계 ② 검토 · 매칭 (11.376) */
+.btn.tx{border-color:transparent;background:none;color:var(--accent-ink);font-weight:600;box-shadow:none}
+.btn.tx:disabled{color:var(--muted)}
+.gjmore-l{display:block;font-size:13.5px;padding:9px 10px;border-radius:8px;cursor:pointer;color:var(--fg)}
+@media (hover:hover) and (pointer:fine){.gjmore-l:hover{background:var(--sunk)}}
+.scard-a .gjmore-m{width:280px}
+
+/* 표 상자(.tw.mcards)는 카드 그리드 규칙(.mcards)에 걸리지 않게 */
+.tw.mcards{display:block}
 </style>
 
 <style>
@@ -3128,7 +3138,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.375';
+const LIB_VER = '11.376';
 /* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
 function adminQuickNav(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
@@ -3821,25 +3831,21 @@ function matchTable(all,opt){
   const ms=u.msort||'no', md_=u.mdir==='desc'?-1:1, sIdx=new Map(S.rows.map((r,i)=>[r.id,i]));
   const K={no:r=>[srcIdx(r),rowNoN(r)],rg1:r=>[regionParts(r)[0],regionParts(r)[1]||'힣',r.school],rg2:r=>[regionParts(r)[1]||'힣',r.school],school:r=>[r.school,clsName(r)],org:r=>[tOrgIdx(orgOfRow(r)),r.school],prog:r=>[prog(r.prog).name,r.school],hrs:r=>[rowHrs(r),r.school],start:r=>[r.start||'',r.ts??9999,r.school],time:r=>[(r.days||[]).map(d=>(d+6)%7).join(''),r.ts??9999,r.school],apps:r=>[r.apps.length,r.school],inst:r=>[r.inst?instName(r.inst):'',r.school],status:r=>[ST_ORDER.indexOf(r.status),r.school]}[ms]||(r=>[r.school]);
   list.sort((a,b)=>{const x=K(a),y=K(b);for(let i=0;i<x.length;i++){const c=typeof x[i]==='number'?x[i]-y[i]:String(x[i]).localeCompare(String(y[i]),'ko');if(c)return i===0?c*md_:c;}return sIdx.get(a.id)-sIdx.get(b.id);});
-  const th=(k,l)=>`<th class="${cfOn('match',k)?'cfth-on':''}" aria-sort="${ms===k?(md_<0?'descending':'ascending'):'none'}"><button class="thsort ${ms===k?'on':''}" data-act="msortk" data-v="${k}">${l} <span class="thsort-i">${ms===k?(md_<0?'▼':'▲'):'↕'}</span></button>${(c=>c?cfBtn('match',c):'')(MC.find(c=>c.k===k))}</th>`;
+  const th=(k,l,num,fk)=>`<th class="${cfOn('match',fk||k)?'cfth-on':''}${num?' num':''}" aria-sort="${ms===k?(md_<0?'descending':'ascending'):'none'}"><button class="thsort ${ms===k?'on':''}" data-act="msortk" data-v="${k}">${l} <span class="thsort-i">${ms===k?(md_<0?'▼':'▲'):'↕'}</span></button>${(c=>c?cfBtn('match',c):'')(MC.find(c=>c.k===(fk||k)))}</th>`;
+  const orgF=all.some(r=>orgOfRow(r)!==MY_ORG)?MC.find(c=>c.k==='org'):null;
   const NO=new Map([...list].sort((a,b)=>srcIdx(a)-srcIdx(b)||rowNoN(a)-rowNoN(b)).map((r,i)=>[r.id,i+1]));
   const hrsSum=list.reduce((a,r)=>a+rowHrs(r),0), ix=asgIndex(), mv=u.mview==='teacher'?'teacher':'class';
   return `<div class="panel stack mtbl">
    <div class="row" style="gap:8px"><div class="seg2" role="tablist">${[['class','학급별 신청 · 배치'],['teacher','강사별 신청 현황']].map(([k,l])=>`<button class="${mv===k?'on':''}" data-act="mview" data-v="${k}" role="tab" aria-selected="${mv===k}">${l}</button>`).join('')}</div><span class="small muted"><span class="achip s-tent" style="cursor:default">✓ 가배치</span> <span class="achip s-fin" style="cursor:default">✓ 확정</span> <span class="achip s-other" style="cursor:default">다른 강사 배정됨</span> <span class="achip nf" style="cursor:default">점선 = 분야 외</span></span></div>
-   <div class="fbar"><input id="mq" class="fq" placeholder="학교·학급·프로그램·강사·지역 검색" value="${esc(u.mq||'')}" aria-label="검색">${nWait?`<button class="lnk small" data-act="mshowwait" title="「상태」 칸 조건에 학교 확인 대기를 넣습니다">학교 확인 대기 ${nWait}학급 숨김 · 보기</button>`:''}</div>
-   ${fActive(list0.length-nWait,list.length,cfItems('match',MC),'mfclrall','학급')}<span class="small muted" style="display:block;margin-top:-2px">합계 <b>${hrsSum.toLocaleString()}차시</b></span>
-   ${mv==='teacher'?matchByTeacher(list,ix):`   <div class="tw mcards"><table class="mt"><thead><tr>${th('no','순')}${th('org','운영 대학')}${th('rg1','지역1')}${th('rg2','지역2')}${th('school','학급')}${th('prog','프로그램')}${th('hrs','차시')}${th('start','기간')}${th('time','요일 · 시간')}${th('apps','신청 강사 (눌러서 가배치)')}${th('inst','주강사 · 보조')}${th('status','상태')}</tr></thead><tbody>
+   <div class="btool"><input id="mq" class="fq" placeholder="학교 · 학급 · 프로그램 · 강사 · 지역 찾기…" value="${esc(u.mq||'')}" aria-label="학교 · 학급 · 프로그램 · 강사 · 지역 찾기">${nWait?`<button class="fchip" data-act="mshowwait" title="「상태」 칸 조건에 학교 확인 대기를 넣습니다">학교 확인 대기 ${nWait}학급 숨김 · 보기</button>`:''}${orgF?`<span class="btool-o">운영 대학 ${cfBtn('match',orgF)}</span>`:''}${fActive(list0.length-nWait,list.length,cfItems('match',MC),'mfclrall','학급')}<span class="btool-sum"><b>${list.length.toLocaleString()}</b>학급 · 합계 <b>${hrsSum.toLocaleString()}</b>차시</span></div>
+   ${mv==='teacher'?matchByTeacher(list,ix):`   <div class="tw mcards"><table class="mt"><thead><tr>${th('no','순')}${th('school','학급')}${th('apps','신청 강사 (눌러서 가배치)')}${th('inst','주강사 · 보조')}${th('status','상태')}${th('prog','프로그램')}${th('time','요일 · 시간')}${th('start','기간')}${th('hrs','차시',1)}${th('rg1','지역',0,'rg2')}</tr></thead><tbody>
    ${(()=>{ const out=[], seen=new Set(); list.forEach(r=>{ if(seen.has(r.id)) return; const g=r.bundle?list.filter(x=>x.bundle&&x.bundle.id===r.bundle.id):[]; if(g.length>1){ g.forEach(x=>seen.add(x.id)); out.push({h:g}); g.forEach((x,i)=>out.push({r:x,b:i,bl:g.length})); out.push({e:1}); } else { seen.add(r.id); out.push({r}); } }); return out; })().map(o=>{
-     if(o.e) return '<tr class="mt-bunend"><td colspan="12"></td></tr>';
+     if(o.e) return '<tr class="mt-bunend"><td colspan="10"></td></tr>';
      if(o.h){ const g=o.h, r0=g[0], insts=new Set(g.map(x=>x.inst||'')), all=S.instructors.filter(t=>g.every(x=>x.apps.some(a=>a.tid===t.id))).length, n=g.reduce((a,x)=>a+classDays(x).length,0), h=g.reduce((a,x)=>a+rowHrs(x),0);
-       return `<tr class="mt-bun" data-act="mopen" data-id="${r0.id}"><td colspan="12"><div class="bun-h"><span class="bun-badge">한 강사 묶음 ${esc(r0.bundle.name||'')}</span><b>${esc(r0.school)} · ${g.length}학급</b><span class="small">${esc(r0.bundle.why||'')} · 전체 ${n}회 · ${h}차시 · 묶음 전체 신청 ${all}명</span><span class="bun-act">${insts.size>1?'<span class="chip bun bad">주강사 서로 다름</span>':r0.inst?`<span class="small">주강사 <b>${esc(instName(r0.inst))}</b></span>`:''}<button class="btn sm" data-act="mopen" data-id="${r0.id}">나란히 보기 ›</button></span></div></td></tr>`; }
+       return `<tr class="mt-bun" data-act="mopen" data-id="${r0.id}"><td colspan="10"><div class="bun-h"><span class="bun-badge">한 강사 묶음 ${esc(r0.bundle.name||'')}</span><b>${esc(r0.school)} · ${g.length}학급</b><span class="small">${esc(r0.bundle.why||'')} · 전체 ${n}회 · ${h}차시 · 묶음 전체 신청 ${all}명</span><span class="bun-act">${insts.size>1?'<span class="chip bun bad">주강사 서로 다름</span>':r0.inst?`<span class="small">주강사 <b>${esc(instName(r0.inst))}</b></span>`:''}<button class="btn sm" data-act="mopen" data-id="${r0.id}">나란히 보기 ›</button></span></div></td></tr>`; }
      const r=o.r, g=gate(r), an=r.apps.map(a=>instName(a.tid));
      return `<tr class="click ${o.bl?'inbun':''} ${u.mDrawer===r.id?'on':''}" data-act="mopen" data-id="${r.id}">
-      <td class="mono muted nowrap c-no" data-l="순">${NO.get(r.id)||''}</td><td class="nowrap" data-l="운영 대학">${tOrgTag(r)}</td>${rgCells(r)}<td><div class="c-sch">${esc(r.school)}</div><div class="small">${o.bl?`<span class="bcl bc${o.b%6}">${BL(o.b)}</span> `:''}${esc(clsName(r))} <span class="muted">· ${esc(rowGrade(r))} · ${esc(r.sc.count||r.expected)}명</span></div></td>
-      <td class="c-prog" data-l="프로그램">${esc(prog(r.prog).name)}</td>
-      <td class="nowrap c-hrs" data-l="차시"><b class="hrs">${rowHrs(r)}차시</b><div class="mono muted small">${classDays(r).length}회 × ${r.perDay}</div></td>
-      <td class="mono nowrap" data-l="기간">${md(r.start)} ~ ${md(r.end)}</td>
-      <td class="nowrap" data-l="요일 · 시간">${daysTxt(r.days)}<div class="mono muted">${hm(r.ts)}~${hm(r.te)}</div></td>
+      <td class="mono muted nowrap c-no" data-l="순">${NO.get(r.id)||''}</td><td><div class="c-sch">${esc(r.school)}${mine(r)?'':' '+tOrgTag(r)}</div><div class="small">${o.bl?`<span class="bcl bc${o.b%6}">${BL(o.b)}</span> `:''}${esc(clsName(r))} <span class="muted">· ${esc(rowGrade(r))} · ${esc(r.sc.count||r.expected)}명</span></div></td>
       <td data-l="신청 강사" class="c-apps">${(()=>{ const sb=sibApps(r), own=r.apps.map(a=>a.tid).sort((a,b)=>(b===r.inst)-(a===r.inst)||(ix.clash(r,a)?1:0)-(ix.clash(r,b)?1:0));
         const SA=r.status==='final'?[]:schApps(r), so=S.ui.mSch===r.id, schH=SA.length?`<div class="cmpl"><button class="lnk ${so?'on':''}" data-act="msch" data-id="${r.id}">같은 학교 신청 ${SA.length}명 ${so?'▲':'▼'}</button></div>${so?`<div class="achips">${SA.map(x=>`<span class="achip-g" title="${esc(schAppsTxt(x))}">${asgChip(r,x.tid,ix,esc(instName(x.tid)),'sch')}<span class="sch-of">${esc(schAppsTxt(x))}</span></span>`).join('')}</div>`:''}`:'';
         if(!own.length) return '<span class="muted">신청 없음</span>'+schH;
@@ -3848,10 +3854,15 @@ function matchTable(all,opt){
         const fold=r.status==='final'&&r.inst&&own.length>1, opn=!!(S.ui.mApps||{})[r.id], shown=fold&&!opn?own.filter(tid=>tid===r.inst):own, rest=own.length-shown.length;
         return `${own.length>=1?`<div class="cmpl">신청 ${own.length}명 · <button class="lnk ${S.ui.mCmp===r.id?'on':''}" data-act="mcmp" data-id="${r.id}">${S.ui.mCmp===r.id?'닫기':own.length===1?'정보 보기':'비교'}</button>${fold?` · <button class="lnk" data-act="mapps" data-id="${r.id}">${opn?'접기 ▲':`외 ${rest}명 보기 ▼`}</button>`:''}</div>`:''}<div class="achips">${shown.map(tid=>`<span class="achip-g">${asgChip(r,tid,ix,esc(instName(tid)))}${sr.map(x=>`<button class="amove ${x.inst===tid?'on':''}" data-act="qasg" data-id="${x.id}" data-t="${tid}" title="${x.inst===tid?`${esc(sibLetter(x))} 가배치 해제`:`같은 시간 분반 ${esc(sibLetter(x))}에 이 강사로 가배치`}">${x.inst===tid?'✓':'→'}${esc(sibLetter(x))}</button>`).join('')}</span>`).join('')}</div>${schH}`; })()}</td>
       <td class="nowrap" data-l="주강사">${r.inst?`${esc(instName(r.inst))}${r.status!=='final'?' <span class="chip warn">가배치</span>':''}`:r.wish&&r.status!=='final'?`<span class="muted small">${esc(orgShort(r.wish.by||orgOfRow(r)))} 희망: ${esc(r.wish.name||instName(r.wish.tid))}</span>`:'<span class="muted">미정</span>'}${asstCell(r)}</td>
-      <td data-l="상태">${stPill(r.status)}${grChip(r)?`<div>${grChip(r)}</div>`:''}${r.status==='final'&&r.schPend?'<div class="small lv-warn">학교 미공개</div>':''}${!g&&r.status!=='wait'?'<div class="small lv-crit">조건 미충족</div>':''}${critLine(r,!g)}</td></tr>${S.ui.mCmp===r.id?mCmpRow(r):''}`; }).join('')||`<tr><td colspan="12" class="muted">${all.length?'조건에 맞는 학급이 없습니다.':'아직 학교 확인이 끝난 학급이 없습니다.'}</td></tr>`}
+      <td data-l="상태">${stPill(r.status)}${grChip(r)?`<div>${grChip(r)}</div>`:''}${r.status==='final'&&r.schPend?'<div class="small lv-warn">학교 미공개</div>':''}${!g&&r.status!=='wait'?'<div class="small lv-crit">조건 미충족</div>':''}${critLine(r,!g)}</td>
+      <td class="c-prog" data-l="프로그램">${esc(prog(r.prog).name)}</td>
+      <td class="nowrap" data-l="요일 · 시간">${daysTxt(r.days)}<div class="mono muted">${hm(r.ts)}~${hm(r.te)}</div></td>
+      <td class="mono" data-l="기간" style="min-width:92px">${md(r.start)} ~ <span class="nowrap">${md(r.end)}</span></td>
+      <td class="nowrap c-hrs" data-l="차시"><b class="hrs">${rowHrs(r)}차시</b><div class="mono muted small">${classDays(r).length}회 × ${r.perDay}</div></td>
+      <td class="nowrap" data-l="지역">${(p=>p[1]?esc(p[0]+' '+p[1]):'<span class="lv-warn small">주소 확인</span>')(regionParts(r))}</td></tr>${S.ui.mCmp===r.id?mCmpRow(r):''}`; }).join('')||`<tr><td colspan="10" class="muted">${all.length?'조건에 맞는 학급이 없습니다.':'아직 학교 확인이 끝난 학급이 없습니다.'}</td></tr>`}
    </tbody></table></div>`}</div>`; }
 /* 신청자 비교: 표 맨 아래가 아니라 그 학급 바로 밑 줄에 펼침 */
-function mCmpRow(r){ const ids=r.apps.map(a=>a.tid); if(r.inst&&!ids.includes(r.inst)) ids.push(r.inst); const h=tCompareHtml2(r, ids, 'main'); return h?`<tr class="cmprow"><td colspan="12" style="padding:6px 8px 12px;background:var(--sunk)">${h}</td></tr>`:''; }
+function mCmpRow(r){ const ids=r.apps.map(a=>a.tid); if(r.inst&&!ids.includes(r.inst)) ids.push(r.inst); const h=tCompareHtml2(r, ids, 'main'); return h?`<tr class="cmprow"><td colspan="10" style="padding:6px 8px 12px;background:var(--sunk)">${h}</td></tr>`:''; }
 function matchLayerHtml(){ const r=S.rows.find(x=>x.id===S.ui.mDrawer); if(!r) return '';
   return `<div class="ov" data-act="close"><div class="drawer mdrawer" role="dialog" aria-label="수업 정보 · 신청 강사"><div class="stack">
    <div class="row between"><span class="small muted">검토 · 매칭 · ${tOrgTag(r)}</span><button class="btn" data-act="close">닫기</button></div>
@@ -4068,7 +4079,10 @@ function viewMatch(){
     if(cur==='all'){ o.title='전체 학급'; o.desc='모든 학급의 배치 상태입니다. 위에서 단계를 고르면 그 단계에서 할 일만 남습니다.'; o.body=asgPanel()+MT(list); }
     else if(cur==='review'){ const rs=M.filter(toReview), ok=rs.filter(reviewOk).length; o.desc='학교가 제출한 운영안을 확인하고 검토 완료 처리합니다.'; o.acts=btn('review-all',`검토 통과 ${ok}학급 검토 완료`,true,!ok); o.body=rs.length?MT(rs):done(); }
     else if(cur==='open'){ const rs=M.filter(toOpen), n=rs.filter(opOn).length; o.desc='공개할 학급을 골라 강사 화면에 올립니다. 체크를 끈 학급은 공개하지 않고 남겨 둡니다. 신청 기간도 여기서 정합니다.'; o.acts=btn('recruit',`선택한 ${n}학급 강사 화면에 공개`,true,!n); o.body=applyWinPanel()+gcPanel('main')+(rs.length?opPickHtml(rs):done())+hsPubPanel(); }
-    else if(cur==='assign'){ const rs=M.filter(r=>['fixed','recruit'].includes(r.status)&&canAssign(r)&&r.status!=='cancel'); o.desc='신청 강사 이름을 누르면 가배치됩니다. 가배치는 운영기관에만 보입니다. 다른 기관에 배치를 맡기는 경우 「타기관 배치 요청 양식」을 프로그램별로 받아 보내고, 강사를 채워 받은 파일을 「타기관 배치 양식 올리기」로 올리면 한꺼번에 가배치됩니다.'; BA_RS=rs; o.acts=btn('badl','타기관 배치 요청 양식',!!S.ui.baDl,!rs.length)+`<label class="btn" for="ba-file" title="강사를 채워 받은 배치 요청 양식을 올립니다">타기관 배치 양식 올리기</label><input id="ba-file" type="file" accept=".xlsx,.xls,.csv" hidden>`+(wish?btn('wishall',`대학 희망대로 가배치 (${wish})`):'')+btn('auto','자동 추천',false,!unassigned)+btn('stgsw','확정할 학급 보기 →',!!ready&&!unassigned,!ready,`data-g="${G}" data-v="confirm"`); o.body=asgPanel()+baDlPanel()+(S.ui.ba?baPanel():'')+(rs.length?MT(rs):done()); }
+    else if(cur==='assign'){ const rs=M.filter(r=>['fixed','recruit'].includes(r.status)&&canAssign(r)&&r.status!=='cancel'); o.desc='신청 강사 이름을 누르면 가배치됩니다. 가배치는 운영기관에만 보입니다.'; BA_RS=rs;
+      /* 주요 단추 하나(자동 추천 → 다 배정하면 확정할 학급 보기), 타기관 양식 받기 · 올리기는 메뉴 하나로 */
+      const ba=`<details class="gjmore"><summary class="btn">타기관 배치 ▾</summary><div class="gjmore-m" role="menu"><p class="small muted" style="margin:4px 10px 6px">다른 기관에 배치를 맡길 때: 프로그램별 양식을 받아 보내고, 강사를 채워 받은 파일을 올리면 한꺼번에 가배치됩니다.</p><button role="menuitem" data-act="badl" ${rs.length?'':'disabled'}>요청 양식 받기 (프로그램별)</button><label class="gjmore-l" role="menuitem" for="ba-file" tabindex="0">강사 채운 양식 올리기</label></div></details><input id="ba-file" type="file" accept=".xlsx,.xls,.csv" hidden>`;
+      o.acts=(unassigned?`<button class="btn tx" data-act="stgsw" data-g="${G}" data-v="confirm" ${ready?'':'disabled'}>확정할 학급 보기 →</button>`:'')+ba+(wish?btn('wishall',`대학 희망대로 가배치 (${wish})`):'')+(unassigned?btn('auto',`자동 추천 (${unassigned}학급)`,true):btn('stgsw','확정할 학급 보기 →',!!ready,!ready,`data-g="${G}" data-v="confirm"`)); o.body=asgPanel()+baDlPanel()+(S.ui.ba?baPanel():'')+(rs.length?MT(rs):done()); }
     else if(cur==='confirm'){ o.desc='확정하면 강사 화면에 배치 결과가 공개됩니다.'; o.acts=btn('afask',S.ui.afAsk?'확정 창 닫기':`${ready}학급 배치 확정…`,true,!ready); o.body=(S.ui.afAsk?afPanel():'')+(ready?MT(afReady()):done()); }
     else if(cur==='school'){ o.title='기관 안내 · 확인'; o.desc='단계를 마칠 때마다 기관(학교 · 학교밖 센터)에 문자 · 메일로 안내하고, 기관이 링크에서 「확인했습니다」를 눌렀는지 봅니다. 강사 배치 안내 전에 배치 결과를 기관 화면에 공개해 주세요.'; o.acts=btn('spask',S.ui.spAsk?'공개 창 닫기':`${nSp}학급 기관 화면에 공개…`,!!nSp,!nSp); o.body=(S.ui.spAsk?spPanel():'')+msStageBody(); }
     else if(cur==='docs'){ o.desc='수업이 끝난 학급마다 주강사가 낸 서류를 체크합니다. 미제출 1건마다 강사 평가 「서류 제출」에서 1점씩 빠집니다.'; const ck=u.cdTab||'chk'; o.body=`<div class="ssub" style="margin-bottom:12px">${[['chk','서류 제출 체크'],['pp','사전 · 사후 짝짓기']].map(([k,l])=>`<button class="${ck===k?'on':''}" data-act="cdtab" data-v="${k}">${l}</button>`).join('')}</div>`+(ck==='pp'?svPanel():cdPanel(fin)); }
@@ -13620,7 +13634,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.375';
+const APP_VER = '11.376';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
