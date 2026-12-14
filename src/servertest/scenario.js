@@ -120,6 +120,7 @@ module.exports = function scenario(T) {
   call('휴강 알림 확인', 'teacherOffSeen', T1, 'r6', '2027-01-12');
   call('서류 제출 확인증', 'teacherDocsTicket', T1);
   call('강사 정보 보완(바뀜 없음)', 'teacherComplete', T1, {}, '');
+  call('강사 정보 보완(담당 프로그램이 있어도 고른 분야 더함)', 'teacherComplete', T1, { fields: ['문화예술', '기후환경'] }, '');
   const P2 = call('강사 2 첫 로그인', 'teacherLogin', '강사이', '010-1000-0002', '234567', '234567', '') || {};
   call('배치 일정 불가 알림', 'teacherAck', P2.token, ['r15'], 'no', '그 주는 어렵습니다');
   call('배정 취소', 'teacherCancelAssign', P2.token, 'r15', '개인 사정');
