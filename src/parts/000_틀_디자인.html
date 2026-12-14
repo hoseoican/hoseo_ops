@@ -1681,6 +1681,39 @@ button.bchip{cursor:pointer;transition:transform 140ms var(--ez),border-color 16
 
 /* 표 상자(.tw.mcards)는 카드 그리드 규칙(.mcards)에 걸리지 않게 */
 .tw.mcards{display:block}
+
+/* ===== 3단계 ③ 기준정보 (11.384): 메뉴 줄 낮춤 · 할 일 배지 · 메뉴 접기 · 새 시기 준비 띠 ===== */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.lwrap{display:grid;grid-template-columns:224px minmax(0,1fr);flex-wrap:nowrap}
+.lwrap.fold{grid-template-columns:48px minmax(0,1fr)}
+.lwrap .lmenu{max-width:none;max-height:calc(100vh - 16px);overflow:auto;overscroll-behavior:contain}
+.lmenu .lhead{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 4px 2px 10px}
+.lmenu .lhead b{font-size:12px;color:var(--muted);font-weight:600}
+.lmenu .lfold{width:auto;height:28px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--muted);font-size:12px;flex:none;transition:background-color .15s ease,transform .16s cubic-bezier(.23,1,.32,1)}
+.lmenu .lfold:hover{background:var(--sunk);color:var(--fg)}
+.lmenu .lfold:active{transform:scale(.97)}
+.lwrap .lmenu .lg{padding:10px 12px 3px}
+.lwrap .lmenu button:not(.lfold){height:36px;font-size:13.5px}
+.lmenu button .lt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lmenu button:focus-visible,.sprep .sp-no:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.sbd{margin-left:auto;flex:none;font-size:11px;font-weight:700;line-height:18px;padding:0 7px;border-radius:999px;white-space:nowrap}
+.sbd.y{background:var(--wait-bg);color:var(--wait-fg)}
+.sbd.r{background:var(--blk-bg);color:var(--blk-fg)}
+.lmenu.lrail{padding:8px 0;display:flex;flex-direction:column;align-items:center;gap:10px;position:sticky;top:8px}
+.lmenu.lrail .lfold{width:32px;padding:0;font-size:15px;justify-content:center}
+.lrail-t{writing-mode:vertical-rl;font-size:12px;color:var(--muted);letter-spacing:.08em}
+.lmenu.lrail .sbd{margin:0;writing-mode:vertical-rl;padding:7px 0;line-height:18px;width:18px;text-align:center}
+.sprep{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:10px 14px;border:1px solid color-mix(in srgb,var(--wait-fg) 28%,transparent);border-radius:12px;background:color-mix(in srgb,var(--wait-bg) 55%,var(--surface));font-size:13px}
+.sprep>b{color:var(--wait-fg);white-space:nowrap}
+.sprep-l{display:flex;gap:6px;flex-wrap:wrap}
+.sprep .sp-ok,.sprep .sp-no{display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 10px;border-radius:999px;font-size:12.5px;white-space:nowrap}
+.sprep .sp-ok{background:var(--fin-bg);color:var(--fin-fg)}
+.sprep .sp-no{border:1px solid color-mix(in srgb,var(--blk-fg) 30%,transparent);background:var(--surface);color:var(--blk-fg);font:inherit;font-size:12.5px;cursor:pointer;transition:background-color .15s ease,transform .16s cubic-bezier(.23,1,.32,1)}
+.sprep .sp-no:hover{background:var(--blk-bg)}
+.sprep .sp-no:active{transform:scale(.97)}
+.sprep-t{margin-left:auto;font-size:12px;color:var(--wait-fg)}
+@media (prefers-reduced-motion:reduce){.lmenu .lfold,.sprep .sp-no{transition:none}.lmenu .lfold:active,.sprep .sp-no:active{transform:none}}
+@media (max-width:860px){.lwrap,.lwrap.fold{grid-template-columns:minmax(0,1fr)}.lwrap .lmenu{max-height:none;position:static}.lmenu.lrail{flex-direction:row;justify-content:flex-start;padding:6px 10px}.lrail-t,.lmenu.lrail .sbd{writing-mode:horizontal-tb}.lmenu.lrail .sbd{width:auto;padding:0 7px}}
 </style>
 
 <header class="top">
