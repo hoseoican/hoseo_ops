@@ -34,21 +34,29 @@ function finRowVals(r){ const p=prog(r.prog)||{}, c=(S.contacts||{})[r.school]||
   const dt=v=>{ const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})/); return m?new Date(Date.UTC(+m[1],+m[2]-1,+m[3])):''; }, tm=v=>v==null?'':v/1440;
   return [r.no!=null&&String(r.no).trim()!==''&&!isNaN(+r.no)?+r.no:(r.no||''),orgFullName(orgOfRow(r))||'',rg[0]||'충남',rg[1]||r.region||'',r.school,finTerm(),r.sc.room||r.room||'',maskNm(c.name),p.name||'',p.field||'',rowHrs(r)||r.total||'',rowGrade(r)||'',dt(r.start),dt(r.end),daysTxt(r.days||[]),tm(r.ts),tm(r.te),schFin(r)&&t?maskNm(t.name):'',f?+f.n:'',f&&f.multi!=null&&f.multi!==''?+f.multi:'']; }
 /* 도교육청 「수강 인원 조사」 양식: 지역2(천안 · 아산 …)마다 시트, 노란 칸 = 수강 인원 · 다문화 학생수 */
-async function finDoeXlsx(L,name){ if(!window.ExcelJS||!ExcelJS.Workbook){ toast('엑셀 도구를 불러오는 중입니다. 잠시 후 다시 눌러 주세요.'); return; }
-  L=L.filter(r=>r.status!=='cancel'&&!isOut(r)); if(!L.length){ toast('양식에 넣을 학급이 없습니다'); return; }
+async function finDoeXlsx(L,name){ L=L.filter(r=>r.status!=='cancel'&&!isOut(r)); if(!L.length){ toast('양식에 넣을 학급이 없습니다'); return; }
+  return finDoeBook(L.map(r=>({v:finRowVals(r),rg:regionParts(r)[1]||r.region,o:[srcIdx(r),rowNoN(r)]})),name); }
+/* 시스템 학급이 없는 시기: 운영현황 시트 학급(sheetPeek, 시트의 순번 · 지역2 · 담당자 칸 그대로)으로 같은 양식을 만듦 */
+function finSheetVals(x){ const R=x._raw||{}, g=k=>R[hKey(k)], no=g('순번')??g('연번')??'', dt=v=>{ const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})/); return m?new Date(Date.UTC(+m[1],+m[2]-1,+m[3])):''; }, tm=v=>{ const m=String(v||'').match(/^(\d{1,2}):(\d{2})$/); return m?(+m[1]*60+ +m[2])/1440:''; };
+  return [String(no).trim()!==''&&!isNaN(+no)?+no:no,orgFullName(orgByName(x.org)||x.org)||x.org||'','충남',x.region||'',x.school,finTerm(),x.room||'',maskNm(g('담당자')||''),x.prog||'',x.field||'',x.ses||'',x.grade||'',dt(x.start),dt(x.end),x.dow||'',tm(x.ts),tm(x.te),maskNm(x.inst||''),'','']; }
+function finSheetRows(){ const P=(S.ui.shPeek||{})[sheetPeekKey(false)], f=S.ui.shOrg||''; return P&&P.rows?P.rows.filter(r=>!f||(r.org||'미지정')===f):[]; }
+async function finDoeSheet(L){ if(!L.length){ toast('양식에 넣을 학급이 없습니다'); return; }
+  const f=S.ui.shOrg?` (${orgShort(S.ui.shOrg)})`:'';
+  return finDoeBook(L.map((x,i)=>{ const v=finSheetVals(x); return {v,rg:x.region,o:[typeof v[0]==='number'?v[0]:1e9,i]}; }),null,f); }
+async function finDoeBook(items,name,tail){ if(!window.ExcelJS||!ExcelJS.Workbook){ toast('엑셀 도구를 불러오는 중입니다. 잠시 후 다시 눌러 주세요.'); return; }
   const wb=new ExcelJS.Workbook(), F='맑은 고딕', yr=String((season().k||'').match(/\d{4}/)||[new Date().getFullYear()]), title=`${yr}학년도 ${/여름/.test(season().name)?'여름방학':/겨울/.test(season().name)?'겨울방학':season().name} 앵커 늘봄학교 고도화 수강 인원 조사`;
   const box={top:{style:'thin'},left:{style:'thin'},bottom:{style:'thin'},right:{style:'thin'}}, fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
-  const by={}; L.forEach(r=>{ const k=String(regionParts(r)[1]||r.region||'기타').replace(/[시군구]$/,'')||'기타'; (by[k]=by[k]||[]).push(r); });
-  Object.keys(by).sort((a,b)=>a==='천안'?-1:b==='천안'?1:a.localeCompare(b,'ko')).forEach(k=>{ const R=by[k].slice().sort((a,b)=>srcIdx(a)-srcIdx(b)||rowNoN(a)-rowNoN(b)), ws=wb.addWorksheet(k);
+  const by={}; items.forEach(it=>{ const k=String(it.rg||'기타').trim().split(/\s+/)[0].replace(/[시군구]$/,'')||'기타'; (by[k]=by[k]||[]).push(it); });
+  Object.keys(by).sort((a,b)=>a==='천안'?-1:b==='천안'?1:a.localeCompare(b,'ko')).forEach(k=>{ const R=by[k].slice().sort((a,b)=>a.o[0]-b.o[0]||a.o[1]-b.o[1]), ws=wb.addWorksheet(k.slice(0,31));
     ws.columns=[5.25,10.6,7.6,13,19.3,9,19.8,9.4,31.8,13,8.3,13,12.3,13,12.6,9.3,13,13,13.4,15.1].map(w=>({width:w}));
     ws.mergeCells(1,1,1,20); const t=ws.getCell(1,1); t.value=title; t.font={name:F,size:16,bold:true}; t.alignment={horizontal:'center',vertical:'middle'}; ws.getRow(1).height=32;
     const H=ws.getRow(2); FIN_HEAD.forEach((h,i)=>{ const c=H.getCell(i+1); c.value=h; c.font={name:F,size:10,bold:true}; c.alignment={horizontal:'center',vertical:'middle',wrapText:true}; c.fill=fill(i>=18?'FFFFFF00':'FFF2F2F2'); c.border=box; }); H.height=24;
-    R.forEach((r,j)=>{ const row=ws.getRow(3+j); finRowVals(r).forEach((v,i)=>{ const c=row.getCell(i+1); c.value=v===''?null:v; c.font={name:F,size:10}; c.border=box; c.alignment={horizontal:[4,6,8].includes(i)?'left':'center',vertical:'middle'};
+    R.forEach((it,j)=>{ const row=ws.getRow(3+j); it.v.forEach((v,i)=>{ const c=row.getCell(i+1); c.value=v===''?null:v; c.font={name:F,size:10}; c.border=box; c.alignment={horizontal:[4,6,8].includes(i)?'left':'center',vertical:'middle'};
       if(i===12||i===13) c.numFmt='yyyy-mm-dd'; if(i===15||i===16) c.numFmt='h:mm'; if(i>=18) c.fill=fill('FFFFFF00'); }); });
     const tr=3+R.length, T=ws.getRow(tr); T.getCell(18).value='합계'; T.getCell(19).value={formula:`SUM(S3:S${tr-1})`}; T.getCell(20).value={formula:`SUM(T3:T${tr-1})`}; [18,19,20].forEach(i=>{ const c=T.getCell(i); c.font={name:F,size:10,bold:true}; c.border=box; c.alignment={horizontal:'center'}; });
     ws.mergeCells(tr+1,1,tr+1,20); const n=ws.getCell(tr+1,1); n.value='<작성 시 유의사항>\n‣ 노란 음영처리된 부분의 데이터 기재 요망\n‣ 진행한 모든 학급에 대한 인원 기재 (동일 학생이 여러 프로그램 참여 시 각각 기재)\n‣ 해당 학급에 다문화 학생 인원에 대한 체크 요망\n‣ 행 추가 필요 시 해당 셀 복사하여 사용\n‣ 순번 변경 금지'; n.font={name:F,size:10}; n.alignment={wrapText:true,vertical:'top'}; ws.getRow(tr+1).height=96;
     ws.views=[{state:'frozen',ySplit:2}]; });
-  const buf=await wb.xlsx.writeBuffer(), fn=name||`${title}.xlsx`, blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), msg={set textContent(v){ toast(v); }};
+  const buf=await wb.xlsx.writeBuffer(), fn=name||`${title}${tail||''}.xlsx`, blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), msg={set textContent(v){ toast(v); }};
   if(typeof downloadBlob==='function') return downloadBlob(blob,fn,msg);
   const dl=window.claude?await window.claude.use('downloads'):null; if(!dl){ msg.textContent='이 화면에서는 파일 저장을 쓸 수 없습니다.'; return; }
   try{ await dl.save({filename:fn,data:blob}); msg.textContent='저장했습니다.'; }catch(e){ msg.textContent='저장하지 못했습니다.'; } }
@@ -94,7 +102,7 @@ function finPanel(O){ const u=S.ui, B=u.fin;
   const L=myRows().filter(r=>finEnded(r)), done=L.filter(finOf), miss=L.filter(r=>!finOf(r)), sum=k=>done.reduce((a,r)=>a+(+(r.fin[k])||0),0);
   const head=`<div class="row between" style="align-items:center"><div class="row" style="gap:8px;align-items:center"><h3>운영 종료 · 최종 인원</h3>${qt(O?['출결 사이트에서 받은 기관 · 프로그램별 수혜 인원 엑셀을 올리면 열을 맞춰 학급마다 반영','출석부에 한 번이라도 오른 학생 = 수혜 학생']:['도교육청 「수강 인원 조사」 양식을 내려받아 보내고, 취합 파일을 올리면 순번으로 학급을 찾아 반영','수강 인원 · 다문화 학생수 모두 반영'])}</div><button class="btn sm" data-act="finx">닫기</button></div>`;
   const stat=`<div class="row small" style="gap:14px;flex-wrap:wrap"><span>운영 종료 <b>${L.length}</b>학급</span><span class="lv-ok">최종 인원 입력 <b>${done.length}</b></span><span class="${miss.length?'lv-crit':'muted'}">미입력 <b>${miss.length}</b></span><span>최종 수강 인원 합계 <b>${sum('n')}</b>명</span><span>다문화 <b>${sum('multi')}</b>명</span></div>`;
-  const acts=`<div class="row" style="gap:6px;flex-wrap:wrap">${O?'':`<button class="btn" data-act="findoexls">도교육청 수강 인원 조사 양식 받기</button>`}<label class="btn pri" for="fin-file">${O?'출결 사이트 수혜 인원 파일 올리기':'도교육청 취합 파일 올리기'}</label><input id="fin-file" type="file" accept=".xlsx,.xls,.csv" hidden></div>`;
+  const acts=`<div class="row" style="gap:6px;flex-wrap:wrap">${O?'':(()=>{ const sys=myRows().filter(r=>r.status!=='cancel'&&!isOut(r)).length, sh=sys?0:finSheetRows().length; if(!sys&&!(S.ui.shPeek||{})[sheetPeekKey(false)]) setTimeout(()=>sheetPeekLoad(false),0); return `<button class="btn" data-act="findoexls" ${sys||sh?'':'disabled title="시스템 학급도, 읽어 온 운영현황 시트 학급도 없습니다"'}>도교육청 수강 인원 조사 양식 받기${sys?'':sh?` · 운영현황 시트 ${sh}학급${S.ui.shOrg?` (${esc(orgShort(S.ui.shOrg))})`:''}`:''}</button>`; })()}<label class="btn pri" for="fin-file">${O?'출결 사이트 수혜 인원 파일 올리기':'도교육청 취합 파일 올리기'}</label><input id="fin-file" type="file" accept=".xlsx,.xls,.csv" hidden></div>`;
   let body='';
   if(B&&B.step==='map') body=`<div class="stack" style="gap:8px"><b class="small">${esc(B.file)} · 열 맞추기</b><div class="small muted">각 열이 무엇인지 골라 주세요. 학교 · 기관명과 인원은 꼭 골라야 합니다.</div>
     <div class="tw"><table class="noenh baw"><thead><tr><th>파일 머리글</th><th>예시</th><th>이 열은</th></tr></thead><tbody>${B.head.map((h,i)=>`<tr><td><b>${esc(h)}</b></td><td class="small muted">${esc(String((B.data[0]||[])[i]??''))}</td><td><select data-finmap="${i}"><option value="">쓰지 않음</option>${FIN_ROLES.map(([k,l])=>`<option value="${k}" ${B.map[i]===k?'selected':''}>${l}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>
@@ -121,7 +129,7 @@ function finAct(a,el){ const U=S.ui;
     case 'finmap': if(U.fin) U.fin.step='map'; return true;
     case 'finmatch': if(U.fin) U.fin.step='match2'; return true;
     case 'finapply': finApply(); return true;
-    case 'findoexls': finDoeXlsx(myRows(),null); return false;
+    case 'findoexls': if(myRows().some(r=>r.status!=='cancel'&&!isOut(r))) finDoeXlsx(myRows(),null); else finDoeSheet(finSheetRows()); return false;
   } }
 document.addEventListener('change',e=>{ const t=e.target; if(!t) return;
   if(t.id==='fin-file'&&t.files&&t.files[0]){ const f=t.files[0]; f.arrayBuffer().then(buf=>{ try{ S.ui.fin=finRead(buf,f.name); render(); }catch(err){ toast(err.message||String(err)); } t.value=''; }); }
