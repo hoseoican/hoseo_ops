@@ -35,6 +35,7 @@ function tTodoItems(t){ const L=[], A=tRoleA(), go=(v,sub,l,pri)=>`<button class
   const off=tOffN(t); if(off) L.push(['휴강','crit',`학교 휴강 알림 ${off}건을 아직 확인하지 않으셨습니다.`,go('tmine','sched','확인하러 가기',1)]);
   if(!A){ tIvSent().forEach(a=>L.push(['면접','ok',`면접 일정이 확정되었습니다. ${esc(a.title||'')} · ${esc(ivSlotLab(a.slot))}${a.place?' · '+esc(a.place):''}. 참석 여부를 알려 주세요.`,
       `<button class="btn sm pri" data-act="ivaok" data-v="${esc(a.id)}">참석합니다</button>${String(a.slot||'').slice(0,10)>grToday()?'<button class="btn sm" data-act="ivgo">일정 변경 요청</button>':''}`]));
+    if(typeof ivqTNeed==='function'&&ivqTNeed()&&ivTBooked()) L.push(['면접','crit','면접 전에 강사 이력서를 작성해 주세요. 신청한 면접 시간은 그대로입니다.',go('tiv','','이력서 작성하기')]);
     const I=S.iv; if(I&&I.notice&&!I.hasScore&&!(I.apps||[]).some(a=>IV_LIVE.includes(a.status))) L.push(['면접','warn','면접 완료 기록이 없습니다. 면접을 신청하거나, 이미 봤다면 면접을 본 대학에 결과 등록을 요청해 주세요.',go('tiv','','면접 메뉴로')]);
     if(trainOn()){ const Z=tsSet().train, h=trainHours(t), need=+Z.need||0; if(need&&h<need&&Z.mode==='block') L.push(['연수','warn',`연수 이수 ${h} / ${need}차시 · 채워야 주강사 신청을 할 수 있습니다.`,go('tmine','info','연수 현황 보기')]); } }
   const no=trxMine(t).filter(o=>o.status==='no').length; if(no) L.push(['연수','warn',`외부 연수 이수증 ${no}건이 반려되었습니다. 고쳐서 다시 제출해 주세요.`,go('tmine','info','이수증 보기')]);

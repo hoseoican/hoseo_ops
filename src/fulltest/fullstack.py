@@ -50,9 +50,12 @@ POST = r'''
   var __inst=[]; ivInstSave_=function(L){ L.forEach(function(t){ __inst.push(JSON.parse(JSON.stringify(t))); }); };
   instPublic_=function(t){ return t; };
   bizContacts=function(){ return []; };
+  /* 로그인한 강사(시험 12): localStorage('__tsess') 의 강사 기록을 그 세션으로 봄. 강사 화면 자료는 면접 부분(iv)만 */
+  teacherSession_=function(){ var t=JSON.parse(localStorage.getItem('__tsess')||'null'); if(!t) throw new Error('로그인이 만료되었습니다.'); return t; };
+  teacherPayload_=function(t){ return { me:t, iv:ivTeacherPart_(t) }; };
   var out={}, OK=/^(iv[A-Z]|adminIv|teacherIv|bizContacts$)/;
   RPC_FNS_.split(' ').forEach(function(n){ if(!OK.test(n)) return; try{ out[n]=eval(n); }catch(e){} });
-  out.__get=__get; out.__set=__set; Object.defineProperty(out,'__log',{ get:function(){ return __logGet().map(function(r){ return r.slice(1).join(' | '); }); } }); out.__inst=__inst; out.__ver=SERVER_VER; out.__rpc=RPC_FNS_;
+  out.__get=__get; out.__set=__set; Object.defineProperty(out,'__log',{ get:function(){ return __logGet().map(function(r){ return r.slice(1).join(' | '); }); } }); out.__inst=__inst; out.__tpart=function(t){ return ivTeacherPart_(t); }; out.__ver=SERVER_VER; out.__rpc=RPC_FNS_;
   return out;
 })();
 window.__CALLS=[];
