@@ -75,6 +75,21 @@ async def main():
         e = await sp.evaluate("(X)=>{ const S0=window.__SRV, L=S0.__get(); const c={...L.find(o=>o.id===X.b),id:'iv-dup-7',rid:'ivr-t1',slot:X.d+' 11:30'}; L.push(c); S0.__set(L); try{ S0.adminIvSlot('k','iv-dup-7',X.d+' 13:15','ivr-t2'); return '받음'; }catch(e){ return e.message; } }", dict(b=X['B'], d=D7))
         check('서버: 같은 사람이 있는 회차로는 못 옮김', '같은 사람' in e, e[:40])
 
+        # 강사가 사유만 적어 변경 요청을 보내면 고른 시간을 비움
+        cg = await sp.evaluate("""(X)=>{ const S0=window.__SRV; S0.ivAct(X.A.name,X.A.phone,X.A.pin,X.id,'chg','오전은 어렵습니다',''); return S0.__get().find(o=>o.id===X.id); }""", dict(A=A, id=X['A']))
+        check('변경 요청: 시간 비움 · 이전 시간 남김', cg['status'] == 'chg' and not cg.get('slot') and cg.get('prevSlot') == D8 + ' 11:00', [cg['status'], cg.get('slot'), cg.get('prevSlot')])
+        await adm.evaluate("()=>{ ivLoad(true); }"); await adm.wait_for_timeout(900)
+        await adm.evaluate("()=>{ S.ui.ivTab='apps'; S.ui.ivRid='ivr-t1'; S.ui.ivF=''; S.ui.ivSlotEd=''; render(); }"); await adm.wait_for_timeout(300)
+        rowA = await adm.evaluate("()=>[...document.querySelectorAll('table tbody tr')].map(t=>t.innerText.replace(/\\s+/g,' ')).find(t=>t.includes('시간변'))||''")
+        check('관리자 목록: 「시간 비움 · 이전 시간」 · 변경 단추', '시간 비움' in rowA and '이전' in rowA and '시간 · 회차 변경' in rowA, rowA[:90])
+        tk = await adm.evaluate("()=>{ const r=ivRounds().find(x=>x.id==='ivr-t1'); return ivAppsOf(r.id).filter(a=>a.slot&&a.status!=='cancel').map(a=>a.name); }")
+        check('일정표: 변경 요청한 사람은 시간을 차지하지 않음', '시간변' not in tk, tk)
+        tpg = await teacher_page(ctx, log); await look(tpg, A['name'], A['phone'])
+        tt = await tpg.evaluate("()=>document.body.innerText")
+        check('강사 화면: 「면접 시간을 다시 골라 주세요」 · 이전 시간 · 「면접 시간 고르기」', '면접 시간을 다시 골라 주세요' in tt and '변경 요청으로 비웠습니다' in tt and '면접 시간 고르기' in tt)
+        rp = await sp.evaluate("""(X)=>{ const S0=window.__SRV; S0.ivAct(X.A.name,X.A.phone,X.A.pin,X.id,'chg','',X.s); return S0.__get().find(o=>o.id===X.id); }""", dict(A=A, id=X['A'], s=D8 + ' 11:15'))
+        check('강사가 새 시간을 고르면 접수 · 이전 시간 지움', rp['status'] == 'applied' and rp['slot'] == D8 + ' 11:15' and not rp.get('prevSlot'), [rp['status'], rp['slot'], rp.get('prevSlot')])
+
         # 강사: 날짜를 바꾸면 고른 시간 지움
         tp = await teacher_page(ctx, log); await look(tp, C['name'], C['phone'])
         await tp.click('[data-act="ivqapp"]'); await tp.wait_for_timeout(300)
