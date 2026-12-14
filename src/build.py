@@ -23,4 +23,6 @@ app = app.replace('<base target="_top">\n', '')
 if '<?' in app: sys.exit('앱스 스크립트 표시(<? ?>)가 남아 있습니다')
 open(os.path.join(ROOT, 'app.html'), 'w', encoding='utf-8').write(app)
 open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(rd(os.path.join(HERE, 'portal.html')))
+# 새 버전 안내(11.389): 열려 있는 화면이 이 파일의 판 번호를 보고 「새 버전이 나왔습니다」를 띄움
+open(os.path.join(ROOT, 'version.json'), 'w', encoding='utf-8').write('{"v":"%s"}\n' % _lv.group(1))
 print('app.html', len(app), '자 + index.html(메인)')

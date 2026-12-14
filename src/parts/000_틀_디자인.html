@@ -1726,6 +1726,23 @@ button.bchip{cursor:pointer;transition:transform 140ms var(--ez),border-color 16
 .ivdanger{margin-left:auto;padding-left:10px;border-left:1px solid var(--line)}
 .ivactnote{margin:6px 2px 2px}
 @media (max-width:760px){.ivactbar{position:static}.ivdanger{margin-left:0;border-left:0;padding-left:0}.ivtool-n{margin-left:0}}
+
+/* ===== 새 버전 안내 (11.389) ===== */
+.nver{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:14px;max-width:min(720px,calc(100vw - 24px));padding:12px 14px 12px 18px;border-radius:14px;background:#2b2224;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.22);font-size:14px;animation:nverIn .2s cubic-bezier(.23,1,.32,1)}
+.nver-t{flex:1;min-width:0}.nver-t b{display:block;font-size:14.5px}.nver-t small{display:block;color:#e6dcdd;font-size:12.5px;margin-top:2px;line-height:1.45}
+.nver button{flex:none;min-height:40px;border-radius:9px;font:inherit;cursor:pointer;transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .15s ease}
+.nver button:active{transform:scale(.97)}
+.nver button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.nver-go{padding:0 14px;border:0;background:#fff;color:#7d1f2c;font-weight:800}
+.nver-go:hover{background:#f6e7e8}
+.nver-later{padding:0 10px;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;font-size:13px}
+.nver-later:hover{background:rgba(255,255,255,.1)}
+body:has(#nver) .toast{bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+@media (max-width:600px){body:has(#nver) .toast{bottom:calc(160px + env(safe-area-inset-bottom,0px))}}
+@keyframes nverIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (max-width:600px){.nver{left:12px;right:12px;transform:none;bottom:12px;flex-wrap:wrap;gap:10px;animation-name:nverInM}.nver-t{flex-basis:100%}.nver-go{flex:1}}
+@keyframes nverInM{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.nver{animation:none}.nver button{transition:none}.nver button:active{transform:none}}
 </style>
 
 <header class="top">
