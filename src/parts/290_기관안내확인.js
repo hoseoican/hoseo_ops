@@ -77,7 +77,7 @@ function msPanel(st){ if(st==='cnt'&&S.ui.msCntV==='cls') return `<div class="pa
   const sum=x=>st==='docs'?`강사 ${esc(String((x.docs||{}).count||''))}명 서류 · ${esc(msVals(x,st).발송일)} 메일 발송`:msLive(x.rows).slice(0,2).map(r=>`${esc(clsName(r))} · ${esc((prog(r.prog)||{}).name||'')}${st==='place'&&r.inst?` · <b>${esc(instName(r.inst))}</b>`:` · ${esc(daysTxt(r.days))} ${r.ts!=null?hm(r.ts):''}`}`).join('<br>')+(x.rows.length>2?`<br><span class="muted">외 ${x.rows.length-2}학급</span>`:'');
   const sent=x=>{ const m=msOf(x.school,st); if(!m) return '<span class="muted">-</span>'; return [m.sms?`문자 ${esc(String(m.sms).slice(5,16))}`:'',m.mail?`메일 ${esc(String(m.mail).slice(5,16))}`:''].filter(Boolean).join('<br>')+(m.n>1?` <span class="muted">(${m.n}회)</span>`:''); };
   const ack=x=>{ const s=msState(x,st), a=msAckOf(x.school,st), m=msOf(x.school,st);
-    if(st==='cnt'){ const LL=msLive(x.rows), d=LL.filter(cntDone); if(s==='ok') return `<span class="lv-ok">입력 완료</span><div class="small muted">${LL.map(r=>`${esc(clsName(r))} ${esc(String(r.sc.count||''))}명`).join(' · ')}</div>`; if(s==='wait') return `<span class="lv-warn">입력 ${d.length}/${LL.length} · ${msDaysSince(m.ts)+1}일째</span>`; }
+    if(st==='cnt'){ const LL=msLive(x.rows), d=LL.filter(cntDone); const ub=d.length?`<div><button class="lnk small" data-act="cntundo" data-s="${esc(x.school)}">입력 되돌리기</button></div>`:''; if(s==='ok') return `<span class="lv-ok">입력 완료</span><div class="small muted">${LL.map(r=>`${esc(clsName(r))} ${esc(String(r.sc.count||''))}명`).join(' · ')}</div>${ub}`; if(s==='wait') return `<span class="lv-warn">입력 ${d.length}/${LL.length} · ${msDaysSince(m.ts)+1}일째</span>${ub}`; }
     if(s==='ok') return `<span class="lv-ok">확인 ${esc(String(a.at).slice(5,16))}</span>`;
     if(s==='wait') return `<span class="lv-warn">확인 대기 · ${msDaysSince(m.ts)+1}일째</span>`;
     return `<span class="${MS_STL[s][1]}">${MS_STL[s][0]}</span>${s==='chg'?'<div class="small muted">안내 뒤 운영 정보가 바뀜</div>':''}`; };
@@ -107,6 +107,7 @@ function msPanel(st){ if(st==='cnt'&&S.ui.msCntV==='cls') return `<div class="pa
       <td class="small">${esc(c.name||'')}<div class="mono ${h!=='mail'&&!pdMobile(c)?'lv-crit':'muted'}">${esc(fmtPhone(pdMobile(c))||'휴대폰 없음')}</div><div class="${h!=='sms'&&!c.email?'lv-crit':'muted'}">${esc(c.email||'메일 없음')}</div></td>
       <td class="small">${sum(x)}</td><td class="small nowrap">${sent(x)}</td><td class="small">${ack(x)}</td></tr>`; }).join('')}</tbody></table></div>`
     :`<div class="muted small">${L0.length?'이 조건에 맞는 기관이 없습니다.':st==='fix'?'아직 모든 학급의 운영이 확정된 기관이 없습니다.':st==='place'?'아직 모든 학급의 강사 배치가 끝나고 기관 화면에 공개된 기관이 없습니다.':'아직 서류 메일을 보낸 기관이 없습니다.'}</div>`}
+   ${st==='cnt'?cntUndoDlg():''}
   </div>`; }
 function msSmsJobs(L,st){ return L.map(x=>{ const c=S.contacts[x.school]||{}; return {key:`ms:${st}:${x.school}`,name:`${shortSch(x.school)} ${c.name||''}`.trim(),phone:pdMobile(c),title:`${msName(st)} 안내`,body:msFill(msTpl(st,'sms'),x,st)}; }); }
 const msMarkOne = (st,sch,how) => { const x=msList(st).find(y=>y.school===sch); if(x) msMark(st,[{school:sch,sig:msSigOf(x,st),date:st==='docs'?String((x.docs||{}).date||''):''}],how); };

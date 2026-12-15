@@ -2076,6 +2076,8 @@ body.jgmode main#app{max-width:none;padding:0}
 .ivqk-seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
 .ivqk-sms .ivpv{white-space:pre-wrap;margin:0}
 .ivqk-ft{display:flex;justify-content:flex-end;gap:6px;border-top:1px solid var(--line);padding:12px 0 18px;margin-bottom:-18px;flex-shrink:0;position:sticky;bottom:-18px;background:var(--surface)}
+/* 11.413 확정 인원 입력 되돌리기 창 */
+.cntu-h{margin:0;font-size:18px;text-wrap:balance}.cntu-dm{width:min(480px,100%)}.cntu-dm:focus{outline:none}
 </style>
 
 <style>
@@ -3531,7 +3533,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.412';
+const LIB_VER = '11.413';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -7893,9 +7895,33 @@ function cntAct(a,el){ const U=S.ui, one=id=>cntRows().find(o=>o.r.id===id);
     case 'cntputsel': { const sel=U.cntSel||{}; cntPut(cntRows().filter(o=>o.k==='bad'&&sel[o.r.id]),el); return false; }
     case 'cntre': U.msCntV=''; U.msF='wait'; return true;
     case 'cntrec': { const id=el.dataset.id, o=one(id); U.bview='rec'; U.recF=o&&o.k==='nx'?'':'n'; U.recUn=!!(o&&o.k==='nx'); U.recOrg=''; U.recFocus=id; goView('board'); setTimeout(()=>{ const g=document.getElementById('recg-'+id); if(g) g.scrollIntoView({block:'center'}); },60); return true; }
+    case 'cntundo': { const L=msLive(S.rows.filter(r=>r.school===el.dataset.s)).filter(cntDone); if(!L.length) return false; U.cntUndo={school:el.dataset.s,ids:L.map(r=>r.id),note:true}; setTimeout(()=>{ const d=document.querySelector('.cntu-dm'); if(d) d.focus(); },60); return true; }
+    case 'cntundox': U.cntUndo=null; return true;
+    case 'cntundogo': cntUndoRun(); return true;
     case 'cntgo': U.rsw={...(U.rsw||{}),match:'main'}; U.stg={...(U.stg||{}),match_main:'school'}; U.msTab='cnt'; U.msCntV='cls'; goView('match'); return true;
   }
   return null; }
+/* 확정 인원 입력 되돌리기(11.413): 잘못 들어간 기관 입력을 운영기관이 「입력 전」으로 되돌림.
+   확정 인원은 입력 전 값(sc.countSub = 기관이 처음 입력하기 직전 인원)으로, 입력 표시(cntAt · grAt · gr · cntWhy · grOk · cntSrc)는 지움 → 기관 화면에 입력 칸이 다시 열리고 「재안내」 가능 */
+const cntUndoPrev = r => { const v=(r.sc||{}).countSub; return v!=null&&v!==''?String(v):''; };
+function cntUndoDlg(){ const D=S.ui.cntUndo; if(!D) return ''; const L=D.ids.map(id=>S.rows.find(r=>r.id===id)).filter(r=>r&&cntDone(r)); if(!L.length) return '';
+  const at=L.map(r=>r.sc.cntAt||r.sc.grAt).filter(Boolean)[0]||'';
+  return `<div class="ov ivqov" data-act="cntundox"><div class="ivqdm cntu-dm" role="dialog" aria-modal="true" aria-labelledby="cntu-h" tabindex="-1">
+   <h2 id="cntu-h" class="cntu-h">확정 인원 입력을 되돌릴까요?</h2>
+   <div class="small">${esc(D.school)}${at?` · ${esc(at)} 기관 화면에서 입력`:''}</div>
+   <ul class="ivqk-list">${L.map(r=>{ const p=cntUndoPrev(r); return `<li><span class="nm">${esc(clsName(r))}</span><span class="sc">${esc(String(r.sc.count??''))}명 → 입력 전</span><span class="d">${p?`입력 전 인원 ${esc(p)}명으로 돌아갑니다`:'입력 전 인원이 없어 빈칸이 됩니다'}${r.sc.cntSrc?` · ${esc(r.sc.cntSrc)}에서 가져온 값`:''}</span></li>`; }).join('')}</ul>
+   <label class="ivqk-ck small"><input type="checkbox" data-cntunote ${D.note?'checked':''}><span>기관과 주고받은 내용에 「확정 인원 입력 되돌림」 남기기</span></label>
+   <p class="small muted" style="margin:0">되돌리면 이 학급은 「입력 전」이 되고, 기관 화면에 다시 확정 인원 입력 칸이 열립니다. 담당자에게 「재안내」로 다시 요청할 수 있습니다.</p>
+   <div class="ivqk-ft"><button class="btn" data-act="cntundox">취소</button><button class="btn danger" data-act="cntundogo">입력 되돌리기</button></div></div></div>`; }
+function cntUndoRun(){ const D=S.ui.cntUndo; if(!D) return; const L=D.ids.map(id=>S.rows.find(r=>r.id===id)).filter(r=>r&&cntDone(r)); if(!L.length){ S.ui.cntUndo=null; return; }
+  const at=now();
+  L.forEach(r=>{ const sc=r.sc, was=sc.count, p=cntUndoPrev(r);
+    if(sc.countSub!=null){ if(p) sc.count=p; else delete sc.count; delete sc.countSub; }
+    ['cntAt','grAt','gr','cntWhy','grOk','cntSrc'].forEach(k=>delete sc[k]);
+    if(D.note){ r.thread=r.thread||[]; r.thread.push({who:actWho(r),text:`확정 인원 입력 되돌림 (${was??'-'}명 → 입력 전${p?` · 확정 인원 ${p}명으로`:''})`,at}); } });
+  S.ui.cntUndo=null; save(); toast(`${shortSch(D.school)} ${L.length}학급 확정 인원 입력을 되돌렸습니다. 저장하는 중…`); }
+document.addEventListener('change',e=>{ const t=e.target, D=S&&S.ui&&S.ui.cntUndo; if(D&&t&&t.dataset&&t.dataset.cntunote!=null) D.note=t.checked; });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S&&S.ui&&S.ui.cntUndo){ e.stopPropagation(); S.ui.cntUndo=null; render(); } },true);
 document.addEventListener('change',e=>{ const t=e.target; if(!t||!t.dataset) return;
   if(t.dataset.cntsel){ const s=S.ui.cntSel={...(S.ui.cntSel||{})}; if(t.checked) s[t.dataset.cntsel]=1; else delete s[t.dataset.cntsel]; render(); }
   else if(t.dataset.cntall){ const B=cntRows().filter(o=>o.k==='bad'); S.ui.cntSel=t.checked?Object.fromEntries(B.map(o=>[o.r.id,1])):{}; render(); } });
@@ -8851,7 +8877,7 @@ function msPanel(st){ if(st==='cnt'&&S.ui.msCntV==='cls') return `<div class="pa
   const sum=x=>st==='docs'?`강사 ${esc(String((x.docs||{}).count||''))}명 서류 · ${esc(msVals(x,st).발송일)} 메일 발송`:msLive(x.rows).slice(0,2).map(r=>`${esc(clsName(r))} · ${esc((prog(r.prog)||{}).name||'')}${st==='place'&&r.inst?` · <b>${esc(instName(r.inst))}</b>`:` · ${esc(daysTxt(r.days))} ${r.ts!=null?hm(r.ts):''}`}`).join('<br>')+(x.rows.length>2?`<br><span class="muted">외 ${x.rows.length-2}학급</span>`:'');
   const sent=x=>{ const m=msOf(x.school,st); if(!m) return '<span class="muted">-</span>'; return [m.sms?`문자 ${esc(String(m.sms).slice(5,16))}`:'',m.mail?`메일 ${esc(String(m.mail).slice(5,16))}`:''].filter(Boolean).join('<br>')+(m.n>1?` <span class="muted">(${m.n}회)</span>`:''); };
   const ack=x=>{ const s=msState(x,st), a=msAckOf(x.school,st), m=msOf(x.school,st);
-    if(st==='cnt'){ const LL=msLive(x.rows), d=LL.filter(cntDone); if(s==='ok') return `<span class="lv-ok">입력 완료</span><div class="small muted">${LL.map(r=>`${esc(clsName(r))} ${esc(String(r.sc.count||''))}명`).join(' · ')}</div>`; if(s==='wait') return `<span class="lv-warn">입력 ${d.length}/${LL.length} · ${msDaysSince(m.ts)+1}일째</span>`; }
+    if(st==='cnt'){ const LL=msLive(x.rows), d=LL.filter(cntDone); const ub=d.length?`<div><button class="lnk small" data-act="cntundo" data-s="${esc(x.school)}">입력 되돌리기</button></div>`:''; if(s==='ok') return `<span class="lv-ok">입력 완료</span><div class="small muted">${LL.map(r=>`${esc(clsName(r))} ${esc(String(r.sc.count||''))}명`).join(' · ')}</div>${ub}`; if(s==='wait') return `<span class="lv-warn">입력 ${d.length}/${LL.length} · ${msDaysSince(m.ts)+1}일째</span>${ub}`; }
     if(s==='ok') return `<span class="lv-ok">확인 ${esc(String(a.at).slice(5,16))}</span>`;
     if(s==='wait') return `<span class="lv-warn">확인 대기 · ${msDaysSince(m.ts)+1}일째</span>`;
     return `<span class="${MS_STL[s][1]}">${MS_STL[s][0]}</span>${s==='chg'?'<div class="small muted">안내 뒤 운영 정보가 바뀜</div>':''}`; };
@@ -8881,6 +8907,7 @@ function msPanel(st){ if(st==='cnt'&&S.ui.msCntV==='cls') return `<div class="pa
       <td class="small">${esc(c.name||'')}<div class="mono ${h!=='mail'&&!pdMobile(c)?'lv-crit':'muted'}">${esc(fmtPhone(pdMobile(c))||'휴대폰 없음')}</div><div class="${h!=='sms'&&!c.email?'lv-crit':'muted'}">${esc(c.email||'메일 없음')}</div></td>
       <td class="small">${sum(x)}</td><td class="small nowrap">${sent(x)}</td><td class="small">${ack(x)}</td></tr>`; }).join('')}</tbody></table></div>`
     :`<div class="muted small">${L0.length?'이 조건에 맞는 기관이 없습니다.':st==='fix'?'아직 모든 학급의 운영이 확정된 기관이 없습니다.':st==='place'?'아직 모든 학급의 강사 배치가 끝나고 기관 화면에 공개된 기관이 없습니다.':'아직 서류 메일을 보낸 기관이 없습니다.'}</div>`}
+   ${st==='cnt'?cntUndoDlg():''}
   </div>`; }
 function msSmsJobs(L,st){ return L.map(x=>{ const c=S.contacts[x.school]||{}; return {key:`ms:${st}:${x.school}`,name:`${shortSch(x.school)} ${c.name||''}`.trim(),phone:pdMobile(c),title:`${msName(st)} 안내`,body:msFill(msTpl(st,'sms'),x,st)}; }); }
 const msMarkOne = (st,sch,how) => { const x=msList(st).find(y=>y.school===sch); if(x) msMark(st,[{school:sch,sig:msSigOf(x,st),date:st==='docs'?String((x.docs||{}).date||''):''}],how); };
@@ -14770,7 +14797,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.412';
+const APP_VER = '11.413';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;

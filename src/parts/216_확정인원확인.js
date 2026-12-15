@@ -44,9 +44,33 @@ function cntAct(a,el){ const U=S.ui, one=id=>cntRows().find(o=>o.r.id===id);
     case 'cntputsel': { const sel=U.cntSel||{}; cntPut(cntRows().filter(o=>o.k==='bad'&&sel[o.r.id]),el); return false; }
     case 'cntre': U.msCntV=''; U.msF='wait'; return true;
     case 'cntrec': { const id=el.dataset.id, o=one(id); U.bview='rec'; U.recF=o&&o.k==='nx'?'':'n'; U.recUn=!!(o&&o.k==='nx'); U.recOrg=''; U.recFocus=id; goView('board'); setTimeout(()=>{ const g=document.getElementById('recg-'+id); if(g) g.scrollIntoView({block:'center'}); },60); return true; }
+    case 'cntundo': { const L=msLive(S.rows.filter(r=>r.school===el.dataset.s)).filter(cntDone); if(!L.length) return false; U.cntUndo={school:el.dataset.s,ids:L.map(r=>r.id),note:true}; setTimeout(()=>{ const d=document.querySelector('.cntu-dm'); if(d) d.focus(); },60); return true; }
+    case 'cntundox': U.cntUndo=null; return true;
+    case 'cntundogo': cntUndoRun(); return true;
     case 'cntgo': U.rsw={...(U.rsw||{}),match:'main'}; U.stg={...(U.stg||{}),match_main:'school'}; U.msTab='cnt'; U.msCntV='cls'; goView('match'); return true;
   }
   return null; }
+/* 확정 인원 입력 되돌리기(11.413): 잘못 들어간 기관 입력을 운영기관이 「입력 전」으로 되돌림.
+   확정 인원은 입력 전 값(sc.countSub = 기관이 처음 입력하기 직전 인원)으로, 입력 표시(cntAt · grAt · gr · cntWhy · grOk · cntSrc)는 지움 → 기관 화면에 입력 칸이 다시 열리고 「재안내」 가능 */
+const cntUndoPrev = r => { const v=(r.sc||{}).countSub; return v!=null&&v!==''?String(v):''; };
+function cntUndoDlg(){ const D=S.ui.cntUndo; if(!D) return ''; const L=D.ids.map(id=>S.rows.find(r=>r.id===id)).filter(r=>r&&cntDone(r)); if(!L.length) return '';
+  const at=L.map(r=>r.sc.cntAt||r.sc.grAt).filter(Boolean)[0]||'';
+  return `<div class="ov ivqov" data-act="cntundox"><div class="ivqdm cntu-dm" role="dialog" aria-modal="true" aria-labelledby="cntu-h" tabindex="-1">
+   <h2 id="cntu-h" class="cntu-h">확정 인원 입력을 되돌릴까요?</h2>
+   <div class="small">${esc(D.school)}${at?` · ${esc(at)} 기관 화면에서 입력`:''}</div>
+   <ul class="ivqk-list">${L.map(r=>{ const p=cntUndoPrev(r); return `<li><span class="nm">${esc(clsName(r))}</span><span class="sc">${esc(String(r.sc.count??''))}명 → 입력 전</span><span class="d">${p?`입력 전 인원 ${esc(p)}명으로 돌아갑니다`:'입력 전 인원이 없어 빈칸이 됩니다'}${r.sc.cntSrc?` · ${esc(r.sc.cntSrc)}에서 가져온 값`:''}</span></li>`; }).join('')}</ul>
+   <label class="ivqk-ck small"><input type="checkbox" data-cntunote ${D.note?'checked':''}><span>기관과 주고받은 내용에 「확정 인원 입력 되돌림」 남기기</span></label>
+   <p class="small muted" style="margin:0">되돌리면 이 학급은 「입력 전」이 되고, 기관 화면에 다시 확정 인원 입력 칸이 열립니다. 담당자에게 「재안내」로 다시 요청할 수 있습니다.</p>
+   <div class="ivqk-ft"><button class="btn" data-act="cntundox">취소</button><button class="btn danger" data-act="cntundogo">입력 되돌리기</button></div></div></div>`; }
+function cntUndoRun(){ const D=S.ui.cntUndo; if(!D) return; const L=D.ids.map(id=>S.rows.find(r=>r.id===id)).filter(r=>r&&cntDone(r)); if(!L.length){ S.ui.cntUndo=null; return; }
+  const at=now();
+  L.forEach(r=>{ const sc=r.sc, was=sc.count, p=cntUndoPrev(r);
+    if(sc.countSub!=null){ if(p) sc.count=p; else delete sc.count; delete sc.countSub; }
+    ['cntAt','grAt','gr','cntWhy','grOk','cntSrc'].forEach(k=>delete sc[k]);
+    if(D.note){ r.thread=r.thread||[]; r.thread.push({who:actWho(r),text:`확정 인원 입력 되돌림 (${was??'-'}명 → 입력 전${p?` · 확정 인원 ${p}명으로`:''})`,at}); } });
+  S.ui.cntUndo=null; save(); toast(`${shortSch(D.school)} ${L.length}학급 확정 인원 입력을 되돌렸습니다. 저장하는 중…`); }
+document.addEventListener('change',e=>{ const t=e.target, D=S&&S.ui&&S.ui.cntUndo; if(D&&t&&t.dataset&&t.dataset.cntunote!=null) D.note=t.checked; });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S&&S.ui&&S.ui.cntUndo){ e.stopPropagation(); S.ui.cntUndo=null; render(); } },true);
 document.addEventListener('change',e=>{ const t=e.target; if(!t||!t.dataset) return;
   if(t.dataset.cntsel){ const s=S.ui.cntSel={...(S.ui.cntSel||{})}; if(t.checked) s[t.dataset.cntsel]=1; else delete s[t.dataset.cntsel]; render(); }
   else if(t.dataset.cntall){ const B=cntRows().filter(o=>o.k==='bad'); S.ui.cntSel=t.checked?Object.fromEntries(B.map(o=>[o.r.id,1])):{}; render(); } });
