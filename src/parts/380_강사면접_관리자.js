@@ -23,7 +23,9 @@ const ivMyOrg = () => S.adminOrg||MY_ORG;
 const ivSee = o => !S.adminOrg||o.org===S.adminOrg;
 function ivDB(){ return S.ivDB||(S.ivDB={list:[],loaded:false}); }
 /* 서버에서 받은 면접 자료를 화면 자료로: sv = 기록마다 불러올 때의 판(upd) — 저장할 때 함께 보내 그 뒤에 강사가 바꿨는지 서버가 가림, at = 불러온 때 */
-const ivUse = d => { const L=(d&&d.list)||[]; S.ivDB={list:L,loaded:true,sv:Object.fromEntries(L.map(o=>[o.id,o.upd||''])),at:Date.now()}; };
+/* 예전에 띄어 쓴 이름(양 향 숙)은 화면 · 문자에서 붙여 씀(11.392). 신청 확인은 서버가 띄어쓰기를 무시하고 맞춰 봄 */
+const ivTidy = o => { if(o&&o.kind==='app'&&o.name&&typeof ivqNm==='function') o.name=ivqNm(o.name); return o; };
+const ivUse = d => { const L=((d&&d.list)||[]).map(ivTidy); S.ivDB={list:L,loaded:true,sv:Object.fromEntries(L.map(o=>[o.id,o.upd||''])),at:Date.now()}; };
 /* 예전 서버(IV_SRV_PATCH 전)에서만: 저장 직전에 최신 자료를 다시 받아 옴. 예전 서버는 받은 기록으로 통째로 덮어쓰므로, 화면이 예전 자료면 강사가 그사이 고른 면접 시간이 지워짐
    → 최신 자료 위에 고칠 것만 얹어 보내 그 틈을 몇 초로 줄임. 새 서버는 서버가 가려 주므로 바로 진행 (모든 서버가 IV_SRV_PATCH 이상이 되면 이 함수는 지워도 됨) */
 const ivFreshFirst = () => !kitOnGas()||ivPatchOn()?Promise.resolve():run('adminIvLoad',ADMIN_KEY).then(ivUse);
@@ -58,7 +60,7 @@ function ivPut(recs,msg){ recs=[].concat(recs); const D=ivDB(), sv=D.sv||(D.sv={
    예전 서버(adminIvPatch 없음) · 미리보기에서는 기록 전체 저장(ivPut)으로 */
 function ivPatch(list,msg){ list=[].concat(list); const put=(o,set)=>{ const y={...o}; Object.entries(set).forEach(([k,v])=>{ if(v==null) delete y[k]; else y[k]=v; }); return y; };
   const next=list.map(x=>{ const o=ivFind(x.id); return o?put(o,x.set):null; }).filter(Boolean);
-  const swap=o=>{ const L=ivDB().list, i=L.findIndex(x=>x.id===o.id); if(i>=0) L[i]=o; };
+  const swap=o=>{ const L=ivDB().list, i=L.findIndex(x=>x.id===o.id); if(i>=0) L[i]=ivTidy(o); };
   if(!kitOnGas()) return ivPut(next,msg);
   next.forEach(swap);
   if(!ivPatchOn()) return ivFreshFirst().then(()=>ivPut(list.map(x=>{ const o=ivFind(x.id); return o?put(o,x.set):null; }).filter(Boolean),msg)).catch(e=>{ toast('저장하지 못했습니다: '+(typeof errMsg==='function'?errMsg(e):e)); ivLoad(true); });
