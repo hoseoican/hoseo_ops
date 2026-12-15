@@ -360,7 +360,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.394';
+const APP_VER = '11.395';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -408,6 +408,7 @@ function adminLogoutGo() {
       const w = document.getElementById('admWho'); if (w) { w.innerHTML = ''; delete w.dataset.who; }
       const cx = document.getElementById('admCtx'); if (cx) cx.innerHTML = '';
       document.getElementById('tabs').innerHTML = ''; document.getElementById('seasonLbl').textContent = ''; setSave(''); docsShow(false);
+      if (typeof sideNavOff === 'function') sideNavOff();
       if (!ADMIN_LINK) { document.getElementById('app').innerHTML = '<div class="notice" style="margin-top:24px">로그아웃했습니다. 운영자 링크로 다시 들어와 주세요.</div>'; return; }
       document.getElementById('app').innerHTML = '<div class="boot">로그아웃했습니다.</div>';
       adminAskLogin(adminBoot);
@@ -459,7 +460,7 @@ function adminBoot() {
       /* 지난 자료를 보는 동안 옮겨 간 메뉴·하위 탭·필터를 그대로 두고 자료만 바꿈 */
       { const fk = formKeep(); aUse(d, true); S.ui.loadH = d.h || ''; render(); formRestore(fk); } setSave('불러옴 · ' + now()); showMissing(d.missing); admCachePut(d); loadWarnShow(d); tick();
     }).catch(e => {
-      if (/만료/.test(errMsg(e))) { try { sessionStorage.removeItem(ADM_SS); sessionStorage.removeItem(ADM_CACHE); } catch (_) {} ADMIN_KEY = ''; S = null; document.getElementById('app').innerHTML = ''; adminAskLogin(adminBoot); return; }
+      if (/만료/.test(errMsg(e))) { try { sessionStorage.removeItem(ADM_SS); sessionStorage.removeItem(ADM_CACHE); } catch (_) {} ADMIN_KEY = ''; S = null; if (typeof sideNavOff === 'function') sideNavOff(); document.getElementById('app').innerHTML = ''; adminAskLogin(adminBoot); return; }
       if (shown) { const w = [15, 45, 120][tries++]; if (w == null) { setSave('최신 내용을 불러오지 못했습니다 · 새로 고침해 주세요', true, errMsg(e)); toast(errMsg(e)); tick(); return; }
         setSave('최신 내용을 불러오지 못했습니다 · ' + w + '초 뒤 다시 시도', true, errMsg(e)); if (tries === 1) toast('최신 내용을 불러오지 못했습니다: ' + errMsg(e)); setTimeout(load, w * 1000); return; }
       fatal(e);

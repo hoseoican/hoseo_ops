@@ -70,8 +70,6 @@ function setupLinksPanel(){ return ''; }
 /* 기준정보 가로 메뉴: 칸이 많아 한 번에 한 칸씩 (「전체 보기」로 예전처럼) */
 const SET_TABS=[['cycle','차수 · 카톡방'],['univ','대학별 관리'],['prog','프로그램 · 운영 조건'],['plan','프로그램 계획안'],['hol','공휴일 · 미운영일'],['inst','인력 명단'],['eval','강사 평가 · 연수'],['ops','운영 담당자'],['form','학교·기관 입력 항목'],['acc','관리자 계정'],['ext','타대학 공동 운영 수업'],['links','웹앱 주소 · 링크'],['all','전체 보기']];
 const SET_GROUPS=[['운영 설정',['cycle','hol']],['참여 대학',['univ','ext']],['프로그램',['prog','plan']],['강사',['inst','eval']],['담당자 · 계정',['ops','form','acc','links']]];
-const LM_IC={plan:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',univ:'<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/>',orgtabs:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',cycle:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',hol:'<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',orgs:'<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/>',ext:'<path d="M4 7h16M4 12h16M4 17h10"/>',prog:'<path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2zM8 7h6"/>',inst:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',eval:'<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>',ops:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',form:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',acc:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',links:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',all:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'};
-const lmIcon = k => LM_IC[k]?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LM_IC[k]}</svg>`:'';
 /* 대학별 접속 링크(운영자 링크 + &uj=토큰): 담당자가 처음 한 번 직접 등록 → 이후 로그인. 서버 adminUnivJoin */
 let univJoinCall = (org,regen) => { const m=S.univJoin=S.univJoin||{}; if(org&&(regen||!m[org])) m[org]=Math.random().toString(36).slice(2,12); return Promise.resolve(m); };
 const univJoinUrl = o => { const t=(S.univJoin||{})[o]; return t&&S.adminLinkUrl?`${S.adminLinkUrl}&uj=${t}`:''; };
@@ -126,18 +124,16 @@ function setupTabs(html){ const parts=html.split(/<!--§(\w+)-->/), head=parts[0
   const has=k=>k==='all'||(sec[k]&&sec[k].replace(/<!--[\s\S]*?-->/g,'').trim());
   let cur=setTabWant(); if(!has(cur)) cur='cycle';
   const lab=Object.fromEntries(SET_TABS);
-  /* 왼쪽 메뉴로 바꾸며 칸 제목 앞 번호는 뺌 */
+  /* 메뉴로 나누며 칸 제목 앞 번호는 뺌 */
   Object.keys(sec).forEach(k=>{ sec[k]=sec[k].replace(/<span class="stepno">\d+<\/span>/g,''); });
   const grouped=new Set(SET_GROUPS.flatMap(g=>g[1]));
   const extra=SET_TABS.map(([k])=>k).filter(k=>k!=='all'&&!grouped.has(k)&&has(k));
-  const TD=setTodo(), shown=Object.keys(TD).filter(has), todoN=shown.length, fold=setFoldOn();
-  const bd=k=>{ const t=TD[k]; return t?`<span class="sbd ${t.r?'r':'y'}" title="${esc(t.tip)}">${t.r?'빈 칸':t.n+'건'}<span class="sr-only"> · ${esc(t.tip)}</span></span>`:''; };
-  const btn=k=>`<button type="button" aria-current="${cur===k?'page':'false'}" class="${cur===k?'on':''}" data-act="settab" data-v="${k}">${lmIcon(k)}<span class="lt">${esc(lab[k]||k)}</span>${bd(k)}</button>`;
-  const menu=fold?`<nav class="lmenu lrail" aria-label="기준정보 메뉴 (접힘)"><button type="button" class="lfold" data-act="setfold" aria-expanded="false" aria-label="기준정보 메뉴 펼치기" title="메뉴 펼치기">›</button><span class="lrail-t" aria-hidden="true">기준정보 메뉴</span>${todoN?`<span class="sbd y" title="할 일이 있는 항목 ${todoN}개">할 일 ${todoN}</span>`:''}</nav>`
-    :`<nav class="lmenu" aria-label="기준정보 메뉴"><div class="lhead"><b>기준정보</b><button type="button" class="lfold" data-act="setfold" aria-expanded="true" title="메뉴를 접으면 표가 화면 너비를 다 씁니다">메뉴 접기 ‹</button></div>${SET_GROUPS.map(([g,ks])=>{ const v=ks.filter(has); return v.length?`<div class="lg">${esc(g)}</div>${v.map(btn).join('')}`:''; }).join('')}${extra.length?`<div class="lg">기타</div>${extra.map(btn).join('')}`:''}</nav>`;
-  const grp=(SET_GROUPS.find(g=>g[1].includes(cur))||['기준정보'])[0];
+  const TD=setTodo();
+  const bd=k=>{ const t=TD[k]; return t&&has(k)?`<span class="sbd ${t.r?'r':'y'}" title="${esc(t.tip)}">${t.r?'빈 칸':t.n+'건'}<span class="sr-only"> · ${esc(t.tip)}</span></span>`:''; };
+  const G=SET_GROUPS.map(([g,ks])=>[g,ks.filter(has).map(k=>[k,lab[k]||k])]).filter(g=>g[1].length).concat(extra.length?[['기타',extra.map(k=>[k,lab[k]||k])]]:[]);
+  const N=cur==='all'?{grp:'',nav:''}:subNav(G,cur,'settab','기준정보 메뉴',bd);
   const body=cur==='all'?SET_TABS.map(([k])=>k).filter(k=>sec[k]).concat(order.filter(k=>!SET_TABS.some(([x])=>x===k))).map(k=>sec[k]).join(''):sec[cur];
-  return `${head}${setPrepBar(has)}<div class="lwrap${fold?' fold':''}">${menu}<div class="lbody"><div class="lcrumb">${esc(cur==='all'?'전체 보기':grp+' › '+(lab[cur]||cur))}</div>${body}</div></div>${tail}`; }
+  return `${head.replace('<!--setgrp-->',N.grp)}${N.nav}${setPrepBar(has)}${body}${tail}`; }
 /* ===== 기준정보 할 일 · 새 시기 준비 (3단계 ③, 11.384) =====
    할 일 배지는 실제로 손댈 것이 있을 때만(없으면 아무것도 안 붙임). r = 꼭 넣어야 하는 칸이 빔(빈 칸), 그 밖 = 확인할 것 n건.
    색만으로 뜻을 전하지 않게 배지 글자(「n건」 · 「빈 칸」)와 설명(title · 화면 낭독용 글)을 함께 둠 */
@@ -155,7 +151,6 @@ function setPrepBar(has){ const sc=season()||{}; if(!sc.k||sc.k===S.season||S.ad
   const L=[['hol','공휴일',(S.holidays||[]).length>0],['ops','운영 담당자',!!((S.ops||{}).name&&(S.ops||{}).phone)],['prog','프로그램',(S.programs||[]).length>0],['cycle','학교 카톡방',!!sc.link]].concat(noScope()?[]:[['cycle','학교밖 카톡방',!!sc.linkOut]]).concat([['links','신청 주소(웹앱)',!!S.webAppUrl]]).filter(x=>has(x[0]));
   const ok=L.filter(x=>x[2]).length;
   return `<div class="sprep" role="status"><b>${esc(sc.name||'')} 준비 중 · ${ok} / ${L.length}</b><div class="sprep-l">${L.map(([k,l,d])=>d?`<span class="sp-ok">${esc(l)} <span aria-hidden="true">✓</span><span class="sr-only">완료</span></span>`:`<button type="button" class="sp-no" data-act="settab" data-v="${k}">${esc(l)} 넣기 <span aria-hidden="true">→</span></button>`).join('')}</div><span class="sprep-t">이 시기를 공개하면 사라집니다</span></div>`; }
-const setFoldOn = () => S.ui.setFold!==undefined?!!S.ui.setFold:(()=>{ try{ return localStorage.getItem('anchorSetFold')==='1'; }catch(e){ return false; } })();
 /* 총괄관리자: 사업별 관리자 계정 */
 /* 관리자별 접속 링크: 운영자 링크 + 센터(b) + 이름(n) → 로그인 화면에서 미리 골라짐 (비밀번호는 따로 알려 줌) */
 const accLink = a => S.adminLinkUrl?`${S.adminLinkUrl}&b=${encodeURIComponent(a.biz)}&n=${encodeURIComponent(a.name)}`:'';
@@ -189,7 +184,7 @@ function viewSetup(){ return setupTabs(viewSetupAll(setTabWant())); }
 /* only: 보려는 탭. 비우거나 'all'이면 모든 칸을 만듦 */
 function viewSetupAll(only){
   const ed=S.programs.find(p=>p.key===S.ui.condEdit), want=k=>!only||only==='all'||only===k;
-  return `<div class="stack">${pageHead(season().name,'기준정보',qt(['「프로그램 · 운영 조건」 설정대로 교육청 목록이 대학별로 나뉨','그래서 목록을 업로드 전에 맞춰 두기','다 마치면 「3 운영현황」에서 목록 업로드']))}
+  return `<div class="stack">${pageHead('','기준정보',qt(['「프로그램 · 운영 조건」 설정대로 교육청 목록이 대학별로 나뉨','그래서 목록을 업로드 전에 맞춰 두기','다 마치면 「운영현황」에서 목록 업로드']),'<!--setgrp-->')}
   <!--§cycle-->
   <div class="panel stack"><div class="row" style="gap:6px;align-items:center"><h3><span class="stepno">1</span>차수 · 카톡방</h3>${qt(['차수별 학교 · 학교밖(기관) 담당자 단체 카톡방','학교 화면과 확인 요청 문구에 입장 안내로 나감','학교밖 기관 화면에는 학교밖 카톡방이 나감(비어 있으면 안내 없음)','공지 전용: 카톡방 설정에서 방장만 메시지 보내기'])}</div>
    <div class="row" style="align-items:flex-end"><label class="f"><span class="flab">학교·강사 공개 시기 ${qt(['학교 접속 신청 화면과 강사 신청 화면에 보이는 시기','운영 화면 위 「시기」에서 다른 시기도 관리 가능'])}</span><select id="curSeason" style="min-width:180px">${S.seasons.map(x=>`<option value="${x.k}" ${S.season===x.k?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>

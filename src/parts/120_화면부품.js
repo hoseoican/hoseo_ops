@@ -1,9 +1,18 @@
 /* ===== 공통 화면 틀 부품 =====
-   pageHead(시기, 제목, 오른쪽 html) · roleSeg(묶음, [[값,이름,수]], 현재) · stageBar(묶음, [{k,t,g,n,u,st}], 현재)
+   pageHead(설명, 제목, 오른쪽 html, 가운데 html) · subNav(묶음, 현재, 동작, 이름, 표시) · roleSeg(묶음, [[값,이름,수]], 현재) · stageBar(묶음, [{k,t,g,n,u,st}], 현재)
    stageCard({title,desc,badge,tone,acts,body}) · stageDone(다음 단계 이름, 묶음, 다음 값)
    st: 'now'(할 일) · 'done'(완료) · ''(보기) — 단계 탭이 곧 현황판. 단계를 고르면 그 단계의 실행 버튼과 목록만 보임 */
 const stgCur = (g,defs) => { const v=(S.ui.stg||{})[g]; return defs.some(d=>d.k===v)?v:((defs.find(d=>d.st==='now')||defs[0]).k); };
-const pageHead = (sea,title,right) => `<div class="ph"><div><div class="ph-sea">${esc(sea||'')}</div><h1>${esc(title)}</h1></div><div class="ph-r">${right||''}</div></div>`;
+/* 제목 줄(11.395): 제목 옆에 작은 설명(시기 글자는 머리줄 「사업 · 시기」와 겹쳐 뺌) · 가운데 묶음 단추(mid) · 오른쪽 html */
+const pageHead = (sea,title,right,mid) => `<div class="ph"><div class="ph-t"><h1>${esc(title)}</h1>${sea?`<span class="ph-sea">${esc(sea)}</span>`:''}</div>${mid||''}<div class="ph-r">${right||''}</div></div>`;
+/* 화면 안 메뉴(11.395, 왼쪽 안쪽 메뉴 대신): G=[[묶음,[[키,이름],…]],…]
+   항목이 8개 이하면 밑줄 탭 한 줄. 더 많으면 제목 줄에 묶음 단추(누르면 그 묶음 첫 항목) + 밑줄 탭에는 고른 묶음 항목만
+   bd(키) = 항목 옆 표시 html(할 일 등). 묶음 단추에는 다른 묶음에 할 일이 있을 때 빨간 점 */
+function subNav(G,cur,act,label,bd){ const all=G.flatMap(g=>g[1]), flat=all.length<=8, cg=G.find(g=>g[1].some(x=>x[0]===cur))||G[0], B=bd||(()=>'');
+  const it=([k,l])=>`<button type="button" class="${k===cur?'on':''}" aria-current="${k===cur?'page':'false'}" data-act="${act}" data-v="${esc(k)}">${esc(l)}${B(k)}</button>`;
+  const grp=flat?'':`<div class="ph-g" role="group" aria-label="${esc(label)} 묶음">${G.map(g=>{ const on=g===cg, todo=!on&&g[1].some(x=>B(x[0]));
+    return `<button type="button" class="${on?'on':''}" aria-current="${on?'true':'false'}" data-act="${act}" data-v="${esc(g[1][0][0])}">${esc(g[0])}${todo?'<span class="ph-gdot" aria-hidden="true"></span><span class="sr-only"> · 할 일 있음</span>':''}</button>`; }).join('')}</div>`;
+  return {grp, nav:`<nav class="stn" aria-label="${esc(label)}">${(flat?all:cg[1]).map(it).join('')}</nav>`}; }
 const roleSeg = (g,opts,cur) => `<div class="rseg" role="tablist" aria-label="보기 전환">${opts.map(([k,l,n])=>`<button class="${cur===k?'on':''}" data-act="rolesw" data-g="${g}" data-v="${k}" role="tab" aria-selected="${cur===k}">${esc(l)}${n!=null&&n!==''?` <em>${esc(String(n))}</em>`:''}</button>`).join('')}</div>`;
 function stageBar(g,defs,cur){ let no=0; const gl=d=>d.g||(d.k==='all'?'보기':''), G=[];
   defs.forEach(d=>{ const l=gl(d), L=G[G.length-1]; if(L&&L.l===l) L.n++; else G.push({l,n:1}); });
@@ -230,7 +239,7 @@ function viewMatch(){
   }
   const alerts=[cxPanel(),placeClashes().length?placeClashHtml():'',blocked?`<div class="notice bad">운영 조건 미충족 ${blocked}학급 ${qt(['「전체」에서 단계 필터 「진행 불가」로 확인','조건 재확인 또는 프로그램 변경'])}</div>`:''].filter(Boolean).join('');
   return `<div class="stack" style="gap:16px">
-   ${pageHead(season().name,'검토 · 매칭',roleSeg('match',[['main','주강사',M.filter(r=>r.status!=='cancel').length],['asst','보조강사',aOpenN]],role)+qt(['학교 제출 → 검토 → 강사 화면 공개 → 강사 배정 → 배치 확정 → 기관 안내 → 강사 안내','가배치는 운영기관만 보임','보조강사는 배치 확정된 학급 중 필요한 학급만 모집']))}
+   ${pageHead('','검토 · 매칭',roleSeg('match',[['main','주강사',M.filter(r=>r.status!=='cancel').length],['asst','보조강사',aOpenN]],role)+qt(['학교 제출 → 검토 → 강사 화면 공개 → 강사 배정 → 배치 확정 → 기관 안내 → 강사 안내','가배치는 운영기관만 보임','보조강사는 배치 확정된 학급 중 필요한 학급만 모집']))}
    ${grAlert(M)}${ackAlert()}${role==='main'?recNotice():''}
    ${stageBar(G,DEF,cur)}
    ${alerts}

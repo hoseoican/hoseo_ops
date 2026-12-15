@@ -150,7 +150,7 @@ function extPanel(){
     return `<div class="notice stack" style="gap:8px"><b>${esc(P.file)}에서 타대학 학급 ${P.rows.length}개를 읽었습니다.</b>
      <div class="tw"><table><thead><tr><th>대학</th><th>읽은 학급</th><th>기존 학급과 연결</th><th>새로 추가</th><th>강사명 기재(희망 강사)</th><th>새 프로그램</th></tr></thead><tbody>${Object.entries(by).map(([o,v])=>`<tr><td><b>${esc(orgShort(o))}</b></td><td class="mono">${v.n}</td><td class="mono">${v.m}</td><td class="mono">${v.a}</td><td class="mono">${v.w}</td><td class="small">${[...v.np].map(esc).join(', ')||'-'}</td></tr>`).join('')}</tbody></table></div>
      ${P.skipped.length?`<div class="small lv-warn">건너뜀 ${P.skipped.length}건: ${P.skipped.slice(0,5).map(esc).join(' / ')}${P.skipped.length>5?' …':''}</div>`:''}
-     <div class="small muted">반영하면 「운영 확정」으로 들어옵니다 ${qt(['「6 검토 · 매칭」에서 호서대 학급과 함께 공개·배치','이미 모집·배치 중인 학급은 일정만 갱신'])}</div>
+     <div class="small muted">반영하면 「운영 확정」으로 들어옵니다 ${qt(['「검토 · 매칭」에서 호서대 학급과 함께 공개·배치','이미 모집·배치 중인 학급은 일정만 갱신'])}</div>
      <div class="row"><button class="btn pri" data-act="extok">반영하기</button><button class="btn" data-act="extno">취소</button></div></div>`; })():'';
   const L=org=>(S.univLinks||[]).find(x=>x.org===org)||null;
   return `<div class="panel stack"><div class="row" style="gap:6px;align-items:center"><h3><span class="stepno">2+</span>타대학 공동 운영 수업</h3>${qt(['각 대학 「운영현황」 엑셀을 그대로 업로드','대학별 시트 또는 「운영기관」 열로 대학 구분, 호서대 시트는 건너뜀','타대학 연구원은 「희망 강사 선택 링크」에서 희망 강사만 고름','확정은 호서대가 함'])}</div>

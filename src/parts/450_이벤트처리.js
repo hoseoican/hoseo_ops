@@ -181,6 +181,7 @@ document.addEventListener('click',async e=>{
     case 'planlink': { const v=((document.getElementById('planurl-'+el.dataset.p)||{}).value||'').trim(); if(!v){ toast('드라이브 파일 링크를 붙여 넣어 주세요'); return; } planLink(+el.dataset.p,v); return; }
     case 'plandel': { const pp=S.programs[+el.dataset.p]; if(pp){ pp.plan=null; toast(`${pp.name} 계획안 연결을 뺐습니다. 드라이브의 파일은 지우지 않습니다`); } break; }
     case 'gojoin': S.ui.drawer=''; S.ui.st='join'; goView('board'); break;
+    case 'sbnav': { const v=el.dataset.v; S.ui.drawer=''; sbSet(false,true); if(route()!==v) subNavPush({view:v}); goView(v); window.scrollTo({top:0}); break; }
     case 'open': S.ui.drawer=el.dataset.id; S.ui.cancelAsk=''; S.ui.delAsk=''; S.ui.edit=null; S.ui.reopenAsk=''; S.ui.nEdit=''; break;
     case 'close': if(S.ui.drawer&&S.ui.mDrawer){ S.ui.drawer=''; document.getElementById('layer').innerHTML=''; break; } S.ui.mDrawer=''; S.ui.tcxOpen=''; S.ui.unapAsk=''; S.ui.drawer=''; S.ui.jLayer=null; S.ui.rLayer=null; S.ui.tDetail=''; S.ui.tCompare=false; document.getElementById('layer').innerHTML=''; break;
     case 'remind': render(); document.getElementById('layer').innerHTML=remindHtml(); return;
@@ -481,7 +482,6 @@ document.addEventListener('click',async e=>{
     case 'ujmake': univJoinCall(el.dataset.o,!!el.dataset.regen).then(m=>{ S.univJoin=m||{}; toast(el.dataset.regen?'새 링크를 만들었습니다. 이전 링크는 열리지 않습니다':'접속 링크를 만들었습니다'); render(); }).catch(e=>toast(e&&e.message||String(e))); return;
     case 'ujall': { const U=ORGS.filter(o=>o!=='미지정'&&o!==MY_ORG); let ch=Promise.resolve(); U.forEach(o=>{ if(!univJoinUrl(o)) ch=ch.then(()=>univJoinCall(o,false)).then(m=>{ S.univJoin=m||{}; }); });
       ch.then(()=>{ const t=univJoinText(); const done=()=>toast('대학별 접속 링크를 복사했습니다'); (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(done).catch(()=>{ prompt('복사해 주세요',t); }); render(); }).catch(e=>toast(e&&e.message||String(e))); return; }
-    case 'setfold': { const v=!setFoldOn(); S.ui.setFold=v; try{ localStorage.setItem('anchorSetFold',v?'1':'0'); }catch(e){} render(); requestAnimationFrame(()=>{ const b=document.querySelector('.lfold'); if(b) b.focus(); }); return; }
     case 'settab': if(S.ui.setTab!==el.dataset.v) subNavPush({setTab:el.dataset.v}); S.ui.setTab=el.dataset.v; try{ localStorage.setItem('anchorSetTab',el.dataset.v); }catch(e){} window.scrollTo({top:0}); break;
     case 'iprof': S.ui.iProf=S.ui.iProf===el.dataset.t?'':el.dataset.t; S.ui.iEdit=''; break;
     case 'iproftab': S.ui.iProfTab=el.dataset.v; break;
@@ -977,10 +977,10 @@ document.addEventListener('change',e=>{
   render();
 });
 window.addEventListener('hashchange',render);
-/* 왼쪽 메뉴(운영 점검·기준정보) 안에서 옮겨 다닌 것도 브라우저 뒤로가기로 돌아가게: 주소(#탭)는 그대로 두고 기록만 쌓음 */
+/* 왼쪽 메뉴(11.395)와 화면 안 메뉴(운영 점검 · 기준정보)로 옮겨 다닌 것도 브라우저 뒤로가기로 돌아가게: 주소는 그대로 두고 기록만 쌓음 */
 const curHash=()=>{ try{ return window.location['hash']||'#'; }catch(e){ return '#'; } };
-function subNavPush(next){ try{ const h=curHash(), cur={csTab:S.ui.csTab||'',setTab:S.ui.setTab||''}; const st=history.state||{}; if(!st.sub) history.replaceState({...st,sub:1,h,...cur},'',h); history.pushState({sub:1,h,...cur,...next},'',h); }catch(e){} }
-window.addEventListener('popstate',e=>{ const st=e.state; if(!st||!st.sub||st.h!==curHash()) return; if(st.csTab!=null) S.ui.csTab=st.csTab||S.ui.csTab; if(st.setTab) S.ui.setTab=st.setTab; render(); window.scrollTo({top:0}); });
+function subNavPush(next){ try{ const h=curHash(), cur={csTab:S.ui.csTab||'',setTab:S.ui.setTab||'',view:route()}; const st=history.state||{}; if(!st.sub) history.replaceState({...st,sub:1,h,...cur},'',h); history.pushState({sub:1,h,...cur,...next},'',h); }catch(e){} }
+window.addEventListener('popstate',e=>{ const st=e.state; if(!st||!st.sub||st.h!==curHash()) return; if(st.view&&st.view!==route()) goView(st.view); if(st.csTab!=null) S.ui.csTab=st.csTab||S.ui.csTab; if(st.setTab) S.ui.setTab=st.setTab; render(); window.scrollTo({top:0}); });
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target&&/^tl-(name|phone|pin|pin2)$/.test(e.target.id)&&!e.isComposing){ e.preventDefault(); const b=document.querySelector(e.target.id==='tl-pin2'?'[data-act=tpinset]':'[data-act=tlogin]'); if(b) b.click(); return; }
   if(e.key==='Escape'&&document.querySelector('.ov')){ S.ui.rLayer=null; S.ui.jLayer=null; S.ui.drawer=''; S.ui.tDetail=''; S.ui.tCompare=false; document.getElementById('layer').innerHTML=''; save(); } });
 
