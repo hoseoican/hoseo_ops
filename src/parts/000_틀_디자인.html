@@ -1591,6 +1591,18 @@ td.ivrname{cursor:pointer}td.ivrname:hover{background:var(--tint,#fbf3f3)}
 .ivqaddrpv[hidden]{display:none}
 .ivqpv-m{display:block;margin-top:3px;font-size:12.5px;font-weight:600;color:#177052}
 .ivqpv-m.bad{color:var(--crit)}
+/* 11.394 운영현황 · 학교 확인 전 나눠 보기(예전 「접속 승인」) */
+.jsubs{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--accent) 4%,var(--surface))}
+.jsl{font-size:12.5px;font-weight:700;color:var(--muted);margin-right:2px}
+.jsubt{display:flex;gap:6px;flex-wrap:wrap}
+.jsub{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:transform 140ms cubic-bezier(.23,1,.32,1),background-color 160ms ease}
+.jsub:active{transform:scale(.97)}
+.jsub.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
+.jsub .sbadge{font-size:11px;padding:0 6px}
+.jsp{flex:1}
+.jsubd{margin:-2px 0 2px}
+.jpick{gap:8px;align-items:center;justify-content:flex-end;margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){.jsub{transition:none}.jsub:active{transform:none}}
 .accw{position:relative}
 .accb{display:flex;align-items:center;gap:8px;height:36px;padding:0 10px 0 3px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--fg);font:inherit;font-size:13px;font-weight:600;cursor:pointer;max-width:260px;transition:transform 140ms cubic-bezier(.23,1,.32,1)}
 .accb:active{transform:scale(.97)}
@@ -1787,6 +1799,8 @@ body:has(#nver) .toast{bottom:calc(120px + env(safe-area-inset-bottom,0px))}
  .tcards tr.click:active{transform:scale(.99)}
 }
 @media (max-width:600px) and (prefers-reduced-motion:reduce){ .tcards tr{transition:none} .tcards tr.click:active{transform:none} }
+/* 칸이 많은 단계 막대(운영현황 10칸): 노트북 폭에서는 칸을 좁히고 이름은 잘라 내지 않고 두 줄로 */
+@media (max-width:1439px){.stg{grid-template-columns:repeat(var(--stgn,8),minmax(92px,1fr))}.stg-t{align-items:flex-start}.stg-tt{white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;text-wrap:balance}}
 </style>
 
 <header class="top">

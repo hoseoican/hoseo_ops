@@ -56,35 +56,26 @@ function alarmPanel(o){
      <td class="nowrap">${[0,2,3].includes(x.st)?`<button class="btn sm" data-act="copytext" data-t="${esc(alText(x))}" title="알람 문구 복사">문구 복사</button>`:x.st===1?'<span class="small muted">아래에서 승인</span>':''}</td></tr>`).join('')||`<tr><td colspan="7" class="muted small">해당하는 기관이 없습니다.</td></tr>`}
    </tbody></table></div></div>`; }
 /* 운영기관: 접속 승인 탭 */
-function viewJoinAdmin(){
-  const all=joinReqs().filter(q=>nameInScope(q.school)), t=joinMailTpl(), n=k=>all.filter(q=>q.status===k).length, u=S.ui, AL=alList();
-  const sample=all.find(q=>q.status==='approved')||{school:'천안○○초등학교',name:'홍길동',email:'name@example.com',phone:'041-000-0000',link:(S.webAppUrl||'https:/'+'/script.google.com/macros/s/(웹앱 주소)/exec')+'?s=(학교별 링크)'}, pv=joinMailOf(sample);
-  const c=i=>AL.filter(x=>x.st===i).length, later=i=>AL.some(x=>x.st>i);
-  const D=[{k:'all',t:'전체',n:AL.length,u:'곳',st:''},
-    {k:'s0',t:AL_ST[0][0],g:'신청',n:c(0),u:'곳',st:c(0)?'':later(0)?'done':''},
-    {k:'s1',t:AL_ST[1][0],g:'승인',n:Math.max(c(1),n('pending')),u:'곳',st:(c(1)||n('pending'))?'now':later(1)?'done':''},
-    {k:'s2',t:AL_ST[2][0],g:'입력',n:c(2),u:'곳',st:''},
-    {k:'s3',t:AL_ST[3][0],g:'입력',n:c(3),u:'곳',st:''},
-    {k:'s4',t:AL_ST[4][0],g:'완료',n:c(4),u:'곳',st:''},
-    {k:'rej',t:'반려 · 취소',g:'기타',n:n('rejected')+n('revoked'),u:'건',st:''}];
-  const G='join', cur=stgCur(G,D), d=D.find(x=>x.k===cur), [bt,bc]=stageBadge(d);
-  const DESC={all:'운영 학급이 있는 기관 전체의 진행 단계입니다. 단계를 고르면 그 단계의 기관만 남습니다.',s0:'목록에는 있지만 아직 접속 신청을 하지 않은 기관입니다. 알람 문자로 신청을 안내합니다.',s1:'학교 담당자가 보낸 접속 신청입니다. 확인하고 승인하면 확인 링크가 만들어지고 안내 메일이 나갑니다.',s2:'승인됐지만 수업 정보를 아직 고치지 않은 기관입니다.',s3:'일부 입력했지만 「확인 완료 제출」 전인 기관입니다.',s4:'모든 수업을 제출한 기관입니다. 검토는 「6 검토 · 매칭」에서 합니다.',rej:'반려하거나 취소한 신청입니다.'};
-  if(cur.startsWith('s')||cur==='all') u.alSt=cur==='all'?'':cur.slice(1);
-  const alarm=['all','s0','s2','s3','s4'].includes(cur);
-  const acts=alarm?`<button class="btn" data-act="aledit">${u.alEdit?'알람 문구 닫기':'알람 문구 수정'}</button>`:cur==='s4'?'':'';
-  const body=alarm?alarmPanel({embed:true}):cur==='s1'?joinPanel()+`<details class="panel inner"><summary class="small"><b>승인 안내 메일 · 문자 설정</b> <span class="muted">자동 발송 · 호서 웹메일 · 미리 보기</span></summary><div class="stack" style="margin-top:10px"><div class="stack">
+/* 접속 승인 (11.394): 메뉴 대신 운영현황에서 씀
+   · 단계 막대 「접속 승인」 칸(S.ui.st='join') → joinApproveHtml: 신청 목록(승인 · 반려 · 선택 승인) + 승인 안내 메일 · 문자 설정
+   · 학교별 진행 현황 「학교 확인 전」 → joinStepsHtml: 알람 대상 · 신청 전 · 승인 대기 · 입력 전 · 입력 중 + 담당자 알람 */
+function joinSetHtml(){ const done=joinReqs().filter(q=>q.status==='approved'), sample=done[0]||{school:'천안○○초등학교',name:'홍길동',email:'name@example.com',phone:'041-000-0000',link:(S.webAppUrl||'https:/'+'/script.google.com/macros/s/(웹앱 주소)/exec')+'?s=(학교별 링크)'}, pv=joinMailOf(sample);
+  return `<details class="panel inner"><summary class="small"><b>승인 안내 메일 · 문자 설정</b> <span class="muted">자동 발송 · 호서 웹메일 · 미리 보기</span></summary><div class="stack" style="margin-top:10px"><div class="stack">
     <div class="conds"><div style="padding:10px 12px" class="stack"><label class="row small" style="gap:8px"><input type="checkbox" id="jautomail" ${joinAutoMail()?'checked':''}> <b>승인하면 이 문구로 학교 담당자에게 메일 자동 발송</b></label>
      <label class="row small" style="gap:8px"><input type="checkbox" id="jmbauto" ${S.joinMbAuto===true?'checked':''}> 웹메일 쓰기 창이 다 채워지면 「보내기」까지 자동으로 누르기</label>
      <div class="small">${mbOn()?'<b class="lv-ok">호서 웹메일 연동됨</b>':`<b class="lv-crit">${mbVer()?'호서 웹메일 스크립트 업데이트 필요':'호서 웹메일 미연동'}</b> <button class="btn sm" data-act="mbguide">연동 방법</button>`} <span class="muted">· 이 Chrome에서 로그인한 호서 웹메일 계정으로 보내고 답장도 그 계정으로 받습니다</span></div></div></div>
     <div class="conds"><div class="conds-h"><span>메일 미리 보기 · ${esc(sample.school)}</span></div><div style="padding:10px 12px"><div class="small"><b>${esc(pv.subject)}</b></div><pre class="small" style="white-space:pre-wrap;margin:8px 0 0;font-family:inherit">${esc(pv.body)}</pre></div></div>
-    <div class="conds"><div class="conds-h"><span>문자 미리 보기 · ${esc(sample.school)}</span><span class="muted small">${smsBytes(joinSmsOf(sample))}바이트 · ${smsKind(smsBytes(joinSmsOf(sample)))}</span></div><div style="padding:10px 12px"><pre class="small" style="white-space:pre-wrap;margin:0;font-family:inherit">${esc(joinSmsOf(sample))}</pre></div></div></div></div></details>`:joinPanel();
-  return `<div class="stack" style="gap:16px">
-   ${pageHead(season().name+' · 공문 대표 주소로 받은 접속 신청','접속 승인',`<button class="btn" data-act="copytext" data-t="${esc(joinUrl())}">대표 주소 복사</button><button class="btn" data-act="jtpl">메일 · 문자 문구</button>`+qt(['공문에는 대표 주소 하나만 안내','학교 담당자가 신청하면 「승인 대기」에서 확인 후 승인','승인하면 학교 확인 링크가 만들어짐','신청 전 · 입력 전 · 입력 중 기관에는 알람 문자를 보냄']))}
-   ${S.ui.mbGuide?mbGuideHtml():''}
-   ${stageBar(G,D,cur)}
-   ${stageCard({title:cur==='all'?'기관 전체':d.t,badge:bt,tone:bc,desc:DESC[cur]||'',acts,body})}
-  </div>`;
-}
+    <div class="conds"><div class="conds-h"><span>문자 미리 보기 · ${esc(sample.school)}</span><span class="muted small">${smsBytes(joinSmsOf(sample))}바이트 · ${smsKind(smsBytes(joinSmsOf(sample)))}</span></div><div style="padding:10px 12px"><pre class="small" style="white-space:pre-wrap;margin:0;font-family:inherit">${esc(joinSmsOf(sample))}</pre></div></div></div></div></details>`; }
+/* 예전 「접속 승인」 주소(#joinadm)로 들어오면 운영현황 「접속 승인」 칸으로 */
+function viewJoinAdmin(){ S.ui.st='join'; return viewBoard(); }
+function joinApproveHtml(){ return `${S.ui.mbGuide?mbGuideHtml():''}${joinPanel()}${joinSetHtml()}`; }
+const JOIN_SUB = [['todo','알람 대상','신청 전 + 입력 전 + 입력 중'],['0','신청 전'],['1','승인 대기'],['2','입력 전'],['3','입력 중']];
+function joinStepsHtml(){ const u=S.ui, AL=alList(), f=u.alSt==null||u.alSt===''?'todo':String(u.alSt), pend=joinPendN(true);
+  const n=k=>k==='todo'?AL.filter(x=>[0,2,3].includes(x.st)).length:k==='1'?Math.max(AL.filter(x=>x.st===1).length,pend):AL.filter(x=>x.st===+k).length;
+  const tab=([k,l,tip])=>`<button role="tab" aria-selected="${f===k}" class="jsub${f===k?' on':''}" data-act="alst" data-v="${k}"${tip?` title="${esc(tip)}"`:''}><b>${n(k)}</b> ${l}${k==='1'&&pend?` <span class="sbadge now">할 일 ${pend}</span>`:''}</button>`;
+  return `<div class="jsubs"><span class="jsl" id="jsub-l">학교 확인 전</span><div class="jsubt" role="tablist" aria-labelledby="jsub-l">${JOIN_SUB.map(tab).join('')}</div><span class="jsp"></span>${f==='1'?'<button class="btn sm" data-act="jtpl">메일 · 문자 문구</button>':`<button class="btn sm" data-act="aledit">${u.alEdit?'알람 문구 닫기':'알람 문구 수정'}</button>`}</div>
+   <div class="small muted jsubd">${f==='1'?'학교 · 기관 담당자가 공문 대표 주소로 보낸 접속 신청입니다. 승인하면 학교별 확인 링크가 만들어집니다.':(AL_ST[+f]||['','','신청 전 · 입력 전 · 입력 중 기관에 단계에 맞는 알람 문자를 보냅니다'])[2]}</div>
+   ${f==='1'?joinApproveHtml():alarmPanel({embed:true})}`; }
 /* 메일 내용 · 템플릿 창 */
 function joinLayerHtml(){
   const J=S.ui.jLayer||{};

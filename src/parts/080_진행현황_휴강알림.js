@@ -19,9 +19,12 @@ function spList(all){ const u=S.ui, f=u.spSt; return all.filter(x=>(f==null||f==
 function schoolProgressHtml(){
   const u=S.ui, all=schoolProgress(), list=spList(all), nFix=all.filter(spFixed).length, f=u.spSt==null?'':String(u.spSt);
   const chip=(v,label,n)=>`<button class="stage ${f===v?'on':''}" data-act="spst" data-v="${v}"><div class="n">${n}</div><div class="l">${label}</div></button>`;
+  const head=`<div class="pipe">${chip('','전체 학교',all.length)}${chip('open','아직 미정',all.length-nFix)}${chip('fixed','운영 확정 (배치 포함)',nFix)}${SCH_STAGES.map((s,i)=>chip(String(i),s[0],all.filter(x=>x.stage===i).length)).join('')}</div>
+   <div class="small muted">학교 진행 단계 = 가장 늦은 학급 기준 ${qt('「운영 확정」: 모든 학급이 검토를 마친 학교(강사 모집·배치 포함)')}</div>`;
+  /* 「학교 확인 전」: 접속 신청 · 승인 · 입력 단계로 나눠 보고 담당자 알람(예전 「접속 승인」 메뉴, 11.394) */
+  if(f==='0'&&!S.adminOrg) return `<div class="stack" style="gap:10px">${head}${joinStepsHtml()}</div>`;
   return `<div class="stack" style="gap:10px">
-   <div class="pipe">${chip('','전체 학교',all.length)}${chip('open','아직 미정',all.length-nFix)}${chip('fixed','운영 확정 (배치 포함)',nFix)}${SCH_STAGES.map((s,i)=>chip(String(i),s[0],all.filter(x=>x.stage===i).length)).join('')}</div>
-   <div class="small muted">학교 진행 단계 = 가장 늦은 학급 기준 ${qt('「운영 확정」: 모든 학급이 검토를 마친 학교(강사 모집·배치 포함)')}</div>
+   ${head}
    <div class="filters">
     <input id="q" placeholder="학교 검색" value="${esc(u.q)}" style="flex:1 1 180px" aria-label="학교 검색">
     <select id="fregion" aria-label="지역"><option value="">전체 지역</option>${[...new Set(all.map(x=>x.region))].filter(Boolean).map(x=>`<option ${u.region===x?'selected':''}>${esc(x)}</option>`).join('')}</select>

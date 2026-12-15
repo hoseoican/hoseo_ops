@@ -1595,6 +1595,18 @@ td.ivrname{cursor:pointer}td.ivrname:hover{background:var(--tint,#fbf3f3)}
 .ivqaddrpv[hidden]{display:none}
 .ivqpv-m{display:block;margin-top:3px;font-size:12.5px;font-weight:600;color:#177052}
 .ivqpv-m.bad{color:var(--crit)}
+/* 11.394 운영현황 · 학교 확인 전 나눠 보기(예전 「접속 승인」) */
+.jsubs{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--accent) 4%,var(--surface))}
+.jsl{font-size:12.5px;font-weight:700;color:var(--muted);margin-right:2px}
+.jsubt{display:flex;gap:6px;flex-wrap:wrap}
+.jsub{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:transform 140ms cubic-bezier(.23,1,.32,1),background-color 160ms ease}
+.jsub:active{transform:scale(.97)}
+.jsub.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
+.jsub .sbadge{font-size:11px;padding:0 6px}
+.jsp{flex:1}
+.jsubd{margin:-2px 0 2px}
+.jpick{gap:8px;align-items:center;justify-content:flex-end;margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){.jsub{transition:none}.jsub:active{transform:none}}
 .accw{position:relative}
 .accb{display:flex;align-items:center;gap:8px;height:36px;padding:0 10px 0 3px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--fg);font:inherit;font-size:13px;font-weight:600;cursor:pointer;max-width:260px;transition:transform 140ms cubic-bezier(.23,1,.32,1)}
 .accb:active{transform:scale(.97)}
@@ -1791,6 +1803,8 @@ body:has(#nver) .toast{bottom:calc(120px + env(safe-area-inset-bottom,0px))}
  .tcards tr.click:active{transform:scale(.99)}
 }
 @media (max-width:600px) and (prefers-reduced-motion:reduce){ .tcards tr{transition:none} .tcards tr.click:active{transform:none} }
+/* 칸이 많은 단계 막대(운영현황 10칸): 노트북 폭에서는 칸을 좁히고 이름은 잘라 내지 않고 두 줄로 */
+@media (max-width:1439px){.stg{grid-template-columns:repeat(var(--stgn,8),minmax(92px,1fr))}.stg-t{align-items:flex-start}.stg-tt{white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;text-wrap:balance}}
 </style>
 
 <style>
@@ -3139,7 +3153,9 @@ const ORG_TAB_DEF = {inq:true,iv:true,setup:false,board:false,joinadm:false,matc
 const ORG_TAB_INIT = () => ({def:{...ORG_TAB_DEF},orgs:{'상명대학교':{board:true,match:true,dev:true}}});
 const orgTabsCfg = () => S.orgTabs||ORG_TAB_INIT();
 function orgTabOk(k,org){ org=org||S.adminOrg; if(!org) return true; const c=orgTabsCfg(), o=(c.orgs||{})[org]||{}; if(o[k]!=null) return !!o[k]; const d=(c.def||{})[k]; return d!=null?!!d:!!ORG_TAB_DEF[k]; }
-const routesOf = role => ROUTES[role].filter(x=>!(role==='teacher'&&x[0]==='tiv'&&tRoleA())&&!(role==='admin'&&S.adminOrg&&!orgTabOk(x[0]))&&!(role==='admin'&&x[0]==='docs'&&!window.ON_PAGES)).map(x=>role==='teacher'&&tRoleA()&&x[0]==='teacher'?['teacher','보조강사 모집']:x);
+/* 11.394 「접속 승인」은 운영현황(단계 막대 「접속 승인」 칸 · 학교별 진행 현황)으로 옮겨 메뉴에서 뺌. 메뉴 번호는 보이는 순서대로 다시 매김 */
+const MENU_GONE = ['joinadm'];
+const routesOf = role => ROUTES[role].filter(x=>!(role==='teacher'&&x[0]==='tiv'&&tRoleA())&&!(role==='admin'&&S.adminOrg&&!orgTabOk(x[0]))&&!(role==='admin'&&x[0]==='docs'&&!window.ON_PAGES)&&!(role==='admin'&&MENU_GONE.includes(x[0]))).map(x=>role==='teacher'&&tRoleA()&&x[0]==='teacher'?['teacher','보조강사 모집']:x).map((x,i)=>role==='admin'?[x[0],x[1].replace(/(<span class="tno">)\d+(<\/span>)/,'$1'+(i+1)+'$2')]:x);
 function route(){ const ok=routesOf(S.ui.role).map(x=>x[0]); return ok.includes(S.ui.view)?S.ui.view:homeView(S.ui.role); }
 function homeView(role){ const ok=routesOf(role).map(x=>x[0]); if(role==='admin'&&S.adminOrg&&ok.includes('cons')) return 'cons'; return ok.includes('board')?'board':ok[0]||ROUTES[role][0][0]; }
 let RENDER_EPOCH=0;
@@ -3244,7 +3260,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.393';
+const LIB_VER = '11.394';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -3367,9 +3383,12 @@ function spList(all){ const u=S.ui, f=u.spSt; return all.filter(x=>(f==null||f==
 function schoolProgressHtml(){
   const u=S.ui, all=schoolProgress(), list=spList(all), nFix=all.filter(spFixed).length, f=u.spSt==null?'':String(u.spSt);
   const chip=(v,label,n)=>`<button class="stage ${f===v?'on':''}" data-act="spst" data-v="${v}"><div class="n">${n}</div><div class="l">${label}</div></button>`;
+  const head=`<div class="pipe">${chip('','전체 학교',all.length)}${chip('open','아직 미정',all.length-nFix)}${chip('fixed','운영 확정 (배치 포함)',nFix)}${SCH_STAGES.map((s,i)=>chip(String(i),s[0],all.filter(x=>x.stage===i).length)).join('')}</div>
+   <div class="small muted">학교 진행 단계 = 가장 늦은 학급 기준 ${qt('「운영 확정」: 모든 학급이 검토를 마친 학교(강사 모집·배치 포함)')}</div>`;
+  /* 「학교 확인 전」: 접속 신청 · 승인 · 입력 단계로 나눠 보고 담당자 알람(예전 「접속 승인」 메뉴, 11.394) */
+  if(f==='0'&&!S.adminOrg) return `<div class="stack" style="gap:10px">${head}${joinStepsHtml()}</div>`;
   return `<div class="stack" style="gap:10px">
-   <div class="pipe">${chip('','전체 학교',all.length)}${chip('open','아직 미정',all.length-nFix)}${chip('fixed','운영 확정 (배치 포함)',nFix)}${SCH_STAGES.map((s,i)=>chip(String(i),s[0],all.filter(x=>x.stage===i).length)).join('')}</div>
-   <div class="small muted">학교 진행 단계 = 가장 늦은 학급 기준 ${qt('「운영 확정」: 모든 학급이 검토를 마친 학교(강사 모집·배치 포함)')}</div>
+   ${head}
    <div class="filters">
     <input id="q" placeholder="학교 검색" value="${esc(u.q)}" style="flex:1 1 180px" aria-label="학교 검색">
     <select id="fregion" aria-label="지역"><option value="">전체 지역</option>${[...new Set(all.map(x=>x.region))].filter(Boolean).map(x=>`<option ${u.region===x?'selected':''}>${esc(x)}</option>`).join('')}</select>
@@ -3498,23 +3517,23 @@ function viewBoard(){
   ${u.finOpen?finPanel(O):''}
   ${O||noScope()?outRulesPanel():''}
   ${!SR.length?sheetPeekPanel(O):''}
-  ${(()=>{const n=joinReqs().filter(q=>q.status==='pending'&&nameInScope(q.school)).length;return n?`<div class="notice">학교 접속 신청 <b>${n}건</b>이 승인을 기다리고 있습니다. <button class="btn sm" data-act="gojoin">접속 승인으로 가기</button></div>`:'';})()}
   ${(()=>{ const later=i=>ST_ORDER.slice(i+1).some(x=>x!=='cancel'&&cnt[x]);
     const G={wait:'학교',blocked:'학교',confirmed:'검토',proposed:'검토',change:'검토',fixed:'배치',recruit:'배치',final:'배치',cancel:'기타'};
-    const D=[{k:'all',t:'전체',n:rows.length,u:'학급',st:''}].concat(ST_ORDER.filter(x=>!['proposed','change'].includes(x)||cnt[x]||u.st===x).map(x=>{ const i=ST_ORDER.indexOf(x), act=['wait','blocked','confirmed','proposed','change'].includes(x);
+    const jN=joinPendN(true), jOn=!S.adminOrg, J=jOn?[{k:'join',t:'접속 승인',g:'학교',n:jN,u:'곳',st:jN?'now':joinReqs().some(q=>q.status==='approved'&&nameInScope(q.school))?'done':''}]:[];
+    const D=[{k:'all',t:'전체',n:rows.length,u:'학급',st:''}].concat(J,ST_ORDER.filter(x=>!['proposed','change'].includes(x)||cnt[x]||u.st===x).map(x=>{ const i=ST_ORDER.indexOf(x), act=['wait','blocked','confirmed','proposed','change'].includes(x);
       return {k:x,t:({confirmed:'검토 대기',final:'배치 완료',blocked:'조건 미충족'})[x]||ST[x][0],g:G[x],n:cnt[x],u:'학급',st:act?(cnt[x]?'now':later(i)?'done':''):''}; }));
     const cur=u.st&&D.some(d=>d.k===u.st)?u.st:'all', d=D.find(x=>x.k===cur), [bt,bc]=stageBadge(d);
-    const DESC={all:'올린 목록과 직접 추가한 학급 전체입니다. 단계를 고르면 그 단계의 학급만 남습니다.',wait:'학교가 아직 운영안을 확인하지 않은 학급입니다. 확인 요청을 보내 재촉합니다.',blocked:'운영 조건이 맞지 않는 학급입니다. 조건을 다시 확인하거나 프로그램을 바꿉니다.',confirmed:'학교가 제출한 학급입니다. 검토는 「6 검토 · 매칭」에서 합니다.',proposed:'운영안을 다시 보낸 학급입니다.',change:'학교가 조정을 요청한 학급입니다.',fixed:'검토를 마친 학급입니다. 강사 공개는 「6 검토 · 매칭」에서 합니다.',recruit:'강사 화면에 공개되어 신청을 받는 학급입니다.',final:'강사 배치까지 끝난 학급입니다.',cancel:'취소된 학급입니다.'};
-    const ACT={wait:`<button class="btn pri" data-act="remind" ${pend.length?'':'disabled'}>확인 요청 보내기 (${pend.length}곳)</button>`,confirmed:'<a class="btn pri" href="#match">4 검토 · 매칭에서 검토 →</a>',fixed:'<a class="btn" href="#match">4 검토 · 매칭으로 →</a>'};
+    const DESC={join:'학교 · 기관 담당자가 공문 대표 주소로 보낸 접속 신청입니다. 승인하면 학교별 확인 링크가 만들어지고 안내 메일 · 문자가 갑니다.',all:'올린 목록과 직접 추가한 학급 전체입니다. 단계를 고르면 그 단계의 학급만 남습니다.',wait:'학교가 아직 운영안을 확인하지 않은 학급입니다. 확인 요청을 보내 재촉합니다.',blocked:'운영 조건이 맞지 않는 학급입니다. 조건을 다시 확인하거나 프로그램을 바꿉니다.',confirmed:'학교가 제출한 학급입니다. 검토는 「6 검토 · 매칭」에서 합니다.',proposed:'운영안을 다시 보낸 학급입니다.',change:'학교가 조정을 요청한 학급입니다.',fixed:'검토를 마친 학급입니다. 강사 공개는 「6 검토 · 매칭」에서 합니다.',recruit:'강사 화면에 공개되어 신청을 받는 학급입니다.',final:'강사 배치까지 끝난 학급입니다.',cancel:'취소된 학급입니다.'};
+    const ACT={join:`<button class="btn" data-act="copytext" data-t="${esc(joinUrl())}">대표 주소 복사</button><button class="btn" data-act="jtpl">메일 · 문자 문구</button>`,wait:`<button class="btn pri" data-act="remind" ${pend.length?'':'disabled'}>확인 요청 보내기 (${pend.length}곳)</button>`,confirmed:'<a class="btn pri" href="#match">4 검토 · 매칭에서 검토 →</a>',fixed:'<a class="btn" href="#match">4 검토 · 매칭으로 →</a>'};
     const VS=`<div class="seg" role="tablist" aria-label="보기 방식"><button role="tab" aria-selected="${!(u.bview==='school'||u.bview==='rec')}" class="${u.bview==='school'||u.bview==='rec'?'':'on'}" data-act="bview" data-v="class">학급별 보기</button><button role="tab" aria-selected="${u.bview==='school'}" class="${u.bview==='school'?'on':''}" data-act="bview" data-v="school">학교별 진행 현황</button><button role="tab" aria-selected="${u.bview==='rec'}" class="${u.bview==='rec'?'on':''}" data-act="bview" data-v="rec">운영 시트 대조${(n=>n?` <em class="badge-n">${n}</em>`:'')(recOpenN())}</button></div>`;
-    return stageBar('board',D,cur)+`<section class="scard"><div class="scard-h"><div style="min-width:0;flex:1"><h2>${esc(cur==='all'?'전체 학급':d.t)}<span class="sbadge ${bc}">${esc(bt)}</span></h2><div class="scard-d" tabindex="0">${DESC[cur]||''}</div></div><div class="scard-a">${ACT[cur]||''}${VS}</div></div><div class="scard-b">`; })()}
-  <div class="bchips"><button class="bchip ${probs?'wa':'z'}" data-act="cfquick" data-v="prob" ${probs?'':'disabled'} title="눌러서 이 학급만 보기">확인이 필요한 학급 <b>${probs}</b></button><button class="bchip ${condUnchecked?'cr':'z'}" data-act="cfquick" data-v="cond" ${condUnchecked?'':'disabled'} title="운영 조건이 있는 학급 ${condRows.length} · 눌러서 학교 체크 전 학급만 보기">운영 조건 · 학교 체크 전 <b>${condUnchecked}</b></button><span class="bchip z" title="날짜를 자동으로 고친 학급">날짜 자동 보정 <b>${fixed}</b></span><span class="bchip inf">카톡방 입장 <b>${schools.filter(x=>(S.contacts[x]||{}).kakao).length} / ${schools.length}</b>개교</span><span class="bchips-h">칩을 누르면 그 학급만 보입니다</span></div>
+    return stageBar('board',D,cur)+`<section class="scard"><div class="scard-h"><div style="min-width:0;flex:1"><h2>${esc(cur==='all'?'전체 학급':cur==='join'?'접속 승인 대기':d.t)}<span class="sbadge ${bc}">${esc(bt)}</span></h2><div class="scard-d" tabindex="0">${DESC[cur]||''}</div></div><div class="scard-a">${ACT[cur]||''}${cur==='join'?'':VS}</div></div><div class="scard-b">`; })()}
+  ${u.st==='join'&&!S.adminOrg?'':`<div class="bchips"><button class="bchip ${probs?'wa':'z'}" data-act="cfquick" data-v="prob" ${probs?'':'disabled'} title="눌러서 이 학급만 보기">확인이 필요한 학급 <b>${probs}</b></button><button class="bchip ${condUnchecked?'cr':'z'}" data-act="cfquick" data-v="cond" ${condUnchecked?'':'disabled'} title="운영 조건이 있는 학급 ${condRows.length} · 눌러서 학교 체크 전 학급만 보기">운영 조건 · 학교 체크 전 <b>${condUnchecked}</b></button><span class="bchip z" title="날짜를 자동으로 고친 학급">날짜 자동 보정 <b>${fixed}</b></span><span class="bchip inf">카톡방 입장 <b>${schools.filter(x=>(S.contacts[x]||{}).kakao).length} / ${schools.length}</b>개교</span><span class="bchips-h">칩을 누르면 그 학급만 보입니다</span></div>`}
   ${cxPanel()}
   ${offPanel()}
   ${kakaoOf(scopeOut())?'':`<div class="notice">${esc(season().name)} ${scopeOut()?'학교밖(기관)':'학교'} 단체 카톡방 링크가 없습니다. ${qt('학교 화면과 확인 요청 문구에 입장 안내로 들어감')} <button class="btn sm" data-act="tab" data-v="setup">기준정보로 가기</button></div>`}
   ${overCap().length?`<div class="notice bad">공급 학급수를 넘은 프로그램: ${overCap().map(x=>`${esc(x.p.name)} ${x.n}/${x.p.cap}`).join(', ')}. 기준정보에서 공급 학급수를 조정하거나 일부 학급의 프로그램을 바꿔 주세요.</div>`:''}
   ${recNotice()}
-  ${u.bview==='rec'?recPanel():u.bview==='school'?schoolProgressHtml():`
+  ${u.st==='join'&&!S.adminOrg?joinApproveHtml():u.bview==='rec'?recPanel():u.bview==='school'?schoolProgressHtml():`
   <div class="btool"><input id="q" class="fq" placeholder="학교 · 프로그램 · 강사 찾기…" value="${esc(u.q)}" aria-label="학교 · 프로그램 · 강사 찾기">${orgF?`<span class="btool-o">운영 대학 ${cfBtn('board',orgF)}</span>`:''}${fActive(list0.length,list.length,cfItems('board',BC),'bfclrall','학급')}<span class="btool-sum"><b>${list.length.toLocaleString()}</b>학급 · 합계 <b>${hrsSum.toLocaleString()}</b>차시</span></div>
   <div class="tw mcards"><table class="btbl">
    <thead><tr>${[['no','순','순번'],['school','학급','학교명'],['status','상태'],['rg1','지역','지역',0,'rg2'],['prog','프로그램'],['hrs','차시','차시',1],['start','기간'],['time','요일 · 시간'],['inst','강사'],['iss','확인할 점']].map(([k,l,tl,num,fk])=>`<th class="${cfOn('board',fk||k)?'cfth-on':''}${num?' num':''}" aria-sort="${bsort===k?(bdir<0?'descending':'ascending'):'none'}"><button class="thsort ${bsort===k?'on':''}" data-act="bsortk" data-v="${k}" title="눌러서 ${tl||l} 순으로 정렬 (다시 누르면 반대 방향)">${l} <span class="thsort-i">${bsort===k?(bdir<0?'▼':'▲'):'↕'}</span></button>${(c=>c?cfBtn('board',c):'')(BC.find(c=>c.k===(fk||k)))}</th>`).join('')}</tr></thead>
@@ -8177,7 +8196,7 @@ function inqAllAdmin(){ const out=[]; Object.entries(S.inqs||{}).forEach(([sch,L
 /* 총괄 관리자(호서대)는 모든 문의를 보지만, 다른 대학 학급만 걸린 문의는 그 대학이 답변하므로 메뉴 숫자에서 뺌 */
 const inqMine = q => S.adminOrg?true:!(q.orgs||[]).length||(q.orgs||[]).some(o=>orgByName(o)===MY_ORG||o===MY_ORG);
 const inqNewN = () => inqAllAdmin().filter(x=>x.q.st==='new'&&inqMine(x.q)).length;
-const tabBadge = k => { const n=k==='inq'&&S.ui.role==='admin'?inqNewN():k==='iv'&&S.ui.role==='admin'&&typeof ivqNew==='function'?(ivLoad(),ivqNew()+(S.adminOrg&&typeof ivoWaitN==='function'?ivoWaitN():0)):S.ui.role==='teacher'?tTabN(k):0; return n?` <span class="tbadge" style="display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#c0392b;color:#fff;font-size:11px;line-height:18px;text-align:center">${n}</span>`:''; };
+const tabBadge = k => { const n=k==='board'&&S.ui.role==='admin'&&!S.adminOrg?joinPendN():k==='inq'&&S.ui.role==='admin'?inqNewN():k==='iv'&&S.ui.role==='admin'&&typeof ivqNew==='function'?(ivLoad(),ivqNew()+(S.adminOrg&&typeof ivoWaitN==='function'?ivoWaitN():0)):S.ui.role==='teacher'?tTabN(k):0; return n?` <span class="tbadge" style="display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#c0392b;color:#fff;font-size:11px;line-height:18px;text-align:center">${n}</span>`:''; };
 function inqAdminSend(sch,id,op,data){ const L=(S.inqs||{})[sch]||[], q=L.find(x=>x.id===id); if(!q) return Promise.reject(new Error('문의를 찾지 못했습니다'));
   const at=new Date().toISOString().replace('T',' ').slice(0,19);
   if(op==='reply'){ q.msgs.push({who:'univ',org:MY_ORG,name:S.adminName||'',text:data.text,at}); q.st=data.st==='done'?'done':'ing'; q.upd=at; }
@@ -8576,6 +8595,12 @@ const JOIN_SMS_DEFAULT = `[충남 1권역 앵커늘봄] {학교} {담당자} 선
 const JOIN_TAGS = [['학교','학교 이름'],['담당자','신청한 담당자 이름'],['링크','그 학교 확인 링크'],['차수','차수 이름'],['운영담당자','운영 담당자 이름 · 직위'],['운영연락처','운영 담당자 연락처'],['운영메일','운영 담당자 메일'],['카톡방','차수 단체 카톡방 링크']];
 const JST = {pending:['승인 대기','warn'],approved:['승인','ok'],rejected:['반려','muted'],revoked:['승인 취소','muted']};
 const joinReqs = () => (S.joinReqs = S.joinReqs || []);
+/* 승인 대기에서 고른 신청(같은 학교에 여러 건이면 먼저 온 한 건만) */
+function joinPicked(pend){ const P=S.ui.jPick||{}, seen={}; return (pend||joinReqs().filter(q=>q.status==='pending'&&nameInScope(q.school))).filter(q=>P[q.id]&&!seen[q.school]&&(seen[q.school]=1)); }
+/* 승인 확인 창: 승인하면 학교 확인 링크가 만들어지고(자동 메일이 켜져 있으면) 안내 메일이 나감 */
+const joinOkAsk = L => confirm(`${L.length>1?`선택한 ${L.length}곳을 승인할까요?\n(${L.slice(0,3).map(q=>q.school).join(', ')}${L.length>3?' 외':''})`:`${L[0].school} ${L[0].name} 담당자를 승인할까요?`}\n승인하면 학교 확인 링크가 만들어집니다.${joinAutoMail()?'\n승인 안내 메일도 자동으로 보냅니다.':''}`);
+/* 승인 대기 신청 수: scoped=지금 고른 학교 / 학교밖만, 아니면 전체(메뉴 숫자) */
+const joinPendN = scoped => joinReqs().filter(q=>q.status==='pending'&&(!scoped||nameInScope(q.school))).length;
 const joinMailTpl = () => { const m=S.joinMail||{}; return {subject:m.subject!=null?m.subject:JOIN_MAIL_DEFAULT.subject, body:m.body!=null?m.body:JOIN_MAIL_DEFAULT.body}; };
 const joinUrl = () => (S.webAppUrl||'https:\/\/script.google.com/macros/s/(웹앱 주소)/exec')+'?join=1'+(curBiz()!=='anchor'?'&b='+curBiz():'');
 const schoolLinkOf = sch => ((S.schoolLinks||[]).find(x=>x.school===sch)||{}).link||'';
@@ -8740,8 +8765,8 @@ function joinPanel(){
   return `<div class="panel stack joinp"><div class="row between" style="align-items:flex-start"><div><h3>신청 목록 ${pend.length?`<span class="chip app">승인 대기 ${pend.length}</span>`:''}</h3></div>
     <div class="row"><button class="btn sm pri" data-act="jxls" ${joinLatest(true).length?'':'disabled'}>일괄 발송 엑셀 (선택 ${joinLatest(true).length}곳)</button>${(()=>{ const n=joinLatest(true).filter(q=>smsTo(q)).length; return smsBrBtn('smsjoinsel',n,`선택 학교 문자 보내기 (${n}곳)`); })()}</div></div>
    <div class="row small"><span class="muted">대표 주소</span><span class="mono" style="word-break:break-all">${esc(joinUrl())}</span><button class="btn sm" data-act="copytext" data-t="${esc(joinUrl())}">주소 복사</button>${S.joinSchools===undefined&&typeof persist!=='function'?'<button class="btn sm" data-act="role" data-v="join">신청 화면 미리 보기</button>':''}<span id="joinmsg" class="muted"></span></div>
-   ${pend.length?`<div class="tw"><table><thead><tr><th>학교</th><th>신청자</th><th>연락처</th><th>메일</th><th>신청 시각</th><th>확인</th><th></th></tr></thead><tbody>
-    ${pend.map(q=>`<tr><td class="nowrap"><b>${esc(q.school)}</b>${dup(q)}</td><td class="nowrap">${esc(q.name)}</td><td class="small nowrap">${phones(q)}</td><td class="small" style="word-break:break-all">${esc(q.email)}<div class="muted">강사 제공 ${q.share==='yes'?'동의':q.share==='no'?'미동의':'미선택'} · 카톡방 ${q.kakao?'입장':'미입장'}</div></td><td class="small mono nowrap">${esc(q.atStr||'')}</td><td class="small">${cmp(q)}</td>
+   ${pend.length?`${(()=>{ const pk=joinPicked(pend); return `<div class="row jpick"><span class="small muted">승인 대기 ${pend.length}곳 · ${pk.length}곳 선택</span><button class="btn sm pri" data-act="joksel" ${pk.length?'':'disabled'}>선택 승인 (${pk.length}곳)</button></div>`; })()}<div class="tw"><table><thead><tr><th><input type="checkbox" id="jpick-all" aria-label="승인 대기 모두 선택" ${pend.every(q=>(S.ui.jPick||{})[q.id])?'checked':''}></th><th>학교</th><th>신청자</th><th>연락처</th><th>메일</th><th>신청 시각</th><th>확인</th><th></th></tr></thead><tbody>
+    ${pend.map(q=>`<tr><td><input type="checkbox" data-jpick="${q.id}" aria-label="${esc(q.school)} 선택" ${(S.ui.jPick||{})[q.id]?'checked':''}></td><td class="nowrap"><b>${esc(q.school)}</b>${dup(q)}</td><td class="nowrap">${esc(q.name)}</td><td class="small nowrap">${phones(q)}</td><td class="small" style="word-break:break-all">${esc(q.email)}<div class="muted">강사 제공 ${q.share==='yes'?'동의':q.share==='no'?'미동의':'미선택'} · 카톡방 ${q.kakao?'입장':'미입장'}</div></td><td class="small mono nowrap">${esc(q.atStr||'')}</td><td class="small">${cmp(q)}</td>
      <td class="nowrap">${u.jRej===q.id?`<div class="stack" style="gap:6px;min-width:200px"><input id="jrej-why" placeholder="반려 사유 (학교에 보임)" value=""><div class="row"><button class="btn sm" data-act="jno2" data-id="${q.id}">반려 확정</button><button class="btn sm" data-act="jnox">취소</button></div></div>`
       :joinApprovedOf(q.school)?`<div class="small lv-warn" style="max-width:220px">이미 승인된 담당자(${esc(joinApprovedOf(q.school).name)})가 있습니다. 바꾸려면 그 승인을 먼저 취소하세요.</div><button class="btn sm" data-act="jno" data-id="${q.id}">반려</button>`
       :`<button class="btn sm pri" data-act="jok" data-id="${q.id}">승인</button> <button class="btn sm" data-act="jno" data-id="${q.id}">반려</button>`}</td></tr>`).join('')}</tbody></table></div>`
@@ -8818,35 +8843,26 @@ function alarmPanel(o){
      <td class="nowrap">${[0,2,3].includes(x.st)?`<button class="btn sm" data-act="copytext" data-t="${esc(alText(x))}" title="알람 문구 복사">문구 복사</button>`:x.st===1?'<span class="small muted">아래에서 승인</span>':''}</td></tr>`).join('')||`<tr><td colspan="7" class="muted small">해당하는 기관이 없습니다.</td></tr>`}
    </tbody></table></div></div>`; }
 /* 운영기관: 접속 승인 탭 */
-function viewJoinAdmin(){
-  const all=joinReqs().filter(q=>nameInScope(q.school)), t=joinMailTpl(), n=k=>all.filter(q=>q.status===k).length, u=S.ui, AL=alList();
-  const sample=all.find(q=>q.status==='approved')||{school:'천안○○초등학교',name:'홍길동',email:'name@example.com',phone:'041-000-0000',link:(S.webAppUrl||'https:/'+'/script.google.com/macros/s/(웹앱 주소)/exec')+'?s=(학교별 링크)'}, pv=joinMailOf(sample);
-  const c=i=>AL.filter(x=>x.st===i).length, later=i=>AL.some(x=>x.st>i);
-  const D=[{k:'all',t:'전체',n:AL.length,u:'곳',st:''},
-    {k:'s0',t:AL_ST[0][0],g:'신청',n:c(0),u:'곳',st:c(0)?'':later(0)?'done':''},
-    {k:'s1',t:AL_ST[1][0],g:'승인',n:Math.max(c(1),n('pending')),u:'곳',st:(c(1)||n('pending'))?'now':later(1)?'done':''},
-    {k:'s2',t:AL_ST[2][0],g:'입력',n:c(2),u:'곳',st:''},
-    {k:'s3',t:AL_ST[3][0],g:'입력',n:c(3),u:'곳',st:''},
-    {k:'s4',t:AL_ST[4][0],g:'완료',n:c(4),u:'곳',st:''},
-    {k:'rej',t:'반려 · 취소',g:'기타',n:n('rejected')+n('revoked'),u:'건',st:''}];
-  const G='join', cur=stgCur(G,D), d=D.find(x=>x.k===cur), [bt,bc]=stageBadge(d);
-  const DESC={all:'운영 학급이 있는 기관 전체의 진행 단계입니다. 단계를 고르면 그 단계의 기관만 남습니다.',s0:'목록에는 있지만 아직 접속 신청을 하지 않은 기관입니다. 알람 문자로 신청을 안내합니다.',s1:'학교 담당자가 보낸 접속 신청입니다. 확인하고 승인하면 확인 링크가 만들어지고 안내 메일이 나갑니다.',s2:'승인됐지만 수업 정보를 아직 고치지 않은 기관입니다.',s3:'일부 입력했지만 「확인 완료 제출」 전인 기관입니다.',s4:'모든 수업을 제출한 기관입니다. 검토는 「6 검토 · 매칭」에서 합니다.',rej:'반려하거나 취소한 신청입니다.'};
-  if(cur.startsWith('s')||cur==='all') u.alSt=cur==='all'?'':cur.slice(1);
-  const alarm=['all','s0','s2','s3','s4'].includes(cur);
-  const acts=alarm?`<button class="btn" data-act="aledit">${u.alEdit?'알람 문구 닫기':'알람 문구 수정'}</button>`:cur==='s4'?'':'';
-  const body=alarm?alarmPanel({embed:true}):cur==='s1'?joinPanel()+`<details class="panel inner"><summary class="small"><b>승인 안내 메일 · 문자 설정</b> <span class="muted">자동 발송 · 호서 웹메일 · 미리 보기</span></summary><div class="stack" style="margin-top:10px"><div class="stack">
+/* 접속 승인 (11.394): 메뉴 대신 운영현황에서 씀
+   · 단계 막대 「접속 승인」 칸(S.ui.st='join') → joinApproveHtml: 신청 목록(승인 · 반려 · 선택 승인) + 승인 안내 메일 · 문자 설정
+   · 학교별 진행 현황 「학교 확인 전」 → joinStepsHtml: 알람 대상 · 신청 전 · 승인 대기 · 입력 전 · 입력 중 + 담당자 알람 */
+function joinSetHtml(){ const done=joinReqs().filter(q=>q.status==='approved'), sample=done[0]||{school:'천안○○초등학교',name:'홍길동',email:'name@example.com',phone:'041-000-0000',link:(S.webAppUrl||'https:/'+'/script.google.com/macros/s/(웹앱 주소)/exec')+'?s=(학교별 링크)'}, pv=joinMailOf(sample);
+  return `<details class="panel inner"><summary class="small"><b>승인 안내 메일 · 문자 설정</b> <span class="muted">자동 발송 · 호서 웹메일 · 미리 보기</span></summary><div class="stack" style="margin-top:10px"><div class="stack">
     <div class="conds"><div style="padding:10px 12px" class="stack"><label class="row small" style="gap:8px"><input type="checkbox" id="jautomail" ${joinAutoMail()?'checked':''}> <b>승인하면 이 문구로 학교 담당자에게 메일 자동 발송</b></label>
      <label class="row small" style="gap:8px"><input type="checkbox" id="jmbauto" ${S.joinMbAuto===true?'checked':''}> 웹메일 쓰기 창이 다 채워지면 「보내기」까지 자동으로 누르기</label>
      <div class="small">${mbOn()?'<b class="lv-ok">호서 웹메일 연동됨</b>':`<b class="lv-crit">${mbVer()?'호서 웹메일 스크립트 업데이트 필요':'호서 웹메일 미연동'}</b> <button class="btn sm" data-act="mbguide">연동 방법</button>`} <span class="muted">· 이 Chrome에서 로그인한 호서 웹메일 계정으로 보내고 답장도 그 계정으로 받습니다</span></div></div></div>
     <div class="conds"><div class="conds-h"><span>메일 미리 보기 · ${esc(sample.school)}</span></div><div style="padding:10px 12px"><div class="small"><b>${esc(pv.subject)}</b></div><pre class="small" style="white-space:pre-wrap;margin:8px 0 0;font-family:inherit">${esc(pv.body)}</pre></div></div>
-    <div class="conds"><div class="conds-h"><span>문자 미리 보기 · ${esc(sample.school)}</span><span class="muted small">${smsBytes(joinSmsOf(sample))}바이트 · ${smsKind(smsBytes(joinSmsOf(sample)))}</span></div><div style="padding:10px 12px"><pre class="small" style="white-space:pre-wrap;margin:0;font-family:inherit">${esc(joinSmsOf(sample))}</pre></div></div></div></div></details>`:joinPanel();
-  return `<div class="stack" style="gap:16px">
-   ${pageHead(season().name+' · 공문 대표 주소로 받은 접속 신청','접속 승인',`<button class="btn" data-act="copytext" data-t="${esc(joinUrl())}">대표 주소 복사</button><button class="btn" data-act="jtpl">메일 · 문자 문구</button>`+qt(['공문에는 대표 주소 하나만 안내','학교 담당자가 신청하면 「승인 대기」에서 확인 후 승인','승인하면 학교 확인 링크가 만들어짐','신청 전 · 입력 전 · 입력 중 기관에는 알람 문자를 보냄']))}
-   ${S.ui.mbGuide?mbGuideHtml():''}
-   ${stageBar(G,D,cur)}
-   ${stageCard({title:cur==='all'?'기관 전체':d.t,badge:bt,tone:bc,desc:DESC[cur]||'',acts,body})}
-  </div>`;
-}
+    <div class="conds"><div class="conds-h"><span>문자 미리 보기 · ${esc(sample.school)}</span><span class="muted small">${smsBytes(joinSmsOf(sample))}바이트 · ${smsKind(smsBytes(joinSmsOf(sample)))}</span></div><div style="padding:10px 12px"><pre class="small" style="white-space:pre-wrap;margin:0;font-family:inherit">${esc(joinSmsOf(sample))}</pre></div></div></div></div></details>`; }
+/* 예전 「접속 승인」 주소(#joinadm)로 들어오면 운영현황 「접속 승인」 칸으로 */
+function viewJoinAdmin(){ S.ui.st='join'; return viewBoard(); }
+function joinApproveHtml(){ return `${S.ui.mbGuide?mbGuideHtml():''}${joinPanel()}${joinSetHtml()}`; }
+const JOIN_SUB = [['todo','알람 대상','신청 전 + 입력 전 + 입력 중'],['0','신청 전'],['1','승인 대기'],['2','입력 전'],['3','입력 중']];
+function joinStepsHtml(){ const u=S.ui, AL=alList(), f=u.alSt==null||u.alSt===''?'todo':String(u.alSt), pend=joinPendN(true);
+  const n=k=>k==='todo'?AL.filter(x=>[0,2,3].includes(x.st)).length:k==='1'?Math.max(AL.filter(x=>x.st===1).length,pend):AL.filter(x=>x.st===+k).length;
+  const tab=([k,l,tip])=>`<button role="tab" aria-selected="${f===k}" class="jsub${f===k?' on':''}" data-act="alst" data-v="${k}"${tip?` title="${esc(tip)}"`:''}><b>${n(k)}</b> ${l}${k==='1'&&pend?` <span class="sbadge now">할 일 ${pend}</span>`:''}</button>`;
+  return `<div class="jsubs"><span class="jsl" id="jsub-l">학교 확인 전</span><div class="jsubt" role="tablist" aria-labelledby="jsub-l">${JOIN_SUB.map(tab).join('')}</div><span class="jsp"></span>${f==='1'?'<button class="btn sm" data-act="jtpl">메일 · 문자 문구</button>':`<button class="btn sm" data-act="aledit">${u.alEdit?'알람 문구 닫기':'알람 문구 수정'}</button>`}</div>
+   <div class="small muted jsubd">${f==='1'?'학교 · 기관 담당자가 공문 대표 주소로 보낸 접속 신청입니다. 승인하면 학교별 확인 링크가 만들어집니다.':(AL_ST[+f]||['','','신청 전 · 입력 전 · 입력 중 기관에 단계에 맞는 알람 문자를 보냅니다'])[2]}</div>
+   ${f==='1'?joinApproveHtml():alarmPanel({embed:true})}`; }
 /* 메일 내용 · 템플릿 창 */
 function joinLayerHtml(){
   const J=S.ui.jLayer||{};
@@ -12711,7 +12727,8 @@ document.addEventListener('click',async e=>{
       if(!q){ toast('승인된 담당자 정보와 맞지 않습니다. 신청 때 입력한 이름과 메일 주소(또는 휴대폰번호)를 확인해 주세요'); return; }
       S.ui.joinMineId=q.id; S.ui.role='school'; S.ui.school=q.school; goView('school'); break; }
     case 'jopen': { const m=joinMine(); if(m){ S.ui.role='school'; S.ui.school=m.school; goView('school'); } break; }
-    case 'jok': { joinDecideLocal(el.dataset.id,true); const q=joinReqs().find(x=>x.id===el.dataset.id); if(q&&q.status==='approved'&&joinAutoMail()){ q.mailedAt=new Date().toISOString().slice(0,16).replace('T',' '); q.mailCount=(q.mailCount||0)+1; toast(`${q.school} 승인 · (시연) 담당자에게 메일을 보낸 것으로 표시했습니다`); } break; }
+    case 'joksel': { const L=joinPicked(); if(!L.length||!joinOkAsk(L)) return; L.forEach(q=>joinDecideLocal(q.id,true)); S.ui.jPick={}; toast(`${L.length}곳을 승인했습니다`); break; }
+    case 'jok': { const q0=joinReqs().find(x=>x.id===el.dataset.id); if(!q0||!joinOkAsk([q0])) return; joinDecideLocal(el.dataset.id,true); const q=joinReqs().find(x=>x.id===el.dataset.id); if(q&&q.status==='approved'&&joinAutoMail()){ q.mailedAt=new Date().toISOString().slice(0,16).replace('T',' '); q.mailCount=(q.mailCount||0)+1; toast(`${q.school} 승인 · (시연) 담당자에게 메일을 보낸 것으로 표시했습니다`); } break; }
     case 'mbguide': S.ui.mbGuide=!S.ui.mbGuide; break;
     case 'brupdhide': try{ sessionStorage.setItem('brUpdHide',el.dataset.k); }catch(e){} break;
     case 'jsend': { const q=joinReqs().find(x=>x.id===el.dataset.id); if(!q) return; q.mailedAt=new Date().toISOString().slice(0,16).replace('T',' '); q.mailCount=(q.mailCount||0)+1; toast(`(시연) ${q.school} 담당자에게 메일을 보낸 것으로 표시했습니다`); break; }
@@ -12847,7 +12864,7 @@ document.addEventListener('click',async e=>{
     case 'planlinkopen': S.ui.planLink=S.ui.planLink===+el.dataset.p?null:+el.dataset.p; break;
     case 'planlink': { const v=((document.getElementById('planurl-'+el.dataset.p)||{}).value||'').trim(); if(!v){ toast('드라이브 파일 링크를 붙여 넣어 주세요'); return; } planLink(+el.dataset.p,v); return; }
     case 'plandel': { const pp=S.programs[+el.dataset.p]; if(pp){ pp.plan=null; toast(`${pp.name} 계획안 연결을 뺐습니다. 드라이브의 파일은 지우지 않습니다`); } break; }
-    case 'gojoin': S.ui.drawer=''; goView('joinadm'); break;
+    case 'gojoin': S.ui.drawer=''; S.ui.st='join'; goView('board'); break;
     case 'open': S.ui.drawer=el.dataset.id; S.ui.cancelAsk=''; S.ui.delAsk=''; S.ui.edit=null; S.ui.reopenAsk=''; S.ui.nEdit=''; break;
     case 'close': if(S.ui.drawer&&S.ui.mDrawer){ S.ui.drawer=''; document.getElementById('layer').innerHTML=''; break; } S.ui.mDrawer=''; S.ui.tcxOpen=''; S.ui.unapAsk=''; S.ui.drawer=''; S.ui.jLayer=null; S.ui.rLayer=null; S.ui.tDetail=''; S.ui.tCompare=false; document.getElementById('layer').innerHTML=''; break;
     case 'remind': render(); document.getElementById('layer').innerHTML=remindHtml(); return;
@@ -13522,6 +13539,8 @@ document.addEventListener('change',e=>{
   if(t.id==='al-gap'){ u.alGap=+t.value; render(); return; }
   if(t.id==='al-q'){ u.alQ=t.value; render(); return; }
   if(t.dataset.altpl!=null){ S.ops={...S.ops,alarmTpl:{...((S.ops||{}).alarmTpl||{}),[t.dataset.altpl]:t.value}}; save(); toast(`${bizName()} 알람 문구를 저장했습니다`); return; }
+  if(t.id==='jpick-all'){ u.jPick=u.jPick||{}; joinReqs().filter(q=>q.status==='pending'&&nameInScope(q.school)).forEach(q=>u.jPick[q.id]=t.checked); render(); return; }
+  if(t.dataset&&t.dataset.jpick){ u.jPick=u.jPick||{}; u.jPick[t.dataset.jpick]=t.checked; render(); return; }
   if(t.id==='jsel-all'){ u.jSel=u.jSel||{}; joinReqs().filter(q=>q.status==='approved').forEach(q=>u.jSel[q.id]=t.checked); render(); return; }
   if(t.dataset.org){ const o=t.dataset.org, a=activeOrgs().filter(x=>x!==o); if(t.checked) a.push(o); S.activeOrgs=ORGS.filter(x=>a.includes(x)); save(); render(); toast(t.checked?`${orgShort(o)}를 참여 대학에 넣었습니다`:`${orgShort(o)}를 참여 대학에서 뺐습니다`); return; }
   if(t.dataset.trd){ const k=t.dataset.trd; S.ui.trDraft={...(S.ui.trDraft||{}),[k]:k==='need'?(t.value===''?'':+t.value):t.value.trim()}; render(); return; }
@@ -13962,7 +13981,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.393';
+const APP_VER = '11.394';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -14361,8 +14380,16 @@ document.addEventListener('click', e => {
     }
     if (a === 'univlink') { stop(); el.disabled = true; run('adminUnivLink', ADMIN_KEY, el.dataset.o, !!el.dataset.regen).then(L => { S.univLinks = L || []; render(); toast(el.dataset.regen ? '새 링크를 만들었습니다. 이전 링크는 더 이상 열리지 않습니다' : '희망 강사 선택 링크를 만들었습니다'); }).catch(err => { el.disabled = false; toast(errMsg(err)); }); return; }
     if (a === 'univview') { stop(); const L = (S.univLinks || []).find(x => x.org === el.dataset.o); if (L && L.link) window.open(L.link, '_blank', 'noopener'); else toast('먼저 「링크 생성」를 눌러 주세요'); return; }
+    if (a === 'joksel') {
+      stop(); const L = joinPicked(); if (!L.length || !joinOkAsk(L)) return; el.disabled = true; let ok = 0, bad = [];
+      (async () => { for (const q of L) { el.textContent = `승인하는 중… ${ok + bad.length + 1}/${L.length}`;
+          try { const res = await run('adminJoinDecide', ADMIN_KEY, q.id, true, ''); joinApplied(res); ok++; if (S.joinAutoMail !== false) await joinSend(res.req.id, true); } catch (err) { bad.push(q.school + ': ' + errMsg(err)); } }
+        S.ui.jPick = {}; render(); toast(`${ok}곳을 승인했습니다` + (bad.length ? ` · 못 한 곳 ${bad.length}곳: ${bad.join(' / ')}` : ''));
+      })();
+      return;
+    }
     if (a === 'jok') {
-      stop(); el.disabled = true;
+      stop(); { const q0 = joinReqs().find(x => x.id === id); if (!q0 || !joinOkAsk([q0])) return; } el.disabled = true;
       run('adminJoinDecide', ADMIN_KEY, id, true, '').then(res => { joinApplied(res); toast(`${res.req.school} 승인 · 새 확인 링크를 만들었습니다`); if (S.joinAutoMail !== false) joinSend(res.req.id, true); }).catch(err => { el.disabled = false; toast(errMsg(err)); });
       return;
     }

@@ -43,7 +43,8 @@ document.addEventListener('click',async e=>{
       if(!q){ toast('승인된 담당자 정보와 맞지 않습니다. 신청 때 입력한 이름과 메일 주소(또는 휴대폰번호)를 확인해 주세요'); return; }
       S.ui.joinMineId=q.id; S.ui.role='school'; S.ui.school=q.school; goView('school'); break; }
     case 'jopen': { const m=joinMine(); if(m){ S.ui.role='school'; S.ui.school=m.school; goView('school'); } break; }
-    case 'jok': { joinDecideLocal(el.dataset.id,true); const q=joinReqs().find(x=>x.id===el.dataset.id); if(q&&q.status==='approved'&&joinAutoMail()){ q.mailedAt=new Date().toISOString().slice(0,16).replace('T',' '); q.mailCount=(q.mailCount||0)+1; toast(`${q.school} 승인 · (시연) 담당자에게 메일을 보낸 것으로 표시했습니다`); } break; }
+    case 'joksel': { const L=joinPicked(); if(!L.length||!joinOkAsk(L)) return; L.forEach(q=>joinDecideLocal(q.id,true)); S.ui.jPick={}; toast(`${L.length}곳을 승인했습니다`); break; }
+    case 'jok': { const q0=joinReqs().find(x=>x.id===el.dataset.id); if(!q0||!joinOkAsk([q0])) return; joinDecideLocal(el.dataset.id,true); const q=joinReqs().find(x=>x.id===el.dataset.id); if(q&&q.status==='approved'&&joinAutoMail()){ q.mailedAt=new Date().toISOString().slice(0,16).replace('T',' '); q.mailCount=(q.mailCount||0)+1; toast(`${q.school} 승인 · (시연) 담당자에게 메일을 보낸 것으로 표시했습니다`); } break; }
     case 'mbguide': S.ui.mbGuide=!S.ui.mbGuide; break;
     case 'brupdhide': try{ sessionStorage.setItem('brUpdHide',el.dataset.k); }catch(e){} break;
     case 'jsend': { const q=joinReqs().find(x=>x.id===el.dataset.id); if(!q) return; q.mailedAt=new Date().toISOString().slice(0,16).replace('T',' '); q.mailCount=(q.mailCount||0)+1; toast(`(시연) ${q.school} 담당자에게 메일을 보낸 것으로 표시했습니다`); break; }
@@ -179,7 +180,7 @@ document.addEventListener('click',async e=>{
     case 'planlinkopen': S.ui.planLink=S.ui.planLink===+el.dataset.p?null:+el.dataset.p; break;
     case 'planlink': { const v=((document.getElementById('planurl-'+el.dataset.p)||{}).value||'').trim(); if(!v){ toast('드라이브 파일 링크를 붙여 넣어 주세요'); return; } planLink(+el.dataset.p,v); return; }
     case 'plandel': { const pp=S.programs[+el.dataset.p]; if(pp){ pp.plan=null; toast(`${pp.name} 계획안 연결을 뺐습니다. 드라이브의 파일은 지우지 않습니다`); } break; }
-    case 'gojoin': S.ui.drawer=''; goView('joinadm'); break;
+    case 'gojoin': S.ui.drawer=''; S.ui.st='join'; goView('board'); break;
     case 'open': S.ui.drawer=el.dataset.id; S.ui.cancelAsk=''; S.ui.delAsk=''; S.ui.edit=null; S.ui.reopenAsk=''; S.ui.nEdit=''; break;
     case 'close': if(S.ui.drawer&&S.ui.mDrawer){ S.ui.drawer=''; document.getElementById('layer').innerHTML=''; break; } S.ui.mDrawer=''; S.ui.tcxOpen=''; S.ui.unapAsk=''; S.ui.drawer=''; S.ui.jLayer=null; S.ui.rLayer=null; S.ui.tDetail=''; S.ui.tCompare=false; document.getElementById('layer').innerHTML=''; break;
     case 'remind': render(); document.getElementById('layer').innerHTML=remindHtml(); return;
@@ -855,6 +856,8 @@ document.addEventListener('change',e=>{
   if(t.id==='al-gap'){ u.alGap=+t.value; render(); return; }
   if(t.id==='al-q'){ u.alQ=t.value; render(); return; }
   if(t.dataset.altpl!=null){ S.ops={...S.ops,alarmTpl:{...((S.ops||{}).alarmTpl||{}),[t.dataset.altpl]:t.value}}; save(); toast(`${bizName()} 알람 문구를 저장했습니다`); return; }
+  if(t.id==='jpick-all'){ u.jPick=u.jPick||{}; joinReqs().filter(q=>q.status==='pending'&&nameInScope(q.school)).forEach(q=>u.jPick[q.id]=t.checked); render(); return; }
+  if(t.dataset&&t.dataset.jpick){ u.jPick=u.jPick||{}; u.jPick[t.dataset.jpick]=t.checked; render(); return; }
   if(t.id==='jsel-all'){ u.jSel=u.jSel||{}; joinReqs().filter(q=>q.status==='approved').forEach(q=>u.jSel[q.id]=t.checked); render(); return; }
   if(t.dataset.org){ const o=t.dataset.org, a=activeOrgs().filter(x=>x!==o); if(t.checked) a.push(o); S.activeOrgs=ORGS.filter(x=>a.includes(x)); save(); render(); toast(t.checked?`${orgShort(o)}를 참여 대학에 넣었습니다`:`${orgShort(o)}를 참여 대학에서 뺐습니다`); return; }
   if(t.dataset.trd){ const k=t.dataset.trd; S.ui.trDraft={...(S.ui.trDraft||{}),[k]:k==='need'?(t.value===''?'':+t.value):t.value.trim()}; render(); return; }

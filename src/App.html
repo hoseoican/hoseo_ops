@@ -360,7 +360,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.393';
+const APP_VER = '11.394';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -759,8 +759,16 @@ document.addEventListener('click', e => {
     }
     if (a === 'univlink') { stop(); el.disabled = true; run('adminUnivLink', ADMIN_KEY, el.dataset.o, !!el.dataset.regen).then(L => { S.univLinks = L || []; render(); toast(el.dataset.regen ? '새 링크를 만들었습니다. 이전 링크는 더 이상 열리지 않습니다' : '희망 강사 선택 링크를 만들었습니다'); }).catch(err => { el.disabled = false; toast(errMsg(err)); }); return; }
     if (a === 'univview') { stop(); const L = (S.univLinks || []).find(x => x.org === el.dataset.o); if (L && L.link) window.open(L.link, '_blank', 'noopener'); else toast('먼저 「링크 생성」를 눌러 주세요'); return; }
+    if (a === 'joksel') {
+      stop(); const L = joinPicked(); if (!L.length || !joinOkAsk(L)) return; el.disabled = true; let ok = 0, bad = [];
+      (async () => { for (const q of L) { el.textContent = `승인하는 중… ${ok + bad.length + 1}/${L.length}`;
+          try { const res = await run('adminJoinDecide', ADMIN_KEY, q.id, true, ''); joinApplied(res); ok++; if (S.joinAutoMail !== false) await joinSend(res.req.id, true); } catch (err) { bad.push(q.school + ': ' + errMsg(err)); } }
+        S.ui.jPick = {}; render(); toast(`${ok}곳을 승인했습니다` + (bad.length ? ` · 못 한 곳 ${bad.length}곳: ${bad.join(' / ')}` : ''));
+      })();
+      return;
+    }
     if (a === 'jok') {
-      stop(); el.disabled = true;
+      stop(); { const q0 = joinReqs().find(x => x.id === id); if (!q0 || !joinOkAsk([q0])) return; } el.disabled = true;
       run('adminJoinDecide', ADMIN_KEY, id, true, '').then(res => { joinApplied(res); toast(`${res.req.school} 승인 · 새 확인 링크를 만들었습니다`); if (S.joinAutoMail !== false) joinSend(res.req.id, true); }).catch(err => { el.disabled = false; toast(errMsg(err)); });
       return;
     }

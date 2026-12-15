@@ -14,7 +14,9 @@ const ORG_TAB_DEF = {inq:true,iv:true,setup:false,board:false,joinadm:false,matc
 const ORG_TAB_INIT = () => ({def:{...ORG_TAB_DEF},orgs:{'상명대학교':{board:true,match:true,dev:true}}});
 const orgTabsCfg = () => S.orgTabs||ORG_TAB_INIT();
 function orgTabOk(k,org){ org=org||S.adminOrg; if(!org) return true; const c=orgTabsCfg(), o=(c.orgs||{})[org]||{}; if(o[k]!=null) return !!o[k]; const d=(c.def||{})[k]; return d!=null?!!d:!!ORG_TAB_DEF[k]; }
-const routesOf = role => ROUTES[role].filter(x=>!(role==='teacher'&&x[0]==='tiv'&&tRoleA())&&!(role==='admin'&&S.adminOrg&&!orgTabOk(x[0]))&&!(role==='admin'&&x[0]==='docs'&&!window.ON_PAGES)).map(x=>role==='teacher'&&tRoleA()&&x[0]==='teacher'?['teacher','보조강사 모집']:x);
+/* 11.394 「접속 승인」은 운영현황(단계 막대 「접속 승인」 칸 · 학교별 진행 현황)으로 옮겨 메뉴에서 뺌. 메뉴 번호는 보이는 순서대로 다시 매김 */
+const MENU_GONE = ['joinadm'];
+const routesOf = role => ROUTES[role].filter(x=>!(role==='teacher'&&x[0]==='tiv'&&tRoleA())&&!(role==='admin'&&S.adminOrg&&!orgTabOk(x[0]))&&!(role==='admin'&&x[0]==='docs'&&!window.ON_PAGES)&&!(role==='admin'&&MENU_GONE.includes(x[0]))).map(x=>role==='teacher'&&tRoleA()&&x[0]==='teacher'?['teacher','보조강사 모집']:x).map((x,i)=>role==='admin'?[x[0],x[1].replace(/(<span class="tno">)\d+(<\/span>)/,'$1'+(i+1)+'$2')]:x);
 function route(){ const h=location.hash.slice(1), ok=routesOf(S.ui.role).map(x=>x[0]); return ok.includes(h)?h:homeView(S.ui.role); }
 function homeView(role){ const ok=routesOf(role).map(x=>x[0]); if(role==='admin'&&S.adminOrg&&ok.includes('cons')) return 'cons'; return ok.includes('board')?'board':ok[0]||ROUTES[role][0][0]; }
 let RENDER_EPOCH=0;
@@ -120,7 +122,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.393';
+const LIB_VER = '11.394';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
