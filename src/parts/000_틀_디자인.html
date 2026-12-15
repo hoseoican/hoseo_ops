@@ -2090,6 +2090,19 @@ body.jgmode main#app{max-width:none;padding:0}
 .pm textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .pm-ft{display:flex;gap:6px;justify-content:flex-end;align-items:center;flex-wrap:wrap}.pm-ft .muted{margin-right:auto}
 @container (max-width:640px){.pm-row{grid-template-columns:minmax(0,1fr);gap:6px}.pm-k{padding-top:0}.pm-row+.pm-row{border-top:1px solid var(--line);padding-top:10px}}
+/* 11.415 기관 문자 보내기 전 받는 번호 확인 */
+.dg-dm{width:min(600px,100%)}.dg-dm:focus{outline:none}.dg-dm h2{margin:0;font-size:18px;text-wrap:balance}.dg-dm>p{margin:0}
+.dg-list{display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow:auto;overscroll-behavior:contain;flex-shrink:0}
+.dg-it{border:1px solid color-mix(in srgb,var(--blk-fg) 30%,transparent);border-radius:12px;background:var(--surface);overflow:hidden;flex-shrink:0}
+.dg-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 14px;align-items:start}
+.dg-top b{font-size:15px;overflow-wrap:anywhere}.dg-ph{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.dg-same{grid-column:1/-1;font-size:13px;color:var(--blk-fg);background:var(--blk-bg);border-radius:8px;padding:7px 10px;overflow-wrap:anywhere}
+.dg-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--line);background:var(--sunk)}
+.dg-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;gap:2px;background:var(--surface)}
+.dg-seg button{border:0;background:none;font:inherit;font-size:12.5px;padding:5px 12px;border-radius:999px;cursor:pointer;color:var(--muted);transition:background-color .15s ease,color .15s ease}
+.dg-seg button:active{transform:scale(.97)}.dg-seg button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.dg-seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.dg-sp{flex:1}
 </style>
 
 <header class="top">

@@ -109,7 +109,7 @@ function inqAdminAct(a,el){ const U=S.ui;
       const q=inqList(sch).find(x=>x.id===id), wantSms=!!(sm&&sm.checked), c=S.contacts[sch]||{};
       U.inqBusy=id+st; render();
       inqAdminSend(sch,id,'reply',{text:v,st}).then(()=>{ U.inqBusy=false; render(); toast(st==='done'?'답변을 등록하고 「답변 완료」로 표시했습니다':'답변을 등록했습니다 (확인 중)');
-        if(wantSms&&q){ smsBrSend([{key:'inq:'+id+':'+Date.now(),name:`${shortSch(sch)} ${c.name||''}`.trim(),phone:pdMobile(c),title:'문의 · 요청 답변',body:inqSmsBody(sch,q,v)}],'문의 · 요청 답변'); } })
+        if(wantSms&&q){ smsInstSend([{school:sch,key:'inq:'+id+':'+Date.now(),name:`${shortSch(sch)} ${c.name||''}`.trim(),phone:pdMobile(c),title:'문의 · 요청 답변',body:inqSmsBody(sch,q,v)}],'문의 · 요청 답변'); } })
        .catch(e=>{ U.inqBusy=false; render(); toast(e.message||String(e)); }); return false; }
   }
 }

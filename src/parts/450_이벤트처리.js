@@ -22,6 +22,7 @@ document.addEventListener('click',async e=>{
   { const na=nsAct(a,el); if(na===false) return; if(na===true){ render(); return; } }
   { const pa=pdAct(a,el); if(pa===false) return; if(pa===true){ render(); return; } }
   { const ga=gjAct(a,el); if(ga===false) return; if(ga===true){ render(); return; } }
+  if(S.ui.role==='admin'){ const dg=dupGAct(a,el); if(dg===false) return; if(dg===true){ render(); return; } }
   { const ma=msAct(a,el); if(ma===false) return; if(ma===true){ render(); return; } }
   { const fa2=finAct(a,el); if(fa2===false) return; if(fa2===true){ render(); return; } }
   { const pl=planAct(a,el); if(pl===false) return; if(pl===true){ render(); return; } }
@@ -72,8 +73,8 @@ document.addEventListener('click',async e=>{
     case 'ackrexlsel': case 'ackresmssel': { const k=el.dataset.k==='asst'?'asst':'', kk=k?'asst':undefined, kd=k||'main', L=instSmsList(kk).filter(x=>isDone(kk,x)&&!['ok','no'].includes(ackX(x).k)&&(((S.ui.isSel||{})[kd+':'+x.t.id])!==false));
       if(!L.length){ toast('재안내할 강사가 없습니다'); return; } if(a==='ackrexlsel'){ ackReXlsx(k,L); return; } if(!confirm(`확인하지 않은 ${L.length}명에게 재안내 문자를 보낼까요?`)) return; smsBrSend(ackReJobs(k,L),'배치 확인 재안내'); return; }
     case 'issel': { const k=el.dataset.k, kk=k==='asst'?'asst':undefined, v=el.dataset.v, f=((S.ui.isF||{})[k])||'', re=f==='wait'||f==='call', M={...(S.ui.isSel||{})}; instSmsList(kk).forEach(x=>{ const w=isDone(kk,x)&&!['ok','no'].includes(ackX(x).k); M[k+':'+x.t.id]=v==='all'?true:v==='none'?false:re?w:!isDone(kk,x); }); S.ui.isSel=M; break; }
-    case 'smsjoin': { const q=joinCur(joinReqs().find(x=>x.id===el.dataset.id)); if(q) smsBrSend([joinSmsJob(q)],'접속 승인'); return; }
-    case 'smsjoinsel': smsBrSend(joinLatest(true).filter(q=>smsTo(q)).map(joinSmsJob),'접속 승인'); return;
+    case 'smsjoin': { const q=joinCur(joinReqs().find(x=>x.id===el.dataset.id)); if(q) smsInstSend([{school:q.school,...joinSmsJob(q)}],'접속 승인'); return; }
+    case 'smsjoinsel': smsInstSend(joinLatest(true).filter(q=>smsTo(q)).map(q=>({school:q.school,...joinSmsJob(q)})),'접속 승인'); return;
     case 'ackre1': case 'ackpre': { const k=el.dataset.k==='asst'?'asst':'', x=instSmsList(k||undefined).find(y=>y.t.id===el.dataset.v); if(!x) return;
       if(a==='ackpre'){ ackMark(x.t.id,x.items.map(i=>i.r)); toast(`${x.t.name} 강사를 배치 안내함으로 표시했습니다`); break; }
       if(SMS_BR.on&&!S.adminOrg){ smsBrSend(ackReJobs(k,[x]),'배치 확인 재안내'); return; } ackReXlsx(k,[x]); return; }
@@ -94,7 +95,7 @@ document.addEventListener('click',async e=>{
     case 'alst': S.ui.alSt=el.dataset.v; break;
     case 'aledit': S.ui.alEdit=!S.ui.alEdit; break;
     case 'altpldef': S.ops={...S.ops,alarmTpl:{}}; toast(`${bizName()} 알람 문구를 처음 문구로 바꿨습니다`); break;
-    case 'alsms': { const L=alShown(alList()).filter(alSelOn).filter(x=>[0,2,3].includes(x.st)&&x.mobile); smsBrSend(L.map(x=>({key:`alarm:${x.st}:${x.school}`,name:x.name||x.school,phone:x.mobile,title:`${AL_ST[x.st][0]} 안내`,body:alText(x)})),'담당자 알람'); return; }
+    case 'alsms': { const L=alShown(alList()).filter(alSelOn).filter(x=>[0,2,3].includes(x.st)&&x.mobile); smsInstSend(L.map(x=>({school:x.school,key:`alarm:${x.st}:${x.school}`,name:x.name||x.school,phone:x.mobile,title:`${AL_ST[x.st][0]} 안내`,body:alText(x)})),'담당자 알람'); return; }
     case 'almark': { const L=alShown(alList()).filter(alSelOn); L.forEach(x=>alMark(x.school,x.st,'직접 표시')); toast(`${L.length}곳을 알람 보냄으로 표시했습니다`); break; }
     case 'alcopy': { const L=alShown(alList()); copyStr([['기관','지역','진행 단계','제출','담당자','휴대폰','전화','이메일','마지막 알람'].join('\t'),...L.map(x=>[x.school,x.region||'',AL_ST[x.st][0],`${x.sub}/${x.rows.length}`,x.name||'',fmtPhone(x.mobile||''),fmtPhone((S.contacts[x.school]||{}).phone||''),x.email||'',x.last?x.last.at:''].join('\t'))].join('\n')); return; }
     case 'almails': { const L=alShown(alList()).filter(alSelOn).map(x=>x.email).filter(Boolean); copyStr([...new Set(L)].join('; ')); toast(`메일 주소 ${new Set(L).size}개를 복사했습니다 · 수신자(숨은 참조)에 붙여 넣으세요`); return; }

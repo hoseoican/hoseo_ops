@@ -66,7 +66,7 @@ const msReTpl = k => { const o=((S.ops||{}).msRe)||{}; return String(o[k]!=null&
 function msReFill(tpl,x,st){ const m=msOf(x.school,st)||{}, v={...msVals(x,st),단계:msName(st),안내일:sdMd(m.sms||m.mail||m.at)||'지난번',확인:st==='cnt'?'입력':'확인',버튼:st==='cnt'?'확정 인원 입력하기':'확인했습니다'};
   const t0=v.접속링크?String(tpl||''):String(tpl||'').replace(/^[ \t]*\{접속링크\}[ \t]*\n?/m,'');
   return bizWords(askFix(t0.replace(/\{([^{}\s]+)\}/g,(all,k)=>k in v?v[k]:all).split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n{3,}/g,'\n\n').trim(),askRowsP(msLive(x.rows)))); }
-const msReJobs = (L,st) => L.map(x=>{ const c=S.contacts[x.school]||{}; return {key:`msre:${st}:${x.school}`,name:`${shortSch(x.school)} ${c.name||''}`.trim(),phone:pdMobile(c),title:`${msName(st)} 재안내`,body:msReFill(msReTpl('sms'),x,st)}; });
+const msReJobs = (L,st) => L.map(x=>{ const c=S.contacts[x.school]||{}; return {school:x.school,key:`msre:${st}:${x.school}`,name:`${shortSch(x.school)} ${c.name||''}`.trim(),phone:pdMobile(c),title:`${msName(st)} 재안내`,body:msReFill(msReTpl('sms'),x,st)}; });
 function msPanel(st){ if(st==='cnt'&&S.ui.msCntV==='cls') return `<div class="panel stack msp" style="gap:12px"><div class="row" style="gap:8px;align-items:center"><h3>확정 인원</h3>${qt(['학교가 기관 화면에서 낸 확정 인원을 학급마다 운영 시트와 나란히 봅니다','시트와 다르면 학교 제출 인원을 시트에 바로 씁니다','시트 쪽이 맞으면 운영 시트 대조에서 처리합니다'])}</div><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">${cntSeg()}${cntHead()}</div>${cntClsPanel()}</div>`;
   const u=S.ui, L0=msList(st), h=msHow(), f=u.msF||'all', re=f==='wait', n=msCounts(st), q=String(u.msQ||'').replace(/\s/g,'');
   const ed=re?u.msReEdit===st:u.msEdit===st, D=re?(u.msReDraft||{}):(u.msDraft||{});
@@ -109,9 +109,9 @@ function msPanel(st){ if(st==='cnt'&&S.ui.msCntV==='cls') return `<div class="pa
     :`<div class="muted small">${L0.length?'이 조건에 맞는 기관이 없습니다.':st==='fix'?'아직 모든 학급의 운영이 확정된 기관이 없습니다.':st==='place'?'아직 모든 학급의 강사 배치가 끝나고 기관 화면에 공개된 기관이 없습니다.':'아직 서류 메일을 보낸 기관이 없습니다.'}</div>`}
    ${st==='cnt'?cntUndoDlg():''}
   </div>`; }
-function msSmsJobs(L,st){ return L.map(x=>{ const c=S.contacts[x.school]||{}; return {key:`ms:${st}:${x.school}`,name:`${shortSch(x.school)} ${c.name||''}`.trim(),phone:pdMobile(c),title:`${msName(st)} 안내`,body:msFill(msTpl(st,'sms'),x,st)}; }); }
+function msSmsJobs(L,st){ return L.map(x=>{ const c=S.contacts[x.school]||{}; return {school:x.school,key:`ms:${st}:${x.school}`,name:`${shortSch(x.school)} ${c.name||''}`.trim(),phone:pdMobile(c),title:`${msName(st)} 안내`,body:msFill(msTpl(st,'sms'),x,st)}; }); }
 const msMarkOne = (st,sch,how) => { const x=msList(st).find(y=>y.school===sch); if(x) msMark(st,[{school:sch,sig:msSigOf(x,st),date:st==='docs'?String((x.docs||{}).date||''):''}],how); };
-async function msXlsx(L,st,re){ const J=(re?msReJobs(L,st):msSmsJobs(L,st)).filter(j=>/^01\d{8,9}$/.test(digits(j.phone||''))); if(!J.length){ toast('휴대폰 번호가 있는 곳이 없습니다'); return; } if(J.length<L.length) toast(`휴대폰 번호가 없는 ${L.length-J.length}곳은 빠집니다`);
+async function msXlsx(L,st,re){ const J0=(re?msReJobs(L,st):msSmsJobs(L,st)).filter(j=>/^01\d{8,9}$/.test(digits(j.phone||''))); if(!J0.length){ toast('휴대폰 번호가 있는 곳이 없습니다'); return; } const J=await smsInstGate(J0,'문자 엑셀'); if(!J||!J.length) return; if(J.length<L.length) toast(`휴대폰 번호가 없는 ${L.length-J.length}곳은 빠집니다`);
   await orgNotesLoad(true); const msg={set textContent(v){ toast(v); }}, base=`${season().name} ${msName(st)} ${re?'재안내':'안내'} 문자`; let ok=false;
   if(smsForm()) ok=await sfDown(smsForm(),J.map(j=>({phone:digits(j.phone),name:j.name,body:j.body})),`${base}_${myOrgS()} 양식 (${J.length}곳)`,msg);
   else { const aoa=[['연락처','받는 사람','문자 내용','바이트','구분']].concat(J.map(j=>{ const b=smsBytes(j.body); return [digits(j.phone),j.name,j.body,b,smsKind(b)]; }));
@@ -155,11 +155,11 @@ function msAct(a,el){ const U=S.ui, st=U.msTab||'fix';
     case 'msrexls': { const s0=el.dataset.v; msXlsx(msList(s0).filter(x=>msState(x,s0)==='wait'&&msOn(x,s0)),s0,true); return false; }
     case 'msresend': { const s0=el.dataset.v; if(U.msReEdit){ toast('재안내 문구 수정을 먼저 저장하거나 취소해 주세요'); return false; } const L=msList(s0).filter(x=>msState(x,s0)==='wait'&&msOn(x,s0)), h=msHow(); if(!L.length) return false;
       if(!confirm(`확인 대기 중인 ${L.length}곳에 「${msName(s0)}」 재안내를 보낼까요?`)) return false;
-      if(h!=='mail'){ const J=msReJobs(L,s0), bad=J.filter(j=>!j.phone).length; smsBrSend(J,`${msName(s0)} 재안내`); if(bad) toast(`휴대폰 번호가 없는 ${bad}곳은 문자에서 빠집니다`); }
+      if(h!=='mail'){ const J=msReJobs(L,s0), bad=J.filter(j=>!j.phone).length; smsInstSend(J,`${msName(s0)} 재안내`); if(bad) toast(`휴대폰 번호가 없는 ${bad}곳은 문자에서 빠집니다`); }
       if(h!=='sms'){ const ok=L.filter(x=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String((S.contacts[x.school]||{}).email||'').trim())); mbEnqueue(ok.map(x=>{ const c=S.contacts[x.school]||{}; return {kind:'msre-'+s0,label:`${msName(s0)} 재안내 · ${shortSch(x.school)}`,school:x.school,to:String(c.email).trim(),toName:c.name||'',subject:msReFill(msReTpl('subj'),x,s0).replace(/\s+/g,' '),body:msReFill(msReTpl('mail'),x,s0),done:()=>toast(`${shortSch(x.school)} 재안내 메일을 보냈습니다`)}; })); if(ok.length<L.length) toast(`메일 주소가 없는 ${L.length-ok.length}곳은 메일에서 빠집니다`); }
       return false; }
     case 'mssend': { const s0=el.dataset.v; if(U.msEdit){ toast('문구 수정을 먼저 저장하거나 취소해 주세요'); return false; } const L=msList(s0).filter(x=>msOn(x,s0)), h=msHow(); if(!L.length) return false;
-      if(h!=='mail'){ const J=msSmsJobs(L,s0), bad=J.filter(j=>!j.phone).length; smsBrSend(J,`${msName(s0)} 안내`); if(bad) toast(`휴대폰 번호가 없는 ${bad}곳은 문자에서 빠집니다`); }
+      if(h!=='mail'){ const J=msSmsJobs(L,s0), bad=J.filter(j=>!j.phone).length; smsInstSend(J,`${msName(s0)} 안내`); if(bad) toast(`휴대폰 번호가 없는 ${bad}곳은 문자에서 빠집니다`); }
       if(h!=='sms') msMailSend(L,s0); return false; }
   } }
 /* 검토 · 매칭 「기관 안내」 단계: ① 운영 확정 ② 강사 배치 ③ 강사 서류 발송 */

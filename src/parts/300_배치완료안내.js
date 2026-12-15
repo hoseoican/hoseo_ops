@@ -40,12 +40,12 @@ function pdPanel(){ const u=S.ui, L=resultSchools().ready, h=pdHow(), ed=u.pdEdi
    ${x0?`<div class="stack" style="gap:6px"><div class="small"><b>미리보기</b> <span class="muted">${esc(shortSch(x0.school))} · ${h==='mail'?'메일':`${n}바이트 · ${smsKind(n)}`}</span></div>${h==='mail'?`<div class="small"><b>제목</b> ${esc(pdFill(tv('pdSubj'),x0.school))}</div>`:''}<pre style="white-space:pre-wrap;background:var(--sunk);border-radius:8px;padding:10px;margin:0;font-family:inherit;font-size:13px">${esc(pv)}</pre></div>`:''}
    <div class="row" style="gap:6px;justify-content:flex-end">${h!=='mail'?`<button class="btn" data-act="pdxls" ${P.length?'':'disabled'}>문자 엑셀 (${P.length}곳)</button>`:''}<button class="btn pri" data-act="pdsend" ${P.length?'':'disabled'}>선택 ${P.length}곳 ${h==='sms'?'문자':h==='mail'?'메일':'문자 · 메일'} 보내기</button></div>
   </div>`; }
-function pdSmsJobs(L){ return L.map(x=>{ const c=S.contacts[x.school]||{}; return {key:pdKey('sms',x.school),name:`${shortSch(x.school)} ${c.name||''}`.trim(),phone:pdMobile(c),title:'강사 배치 완료 안내',body:pdFill(pdTpl('pdSms'),x.school)}; }); }
+function pdSmsJobs(L){ return L.map(x=>{ const c=S.contacts[x.school]||{}; return {school:x.school,key:pdKey('sms',x.school),name:`${shortSch(x.school)} ${c.name||''}`.trim(),phone:pdMobile(c),title:'강사 배치 완료 안내',body:pdFill(pdTpl('pdSms'),x.school)}; }); }
 function pdMailSend(L){ const ok=L.filter(x=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String((S.contacts[x.school]||{}).email||'').trim())); if(!ok.length){ toast('메일 주소가 있는 학교가 없습니다'); return; }
   mbEnqueue(ok.map(x=>{ const c=S.contacts[x.school]||{}; return {kind:'pdone',label:`배치 완료 안내 · ${shortSch(x.school)}`,school:x.school,to:String(c.email).trim(),toName:c.name||'',subject:pdFill(pdTpl('pdSubj'),x.school).replace(/\s+/g,' '),body:pdFill(pdTpl('pdMail'),x.school),
     done:()=>{ smsSentMark(pdKey('mail',x.school)); toast(`${shortSch(x.school)} 배치 완료 안내 메일을 보내고 기록했습니다`); render(); }}; }));
   if(ok.length<L.length) toast(`메일 주소가 없는 ${L.length-ok.length}곳은 건너뜁니다`); }
-async function pdXlsx(L){ const J=pdSmsJobs(L); await orgNotesLoad(true); if(smsForm()){ const F=J.filter(j=>/^01\d{8,9}$/.test(digits(j.phone||''))).map(j=>({phone:digits(j.phone),name:j.name,body:j.body})); if(!F.length){ toast('휴대폰 번호가 있는 곳이 없습니다'); return; } if(F.length<J.length) toast(`휴대폰 번호가 없는 ${J.length-F.length}곳은 빠집니다`); await sfDown(smsForm(),F,`${season().name} 배치 완료 안내 문자_${myOrgS()} 양식 (${F.length}곳)`,{set textContent(v){ toast(v); }}); return; }
+async function pdXlsx(L){ const J=await smsInstGate(pdSmsJobs(L),'문자 엑셀'); if(!J||!J.length) return; await orgNotesLoad(true); if(smsForm()){ const F=J.filter(j=>/^01\d{8,9}$/.test(digits(j.phone||''))).map(j=>({phone:digits(j.phone),name:j.name,body:j.body})); if(!F.length){ toast('휴대폰 번호가 있는 곳이 없습니다'); return; } if(F.length<J.length) toast(`휴대폰 번호가 없는 ${J.length-F.length}곳은 빠집니다`); await sfDown(smsForm(),F,`${season().name} 배치 완료 안내 문자_${myOrgS()} 양식 (${F.length}곳)`,{set textContent(v){ toast(v); }}); return; }
   const aoa=[['연락처','받는 사람','문자 내용','바이트','구분']].concat(J.map(j=>{ const n=smsBytes(j.body); return [digits(j.phone||''),j.name,j.body,n,smsKind(n)]; }));
   const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=[14,20,80,8,12].map(w=>({wch:w})); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'문자 발송');
   await saveXlsx(wb,`${season().name} 학교 배치 완료 안내 문자 (${J.length}곳).xlsx`,{set textContent(v){ toast(v); }}); }
@@ -61,7 +61,7 @@ function pdAct(a,el){ const U=S.ui;
     case 'pdsave': { const D=U.pdDraft||{}; if(!String(D.pdSms||'').trim()||!String(D.pdMail||'').trim()){ toast('문구를 입력해 주세요'); return false; } S.ops={...S.ops,pdSms:D.pdSms,pdSubj:D.pdSubj,pdMail:D.pdMail,pdAt:now()}; U.pdEdit=false; U.pdDraft=null; save(); toast('배치 완료 안내 문구를 저장했습니다'); return true; }
     case 'pdxls': pdXlsx(resultSchools().ready.filter(x=>pdOn(x.school))); return false;
     case 'pdsend': { if(U.pdEdit){ toast('문구 수정을 먼저 저장하거나 취소해 주세요'); return false; } const L=resultSchools().ready.filter(x=>pdOn(x.school)), h=pdHow(); if(!L.length) return false;
-      if(h!=='mail'){ const J=pdSmsJobs(L), bad=J.filter(j=>!j.phone).length; smsBrSend(J,'학교 배치 완료 안내'); if(bad) toast(`휴대폰 번호가 없는 ${bad}곳은 문자에서 빠집니다`); }
+      if(h!=='mail'){ const J=pdSmsJobs(L), bad=J.filter(j=>!j.phone).length; smsInstSend(J,'학교 배치 완료 안내'); if(bad) toast(`휴대폰 번호가 없는 ${bad}곳은 문자에서 빠집니다`); }
       if(h!=='sms') pdMailSend(L); return false; }
   } }
 function resultPanel(){

@@ -229,7 +229,8 @@ async function joinXlsx(){
   const msg=document.getElementById('joinmsg')||{set textContent(v){ toast(v); }};
   const list=joinLatest(true);
   if(!list.length){ msg.textContent='선택한 승인 학교가 없습니다.'; return; }
-  const withNo=list.filter(q=>smsTo(q)), noNo=list.filter(q=>!smsTo(q));
+  const g0=list.filter(q=>smsTo(q)).map(q=>({school:q.school,phone:smsTo(q),name:q.name,title:'접속 승인',q})), g1=await smsInstGate(g0,'문자 엑셀'); if(!g1) return; const keep=new Set(g1.map(x=>x.q));
+  const withNo=list.filter(q=>smsTo(q)&&keep.has(q)), noNo=list.filter(q=>!smsTo(q));
   await orgNotesLoad(true); const SF=smsForm();
   const sms=SF?sfAoa(SF,withNo.map(q=>({phone:digits(smsTo(q)),name:q.name,body:joinSmsOf(q)}))):[['수신번호','받는 사람','학교','문자 내용','바이트','구분']].concat(withNo.map(q=>{ const t=joinSmsOf(q), n=smsBytes(t); return [smsTo(q),q.name,q.school,t,n,smsKind(n)]; }));
   const mail=[['받는 사람 메일','제목','본문','학교','담당자']].concat(list.map(q=>{ const m=joinMailOf(q); return [m.to,m.subject,m.body,q.school,q.name]; }));

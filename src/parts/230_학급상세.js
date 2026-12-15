@@ -5,6 +5,7 @@ function renderLayer0(){
   const L=document.getElementById('layer'), r=S.rows.find(x=>x.id===S.ui.drawer);
   if(S.ui.role==='teacher'){ L.innerHTML=teacherLayer(); return; }
   if(S.ui.role==='admin'&&S.ui.mwForm){ L.innerHTML=mwFormHtml(); return; }
+  if(S.ui.role==='admin'&&S.ui.dupG){ L.innerHTML=dupGDlg(); return; }
   if(S.ui.role==='admin'&&S.ui.smsBrDlg){ L.innerHTML=smsBrDlg(); return; }
   if(S.ui.role==='admin'&&S.ui.adj){ L.innerHTML=adjHtml(); return; }
   if(S.ui.role==='admin'&&S.ui.jLayer){ L.innerHTML=joinLayerHtml(); return; }
