@@ -25,4 +25,12 @@ open(os.path.join(ROOT, 'app.html'), 'w', encoding='utf-8').write(app)
 open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(rd(os.path.join(HERE, 'portal.html')))
 # 새 버전 안내(11.389): 열려 있는 화면이 이 파일의 판 번호를 보고 「새 버전이 나왔습니다」를 띄움
 open(os.path.join(ROOT, 'version.json'), 'w', encoding='utf-8').write('{"v":"%s"}\n' % _lv.group(1))
+# 업데이트 이력(11.418): src/changes.json → 저장소 맨 위 changes.json. 지금 판의 이력이 없으면 만들지 않음(이력을 빠뜨리지 않게)
+import json
+_ch = json.loads(rd(os.path.join(HERE, 'changes.json')))
+if not any(e.get('v') == _lv.group(1) and e.get('items') for e in _ch): sys.exit('changes.json 에 %s 판 업데이트 이력이 없습니다 (src/changes.json 맨 위에 적어 주세요)' % _lv.group(1))
+for e in _ch:
+    for x in e.get('items', []):
+        if x.get('k') not in ('new', 'imp', 'fix') or not x.get('t') or not x.get('w'): sys.exit('changes.json %s 판 항목 모양이 맞지 않습니다: %s' % (e.get('v'), x))
+open(os.path.join(ROOT, 'changes.json'), 'w', encoding='utf-8').write(json.dumps(_ch, ensure_ascii=False, separators=(',', ':')) + '\n')
 print('app.html', len(app), '자 + index.html(메인)')

@@ -360,7 +360,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.417';
+const APP_VER = '11.418';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -388,12 +388,13 @@ function afterRender() {
   const verOk = lv === APP_VER, ini = esc(String(S.adminName || (S.isMaster ? '총괄' : '관리')).slice(0, 1));
   /* 계정 단추: 누르면 버전 · 비밀번호 변경 · 로그아웃. 화면 코드 버전이 다르면 빨간 안내는 밖에 그대로 */
   w.innerHTML = `${verOk ? '' : '<span class="small" style="color:#c0392b" title="Lib.html이 예전 버전입니다. Lib.html을 바꾸고 새 버전으로 배포해 주세요">Lib 예전 버전 · 교체 필요</span>'}<div class="accw"><button class="accb" id="admAcc" type="button" aria-haspopup="menu" aria-expanded="false"><span class="acc-av" aria-hidden="true">${ini}</span><span class="acc-n">${esc(who)}</span><span class="acc-c" aria-hidden="true">▾</span></button>
-    <div class="accm" id="admAccM" role="menu" hidden><div class="accm-v">${verOk ? '버전 ' + APP_VER + (S && S.serverVer ? ' · 서버 ' + esc(S.serverVer) : '') : '화면 코드 버전이 다릅니다'}</div>${S.isMaster ? '' : '<button role="menuitem" id="admPw" type="button">비밀번호 변경</button>'}<button role="menuitem" id="admOut" type="button">로그아웃</button></div></div>`;
+    <div class="accm" id="admAccM" role="menu" hidden><div class="accm-v">${verOk ? '버전 ' + APP_VER + (S && S.serverVer ? ' · 서버 ' + esc(S.serverVer) : '') : '화면 코드 버전이 다릅니다'}</div><button role="menuitem" id="admUpd" class="upm" type="button"><span>업데이트 이력</span></button>${S.isMaster ? '' : '<button role="menuitem" id="admPw" type="button">비밀번호 변경</button>'}<button role="menuitem" id="admOut" type="button">로그아웃</button></div></div>`;
   const ab = w.querySelector('#admAcc'), am = w.querySelector('#admAccM');
   const accSet = on => { am.hidden = !on; ab.setAttribute('aria-expanded', String(on)); };
   ab.addEventListener('click', ev => { ev.stopPropagation(); accSet(am.hidden); if (!am.hidden) { const f = am.querySelector('button'); if (f) f.focus(); } });
   if (!window.__accDoc) { window.__accDoc = 1; document.addEventListener('click', ev => { const m = document.getElementById('admAccM'), b = document.getElementById('admAcc'); if (m && !m.hidden && !ev.target.closest('.accw')) { m.hidden = true; if (b) b.setAttribute('aria-expanded', 'false'); } }); }
   am.addEventListener('keydown', ev => { if (ev.key === 'Escape') { accSet(false); ab.focus(); } });
+  { const ub = w.querySelector('#admUpd'); if (ub) ub.addEventListener('click', () => { accSet(false); if (typeof updOpen === 'function') updOpen(); }); if (typeof updPaint === 'function') updPaint(); }
   w.querySelector('#admOut').addEventListener('click', ev => { ev.stopPropagation(); accSet(false); adminLogoutGo(); });
   const pb = w.querySelector('#admPw'); if (pb) pb.addEventListener('click', ev => { ev.stopPropagation(); accSet(false); pwChangeOpen(); });
 }

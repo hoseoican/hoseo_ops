@@ -61,6 +61,6 @@ function sideNavPaint(cur){ if(!S||!S.ui||S.ui.role!=='admin'){ if(document.body
   const it=k=>{ const n=+tabN(k)||0, L=NAV_N_LABEL[k];
     return `<button type="button" class="snv-i${k===cur?' on':''}" data-act="sbnav" data-v="${k}"${k===cur?' aria-current="page"':''}>${navIc(k)}<span class="snv-t">${esc(lab[k])}</span>${n?`<span class="snv-n" aria-hidden="true">${n}</span><span class="sr-only">, ${esc(L?L.replace('{n}',n):n+'건')}</span>`:''}</button>`; };
   const fv=document.activeElement&&nav.contains(document.activeElement)&&document.activeElement.dataset?document.activeElement.dataset.v:'';
-  nav.innerHTML=`<div class="snv-head"><b id="snvT">관리 메뉴</b><button type="button" class="btn sm snv-x">닫기</button></div><nav aria-label="관리 메뉴">${G.map(([g,ks],i)=>`<div class="snv-g" role="group" aria-labelledby="snvg${i}"><div class="snv-l" id="snvg${i}">${esc(g)}</div>${ks.map(it).join('')}</div>`).join('')}</nav>`;
+  nav.innerHTML=`<div class="snv-head"><b id="snvT">관리 메뉴</b><button type="button" class="btn sm snv-x">닫기</button></div><nav aria-label="관리 메뉴">${G.map(([g,ks],i)=>`<div class="snv-g" role="group" aria-labelledby="snvg${i}"><div class="snv-l" id="snvg${i}">${esc(g)}</div>${ks.map(it).join('')}</div>`).join('')}</nav>${updNavHtml()}`;
   if(fv){ const f=nav.querySelector(`[data-v="${fv}"]`); if(f) f.focus({preventScroll:true}); }
-  document.body.classList.add('sbon'); }
+  document.body.classList.add('sbon'); updBoot(); }

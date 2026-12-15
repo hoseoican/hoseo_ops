@@ -2129,6 +2129,40 @@ body.jgmode main#app{max-width:none;padding:0}
 .snv-ic{width:18px;height:18px;flex:none;color:var(--muted);fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .snv-i.on{font-weight:700}.snv-i.on .snv-ic{color:var(--accent)}
 @media (hover:hover) and (pointer:fine){.snv-i:not(.on):hover .snv-ic{color:var(--fg)}}
+/* 11.418 업데이트 이력: 새 버전 띠 요약 · 새로 바뀐 점 · 이력 창 · 계정 메뉴 · 왼쪽 메뉴 알림 */
+.upd-n{display:block;color:#f3e6e8;font-size:12.5px;margin-top:4px;line-height:1.45}.upd-n i{font-style:normal;color:#fff;font-weight:700}
+.nver-what{padding:0 10px;border:0;background:transparent;color:#fff;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.upw{position:fixed;right:20px;top:calc(var(--hdrH,80px) + 12px);z-index:80;width:min(380px,calc(100vw - 24px));max-height:calc(100vh - var(--hdrH,80px) - 32px);overflow:auto;overscroll-behavior:contain;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 48px rgba(40,10,20,.18);display:flex;flex-direction:column;animation:ivqpop .2s ease-out}
+.upw:focus{outline:none}
+.upw-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px 10px}.upw-h b{font-size:15px}.upw-h small{color:var(--muted);font-size:12px}
+.upw ul{list-style:none;margin:0;padding:0 8px 4px;display:flex;flex-direction:column}
+.upw li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;padding:10px 8px;border-top:1px solid var(--line)}
+.upk{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;align-self:start;margin-top:1px;white-space:nowrap}
+.upk.new{background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent-ink)}.upk.imp{background:var(--fin-bg);color:var(--fin-fg)}.upk.fix{background:var(--sunk);color:var(--muted)}
+.upw li b{font-size:13.5px}.upw li span.d{grid-column:2;font-size:12.5px;color:var(--muted);line-height:1.5}
+.upw li .go{grid-column:2;justify-self:start;font-size:12.5px}
+.upw-f{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px 14px;border-top:1px solid var(--line)}
+@media (max-width:640px){.upw{right:12px;left:12px;width:auto}}
+@media (prefers-reduced-motion:reduce){.upw{animation:none}}
+.snv-upd{margin-top:16px;display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;background:transparent;font:inherit;font-size:13px;color:var(--muted);cursor:pointer;text-align:left}
+.snv-upd i{width:8px;height:8px;border-radius:50%;background:#c43a32;flex:none}.snv-upd b{color:var(--fg);font-weight:600}
+.snv-upd:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.accm .upm{display:flex;justify-content:space-between;align-items:center;gap:8px}.accm .upm em{font-style:normal;font-size:11.5px;font-weight:700;color:#fff;background:#c43a32;border-radius:999px;padding:0 7px;line-height:18px}
+.upd-dr{position:fixed;inset:0;z-index:95;background:rgba(30,16,20,.32);display:flex;justify-content:flex-end}
+.upd-dr>section{width:min(720px,100%);height:100%;background:var(--bg);overflow:auto;overscroll-behavior:contain;padding:20px 22px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;animation:updIn .24s cubic-bezier(.32,.72,0,1)}
+.upd-dr>section:focus{outline:none}
+@keyframes updIn{from{transform:translateX(24px);opacity:.6}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.upd-dr>section{animation:none}}
+.upd-dr h2{margin:0;font-size:20px}
+.uph-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.uph-top .btn{flex:none}
+.uph-f{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.uph-day{border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden;flex-shrink:0}
+.uph-day>header{display:flex;align-items:baseline;gap:10px;padding:12px 16px;background:var(--sunk);border-bottom:1px solid var(--line)}.uph-day>header b{font-size:15px}.uph-day>header small{color:var(--muted)}
+.uph-day ul{list-style:none;margin:0;padding:0}
+.uph-day li{display:grid;grid-template-columns:64px 96px minmax(0,1fr);gap:10px;align-items:baseline;padding:10px 16px;border-top:1px solid var(--line)}.uph-day li:first-child{border-top:0}
+.uph-day li .w{font-size:12.5px;color:var(--muted)}.uph-day li .t b{font-size:13.5px}.uph-day li .t span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.5}
+.uph-new{box-shadow:inset 3px 0 0 var(--accent)}
+@media (max-width:640px){.upd-dr>section{padding:16px}.uph-day li{grid-template-columns:auto minmax(0,1fr);padding:10px 14px}.uph-day li .upk{grid-row:1}.uph-day li .w{grid-column:2;grid-row:1;align-self:center}.uph-day li .t{grid-column:1/-1;grid-row:2}}
 </style>
 
 <style>
@@ -3587,7 +3621,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.417';
+const LIB_VER = '11.418';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -3693,9 +3727,9 @@ function sideNavPaint(cur){ if(!S||!S.ui||S.ui.role!=='admin'){ if(document.body
   const it=k=>{ const n=+tabN(k)||0, L=NAV_N_LABEL[k];
     return `<button type="button" class="snv-i${k===cur?' on':''}" data-act="sbnav" data-v="${k}"${k===cur?' aria-current="page"':''}>${navIc(k)}<span class="snv-t">${esc(lab[k])}</span>${n?`<span class="snv-n" aria-hidden="true">${n}</span><span class="sr-only">, ${esc(L?L.replace('{n}',n):n+'건')}</span>`:''}</button>`; };
   const fv=document.activeElement&&nav.contains(document.activeElement)&&document.activeElement.dataset?document.activeElement.dataset.v:'';
-  nav.innerHTML=`<div class="snv-head"><b id="snvT">관리 메뉴</b><button type="button" class="btn sm snv-x">닫기</button></div><nav aria-label="관리 메뉴">${G.map(([g,ks],i)=>`<div class="snv-g" role="group" aria-labelledby="snvg${i}"><div class="snv-l" id="snvg${i}">${esc(g)}</div>${ks.map(it).join('')}</div>`).join('')}</nav>`;
+  nav.innerHTML=`<div class="snv-head"><b id="snvT">관리 메뉴</b><button type="button" class="btn sm snv-x">닫기</button></div><nav aria-label="관리 메뉴">${G.map(([g,ks],i)=>`<div class="snv-g" role="group" aria-labelledby="snvg${i}"><div class="snv-l" id="snvg${i}">${esc(g)}</div>${ks.map(it).join('')}</div>`).join('')}</nav>${updNavHtml()}`;
   if(fv){ const f=nav.querySelector(`[data-v="${fv}"]`); if(f) f.focus({preventScroll:true}); }
-  document.body.classList.add('sbon'); }
+  document.body.classList.add('sbon'); updBoot(); }
 
 /* ───────── 관리자 머리 (11.371 · 1단계 틀 정리) ─────────
    App.html #admCtx 에 그림: 「사업 · 시기」 알약(누르면 창 = seasonCtl) · 학교 / 학교밖 · 「신청 주소 · 미리보기」 단추(누르면 창 = qnPop, 11.391)
@@ -3741,7 +3775,7 @@ const NVER = {v:'', later:0, busy:false, on:false};
 const verParts = v => String(v||'').split('.').map(n=>parseInt(n,10)||0);
 const verNewer = (a,b) => { const x=verParts(a), y=verParts(b); for(let i=0;i<Math.max(x.length,y.length);i++){ const p=x[i]||0, q=y[i]||0; if(p!==q) return p>q; } return false; };
 function nverCheck(){ if(NVER.busy||!/^https?:$/.test(location.protocol)||typeof fetch!=='function') return; NVER.busy=true;
-  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{ NVER.busy=false; if(j&&j.v&&verNewer(j.v,LIB_VER)){ NVER.v=String(j.v); nverPaint(); } }).catch(()=>{ NVER.busy=false; }); }
+  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{ NVER.busy=false; if(j&&j.v&&verNewer(j.v,LIB_VER)){ NVER.v=String(j.v); nverPaint(); if(typeof updLoad==='function') updLoad(true).then(nverPaint); } }).catch(()=>{ NVER.busy=false; }); }
 /* 입력 중인 내용: 화면에서 고친 입력 칸(찾기 칸 제외) · 이력서 작성 화면 · 열린 편집 창 */
 function nverDirty(){ const typed=[...document.querySelectorAll('#app input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=search]), #app textarea')].some(e=>!/-q$/.test(e.id||'')&&!/찾기/.test(e.placeholder||'')&&e.value!==e.defaultValue);
   return typed||!!document.querySelector('#app .ivq, .ov .drawer'); }
@@ -3749,12 +3783,80 @@ function nverPaint(){ let d=document.getElementById('nver');
   if(!NVER.v||Date.now()<NVER.later){ if(d) d.remove(); return; }
   if(!d){ d=document.createElement('div'); d.id='nver'; d.className='nver'; d.setAttribute('role','status'); d.setAttribute('aria-live','polite'); document.body.appendChild(d);
     d.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
+      if(b.dataset.nv==='what'){ if(typeof updOpen==='function') updOpen(); return; }
       if(b.dataset.nv==='later'){ NVER.later=Date.now()+30*60*1000; nverPaint(); return; }
       if(b.dataset.nv==='go'){ if(nverDirty()&&!confirm('입력 중인 내용이 있습니다. 새로 고치면 저장하지 않은 내용은 사라집니다.\n새로 고칠까요?')) return; b.disabled=true; b.textContent='새로 고치는 중…'; location.reload(); } }); }
-  d.innerHTML=`<div class="nver-t"><b>새 버전이 나왔습니다 (${esc(NVER.v)})</b><small>고친 내용을 쓰려면 새로 고침해 주세요. 입력 중인 내용이 있으면 먼저 저장해 주세요.</small></div><button type="button" class="nver-go" data-nv="go">지금 새로 고침</button><button type="button" class="nver-later" data-nv="later">나중에</button>`; }
+  d.innerHTML=`<div class="nver-t"><b>새 버전이 나왔습니다 (${esc(NVER.v)})</b>${typeof updAheadTxt==='function'&&updAheadTxt()?updAheadTxt():'<small>고친 내용을 쓰려면 새로 고침해 주세요. 입력 중인 내용이 있으면 먼저 저장해 주세요.</small>'}</div>${typeof updAheadTxt==='function'&&updAheadTxt()?'<button type="button" class="nver-what" data-nv="what">무엇이 바뀌었나</button>':''}<button type="button" class="nver-go" data-nv="go">지금 새로 고침</button><button type="button" class="nver-later" data-nv="later">나중에</button>`; }
 if(typeof document!=='undefined'&&!NVER.on){ NVER.on=true;
   setTimeout(nverCheck,60*1000); setInterval(()=>{ if(document.visibilityState==='visible'){ nverCheck(); nverPaint(); } },10*60*1000);
   document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') nverCheck(); }); }
+/* ===== 업데이트 이력 (11.418) · 관리자 화면만 =====
+   이력 원본 src/changes.json → build.py 가 저장소 맨 위 changes.json 으로 복사(지금 판 번호의 이력이 없으면 만들지 않음).
+   [{v 판, d 날짜, items:[{k new 새 기능 · imp 개선 · fix 고침, w 메뉴, t 제목, s 한두 줄 설명, go 메뉴 키, tab 기준정보 칸}]}]
+   · 「새로 바뀐 점」: 이 브라우저에서 마지막으로 확인한 판(localStorage anc_updSeen) 뒤의 항목을 오른쪽 위에 한 번. 「확인했습니다」 = 지금 판까지 읽음, 「닫기」 = 이번 접속 동안 숨김
+   · 늘 들어가는 곳: 오른쪽 위 계정 메뉴 「업데이트 이력」(App.html) · 새 항목이 있을 때만 왼쪽 메뉴 맨 아래 「새로 바뀐 점 n개 보기」
+   · 이력 창: 오른쪽에서 열리는 창. 종류 · 메뉴 거르기 · 찾기
+   · 새 버전 띠(078)에 아직 받지 않은 판의 제목을 한 줄로 */
+const UPD = {list:null, busy:null, open:false, pop:false, k:'all', w:'', q:'', booted:false};
+const UPD_BASE = '11.401';
+const UPD_K = {new:['새 기능','new'],imp:['개선','imp'],fix:['고침','fix']};
+const updSeen = () => { let v=''; try{ v=localStorage.getItem('anc_updSeen')||''; }catch(e){} return v||UPD_BASE; };
+function updLoad(force){ if(UPD.list&&!force) return Promise.resolve(UPD.list); if(UPD.busy) return UPD.busy;
+  if(typeof fetch!=='function'||!/^https?:$/.test(location.protocol)) return Promise.resolve(UPD.list||[]);
+  UPD.busy=fetch('changes.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(j=>{ UPD.list=Array.isArray(j)?j:[]; return UPD.list; })
+    .catch(()=>{ UPD.list=UPD.list||[]; return UPD.list; }).finally(()=>{ UPD.busy=null; }); return UPD.busy; }
+const updIsAdm = () => !!(S&&S.ui&&S.ui.role==='admin');
+/* 지금 화면에 들어온 판 가운데 아직 확인하지 않은 항목 */
+const updUnseen = () => { const s=updSeen(); return (UPD.list||[]).filter(e=>verNewer(e.v,s)&&!verNewer(e.v,LIB_VER)).flatMap(e=>(e.items||[]).map(x=>({...x,v:e.v,d:e.d}))); };
+/* 아직 새로 고치지 않아 받지 못한 판(새 버전 띠 요약) */
+const updAhead = () => (UPD.list||[]).filter(e=>verNewer(e.v,LIB_VER)).flatMap(e=>e.items||[]);
+function updAheadTxt(){ const L=updAhead(); if(!L.length||!updIsAdm()) return ''; const t=L.slice(0,2).map(x=>`<i>${esc(x.t)}</i>`).join(' · ');
+  return `<span class="upd-n">이번에 바뀐 점: ${t}${L.length>2?` 외 ${L.length-2}개`:''}</span>`; }
+const updKind = k => { const x=UPD_K[k]||UPD_K.imp; return `<span class="upk ${x[1]}">${x[0]}</span>`; };
+const updGoLab = x => x.go?`${esc(x.w)} 열기`:'';
+const updDay = d => { const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d||'')); if(!m) return esc(d||''); const t=new Date(+m[1],+m[2]-1,+m[3]); return `${+m[2]}월 ${+m[3]}일 (${'일월화수목금토'[t.getDay()]})`; };
+function updLayer(){ let L=document.getElementById('updLayer'); if(!L){ L=document.createElement('div'); L.id='updLayer'; document.body.appendChild(L); } return L; }
+function updPaint(){ const L=updLayer(); if(!updIsAdm()){ L.innerHTML=''; return; }
+  const n=updUnseen().length, am=document.getElementById('admUpd'); if(am) am.innerHTML=`<span>업데이트 이력</span>${n?`<em>새 ${n}</em>`:''}`;
+  L.innerHTML=(UPD.open?updDrawer():UPD.pop&&n?updPop():''); }
+function updPop(){ const L=updUnseen(), s=updSeen();
+  return `<section class="upw" role="dialog" aria-labelledby="upw-h" tabindex="-1"><div class="upw-h"><div><b id="upw-h">새로 바뀐 점 · ${L.length}개</b><br><small>${s===UPD_BASE?'최근 바뀐 내용':`지난번 확인(${esc(s)}) 뒤에 바뀐 내용`}</small></div><button class="btn sm" type="button" data-upd="popx">닫기</button></div>
+   <ul>${L.slice(0,6).map((x,i)=>`<li>${updKind(x.k)}<b>${esc(x.t)}</b><span class="d">${esc(x.s)}</span>${x.go?`<button class="lnk go" type="button" data-upd="go" data-i="${i}">${updGoLab(x)}</button>`:''}</li>`).join('')}</ul>
+   ${L.length>6?`<div class="small muted" style="padding:0 16px 8px">외 ${L.length-6}개는 「지난 이력 모두 보기」에서 볼 수 있습니다.</div>`:''}
+   <div class="upw-f"><button class="lnk small" type="button" data-upd="all">지난 이력 모두 보기</button><button class="btn sm pri" type="button" data-upd="ok">확인했습니다</button></div></section>`; }
+function updDrawer(){ const s=updSeen(), all=(UPD.list||[]).flatMap(e=>(e.items||[]).map(x=>({...x,v:e.v,d:e.d})));
+  const q=String(UPD.q||'').replace(/\s/g,''), W=[...new Set(all.map(x=>x.w))].sort((a,b)=>a.localeCompare(b,'ko')), cnt=k=>all.filter(x=>k==='all'||x.k===k).length;
+  const L=all.filter(x=>(UPD.k==='all'||x.k===UPD.k)&&(!UPD.w||x.w===UPD.w)&&(!q||(x.t+x.s+x.w).replace(/\s/g,'').includes(q)));
+  const days=[...new Set(L.map(x=>x.d))];
+  return `<div class="upd-dr" data-upd="x"><section role="dialog" aria-modal="true" aria-labelledby="uph-h" tabindex="-1">
+   <div class="uph-top"><div><h2 id="uph-h">업데이트 이력</h2><div class="small muted" style="margin-top:4px">운영 관리 화면이 바뀐 내용을 날짜순으로 모아 둡니다. 새로 바뀐 것은 왼쪽에 자주색 선이 있습니다.</div></div><button class="btn" type="button" data-upd="x">닫기</button></div>
+   <div class="uph-f"><span class="seg" role="group" aria-label="종류">${[['all','전체'],['new','새 기능'],['imp','개선'],['fix','고침']].map(([k,l])=>`<button type="button" class="${UPD.k===k?'on':''}" aria-pressed="${UPD.k===k}" data-upd="k" data-v="${k}">${l} ${cnt(k)}</button>`).join('')}</span>
+    <select id="upd-w" aria-label="메뉴로 거르기"><option value="">모든 메뉴</option>${W.map(w=>`<option value="${esc(w)}" ${UPD.w===w?'selected':''}>${esc(w)}</option>`).join('')}</select>
+    <input id="upd-q" value="${esc(UPD.q||'')}" placeholder="바뀐 내용 찾기…" aria-label="바뀐 내용 찾기" autocomplete="off" style="flex:1;min-width:160px"></div>
+   ${!UPD.list?'<div class="small muted">이력을 불러오는 중…</div>':!L.length?'<div class="notice small">조건에 맞는 이력이 없습니다.</div>':days.map(d=>{ const D=L.filter(x=>x.d===d); return `<section class="uph-day"><header><b>${updDay(d)}</b><small>${D.length}개</small></header><ul>${D.map(x=>`<li class="${verNewer(x.v,s)&&!verNewer(x.v,LIB_VER)?'uph-new':''}">${updKind(x.k)}<span class="w">${esc(x.w)}</span><span class="t"><b>${esc(x.t)}</b><span>${esc(x.s)}</span>${verNewer(x.v,LIB_VER)?'<span class="lv-warn">새로 고침하면 적용됩니다</span>':''}</span></li>`).join('')}</ul></section>`; }).join('')}
+  </section></div>`; }
+function updOpen(){ UPD.open=true; UPD.pop=false; updPaint(); updLoad(true).then(()=>{ updPaint(); }); setTimeout(()=>{ const d=document.querySelector('.upd-dr>section'); if(d) d.focus(); },30); }
+function updClose(){ UPD.open=false; updPaint(); const b=document.getElementById('admAcc'); if(b) b.focus(); }
+function updRead(){ updSetSeen(LIB_VER); UPD.pop=false; updPaint(); try{ if(typeof render==='function') render(); }catch(e){} }
+function updSetSeen(v){ try{ localStorage.setItem('anc_updSeen',v); }catch(e){} }
+function updGo(x){ if(!x||!x.go) return; UPD.pop=false; UPD.open=false; try{ sessionStorage.setItem('anc_updHide',LIB_VER); }catch(e){} if(x.tab) S.ui.setTab=x.tab; S.ui.drawer=''; goView(x.go); render(); updPaint(); }
+/* 왼쪽 메뉴 맨 아래(새 항목이 있을 때만) */
+function updNavHtml(){ const n=updUnseen().length; return n?`<button type="button" class="snv-upd" data-upd="pop"><i aria-hidden="true"></i><span><b>새로 바뀐 점</b> ${n}개 보기</span></button>`:''; }
+/* 관리자 화면을 처음 그릴 때 한 번: 이력을 받아 새 항목이 있으면 「새로 바뀐 점」 */
+function updBoot(){ if(UPD.booted||!updIsAdm()) return; UPD.booted=true;
+  updLoad().then(()=>{ let hide=''; try{ hide=sessionStorage.getItem('anc_updHide')||''; }catch(e){} UPD.pop=hide!==LIB_VER&&updUnseen().length>0; updPaint(); try{ render(); }catch(e){} }); }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-upd]'); if(!b) return; const a=b.dataset.upd;
+  if(a==='x'&&b.classList.contains('upd-dr')&&e.target!==b) return;
+  if(a==='x') return updClose();
+  if(a==='pop'){ UPD.pop=true; updPaint(); return; }
+  if(a==='popx'){ UPD.pop=false; try{ sessionStorage.setItem('anc_updHide',LIB_VER); }catch(_){} updPaint(); return; }
+  if(a==='ok') return updRead();
+  if(a==='all') return updOpen();
+  if(a==='go') return updGo(updUnseen()[+b.dataset.i]);
+  if(a==='k'){ UPD.k=b.dataset.v; updPaint(); const f=document.querySelector(`[data-upd="k"][data-v="${b.dataset.v}"]`); if(f) f.focus(); } });
+document.addEventListener('change',e=>{ if(e.target&&e.target.id==='upd-w'){ UPD.w=e.target.value; updPaint(); const f=document.getElementById('upd-w'); if(f) f.focus(); } });
+document.addEventListener('input',e=>{ if(e.target&&e.target.id==='upd-q'){ UPD.q=e.target.value; const pos=e.target.selectionStart; updPaint(); const f=document.getElementById('upd-q'); if(f){ f.focus(); try{ f.setSelectionRange(pos,pos); }catch(_){} } } });
+document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if(UPD.open){ e.stopPropagation(); updClose(); } else if(UPD.pop&&document.querySelector('.upw')){ e.stopPropagation(); UPD.pop=false; try{ sessionStorage.setItem('anc_updHide',LIB_VER); }catch(_){} updPaint(); } },true);
 /* ---------- 학교별 진행 현황 (현황 탭) ---------- */
 const SCH_STAGES = [['학교 확인 전','wait'],['조건 미충족','block'],['제출 · 검토 중','conf'],['운영 확정','fix'],['강사 배치 완료','final']];
 const rowRank = r => (r.status==='wait'||r.reopen)?0 : r.status==='blocked'?1 : ['confirmed','proposed','change'].includes(r.status)?2 : ['fixed','recruit'].includes(r.status)?3 : r.status==='final'?4 : -1;
@@ -14977,7 +15079,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.417';
+const APP_VER = '11.418';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -15005,12 +15107,13 @@ function afterRender() {
   const verOk = lv === APP_VER, ini = esc(String(S.adminName || (S.isMaster ? '총괄' : '관리')).slice(0, 1));
   /* 계정 단추: 누르면 버전 · 비밀번호 변경 · 로그아웃. 화면 코드 버전이 다르면 빨간 안내는 밖에 그대로 */
   w.innerHTML = `${verOk ? '' : '<span class="small" style="color:#c0392b" title="Lib.html이 예전 버전입니다. Lib.html을 바꾸고 새 버전으로 배포해 주세요">Lib 예전 버전 · 교체 필요</span>'}<div class="accw"><button class="accb" id="admAcc" type="button" aria-haspopup="menu" aria-expanded="false"><span class="acc-av" aria-hidden="true">${ini}</span><span class="acc-n">${esc(who)}</span><span class="acc-c" aria-hidden="true">▾</span></button>
-    <div class="accm" id="admAccM" role="menu" hidden><div class="accm-v">${verOk ? '버전 ' + APP_VER + (S && S.serverVer ? ' · 서버 ' + esc(S.serverVer) : '') : '화면 코드 버전이 다릅니다'}</div>${S.isMaster ? '' : '<button role="menuitem" id="admPw" type="button">비밀번호 변경</button>'}<button role="menuitem" id="admOut" type="button">로그아웃</button></div></div>`;
+    <div class="accm" id="admAccM" role="menu" hidden><div class="accm-v">${verOk ? '버전 ' + APP_VER + (S && S.serverVer ? ' · 서버 ' + esc(S.serverVer) : '') : '화면 코드 버전이 다릅니다'}</div><button role="menuitem" id="admUpd" class="upm" type="button"><span>업데이트 이력</span></button>${S.isMaster ? '' : '<button role="menuitem" id="admPw" type="button">비밀번호 변경</button>'}<button role="menuitem" id="admOut" type="button">로그아웃</button></div></div>`;
   const ab = w.querySelector('#admAcc'), am = w.querySelector('#admAccM');
   const accSet = on => { am.hidden = !on; ab.setAttribute('aria-expanded', String(on)); };
   ab.addEventListener('click', ev => { ev.stopPropagation(); accSet(am.hidden); if (!am.hidden) { const f = am.querySelector('button'); if (f) f.focus(); } });
   if (!window.__accDoc) { window.__accDoc = 1; document.addEventListener('click', ev => { const m = document.getElementById('admAccM'), b = document.getElementById('admAcc'); if (m && !m.hidden && !ev.target.closest('.accw')) { m.hidden = true; if (b) b.setAttribute('aria-expanded', 'false'); } }); }
   am.addEventListener('keydown', ev => { if (ev.key === 'Escape') { accSet(false); ab.focus(); } });
+  { const ub = w.querySelector('#admUpd'); if (ub) ub.addEventListener('click', () => { accSet(false); if (typeof updOpen === 'function') updOpen(); }); if (typeof updPaint === 'function') updPaint(); }
   w.querySelector('#admOut').addEventListener('click', ev => { ev.stopPropagation(); accSet(false); adminLogoutGo(); });
   const pb = w.querySelector('#admPw'); if (pb) pb.addEventListener('click', ev => { ev.stopPropagation(); accSet(false); pwChangeOpen(); });
 }
