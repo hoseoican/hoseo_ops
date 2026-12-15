@@ -1516,7 +1516,7 @@ if(EMBED) document.documentElement.classList.add('embed');
   function sweep(){ var L=document.querySelectorAll('input:not([data-af])'); for(var i=0;i<L.length;i++){ L[i].setAttribute('data-af',''); off(L[i]); } }
   try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
   sweep(); })();
-var APP_VERSION = '2026.12.15-3';
+var APP_VERSION = '2026.12.15-4';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -4364,7 +4364,8 @@ function mailValues(school, picked){
   var mains=picked.filter(function(x){ return x.role!=='보조강사'; }).map(function(x){ return x.name; }), assts=picked.filter(function(x){ return x.role==='보조강사'; }).map(function(x){ return x.name; });
   var ctA=assts.length ? [mains.length?'  - 주강사('+mains.join(', ')+')만 계약 체결 바랍니다.':'', '  - 보조강사('+assts.join(', ')+')는 운영대학에서 지급됩니다.(강사 계약 x)'].filter(Boolean).join('\n') : '';
   var ctB=assts.length ? '  - 매월 보조강사료 증빙을 위해 수업 종료 후 3근무일 내로 강사출근부 스캔본을 '+(sd.email||'jihun@hoseo.edu')+'로 회신 바랍니다.' : '';
-  var tpl=mailBodyOf(school)||'', hasB=tpl.indexOf('{출근부안내}')>=0, ct=hasB ? ctA : [ctA,ctB].filter(Boolean).join('\n'), inList=ct && tpl.indexOf('{계약안내}')<0;
+  /* 양식에 {계약안내}가 없으면 강사 목록 아래에 붙임. 단, 학교밖 기관 양식은 따로 쓴 내용이 있으므로 자리표시자를 직접 넣었을 때만 (2026.12.15-4) */
+  var tpl=mailBodyOf(school)||'', hasB=tpl.indexOf('{출근부안내}')>=0, ct=hasB ? ctA : [ctA,ctB].filter(Boolean).join('\n'), inList=ct && !mailOut(school) && tpl.indexOf('{계약안내}')<0;
   return { '학교명':school, '담당자':c.name||'담당', '강사수':String(picked.length), '강사목록':(lines.join('\n')||'  (고른 강사가 없습니다)')+(inList?'\n\n'+ct:''), '계약안내':ct, '출근부안내':ctB, '첨부목록':att.join('\n'),
     '날짜':t[0]+'. '+(+t[1])+'. '+(+t[2])+'.', '대학안내':orgNoteOf(school), '보내는사람':sd.name||'담당자', '보내는사람연락처':sd.tel||'', '보내는사람이메일':sd.email||'' };
 }
