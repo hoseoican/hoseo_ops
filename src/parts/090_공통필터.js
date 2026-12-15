@@ -62,7 +62,7 @@ function viewBoard(){
   ${u.st==='join'&&!S.adminOrg?'':`<div class="bchips"><button class="bchip ${probs?'wa':'z'}" data-act="cfquick" data-v="prob" ${probs?'':'disabled'} title="눌러서 이 학급만 보기">확인이 필요한 학급 <b>${probs}</b></button><button class="bchip ${condUnchecked?'cr':'z'}" data-act="cfquick" data-v="cond" ${condUnchecked?'':'disabled'} title="운영 조건이 있는 학급 ${condRows.length} · 눌러서 학교 체크 전 학급만 보기">운영 조건 · 학교 체크 전 <b>${condUnchecked}</b></button><span class="bchip z" title="날짜를 자동으로 고친 학급">날짜 자동 보정 <b>${fixed}</b></span><span class="bchip inf">카톡방 입장 <b>${schools.filter(x=>(S.contacts[x]||{}).kakao).length} / ${schools.length}</b>개교</span><span class="bchips-h">칩을 누르면 그 학급만 보입니다</span></div>`}
   ${cxPanel()}
   ${offPanel()}
-  ${kakaoOf(scopeOut())?'':`<div class="notice">${esc(season().name)} ${scopeOut()?'학교밖(기관)':'학교'} 단체 카톡방 링크가 없습니다. ${qt('학교 화면과 확인 요청 문구에 입장 안내로 들어감')} <a href="#setup">기준정보로 가기</a></div>`}
+  ${kakaoSet(scopeOut())?'':`<div class="notice">${esc(season().name)} ${scopeOut()?'학교밖(기관)':'학교'} 단체 카톡방 링크가 없습니다. ${qt('학교 화면과 확인 요청 문구에 입장 안내로 들어감')} <a href="#setup">기준정보로 가기</a></div>`}
   ${overCap().length?`<div class="notice bad">공급 학급수를 넘은 프로그램: ${overCap().map(x=>`${esc(x.p.name)} ${x.n}/${x.p.cap}`).join(', ')}. 기준정보에서 공급 학급수를 조정하거나 일부 학급의 프로그램을 바꿔 주세요.</div>`:''}
   ${recNotice()}
   ${u.st==='join'&&!S.adminOrg?joinApproveHtml():u.bview==='rec'?recPanel():u.bview==='school'?schoolProgressHtml():`

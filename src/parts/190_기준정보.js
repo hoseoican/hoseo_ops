@@ -184,17 +184,24 @@ function setupTabs(html){ const parts=html.split(/<!--§(\w+)-->/), head=parts[0
    할 일 배지는 실제로 손댈 것이 있을 때만(없으면 아무것도 안 붙임). r = 꼭 넣어야 하는 칸이 빔(빈 칸), 그 밖 = 확인할 것 n건.
    색만으로 뜻을 전하지 않게 배지 글자(「n건」 · 「빈 칸」)와 설명(title · 화면 낭독용 글)을 함께 둠 */
 function setTodo(){ const T={}, sc=season()||{}, me=S.adminOrg||MY_ORG;
-  if(!sc.link) T.cycle={n:1+(!noScope()&&!sc.linkOut?1:0),tip:`${sc.name||'이 시기'} 학교 단체 카톡방 주소가 비어 있습니다`};
-  else if(!noScope()&&!sc.linkOut) T.cycle={n:1,tip:`${sc.name||'이 시기'} 학교밖(기관) 단체 카톡방 주소가 비어 있습니다`};
+  { const a=!kakaoSet(false,sc), b=!noScope()&&!kakaoSet(true,sc); if(a||b) T.cycle={n:(a?1:0)+(b?1:0),tip:`${sc.name||'이 시기'} ${a&&b?'학교 · 학교밖(기관)':a?'학교':'학교밖(기관)'} 단체 카톡방 주소가 비어 있습니다 (운영하지 않으면 「미개설」)`}; }
   const pl=new Set((S.plans||[]).map(x=>x.prog)), noPlan=(S.programs||[]).filter(p=>(p.org||MY_ORG)===me&&!pl.has(p.key)).length; if(noPlan) T.plan={n:noPlan,tip:`계획안이 없는 프로그램 ${noPlan}개`};
   if(!S.adminOrg){ const w=(S.trx||[]).filter(o=>o.status==='wait').length; if(w) T.eval={n:w,tip:`외부 연수 이수증 확인 대기 ${w}건`};
     const m=(S.admins||[]).filter(a=>a.mustPw).length; if(m) T.acc={n:m,tip:`최초 비밀번호를 아직 안 바꾼 관리자 ${m}명`};
     if(!(S.ops||{}).name||!(S.ops||{}).phone) T.ops={r:1,tip:'운영 담당자 이름 · 연락처가 비어 있습니다 (문자 · 학교 화면 문의처에 씀)'};
     if(!S.webAppUrl) T.links={r:1,tip:'웹앱 주소가 비어 있어 학교 · 강사 신청 링크를 만들 수 없습니다'}; }
   return T; }
+/* 차수 · 카톡방 표(11.416): 현재 · 다음 차수만 펼치고 지난 차수는 접음. 칸마다 주소 + 「미개설」 단추 */
+function kkCell(x,i,out){ const off=kakaoNone(out,x), nm=`${x.name} ${out?'학교밖':'학교'} 카톡방`;
+  return `<div class="kg ${off?'off':''}"><input ${out?`data-season-out="${i}"`:`data-season="${i}"`} value="${off?'':esc((out?x.linkOut:x.link)||'')}" placeholder="${off?'카톡방 운영 안 함':'예: invite.kakao.com/tc/…'}" ${off?'disabled':''} aria-label="${esc(nm)} 주소" autocomplete="off" spellcheck="false"><button type="button" data-act="kkoff" data-i="${i}" ${out?'data-o="1"':''} aria-pressed="${off}" aria-label="${esc(nm)} 미개설">미개설</button></div>`; }
+function kkTable(){ const L=S.seasons.map((x,i)=>[x,i]), ci=Math.max(0,S.seasons.findIndex(x=>x.k===S.season)), sk=(season()||{}).k;
+  const live=L.filter(([x,i])=>i>=ci||x.k===sk).reverse(), past=L.filter(([x,i])=>!(i>=ci||x.k===sk)).reverse(), out=!noScope();
+  const row=([x,i])=>`<tr><td class="nowrap kk-n">${esc(x.name)}${S.season===x.k?' <span class="chip">현재</span>':''}</td><td data-l="학교 단체 카톡방">${kkCell(x,i,false)}</td>${out?`<td data-l="학교밖(기관) 단체 카톡방">${kkCell(x,i,true)}</td>`:''}</tr>`;
+  const tbl=R=>`<div class="tw noenh"><table class="va-m kk-t"><thead><tr><th>차수</th><th>학교 단체 카톡방</th>${out?'<th>학교밖(기관) 단체 카톡방</th>':''}</tr></thead><tbody>${R.map(row).join('')}</tbody></table></div>`;
+  return `${tbl(live)}${past.length?`<details class="kk-past" data-uiopen="kkPastOpen" ${S.ui.kkPastOpen?'open':''}><summary>지난 차수 ${past.length}개 보기</summary>${tbl(past)}</details>`:''}`; }
 /* 새 시기 준비 띠: 공개 전 시기를 볼 때만. 안 한 것을 누르면 그 칸으로 */
 function setPrepBar(has){ const sc=season()||{}; if(!sc.k||sc.k===S.season||S.adminOrg) return '';
-  const L=[['hol','공휴일',(S.holidays||[]).length>0],['ops','운영 담당자',!!((S.ops||{}).name&&(S.ops||{}).phone)],['prog','프로그램',(S.programs||[]).length>0],['cycle','학교 카톡방',!!sc.link]].concat(noScope()?[]:[['cycle','학교밖 카톡방',!!sc.linkOut]]).concat([['links','신청 주소(웹앱)',!!S.webAppUrl]]).filter(x=>has(x[0]));
+  const L=[['hol','공휴일',(S.holidays||[]).length>0],['ops','운영 담당자',!!((S.ops||{}).name&&(S.ops||{}).phone)],['prog','프로그램',(S.programs||[]).length>0],['cycle','학교 카톡방',kakaoSet(false,sc)]].concat(noScope()?[]:[['cycle','학교밖 카톡방',kakaoSet(true,sc)]]).concat([['links','신청 주소(웹앱)',!!S.webAppUrl]]).filter(x=>has(x[0]));
   const ok=L.filter(x=>x[2]).length;
   return `<div class="sprep" role="status"><b>${esc(sc.name||'')} 준비 중 · ${ok} / ${L.length}</b><div class="sprep-l">${L.map(([k,l,d])=>d?`<span class="sp-ok">${esc(l)} <span aria-hidden="true">✓</span><span class="sr-only">완료</span></span>`:`<button type="button" class="sp-no" data-act="settab" data-v="${k}">${esc(l)} 넣기 <span aria-hidden="true">→</span></button>`).join('')}</div><span class="sprep-t">이 시기를 공개하면 사라집니다</span></div>`; }
 /* 총괄관리자: 사업별 관리자 계정 */
@@ -235,7 +242,7 @@ function viewSetupAll(only){
   <div class="panel stack"><div class="row" style="gap:6px;align-items:center"><h3><span class="stepno">1</span>차수 · 카톡방</h3>${qt(['차수별 학교 · 학교밖(기관) 담당자 단체 카톡방','학교 화면과 확인 요청 문구에 입장 안내로 나감','학교밖 기관 화면에는 학교밖 카톡방이 나감(비어 있으면 안내 없음)','공지 전용: 카톡방 설정에서 방장만 메시지 보내기'])}</div>
    <div class="row" style="align-items:flex-end"><label class="f"><span class="flab">학교·강사 공개 시기 ${qt(['학교 접속 신청 화면과 강사 신청 화면에 보이는 시기','운영 화면 위 「시기」에서 다른 시기도 관리 가능'])}</span><select id="curSeason" style="min-width:180px">${S.seasons.map(x=>`<option value="${x.k}" ${S.season===x.k?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
     <label class="f" style="flex:1 1 260px">담당자 개인정보 보유기간 (동의 문구에 표시)<input id="retention" value="${esc(S.retention)}"></label></div>
-   <div class="tw noenh"><table class="va-m"><thead><tr><th>차수</th><th>학교 단체 카톡방</th><th>학교밖(기관) 단체 카톡방</th></tr></thead><tbody>${S.seasons.map((x,i)=>[x,i]).reverse().map(([x,i])=>`<tr><td class="nowrap">${esc(x.name)}${S.season===x.k?' <span class="chip">현재</span>':''}</td><td><input id="season-${i}" data-season="${i}" value="${esc(x.link||'')}" placeholder="예: invite.kakao.com/tc/…" style="width:100%" aria-label="${esc(x.name)} 학교 카톡방 링크"></td><td><input id="season-o-${i}" data-season-out="${i}" value="${esc(x.linkOut||'')}" placeholder="예: invite.kakao.com/tc/…" style="width:100%" aria-label="${esc(x.name)} 학교밖 카톡방 링크"></td></tr>`).join('')}</tbody></table></div>
+   ${kkTable()}
    <div class="small muted">보유기간은 대학 개인정보보호 담당 부서와 정한 기준으로 바꿔 주세요.</div></div>
   <!--§univ-->
   ${!S.adminOrg&&S.isMaster!==false?univAdminPanel():''}

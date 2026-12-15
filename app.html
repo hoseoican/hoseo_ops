@@ -2107,6 +2107,17 @@ body.jgmode main#app{max-width:none;padding:0}
 .dg-seg button:active{transform:scale(.97)}.dg-seg button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .dg-seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
 .dg-sp{flex:1}
+/* 11.416 차수 · 카톡방: 주소 + 미개설 단추 · 지난 차수 접기 */
+.kg{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);transition:border-color .15s ease;min-width:220px}
+.kg:focus-within{border-color:var(--accent)}
+.kg input{flex:1;min-width:0;border:0!important;border-radius:0!important;box-shadow:none!important;outline:none;padding:9px 12px;font:inherit;background:transparent;color:inherit}
+.kg input:disabled{color:var(--muted)}
+.kg button{border:0;border-left:1px solid var(--line);background:var(--surface);font:inherit;font-size:12.5px;padding:0 12px;color:var(--muted);cursor:pointer;white-space:nowrap;transition:background-color .15s ease,color .15s ease}
+.kg button:hover{color:var(--ink,inherit)}.kg button:active{transform:scale(.97)}.kg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.kg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-left-color:var(--accent)}
+.kg.off{background:var(--sunk)}
+.kk-past summary{cursor:pointer;font-size:13px;color:var(--muted);padding:6px 2px}.kk-past[open] summary{margin-bottom:6px}
+@media (max-width:640px){.kk-t thead{display:none}.kk-t,.kk-t tbody,.kk-t tr,.kk-t td{display:block;width:100%}.kk-t tr{padding:10px 12px;border-bottom:1px solid var(--line)}.kk-t td{border:0!important;padding:4px 0!important}.kk-t td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted);margin-bottom:4px}.kk-t .kk-n{font-weight:700}.kg{min-width:0}}
 </style>
 
 <style>
@@ -2589,7 +2600,10 @@ const isOut = r => !!(r&&r.out);
 /* 방학집중형 등 앵커늘봄 외 사업은 학교/학교밖을 나누지 않고 한 목록으로 */
 const noScope = () => curBiz()!=='anchor';
 /* 단체 카톡방: 학교(link) · 학교밖(linkOut) 따로 */
-const kakaoOf = (out, ss) => { ss=ss||season(); return out ? (ss.linkOut||'') : (ss.link||''); };
+/* 카톡방 미개설(11.416): 차수마다 학교 · 학교밖 따로 ss.noLink · ss.noLinkOut → 주소가 있어도 안내하지 않고, 「링크 없음」 경고 · 할 일에서도 뺌 */
+const kakaoNone = (out, ss) => { ss=ss||season(); return !!(out ? ss.noLinkOut : ss.noLink); };
+const kakaoOf = (out, ss) => { ss=ss||season(); if(kakaoNone(out,ss)) return ''; return out ? (ss.linkOut||'') : (ss.link||''); };
+const kakaoSet = (out, ss) => !!kakaoOf(out,ss)||kakaoNone(out,ss);
 const scopeOut = () => { if(!S||!S.ui||noScope()) return false; if(S.ui.scope===undefined) S.ui.scope=''; return S.ui.scope==='out'; };
 const inScope = r => !S||!S.ui||S.ui.role!=='admin'||((noScope()||(scopeOut()?isOut(r):!isOut(r)))&&rowSeason(r)===curSK()&&rowBiz(r)===curBiz());
 const outNameSet = () => new Set(S.rows.filter(isOut).map(r=>r.school));
@@ -3562,7 +3576,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.415';
+const LIB_VER = '11.416';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -3886,7 +3900,7 @@ function viewBoard(){
   ${u.st==='join'&&!S.adminOrg?'':`<div class="bchips"><button class="bchip ${probs?'wa':'z'}" data-act="cfquick" data-v="prob" ${probs?'':'disabled'} title="눌러서 이 학급만 보기">확인이 필요한 학급 <b>${probs}</b></button><button class="bchip ${condUnchecked?'cr':'z'}" data-act="cfquick" data-v="cond" ${condUnchecked?'':'disabled'} title="운영 조건이 있는 학급 ${condRows.length} · 눌러서 학교 체크 전 학급만 보기">운영 조건 · 학교 체크 전 <b>${condUnchecked}</b></button><span class="bchip z" title="날짜를 자동으로 고친 학급">날짜 자동 보정 <b>${fixed}</b></span><span class="bchip inf">카톡방 입장 <b>${schools.filter(x=>(S.contacts[x]||{}).kakao).length} / ${schools.length}</b>개교</span><span class="bchips-h">칩을 누르면 그 학급만 보입니다</span></div>`}
   ${cxPanel()}
   ${offPanel()}
-  ${kakaoOf(scopeOut())?'':`<div class="notice">${esc(season().name)} ${scopeOut()?'학교밖(기관)':'학교'} 단체 카톡방 링크가 없습니다. ${qt('학교 화면과 확인 요청 문구에 입장 안내로 들어감')} <button class="btn sm" data-act="tab" data-v="setup">기준정보로 가기</button></div>`}
+  ${kakaoSet(scopeOut())?'':`<div class="notice">${esc(season().name)} ${scopeOut()?'학교밖(기관)':'학교'} 단체 카톡방 링크가 없습니다. ${qt('학교 화면과 확인 요청 문구에 입장 안내로 들어감')} <button class="btn sm" data-act="tab" data-v="setup">기준정보로 가기</button></div>`}
   ${overCap().length?`<div class="notice bad">공급 학급수를 넘은 프로그램: ${overCap().map(x=>`${esc(x.p.name)} ${x.n}/${x.p.cap}`).join(', ')}. 기준정보에서 공급 학급수를 조정하거나 일부 학급의 프로그램을 바꿔 주세요.</div>`:''}
   ${recNotice()}
   ${u.st==='join'&&!S.adminOrg?joinApproveHtml():u.bview==='rec'?recPanel():u.bview==='school'?schoolProgressHtml():`
@@ -6894,17 +6908,24 @@ function setupTabs(html){ const parts=html.split(/<!--§(\w+)-->/), head=parts[0
    할 일 배지는 실제로 손댈 것이 있을 때만(없으면 아무것도 안 붙임). r = 꼭 넣어야 하는 칸이 빔(빈 칸), 그 밖 = 확인할 것 n건.
    색만으로 뜻을 전하지 않게 배지 글자(「n건」 · 「빈 칸」)와 설명(title · 화면 낭독용 글)을 함께 둠 */
 function setTodo(){ const T={}, sc=season()||{}, me=S.adminOrg||MY_ORG;
-  if(!sc.link) T.cycle={n:1+(!noScope()&&!sc.linkOut?1:0),tip:`${sc.name||'이 시기'} 학교 단체 카톡방 주소가 비어 있습니다`};
-  else if(!noScope()&&!sc.linkOut) T.cycle={n:1,tip:`${sc.name||'이 시기'} 학교밖(기관) 단체 카톡방 주소가 비어 있습니다`};
+  { const a=!kakaoSet(false,sc), b=!noScope()&&!kakaoSet(true,sc); if(a||b) T.cycle={n:(a?1:0)+(b?1:0),tip:`${sc.name||'이 시기'} ${a&&b?'학교 · 학교밖(기관)':a?'학교':'학교밖(기관)'} 단체 카톡방 주소가 비어 있습니다 (운영하지 않으면 「미개설」)`}; }
   const pl=new Set((S.plans||[]).map(x=>x.prog)), noPlan=(S.programs||[]).filter(p=>(p.org||MY_ORG)===me&&!pl.has(p.key)).length; if(noPlan) T.plan={n:noPlan,tip:`계획안이 없는 프로그램 ${noPlan}개`};
   if(!S.adminOrg){ const w=(S.trx||[]).filter(o=>o.status==='wait').length; if(w) T.eval={n:w,tip:`외부 연수 이수증 확인 대기 ${w}건`};
     const m=(S.admins||[]).filter(a=>a.mustPw).length; if(m) T.acc={n:m,tip:`최초 비밀번호를 아직 안 바꾼 관리자 ${m}명`};
     if(!(S.ops||{}).name||!(S.ops||{}).phone) T.ops={r:1,tip:'운영 담당자 이름 · 연락처가 비어 있습니다 (문자 · 학교 화면 문의처에 씀)'};
     if(!S.webAppUrl) T.links={r:1,tip:'웹앱 주소가 비어 있어 학교 · 강사 신청 링크를 만들 수 없습니다'}; }
   return T; }
+/* 차수 · 카톡방 표(11.416): 현재 · 다음 차수만 펼치고 지난 차수는 접음. 칸마다 주소 + 「미개설」 단추 */
+function kkCell(x,i,out){ const off=kakaoNone(out,x), nm=`${x.name} ${out?'학교밖':'학교'} 카톡방`;
+  return `<div class="kg ${off?'off':''}"><input ${out?`data-season-out="${i}"`:`data-season="${i}"`} value="${off?'':esc((out?x.linkOut:x.link)||'')}" placeholder="${off?'카톡방 운영 안 함':'예: invite.kakao.com/tc/…'}" ${off?'disabled':''} aria-label="${esc(nm)} 주소" autocomplete="off" spellcheck="false"><button type="button" data-act="kkoff" data-i="${i}" ${out?'data-o="1"':''} aria-pressed="${off}" aria-label="${esc(nm)} 미개설">미개설</button></div>`; }
+function kkTable(){ const L=S.seasons.map((x,i)=>[x,i]), ci=Math.max(0,S.seasons.findIndex(x=>x.k===S.season)), sk=(season()||{}).k;
+  const live=L.filter(([x,i])=>i>=ci||x.k===sk).reverse(), past=L.filter(([x,i])=>!(i>=ci||x.k===sk)).reverse(), out=!noScope();
+  const row=([x,i])=>`<tr><td class="nowrap kk-n">${esc(x.name)}${S.season===x.k?' <span class="chip">현재</span>':''}</td><td data-l="학교 단체 카톡방">${kkCell(x,i,false)}</td>${out?`<td data-l="학교밖(기관) 단체 카톡방">${kkCell(x,i,true)}</td>`:''}</tr>`;
+  const tbl=R=>`<div class="tw noenh"><table class="va-m kk-t"><thead><tr><th>차수</th><th>학교 단체 카톡방</th>${out?'<th>학교밖(기관) 단체 카톡방</th>':''}</tr></thead><tbody>${R.map(row).join('')}</tbody></table></div>`;
+  return `${tbl(live)}${past.length?`<details class="kk-past" data-uiopen="kkPastOpen" ${S.ui.kkPastOpen?'open':''}><summary>지난 차수 ${past.length}개 보기</summary>${tbl(past)}</details>`:''}`; }
 /* 새 시기 준비 띠: 공개 전 시기를 볼 때만. 안 한 것을 누르면 그 칸으로 */
 function setPrepBar(has){ const sc=season()||{}; if(!sc.k||sc.k===S.season||S.adminOrg) return '';
-  const L=[['hol','공휴일',(S.holidays||[]).length>0],['ops','운영 담당자',!!((S.ops||{}).name&&(S.ops||{}).phone)],['prog','프로그램',(S.programs||[]).length>0],['cycle','학교 카톡방',!!sc.link]].concat(noScope()?[]:[['cycle','학교밖 카톡방',!!sc.linkOut]]).concat([['links','신청 주소(웹앱)',!!S.webAppUrl]]).filter(x=>has(x[0]));
+  const L=[['hol','공휴일',(S.holidays||[]).length>0],['ops','운영 담당자',!!((S.ops||{}).name&&(S.ops||{}).phone)],['prog','프로그램',(S.programs||[]).length>0],['cycle','학교 카톡방',kakaoSet(false,sc)]].concat(noScope()?[]:[['cycle','학교밖 카톡방',kakaoSet(true,sc)]]).concat([['links','신청 주소(웹앱)',!!S.webAppUrl]]).filter(x=>has(x[0]));
   const ok=L.filter(x=>x[2]).length;
   return `<div class="sprep" role="status"><b>${esc(sc.name||'')} 준비 중 · ${ok} / ${L.length}</b><div class="sprep-l">${L.map(([k,l,d])=>d?`<span class="sp-ok">${esc(l)} <span aria-hidden="true">✓</span><span class="sr-only">완료</span></span>`:`<button type="button" class="sp-no" data-act="settab" data-v="${k}">${esc(l)} 넣기 <span aria-hidden="true">→</span></button>`).join('')}</div><span class="sprep-t">이 시기를 공개하면 사라집니다</span></div>`; }
 /* 총괄관리자: 사업별 관리자 계정 */
@@ -6945,7 +6966,7 @@ function viewSetupAll(only){
   <div class="panel stack"><div class="row" style="gap:6px;align-items:center"><h3><span class="stepno">1</span>차수 · 카톡방</h3>${qt(['차수별 학교 · 학교밖(기관) 담당자 단체 카톡방','학교 화면과 확인 요청 문구에 입장 안내로 나감','학교밖 기관 화면에는 학교밖 카톡방이 나감(비어 있으면 안내 없음)','공지 전용: 카톡방 설정에서 방장만 메시지 보내기'])}</div>
    <div class="row" style="align-items:flex-end"><label class="f"><span class="flab">학교·강사 공개 시기 ${qt(['학교 접속 신청 화면과 강사 신청 화면에 보이는 시기','운영 화면 위 「시기」에서 다른 시기도 관리 가능'])}</span><select id="curSeason" style="min-width:180px">${S.seasons.map(x=>`<option value="${x.k}" ${S.season===x.k?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
     <label class="f" style="flex:1 1 260px">담당자 개인정보 보유기간 (동의 문구에 표시)<input id="retention" value="${esc(S.retention)}"></label></div>
-   <div class="tw noenh"><table class="va-m"><thead><tr><th>차수</th><th>학교 단체 카톡방</th><th>학교밖(기관) 단체 카톡방</th></tr></thead><tbody>${S.seasons.map((x,i)=>[x,i]).reverse().map(([x,i])=>`<tr><td class="nowrap">${esc(x.name)}${S.season===x.k?' <span class="chip">현재</span>':''}</td><td><input id="season-${i}" data-season="${i}" value="${esc(x.link||'')}" placeholder="예: invite.kakao.com/tc/…" style="width:100%" aria-label="${esc(x.name)} 학교 카톡방 링크"></td><td><input id="season-o-${i}" data-season-out="${i}" value="${esc(x.linkOut||'')}" placeholder="예: invite.kakao.com/tc/…" style="width:100%" aria-label="${esc(x.name)} 학교밖 카톡방 링크"></td></tr>`).join('')}</tbody></table></div>
+   ${kkTable()}
    <div class="small muted">보유기간은 대학 개인정보보호 담당 부서와 정한 기준으로 바꿔 주세요.</div></div>
   <!--§univ-->
   ${!S.adminOrg&&S.isMaster!==false?univAdminPanel():''}
@@ -8267,7 +8288,7 @@ function remindHtml(){
   return `<div class="ov" data-act="close"><div class="drawer" role="dialog" aria-label="확인 요청"><div class="stack">
    <div class="row between"><h2>확인 요청 보내기</h2><button class="btn" data-act="close">닫기</button></div>
    <div class="muted small">미확인 학교 ${pend.length}곳</div>
-   ${kakaoOf(scopeOut(),ss)?'':`<div class="notice bad">${esc(ss.name)} ${scopeOut()?'학교밖(기관)':'학교'} 단체 카톡방 링크가 아직 없습니다. 기준정보에서 등록하면 문구에 들어갑니다.</div>`}<div class="small">카톡방에 아직 입장하지 않은 학교 ${noKakao}곳</div>
+   ${kakaoSet(scopeOut(),ss)?'':`<div class="notice bad">${esc(ss.name)} ${scopeOut()?'학교밖(기관)':'학교'} 단체 카톡방 링크가 아직 없습니다. 기준정보에서 등록하면 문구에 들어갑니다.</div>`}<div class="small">카톡방에 아직 입장하지 않은 학교 ${noKakao}곳</div>
    <textarea id="rm-text" rows="11">${esc(msg)}</textarea><div><button class="btn pri" data-act="copy">문구 복사</button></div>
    <div class="tw"><table><thead><tr><th>학교</th><th>학급</th><th>운영 조건 체크</th><th>담당자</th><th>카톡방</th><th>확인 링크</th></tr></thead><tbody>${pend.map(s=>{const rs=rows.filter(r=>r.school===s), L=(S.schoolLinks||[]).find(x=>x.school===s);return `<tr><td>${esc(s)}</td><td class="mono">${rs.length}</td><td class="small">${rs.some(r=>condState(r).has)?'<span class="lv-warn">필요</span>':'-'}</td><td class="muted">${S.contacts[s]?esc(S.contacts[s].name||'대표번호'):'미등록'}</td><td class="small">${(S.contacts[s]||{}).kakao?'<span class="lv-ok">입장</span>':'<span class="muted">미입장</span>'}</td><td>${L&&L.link?`<button class="btn sm" data-act="copytext" data-t="${esc(L.link)}">링크 복사</button>`:'<span class="small muted">배포 후 생성</span>'}</td></tr>`}).join('')}</tbody></table></div>
    ${(()=>{const withMail=pend.filter(s=>(S.contacts[s]||{}).email);return `<div class="panel stack"><h3>이메일로 보내기</h3><div class="small muted">이메일 등록 학교 ${withMail.length}곳</div><div><button class="btn" data-act="mail-send" ${withMail.length?'':'disabled'}>${withMail.length}곳에 메일 보내기</button> <span class="small muted" id="mailmsg"></span></div></div>`;})()}
@@ -14114,6 +14135,7 @@ document.addEventListener('click',async e=>{
     case 'ujmake': univJoinCall(el.dataset.o,!!el.dataset.regen).then(m=>{ S.univJoin=m||{}; toast(el.dataset.regen?'새 링크를 만들었습니다. 이전 링크는 열리지 않습니다':'접속 링크를 만들었습니다'); render(); }).catch(e=>toast(e&&e.message||String(e))); return;
     case 'ujall': { const U=ORGS.filter(o=>o!=='미지정'&&o!==MY_ORG); let ch=Promise.resolve(); U.forEach(o=>{ if(!univJoinUrl(o)) ch=ch.then(()=>univJoinCall(o,false)).then(m=>{ S.univJoin=m||{}; }); });
       ch.then(()=>{ const t=univJoinText(); const done=()=>toast('대학별 접속 링크를 복사했습니다'); (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(done).catch(()=>{ prompt('복사해 주세요',t); }); render(); }).catch(e=>toast(e&&e.message||String(e))); return; }
+    case 'kkoff': { const x=S.seasons[+el.dataset.i]; if(!x) return; const k=el.dataset.o?'noLinkOut':'noLink', W=el.dataset.o?'학교밖(기관)':'학교'; if(x[k]) delete x[k]; else x[k]=true; save(); toast(`${x.name} ${W} 카톡방을 ${x[k]?'미개설로 바꿨습니다':'다시 쓰기로 했습니다'}. 저장하는 중…`); break; }
     case 'settab': if(S.ui.setTab!==el.dataset.v) subNavPush({setTab:el.dataset.v}); S.ui.setTab=el.dataset.v; try{ localStorage.setItem('anchorSetTab',el.dataset.v); }catch(e){} window.scrollTo({top:0}); break;
     case 'iprof': S.ui.iProf=S.ui.iProf===el.dataset.t?'':el.dataset.t; S.ui.iEdit=''; break;
     case 'iproftab': S.ui.iProfTab=el.dataset.v; break;
@@ -14930,7 +14952,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.415';
+const APP_VER = '11.416';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;

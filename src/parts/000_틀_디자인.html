@@ -2103,6 +2103,17 @@ body.jgmode main#app{max-width:none;padding:0}
 .dg-seg button:active{transform:scale(.97)}.dg-seg button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .dg-seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
 .dg-sp{flex:1}
+/* 11.416 차수 · 카톡방: 주소 + 미개설 단추 · 지난 차수 접기 */
+.kg{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);transition:border-color .15s ease;min-width:220px}
+.kg:focus-within{border-color:var(--accent)}
+.kg input{flex:1;min-width:0;border:0!important;border-radius:0!important;box-shadow:none!important;outline:none;padding:9px 12px;font:inherit;background:transparent;color:inherit}
+.kg input:disabled{color:var(--muted)}
+.kg button{border:0;border-left:1px solid var(--line);background:var(--surface);font:inherit;font-size:12.5px;padding:0 12px;color:var(--muted);cursor:pointer;white-space:nowrap;transition:background-color .15s ease,color .15s ease}
+.kg button:hover{color:var(--ink,inherit)}.kg button:active{transform:scale(.97)}.kg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.kg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-left-color:var(--accent)}
+.kg.off{background:var(--sunk)}
+.kk-past summary{cursor:pointer;font-size:13px;color:var(--muted);padding:6px 2px}.kk-past[open] summary{margin-bottom:6px}
+@media (max-width:640px){.kk-t thead{display:none}.kk-t,.kk-t tbody,.kk-t tr,.kk-t td{display:block;width:100%}.kk-t tr{padding:10px 12px;border-bottom:1px solid var(--line)}.kk-t td{border:0!important;padding:4px 0!important}.kk-t td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted);margin-bottom:4px}.kk-t .kk-n{font-weight:700}.kg{min-width:0}}
 </style>
 
 <header class="top">

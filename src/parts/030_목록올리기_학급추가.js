@@ -220,7 +220,10 @@ const isOut = r => !!(r&&r.out);
 /* 방학집중형 등 앵커늘봄 외 사업은 학교/학교밖을 나누지 않고 한 목록으로 */
 const noScope = () => curBiz()!=='anchor';
 /* 단체 카톡방: 학교(link) · 학교밖(linkOut) 따로 */
-const kakaoOf = (out, ss) => { ss=ss||season(); return out ? (ss.linkOut||'') : (ss.link||''); };
+/* 카톡방 미개설(11.416): 차수마다 학교 · 학교밖 따로 ss.noLink · ss.noLinkOut → 주소가 있어도 안내하지 않고, 「링크 없음」 경고 · 할 일에서도 뺌 */
+const kakaoNone = (out, ss) => { ss=ss||season(); return !!(out ? ss.noLinkOut : ss.noLink); };
+const kakaoOf = (out, ss) => { ss=ss||season(); if(kakaoNone(out,ss)) return ''; return out ? (ss.linkOut||'') : (ss.link||''); };
+const kakaoSet = (out, ss) => !!kakaoOf(out,ss)||kakaoNone(out,ss);
 const scopeOut = () => { if(!S||!S.ui||noScope()) return false; if(S.ui.scope===undefined) S.ui.scope=''; return S.ui.scope==='out'; };
 const inScope = r => !S||!S.ui||S.ui.role!=='admin'||((noScope()||(scopeOut()?isOut(r):!isOut(r)))&&rowSeason(r)===curSK()&&rowBiz(r)===curBiz());
 const outNameSet = () => new Set(S.rows.filter(isOut).map(r=>r.school));

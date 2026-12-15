@@ -104,7 +104,7 @@ function remindHtml(){
   return `<div class="ov" data-act="close"><div class="drawer" role="dialog" aria-label="확인 요청"><div class="stack">
    <div class="row between"><h2>확인 요청 보내기</h2><button class="btn" data-act="close">닫기</button></div>
    <div class="muted small">미확인 학교 ${pend.length}곳</div>
-   ${kakaoOf(scopeOut(),ss)?'':`<div class="notice bad">${esc(ss.name)} ${scopeOut()?'학교밖(기관)':'학교'} 단체 카톡방 링크가 아직 없습니다. 기준정보에서 등록하면 문구에 들어갑니다.</div>`}<div class="small">카톡방에 아직 입장하지 않은 학교 ${noKakao}곳</div>
+   ${kakaoSet(scopeOut(),ss)?'':`<div class="notice bad">${esc(ss.name)} ${scopeOut()?'학교밖(기관)':'학교'} 단체 카톡방 링크가 아직 없습니다. 기준정보에서 등록하면 문구에 들어갑니다.</div>`}<div class="small">카톡방에 아직 입장하지 않은 학교 ${noKakao}곳</div>
    <textarea id="rm-text" rows="11">${esc(msg)}</textarea><div><button class="btn pri" data-act="copy">문구 복사</button></div>
    <div class="tw"><table><thead><tr><th>학교</th><th>학급</th><th>운영 조건 체크</th><th>담당자</th><th>카톡방</th></tr></thead><tbody>${pend.map(s=>{const rs=rows.filter(r=>r.school===s);return `<tr><td>${esc(s)}</td><td class="mono">${rs.length}</td><td class="small">${rs.some(r=>condState(r).has)?'<span class="lv-warn">필요</span>':'-'}</td><td class="muted">${S.contacts[s]?esc(S.contacts[s].name||'대표번호'):'미등록'}</td><td class="small">${(S.contacts[s]||{}).kakao?'<span class="lv-ok">입장</span>':'<span class="muted">미입장</span>'}</td></tr>`}).join('')}</tbody></table></div>
   </div></div></div>`;
