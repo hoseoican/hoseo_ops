@@ -1977,6 +1977,31 @@ select.ivr-st{width:132px;min-width:0;max-width:132px}
 .cnt-a{white-space:nowrap}.cnt-alt{display:block;margin-top:5px;font-size:12px;font-weight:500;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
 @media (max-width:820px){.cnt-sum{grid-template-columns:repeat(2,minmax(0,1fr))}.cnt-a{white-space:normal}}
 @media (prefers-reduced-motion:reduce){.cnt-seg button,.cnt-sum button{transition:none}}
+/* 11.408 심사표: 점수 칸 열 맞춤 · 고른 칸 채움 · 질문 예시 접기 · 머리줄 고정 */
+.sx{--sx-w:76px;display:flex;flex-direction:column;container-type:inline-size;container-name:sx}
+.sx-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 0;background:var(--surface);border-bottom:1px solid var(--line)}
+.ivjg .sx-head{top:var(--hdrH,0px)}
+.sx-who{min-width:0}.sx-who b{font-size:17px}
+.sx-prog{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}.sx-bar{width:120px;height:6px;border-radius:99px;background:var(--sunk);overflow:hidden}.sx-bar i{display:block;height:100%;background:var(--accent);transition:width .2s ease}
+.sx-tot{margin-left:auto;font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}.sx-tot small{font-size:13px;color:var(--muted);font-weight:600}
+.sx .ivjr{padding-top:8px}
+.sx-tools{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0 6px;font-size:12.5px}
+.sx-sw{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.sx-cols{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:0 0 4px;font-size:11.5px;color:var(--muted);font-weight:600}.sx-csh{display:grid;gap:6px;text-align:center}
+.sx-it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:10px 0;border-top:1px solid var(--line);scroll-margin-top:calc(var(--hdrH,0px) + 90px)}
+.sx-it.todo .sx-l{box-shadow:inset 3px 0 0 var(--wait-fg);padding-left:10px}
+.sx-l{display:flex;flex-direction:column;gap:3px;min-width:0}.sx-l b{font-size:14px}.sx-l small{font-size:12px;color:var(--muted);line-height:1.4}
+.sx-q summary{font-size:12px;color:var(--accent-ink);cursor:pointer;font-weight:600;width:fit-content}
+.sx-q p{margin:4px 0 0;font-size:12px;color:var(--muted);line-height:1.55}
+.sx-cs{display:grid;gap:6px;align-self:start}
+.sx-c{min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:7px 4px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font:inherit;cursor:pointer;color:var(--fg);touch-action:manipulation;transition:background-color .12s ease,border-color .12s ease,transform .1s ease}
+.sx-c b{font-size:16px;font-variant-numeric:tabular-nums}.sx-c span{font-size:11px;line-height:1.3;color:var(--muted);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;text-align:center;overflow-wrap:anywhere}
+.sx-c:active{transform:scale(.97)}.sx-c:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.sx-c[aria-checked=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.sx-c[aria-checked=true] span{color:rgba(255,255,255,.9)}
+@media (hover:hover) and (pointer:fine){.sx-c:hover{border-color:var(--fg)}}
+.sx-ft{display:flex;flex-direction:column;gap:10px;padding-top:12px;margin-top:4px;border-top:1px solid var(--line)}.sx-ft textarea{width:100%;min-height:76px}
+@container sx (max-width:620px){.sx-cols{display:none}.sx-it{grid-template-columns:1fr}.sx-cs{width:100%;grid-template-columns:repeat(5,minmax(0,1fr))!important}.sx-bar{width:80px}}
+@media (prefers-reduced-motion:reduce){.sx-c,.sx-bar i{transition:none}.sx-c:active{transform:none}}
 </style>
 
 <style>
@@ -3432,7 +3457,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.407';
+const LIB_VER = '11.408';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -11829,15 +11854,22 @@ function ivSheetHtml(D,inline){ const F=ivForms().find(f=>f.id===D.fid)||ivFormO
   if(D.mode==='app'){ const a=ivFind(D.aid)||{}, v=ivAppAvg(a), O=Object.values(a.scores||{}); who=`<b>${esc(a.name||'')}</b> <span class="small muted">${esc(ivSlotLab(a.slot))}</span>`;
     others=`<div class="ivjr">${inline?'':`<label class="f" style="max-width:160px">심사위원 이름<input data-ivsc="judge" value="${esc(D.judge||'')}" placeholder="이름"></label><label class="f" style="max-width:140px">직위<input data-ivsc="pos" value="${esc(D.pos||'')}" placeholder="예: 연구교수"></label>`}<div class="small">${O.length?`입력한 심사위원 ${O.length}명: ${O.map(x=>`<span class="ivjs ${x.by===D.judge?'b':''}">${esc(ivJLab(x))} ${esc(x.total)}점<button class="ivjx" data-act="ivscdel" data-v="${esc(x.by)}" title="${esc(x.by)} 점수 지우기" aria-label="${esc(x.by)} 점수 지우기">지우기</button></span>`).join(' ')} → <b>평균 ${v.avg}점</b>`:'아직 입력한 심사위원이 없습니다'} <button class="lnk" data-act="ivscre">새로 고침</button></div></div>${inline?'':`<div class="small muted">면접관이 각자 자기 기기에서 같은 신청자의 심사표를 열고 자기 이름으로 저장하면, 점수는 심사위원별로 따로 쌓이고 평균이 면접 점수가 됩니다.</div>`}`; }
   else { const t=S.instructors.find(x=>x.id===D.tid)||{}; who=`<b>${esc(t.name||'')}</b> <span class="small muted">기존 강사 면접 점수 직접 입력</span>`; }
-  return `
-   <div class="row between" style="gap:8px"><div>${who}</div><div class="row" style="gap:8px;align-items:center"><span class="ivtot">${tot} <span class="small muted">/ ${max}</span></span>${inline?'':'<button class="btn sm" data-act="ivscx">닫기</button>'}</div></div>
+  /* 11.408 심사표 모양: 점수 칸을 모든 문항에서 같은 열에(10 · 7 · 5 · 3 · 1), 고른 칸은 채움, 질문 예시는 접음, 이름 · 진행 · 합계 · 저장은 위에 고정 */
+  const IT=F.items||[], sig=x=>(x.lv||[]).map(l=>l[0]).join(','), same=IT.length&&IT.every(x=>sig(x)===sig(IT[0])), nc=Math.max(1,...IT.map(x=>(x.lv||[]).length)), U=S.ui, qa=!!U.ivQAll;
+  const cols=`grid-template-columns:repeat(${nc},var(--sx-w))`, done=IT.length-left, nx=inline&&D.mode==='app'?(()=>{ const L=ivJList(), k=L.findIndex(y=>y.id===D.aid), jd=String(D.judge||'').trim(); return k<0?null:(L.slice(k+1).find(y=>!(y.scores||{})[jd])||L[k+1]||null); })():null;
+  const cell=(l,i)=>{ const on=String(D.items[i])===String(l[0]), first=D.items[i]===''||D.items[i]==null?String(l[0])===String((IT[i].lv||[])[0]&&IT[i].lv[0][0]):on;
+    return `<button type="button" class="sx-c" role="radio" aria-checked="${on}" tabindex="${first?0:-1}" data-act="ivlv" data-i="${i}" data-p="${esc(l[0])}" title="${esc(l[0]+'점 · '+(l[1]||''))}"><b>${esc(l[0])}</b><span>${esc(l[1]||'')}</span></button>`; };
+  const item=(x,i)=>{ const todo=D.items[i]===''||D.items[i]==null; return `<div class="sx-it${todo?' todo':''}" id="sx-it${i}"><div class="sx-l"><b id="sx-l${i}">${esc(x.no||'')} ${esc(x.t||'')}</b>${x.d?`<small>${esc(x.d)}</small>`:''}${(x.qs||[]).length?`<details class="sx-q" ${qa?'open':''}><summary>질문 예시 ${x.qs.length}개</summary><p>${x.qs.map(esc).join('<br>')}</p></details>`:''}</div>
+    <div class="sx-cs" role="radiogroup" aria-labelledby="sx-l${i}" style="${cols}">${(x.lv||[]).map(l=>cell(l,i)).join('')}</div></div>`; };
+  return `<div class="sx">
+   <div class="sx-head"><div class="sx-who">${who}</div><div class="sx-prog"><div class="sx-bar" aria-hidden="true"><i style="width:${IT.length?Math.round(done/IT.length*100):0}%"></i></div>${done}/${IT.length} 문항</div><div class="sx-tot" aria-live="polite">${tot}<small> / ${max}</small></div><button class="btn pri" type="button" data-act="ivscsave">저장</button>${inline?'':'<button class="btn" type="button" data-act="ivscx">닫기</button>'}</div>
    ${others}
    ${D.mode==='manual'?`<div class="ivgrid"><label class="f">면접일<input type="date" data-ivsc="date" value="${esc(D.date||'')}"></label><label class="f">면접 기관${S.adminOrg?`<input value="${esc(D.org)}" disabled>`:`<select data-ivsc="org">${activeOrgs().map(o=>`<option ${o===D.org?'selected':''}>${esc(o)}</option>`).join('')}</select>`}</label><label class="f">심사위원<input data-ivsc="judge" value="${esc(D.judge||'')}"></label><label class="f">직위<input data-ivsc="pos" value="${esc(D.pos||'')}" placeholder="예: 연구교수"></label>${ivForms().length>1?`<label class="f">심사표 양식<select data-ivsc="fid">${ivForms().map(f=>`<option value="${esc(f.id)}" ${f.id===F.id?'selected':''}>${esc(f.name)}</option>`).join('')}</select></label>`:''}</div>`:''}
-   <div class="ivscl">${(F.items||[]).map((it,i)=>`<div class="ivsci"><div class="ivsch"><b>${esc(it.no||'')} ${esc(it.t||'')}</b> <span class="small muted">${esc(it.d||'')}</span></div>
-     <div class="ivlvs">${(it.lv||[]).map(l=>`<button class="ivlv ${String(D.items[i])===String(l[0])?'on':''}" data-act="ivlv" data-i="${i}" data-p="${esc(l[0])}" aria-pressed="${String(D.items[i])===String(l[0])}"><b>${esc(l[0])}</b> ${esc(l[1]||'')}</button>`).join('')}</div>
-     ${(it.qs||[]).length?`<div class="ivqs">예시 질문 · ${(it.qs||[]).map(esc).join(' · ')}</div>`:''}</div>`).join('')}</div>
-   <label class="f">심사의견<textarea id="ivsc-memo" rows="2" maxlength="500">${esc(D.memo||'')}</textarea></label>
-   <div class="row" style="gap:6px;align-items:center">${inline?`<button class="btn pri" data-act="ivscsave" data-next="1">저장하고 다음 면접자 →</button><button class="btn" data-act="ivscsave">저장</button>`:`<button class="btn pri" data-act="ivscsave">저장</button><button class="btn" data-act="ivscx">닫기</button>`}${left?`<span class="small lv-warn">아직 고르지 않은 문항 ${left}개</span>`:''}</div>`; }
+   <div class="sx-tools">${left?`<button type="button" class="lnk" data-act="ivsctodo">아직 안 고른 문항으로 (${left}개)</button>`:'<span class="small lv-ok">모든 문항을 골랐습니다</span>'}${IT.some(x=>(x.qs||[]).length)?`<label class="sx-sw"><input type="checkbox" data-ivqall="1" ${qa?'checked':''}> 질문 예시 모두 펼치기</label>`:''}</div>
+   ${same?`<div class="sx-cols" aria-hidden="true"><span>항목</span><span class="sx-csh" style="${cols}">${(IT[0].lv||[]).map(l=>`<span>${esc(l[0])}</span>`).join('')}</span></div>`:''}
+   ${IT.map(item).join('')}
+   <div class="sx-ft"><label class="f">심사의견<textarea id="ivsc-memo" rows="3" maxlength="500" placeholder="강점 · 보완할 점 · 배치 때 참고할 점…">${esc(D.memo||'')}</textarea></label>
+    <div class="row" style="gap:6px;align-items:center;flex-wrap:wrap">${inline?`<button class="btn pri" data-act="ivscsave" data-next="1">${nx?`저장하고 다음 면접자 (${esc(nx.name)})`:'저장하고 다음 면접자'}</button><button class="btn" data-act="ivscsave">저장</button>`:`<button class="btn pri" data-act="ivscsave">저장</button><button class="btn" data-act="ivscx">닫기</button>`}${left?`<span class="small lv-warn">아직 고르지 않은 문항 ${left}개</span>`:''}</div></div></div>`; }
 /* 면접 평가 (면접관용): 왼쪽 그날 면접자 · 오른쪽 심사표 */
 const IV_JST = ['sent','ok','done','pass','hold','fail','noshow'];
 function ivJDays(){ const L=ivAll('app').filter(a=>a.slot&&a.mode!=='local'&&IV_JST.includes(a.status)&&ivCanScore(ivFind(a.rid))); return [...new Set(L.map(a=>a.slot.slice(0,10)))].sort(); }
@@ -11942,6 +11974,7 @@ function ivSAct(a,el){ const U=S.ui, D=U.ivSc;
       ivPut(o,`심사위원 「${k}」 점수를 지웠습니다`).then(()=>{ const y=ivFind(x.id); if(y) delete y.scoreDel; ivLoad(true); });
       if(String(D.judge||'').trim()===k){ D.items=D.items.map(()=>''); D.memo=''; } return true; }
     case 'ivscre': if(D) D.memo=(document.getElementById('ivsc-memo')||{}).value??D.memo; ivLoad(true); toast('심사위원 점수를 새로 불러옵니다'); return true;
+    case 'ivsctodo': { const t=document.querySelector('.sx-it.todo'); if(t){ t.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); const b=t.querySelector('.sx-c'); if(b) b.focus({preventScroll:true}); } return false; }
     case 'ivlv': { if(!D) return; const i=+el.dataset.i, p=+el.dataset.p; D.items[i]=String(D.items[i])===String(p)?'':p; D.memo=(document.getElementById('ivsc-memo')||{}).value??D.memo; return true; }
     case 'ivscsave': { if(!D) return; D.memo=((document.getElementById('ivsc-memo')||{}).value||'').trim(); const tot=D.items.reduce((n,v)=>n+(+v||0),0);
       if(!D.items.some(v=>v!==''&&v!=null)){ toast('문항 점수를 골라 주세요'); return; }
@@ -12044,6 +12077,13 @@ function csDashAll(){ const q=S.ui.csQ||csQNow(), U=CS_UNIVS(), t=csToday(), ym=
      <tr class="cs-qh"><td colspan="2">합계</td>${['cls','ses','stu'].map(k=>U.map(o=>`<td class="num">${sumO(o,k).toLocaleString()}</td>`).join('')).join('')}<td class="num">100%</td><td class="num">100%</td></tr></tbody></table></div></div>
    <div class="panel stack" style="gap:8px"><b>운영 보고 통합 · 2. 강사연수 · 4. 예산 집행</b>
     <div class="tw"><table class="small"><thead><tr><th>대학</th><th>내부 목표/참여</th><th>외부 목표/참여</th><th>연수 비율</th><th>예산액(원)</th><th>지출액(원)</th><th>집행률</th></tr></thead><tbody>${U.map(o=>{ const T=((((csOrgR(o).rep||{})[q])||{}).train)||{}, g=k=>+(T[k]||{}).goal||0, tg=k=>+(T[k]||{}).got||0, b=csBud(o,q), tp=csPct(tg('in')+tg('out'),g('in')+g('out')); return `<tr><td>${esc(csUS(o))}</td><td>${g('in')}/${tg('in')}</td><td>${g('out')}/${tg('out')}</td><td class="${csRateC(tp)}">${tp==null?'-':tp+'%'}</td><td class="num">${b.b.toLocaleString()}</td><td class="num">${b.s.toLocaleString()}</td><td class="${csRateC(b.p)}">${b.p==null?'-':b.p+'%'}</td></tr>`; }).join('')}</tbody></table></div></div>`; }
+
+/* 심사표 점수 칸: 문항마다 하나만 고르는 묶음. 방향키로 옆 칸을 고르고, 다시 그린 뒤에도 그 칸에 초점 (11.408) */
+document.addEventListener('keydown',e=>{ const b=e.target&&e.target.closest&&e.target.closest('.sx-c'); if(!b||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
+  const L=[...b.parentNode.querySelectorAll('.sx-c')], k=L.indexOf(b), n=L[(k+(e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1)+L.length)%L.length]; e.preventDefault();
+  const i=n.dataset.i, p=n.dataset.p, D=S.ui.ivSc; if(!D) return; D.memo=(document.getElementById('ivsc-memo')||{}).value??D.memo; D.items[+i]=+p; render();
+  const f=document.querySelector(`.sx-c[data-i="${i}"][data-p="${CSS.escape(p)}"]`); if(f) f.focus(); });
+document.addEventListener('change',e=>{ const t=e.target; if(t&&t.dataset&&t.dataset.ivqall){ const D=S.ui.ivSc; if(D) D.memo=(document.getElementById('ivsc-memo')||{}).value??D.memo; S.ui.ivQAll=t.checked; render(); } });
 /* ---------- 제출 이력: 최초 제출 → 보완 요청 → 보완 제출(n차) → 확인. 마일스톤은 consOrg.대학.subLog.기준월, 운영 보고는 rep.분기.log ---------- */
 const csTs = v => String(v||'').slice(5,16).replace('-','.');
 function csLogAdd(path, ent){ const L=csGet(path); csSet(path,(Array.isArray(L)?L:[]).concat([{...ent,by:ent.by||(csMine()?orgShort(csMine()):(S.adminName||'호서대'))}])); }
@@ -14416,7 +14456,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.407';
+const APP_VER = '11.408';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
