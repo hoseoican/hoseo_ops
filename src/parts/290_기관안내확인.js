@@ -67,7 +67,8 @@ function msReFill(tpl,x,st){ const m=msOf(x.school,st)||{}, v={...msVals(x,st),�
   const t0=v.접속링크?String(tpl||''):String(tpl||'').replace(/^[ \t]*\{접속링크\}[ \t]*\n?/m,'');
   return bizWords(askFix(t0.replace(/\{([^{}\s]+)\}/g,(all,k)=>k in v?v[k]:all).split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n{3,}/g,'\n\n').trim(),askRowsP(msLive(x.rows)))); }
 const msReJobs = (L,st) => L.map(x=>{ const c=S.contacts[x.school]||{}; return {key:`msre:${st}:${x.school}`,name:`${shortSch(x.school)} ${c.name||''}`.trim(),phone:pdMobile(c),title:`${msName(st)} 재안내`,body:msReFill(msReTpl('sms'),x,st)}; });
-function msPanel(st){ const u=S.ui, L0=msList(st), h=msHow(), f=u.msF||'all', re=f==='wait', n=msCounts(st), q=String(u.msQ||'').replace(/\s/g,'');
+function msPanel(st){ if(st==='cnt'&&S.ui.msCntV==='cls') return `<div class="panel stack msp" style="gap:12px"><div class="row" style="gap:8px;align-items:center"><h3>확정 인원</h3>${qt(['학교가 기관 화면에서 낸 확정 인원을 학급마다 운영 시트와 나란히 봅니다','시트와 다르면 학교 제출 인원을 시트에 바로 씁니다','시트 쪽이 맞으면 운영 시트 대조에서 처리합니다'])}</div><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">${cntSeg()}${cntHead()}</div>${cntClsPanel()}</div>`;
+  const u=S.ui, L0=msList(st), h=msHow(), f=u.msF||'all', re=f==='wait', n=msCounts(st), q=String(u.msQ||'').replace(/\s/g,'');
   const ed=re?u.msReEdit===st:u.msEdit===st, D=re?(u.msReDraft||{}):(u.msDraft||{});
   const L=L0.filter(x=>{ const s=msState(x,st); return (f==='all'||(f==='due'?['due','chg'].includes(s):s===f))&&(!q||(x.school+((S.contacts[x.school]||{}).name||'')).replace(/\s/g,'').includes(q)); });
   const P=L0.filter(x=>msOn(x,st)&&(!re||msState(x,st)==='wait'));
@@ -97,6 +98,7 @@ function msPanel(st){ const u=S.ui, L0=msList(st), h=msHow(), f=u.msF||'all', re
   const sel=ntSel(P.length,'곳',`<button class="lnk" data-act="mssel" data-v="un">${re?'확인 대기 모두':'안내할 곳만'}</button><button class="lnk" data-act="mssel" data-v="all">모두</button><button class="lnk" data-act="mssel" data-v="none">해제</button>`);
   return `<div class="panel stack msp" style="gap:10px">
    <div class="row" style="gap:8px;align-items:center"><h3>${esc(msName(st))} 안내</h3>${qt([hint,'안내 문구에 기관 접속 링크와 확인 요청이 들어갑니다','기관이 링크에서 「확인했습니다」를 누르면 「확인함」으로 바뀝니다','「확인 대기」를 고르면 재안내를 보낼 수 있습니다'])}</div>
+   ${st==='cnt'?`<div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">${cntSeg()}</div>`:''}
    ${st==='docs'&&!(S.docsSent||{})[curBiz()]?`<div class="notice small" style="margin:0">강사서류 화면을 한 번 열면 서류 메일 발송 현황을 불러옵니다. <button class="lnk" data-act="msdocs">강사서류 열기</button></div>`:''}
    ${bar}${ntEd(editor)}
    ${ntFl(chips,ntQ('ms-q',u.msQ,'기관 찾기'),sel)}

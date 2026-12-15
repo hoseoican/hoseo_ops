@@ -6,6 +6,7 @@ document.addEventListener('click',async e=>{
   if(S.ui.role==='admin'){ const q=inqAdminAct(a,el); if(q===false) return; if(q===true){ render(); return; } }
   if(S.ui.role==='admin'){ const ap=apAct(a,el); if(ap===false) return; if(ap===true){ render(); return; } }
   if(S.ui.role==='admin'){ const rc=recAct(a,el); if(rc===false) return; if(rc===true){ render(); return; } }
+  if(S.ui.role==='admin'){ const cc=cntAct(a,el); if(cc===false) return; if(cc===true){ render(); return; } }
   if(S.ui.role==='admin'){ const sv=svAct(a,el); if(sv===false) return; if(sv===true){ render(); return; } }
   { const ca=csAct(a,el); if(ca===false) return; if(ca===true){ csNeedR=false; render(); return; } }
   { const ma=mwAct(a,el); if(ma===false) return; if(ma===true){ render(); return; } }
