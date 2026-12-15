@@ -77,7 +77,8 @@ function planPanel(){
     ${rec&&src.via==='own'?`<span class="small lv-warn">저장하면 지금 차시표(${planLen(rec)}회)를 이 파일 내용으로 바꿉니다${users.length?` · 공동 사용 중인 ${users.map(planOS).map(esc).join(', ')}에도 반영`:''}.</span>`:''}
     ${planLessonTable(pend.d)}
     <span class="row" style="gap:6px"><button class="btn sm pri" data-act="plansave" ${busy?'disabled':''}>${busy?'저장 중…':rec&&src.via==='own'?'교체 저장':'차시표 저장'}</button><button class="btn sm" data-act="plancancel" ${busy?'disabled':''}>취소</button></span></div>`:'';
-  return `${pubBar()}<div class="panel stack" id="planpanel"><div class="row" style="gap:6px;align-items:center"><h3>프로그램 계획안</h3>${qt(['프로그램별 · 운영 대학별 차시표(수업 개요)','기본안: 개발 대학 작성 차시표','운영안: 기본안 적용 · 직접 등록 · 타 대학 운영안 공동 사용 중 선택','각 대학은 소속 대학 운영안만 수정 가능'])}</div>
+  return `${pubBar()}<div class="panel stack" id="planpanel"><div class="row" style="gap:6px;align-items:center"><h2 class="pm-h2">프로그램 계획안</h2>${qt(['프로그램별 · 운영 대학별 차시표(수업 개요)','기본안: 개발 대학 작성 차시표','운영안: 기본안 적용 · 직접 등록 · 타 대학 운영안 공동 사용 중 선택','각 대학은 소속 대학 운영안만 수정 가능'])}</div>
+   ${pmAlert(p,o)}
    <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><label class="row" style="gap:6px;align-items:center"><span class="small muted">프로그램</span><select id="plan-prog" style="min-width:220px" aria-label="프로그램">${planGroups(ps).map(([f,xs])=>`<optgroup label="${esc(f)}">${xs.map(x=>`<option value="${esc(x.key)}" ${x.key===p.key?'selected':''}>${esc(x.name)}${planOwn(x.key,x.org)?'':' (기본안 없음)'}</option>`).join('')}</optgroup>`).join('')}</select></label></div>${tabs}
    <div style="border:1px solid var(--line);border-radius:12px;padding:12px 14px">
     ${rec&&!pend?pcPanel(p,o,rec,can,true):''}
@@ -87,6 +88,7 @@ function planPanel(){
      <div class="row" style="gap:6px">${btns.join('')}</div></div>
     ${modeSeg}${askBox}${pendBox}
     ${U.planView&&rec&&!pend?planLessonTable(rec):''}
+    ${rec&&!pend?pmSection(rec):''}
     ${pend||rec?'':pcPanel(p,o,rec,can)}
     </div>
    </div>
@@ -126,6 +128,8 @@ function planAct(a,el){ const U=S.ui;
       else run1(planPut({prog:x.prog,org:x.org,mode:x.v,from:x.v==='share'?x.f:''}),()=>{ U.planAsk=null; toast(`${planOS(x.org)} 운영안을 「${x.label}」으로 바꿨습니다`); });
       return false; }
     case 'plansave': { const x=U.planPend; if(!x) return false;
-      run1(planPut({prog:x.prog,org:x.org,mode:'own',from:'',src:{name:x.name},meta:x.d.meta||{},lessons:x.d.lessons}),()=>{ U.planPend=null; U.planOwnPick=''; U.planView=false; toast(`${planOS(x.org)} 차시표를 저장했습니다 (${x.d.lessons.length}회)`); }); return false; }
-  }
+      const fx=Object.fromEntries(Object.entries((planRec(x.prog,x.org)||{}).meta||{}).filter(([k])=>k.indexOf('fix:')===0));
+      run1(planPut({prog:x.prog,org:x.org,mode:'own',from:'',src:{name:x.name},meta:{...(x.d.meta||{}),...fx},lessons:x.d.lessons}),()=>{ U.planPend=null; U.planOwnPick=''; U.planView=false; toast(`${planOS(x.org)} 차시표를 저장했습니다 (${x.d.lessons.length}회)`); }); return false; }
+   }
+  return pmAct(a);
 }

@@ -2078,6 +2078,22 @@ body.jgmode main#app{max-width:none;padding:0}
 .ivqk-ft{display:flex;justify-content:flex-end;gap:6px;border-top:1px solid var(--line);padding:12px 0 18px;margin-bottom:-18px;flex-shrink:0;position:sticky;bottom:-18px;background:var(--surface)}
 /* 11.413 확정 인원 입력 되돌리기 창 */
 .cntu-h{margin:0;font-size:18px;text-wrap:balance}.cntu-dm{width:min(480px,100%)}.cntu-dm:focus{outline:none}
+/* 11.414 기관 계획안 위쪽 칸(요청 사항 · 주재료) 고치기 */
+.pm-h2{margin:0;font-size:17px}
+.pm-alert{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border:1px solid color-mix(in srgb,var(--blk-fg) 30%,transparent);background:var(--blk-bg);border-radius:10px;font-size:13px}
+.pm-alert b{color:var(--blk-fg)}.pm-sp{flex:1}
+.pm{container-type:inline-size;margin-top:14px;border-top:1px dashed var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.pm-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.pm-h h3{margin:0;font-size:15px}
+.pm-row{display:grid;grid-template-columns:110px minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
+.pm-k{font-size:13px;font-weight:700;padding-top:8px}.pm-chip{background:var(--blk-bg);color:var(--blk-fg)}
+.pm-col{display:flex;flex-direction:column;gap:4px;min-width:0}.pm-col>span,.pm-col>label{font-size:12px;color:var(--muted)}
+.pm-src{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sunk);border-radius:8px;padding:8px 10px;min-height:38px;line-height:1.55}
+.pm-src:empty::before{content:'-';color:var(--muted)}.pm-src.pm-same{background:none;border:1px dashed var(--line)}
+.pm-src mark{background:var(--blk-bg);color:var(--blk-fg);font-weight:700;border-radius:3px;padding:0 2px}
+.pm textarea{width:100%;box-sizing:border-box;font:inherit;font-size:13px;line-height:1.55;border:1px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical;background:var(--surface);color:inherit}
+.pm textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.pm-ft{display:flex;gap:6px;justify-content:flex-end;align-items:center;flex-wrap:wrap}.pm-ft .muted{margin-right:auto}
+@container (max-width:640px){.pm-row{grid-template-columns:minmax(0,1fr);gap:6px}.pm-k{padding-top:0}.pm-row+.pm-row{border-top:1px solid var(--line);padding-top:10px}}
 </style>
 
 <style>
@@ -3533,7 +3549,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.413';
+const LIB_VER = '11.414';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -8432,7 +8448,8 @@ function planPanel(){
     ${rec&&src.via==='own'?`<span class="small lv-warn">저장하면 지금 차시표(${planLen(rec)}회)를 이 파일 내용으로 바꿉니다${users.length?` · 공동 사용 중인 ${users.map(planOS).map(esc).join(', ')}에도 반영`:''}.</span>`:''}
     ${planLessonTable(pend.d)}
     <span class="row" style="gap:6px"><button class="btn sm pri" data-act="plansave" ${busy?'disabled':''}>${busy?'저장 중…':rec&&src.via==='own'?'교체 저장':'차시표 저장'}</button><button class="btn sm" data-act="plancancel" ${busy?'disabled':''}>취소</button></span></div>`:'';
-  return `${pubBar()}<div class="panel stack" id="planpanel"><div class="row" style="gap:6px;align-items:center"><h3>프로그램 계획안</h3>${qt(['프로그램별 · 운영 대학별 차시표(수업 개요)','기본안: 개발 대학 작성 차시표','운영안: 기본안 적용 · 직접 등록 · 타 대학 운영안 공동 사용 중 선택','각 대학은 소속 대학 운영안만 수정 가능'])}</div>
+  return `${pubBar()}<div class="panel stack" id="planpanel"><div class="row" style="gap:6px;align-items:center"><h2 class="pm-h2">프로그램 계획안</h2>${qt(['프로그램별 · 운영 대학별 차시표(수업 개요)','기본안: 개발 대학 작성 차시표','운영안: 기본안 적용 · 직접 등록 · 타 대학 운영안 공동 사용 중 선택','각 대학은 소속 대학 운영안만 수정 가능'])}</div>
+   ${pmAlert(p,o)}
    <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><label class="row" style="gap:6px;align-items:center"><span class="small muted">프로그램</span><select id="plan-prog" style="min-width:220px" aria-label="프로그램">${planGroups(ps).map(([f,xs])=>`<optgroup label="${esc(f)}">${xs.map(x=>`<option value="${esc(x.key)}" ${x.key===p.key?'selected':''}>${esc(x.name)}${planOwn(x.key,x.org)?'':' (기본안 없음)'}</option>`).join('')}</optgroup>`).join('')}</select></label></div>${tabs}
    <div style="border:1px solid var(--line);border-radius:12px;padding:12px 14px">
     ${rec&&!pend?pcPanel(p,o,rec,can,true):''}
@@ -8442,6 +8459,7 @@ function planPanel(){
      <div class="row" style="gap:6px">${btns.join('')}</div></div>
     ${modeSeg}${askBox}${pendBox}
     ${U.planView&&rec&&!pend?planLessonTable(rec):''}
+    ${rec&&!pend?pmSection(rec):''}
     ${pend||rec?'':pcPanel(p,o,rec,can)}
     </div>
    </div>
@@ -8481,9 +8499,65 @@ function planAct(a,el){ const U=S.ui;
       else run1(planPut({prog:x.prog,org:x.org,mode:x.v,from:x.v==='share'?x.f:''}),()=>{ U.planAsk=null; toast(`${planOS(x.org)} 운영안을 「${x.label}」으로 바꿨습니다`); });
       return false; }
     case 'plansave': { const x=U.planPend; if(!x) return false;
-      run1(planPut({prog:x.prog,org:x.org,mode:'own',from:'',src:{name:x.name},meta:x.d.meta||{},lessons:x.d.lessons}),()=>{ U.planPend=null; U.planOwnPick=''; U.planView=false; toast(`${planOS(x.org)} 차시표를 저장했습니다 (${x.d.lessons.length}회)`); }); return false; }
-  }
+      const fx=Object.fromEntries(Object.entries((planRec(x.prog,x.org)||{}).meta||{}).filter(([k])=>k.indexOf('fix:')===0));
+      run1(planPut({prog:x.prog,org:x.org,mode:'own',from:'',src:{name:x.name},meta:{...(x.d.meta||{}),...fx},lessons:x.d.lessons}),()=>{ U.planPend=null; U.planOwnPick=''; U.planView=false; toast(`${planOS(x.org)} 차시표를 저장했습니다 (${x.d.lessons.length}회)`); }); return false; }
+   }
+  return pmAct(a);
 }
+/* ===== 기관 계획안 위쪽 칸 고치기 (11.414) =====
+   계획안 한글 파일에서 읽은 요청 사항 · 주재료(rec.meta)는 원본으로 두고, 기관에 나가는 내용만 meta['fix:requests'] · meta['fix:materials']에 따로 저장.
+   앵커늘봄은 재료 · 교구를 운영기관이 준비하므로
+   · 요청 사항: 고친 내용이 없으면 재료비 · 협조 · 비용 · 금액 문구가 든 줄을 빼고 내보냄
+   · 주재료: 고친 내용이 없으면 원본 뒤에 「(재료 · 교구는 운영기관에서 준비합니다)」
+   산출내역은 원본 그대로. 고친 뒤에는 「계획안 공개 → 다시 공개」로 기관에 반영 */
+const PM_BAD = /재료비|재료\s*협조|협조|비용|부담|\d[\d,]*\s*원/;
+const PM_BAD_G = /재료비|재료\s*협조|협조|비용|부담|\d[\d,]*\s*원/g;
+const PM_MAT_DEF = '(재료 · 교구는 운영기관에서 준비합니다)';
+const PM_F = [['requests','요청 사항'],['materials','주재료']];
+const pmOn = () => curBiz()==='anchor';
+const pmFlag = v => PM_BAD.test(String(v||''));
+const pmMark = v => esc(String(v||'')).replace(PM_BAD_G,x=>`<mark>${x}</mark>`);
+const pmFix = (m,k) => { const v=(m||{})['fix:'+k]; return v==null?null:String(v); };
+/* 기관에 나가는 값: 고친 값 → 없으면 앵커늘봄 기본 처리 → 그 밖은 원본 */
+function pmOut(m,k){ const f=pmFix(m,k); if(f!=null) return f; const o=String((m||{})[k]||'').trim(); if(!pmOn()) return o;
+  if(k==='requests') return o.split('\n').filter(l=>!pmFlag(l)).join('\n').trim();
+  if(k==='materials') return o?(o.includes(PM_MAT_DEF)?o:`${o} ${PM_MAT_DEF}`):PM_MAT_DEF.replace(/^\(|\)$/g,'');
+  return o; }
+/* 확인이 필요한 칸: 원본에 걸리는 말이 있는데 아직 고친 값을 저장하지 않음 */
+const pmNeedK = (m,k) => pmFlag((m||{})[k])&&pmFix(m,k)==null;
+const pmNeed = rec => pmOn()&&!!rec&&rec.mode==='own'&&PM_F.some(([k])=>pmNeedK(rec.meta,k));
+function pmList(){ const ks=new Set(S.programs.filter(p=>p&&p.key).map(p=>p.key));
+  return (S.plans||[]).filter(r=>r&&ks.has(r.prog)&&planCan(r.org)&&pmNeed(r)).sort((a,b)=>{ const pa=S.programs.find(x=>x.key===a.prog)||{}, pb=S.programs.find(x=>x.key===b.prog)||{}; return fieldCmp(pa.field||'',pb.field||'')||String(pa.name||'').localeCompare(String(pb.name||''),'ko')||ORGS.indexOf(a.org)-ORGS.indexOf(b.org); }); }
+function pmAlert(p,o){ const L=pmList(); if(!L.length) return ''; const i=L.findIndex(r=>r.prog===p.key&&r.org===o);
+  return `<div class="pm-alert" role="status"><b>요청 사항 · 주재료에 재료비 · 협조 문구가 있는 계획안 ${L.length}개</b><span>고치기 전에는 그 줄을 빼고 기관에 나갑니다. 내용을 확인하고 저장해 주세요.</span><span class="pm-sp"></span>${i>=0?`<span class="small">지금 ${i+1} / ${L.length}</span>`:''}${i>=0&&L.length===1?'':`<button class="btn sm" data-act="pmnext">${i>=0?'다음 계획안 보기':'첫 계획안 보기'}</button>`}</div>`; }
+/* 차시표 아래 칸: 원본 | 기관에 나가는 내용 */
+function pmSection(rec){ if(!rec||rec.mode!=='own') return ''; const m=rec.meta||{}, can=planCan(rec.org), D=S.ui.pmDraft&&S.ui.pmDraft.id===rec.prog+'@'+rec.org?S.ui.pmDraft:null, bz=S.ui.pmBusy, fixed=PM_F.some(([k])=>pmFix(m,k)!=null);
+  const row=(k,l)=>{ const o=String(m[k]||'').trim(), v=D&&D[k]!=null?D[k]:pmOut(m,k), id='pm-'+k;
+    return `<div class="pm-row"><div class="pm-k">${l}${pmNeedK(m,k)?' <span class="chip sm pm-chip">확인 필요</span>':pmFix(m,k)!=null?' <span class="chip sm ok">고침</span>':''}</div>
+     <div class="pm-col"><span>원본</span><div class="pm-src">${pmMark(o)}</div></div>
+     <div class="pm-col"><label for="${id}">기관에 나가는 내용</label>${can?`<textarea id="${id}" data-pmk="${k}" rows="${k==='requests'?3:2}" ${bz?'disabled':''}>${esc(v)}</textarea>`:`<div class="pm-src">${esc(v)}</div>`}</div></div>`; };
+  return `<section class="pm" aria-labelledby="pm-h"><div class="pm-h"><h3 id="pm-h">기관 계획안 위쪽 칸</h3><span class="small muted">한글 파일에서 읽은 원본은 그대로 두고, 기관에 나가는 내용만 고칩니다</span></div>
+   ${PM_F.map(([k,l])=>row(k,l)).join('')}
+   <div class="pm-row"><div class="pm-k">산출내역</div><div class="pm-col"><span>원본</span><div class="pm-src">${esc(String(m.budget||'').trim())}</div></div><div class="pm-col"><span>기관에 나가는 내용</span><div class="pm-src pm-same">원본 그대로</div></div></div>
+   ${can?`<div class="pm-ft"><span class="small muted">고친 뒤 위쪽 「계획안 공개」에서 「다시 공개」를 눌러야 기관에 반영됩니다</span>${fixed?`<button class="btn sm" data-act="pmorig" ${bz?'disabled':''}>원본으로</button>`:''}<button class="btn sm pri" data-act="pmsave" ${bz?'disabled':''}>${bz?'저장하는 중…':'저장'}</button></div>`:''}</section>`; }
+function pmCur(){ const U=S.ui, p=S.programs.find(x=>x.key===U.planP)||S.programs[0]; if(!p) return null; const o=U.planO&&(U.planO===p.org||planOps(p).includes(U.planO))?U.planO:p.org; return planSrc(p,o).rec; }
+function pmPut(rec,meta,msg){ const U=S.ui; U.pmBusy=true; render();
+  planPut({prog:rec.prog,org:rec.org,mode:'own',from:'',src:rec.src||null,meta,lessons:rec.lessons}).then(()=>{ U.pmBusy=false; U.pmDraft=null; toast(msg); render(); })
+   .catch(e=>{ U.pmBusy=false; toast('저장하지 못했습니다: '+(e&&e.message||e)); render(); }); }
+function pmAct(a){ const U=S.ui;
+  switch(a){
+    case 'pmnext': { const L=pmList(); if(!L.length) return false; const p=S.programs.find(x=>x.key===U.planP)||S.programs[0], i=L.findIndex(r=>p&&r.prog===p.key&&r.org===(U.planO||p.org)), x=L[(i+1)%L.length];
+      U.planP=x.prog; U.planO=x.org; U.planPend=null; U.planAsk=null; U.planView=false; U.pmDraft=null; setTimeout(()=>{ const s=document.getElementById('pm-h'); if(s) s.scrollIntoView({block:'center',behavior:'smooth'}); },60); return true; }
+    case 'pmsave': { const rec=pmCur(); if(!rec||!planCan(rec.org)||U.pmBusy) return false; const meta={...(rec.meta||{})};
+      PM_F.forEach(([k])=>{ const t=document.getElementById('pm-'+k); if(t) meta['fix:'+k]=t.value.trim(); }); pmPut(rec,meta,'기관 계획안 칸을 저장했습니다. 「다시 공개」를 눌러야 기관에 반영됩니다'); return false; }
+    case 'pmorig': { const rec=pmCur(); if(!rec||!planCan(rec.org)||U.pmBusy) return false;
+      if(!confirm('고친 내용을 지우고 원본 기준으로 되돌릴까요?\n요청 사항은 재료비 · 협조 문구가 든 줄을 뺀 원본, 주재료는 원본 + 기본 문구로 나갑니다.')) return false;
+      const meta={...(rec.meta||{})}; PM_F.forEach(([k])=>delete meta['fix:'+k]); pmPut(rec,meta,'원본 기준으로 되돌렸습니다'); return false; }
+  }
+  return undefined; }
+/* 입력 중인 값은 화면을 다시 그려도 남게 */
+document.addEventListener('input',e=>{ const t=e.target; if(!t||!t.dataset||!t.dataset.pmk) return; const rec=pmCur(); if(!rec) return; const id=rec.prog+'@'+rec.org;
+  if(!S.ui.pmDraft||S.ui.pmDraft.id!==id) S.ui.pmDraft={id}; S.ui.pmDraft[t.dataset.pmk]=t.value; });
 /* ===== 계획안 2 · 3단계: 시기 구성과 학급별 한글 계획안 (지금 운영 시기 · 학교 / 학교밖 따로 · 운영안별)
    S.planCfg['프로그램키|운영 대학'] = {in: 구성, out: 구성}
    구성 = {on 공통과정, type topic(주제 탐구형) | arts(예체능 활동형), mod 모듈, grade 0 저 · 1 고, n 회수(주제 탐구형), acts(예체능 활동 번호),
@@ -8530,6 +8604,7 @@ function pcD(p,o,r,rec,c){ const m=(rec&&rec.meta)||{}, h=pcHrs(r), sl=pcSlots(c
   const d={...m, name:p.name||m.name||'', field:p.field||m.field||'', region:[r.region,r.school].filter(Boolean).join(' · '), grade:rowGrade(r)||m.grade||'',
     sessions:`${h}차시 (1회 2차시씩 운영)`, people:cntDone(r)&&r.sc&&r.sc.count!=null&&r.sc.count!==''?`${r.sc.count}명`:'', partner:orgFullName(o)||m.partner||'', contact:pcContact(o),
     lessons:sl.map(s=>({topic:s.title,acts:String((s.it&&s.it.acts)||'').trim()})), ackYear:y };
+  PM_F.forEach(([k])=>{ d[k]=pmOut(m,k); }); Object.keys(d).forEach(k=>{ if(k.indexOf('fix:')===0) delete d[k]; });
   if(curBiz()==='anchor'&&PC_ACK[orgFullName(o)]) d.ackNo='ANCHOR-12-'+PC_ACK[orgFullName(o)];
   return d; }
 const pcFile = (p,r) => `${shortSch(r.school)}_${clsName(r)}_${p.name}_계획안.hwp`.replace(/[\\/:*?"<>|]/g,'_');
@@ -14797,7 +14872,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.413';
+const APP_VER = '11.414';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;

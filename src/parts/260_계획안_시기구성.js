@@ -44,6 +44,7 @@ function pcD(p,o,r,rec,c){ const m=(rec&&rec.meta)||{}, h=pcHrs(r), sl=pcSlots(c
   const d={...m, name:p.name||m.name||'', field:p.field||m.field||'', region:[r.region,r.school].filter(Boolean).join(' · '), grade:rowGrade(r)||m.grade||'',
     sessions:`${h}차시 (1회 2차시씩 운영)`, people:cntDone(r)&&r.sc&&r.sc.count!=null&&r.sc.count!==''?`${r.sc.count}명`:'', partner:orgFullName(o)||m.partner||'', contact:pcContact(o),
     lessons:sl.map(s=>({topic:s.title,acts:String((s.it&&s.it.acts)||'').trim()})), ackYear:y };
+  PM_F.forEach(([k])=>{ d[k]=pmOut(m,k); }); Object.keys(d).forEach(k=>{ if(k.indexOf('fix:')===0) delete d[k]; });
   if(curBiz()==='anchor'&&PC_ACK[orgFullName(o)]) d.ackNo='ANCHOR-12-'+PC_ACK[orgFullName(o)];
   return d; }
 const pcFile = (p,r) => `${shortSch(r.school)}_${clsName(r)}_${p.name}_계획안.hwp`.replace(/[\\/:*?"<>|]/g,'_');
