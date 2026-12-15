@@ -1,6 +1,6 @@
 /* ===== 운영 시트 대조 =====
    연구원들이 보는 구글 운영 목록 시트와 시스템 학급을 비교해 다른 칸만 보여 줌. 시스템이 몰래 고치지 않음:
-   「시스템이 맞음」(운영 시트 그 칸만 시스템 값으로, 운영 관리 서버 adminSheetWrite · 배포 계정에 편집 권한 필요) · 「시트가 맞음」(시스템 값을 시트대로, 일정 항목만) · 「그대로 두기」(r.shIgn에 기억)
+   「시스템이 맞음」(운영 시트 그 칸만 시스템 값으로, 운영 관리 서버 adminSheetWrite · 배포 계정에 편집 권한 필요) · 「시트가 맞음」(그 학급 일정 전체를 시트대로 한 번에, 일정 항목만) · 「그대로 두기」(r.shIgn에 기억)
    짝: 학교 · 프로그램이 같은 줄 중 교실 · 요일 · 시간 · 시작일이 가장 비슷한 줄. 못 찾으면 직접 골라 r.shPair에 기억 */
 const REC_F = [['inst','주강사'],['asst','보조강사'],['start','시작일'],['end','종료일'],['days','요일'],['time','시작·종료 시간'],['ses','총차시'],['cnt','확정인원'],['dates','수업일'],['cx','운영 취소']];
 const REC_FL = k => (REC_F.find(x=>x[0]===k)||[k,k])[1];
@@ -47,7 +47,7 @@ const recInst = (id,on) => { if(!id||!on) return {n:'',t:''}; const t=S.instruct
 const recCnt = r => { const f=finOf(r); if(f) return +f.n||0; return cntDone(r)&&r.sc&&r.sc.count!==''&&r.sc.count!=null?+r.sc.count:null; };
 /* 짝 찾기: 직접 고른 짝 → 운영 중인 학급 점수 높은 순 → 취소 학급 */
 function recMatch(st){ const SR=recSysRows(), SH=st.rows||[], used=new Set(), pair=new Map();
-  SR.forEach(r=>{ const p=r.shPair; if(!p) return; const x=SH.find(y=>y.tab===p.tab&&y.row===p.row&&schKey(y.school)===schKey(p.sch)); if(x&&!used.has(x)){ used.add(x); pair.set(r.id,x); } });
+  SR.forEach(r=>{ const p=r.shPair; if(!p) return; const x=SH.find(y=>y.tab===p.tab&&y.row===p.row&&schKey(y.school)===schKey(p.sch)&&(!p.prog||nkl(y.prog)===nkl(p.prog))); if(x&&!used.has(x)){ used.add(x); pair.set(r.id,x); } });
   const sk=(a,b)=>{ const x=schKey(a), y=schKey(b); return x===y||(x.length>=3&&y.length>=3&&(x.endsWith(y)||y.endsWith(x))); };
   const C=[]; SR.forEach(r=>{ if(pair.has(r.id)) return; const pn=nkl((prog(r.prog)||{}).name||''), org=orgOfRow(r), room=nk(r.sc&&r.sc.room||r.room||''), dw=daysTxt(r.days||[]).replace(/[,\s]/g,''), ts=r.ts==null?'':hm(r.ts);
     SH.forEach(x=>{ if(used.has(x)||!sk(r.school,x.school)) return; if(x.org&&org&&orgByName(x.org)&&orgByName(x.org)!==orgByName(org)) return; const xp=nkl(x.prog); if(pn&&xp&&!(pn===xp||pn.includes(xp)||xp.includes(pn))) return;
@@ -87,16 +87,31 @@ function recWrite(items,btn){ const st=recSt(); const E=[]; items.forEach(({r,x,
   const lb=btn?btn.textContent:''; if(btn){ btn.disabled=true; btn.textContent='시트에 쓰는 중…'; }
   run('adminSheetWrite',ADMIN_KEY,st.url,E).then(res=>{ const sk=res.skip||[]; toast(`운영 시트에 ${res.done}칸 반영했습니다${sk.length?` · 못 쓴 칸 ${sk.length}개(${[...new Set(sk.map(s=>s.why))].join(', ')})`:''}`); st.rows=null; recLoad(true); })
     .catch(e=>{ toast(e&&e.message||String(e)); }).finally(()=>{ if(btn){ btn.disabled=false; btn.textContent=lb; } render(); }); }
-/* 시트가 맞음: 일정 항목만 시스템 값을 시트대로 */
-function recBack(r,x,d){ const old={start:r.start,end:r.end,days:(r.days||[]).slice(),ts:r.ts,te:r.te}; let t='';
-  if(d.k==='start'){ r.start=x.start; t=`시작일 ${old.start||'-'} → ${x.start}`; }
-  else if(d.k==='end'){ r.end=x.end; t=`종료일 ${old.end||'-'} → ${x.end}`; }
-  else if(d.k==='days'){ r.days=DOW_ORDER.filter(k=>x.dow.includes(DOWS[k])); t=`요일 ${daysTxt(old.days)} → ${daysTxt(r.days)}`; }
-  else if(d.k==='time'){ const m=v=>{ const [h,mm]=String(v).split(':').map(Number); return h*60+mm; }; r.ts=m(x.ts); r.te=m(x.te); t=`시간 ${old.ts==null?'-':hm(old.ts)+'~'+hm(old.te)} → ${x.ts}~${x.te}`; }
-  else if(d.k==='dates'){ const L=x.dates.slice().sort(); r.daysList=L; r.sc.off=(r.sc.off||[]).filter(v=>L.includes(v)); if(L.length){ r.start=L[0]; r.end=L[L.length-1]; } t=`수업일을 시트대로 ${L.length}일로`; }
-  /* 수업일을 하나하나 정해 둔 학급(daysList)은 시작 · 종료일 · 요일만 바꾸면 불러올 때 예전 수업일로 되돌아감 → 새 기간 · 요일로 수업일을 다시 만듦 */
-  if(['start','end','days'].includes(d.k)&&r.daysList&&r.daysList.length){ rowRedays(r); const cd=classDays(r); if(cd.length){ r.start=cd[0]; r.end=cd[cd.length-1]; } }
-  if(!t) return false; (r.thread=r.thread||[]).push({who:'운영기관',at:now(),text:`운영 시트 대조: ${t}`}); return true; }
+/* 시트가 맞음(11.403): 한 칸만 바꾸면 수업일 · 총차시가 따라 바뀌어 차이가 하나씩 새로 뜨므로, 그 학급 일정(요일 · 시간 · 시작일 · 종료일 · 수업일)을 시트대로 한 번에 맞춤.
+   그대로 두기 한 항목은 빼고, 처리한 학급은 그 시트 줄과 짝을 고정(같은 학교 · 프로그램 학급끼리 짝이 뒤바뀌지 않게) */
+const recHm = v => { const [h,mm]=String(v).split(':').map(Number); return h*60+mm; };
+function recBackApply(r,x){ const K=new Set(recDiffs(r,x).filter(d=>REC_BACK.includes(d.k)&&d.back&&!d.ign).map(d=>d.k)); if(!K.size) return null;
+  if(K.has('days')) r.days=DOW_ORDER.filter(k=>x.dow.includes(DOWS[k]));
+  if(K.has('time')){ r.ts=recHm(x.ts); r.te=recHm(x.te); }
+  if(K.has('start')) r.start=x.start; if(K.has('end')) r.end=x.end;
+  if(K.has('dates')){ const L=x.dates.slice().sort(); r.daysList=L; r.sc.off=(r.sc.off||[]).filter(v=>L.includes(v)); if(L.length){ if(!x.start) r.start=L[0]; if(!x.end) r.end=L[L.length-1]; } }
+  else if((K.has('start')||K.has('end')||K.has('days'))&&r.daysList&&r.daysList.length) rowRedays(r);
+  return K; }
+/* 누르기 전에 보여 줄 바뀌는 내용 · 바꾼 뒤에도 남는 일정 차이 */
+function recBackPlan(r,x){ const c=JSON.parse(JSON.stringify(r)); if(!c.sc) c.sc={}; const K=recBackApply(c,x); if(!K) return null;
+  const tm=o=>o.ts==null?'-':hm(o.ts)+'~'+hm(o.te), L=[], b=classDays(r).length, a=classDays(c).length, hb=rowHrs(r), ha=rowHrs(c);
+  if(K.has('days')) L.push(`요일 ${daysTxt(r.days||[])||'-'} → ${daysTxt(c.days)}`);
+  if(K.has('time')) L.push(`시간 ${tm(r)} → ${tm(c)}`);
+  if(r.start!==c.start) L.push(`시작일 ${r.start||'-'} → ${c.start}`);
+  if(r.end!==c.end) L.push(`종료일 ${r.end||'-'} → ${c.end}`);
+  if(K.has('dates')||b!==a) L.push(`수업일 ${b}일 → ${a}일`);
+  if(hb!==ha) L.push(`총차시 ${hb} → ${ha}`);
+  const left=recDiffs(c,x).filter(d=>!d.ign&&['start','end','days','time','dates','ses'].includes(d.k)).map(d=>`${REC_FL(d.k)}(시스템 ${Array.isArray(d.sv)?d.sv.length+'일':d.sv} · 시트 ${Array.isArray(d.xv)?d.xv.length+'일':d.xv})`);
+  return {K,L,left}; }
+function recBack(r,x){ const P=recBackPlan(r,x); if(!P) return false; if(!r.sc) r.sc={}; recBackApply(r,x);
+  if(!r.shPair) r.shPair={tab:x.tab,row:x.row,sch:x.school,prog:x.prog};
+  const ig=r.shIgn; if(ig&&Object.keys(ig).length){ const D=recDiffs(r,x), g={...ig}; Object.keys(g).forEach(k=>{ const d=D.find(y=>y.k===k); if(d) g[k]=d.sig; }); r.shIgn=g; }   /* 그대로 두기 한 차이는 일정이 바뀌어도 다시 알리지 않음 */
+  (r.thread=r.thread||[]).push({who:'운영기관',at:now(),text:`운영 시트 대조: 일정을 시트대로 (${P.L.join(', ')})`}); return true; }
 const recFmt = (d,side) => { const v=side==='s'?d.sv:d.xv; if(d.k!=='dates') return esc(v);
   const A=side==='s'?d.sv:d.xv, B=side==='s'?d.xv:d.sv, Bs=new Set(B), only=A.filter(v=>!Bs.has(v));
   return `${A.length}일${only.length?` · ${side==='s'?'시트에 없음':'시스템에 없음'} ${only.slice(0,6).map(v=>`<span class="rec-d ${side==='s'?'add':'del'}">${+v.slice(5,7)}/${v.slice(8,10)}</span>`).join('')}${only.length>6?` 외 ${only.length-6}`:''}`:''}`; };
@@ -122,7 +137,7 @@ function recPanel(){ const st=recSt(); if(!st.rows&&!st.busy&&!st.err) setTimeou
    <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${chips}<span style="flex:1"></span>${A.M.un.length?`<button class="lnk small" data-act="recun">짝 못 찾은 학급 ${A.M.un.length} ›</button>`:''}${f!=='ign'?`<button class="btn sm" data-act="recignsel" ${selL.length?'':'disabled'}>선택 ${selL.length}건 그대로 두기</button><button class="btn sm pri" data-act="recputsel" ${selL.length?'':'disabled'}>선택 ${selL.length}건 시스템이 맞음</button>`:''}</div>
    ${u.recUn?recUnPanel(A):''}
    ${byR.size?[...byR.values()].map(g=>`<div class="rec-g"><div class="rec-gh"><input type="checkbox" data-recall="${g.r.id}" ${g.L.filter(o=>o.d.w).every(o=>sel[sk(o)])&&g.L.some(o=>o.d.w)?'checked':''} aria-label="이 학급 모두 선택">${OG.length>1?`<span class="orgtag og${tOrgIdx(orgOfRow(g.r))}">${esc(orgShort(orgOfRow(g.r)))}</span>`:''}<b>${esc(shortSch(g.r.school))} ${esc(clsName(g.r))}</b><span class="small muted">${esc((prog(g.r.prog)||{}).name||'')} · ${daysTxt(g.r.days||[])} ${g.r.ts!=null?hm(g.r.ts):''}</span><span class="small muted" style="margin-left:auto">${esc(g.x.tab)} 탭 ${g.x.row}행</span></div>${g.L.map(rowH).join('')}</div>`).join(''):`<div class="small muted" style="padding:10px 0">${f==='ign'?'그대로 두기 한 차이가 없습니다.':'시스템과 운영 시트가 모두 같습니다.'}</div>`}
-   <div class="small muted">「시스템이 맞음」 운영 시트 그 칸을 시스템 값으로 고치고 노란색 · 메모를 남깁니다(시트의 「변경 이력」 탭에 기록) · 「시트가 맞음」 시스템 일정을 시트 값으로 바꿉니다 · 「그대로 두기」 같은 차이는 다시 알리지 않습니다</div></div>`; }
+   <div class="small muted">「시스템이 맞음」 운영 시트 그 칸을 시스템 값으로 고치고 노란색 · 메모를 남깁니다(시트의 「변경 이력」 탭에 기록) · 「시트가 맞음」 그 학급의 일정(요일 · 시간 · 시작일 · 종료일 · 수업일)을 시트대로 한 번에 맞춥니다 · 「그대로 두기」 같은 차이는 다시 알리지 않습니다</div></div>`; }
 function recUnPanel(A){ const L=A.M.un, used=new Set([...A.M.pair.values()]), free=A.M.SH.filter(x=>!used.has(x));
   return `<div class="rec-un"><div class="row between"><b class="small">짝 못 찾은 학급 ${L.length}개</b><button class="lnk small" data-act="recun">닫기</button></div>
    ${L.map(r=>{ const k=schKey(r.school), C=free.filter(x=>{ const y=schKey(x.school); return y===k||(y.length>=3&&k.length>=3&&(y.endsWith(k)||k.endsWith(y))); }), opts=(C.length?C:free).slice(0,200);
@@ -146,7 +161,9 @@ function recAct(a,el){ const st=recSt(), A=()=>recAll(), find=(id,k)=>{ const X=
     case 'recputsel': case 'recignsel': { const X=A(), sel=S.ui.recSel||{}, L=[]; (X?X.L:[]).forEach(o=>o.D.forEach(d=>{ if(sel[o.r.id+'|'+d.k]&&d.w&&!d.ign) L.push({r:o.r,x:o.x,d}); })); if(!L.length) return true;
       if(a==='recignsel'){ if(!confirm(`선택한 ${L.length}건을 「그대로 두기」로 처리할까요? 같은 차이는 다시 알리지 않습니다.`)) return false; L.forEach(o=>{ o.r.shIgn={...(o.r.shIgn||{}),[o.d.k]:o.d.sig}; }); S.ui.recSel={}; save(); return true; }
       if(!confirm(`선택한 ${L.length}건은 시스템이 맞나요?\n운영 시트의 해당 칸이 시스템 값으로 바뀝니다.`)) return false; S.ui.recSel={}; recWrite(L,el); return false; }
-    case 'recback': { const o=find(el.dataset.id,el.dataset.k); if(!o) return true; if(!confirm(`${shortSch(o.r.school)} ${clsName(o.r)}의 ${REC_FL(o.d.k)}을(를) 운영 시트 값으로 바꿀까요?\n시스템: ${Array.isArray(o.d.sv)?o.d.sv.length+'일':o.d.sv}\n운영 시트: ${Array.isArray(o.d.xv)?o.d.xv.length+'일':o.d.xv}\n강사 · 기관 화면에도 바뀐 일정이 보입니다.`)) return false; if(recBack(o.r,o.x,o.d)){ save(); toast('시스템 값을 운영 시트대로 바꿨습니다'); } return true; }
+    case 'recback': { const o=find(el.dataset.id,el.dataset.k); if(!o) return true; const P=recBackPlan(o.r,o.x); if(!P){ toast('시트대로 바꿀 일정이 없습니다'); return true; }
+      if(!confirm(`${shortSch(o.r.school)} ${clsName(o.r)}의 일정을 운영 시트대로 한 번에 맞출까요?\n\n${P.L.join('\n')}${P.left.length?`\n\n바꾼 뒤에도 시트와 다른 것: ${P.left.join(', ')}`:''}\n\n강사 · 기관 화면에도 바뀐 일정이 보입니다.`)) return false;
+      if(recBack(o.r,o.x)){ save(); toast(`일정을 운영 시트대로 맞췄습니다 (${P.L.length}가지)`); } return true; }
     case 'recpair': { const r=S.rows.find(x=>x.id===el.dataset.id), v=(document.getElementById('recp-'+el.dataset.id)||{}).value||''; if(!r||!v){ toast('시트 줄을 골라 주세요'); return false; } const [tab,row]=[v.slice(0,v.lastIndexOf('|')),+v.slice(v.lastIndexOf('|')+1)], x=(st.rows||[]).find(y=>y.tab===tab&&y.row===row); if(!x) return true; r.shPair={tab,row,sch:x.school}; save(); toast('짝을 지었습니다'); return true; }
   }
   return null; }
