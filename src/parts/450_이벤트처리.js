@@ -474,6 +474,9 @@ document.addEventListener('click',async e=>{
     case 'iflag': S.ui.if={...(S.ui.if||{}),flag:el.dataset.v}; break;
     case 'ifreset': S.ui.if={}; break;
     case 'idir': S.ui.idir=S.ui.idir==='desc'?'asc':'desc'; break;
+    case 'niopen': S.ui.niOpen=!S.ui.niOpen; if(S.ui.niOpen) requestAnimationFrame(()=>{ const f=document.getElementById('ni-name'); if(f) f.focus(); }); break;   /* 인력 명단 「강사 직접 추가」 상자 (11.398) */
+    case 'ifmore': S.ui.ifMore=!S.ui.ifMore; break;
+    case 'ifflag': S.ui.if={...(S.ui.if||{}),flag:el.dataset.v}; S.ui.ifMore=true; break;
     case 'pctpl': case 'pcexport': { const rows=a==='pctpl'?[['(예시) AI 코딩 놀이','창의과학',MY_ORG,10,'3~6학년','블록 코딩으로 게임 만들기\n로봇 움직이기\n발표하기','학생 태블릿(학교 제공), 코딩 로봇','책상 있는 교실','O','책상 및 의자 제공\n학생 1인 1태블릿','프로젝터 사용 가능']]:pcRowsOut(S.programs);
       const ws=XLSX.utils.aoa_to_sheet([PC_H,...rows]); ws['!cols']=[24,12,14,10,10,40,28,18,6,32,24].map(w=>({wch:w})); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'프로그램 카드'); saveXlsx(wb,a==='pctpl'?`프로그램 카드 양식.xlsx`:`${season().name} ${bizName()} 프로그램 목록.xlsx`); return; }
     case 'pcapply': { const x=pcApply(); toast(`프로그램 ${x.add}개 추가 · ${x.up}개 바꿈${x.del?` · ${x.del}개 지움`:''}`); break; }
@@ -653,7 +656,7 @@ document.addEventListener('click',async e=>{
     case 'addinst': { const name=document.getElementById('ni-name').value.trim(), fields=[...document.querySelectorAll('[data-nf]:checked')].map(x=>x.dataset.nf), progs=[...new Set(fields.flatMap(f=>progsOfField(f).map(p=>p.key)))], asst=(document.getElementById('ni-role')||{}).value==='asst';
       if(!name){ toast('이름을 적어 주세요'); return; } if(!asst&&!fields.length){ toast('주강사는 분야를 하나 이상 골라 주세요'); return; }
       const phone=document.getElementById('ni-phone').value.trim(); if(digits(phone).length<9){ toast('연락처를 입력해 주세요'); return; } if(S.instructors.some(x=>digits(x.phone)===digits(phone))){ toast('같은 연락처의 강사가 이미 있습니다'); return; }
-      S.instructors.push({id:'t'+Date.now().toString(36),name,phone,email:document.getElementById('ni-email').value.trim(),...rgRead('ni'),fields,progs,senior:false,note:document.getElementById('ni-note').value.trim(),...(asst?{asstOnly:true,src:'관리자 등록',joinedAt:now()}:{})}); toast(name+(asst?' 보조강사를':' 강사를')+' 추가했습니다'); break; }
+      S.instructors.push({id:'t'+Date.now().toString(36),name,phone,email:document.getElementById('ni-email').value.trim(),...rgRead('ni'),fields,progs,senior:false,note:document.getElementById('ni-note').value.trim(),...(asst?{asstOnly:true,src:'관리자 등록',joinedAt:now()}:{})}); toast(name+(asst?' 보조강사를':' 강사를')+' 추가했습니다'); S.ui.niOpen=false; break; }
     case 'export': doExport(); return;
     case 'xrng': S.ui.xrng=el.dataset.v; break;
     case 'export-allbiz': doAllBizExport(el); return;
@@ -921,7 +924,7 @@ document.addEventListener('change',e=>{
     if(t.dataset.otd) c.def[t.dataset.otd]=t.checked; else { const o=t.dataset.oto, k=t.dataset.otk; c.orgs[o]=c.orgs[o]||{}; if(t.value==='') delete c.orgs[o][k]; else c.orgs[o][k]=t.value==='on'; }
     S.orgTabs=c; toast('타대학 공개 탭을 바꿨습니다'); render(); return; }
   if(t.id==='as-ts'){ S.ui.asTs=t.value; render(); return; }
-  if(t.id==='if-sort'){ S.ui.isort=t.value; S.ui.idir=['years','apps','score'].includes(t.value)?'desc':'asc'; render(); return; }
+  if(t.id==='if-sort2'){ const [k,d]=t.value.split('|'); S.ui.isort=k; S.ui.idir=d==='desc'?'desc':'asc'; render(); return; }
   if(t.id==='fborg'){ u.orgs=t.value?[t.value]:[]; u.bprog=''; } else if(t.id==='fbprob') u.probOnly=!!t.value; else if(t.id==='fmorg') u.morgs=t.value?[t.value]:[]; else if(t.id==='fmrg') u.mrg=t.value; else if(t.id==='foprg') u.oprg=t.value; else if(t.id==='fbrg') u.brg=t.value; else if(t.id==='fmst') u.mst=t.value; else if(t.id==='fiflag') u.if={...(u.if||{}),flag:t.value}; else if(t.id==='fkitflag') u.kitF={...(u.kitF||{}),flag:t.value}; else if(t.id==='fbprog') u.bprog=t.value; else if(t.id==='fsort'){ u.bsort=t.value; u.bdir=BSORT_DESC0.includes(t.value)?'desc':'asc'; } else if(t.id==='fregion') u.region=t.value; else if(t.id==='fprob') u.probOnly=t.checked; else if(t.id==='showWait') u.showWait=t.checked; else if(t.id==='onlyApps') u.onlyApps=t.checked; else if(t.id==='allCands') u.allCands=t.checked;
   else if(t.dataset.c&&(t.type==='radio'||t.type==='checkbox')){ const c=contactOf(u.school), k=t.dataset.c;
     if(k==='kakao'){ c.kakao=t.checked; c.kakaoAt=t.checked?now():''; delete c.kakaoBy; }
