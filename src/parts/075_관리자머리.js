@@ -12,7 +12,11 @@ function admTopPaint(cur){ const el=document.getElementById('admCtx'); if(!el) r
   const pill=sea?`<div class="actx-w"><button class="actx-p" data-act="ctxopen" aria-expanded="${!!u.ctxOpen}" aria-haspopup="dialog" title="사업 · 시기 바꾸기">
      <span class="actx-b">${esc(bizName())}</span><span class="actx-sep" aria-hidden="true"></span><span class="actx-dot${pub?' pub':''}" aria-hidden="true"></span><span>${esc(season().name)}${pub?' · 공개 중':' · 공개 전'}</span><span class="actx-c" aria-hidden="true">▾</span></button>
      ${u.ctxOpen?`<div class="actx-m" role="dialog" aria-label="사업 · 시기">${seasonCtl()}</div>`:''}</div>`:'';
-  el.innerHTML=`${pill}${sc?scopeSeg():''}<span class="actx-sp"></span><div class="actx-w qnw"><button class="btn sm actx-l" data-act="qnopen" aria-expanded="${!!u.qnOpen}" aria-haspopup="dialog">신청 주소 · 미리보기 <span class="actx-c" aria-hidden="true">${u.qnOpen?'▴':'▾'}</span></button>${u.qnOpen?qnPop():''}</div>`; }
+  const FQ='a[href],button:not([disabled]),select,input,[tabindex="0"]', ae=document.activeElement, fi=ae&&el.contains(ae)?[...el.querySelectorAll(FQ)].indexOf(ae):-1;   /* 다시 그려도 초점 자리 유지 */
+  el.innerHTML=`${pill}${sc?scopeSeg():''}<span class="actx-sp"></span><div class="actx-w qnw"><button class="btn sm actx-l" data-act="qnopen" aria-expanded="${!!u.qnOpen}" aria-haspopup="dialog">신청 주소 · 미리보기 <span class="actx-c" aria-hidden="true">${u.qnOpen?'▴':'▾'}</span></button>${u.qnOpen?qnPop():''}</div>`;
+  /* 창을 열면 키보드 초점을 창 안 첫 칸으로(Esc 로 닫으면 여는 단추로 돌아감) */
+  if(u.popFocus){ const q=u.popFocus; u.popFocus=''; queueMicrotask(()=>{ const m=el.querySelector(q); const f=m&&m.querySelector(FQ); if(f) f.focus({preventScroll:true}); }); }
+  else if(fi>=0){ const f=el.querySelectorAll(FQ)[fi]; if(f&&document.activeElement!==f) f.focus({preventScroll:true}); } }
 /* 「사업 · 시기」 창: 바깥을 누르거나 Esc 로 닫힘. 창 안 단추를 누르면(시기 삭제 확인 제외) 닫힘 */
 document.addEventListener('click',e=>{ if(!S||!S.ui||!S.ui.ctxOpen) return; const t=e.target;
   if(t.closest&&t.closest('.actx-w')){ const b=t.closest('[data-act]'); if(b&&b.closest('.actx-m')&&!['seasondel','seasonsem'].includes(b.dataset.act)) S.ui.ctxOpen=false; return; }

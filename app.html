@@ -1590,7 +1590,7 @@ td.ivrname{cursor:pointer}td.ivrname:hover{background:var(--tint,#fbf3f3)}
 .ivqfix{font-size:12px;font-weight:600;color:#177052}
 .ivqfix:empty{display:none}
 .ivq input.ivqbad{border-color:var(--crit);box-shadow:0 0 0 3px color-mix(in srgb,var(--crit) 14%,transparent)}
-.ivqaddrpv{grid-column:1/-1;padding:9px 12px;border-radius:10px;background:color-mix(in srgb,var(--accent) 5%,var(--surface));border:1px dashed var(--line);font-size:13.5px}
+.ivqaddrpv{grid-column:1/-1;overflow-wrap:anywhere;padding:9px 12px;border-radius:10px;background:color-mix(in srgb,var(--accent) 5%,var(--surface));border:1px dashed var(--line);font-size:13.5px}
 .ivqaddrpv b{color:var(--muted);font-weight:600;margin-right:8px}
 .ivqaddrpv[hidden]{display:none}
 .ivqpv-m{display:block;margin-top:3px;font-size:12.5px;font-weight:600;color:#177052}
@@ -3244,7 +3244,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.392';
+const LIB_VER = '11.393';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -3301,7 +3301,11 @@ function admTopPaint(cur){ const el=document.getElementById('admCtx'); if(!el) r
   const pill=sea?`<div class="actx-w"><button class="actx-p" data-act="ctxopen" aria-expanded="${!!u.ctxOpen}" aria-haspopup="dialog" title="사업 · 시기 바꾸기">
      <span class="actx-b">${esc(bizName())}</span><span class="actx-sep" aria-hidden="true"></span><span class="actx-dot${pub?' pub':''}" aria-hidden="true"></span><span>${esc(season().name)}${pub?' · 공개 중':' · 공개 전'}</span><span class="actx-c" aria-hidden="true">▾</span></button>
      ${u.ctxOpen?`<div class="actx-m" role="dialog" aria-label="사업 · 시기">${seasonCtl()}</div>`:''}</div>`:'';
-  el.innerHTML=`${pill}${sc?scopeSeg():''}<span class="actx-sp"></span><div class="actx-w qnw"><button class="btn sm actx-l" data-act="qnopen" aria-expanded="${!!u.qnOpen}" aria-haspopup="dialog">신청 주소 · 미리보기 <span class="actx-c" aria-hidden="true">${u.qnOpen?'▴':'▾'}</span></button>${u.qnOpen?qnPop():''}</div>`; }
+  const FQ='a[href],button:not([disabled]),select,input,[tabindex="0"]', ae=document.activeElement, fi=ae&&el.contains(ae)?[...el.querySelectorAll(FQ)].indexOf(ae):-1;   /* 다시 그려도 초점 자리 유지 */
+  el.innerHTML=`${pill}${sc?scopeSeg():''}<span class="actx-sp"></span><div class="actx-w qnw"><button class="btn sm actx-l" data-act="qnopen" aria-expanded="${!!u.qnOpen}" aria-haspopup="dialog">신청 주소 · 미리보기 <span class="actx-c" aria-hidden="true">${u.qnOpen?'▴':'▾'}</span></button>${u.qnOpen?qnPop():''}</div>`;
+  /* 창을 열면 키보드 초점을 창 안 첫 칸으로(Esc 로 닫으면 여는 단추로 돌아감) */
+  if(u.popFocus){ const q=u.popFocus; u.popFocus=''; queueMicrotask(()=>{ const m=el.querySelector(q); const f=m&&m.querySelector(FQ); if(f) f.focus({preventScroll:true}); }); }
+  else if(fi>=0){ const f=el.querySelectorAll(FQ)[fi]; if(f&&document.activeElement!==f) f.focus({preventScroll:true}); } }
 /* 「사업 · 시기」 창: 바깥을 누르거나 Esc 로 닫힘. 창 안 단추를 누르면(시기 삭제 확인 제외) 닫힘 */
 document.addEventListener('click',e=>{ if(!S||!S.ui||!S.ui.ctxOpen) return; const t=e.target;
   if(t.closest&&t.closest('.actx-w')){ const b=t.closest('[data-act]'); if(b&&b.closest('.actx-m')&&!['seasondel','seasonsem'].includes(b.dataset.act)) S.ui.ctxOpen=false; return; }
@@ -10980,7 +10984,7 @@ function ivPoolForm(edit){ const f=ivqF(), flds=IV_FIELDS, picked=[f.main,...(f.
     ${tx('aff','소속','placeholder="예: 프리랜서, ○○협동조합"')}${tx('job','직업','placeholder="예: 전문강사, 대학생"')}</div></div>
    <div class="ivgrid ivqhome"><label class="f"${nd('rg1')}>거주 지역 · 시 · 도<select class="${ivqRd('rg1').trim()}" data-ivqs="rg1"><option value="">고르세요</option>${Object.keys(IV_RG).map(x=>`<option ${x===f.rg1?'selected':''}>${x}</option>`).join('')}</select></label>
     ${rg2L.length?`<label class="f"${nd('rg2')}>시 · 군 · 구<select class="${ivqRd('rg2').trim()}" data-ivqs="rg2"><option value="">고르세요</option>${rg2L.map(x=>`<option ${x===f.rg2?'selected':''}>${x}</option>`).join('')}</select></label>`:''}
-    ${tx('addr','상세 주소 (시 · 군 · 구 다음부터)','placeholder="예: 서북구 불당동" aria-describedby="ivq-addr-pv"')}<div class="ivqaddrpv" id="ivq-addr-pv" role="status" ${ivqAddrPvH(f)?'':'hidden'}>${ivqAddrPvH(f)}</div></div>
+    ${tx('addr','상세 주소 (시 · 군 · 구 다음부터)','placeholder="예: 서북구 불당동" autocomplete="street-address" aria-describedby="ivq-addr-pv"')}<div class="ivqaddrpv" id="ivq-addr-pv" ${ivqAddrPvH(f)?'':'hidden'}>${ivqAddrPvH(f)}</div></div>
    ${ivqSec(1,'어떤 수업을 어디서')}
    <div class="f"${nd('univ')}><span>소속 대학</span><div class="ivqcs">${IVQ_UNIV().map(v=>ivqChip('univ',v,f.univ===v,ivqUnivLab(v))).join('')}</div><div class="small muted" style="margin-top:2px">등록 관리와 면접 안내를 담당할 대학을 정하는 것입니다. 고른 대학의 수업만 할 수 있는 것은 아니며, 선발되면 다른 대학 수업에도 신청할 수 있습니다.</div></div>
    ${edit||ivqTM()?'':`<div class="f"${nd('oiv')}><span>다른 대학에서 앵커늘봄 강사 면접을 본 적이 있나요?</span>${ivqOtherFields({has:f.oiv,orgs:f.oivOrgs,year:f.oivYear},(k,v,on,l)=>ivqChip({has:'oiv',orgs:'oivOrgs',year:'oivYear'}[k],v,on,l))}</div>`}
@@ -12874,8 +12878,8 @@ document.addEventListener('click',async e=>{
     case 'seasondel2': { const k=curSK(), nm=season().name; if(k===S.season||S.rows.some(r=>rowSeason(r)===k)){ toast('학급이 있거나 공개 중인 시기는 지울 수 없습니다'); return; } S.ui.sdelAsk=false; seasonGo(S.season,()=>{ S.seasons=(S.seasons||[]).filter(x=>x.k!==k); toast(`${nm}을(를) 삭제했습니다`); render(); }); return; }
     case 'seasonpub': S.ui.spubAsk=!S.ui.spubAsk; break;
     case 'seasonback': seasonGo(el.dataset.k); return;
-    case 'qnopen': S.ui.qnOpen=!S.ui.qnOpen; if(S.ui.qnOpen) S.ui.ctxOpen=false; break;
-    case 'ctxopen': S.ui.ctxOpen=!S.ui.ctxOpen; if(S.ui.ctxOpen) S.ui.qnOpen=false; break;
+    case 'qnopen': S.ui.qnOpen=!S.ui.qnOpen; if(S.ui.qnOpen){ S.ui.ctxOpen=false; S.ui.popFocus='.qnm'; } break;
+    case 'ctxopen': S.ui.ctxOpen=!S.ui.ctxOpen; if(S.ui.ctxOpen){ S.ui.qnOpen=false; S.ui.popFocus='.actx-w>.actx-m'; } break;
     case 'seasonpub2': S.season=curSK(); S.ui.spubAsk=false; toast(`${season().name}을(를) 학교·강사 공개 시기로 바꿨습니다`); break;
     case 'scope': S.ui.scope=el.dataset.v==='out'?'out':''; S.ui.st=''; S.ui.q=''; S.ui.sel=''; S.ui.mDrawer=''; S.ui.drawer=''; S.ui.asOpen=false; S.ui.afAsk=false; S.ui.spAsk=false; break;
     case 'up-no': S.ui.pending=null; S.ui.mgOpen=''; break;
@@ -13958,7 +13962,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.392';
+const APP_VER = '11.393';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;

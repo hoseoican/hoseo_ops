@@ -224,7 +224,7 @@ function ivPoolForm(edit){ const f=ivqF(), flds=IV_FIELDS, picked=[f.main,...(f.
     ${tx('aff','소속','placeholder="예: 프리랜서, ○○협동조합"')}${tx('job','직업','placeholder="예: 전문강사, 대학생"')}</div></div>
    <div class="ivgrid ivqhome"><label class="f"${nd('rg1')}>거주 지역 · 시 · 도<select class="${ivqRd('rg1').trim()}" data-ivqs="rg1"><option value="">고르세요</option>${Object.keys(IV_RG).map(x=>`<option ${x===f.rg1?'selected':''}>${x}</option>`).join('')}</select></label>
     ${rg2L.length?`<label class="f"${nd('rg2')}>시 · 군 · 구<select class="${ivqRd('rg2').trim()}" data-ivqs="rg2"><option value="">고르세요</option>${rg2L.map(x=>`<option ${x===f.rg2?'selected':''}>${x}</option>`).join('')}</select></label>`:''}
-    ${tx('addr','상세 주소 (시 · 군 · 구 다음부터)','placeholder="예: 서북구 불당동" aria-describedby="ivq-addr-pv"')}<div class="ivqaddrpv" id="ivq-addr-pv" role="status" ${ivqAddrPvH(f)?'':'hidden'}>${ivqAddrPvH(f)}</div></div>
+    ${tx('addr','상세 주소 (시 · 군 · 구 다음부터)','placeholder="예: 서북구 불당동" autocomplete="street-address" aria-describedby="ivq-addr-pv"')}<div class="ivqaddrpv" id="ivq-addr-pv" ${ivqAddrPvH(f)?'':'hidden'}>${ivqAddrPvH(f)}</div></div>
    ${ivqSec(1,'어떤 수업을 어디서')}
    <div class="f"${nd('univ')}><span>소속 대학</span><div class="ivqcs">${IVQ_UNIV().map(v=>ivqChip('univ',v,f.univ===v,ivqUnivLab(v))).join('')}</div><div class="small muted" style="margin-top:2px">등록 관리와 면접 안내를 담당할 대학을 정하는 것입니다. 고른 대학의 수업만 할 수 있는 것은 아니며, 선발되면 다른 대학 수업에도 신청할 수 있습니다.</div></div>
    ${edit||ivqTM()?'':`<div class="f"${nd('oiv')}><span>다른 대학에서 앵커늘봄 강사 면접을 본 적이 있나요?</span>${ivqOtherFields({has:f.oiv,orgs:f.oivOrgs,year:f.oivYear},(k,v,on,l)=>ivqChip({has:'oiv',orgs:'oivOrgs',year:'oivYear'}[k],v,on,l))}</div>`}
