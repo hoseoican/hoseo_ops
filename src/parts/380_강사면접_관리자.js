@@ -241,7 +241,7 @@ function ivDupBox(a){ const D=ivDupOf(a); if(!D.length) return ''; const A=[a,..
   return `<div class="ivqlock wait ivdup"><b>다른 회차에도 면접을 신청했습니다</b><span>${A.map(it).join(' · ')}</span><span>면접은 한 회차만 보면 됩니다. 남기지 않을 신청을 취소해 주세요. 취소해도 강사에게 문자는 가지 않습니다.</span>
    <div class="row" style="gap:6px;margin-top:6px">${A.map(x=>`<button class="btn sm" data-act="ivdupx" data-v="${esc(x.id)}">${x.id===a.id?'이 회차':esc(ivRTitle(x.rid))} 신청 취소</button>`).join('')}</div></div>`; }
 const IV_OUT = ['cancel','noshow'];   /* 취소 · 불참: 「전체」 목록에서 빼고 「취소 · 불참」 칩에서만 봄 */
-const IV_F = [['','전체',a=>!IV_OUT.includes(a.status)],['s1','신청',a=>a.mode!=='local'&&a.status!=='cancel'],['need','일정 확인 차례',a=>a.mode!=='local'&&['applied','chg'].includes(a.status)&&ivqResOk(a)],['sent','강사 응답 대기',a=>a.status==='sent'],['ok','참석 확정 · 면접 전',a=>a.status==='ok'],['done','면접 완료 · 결과 전',a=>a.status==='done'],['res','결과',a=>['pass','hold','fail'].includes(a.status)],['wait','지역 면접 대기',a=>a.mode==='local'&&a.status!=='cancel'],['cancel','취소 · 불참',a=>['cancel','noshow'].includes(a.status)],['dup','다른 회차 중복',a=>ivDupOf(a).length>0]];
+const IV_F = [['','전체',a=>!IV_OUT.includes(a.status)],['s1','신청',a=>a.mode!=='local'&&a.status!=='cancel'],['need','일정 확인 차례',a=>a.mode!=='local'&&['applied','chg'].includes(a.status)&&ivqResOk(a)],['sent','강사 응답 대기',a=>a.status==='sent'],['ok','참석 확정 · 면접 전',a=>a.status==='ok'],['done','면접 완료 · 결과 전',a=>a.status==='done'],['res','결과',a=>['pass','hold','fail'].includes(a.status)],['pool','면접 대기',a=>a.status==='pool'],['wait','지역 면접 대기',a=>(a.mode==='local'||a.status==='wait')&&a.status!=='cancel'],['cancel','취소 · 불참',a=>['cancel','noshow'].includes(a.status)],['dup','다른 회차 중복',a=>ivDupOf(a).length>0]];
 /* 신청자 화면 맨 위 한 줄 절차: 강사 · 관리자가 번갈아 확인. 숫자를 누르면 그 단계만 */
 /* 신청자 화면 맨 위 한 줄 절차(업무 순서): 1 · 2단계 신규 등록자(모든 회차 공통) → 3~6단계 고른 회차의 면접 신청. 「할 일 n」 = 관리자 차례 (11.388 공통 단계 막대). 숫자를 누르면 그 단계만 */
 /* 신청자 목록의 바탕: 회차 하나(U.ivRid = 회차 id) 또는 전체 회차(U.ivRid = IV_ALL). 열린 회차가 둘 이상이면 처음에 전체 회차로 열림.
@@ -283,7 +283,7 @@ const IV_FLOW = [['p1','관리자','① 이력서 확인','등록 확인 · 보�
 const ivFlowN = (k,all) => IV_PF[k]?ivRegAll().filter(a=>ivqStOk(a,IV_PF[k])).length:all.filter((IV_F.find(x=>x[0]===k)||IV_F[0])[2]).length;
 function ivFlowBar(all,cur,extra,hasR,B){ const n=k=>ivFlowN(k,all), on=!!(B&&B.on), U=S.ui;
   const brk=k=>{ if(!on||IV_PF[k]) return ''; const fn=(IV_F.find(x=>x[0]===k)||IV_F[0])[2], t=B.rounds.map(x=>[ivRShort(x),all.filter(a=>a.rid===x.id&&fn(a)).length]).filter(z=>z[1]).map(z=>z[0]+' '+z[1]).join(' · '); return t?`<span class="ivd ivbrk">${esc(t)}</span>`:''; };
-  const side=[['dup','다른 회차 중복'],['psup','보완 요청 중'],['pall','신규 등록자 전체'],['pother','타대학 결과 대기'],['pdone','면접 완료 기록'],['res','결과 나옴'],['wait','지역 면접 대기'],['cancel','취소 · 불참'],['pcancel','등록 취소']].map(([k,l])=>n(k)?`<button class="ivp ${cur===k?'on':''}" data-act="ivf" data-v="${k}">${l} ${n(k)}</button>`:'').join('');
+  const side=[['dup','다른 회차 중복'],['psup','보완 요청 중'],['pall','신규 등록자 전체'],['pother','타대학 결과 대기'],['pdone','면접 완료 기록'],['res','결과 나옴'],['pool','면접 대기'],['wait','지역 면접 대기'],['cancel','취소 · 불참'],['pcancel','등록 취소']].map(([k,l])=>n(k)?`<button class="ivp ${cur===k?'on':''}" data-act="ivf" data-v="${k}">${l} ${n(k)}</button>`:'').join('');
   /* 3단계 ④(11.388): 공통 단계 막대(.stg) 모양. 관리자 차례이고 사람이 있으면 「할 일 n」, 강사 차례면 「강사 차례」. 같은 단계를 다시 누르면 전체 */
   const G=[['등록 · 이력서',2],['일정',2],['면접 · 결과',2]];
   const bar=`<div class="stg ivstg" role="group" aria-label="면접 진행 단계" style="--stgn:6">${G.map(([l,k])=>`<span class="stg-gl" aria-hidden="true" style="grid-column:span ${k}">${l}</span>`).join('')}${IV_FLOW.map(([k,who,t,d,adm],i)=>{ const c=n(k), off=!IV_PF[k]&&!hasR, now=adm&&c&&!off, [sl,sc]=off?['회차 없음','']:now?[`할 일 ${c}`,'now']:c&&!adm?['강사 차례','']:['대기',''];
@@ -376,7 +376,7 @@ function ivActBar(P,sendable,on){ const U=S.ui, cv=ivCvOn()?P.filter(ivCvNeed).l
 const ivNoSel = (what,cond) => toast(`${what} 대상이 없습니다. 표 왼쪽 칸에서 ${cond} 먼저 골라 주세요.`);
 function ivRoundList(B){ if(ivCvOn()) setTimeout(ivPreSync,0); const U=S.ui, r=B.r, all=B.all, on=B.on, cs=on?9:8, rOf=a=>ivFind(a.rid)||r;
   const L=ivListL(B), sel=U.ivSel||{}, P=L.filter(a=>sel[a.id]), sendable=P.filter(ivSendOk), RC=CF_REG.ivr, th=(k,l,sk)=>ivTh('ivr',U.ivSo,k,l,RC.cols,sk);
-  const stSel=a=>`<select class="ivr-st" data-ivst="${esc(a.id)}" aria-label="${esc(a.name)} 상태">${IV_ST.filter(s=>a.mode==='local'||s[0]!=='wait').map(s=>`<option value="${s[0]}" ${s[0]===a.status?'selected':''}>${s[1]}</option>`).join('')}</select>`;
+  const stSel=a=>`<select class="ivr-st" data-ivst="${esc(a.id)}" aria-label="${esc(a.name)} 상태">${IV_ST.map(s=>`<option value="${s[0]}" ${s[0]===a.status?'selected':''}>${s[1]}</option>`).join('')}</select>`;
   return `<div class="stack">
    ${ivActBar(P,sendable,on)}
    ${U.ivTpl&&!on?`<div class="ivtpl"><textarea id="iv-sms" rows="7">${esc(ivSmsTpl(r))}</textarea><div class="small muted">넣을 수 있는 말: {이름} {일시} {장소} {주소} {회차} {대학} {접속주소} {담당자} {담당자전화}</div><div class="row" style="gap:6px"><button class="btn sm pri" data-act="ivtplsave">문구 저장</button><button class="btn sm" data-act="ivtpldef">기본 문구로</button></div><div class="ivpv">${esc(L[0]?ivSmsText(L[0],r):ivSmsText({name:'김하늘',slot:''},r))}</div></div>`:''}
