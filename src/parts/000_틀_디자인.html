@@ -670,7 +670,6 @@ table.mtt td{vertical-align:top}
 .ack.all{background:#fff;color:#374151;border-color:var(--line)!important}.ack.all.on{background:#1f2937;color:#fff;box-shadow:none}
 .ack-note{font-size:12px;color:#b91c1c;margin-top:2px}
 .ackbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
-.ivseg button.on{background:var(--ink,#1f2937);color:#fff}
 .ivp{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;border:1px solid transparent;background:#eef0f3;color:#5b6472}
 button.ivp{cursor:pointer;font:inherit;font-size:12px;font-weight:700}button.ivp:hover{border-color:currentColor}button.ivp.on{border-color:currentColor;box-shadow:0 0 0 1px currentColor inset}
 .ivp.all{background:#fff;color:#374151;border-color:var(--line)}.ivp.all.on{background:#1f2937;color:#fff;box-shadow:none}
@@ -1455,7 +1454,6 @@ img.trxv-doc{max-width:100%;height:auto;display:block}iframe.trxv-doc{width:100%
 .ivqmenu button{font:inherit;font-size:13px;text-align:left;border:0;background:none;border-radius:8px;padding:8px 10px;cursor:pointer;display:flex;flex-direction:column;gap:1px;color:var(--fg)}
 .ivqmenu button:hover:not([disabled]){background:var(--tint,#f6eded)}.ivqmenu button[disabled]{color:var(--muted);cursor:not-allowed}.ivqmenu button span{font-size:11.5px;color:var(--muted);white-space:normal}
 .ivqlist tr.ivqrowc{cursor:pointer}.ivqlist tr.ivqrowc:hover td{background:var(--tint,#fbf3f3)}.ivqlist tr.ivqrowc.on td{background:var(--tint,#fbf3f3)}
-.ivqopenh{font-size:11.5px;color:var(--accent-ink);font-weight:600;margin-top:2px}
 .ivqhint{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;font-size:13px;padding:8px 12px;border-radius:10px;background:var(--conf-bg);color:var(--conf-fg)}
 .fchips .fsep{display:inline-block;width:1px;height:18px;background:var(--line);margin:0 4px;vertical-align:middle}
 .ivqres{margin-top:3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -1939,6 +1937,16 @@ button.il-c:active{transform:scale(.97)}
 @media (max-width:760px){.sc{grid-template-columns:1fr}.sc-r{grid-template-columns:64px minmax(60px,1fr) 58px}.sc-d{grid-column:1/-1;padding-left:76px}}
 @media (max-width:600px){.il-add{margin-left:0}.il-sort{margin-left:0}}
 @media (prefers-reduced-motion:reduce){button.il-c,.il-name{transition:none}button.il-c:active{transform:none}}
+/* 11.401 강사 면접 신청자 줄: 이름을 누르면 상세, 휴대폰은 이름 아래, 시간 변경은 작은 글자 단추 */
+.ivr-nm{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--fg);cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px;transition:color .15s ease,text-decoration-color .15s ease}
+@media (hover:hover) and (pointer:fine){.ivr-nm:hover,.ivqlist tr:hover .ivq-nm{color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px}}
+.ivr-nm:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+tr.il-on .ivr-nm{color:var(--accent-ink);text-decoration-color:currentColor}
+tr.il-on>td{background:color-mix(in srgb,var(--accent) 5%,var(--surface))}
+.ivr-ph{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap}
+.ivr-chg{font-size:12.5px;font-weight:600;color:var(--accent-ink)}
+select.ivr-st{width:112px;min-width:0;max-width:112px}
+@media (prefers-reduced-motion:reduce){.ivr-nm{transition:none}}
 </style>
 
 <header class="top">

@@ -12,7 +12,7 @@ def check(label, cond, extra=''):
     global ok_all
     ok_all = ok_all and bool(cond)
     print(('  통과 ' if cond else '  실패 ') + label + (' · ' + str(extra) if extra != '' else ''))
-NAMES = "()=>[...document.querySelectorAll('tbody tr:not(.cmprow) td b')].map(b=>b.textContent.trim()).filter(x=>/^[가-힣]{2,4}$/.test(x))"
+NAMES = "()=>[...document.querySelectorAll('tbody tr:not(.cmprow) td b, tbody tr:not(.cmprow) .ivr-nm')].map(b=>b.textContent.trim()).filter(x=>/^[가-힣]{2,4}$/.test(x))"
 
 async def main():
     log = []
@@ -27,7 +27,7 @@ async def main():
         await ap.evaluate("()=>{ S.ui.ivF=''; S.ui.ivRid='ivr-t1'; render(); }"); await ap.wait_for_timeout(400)
         n0 = await ap.evaluate(NAMES); print('    회차 신청자:', n0)
         heads = await ap.evaluate("()=>[...document.querySelectorAll('table.noenh thead th')].map(t=>t.innerText.replace(/\\s+/g,' ').trim()+(t.querySelector('.cfbtn')?'[거르기]':'')+(t.querySelector('.thsort')?'[정렬]':''))")
-        check('머리글: 상태는 정렬만 · 지역은 정렬+거르기 · 휴대폰은 없음', any(h.startswith('상태') and '[정렬]' in h and '[거르기]' not in h for h in heads) and any(h.startswith('지역') and '[거르기]' in h for h in heads) and any(h == '휴대폰' for h in heads), heads)
+        check('머리글: 상태는 정렬만 · 지역은 정렬+거르기 · 휴대폰은 이름 칸에(11.401)', any(h.startswith('상태') and '[정렬]' in h and '[거르기]' not in h for h in heads) and any(h.startswith('지역') and '[거르기]' in h for h in heads) and any(h.startswith('이름 · 휴대폰') for h in heads), heads)
         await ap.click('[data-act="ivsortk"][data-v="name"]'); await ap.wait_for_timeout(200)
         n1 = await ap.evaluate(NAMES); check('이름 정렬(가나다)', n1 == sorted(n1), n1)
         await ap.click('[data-act="ivsortk"][data-v="name"]'); await ap.wait_for_timeout(200)

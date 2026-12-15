@@ -75,7 +75,7 @@ async def main():
         await adm.evaluate("()=>{ localStorage.setItem('__admorg','상명대학교'); }")
         un = await admin_page(ctx, log)
         await un.evaluate("()=>{ S.adminOrg='상명대학교'; S.ivDB={list:[],loaded:false}; Object.assign(S.ui,{ivTab:'score'}); render(); }"); await un.wait_for_timeout(700)
-        seg = await un.evaluate("()=>[...document.querySelectorAll('.ivseg button')].map(b=>b.innerText.replace(/\\s+/g,' '))")
+        seg = await un.evaluate("()=>[...document.querySelectorAll('#app .stn button')].map(b=>b.innerText.replace(/\\s+/g,' '))")
         check('상명대: 「기존 강사 점수」 탭에 대기 1', any('기존 강사 점수 대기 1' in x for x in seg), seg)
         pan = await un.evaluate("()=>(document.querySelector('.ivopanel')||{}).innerText||''")
         check('상명대: 면접 결과 등록을 기다리는 강사 1명', '면접 결과 등록을 기다리는 강사 1명' in pan, pan.replace('\n', ' ')[:80])
