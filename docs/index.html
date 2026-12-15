@@ -363,6 +363,14 @@
   .bizbar .bzc.on { background: #fff; font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
   .bizbar span.bzc.on { background: #F3ECEB; }
   .bizbar .bzh { font-size: 12px; color: var(--mute); }
+  /* 휴대폰(2026.12.15-3): 센터 이름은 숨기고 사업 이름만 한 줄 · 좁으면 단추 줄을 옆으로 밂 (글자가 두세 자씩 끊겨 세로로 쌓이던 것) */
+  @media (max-width: 600px) {
+    .bizbar { flex-wrap: nowrap; gap: 8px; padding: 6px 8px; }
+    .bizbar .bzseg { flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+    .bizbar .bzseg::-webkit-scrollbar { display: none; }
+    .bizbar .bzc { flex: none; white-space: nowrap; padding: 0 10px; }
+    .bizbar .bzc small { display: none; }
+  }
 
   /* 운영현황 편집 */
   table.ops .ln { display: flex; gap: 4px; align-items: baseline; padding: 1px 0; }
@@ -1508,7 +1516,7 @@ if(EMBED) document.documentElement.classList.add('embed');
   function sweep(){ var L=document.querySelectorAll('input:not([data-af])'); for(var i=0;i<L.length;i++){ L[i].setAttribute('data-af',''); off(L[i]); } }
   try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
   sweep(); })();
-var APP_VERSION = '2026.12.15-2';
+var APP_VERSION = '2026.12.15-3';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
