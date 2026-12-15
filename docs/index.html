@@ -826,6 +826,28 @@ if(EMBED) document.documentElement.classList.add('embed');
   html.embed .card, html.embed .bizbar, html.embed .bar, html.embed .outgrid, html.embed .impgrid, html.embed .mailgrid, html.embed .smsgrid, html.embed .certgrid,
   html.embed #gsCard, html.embed #ctSet, html.embed .wide-drop, html.embed #imp, html.embed #perBar, html.embed #main .card[style*="max-width"] { max-width: none !important; }
   #rvSea.on, #rvKind.on { border-color: var(--hs); color: var(--hs); font-weight: 700; }
+  /* 운영 관리 안(2026.12.15-2): 운영 관리 왼쪽 메뉴와 겹치지 않게 강사서류 메뉴를 제목 아래 밑줄 탭 한 줄로. 묶음 제목은 얇은 구분선, 백업은 제목 줄 오른쪽 */
+  html.embed #side, html.embed #mTop, html.embed #mShade { display: none !important; }
+  html.embed #app { grid-template-columns: minmax(0, 1fr); }
+  html.embed #phStep { display: none; }
+  html.embed #pageHead { align-items: center; gap: 10px 14px; margin-bottom: 0; }
+  html.embed #phName { font-size: 22px; font-weight: 800; letter-spacing: -.03em; margin: 0; }
+  html.embed #nav { position: relative; flex-direction: row !important; flex-wrap: nowrap !important; align-items: stretch; gap: 4px; padding: 0; margin: 6px 0 14px; border-bottom: 1px solid #e3dedd; overflow-x: auto; scrollbar-width: none; }
+  html.embed #nav::-webkit-scrollbar { display: none; }
+  html.embed #nav .navg { flex: none; width: 1px !important; min-width: 1px; height: auto; margin: 9px 6px !important; padding: 0 !important; border-radius: 0; background: #e3dedd !important; font-size: 0 !important; overflow: hidden; pointer-events: none; }
+  html.embed #nav .navg:first-child { display: none !important; }
+  html.embed #nav > label { flex: none; min-height: 0; margin: 0 0 -1px !important; padding: 9px 10px 8px !important; gap: 6px; justify-content: flex-start; border: 0 !important; border-bottom: 2.5px solid transparent !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; color: #262222; font-size: 14.5px; font-weight: 600; white-space: nowrap; transition: color .15s ease, border-color .15s ease; }
+  html.embed #nav > label.on { color: var(--hs) !important; border-bottom-color: var(--hs) !important; font-weight: 800; }
+  @media (hover: hover) and (pointer: fine) { html.embed #nav > label:not(.on):hover { color: var(--hs); } }
+  html.embed #nav > label:focus-visible { outline: 2px solid var(--hs); outline-offset: -2px; }
+  html.embed #nav > label .st { display: none; margin-left: 0; }
+  html.embed #nav > label .st.warn, html.embed #nav > label .st.err { display: inline-block; width: 7px; height: 7px; }
+  html.embed #nav > label .nb { margin-left: 0; min-width: 18px; padding: 0 6px; font-size: 11px; line-height: 18px; }
+  html.embed #pageHead #btnBackup { order: 9; margin: 0 0 0 auto; width: auto; display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 12px; border: 1px solid #ddd8d8; border-radius: 8px; background: #fff; color: #262222; font-size: 13px; box-shadow: none; white-space: nowrap; cursor: pointer; }
+  html.embed #pageHead #btnBackup small { display: inline; margin: 0; font-size: 12px; color: #6c6464; }
+  html.embed #pageHead #actBar { order: 8; }
+  @media (prefers-reduced-motion: reduce) { html.embed #nav > label { transition: none; } }
+  @media (max-width: 760px) { html.embed #pageHead .ph-l { display: block; } html.embed #pageHead { margin: 2px 0 0 !important; } html.embed #pageHead #btnBackup small { display: none; } }   /* 휴대폰: 위쪽 띠(mTop)를 숨기므로 제목은 남김 */
 </style>
 </head>
 <body>
@@ -1486,7 +1508,7 @@ if(EMBED) document.documentElement.classList.add('embed');
   function sweep(){ var L=document.querySelectorAll('input:not([data-af])'); for(var i=0;i<L.length;i++){ L[i].setAttribute('data-af',''); off(L[i]); } }
   try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
   sweep(); })();
-var APP_VERSION = '2026.12.15-1';
+var APP_VERSION = '2026.12.15-2';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -3200,13 +3222,13 @@ function go(p, fromHistory, viaNav){ if(p!=='mail') mailUserPick=false;
   page = p; try{ localStorage.setItem('lecDocsPage', p); }catch(e){}
   bizSync(); renderBizBar();
   if(PTAB_KEYS.indexOf(p)>=0){ try{ localStorage.setItem('lecPersonTab', p); }catch(e){} }
-  each('#nav label', function(l){ l.classList.toggle('on', l.dataset.page===p || (l.dataset.page==='roster' && PTAB_KEYS.indexOf(p)>=0) || (l.dataset.page==='status' && !!FLOW_PAGES[p])); }); if(typeof navApply==='function' && $('nav').querySelector('.navg[data-dec]')) navApply();
+  each('#nav label', function(l){ var on=l.dataset.page===p || (l.dataset.page==='roster' && PTAB_KEYS.indexOf(p)>=0) || (l.dataset.page==='status' && !!FLOW_PAGES[p]); l.classList.toggle('on', on); if(on) l.setAttribute('aria-current','page'); else l.removeAttribute('aria-current'); }); if(typeof navApply==='function' && $('nav').querySelector('.navg[data-dec]')) navApply();
   var picking = !SHARED_PAGES[p] && !(personOpen || (!fromHistory && !viaNav && (personOpen=true)));
   if(picking){ return go('roster', fromHistory, true); }
   $('pick').hidden = !picking;
   each('.work section', function(s){ s.hidden = picking || s.dataset.sec!==p; });
   var mm = PAGE_META[p];
-  $('phStep').textContent = mm[0]; $('phName').textContent = mm[1];
+  $('phStep').textContent = mm[0]; $('phName').textContent = EMBED ? '강사서류' : mm[1];   /* 운영 관리 안에서는 메뉴 탭이 위치를 보여 줌 */
   $('phTip').innerHTML = '<span class="hint tip" tabindex="0"><i class="ti">i</i><span class="tipbody">'+esc(mm[2])+'</span></span>';
   var i = PTAB_KEYS.indexOf(p), shared = !!SHARED_PAGES[p];
   $('btnPrev').hidden = i<=0 || picking; $('btnNext').hidden = i<0 || i===PTAB_KEYS.length-1 || picking; if(i>=0 && i<PTAB_KEYS.length-1) $('btnNext').textContent = '다음: '+PTABS[i+1][1]+' →';
@@ -3414,6 +3436,10 @@ function bind(){
   $('rows').addEventListener('input', function(e){ var t=e.target; if(!t.dataset.row) return; var arr=cur[t.dataset.row]=cur[t.dataset.row]||[{},{},{}]; arr[+t.dataset.r]=arr[+t.dataset.r]||{}; arr[+t.dataset.r][t.dataset.f]=t.value; changed(); });
   each('label', function(b){ b.onclick=function(){ cur.role=b.dataset.v; renderForm(); changed(); }; }, $('role'));
   navDecorate();
+  /* 운영 관리 안: 메뉴를 제목 아래로, 백업 단추를 제목 줄로 옮김 (CSS html.embed #nav) */
+  if(EMBED){ var phd=$('pageHead'); phd.parentNode.insertBefore($('nav'), phd.nextSibling); phd.appendChild($('btnBackup')); }
+  /* 메뉴는 label 이라 키보드로 닿게: Tab 으로 이동, Enter · 스페이스로 누름 */
+  each('#nav > label', function(l){ l.tabIndex=0; l.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); l.click(); } }); });
   each('#nav label', function(l){ l.onclick=function(e){ e.preventDefault(); var pg=l.dataset.page; if(pg==='person'){ var t=''; try{ t=localStorage.getItem('lecPersonTab')||''; }catch(x){} pg=PTAB_KEYS.indexOf(t)>=0 ? t : 'info'; } go(pg, false, true); }; });
   $('btnClosePerson').onclick=function(){ personOpen=false; go('roster', false, true); window.scrollTo(0, 0); };
   $('pJump').addEventListener('change', function(){ var v=this.value.trim(); if(!v) return; var hit=pJumpList().filter(function(x){ return x.l===v; })[0]||pJumpList().filter(function(x){ return x.p.name===v; })[0]; if(!hit){ return; } this.value=''; select(hit.p.id); personOpen=true; go(page, false, true); window.scrollTo(0, 0); });
