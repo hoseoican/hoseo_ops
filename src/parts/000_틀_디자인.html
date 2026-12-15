@@ -1572,6 +1572,15 @@ td.ivrname{cursor:pointer}td.ivrname:hover{background:var(--tint,#fbf3f3)}
 .actx-s button:active{transform:scale(.97)}.actx-s button.on{background:var(--surface);color:var(--accent-ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}.actx-s em{font-style:normal;font-size:11.5px;opacity:.75;margin-left:2px}
 .actx-sp{flex:1}
 .actx-l{white-space:nowrap}
+.actx-l[aria-expanded="true"]{border-color:var(--accent)}
+/* 11.391 「신청 주소 · 미리보기」 창: 단추 아래 오른쪽 맞춤, 줄 = 이름 | 단추들(줄바꿈 최소) */
+.qnm{left:auto;right:0;width:max-content;max-width:min(760px,94vw);gap:0;padding:6px 44px 6px 14px;transform-origin:top right}
+.qnr{display:grid;grid-template-columns:72px auto;gap:8px;align-items:center;padding:8px 0}
+.qnr+.qnr{border-top:1px solid var(--line)}
+.qnr-l{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.qnr-c{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.qnr-c .qn-sel{height:32px;max-width:170px;text-overflow:ellipsis}
+.qnq{position:absolute;top:12px;right:12px}
 .accw{position:relative}
 .accb{display:flex;align-items:center;gap:8px;height:36px;padding:0 10px 0 3px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--fg);font:inherit;font-size:13px;font-weight:600;cursor:pointer;max-width:260px;transition:transform 140ms cubic-bezier(.23,1,.32,1)}
 .accb:active{transform:scale(.97)}

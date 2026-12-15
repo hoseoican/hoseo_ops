@@ -211,8 +211,8 @@ document.addEventListener('click',async e=>{
     case 'seasondel2': { const k=curSK(), nm=season().name; if(k===S.season||S.rows.some(r=>rowSeason(r)===k)){ toast('학급이 있거나 공개 중인 시기는 지울 수 없습니다'); return; } S.ui.sdelAsk=false; seasonGo(S.season,()=>{ S.seasons=(S.seasons||[]).filter(x=>x.k!==k); toast(`${nm}을(를) 삭제했습니다`); render(); }); return; }
     case 'seasonpub': S.ui.spubAsk=!S.ui.spubAsk; break;
     case 'seasonback': seasonGo(el.dataset.k); return;
-    case 'qnopen': S.ui.qnOpen=!S.ui.qnOpen; break;
-    case 'ctxopen': S.ui.ctxOpen=!S.ui.ctxOpen; break;
+    case 'qnopen': S.ui.qnOpen=!S.ui.qnOpen; if(S.ui.qnOpen) S.ui.ctxOpen=false; break;
+    case 'ctxopen': S.ui.ctxOpen=!S.ui.ctxOpen; if(S.ui.ctxOpen) S.ui.qnOpen=false; break;
     case 'seasonpub2': S.season=curSK(); S.ui.spubAsk=false; toast(`${season().name}을(를) 학교·강사 공개 시기로 바꿨습니다`); break;
     case 'scope': S.ui.scope=el.dataset.v==='out'?'out':''; S.ui.st=''; S.ui.q=''; S.ui.sel=''; S.ui.mDrawer=''; S.ui.drawer=''; S.ui.asOpen=false; S.ui.afAsk=false; S.ui.spAsk=false; break;
     case 'up-no': S.ui.pending=null; S.ui.mgOpen=''; break;

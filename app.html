@@ -1576,6 +1576,15 @@ td.ivrname{cursor:pointer}td.ivrname:hover{background:var(--tint,#fbf3f3)}
 .actx-s button:active{transform:scale(.97)}.actx-s button.on{background:var(--surface);color:var(--accent-ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}.actx-s em{font-style:normal;font-size:11.5px;opacity:.75;margin-left:2px}
 .actx-sp{flex:1}
 .actx-l{white-space:nowrap}
+.actx-l[aria-expanded="true"]{border-color:var(--accent)}
+/* 11.391 「신청 주소 · 미리보기」 창: 단추 아래 오른쪽 맞춤, 줄 = 이름 | 단추들(줄바꿈 최소) */
+.qnm{left:auto;right:0;width:max-content;max-width:min(760px,94vw);gap:0;padding:6px 44px 6px 14px;transform-origin:top right}
+.qnr{display:grid;grid-template-columns:72px auto;gap:8px;align-items:center;padding:8px 0}
+.qnr+.qnr{border-top:1px solid var(--line)}
+.qnr-l{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.qnr-c{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.qnr-c .qn-sel{height:32px;max-width:170px;text-overflow:ellipsis}
+.qnq{position:absolute;top:12px;right:12px}
 .accw{position:relative}
 .accb{display:flex;align-items:center;gap:8px;height:36px;padding:0 10px 0 3px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--fg);font:inherit;font-size:13px;font-weight:600;cursor:pointer;max-width:260px;transition:transform 140ms cubic-bezier(.23,1,.32,1)}
 .accb:active{transform:scale(.97)}
@@ -3225,14 +3234,10 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.390';
-/* 맨 위 바로가기: 화면마다 「열기 ↗」+「복사」를 한 묶음으로 (예전 「다른 화면 열기」·「공지 주소 복사」 두 줄을 합침) */
-function adminQuickNav(){
-  const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui;
-  /* 평소에는 접어 둠: 「링크 · 미리보기」 한 버튼 */
-  if(!u.qnOpen&&document.getElementById('admCtx')) return '';
-  if(!u.qnOpen) return `<div class="qnav qnav2" role="navigation" aria-label="바로가기"><button class="btn sm" data-act="qnopen">링크 · 미리보기 ▾</button><span class="small muted">주강사·보조강사 신청 주소 · 접속 신청 주소 · 학교·대학 담당자 화면 미리보기</span></div>`;
-  const bk=curBiz();
+const LIB_VER = '11.391';
+/* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
+function qnParts(){
+  const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
   const pub=kind=>{ if(!base) return ''; const bq=bk!=='anchor'?'b='+bk:''; return kind==='t'?base+'?r=teacher'+(bq?'&'+bq:''):kind==='a'?base+'?r=asst'+(bq?'&'+bq:''):base+'?join=1'+(bq?'&'+bq:''); };
   const pair=(label,url,title,demoAct,demoV)=>{
     if(!live) return `<span class="ql"><button class="ql-o" data-act="${demoAct}" data-v="${esc(demoV||'')}">${label}</button></span>`;
@@ -3246,22 +3251,35 @@ function adminQuickNav(){
   const orgs=showU?[...new Set([...ORGS.filter(o=>o!==MY_ORG),...activeOrgs().filter(o=>o!==MY_ORG),...(S.univLinks||[]).map(x=>x.org),...S.rows.filter(r=>r.ext).map(r=>r.extOrg)])].filter(o=>o&&o!=='미지정'&&o!==MY_ORG).sort((x,y)=>tOrgIdx(x)-tOrgIdx(y)):[];
   const uo=orgs.includes(u.qnUniv)?u.qnUniv:(orgs.find(o=>S.rows.some(r=>r.ext&&r.extOrg===o))||orgs[0]||'');
   const uLink=((S.univLinks||[]).find(x=>x.org===uo)||{}).link||'';
+  const apply=pair('주강사 신청',pub('t'),'선발 강사 명단에 있는 강사만 로그인','role','teacher')+pair('보조강사 신청',pub('a'),'명단에 없어도 가입 후 신청','role','teacher')+pair(sW+' 접속 신청',pub('j'),'기관 담당자에게 안내하는 대표 주소 (신청 · 승인 후 다시 들어오기)','role','join');
+  const sch=schools.length?`<select id="qn-school" class="qn-sel" aria-label="${sW} 선택">${schools.map(x=>`<option value="${esc(x)}" ${x===sel?'selected':''}>${esc(shortSch(x))}</option>`).join('')}</select>${live?`<span class="ql"><button class="ql-o" data-act="schprev" title="고른 ${sW} 담당자에게 보이는 화면을 새 탭으로 엽니다 · 미리보기라 입력·제출해도 저장되지 않음">${sW} 화면 미리보기 <span aria-hidden="true">↗</span></button>${sLink?`<button class="ql-c" data-act="copytext" data-t="${esc(sLink)}" title="담당자 전용 링크 복사: ${esc(sLink)}">링크 복사</button>`:''}</span>`:`<span class="ql"><button class="ql-o" data-act="qn-school-go">${sW} 화면</button></span>`}`:`<span class="small muted">${sW} 없음</span>`;
+  const uni=orgs.length?`<select id="qn-univ" class="qn-sel" aria-label="대학 선택">${orgs.map(o=>`<option value="${esc(o)}" ${o===uo?'selected':''}>${esc(orgShort(o))}</option>`).join('')}</select>${live?(uLink?pair('대학 화면',uLink,orgShort(uo)+' 희망 강사 선택 화면(고르면 실제로 저장되니 보기만 하세요)'):`<button class="btn sm" data-act="univlink" data-o="${esc(uo)}" title="${esc(orgShort(uo))} 화면 링크가 아직 없습니다">링크 생성</button>`):`<span class="ql"><button class="ql-o" data-act="univview" data-o="${esc(uo)}">대학 화면</button></span>`}${!S.adminOrg?`<span class="ql"><button class="ql-o" data-act="orgprev" data-o="${esc(uo)}" title="${esc(orgShort(uo))} 운영 관리자 계정으로 들어갔을 때의 화면 (저장되지 않음)">관리자 화면 미리보기</button></span>`:''}`:'';
+  const tips=['「이름 ↗」 = 새 탭으로 열기, 「복사」 = 공지·문자에 붙일 주소 복사',...(bizListC().length>1?['신청 화면 주소는 위에서 고른 사업 것(다른 사업 주소는 사업을 바꾸면 나옴)']:[]),'주강사 신청: 선발 강사 명단에 있는 강사만 로그인 · 보조강사 신청: 가입 후 신청',sW+' 화면 미리보기: 담당자에게 보이는 화면을 새 탭으로(승인 전 '+sW+'도 가능 · 저장·제출 안 됨 · 1시간 동안 열림)','대학 화면: 그대로 열어 봄(고르면 실제 저장)',...(orgs.length?['대학 링크 새로 생성은 「기준정보 → 타대학 수업」']:[])];
+  return { apply, sch, uni, tips };
+}
+/* 위쪽 「신청 주소 · 미리보기」 창: 「사업 · 시기」 창처럼 단추 아래에 열림, 줄 = 이름 | 단추들 */
+function qnPop(){ const q=qnParts();
+  return `<div class="actx-m qnm" role="dialog" aria-label="신청 주소 · 미리보기">
+   <div class="qnr"><span class="qnr-l">신청 화면</span><div class="qnr-c">${q.apply}</div></div>
+   <div class="qnr"><span class="qnr-l">담당자 화면</span><div class="qnr-c">${q.sch}</div></div>
+   ${q.uni?`<div class="qnr"><span class="qnr-l">타대학</span><div class="qnr-c">${q.uni}</div></div>`:''}
+   <span class="qnq">${qt(q.tips,'r')}</span></div>`; }
+/* 머리(#admCtx)가 없는 화면에서만 본문 위 띠로 보임 */
+function adminQuickNav(){
+  if(document.getElementById('admCtx')) return '';
+  if(!S.ui.qnOpen) return `<div class="qnav qnav2" role="navigation" aria-label="바로가기"><button class="btn sm" data-act="qnopen">링크 · 미리보기 ▾</button><span class="small muted">주강사·보조강사 신청 주소 · 접속 신청 주소 · 학교·대학 담당자 화면 미리보기</span></div>`;
+  const q=qnParts();
   return `<div class="qnav qnav2" role="navigation" aria-label="바로가기">
-   <span class="qnav-g"><span class="qnav-l">신청 화면</span>
-    ${pair('주강사 신청',pub('t'),'선발 강사 명단에 있는 강사만 로그인','role','teacher')}
-    ${pair('보조강사 신청',pub('a'),'명단에 없어도 가입 후 신청','role','teacher')}
-    ${pair(sW+' 접속 신청',pub('j'),'기관 담당자에게 안내하는 대표 주소 (신청 · 승인 후 다시 들어오기)','role','join')}</span>
+   <span class="qnav-g"><span class="qnav-l">신청 화면</span>${q.apply}</span>
    <span class="qnav-sep" aria-hidden="true"></span>
-   <span class="qnav-g"><span class="qnav-l">담당자 화면</span>
-    ${schools.length?`<select id="qn-school" class="qn-sel" aria-label="${sW} 선택">${schools.map(x=>`<option value="${esc(x)}" ${x===sel?'selected':''}>${esc(shortSch(x))}</option>`).join('')}</select>${live?`<span class="ql"><button class="ql-o" data-act="schprev" title="고른 ${sW} 담당자에게 보이는 화면을 새 탭으로 엽니다 · 미리보기라 입력·제출해도 저장되지 않음">${sW} 화면 미리보기 <span aria-hidden="true">↗</span></button>${sLink?`<button class="ql-c" data-act="copytext" data-t="${esc(sLink)}" title="담당자 전용 링크 복사: ${esc(sLink)}">링크 복사</button>`:''}</span>`:`<span class="ql"><button class="ql-o" data-act="qn-school-go">${sW} 화면</button></span>`}`:`<span class="small muted">${sW} 없음</span>`}
-    ${orgs.length?`<span class="small muted" style="margin-left:6px">타대학</span><select id="qn-univ" class="qn-sel" aria-label="대학 선택">${orgs.map(o=>`<option value="${esc(o)}" ${o===uo?'selected':''}>${esc(orgShort(o))}</option>`).join('')}</select>${live?(uLink?pair('대학 화면',uLink,orgShort(uo)+' 희망 강사 선택 화면(고르면 실제로 저장되니 보기만 하세요)'):`<button class="btn sm" data-act="univlink" data-o="${esc(uo)}" title="${esc(orgShort(uo))} 화면 링크가 아직 없습니다">링크 생성</button>`):`<span class="ql"><button class="ql-o" data-act="univview" data-o="${esc(uo)}">대학 화면</button></span>`}${!S.adminOrg?`<span class="ql"><button class="ql-o" data-act="orgprev" data-o="${esc(uo)}" title="${esc(orgShort(uo))} 운영 관리자 계정으로 들어갔을 때의 화면 (저장되지 않음)">관리자 화면 미리보기</button></span>`:''}`:''}</span>
+   <span class="qnav-g"><span class="qnav-l">담당자 화면</span>${q.sch}${q.uni?`<span class="small muted" style="margin-left:6px">타대학</span>${q.uni}`:''}</span>
    <button class="btn sm ghost" data-act="qnopen" style="margin-left:auto">접기</button>
-   ${qt(['「이름 ↗」 = 새 탭으로 열기, 「복사」 = 공지·문자에 붙일 주소 복사',...(bizListC().length>1?['신청 화면 주소는 위에서 고른 사업 것(다른 사업 주소는 사업을 바꾸면 나옴)']:[]),'주강사 신청: 선발 강사 명단에 있는 강사만 로그인 · 보조강사 신청: 가입 후 신청',sW+' 화면 미리보기: 담당자에게 보이는 화면을 새 탭으로(승인 전 '+sW+'도 가능 · 저장·제출 안 됨 · 1시간 동안 열림)','대학 화면: 그대로 열어 봄(고르면 실제 저장)',...(orgs.length?['대학 링크 새로 생성은 「기준정보 → 타대학 수업」']:[])],'r')}
+   ${qt(q.tips,'r')}
   </div>`;
 }
 
 /* ───────── 관리자 머리 (11.371 · 1단계 틀 정리) ─────────
-   App.html #admCtx 에 그림: 「사업 · 시기」 알약(누르면 창 = seasonCtl) · 학교 / 학교밖 · 「신청 주소 · 미리보기」 단추(adminQuickNav 펼침)
+   App.html #admCtx 에 그림: 「사업 · 시기」 알약(누르면 창 = seasonCtl) · 학교 / 학교밖 · 「신청 주소 · 미리보기」 단추(누르면 창 = qnPop, 11.391)
    본문 위 seasonBar 는 새 시기 · 운영현황 시트 패널과 「공개 중이 아닌 시기」 안내만 남김. 메뉴 1~12(ROUTES)는 그대로 */
 const admCtxOn = cur => S&&S.ui&&S.ui.role==='admin'&&cur!=='docs';
 function scopeSeg(){ const nS=S.rows.filter(r=>mine(r)&&!isOut(r)).length, nO=S.rows.filter(r=>mine(r)&&isOut(r)).length, o=scopeOut();
@@ -3273,12 +3291,15 @@ function admTopPaint(cur){ const el=document.getElementById('admCtx'); if(!el) r
   const pill=sea?`<div class="actx-w"><button class="actx-p" data-act="ctxopen" aria-expanded="${!!u.ctxOpen}" aria-haspopup="dialog" title="사업 · 시기 바꾸기">
      <span class="actx-b">${esc(bizName())}</span><span class="actx-sep" aria-hidden="true"></span><span class="actx-dot${pub?' pub':''}" aria-hidden="true"></span><span>${esc(season().name)}${pub?' · 공개 중':' · 공개 전'}</span><span class="actx-c" aria-hidden="true">▾</span></button>
      ${u.ctxOpen?`<div class="actx-m" role="dialog" aria-label="사업 · 시기">${seasonCtl()}</div>`:''}</div>`:'';
-  el.innerHTML=`${pill}${sc?scopeSeg():''}<span class="actx-sp"></span><button class="btn sm actx-l" data-act="qnopen" aria-expanded="${!!u.qnOpen}">신청 주소 · 미리보기 ${u.qnOpen?'▴':'▾'}</button>`; }
+  el.innerHTML=`${pill}${sc?scopeSeg():''}<span class="actx-sp"></span><div class="actx-w qnw"><button class="btn sm actx-l" data-act="qnopen" aria-expanded="${!!u.qnOpen}" aria-haspopup="dialog">신청 주소 · 미리보기 <span class="actx-c" aria-hidden="true">${u.qnOpen?'▴':'▾'}</span></button>${u.qnOpen?qnPop():''}</div>`; }
 /* 「사업 · 시기」 창: 바깥을 누르거나 Esc 로 닫힘. 창 안 단추를 누르면(시기 삭제 확인 제외) 닫힘 */
 document.addEventListener('click',e=>{ if(!S||!S.ui||!S.ui.ctxOpen) return; const t=e.target;
   if(t.closest&&t.closest('.actx-w')){ const b=t.closest('[data-act]'); if(b&&b.closest('.actx-m')&&!['seasondel','seasonsem'].includes(b.dataset.act)) S.ui.ctxOpen=false; return; }
   S.ui.ctxOpen=false; render(); },true);
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S&&S.ui&&S.ui.ctxOpen){ S.ui.ctxOpen=false; render(); const p=document.querySelector('.actx-p'); if(p) p.focus(); } });
+/* 「신청 주소 · 미리보기」 창: 바깥을 누르거나 Esc 로 닫힘. 창 안(복사 · 학교 고르기 · 미리보기)은 열어 둠 */
+document.addEventListener('click',e=>{ if(!S||!S.ui||!S.ui.qnOpen) return; const t=e.target; if(t.closest&&t.closest('.qnw')) return; S.ui.qnOpen=false; render(); },true);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S&&S.ui&&S.ui.qnOpen){ S.ui.qnOpen=false; render(); const b=document.querySelector('.actx-l'); if(b) b.focus(); } });
 
 /* ===== 화면을 그린 뒤 접근성 보정 (web-interface-guidelines 점검, 11.385) =====
    ① role=tablist 안의 단추에 tab 역할 · 선택 상태(on 클래스) ② 가로로 스크롤되는 표 상자는 키보드로 닿게 ③ 단추가 아닌데 누르는 줄(data-act 붙은 tr · td · div)은 키보드 초점 + Enter · 스페이스로 누름 */
@@ -12809,8 +12830,8 @@ document.addEventListener('click',async e=>{
     case 'seasondel2': { const k=curSK(), nm=season().name; if(k===S.season||S.rows.some(r=>rowSeason(r)===k)){ toast('학급이 있거나 공개 중인 시기는 지울 수 없습니다'); return; } S.ui.sdelAsk=false; seasonGo(S.season,()=>{ S.seasons=(S.seasons||[]).filter(x=>x.k!==k); toast(`${nm}을(를) 삭제했습니다`); render(); }); return; }
     case 'seasonpub': S.ui.spubAsk=!S.ui.spubAsk; break;
     case 'seasonback': seasonGo(el.dataset.k); return;
-    case 'qnopen': S.ui.qnOpen=!S.ui.qnOpen; break;
-    case 'ctxopen': S.ui.ctxOpen=!S.ui.ctxOpen; break;
+    case 'qnopen': S.ui.qnOpen=!S.ui.qnOpen; if(S.ui.qnOpen) S.ui.ctxOpen=false; break;
+    case 'ctxopen': S.ui.ctxOpen=!S.ui.ctxOpen; if(S.ui.ctxOpen) S.ui.qnOpen=false; break;
     case 'seasonpub2': S.season=curSK(); S.ui.spubAsk=false; toast(`${season().name}을(를) 학교·강사 공개 시기로 바꿨습니다`); break;
     case 'scope': S.ui.scope=el.dataset.v==='out'?'out':''; S.ui.st=''; S.ui.q=''; S.ui.sel=''; S.ui.mDrawer=''; S.ui.drawer=''; S.ui.asOpen=false; S.ui.afAsk=false; S.ui.spAsk=false; break;
     case 'up-no': S.ui.pending=null; S.ui.mgOpen=''; break;
@@ -13893,7 +13914,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.390';
+const APP_VER = '11.391';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
