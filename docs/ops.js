@@ -146,19 +146,36 @@
     });
     return Object.keys(map).sort(function (a, b) { return a.localeCompare(b, 'ko'); }).map(function (k) { return map[k]; });
   }
-  // 강사별 모음: [{name, role, tels[], emails[], schools[], classes:[row], flagged}]
+  // 강사별 모음: [{name, key, role, tels[], emails[], schools[], classes:[row], flagged, dup, tail, noTel}]
+  // 이름이 같아도 연락처(끝 8자리)가 다르면 다른 사람(동명이인)으로 나눈다.
+  // 나뉜 이름에서 연락처가 빈 줄은 누구인지 몰라 따로 모으고 확인 필요(noTel)로 둔다.
+  function telTail(v) { return String(v || '').replace(/\D/g, '').slice(-8); }
   function byPerson(rows) {
-    var map = {};
-    rows.forEach(function (r) { r.people.forEach(function (p) {
-      var o = map[p.name] = map[p.name] || { name: p.name, roles: [], tels: [], emails: [], schools: [], classes: [], flagged: false };
-      if (o.roles.indexOf(p.role) < 0) o.roles.push(p.role);
-      if (p.tel && o.tels.indexOf(p.tel) < 0) o.tels.push(p.tel);
-      if (p.email && o.emails.indexOf(p.email) < 0) o.emails.push(p.email);
-      if (r.school && o.schools.indexOf(r.school) < 0) o.schools.push(r.school);
-      o.classes.push({ school: r.school, sigi: r.sigi, program: r.program, field: r.field, grade: r.grade, start: r.start, end: r.end, role: p.role, src: r.src });
-      if (p.flagged) o.flagged = true;
-    }); });
-    return Object.keys(map).sort(function (a, b) { return a.localeCompare(b, 'ko'); }).map(function (k) { var o = map[k]; o.role = o.roles.indexOf('주강사') >= 0 ? '주강사' : '보조강사'; return o; });
+    var ent = {};
+    rows.forEach(function (r) { r.people.forEach(function (p) { (ent[p.name] = ent[p.name] || []).push({ r: r, p: p }); }); });
+    var out = [];
+    Object.keys(ent).forEach(function (name) {
+      var L = ent[name], tails = [];
+      L.forEach(function (e) { var t = telTail(e.p.tel); if (t.length === 8 && tails.indexOf(t) < 0) tails.push(t); });
+      var split = tails.length > 1, groups = {};
+      L.forEach(function (e) { var t = telTail(e.p.tel), k = !split ? '' : (t.length === 8 ? t : '?'); (groups[k] = groups[k] || []).push(e); });
+      Object.keys(groups).forEach(function (k) {
+        var o = { name: name, key: split ? name + '#' + k : name, roles: [], tels: [], emails: [], schools: [], classes: [], flagged: false, dup: split, tail: split && k !== '?' ? k.slice(-4) : '', noTel: split && k === '?' };
+        groups[k].forEach(function (e) {
+          var r = e.r, p = e.p;
+          if (o.roles.indexOf(p.role) < 0) o.roles.push(p.role);
+          if (p.tel && o.tels.indexOf(p.tel) < 0) o.tels.push(p.tel);
+          if (p.email && o.emails.indexOf(p.email) < 0) o.emails.push(p.email);
+          if (r.school && o.schools.indexOf(r.school) < 0) o.schools.push(r.school);
+          o.classes.push({ school: r.school, sigi: r.sigi, program: r.program, field: r.field, grade: r.grade, start: r.start, end: r.end, role: p.role, src: r.src });
+          if (p.flagged) o.flagged = true;
+        });
+        if (o.noTel) o.flagged = true;
+        o.role = o.roles.indexOf('주강사') >= 0 ? '주강사' : '보조강사';
+        out.push(o);
+      });
+    });
+    return out.sort(function (a, b) { return a.name.localeCompare(b.name, 'ko') || (a.noTel - b.noTel) || a.key.localeCompare(b.key); });
   }
   function programText(classes, school) {
     var seen = [];
@@ -172,6 +189,6 @@
     return s || e ? dot(s) + '~' + dot(e) : '';
   }
 
-  var api = { fullSchool: fullSchool, contactName: contactName, parseSheet: parseSheet, parseWorkbook: parseWorkbook, bySchool: bySchool, byPerson: byPerson, programText: programText, period: period, phones: phones, emailOf: emailOf, parseDate: parseDate, namesIn: namesIn, norm: norm, defaultOn: defaultOn };
+  var api = { fullSchool: fullSchool, contactName: contactName, parseSheet: parseSheet, parseWorkbook: parseWorkbook, bySchool: bySchool, byPerson: byPerson, telTail: telTail, programText: programText, period: period, phones: phones, emailOf: emailOf, parseDate: parseDate, namesIn: namesIn, norm: norm, defaultOn: defaultOn };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Ops = api;
 })(typeof self !== 'undefined' ? self : this);

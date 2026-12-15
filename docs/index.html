@@ -621,6 +621,8 @@
   .mtag { font-size: 11.5px; padding: 1px 7px; border-radius: 99px; background: #FDE4E1; color: var(--danger); white-space: nowrap; }
   .mtag.fx { background: #FFF1DB; color: #9A5B00; }
   .mtag.un { background: #F1EBEA; color: var(--mute); }
+  .duptag { display: inline-block; margin: 2px 0 0 4px; font-size: 11px; font-weight: 700; padding: 0 7px; border-radius: 99px; border: 1px solid #C9A3A7; color: #7A1E2C; background: #FBF3F4; white-space: nowrap; vertical-align: middle; }
+  .duptag.bad { border-color: #A93226; background: #A93226; color: #fff; }
   a.popen { color: var(--hs-d); text-decoration: underline; text-underline-offset: 2px; }
   .drop[data-img] { position: relative; }
   .vbig { position: absolute; left: 8px; top: 8px; padding: 3px 8px !important; font-size: 11.5px !important; }
@@ -1469,7 +1471,7 @@ if(EMBED) document.documentElement.classList.add('embed');
 <script src="cardcrop.js?v=2"></script>
 <script src="templates.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="ops.js?v=3"></script>
+<script src="ops.js?v=4"></script>
 <script src="certs.js?v=8"></script>
 <script src="certtpl.js"></script>
 <script>
@@ -1484,7 +1486,7 @@ if(EMBED) document.documentElement.classList.add('embed');
   function sweep(){ var L=document.querySelectorAll('input:not([data-af])'); for(var i=0;i<L.length;i++){ L[i].setAttribute('data-af',''); off(L[i]); } }
   try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
   sweep(); })();
-var APP_VERSION = '2026.12.14-1';
+var APP_VERSION = '2026.12.15-1';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -1729,9 +1731,9 @@ function rvBuild(){
   var SP=rvScoped();
   if(SP){ var byN={}; SP.forEach(function(o){ byN[String(o.name).replace(/\s/g,'')]=o; });
     var reg2=people.filter(function(p){ return p.name.trim() && byN[p.name.replace(/\s/g,'')]; }).map(function(p){ var x=rosterInfo(p); x.ops=byN[p.name.replace(/\s/g,'')]; x.schools=x.ops.schools.slice(); return x; });
-    var un2=SP.filter(function(o){ return !personBy(o.name); }).map(function(o){ var p={ id:'u:'+o.name, name:o.name, role:o.role, phone:o.tels[0]||'', schools:o.schools.slice(), updated:0, unreg:true }; return { p:p, name:o.name, miss:[], fix:[], ok:false, send:sendStateOf(p), schools:o.schools.slice(), unreg:true, flagged:o.flagged, ops:o }; });
+    var un2=SP.filter(function(o){ return !personFor(o); }).map(function(o){ var p={ id:opsUid(o), name:o.name, role:o.role, phone:o.tels[0]||'', schools:o.schools.slice(), updated:0, unreg:true }; return { p:p, name:o.name, miss:[], fix:[], ok:false, send:sendStateOf(p), schools:o.schools.slice(), unreg:true, flagged:o.flagged, ops:o }; });
     return reg2.concat(un2).sort(function(a,b){ return natSort(a.name||'힣', b.name||'힣'); }); }
-  var on=typeof opsLoaded==='function' && opsLoaded(), reg=people.filter(function(p){ return p.name.trim() && (!on || opsPersonOf(p.name)); }).map(function(p){ var x=rosterInfo(p); if(on){ x.ops=opsPersonOf(p.name); if(x.ops && x.ops.schools.length) x.schools=x.ops.schools.slice(); } return x; });
+  var on=typeof opsLoaded==='function' && opsLoaded(), reg=people.filter(function(p){ return p.name.trim() && (!on || opsPersonOf(p)); }).map(function(p){ var x=rosterInfo(p); if(on){ x.ops=opsPersonOf(p); if(x.ops && x.ops.schools.length) x.schools=x.ops.schools.slice(); } return x; });
   var un=on ? unregList() : [];
   return reg.concat(un).sort(function(a,b){ return natSort(a.name||'힣', b.name||'힣'); });
 }
@@ -2217,9 +2219,9 @@ function fixDocs(p){
 function clearFix(p, k){ if(p && p.fix && p.fix[k]){ delete p.fix[k]; return true; } return false; }
 function fixLabel(f){ return fixName(f.k)+' 보완: '+f.why; }
 // 보조강사만 맡은 강사(운영 목록 기준, 없으면 강사 정보의 구분). 주강사·겸임은 false
-function asstOnly(p){ if(!p) return false; var o=(typeof opsLoaded==='function' && opsLoaded()) ? opsPersonOf(p.name) : null; var roles=(o && o.roles && o.roles.length) ? o.roles : [p.role==='보조강사'?'보조강사':'주강사']; return roles.indexOf('주강사')<0; }
+function asstOnly(p){ if(!p) return false; var o=(typeof opsLoaded==='function' && opsLoaded()) ? opsPersonOf(p) : null; var roles=(o && o.roles && o.roles.length) ? o.roles : [p.role==='보조강사'?'보조강사':'주강사']; return roles.indexOf('주강사')<0; }
 // 학교밖 기관(지역아동센터 등)에만 배치된 강사(운영 목록 기준, 없으면 강사 정보의 배치 학교)
-function outOnly(p){ if(!p) return false; var o=(typeof opsLoaded==='function' && opsLoaded()) ? opsPersonOf(p.name) : null, L=(o && o.schools && o.schools.length) ? o.schools : schoolsOf(p); return !!L.length && L.every(isOutside); }
+function outOnly(p){ if(!p) return false; var o=(typeof opsLoaded==='function' && opsLoaded()) ? opsPersonOf(p) : null, L=(o && o.schools && o.schools.length) ? o.schools : schoolsOf(p); return !!L.length && L.every(isOutside); }
 // 5번 최종학력 졸업증명서: 보조강사만 맡은 강사 · 학교밖 기관에만 배치된 강사는 없어도 구비 완료(선택)
 function gradOpt(p){ return asstOnly(p) || outOnly(p); }
 // 증빙서류 필수 여부
@@ -2257,7 +2259,7 @@ function examExp(p, st){
 // 지금 고른 학기의 운영현황과 강사 정보가 다른 점
 function termDiff(p){
   if(typeof opsLoaded!=='function' || !opsLoaded()) return null;
-  var o=opsPersonOf(p.name); if(!o) return null;
+  var o=opsPersonOf(p); if(!o) return null;
   var have=schoolsOf(p).map(function(s){ return s.replace(/\s/g,''); }), add=o.schools.filter(function(s){ return have.indexOf(s)<0; });
   var prog=Ops.programText(o.classes), st=o.classes.map(function(c){ return c.start; }).filter(Boolean).sort()[0]||'';
   // 지난 학기에만 있던 학교(운영현황의 다른 학기에는 있고 지금 고른 학기에는 없음). 직접 넣은 학교는 그대로 둔다
@@ -2290,13 +2292,13 @@ function rosterInfo(p){ var t=termDiff(p), x={ p:p, name:(p.name||'').trim(), mi
 // 운영현황(쓰는 시트·학기)에는 있는데 강사로 등록하지 않은 사람
 function unregList(){
   if(typeof opsLoaded!=='function' || !opsLoaded()) return [];
-  return opsPeople().filter(function(o){ return !personBy(o.name); }).map(function(o){
-    var p={ id:'u:'+o.name, name:o.name, role:o.role, phone:o.tels[0]||'', schools:o.schools.slice(), updated:0, unreg:true };
+  return opsPeople().filter(function(o){ return !personFor(o); }).map(function(o){
+    var p={ id:opsUid(o), name:o.name, role:o.role, phone:o.tels[0]||'', schools:o.schools.slice(), updated:0, unreg:true };
     return { p:p, name:o.name, miss:[], fix:[], ok:false, send:sendStateOf(p), schools:o.schools.slice(), unreg:true, flagged:o.flagged, ops:o };
   });
 }
-function registerUnreg(o){ var t=blank(); t.regNew=1; applyOpsPerson(t, o, false); var k='u:'+o.name; if(smsLog[k]){ smsLog[t.id]=smsLog[k]; delete smsLog[k]; kvPut('smsLog', smsLog); nMark('m:'+k); nMark('m:'+t.id); } return t; }
-function rolesOf(x){ var o=x.ops || (x.term && x.term.o) || (typeof opsLoaded==='function' && opsLoaded() ? opsPersonOf(x.name) : null); return o ? o.roles : [x.p.role==='주강사' ? '주강사' : '보조강사']; }
+function registerUnreg(o){ var t=blank(); t.regNew=1; applyOpsPerson(t, o, false); var k=opsUid(o); if(smsLog[k]){ smsLog[t.id]=smsLog[k]; delete smsLog[k]; kvPut('smsLog', smsLog); nMark('m:'+k); nMark('m:'+t.id); } return t; }
+function rolesOf(x){ var o=x.ops || (x.term && x.term.o) || (typeof opsLoaded==='function' && opsLoaded() ? opsPersonOf(x.p||x.name) : null); return o ? o.roles : [x.p.role==='주강사' ? '주강사' : '보조강사']; }
 // 강사 한 명의 구분: 주강사만 · 보조강사만 · 겸임(운영현황에서 주·보조를 모두 맡음)
 function roleKind(x){ var r=rolesOf(x); return r.length>1 ? 'dual' : r[0]==='주강사' ? 'main' : 'sub'; }
 function roleLabel(x){ return x.p.role+(roleKind(x)==='dual' ? ' · <b class="dual" title="운영현황에서 주강사와 보조강사를 모두 맡았습니다">겸임</b>' : ''); }
@@ -2311,7 +2313,7 @@ function rosterSort(list, how){
     return (b.p.updated||0)-(a.p.updated||0);
   });
 }
-function missTags(x){ if(x.unreg) return '<div class="mtags"><span class="mtag un">미등록 · 서류 전체</span>'+(x.flagged?'<span class="mtag fx" title="운영현황의 강사명 칸에 이름 말고 다른 글자가 섞여 있습니다">이름 확인</span>':'')+'</div>'; return '<div class="mtags">'+x.miss.map(function(k){ return '<span class="mtag">'+esc(missText(k))+'</span>'; }).join('')+x.fix.map(function(f){ return '<span class="mtag fx" title="'+esc(f.why)+'">'+esc(fixName(f.k))+' 보완</span>'; }).join('')+'</div>'; }
+function missTags(x){ if(x.unreg) return '<div class="mtags"><span class="mtag un">미등록 · 서류 전체</span>'+(x.ops?dupTag(x.ops):'')+(x.flagged && !(x.ops && x.ops.noTel)?'<span class="mtag fx" title="운영현황의 강사명 칸에 이름 말고 다른 글자가 섞여 있습니다">이름 확인</span>':'')+'</div>'; return '<div class="mtags">'+(x.ops?dupTag(x.ops):'')+x.miss.map(function(k){ return '<span class="mtag">'+esc(missText(k))+'</span>'; }).join('')+x.fix.map(function(f){ return '<span class="mtag fx" title="'+esc(f.why)+'">'+esc(fixName(f.k))+' 보완</span>'; }).join('')+'</div>'; }
 function sendBadge(sd){ return sd.st==='none' ? '<span class="hint">배치 학교 없음</span>' : sd.st==='sent' ? '<span class="badge sent">발송 완료</span>' : sd.st==='part' ? '<span class="badge part">일부 발송 '+sd.n+'/'+sd.t+'</span>' : '<span class="badge wait">미발송</span>'; }
 
 function renderFix(){
@@ -2614,7 +2616,7 @@ function linkState(p){ var l=p && p.lnk; if(!l || !l.t) return {st:'none', t:'�
 /* 아직 학교에 서류를 보내지 않은 대체 강의 (요청 문자·제출 링크에는 이 학교가 먼저 들어감) */
 function subsPending(p){ return ((p && p.subs) || []).filter(function(r){ return !r.mailAt; }).slice().sort(function(a,b){ return (b.at||0)-(a.at||0); }); }
 async function linkCall(p, renew){
-  var o=(typeof opsLoaded==='function' && opsLoaded()) ? opsPersonOf(p.name) : null, sp=subsPending(p);
+  var o=(typeof opsLoaded==='function' && opsLoaded()) ? opsPersonOf(p) : null, sp=subsPending(p);
   return gasCall('link', { id:p.id, days:14, by:sy.me, renew:!!renew, due: smsCfg.due||smsDueDefault(), who: smC('who')||sy.me||'', tel: smC('tel'), email: smC('email'),
     cls: (sp.length || o) ? sp.map(function(r){ return { school:r.school, field:'', program:r.prog||'', grade:'', sigi:'대체 강의', start:r.from||'', end:r.to||'', role:p.role||'주강사' }; }).concat(o ? o.classes.map(function(c){ return { school:c.school, field:c.field, program:c.program, grade:c.grade, sigi:c.sigi, start:c.start, end:c.end, role:c.role }; }) : []) : undefined });
 }
@@ -2659,7 +2661,7 @@ function smsDueSync(){ if(!smsCfg.dueD && smsCfg.due){ var m=String(smsCfg.due).
 function smsDueFill(){ smsDueSync(); $('smDueD').value=smsCfg.dueD||''; $('smDueT').value=smsCfg.dueT||''; $('smDueHint').textContent=smsCfg.dueD ? '' : '(비우면 7일 뒤 '+smsDueDefault()+')'; }
 function smsNeeds(x){ return x.unreg || !!x.exp || x.miss.some(function(k){ return k!=='phone'; }) || x.fix.length>0; }
 /* 지금 고른 적용 학기 운영현황에 배치된 강사만 (운영현황에 없는 등록 강사는 「운영현황에 없는 등록 강사 포함」을 켰을 때만) */
-function inBatch(name){ if(typeof opsHasRows!=='function' || !opsHasRows()) return true; var n=String(name||'').replace(/\s/g,''); var pp=personBy(n); if(pp && (pp.subs||[]).length) return true; /* 대체 강의 강사 */ if(pp && xOut(pp)) return false; return !!opsPersonOf(n) || ((opsExtra || xIn(pp)) && !opsAllNames()[n]); }
+function inBatch(name){ if(typeof opsHasRows!=='function' || !opsHasRows()) return true; var n=String(name||'').replace(/\s/g,''); var pp=personBy(n); if(pp && (pp.subs||[]).length) return true; /* 대체 강의 강사 */ if(pp && xOut(pp)) return false; return !!opsPersonOf(pp||n) || ((opsExtra || xIn(pp)) && !opsAllNames()[n]); }
 /* 보완 요청 대상: 보완·미제출이 있는 등록 강사 전부(+ 운영현황에 있는 미등록 강사). 배치 여부는 걸러 내지 않고 표시만 */
 function smsOrgOk(name){ if(!orgView || !(typeof opsHasRows==='function' && opsHasRows())) return true; var L=personOrgs(name); return L.indexOf(orgView)>=0 || (orgView==='호서대' && !L.length); }
 /* 구비 완료 강사(미제출·보완 없음): 「구비 완료」 칸에서 정보 확인용 제출 링크를 보냄 */
@@ -2669,7 +2671,7 @@ function smsReadyTags(p){ var ls=linkState(p), lg=smsLog[p.id];
 function smsAll(){ return smsTargets().concat(smsReadyList()); }
 function smsTargets(){ return people.map(rosterInfo).filter(function(x){ return x.name && smsNeeds(x) && smsOrgOk(x.name); }).concat(unregList()).map(function(x){ x.batch=x.unreg || batchNow(x.p); return x; }); }
 /* 이번 배치: 운영현황(적용 학기)에 이름이 있거나 대체 강의가 있음. 운영현황을 안 불러왔으면 판단하지 않음(null) */
-function batchNow(p){ if(typeof opsHasRows!=='function' || !opsHasRows()) return null; if(p && (p.subs||[]).length) return true; return !!opsPersonOf(String(p && p.name || '').replace(/\s/g,'')); }
+function batchNow(p){ if(typeof opsHasRows!=='function' || !opsHasRows()) return null; if(p && (p.subs||[]).length) return true; return !!(p && opsPersonOf(p)); }
 var smsBatchOnly=false;
 /* 「보낼 사람」 수(단계 카드) */
 function smsSendN(){ try{ return smsTargets().filter(function(x){ return !smsLogOf(x.p) || smsFixNew(x); }).length; }catch(e){ return 0; } }
@@ -3285,7 +3287,7 @@ function opsKnown(p){ return !!opsAllNames()[String(p.name||'').replace(/\s/g,''
 // 지금 고른 학기 기준 배치 학교. 운영현황에 나오는 강사는 고른 학기의 운영현황에 있는 학교만, 운영현황에 없는(직접 등록한) 강사는 넣은 학교 그대로
 function curSchools(p){
   if(typeof opsHasRows!=='function' || !opsHasRows() || !opsKnown(p)) return schoolsOf(p);
-  var o=opsPersonOf(p.name); if(!o) return [];
+  var o=opsPersonOf(p); if(!o) return [];
   return schoolsOf(p).filter(function(x){ return o.schools.indexOf(normS(x))>=0; });
 }
 // 현황·학교별 발송 목록에 넣을 학교: 운영현황(적용 학기) 기준. 운영현황에 없는 강사는 대체강사 서류로 보냄
@@ -3787,7 +3789,30 @@ function opsRows(){ var on=null, per=ops.per, ps=ops.perSigi||{};
 function opsSchools(){ if(!opsSchoolsCache) opsSchoolsCache = Ops.bySchool(opsRows()); return opsSchoolsCache; }
 function opsPeople(){ if(!opsPeopleCache) opsPeopleCache = Ops.byPerson(opsRows()); return opsPeopleCache; }
 function opsSchoolSet(){ var m={}; opsSchools().forEach(function(s){ m[s.school]=1; }); return m; }
-function opsPersonOf(name){ var n=String(name||'').replace(/\s/g,''); return n ? opsPeople().filter(function(p){ return p.name===n; })[0] : null; }
+/* 동명이인: 운영현황은 이름 + 연락처로 사람을 나눔(Ops.byPerson). 인적사항 카드와는 이름이 같은 사람이 여럿일 때만 연락처로 맞춤 */
+var opsNameIdx=null;
+function opsByName(){ var pp=opsPeople(); if(!opsNameIdx || opsNameIdx.pp!==pp){ var m={}; pp.forEach(function(o){ (m[o.name]=m[o.name]||[]).push(o); }); opsNameIdx={pp:pp, m:m}; } return opsNameIdx.m; }
+function profsNamed(n){ return people.filter(function(p){ return p.name.replace(/\s/g,'')===n; }); }
+function telHit(prof, o){ var t=Ops.telTail(prof && prof.phone); if(t.length<8 || !o.tels.length) return null; return o.tels.some(function(x){ return Ops.telTail(x)===t; }); }
+/* 인적사항 카드(또는 이름) → 운영현황 강사. 같은 이름이 여럿이면 카드 연락처로 고르고, 못 고르면 null */
+function opsPersonOf(x){ var prof=x && typeof x==='object' ? x : null, n=String(prof ? prof.name : (x||'')).replace(/\s/g,''); if(!n) return null;
+  var real=(opsByName()[n]||[]).filter(function(o){ return !o.noTel; }), ps=profsNamed(n);
+  if(real.length<=1 && ps.length<=1) return real[0]||null;
+  if(!prof && ps.length===1) prof=ps[0];
+  if(!prof) return real.length===1 ? real[0] : null;
+  return real.filter(function(o){ return telHit(prof, o)===true; })[0] || null; }
+/* 운영현황 강사 → 인적사항 카드 */
+function personFor(o){ if(!o) return null; var ps=profsNamed(o.name); if(!o.dup && ps.length<=1) return ps[0]||null; if(o.noTel) return null; return ps.filter(function(p){ return telHit(p, o)===true; })[0] || null; }
+/* 운영현황 한 줄의 강사(이름 + 그 줄 연락처) → 운영현황 강사 */
+function opsRowPerson(name, tel){ var c=opsByName()[name]||[]; if(c.length<=1) return c[0]||null; var t=Ops.telTail(tel); return c.filter(function(o){ return t.length===8 ? o.tels.some(function(x){ return Ops.telTail(x)===t; }) : o.noTel; })[0] || null; }
+function opsUid(o){ return 'u:'+(o.key||o.name); }
+/* 운영현황 한 줄 강사의 인적사항 카드 */
+function profOfRow(name, tel){ if((opsByName()[name]||[]).length<=1 && profsNamed(name).length<=1) return personBy(name); return personFor(opsRowPerson(name, tel)); }
+/* 이름 옆 동명이인 표시 */
+function dupTag(o){ return !o || !o.dup ? '' : o.noTel ? '<span class="duptag bad" title="같은 이름 강사가 여럿인데 이 줄은 연락처가 없어 누구인지 알 수 없습니다. 운영현황 시트에 연락처를 넣어 주세요">연락처 없음 · 누구인지 확인</span>' : '<span class="duptag" title="같은 이름 강사가 여럿이라 연락처로 나눴습니다">동명이인 · '+esc(o.tail)+'</span>'; }
+function dupMsg(){ var d=opsPeople().filter(function(o){ return o.dup; }), nm=[], nt=0; d.forEach(function(o){ if(nm.indexOf(o.name)<0) nm.push(o.name); if(o.noTel) nt++; }); return nm.length ? ' · 동명이인 '+nm.join('·')+(nt?' (연락처 없는 줄 확인 필요)':'') : ''; }
+/* 같은 이름 인적사항 카드가 여럿인데 운영현황 강사와 연락처로 이어지지 않는 이름 */
+function cardAmbNames(){ var seen={}, out=[]; people.forEach(function(p){ var n=p.name.replace(/\s/g,''); if(!n || seen[n]) return; seen[n]=1; var ps=profsNamed(n); if(ps.length<2 || !(opsByName()[n]||[]).length) return; var hit=ps.filter(function(q){ return opsPersonOf(q); }).length, real=(opsByName()[n]||[]).filter(function(o){ return !o.noTel; }).length; if(hit<Math.min(ps.length, real) || real<1) out.push(n); }); return out; }
 function opsChanged(){ opsSchoolsCache=null; opsPeopleCache=null; pairIdxCache=null; opsNamesCache=null; bizNamesCache=null; kvPut('ops', ops); }
 async function loadOpsFiles(list){
   if(!list.length) return;
@@ -3816,7 +3841,7 @@ async function loadOpsFiles(list){
     opsSchools().forEach(function(s){ var c=contacts[s.school]=contacts[s.school]||{}; ['name','tel','email'].forEach(function(k){ if(s.contact[k] && !c[k]) c[k]=s.contact[k]; }); });
     kvPut('contacts', contacts);
     renderOps(); refresh(); schoolWarn();
-    toast('운영현황을 불러왔습니다: '+on.join('·')+' 시트 · 수업 '+opsRows().length+'개 · 학교·기관 '+opsSchools().length+'곳 · 강사 '+opsPeople().length+'명'+(msgs.length?' · '+msgs.join(' · '):''));
+    toast('운영현황을 불러왔습니다: '+on.join('·')+' 시트 · 수업 '+opsRows().length+'개 · 학교·기관 '+opsSchools().length+'곳 · 강사 '+opsPeople().length+'명'+dupMsg()+(msgs.length?' · '+msgs.join(' · '):''));
   }catch(e){ console.error(e); toast('운영현황을 읽지 못했습니다: '+(e.message||e)); }
   finally{ $('opsText').textContent=''; }
 }
@@ -3836,40 +3861,42 @@ function renderOps(){
     '<span class="hint tip" tabindex="0"><i class="ti">i</i><span class="tipbody">5개 대학 시트(호서대·상명대·유원대·단국대·연암대)만 보여 줍니다. 처음에는 <b>「호서대」 시트만</b> 씁니다. 다른 대학 운영 학급의 강사 서류는 그 대학이 받으므로 보통 켜지 않습니다.<br>켜고 끄면 현황표·강사 기준정보·학교별 발송에 바로 반영됩니다.</span></span>' : '';
   each('[data-sheet]', function(cb){ cb.onchange=function(){ var n=cb.dataset.sheet, on=(ops.on||sh.map(function(x){return x.name;})).slice(); var i=on.indexOf(n); if(cb.checked && i<0) on.push(n); if(!cb.checked && i>=0) on.splice(i,1); ops.on=on; opsChanged(); renderOps(); refresh(); }; }, $('opsSheets'));
   if(!opsLoaded()){ $('opsStats').innerHTML='<span class="hint">고른 학기나 시트가 없습니다. 위에서 하나 이상 켜 주세요.</span>'; $('opsTable').innerHTML=''; $('opsCount').textContent=''; return; }
-  var sc=opsSchools(), pp=opsPeople(), main=pp.filter(function(p){return p.roles.indexOf('주강사')>=0;}).length, aux=pp.filter(function(p){return p.roles.indexOf('보조강사')>=0;}).length, dual=pp.filter(function(p){return p.roles.length>1;}).length, flagged=pp.filter(function(p){return p.flagged;}).length;
+  var sc=opsSchools(), pp=opsPeople(), ppC=pp.filter(function(p){ return !p.noTel; }), main=ppC.filter(function(p){return p.roles.indexOf('주강사')>=0;}).length, aux=ppC.filter(function(p){return p.roles.indexOf('보조강사')>=0;}).length, dual=ppC.filter(function(p){return p.roles.length>1;}).length, flagged=pp.filter(function(p){return p.flagged;}).length;
   var openM=0, openA=0; opsRows().forEach(function(r){ (r.open||[]).forEach(function(x){ if(x==='주강사') openM++; else openA++; }); });
-  var inList=pp.filter(function(p){ return personBy(p.name); }).length;
+  var inList=pp.filter(function(p){ return personFor(p); }).length, dupN=pp.filter(function(p){ return p.dup && !p.noTel; }).length, amb=cardAmbNames();
   $('opsFiles').textContent=ops.files.join(' · ')+' · '+ops.loadedAt+' 불러옴';
   var fixedN=opsRows().filter(function(r){ return r.schoolRaw && r.schoolRaw!==r.school && Ops.fullSchool(r.schoolRaw)===r.school; }).length, editN=opsRows().filter(function(r){ return r.edited; }).length;
-  $('opsStats').innerHTML=[['수업',opsRows().length],['학교·기관',sc.length],['강사',pp.length,'주 '+(main-dual)+' + 보조 '+(aux-dual)+(dual?' + 겸임 '+dual:''),'','겸임 = 주강사와 보조강사를 모두 맡은 강사. 보조로 나가는 강사는 보조 '+(aux-dual)+(dual?' + 겸임 '+dual+' = '+aux:'')+'명입니다']].concat((openM+openA)?[['배치 예정',openM+openA,[openM?'주 '+openM:'',openA?'보조 '+openA:''].filter(Boolean).join(' · '),'warn']]:[]).concat([['등록 강사',inList+'/'+pp.length],['확인 필요',flagged,'',flagged?'warn':'']]).concat(fixedN?[['학교명 정식 이름으로',fixedN,'예: …초 → …초등학교']]:[]).concat(editN?[['직접 고친 수업',editN]]:[]).map(function(x){
+  $('opsStats').innerHTML=[['수업',opsRows().length],['학교·기관',sc.length],['강사',ppC.length,'주 '+(main-dual)+' + 보조 '+(aux-dual)+(dual?' + 겸임 '+dual:''),'','겸임 = 주강사와 보조강사를 모두 맡은 강사. 보조로 나가는 강사는 보조 '+(aux-dual)+(dual?' + 겸임 '+dual+' = '+aux:'')+'명입니다']].concat((openM+openA)?[['배치 예정',openM+openA,[openM?'주 '+openM:'',openA?'보조 '+openA:''].filter(Boolean).join(' · '),'warn']]:[]).concat([['등록 강사',inList+'/'+ppC.length],['확인 필요',flagged,'',flagged?'warn':'',flagged?'이름 칸에 다른 글자가 섞였거나, 같은 이름 강사가 여럿인데 연락처가 없는 줄':'']]).concat(dupN?[['동명이인',dupN,'연락처로 나눔','','같은 이름 강사를 운영현황의 연락처로 나눴습니다. 이름 옆 번호 끝 네 자리로 구분합니다']]:[]).concat(amb.length?[['같은 이름 카드 확인',amb.length,amb.join(', '),'warn','강사 목록에 같은 이름 카드가 여럿인데 연락처가 비었거나 운영현황 연락처와 달라 배치를 잇지 못했습니다. 카드의 연락처를 확인해 주세요']]:[]).concat(fixedN?[['학교명 정식 이름으로',fixedN,'예: …초 → …초등학교']]:[]).concat(editN?[['직접 고친 수업',editN]]:[]).map(function(x){
     return '<div class="st2 '+(x[3]||'')+'"'+(x[4]?' title="'+esc(x[4])+'"':'')+'><b>'+x[1]+'</b><span>'+x[0]+(x[2]?' · '+x[2]:'')+'</span></div>'; }).join('');
   var q=($('opsQ').value||'').replace(/\s/g,'');
   each('[data-ov]', function(b){ b.classList.toggle('on', b.dataset.ov===opsView); b.onclick=function(){ opsView=b.dataset.ov; opsF='all'; try{ localStorage.setItem('opsView', opsView); }catch(e){} renderOps(); }; }, $('opsView'));
   $('opsRole').hidden = opsView!=='person';
   var md=function(iso){ var d=String(iso||'').split('-'); return d.length===3 ? (+d[1])+'.'+(+d[2]) : ''; }, per=function(c){ return c.start||c.end ? md(c.start)+'~'+md(c.end) : ''; };
-  var lvOf={}, lv=function(n){ return lvOf[n] || (lvOf[n]=readyOf(personBy(n)).lv); }, LVT={ok:'서류 구비 완료', err:'서류 미구비', no:'미등록'};
-  var chip=function(pn){ var person=personBy(pn.name), l=lv(pn.name); return '<span class="lc '+l+(pn.flagged?' q':'')+'"'+(person?' data-opopen="'+esc(person.id)+'"':' data-opreg="'+esc(pn.name)+'"')+' title="'+LVT[l]+(pn.flagged?' · 이름 칸 확인 필요':'')+(person?' · 눌러서 열기':' · 눌러서 등록')+'">'+esc(pn.name)+(pn.flagged?'?':'')+'</span>'; };
+  var lvOf={}, lvP=function(person){ if(!person) return readyOf(null).lv; return lvOf[person.id] || (lvOf[person.id]=readyOf(person).lv); }, LVT={ok:'서류 구비 완료', err:'서류 미구비', no:'미등록'};
+  /* pn: 운영현황 강사(o) 또는 한 줄의 강사(이름 · 연락처). 동명이인은 연락처로 사람을 고름 */
+  var chip=function(pn){ var o=pn.key!==undefined ? pn : opsRowPerson(pn.name, pn.tel), person=o ? personFor(o) : personBy(pn.name), fl=pn.flagged || !!(o && o.flagged), l=lvP(person);
+    return '<span class="lc '+l+(fl?' q':'')+'"'+(person?' data-opopen="'+esc(person.id)+'"':' data-opreg="'+esc(o ? o.key : pn.name)+'"')+' title="'+LVT[l]+(o && o.noTel?' · 연락처가 없어 누구인지 확인 필요':fl?' · 이름 칸 확인 필요':'')+(person?' · 눌러서 열기':' · 눌러서 등록')+'">'+esc(pn.name)+(fl && !(o && o.noTel)?'?':'')+'</span>'+dupTag(o); };
   var chips=function(r, role){ var h=r.people.filter(function(x){ return x.role===role; }).map(chip).join(''); (r.open||[]).forEach(function(x){ if(x===role) h+='<span class="lc open" title="아직 강사가 정해지지 않은 자리">배치 예정</span>'; }); return h || '<span class="hint">-</span>'; };
   var fbar=function(defs, cnt){ $('opsFilter').innerHTML=defs.map(function(f){ return '<button type="button" data-of="'+f[0]+'" class="'+(opsF===f[0]?'on':'')+'">'+f[1]+'<b>'+cnt[f[0]]+'</b></button>'; }).join(''); each('[data-of]', function(b){ b.onclick=function(){ opsF=b.dataset.of; renderOps(); }; }, $('opsFilter')); };
   var bind=function(){
     each('[data-opopen]', function(b){ b.onclick=function(){ select(b.dataset.opopen); go('out'); }; }, $('opsTable'));
-    each('[data-opreg]', function(b){ b.onclick=function(){ var o=opsPersonOf(b.dataset.opreg); if(!o) return; if(!confirm(o.name+' 강사는 아직 등록되지 않았습니다. 운영현황의 연락처·배치 학교·프로그램으로 등록할까요?')) return; var t=registerUnreg(o); renderAll(); select(t.id); go('info'); toast(o.name+' 강사를 등록했습니다. 인적사항과 제출서류를 넣어 주세요'); }; }, $('opsTable'));
+    each('[data-opreg]', function(b){ b.onclick=function(){ var o=opsPeople().filter(function(x){ return x.key===b.dataset.opreg; })[0]; if(!o) return; if(o.noTel){ toast('같은 이름 강사가 여럿인데 연락처가 없어 누구인지 알 수 없습니다. 운영현황 시트에 연락처를 넣은 뒤 다시 불러와 주세요'); return; } if(!confirm(o.name+' 강사는 아직 등록되지 않았습니다. 운영현황의 연락처·배치 학교·프로그램으로 등록할까요?')) return; var t=registerUnreg(o); renderAll(); select(t.id); go('info'); toast(o.name+' 강사를 등록했습니다. 인적사항과 제출서류를 넣어 주세요'); }; }, $('opsTable'));
     each('[data-mail]', function(b){ b.onclick=function(){ mailSchool=b.dataset.mail; mailUserPick=true; go('mail'); }; }, $('opsTable'));
     each('[data-ecls]', function(b){ b.onclick=function(){ openClass(b.dataset.ecls); }; }, $('opsTable'));
     each('[data-acls]', function(b){ b.onclick=function(){ openClass(null, b.dataset.acls); }; }, $('opsTable'));
     each('[data-esch]', function(b){ b.onclick=function(){ openSchool(b.dataset.esch); }; }, $('opsTable'));
   };
   if(opsView==='person'){
-    var role=$('opsRole').value, pinfo=pp.map(function(o){ var sN=o.schools.filter(function(s){ return sentOf(s, o.name); }).length; return { o:o, lv:lv(o.name), sN:sN, sent:sN===o.schools.length }; });
+    var role=$('opsRole').value, pinfo=pp.map(function(o){ var sN=o.schools.filter(function(s){ return sentOf(s, o.name); }).length; return { o:o, lv:lvP(personFor(o)), sN:sN, sent:sN===o.schools.length }; });
     var pm=function(x, f){ return f==='all' || (f==='no' && x.lv==='no') || (f==='err' && x.lv==='err') || (f==='ok' && x.lv==='ok') || (f==='unsent' && !x.sent); };
     var pc={all:0,no:0,err:0,ok:0,unsent:0}; pinfo.forEach(function(x){ Object.keys(pc).forEach(function(f){ if(pm(x,f)) pc[f]++; }); });
     fbar([['all','전체'],['no','미등록'],['err','미구비'],['ok','구비 완료'],['unsent','미발송']], pc);
     var pl=pinfo.filter(function(x){ var o=x.o; if(!pm(x, opsF)) return false; if(role && o.roles.indexOf(role)<0) return false; if(!q) return true; return o.name.indexOf(q)>=0 || o.schools.some(function(s){ return s.indexOf(q)>=0; }) || o.classes.some(function(c){ return String(c.program||'').replace(/\s/g,'').indexOf(q)>=0; }); });
     $('opsCount').textContent=pl.length+'명';
     $('opsTable').innerHTML='<tr><th style="width:120px">강사</th><th style="width:108px">연락처</th><th style="width:150px">학교·기관</th><th style="width:100px">분야</th><th>프로그램</th><th style="width:60px">구분</th><th style="width:84px">기간</th><th style="width:150px">서류</th><th style="width:84px">발송</th></tr>'+pl.map(function(x, gi){
-      var o=x.o, person=personBy(o.name), rd=readyOf(person), n=o.classes.length, g=gi%2?' class="g2"':'';
+      var o=x.o, person=personFor(o), rd=readyOf(person), n=o.classes.length, g=gi%2?' class="g2"':'';
       return o.classes.map(function(c, k){
-        return '<tr'+g+'>'+(k ? '' : '<td class="sc" rowspan="'+n+'">'+chip({name:o.name, flagged:o.flagged})+'<small>'+(o.roles.length>1?'주·보조 겸임':o.role)+'</small></td><td rowspan="'+n+'" class="nw">'+(o.tels[0]?esc(o.tels[0]):'<span class="hint">없음</span>')+'</td>')+
+        return '<tr'+g+'>'+(k ? '' : '<td class="sc" rowspan="'+n+'">'+chip(o)+'<small>'+(o.roles.length>1?'주·보조 겸임':o.role)+'</small></td><td rowspan="'+n+'" class="nw">'+(o.tels[0]?esc(o.tels[0]):'<span class="hint">없음</span>')+'</td>')+
           '<td>'+esc(c.school)+'</td><td>'+(c.field?'<span class="pill">'+esc(c.field)+'</span>':'')+'</td><td>'+esc(c.program)+(c.sigi?' <i>'+esc(c.sigi)+'</i>':'')+'</td><td>'+(c.role==='보조강사'?'보조':'주')+'</td><td class="nw">'+per(c)+'</td>'+
           (k ? '' : '<td rowspan="'+n+'"><span class="badge '+x.lv+'">'+(x.lv==='ok'?'구비 완료':x.lv==='err'?'미구비':'미등록')+'</span>'+(x.lv==='err'?'<small class="sub">'+esc(rd.t)+'</small>':'')+'</td><td rowspan="'+n+'">'+(x.sN ? '<span class="badge '+(x.sent?'sent':'part')+'">발송 '+x.sN+'/'+o.schools.length+'</span>' : '<span class="badge wait">미발송</span>')+'</td>')+'</tr>';
       }).join('');
@@ -3877,7 +3904,8 @@ function renderOps(){
     bind(); return;
   }
   var sinfo=sc.map(function(s){
-    var names=Object.keys(s.people), ready=names.map(lv), sN=names.filter(function(n){ return sentOf(s.school, n); }).length;
+    var ws={}; s.rows.forEach(function(r){ r.people.forEach(function(p){ var o=opsRowPerson(p.name, p.tel); ws[o ? o.key : p.name]={ name:p.name, person:profOfRow(p.name, p.tel) }; }); });
+    var names=Object.keys(ws).map(function(k){ return ws[k]; }), ready=names.map(function(w){ return lvP(w.person); }), sN=names.filter(function(w){ return sentOf(s.school, w.name); }).length;
     return { s:s, names:names, okN:ready.filter(function(x){return x==='ok';}).length, noN:ready.filter(function(x){return x==='no';}).length, errN:ready.filter(function(x){return x==='err';}).length, sN:sN, open:s.rows.some(function(r){ return (r.open||[]).length; }) };
   });
   var sm=function(x, f){ return f==='all' || (f==='no' && x.noN) || (f==='err' && x.errN) || (f==='unsent' && x.sN<x.names.length) || (f==='ready' && x.names.length && x.okN===x.names.length && x.sN<x.names.length) || (f==='open' && x.open); };
@@ -3945,19 +3973,19 @@ function markSent(school, names, on){
 // 강사 × 학교 짝 목록
 function statusPairs(){
   var out=[], seen={};
-  function push(name, school, role, classes){
+  function push(name, school, role, classes, prof){
     var k=sentKey(school, name); if(seen[k]) return; seen[k]=1;
-    var person=personBy(name), rd=readyOf(person), sn=sentOf(school, name);
+    var person=prof!==undefined ? prof : personBy(name), rd=readyOf(person), sn=sentOf(school, name);
     var miss = person ? missingDocs(person).map(missText).concat(fixDocs(person).map(function(f){ return fixName(f.k)+'(보완)'; })).concat(schoolsOf(person).length ? [] : ['배치 학교']) : [];
     var warn = person ? checks(person).filter(function(x){ return x.lv==='warn' && x.sec!=='imgs' && x.sec!=='pdf'; }).map(function(x){ return x.t.replace(/이 비어 있습니다.*|가 비어 있습니다.*/,''); }) : [];
     var st = sn ? 'sent' : rd.lv==='ok' ? 'ready' : rd.lv==='err' ? 'notready' : 'none';
     var terms={}; (classes||[]).forEach(function(r){ var t=termOfRow(r); if(t) terms[t]=1; });
     out.push({ name:name, school:school, role: (classes&&classes.length&&role) ? role : person ? person.role : role, classes:classes||[], person:person, rd:rd, sent:sn, miss:miss, warn:warn, st:st, terms:terms, out:isOutSchool(school, classes) });
   }
-  opsSchools().forEach(function(s){ s.rows.forEach(function(r){ r.people.forEach(function(p){ push(p.name, s.school, p.role, s.rows.filter(function(x){ return x.people.some(function(q){ return q.name===p.name; }); })); }); }); });
+  opsSchools().forEach(function(s){ s.rows.forEach(function(r){ r.people.forEach(function(p){ push(p.name, s.school, p.role, s.rows.filter(function(x){ return x.people.some(function(q){ return q.name===p.name; }); }), profOfRow(p.name, p.tel)); }); }); });
   /* 등록한 강사: 운영현황을 불러왔으면 지금 고른 기준(학기 · 학교/학교밖) 운영현황에 이름이 있는 강사 · 그 운영현황의 학교 · 기관만. 지난 학기 강사가 섞여 나오지 않게 */
   var curS=(typeof opsHasRows==='function' && opsHasRows()) ? opsSchoolSet() : null;
-  people.forEach(function(p){ var n=p.name.trim().replace(/\s/g,''); if(!n) return; if(curS && !opsPersonOf(n)) return; listSchools(p).forEach(function(sc){ if(curS && !curS[sc]) return; push(n, sc, p.role, []); }); });
+  people.forEach(function(p){ var n=p.name.trim().replace(/\s/g,''); if(!n) return; if(curS && !opsPersonOf(p)) return; listSchools(p).forEach(function(sc){ if(curS && !curS[sc]) return; push(n, sc, p.role, [], p); }); });
   /* 구비 완료·미발송은 그 학교·기관의 주강사·보조강사가 모두 구비했을 때만. 본인은 구비했지만 같은 곳의 다른 강사가 미구비·미등록이면 「구비·대기」 */
   var bad={}; out.forEach(function(x){ if(!x.sent && x.st!=='ready') bad[x.school]=(bad[x.school]||[]).concat(x.name+(x.role==='보조강사'?'(보조)':'')); });
   out.forEach(function(x){ if(x.st==='ready' && bad[x.school]){ x.st='hold'; x.holdBy=bad[x.school]; } });
@@ -4131,8 +4159,8 @@ function saveSchool(){
 function openOpsApply(){
   var pp=opsPeople();
   $('opsPick').innerHTML='<tr><th></th><th>강사</th><th>구분</th><th>배치 학교·기관</th><th>프로그램</th><th>상태</th></tr>'+pp.map(function(p,i){
-    var have=personBy(p.name);
-    return '<tr><td><input type="checkbox" data-op="'+i+'" '+(p.flagged?'':'checked')+'></td><td><b>'+esc(p.name)+'</b>'+(p.tels[0]?'<br><small>'+esc(p.tels[0])+'</small>':'')+'</td><td>'+p.role+(p.roles.length>1?'<br><small>주·보조 모두</small>':'')+'</td><td>'+esc(p.schools.join(', '))+'</td><td><small>'+esc(Ops.programText(p.classes))+'</small></td><td>'+(p.flagged?'<span class="flag">확인 필요</span>':have?'미입력 항목 보완':'<b style="color:var(--ok)">신규 등록</b>')+'</td></tr>';
+    var have=personFor(p);
+    return '<tr><td><input type="checkbox" data-op="'+i+'" '+(p.flagged?'':'checked')+'></td><td><b>'+esc(p.name)+'</b>'+dupTag(p)+(p.tels[0]?'<br><small>'+esc(p.tels[0])+'</small>':'')+'</td><td>'+p.role+(p.roles.length>1?'<br><small>주·보조 모두</small>':'')+'</td><td>'+esc(p.schools.join(', '))+'</td><td><small>'+esc(Ops.programText(p.classes))+'</small></td><td>'+(p.noTel?'<span class="flag">연락처 없음 · 등록 안 함</span>':p.flagged?'<span class="flag">확인 필요</span>':have?'미입력 항목 보완':'<b style="color:var(--ok)">신규 등록</b>')+'</td></tr>';
   }).join('');
   var upd=function(){ var n=$('opsPick').querySelectorAll('[data-op]:checked').length; $('opsPickCount').textContent=n+'/'+pp.length+'명 선택'; };
   each('[data-op]', function(c){ c.onchange=upd; }, $('opsPick'));
@@ -4157,7 +4185,7 @@ function applyOpsPerson(target, p, overwritePrograms){
 function doOpsApply(){
   var pp=opsPeople(), n=0, created=0;
   each('[data-op]:checked', function(c){
-    var p=pp[+c.dataset.op], t=personBy(p.name); if(!t){ t=blank(); created++; }
+    var p=pp[+c.dataset.op]; if(p.noTel) return; var t=personFor(p); if(!t){ t=blank(); created++; }
     applyOpsPerson(t, p, false); n++;
   }, $('opsPick'));
   $('opsDlg').classList.remove('on');
@@ -4165,7 +4193,7 @@ function doOpsApply(){
   toast('강사 '+n+'명에 기준정보를 넣었습니다 (새로 추가 '+created+'명)');
 }
 function renderMyOps(){
-  var p=opsPersonOf(cur.name), box=$('myOps');
+  var p=opsPersonOf(cur), box=$('myOps');
   box.hidden=!p; if(!p) return;
   $('myOpsCount').textContent=p.classes.length+'개 · '+p.role;
   $('myOpsList').innerHTML=p.classes.map(function(c){ return '<div class="cls2"><b>'+esc(c.school)+'</b>'+(c.field?'<span class="pill">'+esc(c.field)+'</span>':'')+esc(c.program)+'<span>'+c.role+(c.sigi?' · '+esc(c.sigi):'')+(c.start?' · '+Ops.period([c]):'')+(c.grade?' · '+esc(c.grade)+'학년':'')+'</span></div>'; }).join('');
@@ -4269,8 +4297,8 @@ function mailPeopleOf(school){
 function mailPeopleOfRaw(school){
   // 운영현황의 그 학교 강사 + 강사 목록에서 그 학교를 배치 학교로 넣은 사람
   var out=[], seen={}, os=opsSchools().filter(function(s){ return s.school===school; })[0];
-  function push(name, role, classes){ if(seen[name]) return; seen[name]=1; out.push({ name:name, role:role, classes:classes||[], person: personBy(name) }); }
-  if(os) os.rows.forEach(function(r){ r.people.forEach(function(p){ var op=opsPersonOf(p.name); push(p.name, p.role, op ? op.classes.filter(function(c){ return c.school===school; }) : []); }); });
+  function push(name, role, classes, prof){ if(seen[name]) return; seen[name]=1; out.push({ name:name, role:role, classes:classes||[], person: prof!==undefined ? prof : personBy(name) }); }
+  if(os) os.rows.forEach(function(r){ r.people.forEach(function(p){ var op=opsRowPerson(p.name, p.tel); push(p.name, p.role, op ? op.classes.filter(function(c){ return c.school===school; }) : [], profOfRow(p.name, p.tel)); }); });
   people.forEach(function(p){ if(listSchools(p).indexOf(school)>=0 && p.name.trim()) push(p.name.trim().replace(/\s/g,''), p.role, []); });
   /* 겸임: 운영현황에 그 학교 구분(주강사·보조강사)이 있으면 그것을 씀, 없으면 등록한 구분 */
   out.forEach(function(x){ if(x.person && !(os && x.classes.length)) x.role=x.person.role; });
@@ -4427,7 +4455,7 @@ function bindOpsMail(){
   $('opsDo').onclick=doOpsApply;
   var clearArm=false;
   $('btnOpsClear').onclick=function(){ if(!clearArm){ clearArm=true; toast('한 번 더 누르면 운영현황을 지웁니다 (강사 목록은 그대로)'); setTimeout(function(){ clearArm=false; },3000); return; } clearArm=false; ops={files:[],loadedAt:'',rows:[]}; opsChanged(); renderOps(); refresh(); };
-  $('btnMyOps').onclick=function(){ var p=opsPersonOf(cur.name); if(!p) return; var got=applyOpsPerson(cur, p, true); renderForm(); refresh(); renderMyOps(); toast(got.length?'채웠습니다: '+got.join(', '):'바꿀 것이 없습니다'); };
+  $('btnMyOps').onclick=function(){ var p=opsPersonOf(cur); if(!p) return; var got=applyOpsPerson(cur, p, true); renderForm(); refresh(); renderMyOps(); toast(got.length?'채웠습니다: '+got.join(', '):'바꿀 것이 없습니다'); };
   $('mSchool').onchange=function(){ mailSchool=$('mSchool').value; mailUserPick=true; renderMail(); };
   [['mName','name'],['mTel','tel'],['mMail','email']].forEach(function(x){ $(x[0]).addEventListener('input', function(){ var c=contacts[mailSchool]=contacts[mailSchool]||{}; c[x[1]]=$(x[0]).value.trim(); kvPut('contacts', contacts); renderMailPreview(); }); });
   [['sName','name'],['sTel','tel'],['sMail','email']].forEach(function(x){ $(x[0]).addEventListener('input', function(){ var o; if(docBiz==='anchor') o=mailCfg.sender=mailCfg.sender||{}; else { mailCfg.senders=mailCfg.senders||{}; o=mailCfg.senders[docBiz]=mailCfg.senders[docBiz]||{}; } o[x[1]]=$(x[0]).value.trim(); kvPut('mailCfg', mailCfg); renderMailPreview(); }); });
@@ -4507,7 +4535,7 @@ async function importFiles(list){
       setIf('address', r.address, '주소'); setIf('email', r.email, '이메일');
       [['edu','학력'],['career','경력'],['cert','자격']].forEach(function(x){ if(!emptyRows(r[x[0]]) && emptyRows(target[x[0]])){ target[x[0]]=r[x[0]]; got.push(x[1]); } }); normRowDates(target);
       // 배치 학교: 운영현황에 이 강사가 있으면 운영현황의 학교로 맞춘다(서류에 적힌 예전 학교명 대신)
-      var opP = opsLoaded() ? opsPersonOf(target.name || r.name) : null, schNote='';
+      var opP = opsLoaded() ? opsPersonOf(target.name ? target : r.name) : null, schNote='';
       if(opP && opP.schools.length){
         var before=schoolsOf(target), docSch=r.schools.filter(function(s){ return opP.schools.indexOf(s)<0; });
         var dropped=before.filter(function(s){ return opP.schools.indexOf(s)<0; });
@@ -5099,7 +5127,7 @@ async function loadOpsLinks(auto){
     kvPut('contacts', contacts);
     renderOps(); refresh(); schoolWarn(); if(page === 'cert') renderCert();
     $('gsLoadInfo').textContent = res.at+' 불러옴';
-    if(!auto || msgs.length) toast('구글 시트에서 운영현황을 불러왔습니다: '+on.join('·')+' 시트 · 수업 '+opsRows().length+'개 · 강사 '+opsPeople().length+'명'+(msgs.length ? ' · '+msgs.join(' · ') : ''));
+    if(!auto || msgs.length) toast('구글 시트에서 운영현황을 불러왔습니다: '+on.join('·')+' 시트 · 수업 '+opsRows().length+'개 · 강사 '+opsPeople().length+'명'+dupMsg()+(msgs.length ? ' · '+msgs.join(' · ') : ''));
   }catch(e){ console.error(e); $('gsLoadInfo').textContent = ''; toast('운영현황을 불러오지 못했습니다: '+(e.message||e)); }
   finally{ btn.disabled = !gasOn(); }
 }
