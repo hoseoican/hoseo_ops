@@ -360,7 +360,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.395';
+const APP_VER = '11.396';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -721,11 +721,13 @@ document.addEventListener('click', e => {
     if (a === 'pinreqok' || a === 'pinreqno') {
       stop(); const id = el.dataset.t, t = S.instructors.find(x => x.id === id), nm = t ? t.name : ((S.pinReqs || []).find(q => q.id === id) || {}).name || '';
       if (a === 'pinreqno' && !confirm(`${nm} 강사의 비밀번호 초기화 요청을 반려할까요?`)) return;
+      const qk = ((S.pinReqs || []).find(q => q.id === id) || {}).kind;
+      if (a === 'pinreqok' && !confirm(`${nm} 강사의 비밀번호를 초기화할까요?\n요청한 휴대폰으로 전화해 본인이 요청했는지 먼저 확인해 주세요.\n초기화하면 ${qk === 'iv' ? '「신청 확인」이나 로그인' : '로그인'} 때 처음 넣은 번호가 새 비밀번호가 됩니다.`)) return;
       el.disabled = true;
       (a === 'pinreqok' ? run('adminResetPin', ADMIN_KEY, id) : run('adminPinReqDismiss', ADMIN_KEY, id)).then(r => {
         S.pinReqs = (r && r.pinReqs) || (S.pinReqs || []).filter(q => q.id !== id);
         if (a === 'pinreqok' && t) { t.hasPin = false; if (SAVED && SAVED.inst) SAVED.inst[t.id] = JSON.stringify(t); }
-        render(); toast(a === 'pinreqok' ? `${nm} 강사 비밀번호를 초기화했습니다. 다음 로그인 때 새로 정합니다` : `${nm} 강사의 초기화 요청을 반려했습니다`);
+        render(); toast(a === 'pinreqok' ? `${nm} 강사 비밀번호를 초기화했습니다. ${qk === 'iv' ? '「신청 확인」이나 로그인' : '다음 로그인'} 때 새로 정합니다` : `${nm} 강사의 초기화 요청을 반려했습니다`);
       }).catch(err => { el.disabled = false; toast(errMsg(err)); });
       return;
     }

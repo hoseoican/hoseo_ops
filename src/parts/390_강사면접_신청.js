@@ -79,7 +79,7 @@ function ivTForm(){ const P=ivpS(), ivOpenR=x=>x.applyOpen!==false; if(ivTOn()&&
      <label class="ivradio"><input type="radio" name="ivmode" data-ivmode="slot" ${mode==='slot'?'checked':''}><span><b>호서대 대면 면접으로 신청할게요</b><span class="small muted">아래 일정표에서 시간을 고릅니다${r.place?` · 장소 ${esc(r.place)}`:''}</span></span></label>`:''}
    ${mode==='slot'&&f.region?`<div><b>면접 시간</b> <span class="small muted">한 칸에 한 명 · 면접 ${IV_LEN}분</span>${ivSlotPick(r,P.slot||'','ivpslot')}</div>`:!f.region?'<div class="small muted">지역을 고르면 면접 시간을 고를 수 있습니다.</div>':''}
    ${t?'':`<div class="ivgrid"><label class="f">비밀번호 (숫자 6~12자리)<input id="ivp-pin" type="password" inputmode="numeric" maxlength="12" autocomplete="new-password" value="${esc(IVPIN.a)}"></label><label class="f">비밀번호 확인<input id="ivp-pin2" type="password" inputmode="numeric" maxlength="12" autocomplete="new-password" value="${esc(IVPIN.b)}"></label></div>
-    <div class="small muted">같은 화면 「신청 확인」에서 이 비밀번호로 신청 내용을 보고, 참석 확정 · 일정 변경 · 취소를 합니다.</div>
+    <div class="small muted">같은 화면 「신청 확인」에서 이 비밀번호로 신청 내용을 보고, 참석 확정 · 일정 변경 · 취소를 합니다. 선발되면 강사 포털 로그인에도 이 비밀번호를 그대로 씁니다.</div>
     <details class="ivagree"><summary>개인정보 수집 · 이용 안내</summary><dl class="kv small"><dt>수집 목적</dt><dd>강사 면접 일정 안내 · 진행, 선발 시 강사 명단 등록</dd><dt>수집 항목</dt><dd>이름, 휴대폰 번호, 이메일, 활동 지역, 희망 분야, 교육 경력</dd><dt>보유 기간</dt><dd>면접 종료 후 1년 (선발 시 강사 명단 등록 기간)</dd></dl></details>
     <label class="ivradio"><input type="checkbox" data-ivp="agree" ${f.agree?'checked':''}><span>개인정보 수집 · 이용에 동의합니다</span></label>`}
    <div class="row" style="gap:6px"><button class="btn pri" data-act="ivpsend">${mode==='local'?'사전 등록하기':P.slot?`${esc(ivSlotLab(P.slot))} 면접 신청하기`:'면접 신청하기'}</button></div></div>`; }
@@ -87,7 +87,10 @@ function ivTForm(){ const P=ivpS(), ivOpenR=x=>x.applyOpen!==false; if(ivTOn()&&
 function ivLookBox(){ const L=ivpS().look;
   return `<details class="panel ivlook" ${S.ui.ivLookOpen?'open':''}><summary><b>이미 신청했어요 · 신청 확인</b> <span class="small muted">등록 내용 수정 · 면접 신청 · 참석 확정 · 일정 변경 · 취소</span></summary>
    <div class="ivgrid" style="margin-top:8px"><label class="f">이름<input id="ivl-name" value="${esc(L.name||'')}"></label><label class="f">휴대폰<input id="ivl-phone" value="${esc(L.phone||'')}" inputmode="tel"></label><label class="f">비밀번호<input id="ivl-pin" type="password" inputmode="numeric" maxlength="12"></label></div>
-   <div class="row" style="gap:6px;margin-top:6px"><button class="btn" data-act="ivlook">신청 확인</button></div></details>`; }
+   <div class="row" style="gap:6px;margin-top:6px"><button class="btn" data-act="ivlook">신청 확인</button><button class="btn" data-act="ivpinreq">비밀번호 초기화 요청</button></div>${ivPinReqNote()}
+   <div class="small muted" style="margin-top:6px">비밀번호를 잊었다면 이름 · 휴대폰을 넣고 「비밀번호 초기화 요청」을 누르세요.</div></details>`; }
+/* 신규 강사 비밀번호 초기화 요청(2026.12.15-1 서버): 강사 로그인 화면과 같은 teacherPinReq · 같은 관리자 목록 */
+const ivPinReqNote = () => { const q=S.ui.ivPinReqOk; if(!q) return ''; return `<div class="notice stack" style="gap:4px;margin-top:10px"><b>${q.already?'이미 비밀번호 초기화 요청이 접수되어 있습니다':'비밀번호 초기화 요청을 접수했습니다'}</b><span class="small">담당자가 확인하고 초기화하면, 같은 이름 · 휴대폰으로 「신청 확인」을 눌러 앞으로 쓸 새 비밀번호를 넣어 주세요. 처음 넣은 번호가 새 비밀번호가 됩니다. 업무 시간(평일 9시~18시) 외에는 처리가 늦어질 수 있습니다.</span></div>`; };
 /* 신규 강사 등록 화면 머리: 선발 절차 3단계 + 지금 면접 회차 상황 */
 function ivNewHead(){ const P=ivpS(), ld=!(S.ivPub||{}).loaded, R=ld?[]:ivTRounds().filter(r=>r.applyOpen!==false), cur=P.done?2:1;
   const ST=[['신규 강사 등록 신청','강사 정보 입력'],['면접 시간 선택 · 면접',R.length?'제출 뒤 바로<br>면접 시간 선택':'면접 회차 개설 시<br>문자로 안내'],['강사 등록 완료','로그인 후<br>수업 배치 신청']];
@@ -142,7 +145,11 @@ function ivTAct(a,el){ const U=S.ui, P=ivpS();
       if(ivTOn()&&typeof window.ivTCall==='function'){ window.ivTCall('teacherIvApply',x.info).then(()=>{ done(); const a=(S.iv&&S.iv.apps||[]).find(z=>z.rid===x.info.rid&&z.status!=='cancel'); P.done=a||null; if(a) P.slot=''; render(); }); return; }
       ivCall('ivApply',x.info).then(d=>{ done(); P.done=d.app; P.slot=''; S.ivPub={rounds:d.rounds||[],loaded:true}; S.ivMine={apps:[d.app],rounds:d.rounds||[],cred:{name:x.info.name,phone:x.info.phone,pin:x.info.pin}}; IVPIN.a=IVPIN.b=''; render(); toast(d.app.mode==='local'?'사전 등록이 완료되었습니다':'접수 완료되었습니다'); window.scrollTo({top:0,behavior:'smooth'}); }).catch(e=>{ done(); el.disabled=false; el.classList.remove('busy'); el.textContent=lab; toast(ivErr(e)); }); return; }
     case 'ivlook': { const n=(document.getElementById('ivl-name')||{}).value||'', p=(document.getElementById('ivl-phone')||{}).value||'', pin=(document.getElementById('ivl-pin')||{}).value||''; P.look={name:n,phone:p};
-      ivCall('ivMine',n.trim(),p,pin).then(d=>{ S.ivMine={apps:d.apps||[],rounds:d.rounds||[],cred:{name:n.trim(),phone:p,pin}}; render(); }).catch(e=>toast(ivErr(e))); return; }
+      ivCall('ivMine',n.trim(),p,pin).then(d=>{ S.ivMine={apps:d.apps||[],rounds:d.rounds||[],cred:{name:n.trim(),phone:p,pin}}; if(d&&d.newPin){ S.ui.ivPinReqOk=null; toast('새 비밀번호를 정했습니다. 앞으로 신청 확인과 강사 로그인에 이 번호를 씁니다'); } render(); }).catch(e=>toast(ivErr(e))); return; }
+    case 'ivpinreq': { const n=((document.getElementById('ivl-name')||{}).value||'').trim(), p=((document.getElementById('ivl-phone')||{}).value||'').trim(); P.look={name:n,phone:p};
+      if(!n||p.replace(/[^0-9]/g,'').length<10){ toast('이름과 휴대폰 번호를 먼저 넣어 주세요'); return; }
+      el.disabled=true; el.textContent='요청 보내는 중…';
+      ivCall('teacherPinReq',n,p).then(r=>{ S.ui.ivPinReqOk={already:!!(r&&r.already)}; render(); toast(r&&r.already?'이미 초기화 요청이 접수되어 있습니다':'비밀번호 초기화 요청을 접수했습니다'); }).catch(e=>{ el.disabled=false; el.textContent='비밀번호 초기화 요청'; toast(ivErr(e)); }); return; }
     case 'ivchg': U.ivChg=el.dataset.v; U.ivChgSlot=''; return true;
     case 'ivchgx': U.ivChg=''; U.ivChgSlot=''; return true;
     case 'ivcslot': U.ivChgSlot=U.ivChgSlot===el.dataset.v?'':el.dataset.v; return true;
