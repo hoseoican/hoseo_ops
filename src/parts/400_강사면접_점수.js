@@ -22,12 +22,13 @@ function ivScOpenManual(t){ const F=ivForms()[0]; S.ui.ivSc={mode:'manual',tid:t
 function ivScoreModal(){ const D=S.ui.ivSc; if(!D||D.inline) return ''; return `<div class="cs-modal" role="dialog" aria-modal="true" aria-label="면접 심사표"><div class="cs-mbox stack ivscm">${ivSheetHtml(D,false)}</div></div>`; }
 function ivSheetHtml(D,inline){ const F=ivForms().find(f=>f.id===D.fid)||ivFormOf(null), max=ivFormMax(F), tot=D.items.reduce((n,v)=>n+(+v||0),0), left=D.items.filter(v=>v===''||v==null).length;
   let who='', others='';
-  if(D.mode==='app'){ const a=ivFind(D.aid)||{}, v=ivAppAvg(a), O=Object.values(a.scores||{}); who=`<b>${esc(a.name||'')}</b> <span class="small muted">${esc(ivSlotLab(a.slot))}</span>`;
+  if(D.mode==='app'&&S.ui.role==='judge'){ const a=ivFind(D.aid)||{}; who=`<b>${esc(a.name||'')}</b> <span class="small muted">${esc(ivSlotLab(a.slot))}</span>`; }
+  else if(D.mode==='app'){ const a=ivFind(D.aid)||{}, v=ivAppAvg(a), O=Object.values(a.scores||{}); who=`<b>${esc(a.name||'')}</b> <span class="small muted">${esc(ivSlotLab(a.slot))}</span>`;
     others=`<div class="ivjr">${inline?'':`<label class="f" style="max-width:160px">심사위원 이름<input data-ivsc="judge" value="${esc(D.judge||'')}" placeholder="이름"></label><label class="f" style="max-width:140px">직위<input data-ivsc="pos" value="${esc(D.pos||'')}" placeholder="예: 연구교수"></label>`}<div class="small">${O.length?`입력한 심사위원 ${O.length}명: ${O.map(x=>`<span class="ivjs ${x.by===D.judge?'b':''}">${esc(ivJLab(x))} ${esc(x.total)}점<button class="ivjx" data-act="ivscdel" data-v="${esc(x.by)}" title="${esc(x.by)} 점수 지우기" aria-label="${esc(x.by)} 점수 지우기">지우기</button></span>`).join(' ')} → <b>평균 ${v.avg}점</b>`:'아직 입력한 심사위원이 없습니다'} <button class="lnk" data-act="ivscre">새로 고침</button></div></div>${inline?'':`<div class="small muted">면접관이 각자 자기 기기에서 같은 신청자의 심사표를 열고 자기 이름으로 저장하면, 점수는 심사위원별로 따로 쌓이고 평균이 면접 점수가 됩니다.</div>`}`; }
   else { const t=S.instructors.find(x=>x.id===D.tid)||{}; who=`<b>${esc(t.name||'')}</b> <span class="small muted">기존 강사 면접 점수 직접 입력</span>`; }
   /* 11.408 심사표 모양: 점수 칸을 모든 문항에서 같은 열에(10 · 7 · 5 · 3 · 1), 고른 칸은 채움, 질문 예시는 접음, 이름 · 진행 · 합계 · 저장은 위에 고정 */
   const IT=F.items||[], sig=x=>(x.lv||[]).map(l=>l[0]).join(','), same=IT.length&&IT.every(x=>sig(x)===sig(IT[0])), nc=Math.max(1,...IT.map(x=>(x.lv||[]).length)), U=S.ui, qa=!!U.ivQAll;
-  const cols=`grid-template-columns:repeat(${nc},var(--sx-w))`, done=IT.length-left, nx=inline&&D.mode==='app'?(()=>{ const L=ivJList(), k=L.findIndex(y=>y.id===D.aid), jd=String(D.judge||'').trim(); return k<0?null:(L.slice(k+1).find(y=>!(y.scores||{})[jd])||L[k+1]||null); })():null;
+  const cols=`grid-template-columns:repeat(${nc},var(--sx-w))`, done=IT.length-left, nx=inline&&D.mode==='app'?S.ui.role==='judge'?jgNext(D):(()=>{ const L=ivJList(), k=L.findIndex(y=>y.id===D.aid), jd=String(D.judge||'').trim(); return k<0?null:(L.slice(k+1).find(y=>!(y.scores||{})[jd])||L[k+1]||null); })():null;
   const cell=(l,i)=>{ const on=String(D.items[i])===String(l[0]), first=D.items[i]===''||D.items[i]==null?String(l[0])===String((IT[i].lv||[])[0]&&IT[i].lv[0][0]):on;
     return `<button type="button" class="sx-c" role="radio" aria-checked="${on}" tabindex="${first?0:-1}" data-act="ivlv" data-i="${i}" data-p="${esc(l[0])}" title="${esc(l[0]+'점 · '+(l[1]||''))}"><b>${esc(l[0])}</b><span>${esc(l[1]||'')}</span></button>`; };
   const item=(x,i)=>{ const todo=D.items[i]===''||D.items[i]==null; return `<div class="sx-it${todo?' todo':''}" id="sx-it${i}"><div class="sx-l"><b id="sx-l${i}">${esc(x.no||'')} ${esc(x.t||'')}</b>${x.d?`<small>${esc(x.d)}</small>`:''}${(x.qs||[]).length?`<details class="sx-q" ${qa?'open':''}><summary>질문 예시 ${x.qs.length}개</summary><p>${x.qs.map(esc).join('<br>')}</p></details>`:''}</div>
@@ -47,11 +48,11 @@ function ivJDays(){ const L=ivAll('app').filter(a=>a.slot&&a.mode!=='local'&&IV_
 function ivJDay(){ const D=ivJDays(), t=grToday(); let d=S.ui.ivJD; if(!D.includes(d)) d=D.includes(t)?t:(D.find(x=>x>=t)||D[D.length-1]||''); return d; }
 function ivJList(){ const d=ivJDay(); return ivAll('app').filter(a=>a.slot&&a.slot.slice(0,10)===d&&a.mode!=='local'&&IV_JST.includes(a.status)&&ivCanScore(ivFind(a.rid))).sort((a,b)=>a.slot.localeCompare(b.slot)); }
 function ivJudgeView(){ const U=S.ui, Ds=ivJDays(), d=ivJDay(), L=ivJList(), jn=ivJudge(), jp=ivJudgePos();
-  if(!Ds.length) return `<div class="panel muted">평가할 면접이 없습니다. 신청자가 「일정 확인」과 「참석합니다」를 거치면 면접일에 여기 나옵니다.</div>`;
+  if(!Ds.length) return jlPanel()+`<div class="panel muted">평가할 면접이 없습니다. 신청자가 「일정 확인」과 「참석합니다」를 거치면 면접일에 여기 나옵니다.</div>`;
   let a=L.find(x=>x.id===U.ivJA)||L.find(x=>!(x.scores||{})[jn])||L[0];
   if(a&&(!U.ivSc||!U.ivSc.inline||U.ivSc.aid!==a.id)){ ivScOpenApp(a); U.ivSc.inline=true; U.ivJA=a.id; }
   const mine=L.filter(x=>(x.scores||{})[jn]).length, st=x=>({sent:'응답 대기',noshow:'불참'})[x.status]||'';
-  return `<div class="ivjg">
+  return `${jlPanel()}<div class="ivjg">
    <div class="panel stack ivjl"><div class="ivgrid" style="grid-template-columns:1fr 1fr"><label class="f">면접관 이름<input data-ivj="name" value="${esc(jn)}" placeholder="이름"></label><label class="f">직위<input data-ivj="pos" value="${esc(jp)}" placeholder="예: 연구교수"></label></div>
     <div class="small muted">이 기기에서 저장하는 점수는 이 이름 · 직위로 들어갑니다.</div>
     <div><div class="small muted" style="margin-bottom:4px">면접일</div><div class="ivdcs">${Ds.map(x=>`<button class="ivdc ${x===d?'on':''}" data-act="ivjd" data-v="${esc(x)}"><b>${esc(ivDayLab(x).replace(/\(.\)/,''))}</b><i>${DOWS[dowOf(x)]}${x===grToday()?' · 오늘':''}</i></button>`).join('')}</div></div>
