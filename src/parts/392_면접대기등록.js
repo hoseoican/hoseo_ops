@@ -567,7 +567,7 @@ function ivqAdmAct(a,el){ const U=S.ui;
     case 'ivqtplsave': case 'ivqtpldef': { const sk=ivqSkNow(), D=ivDB(), c=(D.list||[]).find(o=>o.kind==='cfg')||{kind:'cfg',id:'ivcfg',org:MY_ORG}; const v=a==='ivqtpldef'?'':((document.getElementById('ivq-sms')||{}).value||'');
       if(a==='ivqtpldef'&&!confirm(`${IVQ_SK[sk][0]} 문구를 기본 문구로 되돌릴까요?`)) return false; if(a==='ivqtplsave') toast('문구를 저장하는 중…'); ivPut([{...c,[IVQ_SK[sk][1]]:v}],a==='ivqtpldef'?'기본 문구로 되돌렸습니다':'문구를 저장했습니다'); U.ivqTplOn=a!=='ivqtpldef'; return true; }
     case 'ivqsk': U.ivqSk=el.dataset.v; return true;
-    case 'ivqmenu': U.ivqMenu=U.ivqMenu===el.dataset.v?'':el.dataset.v; return true;
+    case 'ivqmenu': U.ivqMenu=U.ivqMenu===el.dataset.v?'':el.dataset.v; setTimeout(ivqMenuPlace,0); return true;
     case 'ivqtxt1': { const x=ivFind(el.dataset.v), k=el.dataset.k, r=ivqCurR(); U.ivqMenu=''; if(!x) return true; const j=ivqSmsJob(x,k,r); if(!j.job){ toast(j.why); return true; }
       smsBrSend([j.job],`${IVQ_SK[k][0]} · ${x.name}`); ivPatch([{id:x.id,set:ivqSmsMarkSet(x,k,r)}]); return true; }
     case 'ivqsupo': { const x=ivFind(el.dataset.v); if(!x||!ivqSupCan(x)) return; const cur=ivqSupSt(x)==='req'?x.sup:null; U.ivqSup={id:x.id,items:cur?[...(cur.items||[])]:[],why:cur?cur.why||'':'',sms:!!mobileOf(x.phone)}; return true; }
@@ -594,3 +594,11 @@ document.addEventListener('change',e=>{ const t=e.target; if(!t||!t.dataset) ret
   if(t.dataset.ivqf){ S.ui.ivqf={...(S.ui.ivqf||{}),[t.dataset.ivqf]:t.value}; render(); }
   else if(t.id==='ivq-rid'){ S.ui.ivqRid=t.value; render(); }
   else if(t.id==='ivq-tplk'){ S.ui.ivqSk=t.value; render(); } });
+
+/* 줄마다 「문자」 메뉴: 표 상자(스크롤 · 높이 제한) 안에서 잘리지 않게 화면 기준(fixed)으로 단추 바로 아래, 아래 공간이 모자라면 위로 (11.411) */
+function ivqMenuPlace(){ const m=document.querySelector('.ivqmenu'); if(!m) return; const b=m.parentNode&&m.parentNode.querySelector('[data-act="ivqmenu"]'); if(!b) return;
+  const z=document.body.currentCSSZoom||parseFloat(getComputedStyle(document.body).zoom)||1, r=b.getBoundingClientRect(), vw=window.innerWidth/z, vh=window.innerHeight/z;
+  m.style.position='fixed'; m.style.right=Math.max(8,vw-r.right/z)+'px'; m.style.left='auto'; const h=m.offsetHeight, below=r.bottom/z+4;
+  m.style.top=(below+h<=vh-8?below:Math.max(8,r.top/z-4-h))+'px'; m.style.maxHeight=(vh-16)+'px'; m.style.overflowY='auto'; }
+document.addEventListener('scroll',()=>{ if(document.querySelector('.ivqmenu')) ivqMenuPlace(); },true);
+window.addEventListener('resize',()=>{ if(document.querySelector('.ivqmenu')) ivqMenuPlace(); });
