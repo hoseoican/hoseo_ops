@@ -5,7 +5,7 @@
  * app {rid, slot '날짜 시각', name, phone, email, region, mode slot(시간 선택)·local(지역 연수 때 면접), field, years, tid 기존 강사, status, at, sent, re, n, ack, note}
  * 면접 10분 + 교대 · 점수 정리 5분 = 15분 칸, 한 칸에 1명. 호서대 계정은 모든 대학 기록, 대학 계정은 자기 대학 기록만 */
 const IV_STEP = 15, IV_LEN = 10;
-const IV_ST = [['applied','접수','g'],['sent','일정 확인 · 강사 응답 대기','w'],['ok','참석 확정','ok'],['chg','변경 요청','bad'],['wait','지역 면접 대기','g'],['pool','면접 대기','g'],['done','면접 완료','p'],['noshow','불참','bad'],['cancel','취소','g'],['pass','합격','ok'],['hold','보류','w'],['fail','불합격','bad']];
+const IV_ST = [['applied','접수','g'],['sent','일정 확인 · 강사 응답 대기','w'],['ok','참석 확정','ok'],['chg','변경 요청','bad'],['wait','지역 면접 대기','g'],['pool','면접 대기','g'],['done','면접 완료','p'],['noshow','불참','bad'],['cancel','취소','g'],['pass','합격','ok'],['hold','보류','w'],['fail','불합격','bad'],['kept','기존 점수로 등록 완료','ok']];
 const ivSt = k => IV_ST.find(x=>x[0]===k)||IV_ST[0];
 const IV_FORM_DEF = () => ({kind:'form',id:'ivf-anchor',name:'충남 앵커늘봄 강사 선발 심사표',items:[
   {no:'①',t:'기본 자격',d:'관련 전공 또는 자격 보유',lv:[[10,'전공 및 자격증 모두 보유'],[7,'전공 또는 자격증 중 하나 보유'],[5,'유관 분야 경력 있음'],[3,'관련성 낮은 전공/자격'],[1,'무관']],qs:['해당 분야와 관련된 전공이나 자격증을 보유하고 계신가요?','(주활동 분야가 전공과 다를 경우) 이를 보완하기 위해 어떻게 역량을 개발해오셨는지 말씀해 주시겠어요?']},
@@ -52,9 +52,9 @@ const ivPatchOn = () => srvAtLeast(IV_SRV_PATCH);
    → 새 서버에는 keepRes 를 알려, 이 저장이 그 칸을 화면의 예전 값으로 되돌리지 않게 함 */
 function ivPut(recs,msg){ recs=[].concat(recs); const D=ivDB(), sv=D.sv||(D.sv={}), on=ivPatchOn();
   recs.forEach(o=>{ o.upd=now(); const i=D.list.findIndex(x=>x.id===o.id); if(i>=0) D.list[i]=o; else D.list.push(o); });
-  if(!kitOnGas()){ if(msg) toast(msg); return Promise.resolve(); }
+  if(!kitOnGas()){ if(msg) toast(msg); return Promise.resolve(true); }
   return run('adminIvPut',ADMIN_KEY,on?recs.map(o=>({...o,_base:sv[o.id]||''})):recs,{keepRes:on}).then(d=>{ if(d&&d.at){ const v=ivDB().sv||(ivDB().sv={}); recs.forEach(o=>{ v[o.id]=d.at; }); }
-    if(d&&d.moved&&d.moved.length){ msg=''; toast('그사이 강사가 신청 내용을 바꿨습니다. 최신 자료로 다시 불러오니, 방금 한 처리를 확인해 주세요'); ivLoad(true); } if(d&&d.insts&&d.insts.length&&typeof ivMergeInsts==='function'){ ivMergeInsts(d.insts); toast(`강사 명단에 반영했습니다: ${d.insts.map(t=>t.name).join(', ')}`); } (d&&d.tids||[]).forEach(([id,tid])=>{ const o=ivFind(id); if(o&&tid) o.tid=tid; }); if(msg&&!(d&&d.insts&&d.insts.length)) toast(msg); bgRender(); }).catch(e=>{ toast('저장하지 못했습니다: '+(typeof errMsg==='function'?errMsg(e):e)); ivLoad(true); }); }
+    if(d&&d.moved&&d.moved.length){ msg=''; toast('그사이 강사가 신청 내용을 바꿨습니다. 최신 자료로 다시 불러오니, 방금 한 처리를 확인해 주세요'); ivLoad(true); } if(d&&d.insts&&d.insts.length&&typeof ivMergeInsts==='function'){ ivMergeInsts(d.insts); toast(`강사 명단에 반영했습니다: ${d.insts.map(t=>t.name).join(', ')}`); } (d&&d.tids||[]).forEach(([id,tid])=>{ const o=ivFind(id); if(o&&tid) o.tid=tid; }); if(msg&&!(d&&d.insts&&d.insts.length)) toast(msg); bgRender(); return !(d&&d.moved&&d.moved.length); }).catch(e=>{ toast('저장하지 못했습니다: '+(typeof errMsg==='function'?errMsg(e):e)); ivLoad(true); return false; }); }
 /* 이력서 확인 쪽 칸만 고침: list=[{id, set:{칸: 값 | null(지움)}}]. 기록 전체를 보내지 않으므로, 화면이 예전 자료여도
    강사가 그사이 고른 면접 시간 · 고친 이력서나 다른 담당자가 한 일을 덮어쓰지 않음. 서버가 고친 뒤의 기록을 돌려주어 화면도 최신이 됨.
    예전 서버(adminIvPatch 없음) · 미리보기에서는 기록 전체 저장(ivPut)으로 */
@@ -315,7 +315,7 @@ function ivAppView(){ const U=S.ui, R=ivRounds(), pool=ivRegAll(), B=ivListBase(
     :r?`<div class="small muted">${esc(r.place||'')} · 신청 ${esc(r.from?md(r.from):'-')} ~ ${esc(r.to?md(r.to):'-')} · <span class="ivp ${ivState(r)[1]}">${ivState(r)[0]}</span></div>`:'';
   const top=hasR?`<div class="row between" style="gap:8px;flex-wrap:wrap">${sel}${info}${fresh}</div>`:`<div class="row between" style="gap:8px;flex-wrap:wrap"><div class="small muted">열린 면접 회차가 없습니다. 3~6단계는 「회차 · 일정표」에서 회차를 열면 보입니다.</div>${fresh}</div>`;
   const flow=ivFlowBar(all,fk,pf?`<input id="ivq-q" value="${esc(U.ivqQ||'')}" placeholder="이름 · 휴대폰 · 소속 찾기…" aria-label="신규 등록자 찾기" style="margin-left:auto;min-width:200px">`:`<input id="iv-q" value="${esc(U.ivQ||'')}" placeholder="이름 · 휴대폰 · 지역 찾기…" aria-label="신청자 찾기" style="margin-left:auto;min-width:200px">`,hasR,B);
-  return `<div class="panel stack">${top}${ivLostBox()}${flow}${pf?ivqView(pf):ivRoundList(B)}${ivqSupDlg()}</div>`; }   /* 보완 요청 창은 두 목록(등록자 · 회차 신청자) 어디서 눌러도 뜨게 여기서 한 번 */
+  return `<div class="panel stack">${top}${ivLostBox()}${flow}${pf?ivqView(pf):ivRoundList(B)}${ivqSupDlg()}${ivqKeepDlg()}</div>`; }   /* 보완 요청 창은 두 목록(등록자 · 회차 신청자) 어디서 눌러도 뜨게 여기서 한 번 */
 /* 회차 신청자 줄을 펼치면: 이력서가 있으면(자기 기록 · 같은 사람의 신규 등록) 이력서 · 등록 확인 · 보완 요청, 기존 강사는 강사 명단 정보, 둘 다 아니면 이력서 미등록 안내 */
 function ivRDetail(a){ return ivDupBox(a)+ivRDetail0(a); }
 function ivRDetail0(a){ const p=ivqCvRec(a); if(p) return ivqDetail(p);
@@ -380,7 +380,7 @@ function ivActBar(P,sendable,on){ const U=S.ui, cv=ivCvOn()?P.filter(ivCvNeed).l
 const ivNoSel = (what,cond) => toast(`${what} 대상이 없습니다. 표 왼쪽 칸에서 ${cond} 먼저 골라 주세요.`);
 function ivRoundList(B){ if(ivCvOn()) setTimeout(ivPreSync,0); const U=S.ui, r=B.r, all=B.all, on=B.on, cs=on?9:8, rOf=a=>ivFind(a.rid)||r;
   const L=ivListL(B), sel=U.ivSel||{}, P=L.filter(a=>sel[a.id]), sendable=P.filter(ivSendOk), RC=CF_REG.ivr, th=(k,l,sk)=>ivTh('ivr',U.ivSo,k,l,RC.cols,sk);
-  const stSel=a=>`<select class="ivr-st" data-ivst="${esc(a.id)}" aria-label="${esc(a.name)} 상태">${IV_ST.map(s=>`<option value="${s[0]}" ${s[0]===a.status?'selected':''}>${s[1]}</option>`).join('')}</select>`;
+  const stSel=a=>`<select class="ivr-st" data-ivst="${esc(a.id)}" aria-label="${esc(a.name)} 상태">${IV_ST.filter(s=>s[0]!=='kept'||s[0]===a.status).map(s=>`<option value="${s[0]}" ${s[0]===a.status?'selected':''}>${s[1]}</option>`).join('')}</select>`;
   return `<div class="stack">
    ${ivActBar(P,sendable,on)}
    ${U.ivTpl&&!on?`<div class="ivtpl"><textarea id="iv-sms" rows="7">${esc(ivSmsTpl(r))}</textarea><div class="small muted">넣을 수 있는 말: {이름} {일시} {장소} {주소} {회차} {대학} {접속주소} {담당자} {담당자전화}</div><div class="row" style="gap:6px"><button class="btn sm pri" data-act="ivtplsave">문구 저장</button><button class="btn sm" data-act="ivtpldef">기본 문구로</button></div><div class="ivpv">${esc(L[0]?ivSmsText(L[0],r):ivSmsText({name:'김하늘',slot:''},r))}</div></div>`:''}
