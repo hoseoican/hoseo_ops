@@ -616,7 +616,7 @@ document.addEventListener('click',async e=>{
     case 'tlogin': { const g=tLoginRead(); if(g.err){ toast(g.err); return; }
       const hit=S.instructors.find(t=>digits(t.phone)===digits(g.phone));
       if(hit&&nname(hit.name)!==nname(g.name)){ toast('연락처는 명단에 있지만 이름이 다릅니다. 다시 확인해 주세요'); return; }
-      if(!hit){ if(tRoleA()){ S.ui.tSignup={name:g.name,phone:g.phone,jobFields:[]}; toast('명단에 없어 보조강사 가입 화면으로 넘어갑니다'); break; } S.ui.tDenied={name:g.name,phone:g.phone}; break; }
+      if(!hit){ if(tRoleA()){ S.ui.tSignup={name:g.name,phone:g.phone,jobFields:[]}; toast('명단에 없어 보조강사 가입 화면으로 넘어갑니다'); break; } tRegTry(g.name,g.phone,g.pin).then(ok=>{ if(ok) return; S.ui.tDenied={name:g.name,phone:g.phone}; render(); }); return; }
       if(hit.asstOnly&&!tRoleA()){ S.ui.tDenied={name:g.name,phone:g.phone,asstOnly:true}; break; }
       if(!hit.pin){ S.ui.tPinSetup={name:g.name,phone:g.phone,pin:g.pin,tname:hit.name,id:hit.id}; break; }
       if(hit.pin!==g.pin){ toast('비밀번호가 맞지 않습니다'); return; }
@@ -988,6 +988,8 @@ window.addEventListener('hashchange',render);
 const curHash=()=>{ try{ return window.location['hash']||'#'; }catch(e){ return '#'; } };
 function subNavPush(next){ try{ const h=curHash(), cur={csTab:S.ui.csTab||'',setTab:S.ui.setTab||'',view:route()}; const st=history.state||{}; if(!st.sub) history.replaceState({...st,sub:1,h,...cur},'',h); history.pushState({sub:1,h,...cur,...next},'',h); }catch(e){} }
 window.addEventListener('popstate',e=>{ const st=e.state; if(!st||!st.sub||st.h!==curHash()) return; if(st.view&&st.view!==route()) goView(st.view); if(st.csTab!=null) S.ui.csTab=st.csTab||S.ui.csTab; if(st.setTab) S.ui.setTab=st.setTab; render(); window.scrollTo({top:0}); });
+/* 강사 로그인 비밀번호 오류 안내(11.419): 다시 입력하기 시작하면 지움 */
+document.addEventListener('input',e=>{ if(!S.ui.tlErr||!e.target||!/^tl-(name|phone|pin)$/.test(e.target.id)) return; S.ui.tlErr=null; const x=document.getElementById('tl-err'); if(x) x.remove(); const p=document.getElementById('tl-pin'); if(p){ p.removeAttribute('aria-invalid'); p.removeAttribute('aria-describedby'); } });
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target&&/^tl-(name|phone|pin|pin2)$/.test(e.target.id)&&!e.isComposing){ e.preventDefault(); const b=document.querySelector(e.target.id==='tl-pin2'?'[data-act=tpinset]':'[data-act=tlogin]'); if(b) b.click(); return; }
   if(e.key==='Escape'&&document.querySelector('.ov')){ S.ui.rLayer=null; S.ui.jLayer=null; S.ui.drawer=''; S.ui.tDetail=''; S.ui.tCompare=false; document.getElementById('layer').innerHTML=''; save(); } });
 

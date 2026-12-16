@@ -53,7 +53,8 @@ POST = r'''
   /* 로그인한 강사(시험 12): localStorage('__tsess') 의 강사 기록을 그 세션으로 봄. 강사 화면 자료는 면접 부분(iv)만 */
   teacherSession_=function(){ var t=JSON.parse(localStorage.getItem('__tsess')||'null'); if(!t) throw new Error('로그인이 만료되었습니다.'); return t; };
   teacherPayload_=function(t){ return { me:t, iv:ivTeacherPart_(t) }; };
-  var out={}, OK=/^(iv[A-Z]|adminIv|teacherIv|bizContacts$)/;
+  getSettings_=function(){ return { recruitLink:'', ops:{} }; };   /* 강사 로그인(명단에 없는 경우)만 씀 */
+  var out={}, OK=/^(iv[A-Z]|adminIv|teacherIv|teacherLogin$|bizContacts$)/;
   RPC_FNS_.split(' ').forEach(function(n){ if(!OK.test(n)) return; try{ out[n]=eval(n); }catch(e){} });
   out.__get=__get; out.__set=__set; Object.defineProperty(out,'__log',{ get:function(){ return __logGet().map(function(r){ return r.slice(1).join(' | '); }); } }); out.__inst=__inst; out.__tpart=function(t){ return ivTeacherPart_(t); }; out.__ver=SERVER_VER; out.__rpc=RPC_FNS_;
   return out;
@@ -89,6 +90,11 @@ async def open_page(ctx, query, log):
 
 async def teacher_page(ctx, log):
     return await open_page(ctx, '?v=iv', log)
+
+async def tlogin(pg, name, phone, pin='123456'):
+    """11.419: 신규 강사도 강사 로그인 창으로 들어감(예전 「신청 확인」 상자 대신). 명단에 없으면 같은 정보로 등록 기록을 찾음"""
+    await pg.evaluate("()=>{ S.ivMine=null; S.ui.tlErr=null; S.ui.tDenied=null; const P=ivpS(); P.done=null; P.qedit=null; goView('teacher'); render(); }"); await pg.wait_for_timeout(300)
+    await pg.fill('#tl-name', name); await pg.fill('#tl-phone', phone); await pg.fill('#tl-pin', pin); await pg.click('[data-act="tlogin"]'); await pg.wait_for_timeout(900)
 
 async def admin_page(ctx, log, server_ver=None):
     pg = await open_page(ctx, '?admin', log)

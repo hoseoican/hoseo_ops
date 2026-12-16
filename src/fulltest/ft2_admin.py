@@ -81,8 +81,7 @@ async def scenario(p, srv, label):
         print('A after 보완 요청 → server: sup', a.get('sup'), '| chk', a.get('chk'), '| status/slot', a.get('status'), a.get('slot'), '| ssent', bool(a.get('ssent')), '| SMS', await adm.evaluate("()=>SENT"))
         # 강사 화면: 신청 확인 → 보완 안내 → 고치기 → 저장
         tp = await teacher_page(ctx, log); await tp.wait_for_timeout(500)
-        await tp.evaluate("()=>{ S.ui.ivLookOpen=true; render(); }"); await tp.wait_for_timeout(200)
-        await tp.fill('#ivl-name', '홍길동'); await tp.fill('#ivl-phone', '010-1111-0001'); await tp.fill('#ivl-pin', '123456'); await tp.click('[data-act="ivlook"]'); await tp.wait_for_timeout(700)
+        await tlogin(tp, '홍길동', '010-1111-0001')
         print('teacher card:', await tp.evaluate("()=>[...document.querySelectorAll('.ivtc')].map(e=>e.innerText.replace(/\\s+/g,' ').slice(0,260))"))
         await tp.click('.ivqsupb [data-act="ivqedit"]'); await tp.wait_for_timeout(500)
         print('edit form:', await tp.evaluate("()=>[document.querySelector('.ivq h3').textContent, document.querySelector('[data-ivq=job]').value, (document.querySelector('#ivq-needbox b')||{}).textContent, [...document.querySelectorAll('.ivqsupc')].map(e=>e.textContent)]"))

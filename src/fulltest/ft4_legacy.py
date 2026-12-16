@@ -9,8 +9,7 @@ from ft2_admin import info, PX
 NEED = "()=>({n:(document.querySelector('#ivq-needbox b')||{}).textContent||'', miss:[...document.querySelectorAll('.ivq [data-miss]')].map(e=>e.dataset.need), chips:[...document.querySelectorAll('.ivqneed-c')].map(e=>e.textContent)})"
 
 async def look(pg, name, phone, pin='123456'):
-    await pg.evaluate("()=>{ S.ui.ivLookOpen=true; render(); }"); await pg.wait_for_timeout(200)
-    await pg.fill('#ivl-name', name); await pg.fill('#ivl-phone', phone); await pg.fill('#ivl-pin', pin); await pg.click('[data-act="ivlook"]'); await pg.wait_for_timeout(700)
+    await tlogin(pg, name, phone, pin)
 
 async def main():
     log = []

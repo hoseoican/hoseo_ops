@@ -17,8 +17,8 @@ async def main():
         adm = await admin_page(ctx, log)
         tp = await teacher_page(ctx, log); await tp.wait_for_timeout(400)
         async def look(name):
-            await tp.evaluate("()=>{ S.ivMine=null; ivpS().qedit=''; ivpS().pf=null; S.ui.ivLookOpen=true; render(); }"); await tp.wait_for_timeout(200)
-            await tp.fill('#ivl-name', name); await tp.fill('#ivl-phone', '010-7777-0007'); await tp.fill('#ivl-pin', '123456'); await tp.click('[data-act="ivlook"]'); await tp.wait_for_timeout(700)
+            await tp.evaluate("()=>{ ivpS().pf=null; }")
+            await tlogin(tp, name, '010-7777-0007')
             return await tp.evaluate("()=>!!(S.ivMine&&S.ivMine.apps&&S.ivMine.apps.length)")
         # 1) 보완 요청 전: 고치기 화면에서 이름 칸 잠김
         print('look 신:', await look('신'))

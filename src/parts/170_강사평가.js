@@ -290,7 +290,7 @@ function cmpDetHtml(x,r){ const t=x.t, s=x.s, P=pfOf(t), I=tIssues(t), age=P&&P.
   </div></div>`; }
 const emailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v||'').trim());
 function tLoginRead(){ const v=id=>((document.getElementById(id)||{}).value||'').trim(), name=v('tl-name'), phone=v('tl-phone'), pin=v('tl-pin');
-  S.ui.tlName=name; S.ui.tlPhone=phone;
+  S.ui.tlName=name; S.ui.tlPhone=phone; S.ui.tlErr=null;
   if(!name||digits(phone).length<9) return {err:'이름과 연락처를 입력해 주세요'};
   if(!/^\d{6,12}$/.test(pin)) return {err:'비밀번호는 숫자 6~12자리로 입력해 주세요'};
   return {name,phone,pin}; }
