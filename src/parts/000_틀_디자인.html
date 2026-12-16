@@ -544,16 +544,6 @@ table.mtt td{vertical-align:top}
 .awb{border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--surface);border-radius:var(--r);padding:10px 14px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
 .awb>div{flex-basis:100%}.awb em{font-style:normal;font-weight:700;color:var(--accent-ink)}
 .awb.open{border-left-color:var(--ok)}.awb.closed{border-left-color:var(--crit);background:var(--blk-bg)}
-.dinfo{display:grid;grid-template-columns:auto auto auto minmax(0,1fr);border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden;font-size:13px}
-.dinfo>div{padding:7px 12px;border-top:1px solid var(--line);min-width:0;align-self:stretch;display:flex;align-items:center;gap:4px}
-.dinfo>div:nth-child(-n+4){border-top:0}
-.dinfo .di-k{background:var(--sunk);color:var(--muted);font-size:12px;font-weight:700;white-space:nowrap}
-.dinfo .di-n{font-weight:700;white-space:nowrap}
-.dinfo .di-p{white-space:nowrap;font-variant-numeric:tabular-nums}
-.dinfo .di-e{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dinfo .di-none{grid-column:2 / -1}
-.dinfo a{color:inherit;text-decoration:none}.dinfo a:hover{text-decoration:underline}
-@media (max-width:560px){.dinfo{grid-template-columns:auto minmax(0,1fr)}.dinfo>div:nth-child(-n+4){border-top:1px solid var(--line)}.dinfo>div:first-child,.dinfo>div:nth-child(2){border-top:0}.dinfo .di-p,.dinfo .di-e{grid-column:2;border-top:0;padding-top:0}.dinfo .di-k{grid-row:span 3}.dinfo .di-none{grid-column:2}}
 .cs-kps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .cs-kp{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}.cs-kp b{font-size:20px;line-height:1.2}.cs-kp span{font-size:12px;color:var(--muted)}
 .cs-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
@@ -2187,6 +2177,75 @@ body.jgmode main#app{max-width:none;padding:0}
 .rec-selbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--sunk)}
 .rec-seln{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-left:auto}
 .rec-seln b{font-size:12.5px;margin-right:2px}
+/* 11.421 학급 상세 「확인할 점」: 줄마다 처리 버튼, 누르면 그 줄 아래에만 처리 칸 */
+.chkbox{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.chkbox-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:10px 14px;background:var(--sunk)}
+.chkbox-h b{font-size:13.5px}
+.chk-ul{list-style:none;margin:0;padding:0}
+.chk-ul .chk-i{color:var(--fg)}
+.chk-i{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:10px 14px;border-top:1px solid var(--line)}
+.chk-i>i{font-style:normal;font-weight:700;font-size:13px;line-height:1.5;text-align:center}
+.chk-i.lv-crit>i{color:var(--crit)}.chk-i.lv-warn>i{color:var(--warn)}.chk-i.lv-info>i{color:var(--info)}.chk-i.lv-ok>i{color:var(--ok)}
+.chk-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.chk-t>span{font-size:13.5px;font-weight:600}.chk-i.lv-crit .chk-t>span{color:var(--crit)}.chk-i.lv-warn .chk-t>span{color:var(--warn)}
+.chk-i.lv-info .chk-t>span,.chk-i.lv-ok .chk-t>span{font-weight:500}
+.chk-t small{font-size:12.5px;color:var(--muted);line-height:1.6;overflow-wrap:anywhere}.chk-t small b{color:var(--fg);font-weight:600}
+.chk-a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chk-a .btn.on{box-shadow:inset 0 0 0 1px var(--accent)}
+.chk-a .lnk{font-size:12.5px;font-weight:500;color:var(--muted)}.chk-a .lnk:hover{color:var(--fg)}
+.chk-f{grid-column:2/4;display:flex;flex-direction:column;gap:8px;margin-top:4px;padding:10px 12px;border-radius:10px;background:var(--sunk)}
+.chk-fc{display:flex;flex-direction:column;gap:6px}
+.chk-fr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;font-size:13px}
+.chk-fr small{color:var(--muted)}
+.chk-yn{display:flex;align-items:center;gap:10px;font-size:13px}.chk-yn label{display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+@media (max-width:560px){.chk-i{grid-template-columns:18px minmax(0,1fr)}.chk-a{grid-column:2;justify-content:flex-start}.chk-f{grid-column:1/3}}
+/* 11.421 학급 상세 창: 머리 · 한눈에 보기 · 지금 할 일 · 탭 */
+.dv2>.stack{gap:14px}
+.dv-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.dv-ht{min-width:0}.dv-ht h2{margin:0;font-size:19px;line-height:1.3;overflow-wrap:anywhere}.dv-ht h2:focus{outline:none}
+.dv-hs{font-size:12.5px;color:var(--muted);margin-top:3px}
+.dv-ha{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.dv-more{position:relative}
+.dv-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:5;min-width:210px;display:flex;flex-direction:column;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:var(--shadow);transform-origin:top right;animation:dvMenu .16s cubic-bezier(.23,1,.32,1)}
+@keyframes dvMenu{from{opacity:0;transform:scale(.97) translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){.dv-menu{animation:none}}
+.dv-menu>button{font:inherit;font-size:13px;text-align:left;border:0;background:transparent;color:var(--fg);padding:8px 10px;border-radius:7px;cursor:pointer}
+.dv-menu>button:hover,.dv-menu>button:focus-visible{background:var(--sunk)}
+.dv-menu>button.bad{color:var(--crit)}
+.dv-sep{height:1px;background:var(--line);margin:6px 4px}
+.dv-st{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);padding:6px 10px}.dv-st select{font-size:13px}
+.dg-w{font-style:normal;color:var(--warn);font-weight:600}
+.dv-todo{gap:10px}
+.dv-tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.dv-tabs [role=tab]{font:inherit;font-size:13.5px;border:0;background:transparent;color:var(--muted);padding:10px 12px;cursor:pointer;white-space:nowrap;box-shadow:inset 0 -2px 0 transparent;transition:color .15s ease,box-shadow .15s ease}
+.dv-tabs [role=tab]:hover{color:var(--fg)}
+.dv-tabs [role=tab].on{color:var(--fg);font-weight:600;box-shadow:inset 0 -2px 0 var(--accent)}
+.dv-n{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--crit);color:#fff;font-size:11px;font-style:normal;line-height:18px;text-align:center}
+.dv-pane:focus{outline:none}.dv-pane:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:6px}
+.dv-pn{gap:14px}
+.dv-sec{display:flex;flex-direction:column;gap:8px}
+.dv-sh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.dv-sh h3{margin:0;font-size:14px}.dv-sh .lnk{margin-left:auto}
+.dv-sh .lnk{font-size:12.5px;font-weight:500;color:var(--muted)}.dv-sh .lnk:hover{color:var(--fg)}
+.review .dv-sh h3{font-size:15px}
+@media (max-width:560px){.dv-h{flex-direction:column-reverse;gap:8px}.dv-ha{width:100%;justify-content:flex-start}.dv-ha .stpill,.dv-ha>span:first-child{margin-right:auto}}
+/* 11.421 한눈에 보기 v2: 한 판 · 시간 → 사실 → 사람 */
+.dg2{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.dg2-top{padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.dg2-when{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.dg2-when b{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.dg2-f{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:2px 0;font-size:13px;color:var(--fg)}
+.dg2-f{column-gap:8px}.dg2-f li:not(:last-child)::after{content:"·";margin-left:8px;color:var(--muted)}
+.dg-ok{font-style:normal;color:var(--muted)}
+.dg2-ppl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line);background:var(--sunk)}
+.dg2-p{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;padding:10px 14px;font-size:13.5px;min-width:0}
+.dg2-p+.dg2-p{border-left:1px solid var(--line)}
+.dg2-k{font-size:12px;color:var(--muted);padding-top:1px}
+.dg2-p b{font-weight:600}.dg2-p a{color:inherit;font-variant-numeric:tabular-nums}.dg2-p a.tel{white-space:nowrap}
+.dg2-p>div{min-width:0;overflow-wrap:anywhere}
+.dv-hs b{color:var(--fg);font-weight:600}
+@media (max-width:560px){.dg2-ppl{grid-template-columns:1fr}.dg2-p+.dg2-p{border-left:0;border-top:1px solid var(--line)}}
+.chkdone{border-top:1px solid var(--line);padding-top:10px}
+.chkdone>summary{cursor:pointer;color:var(--muted);padding:4px 0}.chkdone>summary:hover{color:var(--fg)}
+.chkdone .chk-ul{margin-top:6px;border:1px solid var(--line);border-radius:10px;overflow:hidden}.chkdone .chk-i:first-child{border-top:0}
 </style>
 
 <header class="top">

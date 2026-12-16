@@ -119,19 +119,6 @@ function seasonBar(sc){
 function seasonGo(k,after){ if(!k||k===curSK()){ if(after) after(); return; } S.ctxSeason=k; Object.assign(S.ui,{st:'',q:'',sel:'',mDrawer:'',drawer:'',asOpen:false,afAsk:false,spAsk:false,pending:null,spubAsk:false,sdelAsk:false}); render(); toast(`${season().name} 운영 관리로 바꿨습니다`); if(after) after(); }
 const contactOf = s => (S.contacts[s] = S.contacts[s] || {name:'',phone:'',mobile:'',email:'',consent:'',share:'',kakao:false});
 /* 학급 상세 상단: 배치 확정 학급의 학교 담당자 · 주강사 · 보조강사 연락처 */
-function dInfoBox(r){ if(!r||r.status!=='final') return '';
-  const c=S.contacts[r.school]||{}, W=isOut(r)?'기관 담당자':'학교 담당자';
-  const tel=v=>v?`<a href="tel:${esc(String(v).replace(/[^0-9+]/g,''))}">${esc(v)}</a>`:'<span class="muted">-</span>';
-  const mail=v=>v?`<a href="mailto:${esc(v)}">${esc(v)}</a>`:'<span class="muted">-</span>';
-  const row=(k,nm,ph,em,tag)=>`<div class="di-k">${k}</div><div class="di-n">${nm?esc(nm):'<span class="muted">-</span>'}${tag||''}</div><div class="di-p">${ph}</div><div class="di-e">${em}</div>`;
-  const ti=id=>S.instructors.find(t=>t.id===id)||{};
-  const a=ti(r.asst), m=ti(r.inst);
-  const phs=[c.phone,c.mobile].filter(x=>x&&String(x).trim());
-  return `<div class="dinfo" aria-label="담당자 · 배치 강사">
-   ${row(W,c.name,phs.length?phs.map(tel).join(' <span class="muted">/</span> '):tel(''),mail(c.email))}
-   ${row('주강사',instName(r.inst)||'',tel(m.phone),mail(m.email))}
-   ${r.asst?row('보조강사',instName(r.asst)||'',tel(a.phone),mail(a.email),r.asstPend?' <span class="chip warn">가배치</span>':''):`<div class="di-k">보조강사</div><div class="di-none muted">보조강사 없음</div>`}
-  </div>`; }
 const cPhones = (c, sep) => [c.phone, c.mobile].filter(x=>x&&String(x).trim()).join(sep||' / ');
 /* 강사가 이미 신청했거나 배정된 수업 중 같은 날 시간이 겹치는 수업 (다른 강사로 배정된 신청은 제외) */
 /* 강사·학교에 보이는 배정: 배치 확정(final) 전에는 운영기관 가배치라 보이지 않음 */
@@ -244,7 +231,7 @@ function notesFlatRaw(r){
   if(+r.sc.multi>0) add('학생',`다문화 학생 ${r.sc.multi}명`,'학교 입력');
   if(r.sc.spYn==='yes') add('학생',`특수학생 ${+r.sc.sp||''}${+r.sc.sp?'명':'있음'}`,'학교 입력');
   const offs=r.sc.off.filter(d=>!(r.offLog||[]).some(x=>x.d===d)); if(offs.length) add('일정',`학교 미운영일: ${offs.map(md).join(', ')}`,'학교 입력');
-  condState(r).list.forEach(x=>{ if(x.met&&x.c.kind!=='ack'&&x.c.kind!=='rule') add('학교 준비 사항', x.c.kind==='qty'?`${x.c.text.replace(/\s*\(.*\)$/,'').replace(/학교 지원$/,'')} → ${x.a.qty}${x.c.unit} 준비`:x.c.text.replace(/\s*준비$/,'')+' 준비 완료','학교 입력'); });
+  condState(r).list.forEach(x=>{ if(x.waived){ add('학교 준비 사항',`${x.c.text.replace(/\s*\(.*\)$/,'').replace(/학교 지원$/,'')} → 학교 준비 안 함${r.condWaive&&r.condWaive.why?` · ${r.condWaive.why}`:''}`,'운영기관 예외 승인'); return; } if(x.met&&x.c.kind!=='ack'&&x.c.kind!=='rule') add('학교 준비 사항', x.c.kind==='qty'?`${x.c.text.replace(/\s*\(.*\)$/,'').replace(/학교 지원$/,'')} → ${x.a.qty}${x.c.unit} 준비`:x.c.text.replace(/\s*준비$/,'')+' 준비 완료','학교 입력'); });
   return out;
 }
 const noteEd = r => (r.noteEdits = r.noteEdits || {hidden:[],replace:{},added:[]});
@@ -273,7 +260,7 @@ function notesEditor(r){
 function notesHtml(r,compact,skip){
   let g=teacherNotes(r); if(skip) g=g.map(x=>({...x,items:x.items.filter(i=>!skip(i,x.cat))})).filter(x=>x.items.length); if(!g.length) return compact?'':'<div class="small muted">학교 요청·참고사항 없음</div>';
   if(compact) return `<div class="muted" style="margin-top:3px">참고: ${g.flatMap(x=>x.items.map(i=>esc(i.text))).join(' · ')}</div>`;
-  const srcTxt=src=>src.map(x=>x==='학교 입력'?'학교':x==='호서대'?'운영기관':x==='대학 메모'?'운영 대학':'신청서').join('·');
+  const srcTxt=src=>src.map(x=>x==='학교 입력'?'학교':x==='호서대'?'운영기관':x==='대학 메모'?'운영 대학':x==='운영기관 예외 승인'?'운영기관':'신청서').join('·');
   return `<div class="notes"><div class="notes-h">수업 신청 참고사항</div>
    ${g.map(x=>`<div class="ngrp2 c-${NOTE_CATS.indexOf(x.cat)}"><div class="ncat2">${esc(x.cat)}</div>${x.items.map(i=>`<div class="nitem"><span class="nt">${esc(i.text)}</span><span class="nsrc" title="출처">${srcTxt(i.src)}</span></div>`).join('')}</div>`).join('')}
    <div class="notes-f">출처: 신청서(교육청 신청 비고) · 학교(학교 입력)</div></div>`;
@@ -451,7 +438,7 @@ function reviewChecks(r){
     {ok:!cs.has||cs.ok, t:'운영 조건 충족 (학교 체크)', d:cs.has?(cs.unmet?'미충족':cs.unanswered?'답변 전':`${cs.list.length}개 충족`):'조건 없음', block:true},
     {ok:!cs.unverified, t:'운영 조건 재확인 (호서대)', d:cs.unverified?`${cs.unverified}개 재확인 필요 · 아래 운영 조건 칸에서 '재확인 완료' 체크`:cs.list.some(x=>x.c.verify)?'완료':'해당 없음', block:true},
     {ok:n>0&&r.ts!=null&&r.days.length>0, t:'운영 일정 (기간 · 요일 · 시간)', d:`${md(r.start)} ~ ${md(r.end)} · ${daysTxt(r.days)} ${hm(r.ts)}~${hm(r.te)} · 총 ${n}회`, block:true},
-    {ok:!(r.total&&r.perDay*n!==r.total), t:'총차시 (교육청 신청과 비교)', d:r.total?`신청 ${r.total}차시 · 현재 ${n}회 × ${r.perDay}차시 = ${n*r.perDay}차시`:'', block:false},
+    {ok:!(r.total&&r.perDay*n!==r.total)||totOk(r), t:'총차시 (교육청 신청과 비교)', d:r.total?`신청 ${r.total}차시 · 현재 ${n}회 × ${r.perDay}차시 = ${n*r.perDay}차시`:'', block:false},
     {ok:!(r.adminEdits||[]).some(a=>!a.seen), t:'협의 수정 내용 학교 확인', d:(r.adminEdits||[]).some(a=>!a.seen)?'학교 확인 전 (넘길 수는 있음)':'', block:false}
   ];
 }
@@ -467,11 +454,12 @@ const reviewOk = r => ['confirmed','proposed','change','fixed'].includes(r.statu
 function reviewPanel(r){
   if(!['confirmed','proposed','change','fixed'].includes(r.status)||!r.sc.at) return '';
   if(r.status==='fixed'&&r.reviewedAt) return `<div class="edbox stack review" style="gap:8px"><div><h3>검토 완료 · 강사 화면 공개 전</h3><div class="small muted" style="margin-top:2px">${esc(r.reviewedAt)} 검토를 마쳤습니다. 강사 화면에는 아직 보이지 않습니다. 공개하면 선발 강사 화면에 모집 카드가 올라갑니다.</div></div><div class="row"><button class="btn pri" data-act="recone" data-id="${r.id}" ${gate(r)&&!r.inst?'':'disabled'}>이 학급 강사 화면에 공개</button></div></div>`;
-  const ch=reviewChecks(r), ok=reviewOk(r);
+  const ch=reviewChecks(r), ok=reviewOk(r), bad=ch.filter(x=>!x.ok), good=ch.filter(x=>x.ok);   /* 11.421: 걸린 항목만 펼침, 확인된 항목 · 카드 설명은 접음 */
+  const liH=x=>`<li class="${x.ok?'ok':x.block?'bad':'warn'}"><span class="rv-i">${x.ok?'✓':x.block?'✕':'△'}</span><div><b>${esc(x.t)}</b>${x.d?`<div class="small muted">${esc(x.d)}</div>`:''}</div></li>`;
   return `<div class="edbox stack review" style="gap:10px">
-   <div><h3>검토</h3></div>
-   <ul class="rv">${ch.map(x=>`<li class="${x.ok?'ok':x.block?'bad':'warn'}"><span class="rv-i">${x.ok?'✓':x.block?'✕':'△'}</span><div><b>${esc(x.t)}</b>${x.d?`<div class="small muted">${esc(x.d)}</div>`:''}</div></li>`).join('')}</ul>
-   <div class="rvflow small"><b>학교 입력 → 강사 모집 카드</b><div>학급·프로그램·확정 인원 → 카드 제목 · 학교가 확인한 기간·요일·시간 → 운영 기간 · 달력(휴강 제외) → 수업 횟수와 수업일 · 신청서 비고 + 학교 요청사항 + 운영 조건 답변 → 수업 신청 참고사항</div></div>
+   <div class="dv-sh"><h3>검토 · 운영 확정</h3><span class="small ${bad.some(x=>x.block)?'lv-crit':bad.length?'lv-warn':'lv-ok'}">${ch.length}개 중 ${good.length}개 확인${bad.length?` · ${bad.length}개 남음`:''}</span></div>
+   ${bad.length?`<ul class="rv">${bad.map(liH).join('')}</ul>`:''}
+   <details><summary class="small">확인된 항목 ${good.length}개 · 강사 모집 카드 만드는 방식</summary><div class="stack" style="gap:8px;margin-top:8px"><ul class="rv">${good.map(liH).join('')}</ul><div class="rvflow small"><b>학교 입력 → 강사 모집 카드</b><div>학급·프로그램·확정 인원 → 카드 제목 · 학교가 확인한 기간·요일·시간 → 운영 기간 · 달력(휴강 제외) → 수업 횟수와 수업일 · 신청서 비고 + 학교 요청사항 + 운영 조건 답변 → 수업 신청 참고사항</div></div></div></details>
    <details ${ok?'open':''}><summary class="small">강사 화면에 보일 모집 수업 미리보기</summary><div class="stack" style="margin-top:8px;gap:8px" inert><div class="jl2">${tRow(tJob(r,{id:'_preview'}),null)}</div>${notesHtml(r)}</div></details>
    <div class="row"><button class="btn pri" data-act="review-ok" data-id="${r.id}" ${ok?'':'disabled'}>검토 완료 (운영 확정)</button>
     ${ok?'':'<span class="small lv-crit">✕ 표시 항목을 먼저 해결해 주세요</span>'}
@@ -553,7 +541,7 @@ function issues(r){
   if(r.ts==null) out.push({lv:'warn',t:'시간을 읽지 못함'});
   const n=classDays(r).length;
   if(!n) out.push({lv:'warn',t:'수업일 0일 (기간·요일 확인)'});
-  else if(r.total && r.perDay*n!==r.total) out.push({lv:'warn',t:`총차시 불일치: 원본 ${r.total}차시, 계산 ${n}일×${r.perDay}차시=${n*r.perDay}`});
+  else if(r.total && r.perDay*n!==r.total) out.push(totOk(r)?{lv:'info',t:`총차시 확인함: 원본 ${r.total}차시 · 현재 ${n*r.perDay}차시`}:{lv:'warn',t:`총차시 불일치: 원본 ${r.total}차시, 계산 ${n}일×${r.perDay}차시=${n*r.perDay}`});
   if(n>20) out.push({lv:'warn',t:`수업일 ${n}일 (양식은 20일까지)`});
   const cs=condState(r);
   if(cs.has){

@@ -548,16 +548,6 @@ table.mtt td{vertical-align:top}
 .awb{border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--surface);border-radius:var(--r);padding:10px 14px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
 .awb>div{flex-basis:100%}.awb em{font-style:normal;font-weight:700;color:var(--accent-ink)}
 .awb.open{border-left-color:var(--ok)}.awb.closed{border-left-color:var(--crit);background:var(--blk-bg)}
-.dinfo{display:grid;grid-template-columns:auto auto auto minmax(0,1fr);border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden;font-size:13px}
-.dinfo>div{padding:7px 12px;border-top:1px solid var(--line);min-width:0;align-self:stretch;display:flex;align-items:center;gap:4px}
-.dinfo>div:nth-child(-n+4){border-top:0}
-.dinfo .di-k{background:var(--sunk);color:var(--muted);font-size:12px;font-weight:700;white-space:nowrap}
-.dinfo .di-n{font-weight:700;white-space:nowrap}
-.dinfo .di-p{white-space:nowrap;font-variant-numeric:tabular-nums}
-.dinfo .di-e{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dinfo .di-none{grid-column:2 / -1}
-.dinfo a{color:inherit;text-decoration:none}.dinfo a:hover{text-decoration:underline}
-@media (max-width:560px){.dinfo{grid-template-columns:auto minmax(0,1fr)}.dinfo>div:nth-child(-n+4){border-top:1px solid var(--line)}.dinfo>div:first-child,.dinfo>div:nth-child(2){border-top:0}.dinfo .di-p,.dinfo .di-e{grid-column:2;border-top:0;padding-top:0}.dinfo .di-k{grid-row:span 3}.dinfo .di-none{grid-column:2}}
 .cs-kps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .cs-kp{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}.cs-kp b{font-size:20px;line-height:1.2}.cs-kp span{font-size:12px;color:var(--muted)}
 .cs-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
@@ -2191,6 +2181,75 @@ body.jgmode main#app{max-width:none;padding:0}
 .rec-selbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--sunk)}
 .rec-seln{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-left:auto}
 .rec-seln b{font-size:12.5px;margin-right:2px}
+/* 11.421 학급 상세 「확인할 점」: 줄마다 처리 버튼, 누르면 그 줄 아래에만 처리 칸 */
+.chkbox{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.chkbox-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:10px 14px;background:var(--sunk)}
+.chkbox-h b{font-size:13.5px}
+.chk-ul{list-style:none;margin:0;padding:0}
+.chk-ul .chk-i{color:var(--fg)}
+.chk-i{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:10px 14px;border-top:1px solid var(--line)}
+.chk-i>i{font-style:normal;font-weight:700;font-size:13px;line-height:1.5;text-align:center}
+.chk-i.lv-crit>i{color:var(--crit)}.chk-i.lv-warn>i{color:var(--warn)}.chk-i.lv-info>i{color:var(--info)}.chk-i.lv-ok>i{color:var(--ok)}
+.chk-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.chk-t>span{font-size:13.5px;font-weight:600}.chk-i.lv-crit .chk-t>span{color:var(--crit)}.chk-i.lv-warn .chk-t>span{color:var(--warn)}
+.chk-i.lv-info .chk-t>span,.chk-i.lv-ok .chk-t>span{font-weight:500}
+.chk-t small{font-size:12.5px;color:var(--muted);line-height:1.6;overflow-wrap:anywhere}.chk-t small b{color:var(--fg);font-weight:600}
+.chk-a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chk-a .btn.on{box-shadow:inset 0 0 0 1px var(--accent)}
+.chk-a .lnk{font-size:12.5px;font-weight:500;color:var(--muted)}.chk-a .lnk:hover{color:var(--fg)}
+.chk-f{grid-column:2/4;display:flex;flex-direction:column;gap:8px;margin-top:4px;padding:10px 12px;border-radius:10px;background:var(--sunk)}
+.chk-fc{display:flex;flex-direction:column;gap:6px}
+.chk-fr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;font-size:13px}
+.chk-fr small{color:var(--muted)}
+.chk-yn{display:flex;align-items:center;gap:10px;font-size:13px}.chk-yn label{display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+@media (max-width:560px){.chk-i{grid-template-columns:18px minmax(0,1fr)}.chk-a{grid-column:2;justify-content:flex-start}.chk-f{grid-column:1/3}}
+/* 11.421 학급 상세 창: 머리 · 한눈에 보기 · 지금 할 일 · 탭 */
+.dv2>.stack{gap:14px}
+.dv-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.dv-ht{min-width:0}.dv-ht h2{margin:0;font-size:19px;line-height:1.3;overflow-wrap:anywhere}.dv-ht h2:focus{outline:none}
+.dv-hs{font-size:12.5px;color:var(--muted);margin-top:3px}
+.dv-ha{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.dv-more{position:relative}
+.dv-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:5;min-width:210px;display:flex;flex-direction:column;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:var(--shadow);transform-origin:top right;animation:dvMenu .16s cubic-bezier(.23,1,.32,1)}
+@keyframes dvMenu{from{opacity:0;transform:scale(.97) translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){.dv-menu{animation:none}}
+.dv-menu>button{font:inherit;font-size:13px;text-align:left;border:0;background:transparent;color:var(--fg);padding:8px 10px;border-radius:7px;cursor:pointer}
+.dv-menu>button:hover,.dv-menu>button:focus-visible{background:var(--sunk)}
+.dv-menu>button.bad{color:var(--crit)}
+.dv-sep{height:1px;background:var(--line);margin:6px 4px}
+.dv-st{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);padding:6px 10px}.dv-st select{font-size:13px}
+.dg-w{font-style:normal;color:var(--warn);font-weight:600}
+.dv-todo{gap:10px}
+.dv-tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.dv-tabs [role=tab]{font:inherit;font-size:13.5px;border:0;background:transparent;color:var(--muted);padding:10px 12px;cursor:pointer;white-space:nowrap;box-shadow:inset 0 -2px 0 transparent;transition:color .15s ease,box-shadow .15s ease}
+.dv-tabs [role=tab]:hover{color:var(--fg)}
+.dv-tabs [role=tab].on{color:var(--fg);font-weight:600;box-shadow:inset 0 -2px 0 var(--accent)}
+.dv-n{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--crit);color:#fff;font-size:11px;font-style:normal;line-height:18px;text-align:center}
+.dv-pane:focus{outline:none}.dv-pane:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:6px}
+.dv-pn{gap:14px}
+.dv-sec{display:flex;flex-direction:column;gap:8px}
+.dv-sh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.dv-sh h3{margin:0;font-size:14px}.dv-sh .lnk{margin-left:auto}
+.dv-sh .lnk{font-size:12.5px;font-weight:500;color:var(--muted)}.dv-sh .lnk:hover{color:var(--fg)}
+.review .dv-sh h3{font-size:15px}
+@media (max-width:560px){.dv-h{flex-direction:column-reverse;gap:8px}.dv-ha{width:100%;justify-content:flex-start}.dv-ha .stpill,.dv-ha>span:first-child{margin-right:auto}}
+/* 11.421 한눈에 보기 v2: 한 판 · 시간 → 사실 → 사람 */
+.dg2{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.dg2-top{padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.dg2-when{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.dg2-when b{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.dg2-f{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:2px 0;font-size:13px;color:var(--fg)}
+.dg2-f{column-gap:8px}.dg2-f li:not(:last-child)::after{content:"·";margin-left:8px;color:var(--muted)}
+.dg-ok{font-style:normal;color:var(--muted)}
+.dg2-ppl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line);background:var(--sunk)}
+.dg2-p{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;padding:10px 14px;font-size:13.5px;min-width:0}
+.dg2-p+.dg2-p{border-left:1px solid var(--line)}
+.dg2-k{font-size:12px;color:var(--muted);padding-top:1px}
+.dg2-p b{font-weight:600}.dg2-p a{color:inherit;font-variant-numeric:tabular-nums}.dg2-p a.tel{white-space:nowrap}
+.dg2-p>div{min-width:0;overflow-wrap:anywhere}
+.dv-hs b{color:var(--fg);font-weight:600}
+@media (max-width:560px){.dg2-ppl{grid-template-columns:1fr}.dg2-p+.dg2-p{border-left:0;border-top:1px solid var(--line)}}
+.chkdone{border-top:1px solid var(--line);padding-top:10px}
+.chkdone>summary{cursor:pointer;color:var(--muted);padding:4px 0}.chkdone>summary:hover{color:var(--fg)}
+.chkdone .chk-ul{margin-top:6px;border:1px solid var(--line);border-radius:10px;overflow:hidden}.chkdone .chk-i:first-child{border-top:0}
 </style>
 
 <style>
@@ -2957,19 +3016,6 @@ function seasonBar(sc){
 function seasonGo(k,after){ if(!k||k===curSK()){ if(after) after(); return; } S.ctxSeason=k; Object.assign(S.ui,{st:'',q:'',sel:'',mDrawer:'',drawer:'',asOpen:false,afAsk:false,spAsk:false,pending:null,spubAsk:false,sdelAsk:false}); render(); toast(`${season().name} 운영 관리로 바꿨습니다`); if(after) after(); }
 const contactOf = s => (S.contacts[s] = S.contacts[s] || {name:'',phone:'',mobile:'',email:'',consent:'',share:'',kakao:false});
 /* 학급 상세 상단: 배치 확정 학급의 학교 담당자 · 주강사 · 보조강사 연락처 */
-function dInfoBox(r){ if(!r||r.status!=='final') return '';
-  const c=S.contacts[r.school]||{}, W=isOut(r)?'기관 담당자':'학교 담당자';
-  const tel=v=>v?`<a href="tel:${esc(String(v).replace(/[^0-9+]/g,''))}">${esc(v)}</a>`:'<span class="muted">-</span>';
-  const mail=v=>v?`<a href="mailto:${esc(v)}">${esc(v)}</a>`:'<span class="muted">-</span>';
-  const row=(k,nm,ph,em,tag)=>`<div class="di-k">${k}</div><div class="di-n">${nm?esc(nm):'<span class="muted">-</span>'}${tag||''}</div><div class="di-p">${ph}</div><div class="di-e">${em}</div>`;
-  const ti=id=>S.instructors.find(t=>t.id===id)||{};
-  const a=ti(r.asst), m=ti(r.inst);
-  const phs=[c.phone,c.mobile].filter(x=>x&&String(x).trim());
-  return `<div class="dinfo" aria-label="담당자 · 배치 강사">
-   ${row(W,c.name,phs.length?phs.map(tel).join(' <span class="muted">/</span> '):tel(''),mail(c.email))}
-   ${row('주강사',instName(r.inst)||'',tel(m.phone),mail(m.email))}
-   ${r.asst?row('보조강사',instName(r.asst)||'',tel(a.phone),mail(a.email),r.asstPend?' <span class="chip warn">가배치</span>':''):`<div class="di-k">보조강사</div><div class="di-none muted">보조강사 없음</div>`}
-  </div>`; }
 const cPhones = (c, sep) => [c.phone, c.mobile].filter(x=>x&&String(x).trim()).join(sep||' / ');
 /* 강사가 이미 신청했거나 배정된 수업 중 같은 날 시간이 겹치는 수업 (다른 강사로 배정된 신청은 제외) */
 /* 강사·학교에 보이는 배정: 배치 확정(final) 전에는 운영기관 가배치라 보이지 않음 */
@@ -3082,7 +3128,7 @@ function notesFlatRaw(r){
   if(+r.sc.multi>0) add('학생',`다문화 학생 ${r.sc.multi}명`,'학교 입력');
   if(r.sc.spYn==='yes') add('학생',`특수학생 ${+r.sc.sp||''}${+r.sc.sp?'명':'있음'}`,'학교 입력');
   const offs=r.sc.off.filter(d=>!(r.offLog||[]).some(x=>x.d===d)); if(offs.length) add('일정',`학교 미운영일: ${offs.map(md).join(', ')}`,'학교 입력');
-  condState(r).list.forEach(x=>{ if(x.met&&x.c.kind!=='ack'&&x.c.kind!=='rule') add('학교 준비 사항', x.c.kind==='qty'?`${x.c.text.replace(/\s*\(.*\)$/,'').replace(/학교 지원$/,'')} → ${x.a.qty}${x.c.unit} 준비`:x.c.text.replace(/\s*준비$/,'')+' 준비 완료','학교 입력'); });
+  condState(r).list.forEach(x=>{ if(x.waived){ add('학교 준비 사항',`${x.c.text.replace(/\s*\(.*\)$/,'').replace(/학교 지원$/,'')} → 학교 준비 안 함${r.condWaive&&r.condWaive.why?` · ${r.condWaive.why}`:''}`,'운영기관 예외 승인'); return; } if(x.met&&x.c.kind!=='ack'&&x.c.kind!=='rule') add('학교 준비 사항', x.c.kind==='qty'?`${x.c.text.replace(/\s*\(.*\)$/,'').replace(/학교 지원$/,'')} → ${x.a.qty}${x.c.unit} 준비`:x.c.text.replace(/\s*준비$/,'')+' 준비 완료','학교 입력'); });
   return out;
 }
 const noteEd = r => (r.noteEdits = r.noteEdits || {hidden:[],replace:{},added:[]});
@@ -3111,7 +3157,7 @@ function notesEditor(r){
 function notesHtml(r,compact,skip){
   let g=teacherNotes(r); if(skip) g=g.map(x=>({...x,items:x.items.filter(i=>!skip(i,x.cat))})).filter(x=>x.items.length); if(!g.length) return compact?'':'<div class="small muted">학교 요청·참고사항 없음</div>';
   if(compact) return `<div class="muted" style="margin-top:3px">참고: ${g.flatMap(x=>x.items.map(i=>esc(i.text))).join(' · ')}</div>`;
-  const srcTxt=src=>src.map(x=>x==='학교 입력'?'학교':x==='호서대'?'운영기관':x==='대학 메모'?'운영 대학':'신청서').join('·');
+  const srcTxt=src=>src.map(x=>x==='학교 입력'?'학교':x==='호서대'?'운영기관':x==='대학 메모'?'운영 대학':x==='운영기관 예외 승인'?'운영기관':'신청서').join('·');
   return `<div class="notes"><div class="notes-h">수업 신청 참고사항</div>
    ${g.map(x=>`<div class="ngrp2 c-${NOTE_CATS.indexOf(x.cat)}"><div class="ncat2">${esc(x.cat)}</div>${x.items.map(i=>`<div class="nitem"><span class="nt">${esc(i.text)}</span><span class="nsrc" title="출처">${srcTxt(i.src)}</span></div>`).join('')}</div>`).join('')}
    <div class="notes-f">출처: 신청서(교육청 신청 비고) · 학교(학교 입력)</div></div>`;
@@ -3289,7 +3335,7 @@ function reviewChecks(r){
     {ok:!cs.has||cs.ok, t:'운영 조건 충족 (학교 체크)', d:cs.has?(cs.unmet?'미충족':cs.unanswered?'답변 전':`${cs.list.length}개 충족`):'조건 없음', block:true},
     {ok:!cs.unverified, t:'운영 조건 재확인 (호서대)', d:cs.unverified?`${cs.unverified}개 재확인 필요 · 아래 운영 조건 칸에서 '재확인 완료' 체크`:cs.list.some(x=>x.c.verify)?'완료':'해당 없음', block:true},
     {ok:n>0&&r.ts!=null&&r.days.length>0, t:'운영 일정 (기간 · 요일 · 시간)', d:`${md(r.start)} ~ ${md(r.end)} · ${daysTxt(r.days)} ${hm(r.ts)}~${hm(r.te)} · 총 ${n}회`, block:true},
-    {ok:!(r.total&&r.perDay*n!==r.total), t:'총차시 (교육청 신청과 비교)', d:r.total?`신청 ${r.total}차시 · 현재 ${n}회 × ${r.perDay}차시 = ${n*r.perDay}차시`:'', block:false},
+    {ok:!(r.total&&r.perDay*n!==r.total)||totOk(r), t:'총차시 (교육청 신청과 비교)', d:r.total?`신청 ${r.total}차시 · 현재 ${n}회 × ${r.perDay}차시 = ${n*r.perDay}차시`:'', block:false},
     {ok:!(r.adminEdits||[]).some(a=>!a.seen), t:'협의 수정 내용 학교 확인', d:(r.adminEdits||[]).some(a=>!a.seen)?'학교 확인 전 (넘길 수는 있음)':'', block:false}
   ];
 }
@@ -3305,11 +3351,12 @@ const reviewOk = r => ['confirmed','proposed','change','fixed'].includes(r.statu
 function reviewPanel(r){
   if(!['confirmed','proposed','change','fixed'].includes(r.status)||!r.sc.at) return '';
   if(r.status==='fixed'&&r.reviewedAt) return `<div class="edbox stack review" style="gap:8px"><div><h3>검토 완료 · 강사 화면 공개 전</h3><div class="small muted" style="margin-top:2px">${esc(r.reviewedAt)} 검토를 마쳤습니다. 강사 화면에는 아직 보이지 않습니다. 공개하면 선발 강사 화면에 모집 카드가 올라갑니다.</div></div><div class="row"><button class="btn pri" data-act="recone" data-id="${r.id}" ${gate(r)&&!r.inst?'':'disabled'}>이 학급 강사 화면에 공개</button></div></div>`;
-  const ch=reviewChecks(r), ok=reviewOk(r);
+  const ch=reviewChecks(r), ok=reviewOk(r), bad=ch.filter(x=>!x.ok), good=ch.filter(x=>x.ok);   /* 11.421: 걸린 항목만 펼침, 확인된 항목 · 카드 설명은 접음 */
+  const liH=x=>`<li class="${x.ok?'ok':x.block?'bad':'warn'}"><span class="rv-i">${x.ok?'✓':x.block?'✕':'△'}</span><div><b>${esc(x.t)}</b>${x.d?`<div class="small muted">${esc(x.d)}</div>`:''}</div></li>`;
   return `<div class="edbox stack review" style="gap:10px">
-   <div><h3>검토</h3></div>
-   <ul class="rv">${ch.map(x=>`<li class="${x.ok?'ok':x.block?'bad':'warn'}"><span class="rv-i">${x.ok?'✓':x.block?'✕':'△'}</span><div><b>${esc(x.t)}</b>${x.d?`<div class="small muted">${esc(x.d)}</div>`:''}</div></li>`).join('')}</ul>
-   <div class="rvflow small"><b>학교 입력 → 강사 모집 카드</b><div>학급·프로그램·확정 인원 → 카드 제목 · 학교가 확인한 기간·요일·시간 → 운영 기간 · 달력(휴강 제외) → 수업 횟수와 수업일 · 신청서 비고 + 학교 요청사항 + 운영 조건 답변 → 수업 신청 참고사항</div></div>
+   <div class="dv-sh"><h3>검토 · 운영 확정</h3><span class="small ${bad.some(x=>x.block)?'lv-crit':bad.length?'lv-warn':'lv-ok'}">${ch.length}개 중 ${good.length}개 확인${bad.length?` · ${bad.length}개 남음`:''}</span></div>
+   ${bad.length?`<ul class="rv">${bad.map(liH).join('')}</ul>`:''}
+   <details><summary class="small">확인된 항목 ${good.length}개 · 강사 모집 카드 만드는 방식</summary><div class="stack" style="gap:8px;margin-top:8px"><ul class="rv">${good.map(liH).join('')}</ul><div class="rvflow small"><b>학교 입력 → 강사 모집 카드</b><div>학급·프로그램·확정 인원 → 카드 제목 · 학교가 확인한 기간·요일·시간 → 운영 기간 · 달력(휴강 제외) → 수업 횟수와 수업일 · 신청서 비고 + 학교 요청사항 + 운영 조건 답변 → 수업 신청 참고사항</div></div></div></details>
    <details ${ok?'open':''}><summary class="small">강사 화면에 보일 모집 수업 미리보기</summary><div class="stack" style="margin-top:8px;gap:8px" inert><div class="jl2">${tRow(tJob(r,{id:'_preview'}),null)}</div>${notesHtml(r)}</div></details>
    <div class="row"><button class="btn pri" data-act="review-ok" data-id="${r.id}" ${ok?'':'disabled'}>검토 완료 (운영 확정)</button>
     ${ok?'':'<span class="small lv-crit">✕ 표시 항목을 먼저 해결해 주세요</span>'}
@@ -3391,7 +3438,7 @@ function issues(r){
   if(r.ts==null) out.push({lv:'warn',t:'시간을 읽지 못함'});
   const n=classDays(r).length;
   if(!n) out.push({lv:'warn',t:'수업일 0일 (기간·요일 확인)'});
-  else if(r.total && r.perDay*n!==r.total) out.push({lv:'warn',t:`총차시 불일치: 원본 ${r.total}차시, 계산 ${n}일×${r.perDay}차시=${n*r.perDay}`});
+  else if(r.total && r.perDay*n!==r.total) out.push(totOk(r)?{lv:'info',t:`총차시 확인함: 원본 ${r.total}차시 · 현재 ${n*r.perDay}차시`}:{lv:'warn',t:`총차시 불일치: 원본 ${r.total}차시, 계산 ${n}일×${r.perDay}차시=${n*r.perDay}`});
   if(n>20) out.push({lv:'warn',t:`수업일 ${n}일 (양식은 20일까지)`});
   const cs=condState(r);
   if(cs.has){
@@ -3649,7 +3696,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.420';
+const LIB_VER = '11.421';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -8343,8 +8390,8 @@ function eduTplRemember(T){ try{ const u=new Uint8Array(T.buf); let b=''; for(le
 function eduTplRecall(){ try{ const o=JSON.parse(localStorage.getItem('eduTpl')||'null'); if(!o) return null; const bin=atob(o.b64), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return {file:o.file,buf:u.buffer}; }catch(e){ return null; } }
 
 /* ---------- 상세 패널 ---------- */
-function renderLayer(){ const L=document.getElementById('layer'), d0=L.querySelector('.drawer'), top=d0?d0.scrollTop:0, k0=L.dataset.k||'';
-  renderLayer0(); if(S.ui.role==='admin'&&!noScope()&&scopeOut()&&L.innerHTML) L.innerHTML=outWords(L.innerHTML); try{ enhanceTables('layer',L); }catch(e){} const k=[S.ui.mDrawer||'',S.ui.drawer||'',S.ui.tDetail||''].join('|'), d1=L.querySelector('.drawer'); if(d1&&k===k0&&top) d1.scrollTop=top; L.dataset.k=k; }
+function renderLayer(){ const L=document.getElementById('layer'), d0=L.querySelector('.drawer'), top=d0?d0.scrollTop:0, k0=L.dataset.k||'', ae=document.activeElement, fid=ae&&L.contains(ae)&&ae.id||'';   /* 11.421: 다시 그려도 초점 자리 유지 */
+  renderLayer0(); if(S.ui.role==='admin'&&!noScope()&&scopeOut()&&L.innerHTML) L.innerHTML=outWords(L.innerHTML); try{ enhanceTables('layer',L); }catch(e){} const k=[S.ui.mDrawer||'',S.ui.drawer||'',S.ui.tDetail||''].join('|'), d1=L.querySelector('.drawer'); if(d1&&k===k0&&top) d1.scrollTop=top; if(d1&&k!==k0&&S.ui.drawer) setTimeout(()=>{ const h=document.getElementById('dv-t'); if(h&&!h.closest('.drawer').contains(document.activeElement)) h.focus({preventScroll:true}); },40); L.dataset.k=k; if(fid&&k===k0){ const x=document.getElementById(fid); if(x&&x!==document.activeElement) x.focus({preventScroll:true}); } }
 function renderLayer0(){
   const L=document.getElementById('layer'), r=S.rows.find(x=>x.id===S.ui.drawer);
   if(S.ui.role==='teacher'){ L.innerHTML=teacherLayer(); return; }
@@ -8357,20 +8404,10 @@ function renderLayer0(){
   if(S.ui.role==='admin'&&!r&&S.ui.mDrawer&&route()==='match'){ L.innerHTML=matchLayerHtml(); return; }
   if(!r||S.ui.role!=='admin'){ L.innerHTML=''; return; }
   const p=prog(r.prog), sc=r.sc, c=S.contacts[r.school]||{};
-  const line=(k,a,b)=>`<div class="k">${k}</div><div>${esc(a)}</div><div class="${b!==''&&String(b)!==String(a)?'chg':''}">${esc(b===''?'-':b)}</div>`;
   const alts=S.programs.filter(x=>x.org===MY_ORG);
-  L.innerHTML=`<div class="ov" data-act="close"><div class="drawer" role="dialog" aria-label="학급 상세"><div class="stack">
-   <div class="row between"><div><h2>${esc(r.school)}</h2><div class="muted small">${esc(clsName(r))} · ${esc(rowGrade(r))} · ${isOut(r)?'목록':'교육청'} 순번 ${esc(r.no)}</div>${isOut(r)?`<div class="small" style="margin-top:2px">기관 주소: ${(S.contacts[r.school]||{}).addr?esc(S.contacts[r.school].addr):'<span class="muted">아직 입력 전</span>'}</div>`:''}</div><button class="btn" data-act="close">닫기</button></div>
-   <div class="row">${stPill(r.status)}<select id="d-status" aria-label="상태 바꾸기">${ST_ORDER.map(s=>`<option value="${s}" ${r.status===s?'selected':''}>${ST[s][0]}</option>`).join('')}</select>
-    <button class="btn sm" data-act="split" data-id="${r.id}">학급 나누기</button><button class="btn sm" data-act="mwnew" data-k="site" data-r="${r.id}">민원 기록</button>${r.splitFrom?`<button class="btn sm danger" data-act="delsplit" data-id="${r.id}">이 학급 삭제</button>`:''}</div>
-   ${matchRows().includes(r)?bundleBox(r,'open'):''}
-   ${dInfoBox(r)}
-   ${r.splitFrom?`<div class="small muted">학급 나누기로 추가한 학급입니다${R(r.splitFrom)?` (원래 학급: ${esc(clsName(R(r.splitFrom)))})`:''}. 잘못 만들었으면 삭제할 수 있습니다.</div>`:''}
-   ${S.ui.delAsk===r.id?`<div class="notice bad"><b>${esc(clsName(r))} 학급을 지울까요?</b> 이 학급에 입력한 내용, 강사 배정과 신청 내역이 함께 지워지고 되돌릴 수 없습니다.
+  const adm=['wait','blocked','change','proposed'].includes(r.status)&&!r.reopen;   /* 11.421: 단계 할 일은 탭 위 「지금 할 일」로 */
+  const todo=`   ${S.ui.delAsk===r.id?`<div class="notice bad"><b>${esc(clsName(r))} 학급을 지울까요?</b> 이 학급에 입력한 내용, 강사 배정과 신청 내역이 함께 지워지고 되돌릴 수 없습니다.
      <div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="delsplit-ok" data-id="${r.id}">삭제</button><button class="btn sm" data-act="delsplit-no">취소</button></div></div>`:''}
-   <div>${issList(issues(r),20)||'<span class="muted small">확인할 점 없음</span>'}</div>
-   ${reviewPanel(r)}
-   ${['wait','blocked','change','proposed'].includes(r.status)&&!r.reopen?admFixPanel(r):condBlock(r,false,false)}
    ${S.ui.cancelAsk===r.id&&r.status!=='cancel'?`<div class="notice bad cancel-ask" role="alertdialog" aria-label="운영 취소 확인"><b>${esc(r.school)} ${esc(clsName(r))} 학급의 운영을 정말 취소할까요?</b>
      <ul class="small" style="margin:6px 0 8px;padding-left:18px;line-height:1.7">
       <li>학교 화면에 이 학급이 <b>「운영 취소」</b>로 표시됩니다.</li>
@@ -8379,31 +8416,13 @@ function renderLayer0(){
       <li>되돌리려면 상태를 직접 다시 바꾸고, 강사도 다시 배정해야 합니다.</li></ul>
      <label class="row small" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="cancel-ok-${r.id}" style="margin-top:2px"><span>학교와 협의를 마쳤고, <b>이 학급의 운영을 취소합니다.</b></span></label>
      <div class="row" style="margin-top:8px"><button class="btn sm danger" data-act="cancelrow" data-id="${r.id}" disabled>운영 취소 확정</button><button class="btn sm" data-act="cancelno">돌아가기</button></div></div>`:''}
+   ${adm?admFixPanel(r):''}
+   ${reviewPanel(r)}
    ${r.status==='blocked'?`<div class="notice bad"><b>조건 미충족으로 멈춘 학급입니다.</b> 프로그램을 바꾸면 학교가 새 프로그램 조건을 다시 체크합니다(조건이 없는 프로그램이면 바로 학교 확인 완료).${sc.altWish?` 학교 희망: <b>${esc(prog(sc.altWish)?.name)}</b>`:''}
      <div class="row" style="margin-top:8px"><select id="d-newprog" aria-label="바꿀 프로그램">${alts.filter(x=>x.key!==r.prog).map(x=>`<option value="${x.key}" ${sc.altWish===x.key?'selected':''}>${esc(x.name)} (${S.rows.filter(y=>y.prog===x.key&&y.status!=='cancel').length}/${x.cap||'-'}학급${x.conds.length?', 조건 있음':''})</option>`).join('')}</select>
-     <input id="d-newreason" placeholder="사유" value="${esc(condState(r).list.filter(x=>x.met===false&&x.c.required).map(x=>x.c.text+' 불가').join(', '))}" style="flex:1 1 160px" aria-label="변경 사유"><button class="btn sm pri" data-act="chprog" data-id="${r.id}">프로그램 변경</button><button class="btn sm danger" data-act="cancelask" data-id="${r.id}">운영 취소…</button></div></div>`:''}
-   ${r.inst&&['recruit','fixed','final'].includes(r.status)?`<details class="panel" data-uiopen="subOpen" ${S.ui.subOpen||(r.subLog||[]).length?'open':''}><summary class="small"><b>대체 강의 기록</b> <span class="muted">· ${esc(instName(r.inst))} 강사 · ${(r.subLog||[]).length}회 · 이후 강사 배치 때 참고 (강사·학교 화면에는 보이지 않음)</span></summary>
-     <div class="stack small" style="margin-top:8px;gap:6px">
-      ${(r.subLog||[]).map((x,k)=>`<div class="row" style="gap:8px"><span class="mono">${md(x.d)}(${DOWS[dowOf(x.d)]})</span><span>${esc(instName(x.tid))}</span><span class="muted">${esc(x.why||'')}</span><span class="muted">${esc(x.at||'')} 기록</span><button class="btn sm" data-act="subdel" data-id="${r.id}" data-k="${k}">삭제</button></div>`).join('')||'<span class="muted">기록이 없습니다.</span>'}
-      <div class="row" style="gap:6px"><select id="sub-d-${r.id}" aria-label="대체 강의 날짜">${classDays(r).map(d=>`<option value="${d}">${md(d)}(${DOWS[dowOf(d)]})</option>`).join('')}</select><input id="sub-w-${r.id}" placeholder="사유 (예: 개인 사정, 대체강사 ○○○)" style="flex:1 1 200px" aria-label="대체 사유"><button class="btn sm" data-act="subadd" data-id="${r.id}">기록 추가</button></div>
-     </div></details>`:''}
-   ${r.status!=='blocked'&&r.status!=='cancel'?`<details class="panel" data-uiopen="chOpen" ${S.ui.chOpen?'open':''}><summary class="small"><b>프로그램 바꾸기</b> </summary>
-     <div class="stack small" style="margin-top:8px;gap:8px">
-      
-      ${r.inst||r.asst||r.apps.length||['recruit','final'].includes(r.status)?`<div class="notice bad">이 학급은 ${r.inst?`<b>강사 배정(${esc(instName(r.inst))}${r.asst?`, 보조 ${esc(instName(r.asst))}`:''})</b>`:''}${r.inst&&r.apps.length?' · ':''}${r.apps.length?`<b>강사 신청 ${r.apps.length}건</b>`:''}${!r.inst&&!r.apps.length?'<b>강사 화면 공개 중</b>':''}이 있습니다. 프로그램을 바꾸면 배정·신청이 모두 지워지고 강사 화면에서도 내려갑니다. 필요하면 강사에게 따로 알려 주세요.</div>`:''}
-      ${sc.altWish?`<div>학교 희망 대체 프로그램: <b>${esc((prog(sc.altWish)||{}).name||'')}</b></div>`:''}
-      <div class="row" style="gap:6px"><select id="d-newprog" aria-label="바꿀 프로그램">${alts.filter(x=>x.key!==r.prog).map(x=>`<option value="${x.key}" ${sc.altWish===x.key?'selected':''}>${esc(x.name)} (${S.rows.filter(y=>y.prog===x.key&&y.status!=='cancel').length}/${x.cap||'-'}학급${x.conds.length?', 조건 있음':''})</option>`).join('')}</select>
-       <input id="d-newreason" placeholder="변경 사유 (학교에 보입니다)" style="flex:1 1 180px" aria-label="변경 사유"><button class="btn sm pri" data-act="chprog" data-id="${r.id}">프로그램 변경</button></div>
-     </div></details>`:''}
-   ${srcNotice(r)}
-   <details><summary class="small">수업일 ${classDays(r).length}일 달력 보기</summary><div style="margin-top:8px">${calHtml(r,false)}</div></details>
-   <div class="cmp"><div class="h">항목</div><div class="h">원본</div><div class="h">현재 값</div>
-    ${line('학교명',r.srcSchool,r.school)}${line('프로그램',r.src.prog,p.name)}${line('시작일',ymd(r.src.start),ymd(r.start))}${line('종료일',ymd(r.src.end),ymd(r.end))}
-    ${line('요일',r.src.days,daysTxt(r.days))}${line('시간',r.src.time,`${hm(r.ts)}~${hm(r.te)}`)}${line('총차시',r.total,`${classDays(r).length}일 × ${r.perDay} = ${classDays(r).length*r.perDay}`)}
-    ${line('인원',r.expected,sc.count)}${line('장소',r.room,sc.room)}${line('학급 구분','',r.label)}</div>
-   <div class="fgrid"><label class="f">학급 이름<input id="d-label" value="${esc(r.label)}"></label><label class="f">일별 차시<input id="d-perday" type="number" min="1" value="${r.perDay}"></label>${r.ext||S.adminOrg?'':`<label class="f">운영 대학 ${qt(['이 학급을 실제로 운영하는 대학','목록 파일 「운영기관」 값이 기본','프로그램 담당 대학(개발 대학)과 다를 수 있음'])}<select id="d-org">${[...new Set([orgOfRow(r),...ORGS.filter(o=>o!=='미지정')])].map(o=>`<option value="${esc(o)}" ${o===orgOfRow(r)?'selected':''}>${esc(o)}${!r.org&&o===orgOfRow(r)?' (프로그램 담당 대학)':''}</option>`).join('')}</select></label>`}</div>
-   <div class="small"><b>학교 담당자</b> ${c.phone?`${esc(c.name||'(대표번호)')} · <span class="mono">${esc(cPhones(c))}</span> ${esc(c.email||'')}${c.example?' <span class="ex">예시</span>':''}<br><span class="muted">수집·이용 ${c.consent==='yes'?'동의':'미동의'}${c.consentAt?' ('+esc(c.consentAt)+')':''} · 강사 제공 ${c.share==='yes'?'동의':'미동의'} · 카톡방 ${c.kakao?'입장':'미입장'}</span>`:'<span class="muted">아직 입력 전</span>'} ${sc.at?`<span class="muted">· 확인 ${esc(sc.at)}</span>`:''}</div>
-   ${sc.changeReq?`<div class="notice">학교 변경 요청: ${esc(sc.changeReq)}</div>`:''}
+     <input id="d-newreason" placeholder="사유" value="${esc(condState(r).list.filter(x=>x.met===false&&x.c.required).map(x=>x.c.text+' 불가').join(', '))}" style="flex:1 1 160px" aria-label="변경 사유"><button class="btn sm pri" data-act="chprog" data-id="${r.id}">프로그램 변경</button><button class="btn sm danger" data-act="cancelask" data-id="${r.id}">운영 취소…</button></div></div>`:''}`;
+  const P={
+   info:`<div class="stack dv-pn">   ${srcNotice(r)}   ${r.splitFrom?`<div class="small muted">학급 나누기로 추가한 학급입니다${R(r.splitFrom)?` (원래 학급: ${esc(clsName(R(r.splitFrom)))})`:''}. 잘못 만들었으면 삭제할 수 있습니다.</div>`:''}${dCmp(r)}   <details><summary class="small">수업일 ${classDays(r).length}일 달력 보기</summary><div style="margin-top:8px">${calHtml(r,false)}</div></details><div class="dv-sec"><div class="dv-sh"><h3>학급 설정</h3></div>   <div class="fgrid"><label class="f">학급 이름<input id="d-label" value="${esc(r.label)}"></label><label class="f">일별 차시<input id="d-perday" type="number" min="1" value="${r.perDay}"></label>${r.ext||S.adminOrg?'':`<label class="f">운영 대학 ${qt(['이 학급을 실제로 운영하는 대학','목록 파일 「운영기관」 값이 기본','프로그램 담당 대학(개발 대학)과 다를 수 있음'])}<select id="d-org">${[...new Set([orgOfRow(r),...ORGS.filter(o=>o!=='미지정')])].map(o=>`<option value="${esc(o)}" ${o===orgOfRow(r)?'selected':''}>${esc(o)}${!r.org&&o===orgOfRow(r)?' (프로그램 담당 대학)':''}</option>`).join('')}</select></label>`}</div></div>   ${sc.changeReq?`<div class="notice">학교 변경 요청: ${esc(sc.changeReq)}</div>`:''}
    ${['confirmed','recruit','proposed','change','fixed','final','blocked'].includes(r.status)&&(sc.at||curBiz()!=='anchor')?`<div class="edbox stack" style="gap:10px">
     <div class="row between"><h3>${sc.at?'제출 후 수정':'학급 정보 수정'}</h3></div>
     ${r.reopen?`<div class="notice">학교에 수정 요청 중: ${esc(r.reopen.why)} <span class="muted small">${esc(r.reopen.at)}</span> <button class="btn sm" data-act="reopen-cancel" data-id="${r.id}">요청 철회</button></div>`:''}
@@ -8431,14 +8450,30 @@ function renderLayer0(){
      <div class="row"><button class="btn sm pri" data-act="ed-save" data-id="${r.id}">수정 저장</button><button class="btn sm" data-act="ed-cancel">취소</button></div>`;})()}
     ${(r.adminEdits||[]).length?`<div class="small"><b>수정 이력</b>${r.adminEdits.map(a=>`<div class="muted">${esc(a.changes.join(', '))}<br>${a.cdate?esc(ainfo(a))+' · ':''}${esc(a.why)} · 기록 ${esc(a.at)}${a.seen?' · 학교 확인함':''}</div>`).join('')}</div>`:''}
    </div>`:''}
-
+   ${r.status!=='blocked'&&r.status!=='cancel'?`<details class="panel" data-uiopen="chOpen" ${S.ui.chOpen?'open':''}><summary class="small"><b>프로그램 바꾸기</b> </summary>
+     <div class="stack small" style="margin-top:8px;gap:8px">
+      
+      ${r.inst||r.asst||r.apps.length||['recruit','final'].includes(r.status)?`<div class="notice bad">이 학급은 ${r.inst?`<b>강사 배정(${esc(instName(r.inst))}${r.asst?`, 보조 ${esc(instName(r.asst))}`:''})</b>`:''}${r.inst&&r.apps.length?' · ':''}${r.apps.length?`<b>강사 신청 ${r.apps.length}건</b>`:''}${!r.inst&&!r.apps.length?'<b>강사 화면 공개 중</b>':''}이 있습니다. 프로그램을 바꾸면 배정·신청이 모두 지워지고 강사 화면에서도 내려갑니다. 필요하면 강사에게 따로 알려 주세요.</div>`:''}
+      ${sc.altWish?`<div>학교 희망 대체 프로그램: <b>${esc((prog(sc.altWish)||{}).name||'')}</b></div>`:''}
+      <div class="row" style="gap:6px"><select id="d-newprog" aria-label="바꿀 프로그램">${alts.filter(x=>x.key!==r.prog).map(x=>`<option value="${x.key}" ${sc.altWish===x.key?'selected':''}>${esc(x.name)} (${S.rows.filter(y=>y.prog===x.key&&y.status!=='cancel').length}/${x.cap||'-'}학급${x.conds.length?', 조건 있음':''})</option>`).join('')}</select>
+       <input id="d-newreason" placeholder="변경 사유 (학교에 보입니다)" style="flex:1 1 180px" aria-label="변경 사유"><button class="btn sm pri" data-act="chprog" data-id="${r.id}">프로그램 변경</button></div>
+     </div></details>`:''}</div>`,
+   inst:`<div class="stack dv-pn">   ${r.inst&&['recruit','fixed','final'].includes(r.status)?`<details class="panel" data-uiopen="subOpen" ${S.ui.subOpen||(r.subLog||[]).length?'open':''}><summary class="small"><b>대체 강의 기록</b> <span class="muted">· ${esc(instName(r.inst))} 강사 · ${(r.subLog||[]).length}회 · 이후 강사 배치 때 참고 (강사·학교 화면에는 보이지 않음)</span></summary>
+     <div class="stack small" style="margin-top:8px;gap:6px">
+      ${(r.subLog||[]).map((x,k)=>`<div class="row" style="gap:8px"><span class="mono">${md(x.d)}(${DOWS[dowOf(x.d)]})</span><span>${esc(instName(x.tid))}</span><span class="muted">${esc(x.why||'')}</span><span class="muted">${esc(x.at||'')} 기록</span><button class="btn sm" data-act="subdel" data-id="${r.id}" data-k="${k}">삭제</button></div>`).join('')||'<span class="muted">기록이 없습니다.</span>'}
+      <div class="row" style="gap:6px"><select id="sub-d-${r.id}" aria-label="대체 강의 날짜">${classDays(r).map(d=>`<option value="${d}">${md(d)}(${DOWS[dowOf(d)]})</option>`).join('')}</select><input id="sub-w-${r.id}" placeholder="사유 (예: 개인 사정, 대체강사 ○○○)" style="flex:1 1 200px" aria-label="대체 사유"><button class="btn sm" data-act="subadd" data-id="${r.id}">기록 추가</button></div>
+     </div></details>`:''}   ${matchRows().includes(r)?bundleBox(r,'open'):''}   ${r.apps.length?`<div class="small"><b>신청 강사</b> ${r.apps.map(a=>`${esc(instName(a.tid))}${a.note?` ("${esc(a.note)}")`:''}`).join(', ')}</div>`:''}
    <div class="edbox stack" style="gap:8px"><div class="row between"><h3>강사에게 보이는 수업 신청 참고사항</h3>${S.ui.nEdit===r.id?`<button class="btn sm pri" data-act="ne-done" data-id="${r.id}">수정 완료</button>`:`<button class="btn sm" data-act="ne-start" data-id="${r.id}">수정 · 삭제</button>`}</div>
     ${S.ui.nEdit===r.id?notesEditor(r):notesHtml(r)}
-    ${S.ui.nEdit!==r.id&&(r.noteEdits&&(r.noteEdits.hidden.length||Object.keys(r.noteEdits.replace).length||r.noteEdits.added.length))?`<div class="small muted">호서대 조정: 숨김 ${r.noteEdits.hidden.length} · 문구 수정 ${Object.keys(r.noteEdits.replace).length} · 추가 ${r.noteEdits.added.filter(a=>a.text.trim()).length}</div>`:''}</div>
-   ${r.apps.length?`<div class="small"><b>신청 강사</b> ${r.apps.map(a=>`${esc(instName(a.tid))}${a.note?` ("${esc(a.note)}")`:''}`).join(', ')}</div>`:''}
-   <label class="f">내부 메모 (학교와 강사에게는 보이지 않음)<textarea id="d-memo">${esc(r.memo)}</textarea></label>
-   <div><h3>학교와 주고받은 내용</h3>${thread(r)||'<div class="muted small" style="margin-top:6px">아직 없음</div>'}
+    ${S.ui.nEdit!==r.id&&(r.noteEdits&&(r.noteEdits.hidden.length||Object.keys(r.noteEdits.replace).length||r.noteEdits.added.length))?`<div class="small muted">호서대 조정: 숨김 ${r.noteEdits.hidden.length} · 문구 수정 ${Object.keys(r.noteEdits.replace).length} · 추가 ${r.noteEdits.added.filter(a=>a.text.trim()).length}</div>`:''}</div></div>`,
+   cond:`<div class="stack dv-pn">${adm?'<div class="small muted">위 「지금 할 일」에서 운영 조건을 확인합니다.</div>':(condState(r).has?condBlock(r,false,false):'<div class="small muted">이 프로그램은 운영 조건이 없습니다.</div>')}</div>`,
+   log:`<div class="stack dv-pn">   <div><h3>학교와 주고받은 내용</h3>${thread(r)||'<div class="muted small" style="margin-top:6px">아직 없음</div>'}
     <div class="row" style="margin-top:8px"><input id="d-msg" placeholder="학교에 남길 말" style="flex:1 1 220px" aria-label="학교에 남길 말"><button class="btn sm" data-act="dmsg" data-id="${r.id}">남기기</button></div></div>
+   <label class="f">내부 메모 (학교와 강사에게는 보이지 않음)<textarea id="d-memo">${esc(r.memo)}</textarea></label></div>`};
+  L.innerHTML=`<div class="ov" data-act="close"><div class="drawer dv2" role="dialog" aria-modal="true" aria-labelledby="dv-t"><div class="stack">
+   ${dHead(r)}${dGlance(r)}${chkIssList(r)}${todo.trim()?`<div class="dv-todo stack">${todo}</div>`:''}
+   ${dTabsHtml(r,P)}
+   ${chkIssList(r,'done')}
   </div></div></div>`;
 }
 function remindHtml(){
@@ -8455,6 +8490,118 @@ function remindHtml(){
   </div></div></div>`;
 }
 
+/* ===== 확인할 점 처리 (11.421) =====
+   위 「확인할 점」에는 처리할 것(crit · warn)만, 없으면 칸이 사라짐. 처리한 것(확인함 · 예외 승인)과 참고(info)는 창 맨 아래 접힌 칸(chkIssList(r,'done'))
+   학급 상세 「확인할 점」 목록의 각 줄에서 바로 처리(상태 · 강사 배치는 그대로):
+   · 운영 조건 미충족/답변 전(학교 확인 뒤 단계) → 「대신 체크」(학교와 확인한 답으로 r.cond 고침 + 기록) · 「예외 승인」(r.condWaive)
+   · 총차시 불일치 → 「확인 완료」(r.totOk = 그때 값 서명). 원본 차시 · 수업일 · 일별 차시가 바뀌면 다시 알림
+   처리 칸은 버튼을 눌렀을 때 그 줄 아래에만 열림(S.ui.chkOpen = 학급id|cond · waive · tot) */
+const CHK_AFTER = ['confirmed','recruit','fixed','final'];
+function totSig(r){ return `${r.total}|${classDays(r).length}|${r.perDay}`; }
+function totBad(r){ const n=classDays(r).length; return !!(r.total&&n&&r.perDay*n!==r.total); }
+function totOk(r){ return !!(r.totOk&&r.totOk.sig===totSig(r)); }
+const chkWhen = () => new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16).replace('T',' ');
+const chkCondAct = r => CHK_AFTER.includes(r.status)&&!r.reopen;
+const CHK_IC = {crit:'!',warn:'△',info:'i',ok:'✓'};
+
+function chkIssList(r,part){ const L0=issues(r).filter(i=>!/^총차시 확인함/.test(i.t)), L=part==='done'?L0.filter(i=>i.lv==='info'):L0.filter(i=>i.lv!=='info'), id=r.id, op=S.ui.chkOpen||'', cs=condState(r), n=classDays(r).length;
+  const btn=(k,l,pri)=>`<button class="btn sm${pri?' pri':''}${op===id+'|'+k?' on':''}" data-act="chkopen" data-id="${id}" data-v="${k}" aria-expanded="${op===id+'|'+k}">${l}</button>`;
+  const ans=x=>x.a.ans==='yes'?(x.c.kind==='qty'?`예 ${x.a.qty||0}${x.c.unit||''} · 필요 ${x.need}${x.c.unit||''}`:'예'):x.a.ans==='no'?'아니오':'답변 전';
+  const bad=cs.list.filter(x=>x.c.required&&x.met!==true);
+  const rows=L.map(i=>{ const cond=/^운영 조건 (미충족|학교 체크 전)/.test(i.t)&&chkCondAct(r), tot=/^총차시 불일치/.test(i.t);
+    let t=esc(i.t), sub='', acts='', form='';
+    if(cond){ t=`운영 조건 ${cs.unmet?'미충족':'답변 전'}`; sub=bad.map(x=>`${esc(x.c.text)} · <b>학교 답 ${esc(ans(x))}</b>`).join('<br>');
+      acts=btn('cond','대신 체크')+(cs.unmet&&!cs.unanswered?btn('waive','예외 승인'):'');
+      if(op===id+'|cond') form=`<div class="chk-f"><div class="chk-fc">${bad.map(x=>{ const c=x.c, nm=`chk-${id}-${c.id}`; return `<div class="chk-fr"><span>${esc(c.text)}${c.kind==='qty'?` <small>필요 ${x.need}${esc(c.unit||'')}</small>`:''}</span><span class="chk-yn"><label><input type="radio" name="${nm}" data-r="${id}" data-cond="${c.id}" value="yes" ${x.a.ans==='yes'?'checked':''}>예</label><label><input type="radio" name="${nm}" data-r="${id}" data-cond="${c.id}" value="no" ${x.a.ans==='no'?'checked':''}>아니오</label>${c.kind==='qty'&&x.a.ans==='yes'?`<input type="number" min="0" data-r="${id}" data-condq="${c.id}" value="${esc(x.a.qty||'')}" aria-label="${esc(c.text)} 수량" style="width:70px">${esc(c.unit||'')}`:''}</span></div>`; }).join('')}</div>
+        <label class="f">확인 내용<input id="chk-cwhy-${id}" placeholder="예: 12/16 늘봄실무사와 통화 · 태블릿 24대 지원 확인" autocomplete="off"></label>
+        <div class="row"><button class="btn sm pri" data-act="chkcond" data-id="${id}">저장</button><button class="btn sm" data-act="chkopen" data-id="${id}" data-v="">닫기</button></div></div>`;
+      else if(op===id+'|waive') form=`<div class="chk-f"><label class="f">예외 사유<input id="waive-why-${id}" placeholder="예: 대학 태블릿 24대를 강사가 가져가 운영" autocomplete="off"></label>
+        <div class="row"><button class="btn sm danger" data-act="waiveok" data-id="${id}">예외 승인</button><button class="btn sm" data-act="chkopen" data-id="${id}" data-v="">닫기</button><span class="small muted">학교 화면에 「운영기관 예외 승인」으로 보입니다</span></div></div>`; }
+    else if(tot){ t='총차시 불일치'; const odd=r.perDay>1&&r.total%r.perDay!==0; sub=`원본 <b>${r.total}차시</b> · 현재 <b>${n*r.perDay}차시</b> (${n}일 × ${r.perDay}차시)${odd?`<br>하루 ${r.perDay}차시로는 ${r.total}차시를 맞출 수 없음`:''}`;
+      acts=btn('tot','확인 완료');
+      if(op===id+'|tot') form=`<div class="chk-f"><label class="f">확인 내용<input id="chk-twhy-${id}" placeholder="예: 학교 확인 결과 ${n*r.perDay}차시로 운영" autocomplete="off"></label>
+        <div class="row"><button class="btn sm pri" data-act="chktot" data-id="${id}">확인 완료</button><button class="btn sm" data-act="chkopen" data-id="${id}" data-v="">닫기</button><span class="small muted">일정 · 원본 차시가 바뀌면 다시 알립니다</span></div></div>`; }
+    return `<li class="chk-i lv-${i.lv}"><i aria-hidden="true">${CHK_IC[i.lv]||'·'}</i><div class="chk-t"><span>${t}</span>${sub?`<small>${sub}</small>`:''}</div>${acts?`<div class="chk-a">${acts}</div>`:''}${form}</li>`; });
+  if(part==='done'&&totBad(r)&&totOk(r)) rows.push(`<li class="chk-i lv-ok"><i aria-hidden="true">✓</i><div class="chk-t"><span>총차시 확인함</span><small>원본 ${r.total}차시 · 현재 ${n*r.perDay}차시 · ${esc(r.totOk.why||'')} · ${esc(r.totOk.by||'')} ${esc(r.totOk.at||'')}</small></div><div class="chk-a"><button class="lnk small" data-act="chktotx" data-id="${id}">확인 취소</button></div></li>`);
+  if(part==='done'&&r.condWaive) rows.push(`<li class="chk-i lv-ok"><i aria-hidden="true">✓</i><div class="chk-t"><span>운영 조건 예외 승인</span><small>${esc((r.condWaive.texts||[]).join(', '))}${r.condWaive.why?` · ${esc(r.condWaive.why)}`:''} · ${esc(r.condWaive.by||'')} ${esc(r.condWaive.at||'')}</small></div><div class="chk-a"><button class="lnk small" data-act="waiveoff" data-id="${id}">예외 승인 취소</button></div></li>`);
+  if(!rows.length) return '';
+  if(part==='done') return `<details class="chkdone" data-uiopen="chkDoneOpen" ${S.ui.chkDoneOpen?'open':''}><summary class="small">처리한 확인 사항 · 참고 ${rows.length}</summary><ul class="chk-ul">${rows.join('')}</ul></details>`;
+  const hasAct=L.some(i=>/^총차시 불일치/.test(i.t)||(/^운영 조건 (미충족|학교 체크 전)/.test(i.t)&&chkCondAct(r)));
+  return `<section class="chkbox" aria-labelledby="chk-h-${id}"><div class="chkbox-h"><b id="chk-h-${id}">확인할 점</b>${hasAct&&CHK_AFTER.includes(r.status)?`<span class="small muted">처리해도 ${esc(ST[r.status]?ST[r.status][0]:'')} 상태 · 강사 배치는 그대로입니다</span>`:''}</div><ul class="chk-ul">${rows.join('')}</ul></section>`; }
+
+function chkAct(a,el){ if(!['chkopen','chkcond','chktot','chktotx'].includes(a)) return null;
+  const r=S.rows.find(x=>x.id===el.dataset.id); if(!r) return true; const who=(typeof ADMIN_WHO!=='undefined'&&ADMIN_WHO)||actWho(r);
+  if(a==='chkopen'){ const k=el.dataset.v?r.id+'|'+el.dataset.v:''; S.ui.chkOpen=S.ui.chkOpen===k?'':k; return true; }
+  if(a==='chkcond'){ const why=((document.getElementById('chk-cwhy-'+r.id)||{}).value||'').trim(), cs=condState(r);
+    if(!why){ toast('확인한 내용을 적어 주세요 (누구와 언제 확인했는지)'); return false; }
+    const L=cs.list.filter(x=>x.c.required).map(x=>`${x.c.text}: ${x.a.ans==='yes'?'예'+(x.c.kind==='qty'?` ${x.a.qty||0}${x.c.unit||''}`:''):x.a.ans==='no'?'아니오':'답변 전'}`);
+    cs.list.forEach(x=>{ if(x.c.verify&&x.met) r.verified[x.c.id]=true; }); r.condBy='운영기관'; S.ui.chkOpen='';
+    r.thread.push({who:actWho(r),text:`운영 조건을 학교와 확인해 대신 체크했습니다 (${L.join(' · ')}). ${why}`,at:now()}); save();
+    toast(cs.ok?'저장했습니다. 운영 조건이 모두 충족되었습니다':'저장했습니다. 아직 충족하지 못한 필수 조건이 있습니다'); return true; }
+  if(a==='chktot'){ const why=((document.getElementById('chk-twhy-'+r.id)||{}).value||'').trim(); if(!why){ toast('확인한 내용을 적어 주세요'); return false; }
+    const n=classDays(r).length; r.totOk={sig:totSig(r),why,at:chkWhen(),by:who}; S.ui.chkOpen='';
+    r.thread.push({who:actWho(r),text:`총차시 확인: 원본 ${r.total}차시 · 현재 ${n}일 × ${r.perDay}차시 = ${n*r.perDay}차시. ${why}`,at:now()}); save(); toast('차시 확인을 저장했습니다'); return true; }
+  if(a==='chktotx'){ if(!confirm('총차시 확인을 취소할까요? 확인할 점에 다시 나옵니다.')) return false; delete r.totOk; r.thread.push({who:actWho(r),text:'총차시 확인을 취소했습니다.',at:now()}); save(); return true; }
+  return null; }
+/* ===== 학급 상세 창 구성 (11.421) =====
+   머리(학교 · 학급 · 상태 · 더 보기) → 한눈에 보기 → 확인할 점 → 지금 할 일 → 탭(일정 · 정보 / 강사 / 운영 조건 / 기록)
+   · 가끔 쓰는 동작과 위험한 동작은 「더 보기」 메뉴(위험한 것은 구분선 아래 빨간 글자, 누르면 한 번 더 확인)
+   · 탭은 S.ui.dTab에 기억(다음 학급을 열어도 같은 탭). 기록 탭 숫자 = 학교가 새로 남긴 글(localStorage anc_thSeen)
+   · 고치던 내용이 있으면 닫을 때 확인(dDirty) */
+const D_TABS = [['inst','강사'],['info','일정 · 정보'],['log','기록'],['cond','운영 조건']];   /* 자주 쓰는 순 */
+const D_SEEN_K = 'anc_thSeen';
+function dSeenGet(){ try{ return JSON.parse(localStorage.getItem(D_SEEN_K)||'{}')||{}; }catch(e){ return {}; } }
+function dSeenSet(id,at){ try{ const o=dSeenGet(); o[id]=at; localStorage.setItem(D_SEEN_K,JSON.stringify(o)); }catch(e){} }
+const dFromSchool = m => /^(학교|기관|school)$/.test(String(m.who||''));
+function dNewN(r){ const s=dSeenGet()[r.id]||''; return (r.thread||[]).filter(m=>dFromSchool(m)&&String(m.at||'')>s).length; }
+function dDirty(){ const id=S.ui.drawer; if(!id) return false; const v=x=>((document.getElementById(x)||{}).value||'').trim();
+  return !!((S.ui.edit&&S.ui.edit.id===id)||S.ui.nEdit===id||(S.ui.reopenAsk===id&&v('reopen-why'))||v('d-msg')); }
+
+function dHead(r){ const c=S.contacts[r.school]||{}, op=S.ui.dMore===r.id;
+  return `<div class="dv-h"><div class="dv-ht"><h2 id="dv-t" tabindex="-1">${esc(r.school)}</h2><div class="dv-hs"><b>${esc(clsName(r))}</b> · ${esc((prog(r.prog)||{}).name||'')} · ${esc(rowGrade(r))} · 운영 ${esc(orgShort(orgOfRow(r))||'-')} · ${isOut(r)?'목록':'교육청'} 순번 ${esc(r.no)}</div>${isOut(r)?`<div class="dv-hs">기관 주소 ${c.addr?esc(c.addr):'<span class="muted">아직 입력 전</span>'}</div>`:''}</div>
+   <div class="dv-ha">${stPill(r.status)}<div class="dv-more"><button class="btn sm" data-act="dmore" data-id="${r.id}" aria-expanded="${op}" aria-controls="dv-menu">더 보기</button>${op?`<div class="dv-menu" id="dv-menu" role="group" aria-label="더 보기">
+     <button data-act="split" data-id="${r.id}">학급 나누기</button><button data-act="mwnew" data-k="site" data-r="${r.id}">민원 기록</button>
+     <div class="dv-sep" aria-hidden="true"></div>
+     <label class="dv-st">상태 직접 바꾸기<select id="d-status">${ST_ORDER.map(s=>`<option value="${s}" ${r.status===s?'selected':''}>${ST[s][0]}</option>`).join('')}</select></label>
+     ${r.status!=='cancel'?`<button class="bad" data-act="cancelask" data-id="${r.id}">운영 취소</button>`:''}${r.splitFrom?`<button class="bad" data-act="delsplit" data-id="${r.id}">이 학급 삭제</button>`:''}</div>`:''}</div>
+    <button class="btn sm" data-act="close">닫기</button></div></div>`; }
+
+/* 한눈에 보기(11.421 다듬음): 칸 7개 대신 한 판에 위계 — ① 수업 시간(가장 크게) ② 기간 · 차시 · 장소 · 인원 ③ 사람(강사 · 학교 담당자, 바로 걸 수 있는 번호) */
+function dGlance(r){ const sc=r.sc, c=S.contacts[r.school]||{}, n=classDays(r).length, h=n*r.perDay, tdiff=r.total&&h!==r.total, tok=tdiff&&typeof totOk==='function'&&totOk(r);
+  const tel=v=>v?`<a class="tel" href="tel:${esc(String(v).replace(/[^0-9+]/g,''))}">${esc(fmtPhone1(v))}</a>`:'';
+  const t=S.instructors.find(x=>x.id===r.inst)||{}, fin=r.status==='final', phs=[c.phone,c.mobile].filter(x=>x&&String(x).trim());
+  const facts=[r.start?`${md(r.start)} ~ ${md(r.end)}`:'',`수업일 ${n}일`,`${h}차시${tdiff?` <em class="${tok?'dg-ok':'dg-w'}">원본 ${r.total}차시${tok?' · 확인함':''}</em>`:''}`,esc(sc.room||r.room||''),`${esc(sc.count||r.expected||'-')}명${r.cntAt?' 확정':''}`].filter(Boolean);
+  return `<section class="dg2" aria-label="한눈에 보기">
+   <div class="dg2-top"><div class="dg2-when"><b>${esc(daysTxt(r.days)||'요일 미정')} ${r.ts!=null?`${hm(r.ts)}~${hm(r.te)}`:''}</b><span class="small muted">일별 ${r.perDay}차시</span></div>
+    <ul class="dg2-f">${facts.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+   <div class="dg2-ppl">
+    <div class="dg2-p"><span class="dg2-k">강사</span><div>${r.inst?`<b>${esc(instName(r.inst))}</b>${fin?'':' <small class="muted">배치 전</small>'}${t.phone?` ${tel(t.phone)}`:''}`:'<span class="muted">미배치</span>'}<div class="small muted">${r.asst?`보조 ${esc(instName(r.asst))}${r.asstPend?' (가배치)':''}`:'보조 없음'}</div></div></div>
+    <div class="dg2-p"><span class="dg2-k">${isOut(r)?'기관':'학교'}</span><div>${c.name?`<b>${esc(c.name)}</b>`:phs.length?'<b>대표번호</b>':'<span class="muted">담당자 입력 전</span>'} ${phs.map(tel).join(' · ')}<div class="small muted">${c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a> · `:''}카톡방 ${c.kakao?'입장':'미입장'}</div></div></div>
+   </div></section>`; }
+function dCmp(r){ const p=prog(r.prog)||{}, sc=r.sc, n=classDays(r).length, all=!!S.ui.dCmpAll;
+  const L=[['학교명',r.srcSchool,r.school],['프로그램',r.src.prog,p.name],['시작일',ymd(r.src.start),ymd(r.start)],['종료일',ymd(r.src.end),ymd(r.end)],['요일',r.src.days,daysTxt(r.days)],['시간',r.src.time,`${hm(r.ts)}~${hm(r.te)}`],
+    ['총차시',r.total,`${n}일 × ${r.perDay} = ${n*r.perDay}`,r.total&&r.total!==n*r.perDay],['인원',r.expected,sc.count],['장소',r.room,sc.room],['학급 구분','',r.label]]
+    .map(([k,a,b,d])=>({k,a:a??'',b:b??'',d:d!=null?!!d:(String(a??'')!==''&&String(b??'')!==''&&String(a)!==String(b))}));
+  const D=L.filter(x=>x.d), V=all?L:D;
+  return `<div class="dv-sec"><div class="dv-sh"><h3>원본과 비교</h3><span class="small muted">${D.length?`다른 항목 ${D.length}`:'원본과 같음'}</span><button class="lnk small" data-act="dcmpall" aria-pressed="${all}">${all?'다른 항목만 보기':'전체 비교 보기'}</button></div>
+   ${V.length?`<div class="cmp"><div class="h">항목</div><div class="h">원본</div><div class="h">현재 값</div>${V.map(x=>`<div class="k">${x.k}</div><div>${esc(x.a===''?'-':x.a)}</div><div class="${x.d?'chg':''}">${esc(x.b===''?'-':x.b)}</div>`).join('')}</div>`:''}</div>`; }
+
+function dTabsHtml(r,P){ const cur=D_TABS.some(x=>x[0]===S.ui.dTab)?S.ui.dTab:'inst', nn=dNewN(r);
+  if(cur==='log'&&nn){ const last=(r.thread||[]).filter(dFromSchool).map(m=>String(m.at||'')).sort().pop(); if(last) setTimeout(()=>dSeenSet(r.id,last),0); }
+  return `<div class="dv-tabs" role="tablist" aria-label="학급 정보">${D_TABS.map(([k,l])=>`<button role="tab" id="dvt-${k}" aria-controls="dvp-${k}" aria-selected="${cur===k}" tabindex="${cur===k?0:-1}" class="${cur===k?'on':''}" data-act="dtab" data-v="${k}">${l}${k==='log'&&nn?` <em class="dv-n" aria-label="새 글 ${nn}건">${nn}</em>`:''}</button>`).join('')}</div>
+   <div class="dv-pane" role="tabpanel" id="dvp-${cur}" aria-labelledby="dvt-${cur}" tabindex="0">${P[cur]||''}</div>`; }
+
+function dAct(a,el){ if(!['dmore','dtab','dcmpall'].includes(a)) return null;
+  if(a==='dmore'){ S.ui.dMore=S.ui.dMore===el.dataset.id?'':el.dataset.id; return true; }
+  if(a==='dtab'){ S.ui.dTab=el.dataset.v; S.ui.dMore=''; setTimeout(()=>{ const t=document.getElementById('dvt-'+el.dataset.v); if(t) t.focus(); },0); return true; }
+  if(a==='dcmpall'){ S.ui.dCmpAll=!S.ui.dCmpAll; return true; }
+  return null; }
+/* 탭: 화살표 · Home · End로 옮김 */
+document.addEventListener('keydown',e=>{ const t=e.target; if(!t||t.getAttribute('role')!=='tab'||!t.closest('.dv-tabs')) return; const L=[...t.closest('.dv-tabs').querySelectorAll('[role=tab]')], i=L.indexOf(t);
+  const j=e.key==='ArrowRight'?(i+1)%L.length:e.key==='ArrowLeft'?(i-1+L.length)%L.length:e.key==='Home'?0:e.key==='End'?L.length-1:-1; if(j<0) return; e.preventDefault(); L[j].click(); });
+/* 더 보기 메뉴: 바깥을 누르거나 Esc면 닫음(창은 그대로) */
+document.addEventListener('click',e=>{ if(S&&S.ui&&S.ui.dMore&&!e.target.closest('.dv-more')){ S.ui.dMore=''; if(typeof renderLayer==='function') renderLayer(); } },true);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S&&S.ui&&S.ui.dMore){ e.stopPropagation(); S.ui.dMore=''; renderLayer(); const b=document.querySelector('[data-act=dmore]'); if(b) b.focus(); } },true);
 /* ---------- 학교별 배치 완료 메일 (운영 목록 엑셀 + 프로그램 계획안 첨부) ---------- */
 const RESULT_MAIL_DEFAULT = {subject:'[충남 1권역 앵커늘봄] {차수} 앵커늘봄 프로그램 강사 배치 완료 안내 ({학교})', body:`{학교} {담당자} 선생님, 안녕하세요.
 충남 1권역 앵커늘봄 운영기관 호서대학교입니다.
@@ -13828,6 +13975,8 @@ document.addEventListener('click',async e=>{
   { const na=nsAct(a,el); if(na===false) return; if(na===true){ render(); return; } }
   { const pa=pdAct(a,el); if(pa===false) return; if(pa===true){ render(); return; } }
   { const ga=gjAct(a,el); if(ga===false) return; if(ga===true){ render(); return; } }
+  if(S.ui.role==='admin'){ const da=dAct(a,el); if(da===false) return; if(da===true){ renderLayer(); return; } }
+  if(S.ui.role==='admin'){ const ck=chkAct(a,el); if(ck===false) return; if(ck===true){ render(); return; } }
   if(S.ui.role==='admin'){ const dg=dupGAct(a,el); if(dg===false) return; if(dg===true){ render(); return; } }
   { const ma=msAct(a,el); if(ma===false) return; if(ma===true){ render(); return; } }
   { const fa2=finAct(a,el); if(fa2===false) return; if(fa2===true){ render(); return; } }
@@ -13943,7 +14092,7 @@ document.addEventListener('click',async e=>{
     case 'toffseen': { const x=(r.offLog||[]).find(y=>y.d===el.dataset.d); if(x){ x.tSeen=now(); toast('휴강 알림을 확인했습니다'); } break; }
     case 'jqclear': S.ui.jq=''; break;
     case 'subadd': { const d=(document.getElementById('sub-d-'+r.id)||{}).value, w=((document.getElementById('sub-w-'+r.id)||{}).value||'').trim(); if(!d){ toast('날짜를 골라 주세요'); return; } (r.subLog=r.subLog||[]).push({d,why:w,tid:r.inst,at:now()}); S.ui.subOpen=true; toast(`${instName(r.inst)} 강사 대체 강의 기록을 남겼습니다`); break; }
-    case 'subdel': { const k=+el.dataset.k; if(r.subLog) r.subLog.splice(k,1); toast('대체 강의 기록을 지웠습니다'); break; }
+    case 'subdel': { const k=+el.dataset.k, x=(r.subLog||[])[k]; if(x&&!confirm(`${md(x.d)} 대체 강의 기록을 지울까요?`)) return; if(r.subLog) r.subLog.splice(k,1); toast('대체 강의 기록을 지웠습니다'); break; }
     case 'spedit': S.ui.spEdit=S.ui.spEdit===el.dataset.s?'':el.dataset.s; break;
     case 'spex': S.ui.spEdit=''; break;
     case 'spesave': { const sch=el.dataset.s, g=id=>((document.getElementById(id)||{}).value||'').trim(), v={name:g('spe-name'),phone:g('spe-phone'),mobile:g('spe-mobile'),email:g('spe-email')}, d=x=>x.replace(/\D/g,''); if(needArea()&&document.getElementById('spe-area1')){ Object.assign(v,areaRead('spe')); if(v.area&&!areaOk(v)){ toast('지역2(시·군·구)를 골라 주세요'); return; } }
@@ -13955,12 +14104,14 @@ document.addEventListener('click',async e=>{
     case 'waiveok': { const cs0=condState(r); if(cs0.unanswered){ toast('답하지 않은 필수 조건이 있습니다'); return; }
       const bad=cs0.list.filter(x=>x.c.required&&x.met===false), why=((document.getElementById('waive-why-'+r.id)||{}).value||'').trim();
       if(!bad.length){ toast('예외 승인할 조건이 없습니다'); return; } if(!why){ toast('예외 사유를 적어 주세요'); return; }
+      if(!confirm(`${shortSch(r.school)} ${clsName(r)}의 운영 조건을 예외 승인할까요?\n${bad.map(x=>'· '+x.c.text).join('\n')}\n사유: ${why}\n\n학교 화면에도 「운영기관 예외 승인」으로 보입니다.`)) return;
       r.condWaive={ids:[...new Set([...((r.condWaive||{}).ids||[]),...bad.map(x=>x.c.id)])],texts:[...new Set([...((r.condWaive||{}).texts||[]),...bad.map(x=>x.c.text)])],why,at:now(),by:(typeof ADMIN_WHO!=='undefined'&&ADMIN_WHO)||'운영기관'};
       const cs=condState(r); cs.list.forEach(x=>{ if(x.c.verify&&x.met) r.verified[x.c.id]=true; });
-      r.status='fixed'; r.reviewedAt=now(); r.condBy='운영기관'; r.reopen=null; if(!r.sc.at) r.sc.at=now(); r.sc.altWish=''; S.ui.condProxy='';
-      r.thread.push({who:actWho(r),text:`운영 조건 예외 승인: ${bad.map(x=>x.c.text).join(', ')} (${why}). 운영을 확정했습니다.`,at:now()});
-      toast('예외 승인하고 운영 확정으로 바꿨습니다. 「검토 · 매칭」에서 강사 화면에 공개하세요'); break; }
-    case 'waiveoff': { delete r.condWaive; r.thread.push({who:actWho(r),text:'운영 조건 예외 승인을 취소했습니다.',at:now()}); if(r.status==='fixed'&&!condState(r).ok){ r.status='blocked'; r.reviewedAt=''; } toast('예외 승인을 취소했습니다'); break; }
+      const keep=CHK_AFTER.includes(r.status)&&!r.reopen; if(keep) r.condWaive.keep=true;   /* 11.421: 운영 확정 뒤 학급은 상태 · 강사 그대로(취소해도) */
+      if(!keep){ r.status='fixed'; r.reviewedAt=now(); r.reopen=null; if(!r.sc.at) r.sc.at=now(); r.sc.altWish=''; } r.condBy='운영기관'; S.ui.condProxy=''; S.ui.chkOpen='';
+      r.thread.push({who:actWho(r),text:`운영 조건 예외 승인: ${bad.map(x=>x.c.text).join(', ')} (${why}).${keep?'':' 운영을 확정했습니다.'}`,at:now()});
+      toast(keep?'예외 승인했습니다. 상태 · 강사 배치는 그대로입니다':'예외 승인하고 운영 확정으로 바꿨습니다. 「검토 · 매칭」에서 강사 화면에 공개하세요'); break; }
+    case 'waiveoff': { if(!confirm('운영 조건 예외 승인을 취소할까요? 충족하지 못한 조건이 다시 확인할 점에 나옵니다.')) return; const w0=r.condWaive||{}; delete r.condWaive; r.thread.push({who:actWho(r),text:'운영 조건 예외 승인을 취소했습니다.',at:now()}); if(r.status==='fixed'&&!condState(r).ok&&!w0.keep){ r.status='blocked'; r.reviewedAt=''; } toast('예외 승인을 취소했습니다'); break; }
     case 'admfix': { const cs=condState(r); if(!cs.ok){ toast('필수 운영 조건을 먼저 모두 충족해 주세요'); return; }
       cs.list.forEach(x=>{ if(x.c.verify&&x.met) r.verified[x.c.id]=true; });
       r.status='fixed'; r.reviewedAt=now(); r.condBy='운영기관'; r.reopen=null; if(!r.sc.at) r.sc.at=now(); r.sc.altWish=''; S.ui.condProxy='';
@@ -13991,8 +14142,8 @@ document.addEventListener('click',async e=>{
     case 'plandel': { const pp=S.programs[+el.dataset.p]; if(pp){ pp.plan=null; toast(`${pp.name} 계획안 연결을 뺐습니다. 드라이브의 파일은 지우지 않습니다`); } break; }
     case 'gojoin': S.ui.drawer=''; S.ui.st='join'; goView('board'); break;
     case 'sbnav': { const v=el.dataset.v; S.ui.drawer=''; sbSet(false,true); if(route()!==v) subNavPush({view:v}); goView(v); window.scrollTo({top:0}); break; }
-    case 'open': S.ui.drawer=el.dataset.id; S.ui.cancelAsk=''; S.ui.delAsk=''; S.ui.edit=null; S.ui.reopenAsk=''; S.ui.nEdit=''; break;
-    case 'close': if(S.ui.drawer&&S.ui.mDrawer){ S.ui.drawer=''; document.getElementById('layer').innerHTML=''; break; } S.ui.mDrawer=''; S.ui.tcxOpen=''; S.ui.unapAsk=''; S.ui.drawer=''; S.ui.jLayer=null; S.ui.rLayer=null; S.ui.tDetail=''; S.ui.tCompare=false; document.getElementById('layer').innerHTML=''; break;
+    case 'open': S.ui.dOpener=el.dataset.id||''; S.ui.dMore=''; S.ui.chkOpen=''; S.ui.drawer=el.dataset.id; S.ui.cancelAsk=''; S.ui.delAsk=''; S.ui.edit=null; S.ui.reopenAsk=''; S.ui.nEdit=''; break;
+    case 'close': if(S.ui.drawer&&!S.ui.mDrawer&&dDirty()&&!confirm('고치던 내용이 저장되지 않았습니다. 창을 닫을까요?')) return; if(S.ui.drawer&&!S.ui.mDrawer){ const o=S.ui.dOpener; S.ui.dMore=''; setTimeout(()=>{ const x=o&&document.querySelector(`[data-act=open][data-id="${o}"]`); if(x) x.focus(); },60); } if(S.ui.drawer&&S.ui.mDrawer){ S.ui.drawer=''; document.getElementById('layer').innerHTML=''; break; } S.ui.mDrawer=''; S.ui.tcxOpen=''; S.ui.unapAsk=''; S.ui.drawer=''; S.ui.jLayer=null; S.ui.rLayer=null; S.ui.tDetail=''; S.ui.tCompare=false; document.getElementById('layer').innerHTML=''; break;
     case 'remind': render(); document.getElementById('layer').innerHTML=remindHtml(); return;
     case 'copy': { const t=document.getElementById('rm-text'); try{ await navigator.clipboard.writeText(t.value); toast('문구를 복사했습니다'); }catch(_){ t.select(); toast('문구를 선택했습니다. 복사해서 쓰세요'); } return; }
     case 'cedit': S.ui.cEdit=true; break;
@@ -14160,7 +14311,8 @@ document.addEventListener('click',async e=>{
       const noQty=rs.filter(x=>condState(x).list.some(y=>y.c.required&&qtyEmpty(y))); if(noQty.length){ toast(`${noQty.map(clsName).join(', ')}: 「예」를 고른 조건의 제공 수량을 입력해 주세요`); return; }
       { const oe=outSubmitErr(); if(oe){ toast(oe); return; } }
       const noAlt=rs.filter(x=>!(ruleRow(x)&&outRules(x).on)&&needAlt(x)&&!x.sc.altWish); if(noAlt.length){ toast(`${noAlt.map(clsName).join(', ')}: 운영 조건을 충족하지 못한 학급은 대체 프로그램을 골라 주세요`); return; }
-      let bl=0; rs.forEach(x=>{ if(x.reopen){ x.thread.push({who:'학교',text:'수정 요청을 반영해 다시 제출했습니다.',at:now()}); x.reopen=null; } if(ruleRow(x)&&outCx(x)){ x.status='cancel'; x.sc.at=now(); x.thread.push({who:'학교',text:`운영 조건을 맞출 수 없어 운영 취소로 제출했습니다. 사유: ${x.sc.outCancel.why}`,at:now()}); return; } const ok=condState(x).ok; x.status=ok?'confirmed':'blocked'; x.sc.at=now(); if(ok) x.sc.altWish=''; if(!ok){ bl++; x.thread.push({who:'시스템',text:`운영 조건 미충족으로 진행이 멈췄습니다. 학교가 고른 대체 프로그램: ${(prog(x.sc.altWish)||{}).name||'-'}`,at:now()}); } if(x.sc.changeReq) x.thread.push({who:'학교',text:'변경 요청: '+x.sc.changeReq,at:now()}); });
+      let bl=0; rs.forEach(x=>{ if(x.reopen){ x.thread.push({who:'학교',text:'수정 요청을 반영해 다시 제출했습니다.',at:now()}); x.reopen=null; } if(ruleRow(x)&&outCx(x)){ x.status='cancel'; x.sc.at=now(); x.thread.push({who:'학교',text:`운영 조건을 맞출 수 없어 운영 취소로 제출했습니다. 사유: ${x.sc.outCancel.why}`,at:now()}); return; } const ok=condState(x).ok, keep=['fixed','recruit','final'].includes(x.status); if(keep){ x.sc.at=now(); if(!ok) x.thread.push({who:'시스템',text:'다시 제출한 운영 조건 중 충족하지 못한 필수 조건이 있습니다. 상태 · 강사 배치는 그대로 두었습니다. 학급 상세 「확인할 점 처리」에서 확인해 주세요.',at:now()}); if(x.sc.changeReq) x.thread.push({who:'학교',text:'변경 요청: '+x.sc.changeReq,at:now()}); return; }   /* 11.421: 운영 확정 뒤 수정 요청을 다시 낸 학급은 단계를 되돌리지 않음 */
+      x.status=ok?'confirmed':'blocked'; x.sc.at=now(); if(ok) x.sc.altWish=''; if(!ok){ bl++; x.thread.push({who:'시스템',text:`운영 조건 미충족으로 진행이 멈췄습니다. 학교가 고른 대체 프로그램: ${(prog(x.sc.altWish)||{}).name||'-'}`,at:now()}); } if(x.sc.changeReq) x.thread.push({who:'학교',text:'변경 요청: '+x.sc.changeReq,at:now()}); });
       S.ui.justSubmitted=S.ui.school; try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(_){}
       toast(bl?`제출했습니다. ${bl}학급은 고르신 대체 프로그램으로 호서대가 확인 후 바꿔 드립니다`:'제출했습니다'); break; }
 
@@ -14231,7 +14383,7 @@ document.addEventListener('click',async e=>{
     case 'sendchg': { const v=document.getElementById('ask-'+r.id).value.trim(); if(!v){ toast('바꾸고 싶은 내용을 적어 주세요'); return; } r.status='change'; r.thread.push({who:'학교',text:v,at:now()}); S.ui.ask=''; toast('조정 요청을 보냈습니다'); break; }
     case 'dmsg': { const v=document.getElementById('d-msg').value.trim(); if(!v) return; r.thread.push({who:actWho(r),text:v,at:now()}); break; }
     case 'chprog': { const k=document.getElementById('d-newprog').value, why=document.getElementById('d-newreason').value.trim(); if(!k){ toast('바꿀 프로그램을 골라 주세요'); return; } changeProgram(r,k,why); S.ui.chOpen=false; toast(prog(k).conds.length?'프로그램을 바꿨습니다. 학교가 새 운영 조건을 체크하고 다시 제출해야 합니다':'프로그램을 바꿨습니다. 검토 단계로 들어갑니다'); break; }
-    case 'cancelask': S.ui.cancelAsk=r.id; break;
+    case 'cancelask': S.ui.cancelAsk=r.id; S.ui.dMore=''; break;
     case 'cancelno': S.ui.cancelAsk=''; break;
     case 'cancelrow': { if(!(document.getElementById('cancel-ok-'+r.id)||{}).checked){ toast('확인 문항에 체크해야 운영을 취소할 수 있습니다'); return; }
       const why=r.status==='blocked'?'운영 조건 미충족으로 이 학급 운영을 취소했습니다.':'이 학급 운영을 취소했습니다.';
@@ -14242,7 +14394,7 @@ document.addEventListener('click',async e=>{
       let k=2; const m=r.label.match(/\d+/); const mk=n=> m ? r.label.replace(/\d+/,String(n)) : `${r.label}-${n}`; if(m) k=+m[0]+1; while(sib.includes(mk(k))) k++; copy.label=mk(k);
       if(copy.status!=='wait') copy.status = gate(copy)?'confirmed':copy.status; const last=Math.max(...S.rows.map((x,j)=>x.school===r.school&&x.origProg===r.origProg?j:-1)); S.rows.splice(Math.max(i,last)+1,0,copy); S.ui.drawer=copy.id; S.ui.delAsk=''; S.ui.undo=copy.id;
       toast(`${clsName(copy)} 학급을 따로 만들었습니다`); break; }
-    case 'delsplit': S.ui.delAsk=r.id; break;
+    case 'delsplit': S.ui.delAsk=r.id; S.ui.dMore=''; break;
     case 'delsplit-no': S.ui.delAsk=''; break;
     case 'delsplit-ok': { const orig=R(r.splitFrom); S.rows=S.rows.filter(x=>x!==r); S.rows.forEach(x=>{ if(x.splitFrom===r.id) x.splitFrom=r.splitFrom; });
       if(orig&&orig.autoLabel&&!S.rows.some(x=>x!==orig&&x.school===orig.school&&x.origProg===orig.origProg)){ orig.label=''; orig.autoLabel=false; }
@@ -14784,7 +14936,7 @@ document.addEventListener('change',e=>{
   else if(t.dataset.p){ const p=S.programs[+t.dataset.p]; p[t.dataset.pf]=t.dataset.pf==='cap'?(t.value===''?'':+t.value):t.value; }
   else if(t.dataset.ce){ const p=curProg(), c=p&&p.conds.find(x=>x.id===t.dataset.ce); if(!c) return; c[t.dataset.cf]=t.type==='checkbox'?t.checked:t.value; afterCondChange(p); }
   else if(t.id&&t.id.startsWith('d-')&&!['d-newprog','d-newreason','d-msg'].includes(t.id)){ const x=R(u.drawer); if(!x) return;
-    if(t.id==='d-status'){ if(t.value==='cancel'&&x.status!=='cancel'){ S.ui.cancelAsk=x.id; toast('아래 확인 문항을 체크하고 「운영 취소 확정」을 눌러 주세요'); } else x.status=t.value; } else if(t.id==='d-perday') x.perDay=Math.max(1,+t.value||1);
+    if(t.id==='d-status'){ if(t.value!=='cancel'&&t.value!==x.status&&!confirm(`상태를 「${ST[x.status][0]}」에서 「${ST[t.value][0]}」(으)로 직접 바꿀까요?\n단계 순서를 건너뛰어 바뀝니다.`)){ t.value=x.status; return; } S.ui.dMore=''; if(t.value==='cancel'&&x.status!=='cancel'){ S.ui.cancelAsk=x.id; toast('아래 확인 문항을 체크하고 「운영 취소 확정」을 눌러 주세요'); } else x.status=t.value; } else if(t.id==='d-perday') x.perDay=Math.max(1,+t.value||1);
     else if(t.id==='d-org'){ x.org=t.value; toast(`운영 대학을 ${orgShort(t.value)}(으)로 바꿨습니다`); } else if(t.id==='d-label') x.label=t.value; else if(t.id==='d-memo') x.memo=t.value; }
   else return;
   render();
@@ -14796,7 +14948,7 @@ window.addEventListener('popstate',e=>{ const st=e.state; if(!st||!st.sub||st.h!
 /* 강사 로그인 비밀번호 오류 안내(11.419): 다시 입력하기 시작하면 지움 */
 document.addEventListener('input',e=>{ if(!S.ui.tlErr||!e.target||!/^tl-(name|phone|pin)$/.test(e.target.id)) return; S.ui.tlErr=null; const x=document.getElementById('tl-err'); if(x) x.remove(); const p=document.getElementById('tl-pin'); if(p){ p.removeAttribute('aria-invalid'); p.removeAttribute('aria-describedby'); } });
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target&&/^tl-(name|phone|pin|pin2)$/.test(e.target.id)&&!e.isComposing){ e.preventDefault(); const b=document.querySelector(e.target.id==='tl-pin2'?'[data-act=tpinset]':'[data-act=tlogin]'); if(b) b.click(); return; }
-  if(e.key==='Escape'&&document.querySelector('.ov')){ S.ui.rLayer=null; S.ui.jLayer=null; S.ui.drawer=''; S.ui.tDetail=''; S.ui.tCompare=false; document.getElementById('layer').innerHTML=''; save(); } });
+  if(e.key==='Escape'&&document.querySelector('.ov')){ if(S.ui.drawer&&dDirty()&&!confirm('고치던 내용이 저장되지 않았습니다. 창을 닫을까요?')) return; S.ui.dMore=''; S.ui.rLayer=null; S.ui.jLayer=null; S.ui.drawer=''; S.ui.tDetail=''; S.ui.tCompare=false; document.getElementById('layer').innerHTML=''; save(); } });
 
 
 </script>
@@ -15112,7 +15264,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.420';
+const APP_VER = '11.421';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
