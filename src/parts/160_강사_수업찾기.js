@@ -88,7 +88,7 @@ const manualUrl = () => { const u=String((S.ops||{}).manual||'').trim(); return 
 const INST_MAN_DEF = 'https://drive.google.com/file/d/1Z_2yWSjVT8InhPlkZKNXw_pyPC1DL89S/view';
 const instManualUrl = () => { const u=String((S.ops||{}).instManual||'').trim(); return /^https?:/i.test(u)?u:(curBiz()==='anchor'?INST_MAN_DEF:''); };
 const instManBox = () => { const u=instManualUrl(); if(!u) return ''; const L=manualLinks(u,'');
-  return `<div class="manbar"><div><b>기관 담당자 사용 매뉴얼</b></div><div class="row" style="gap:6px"><a class="btn sm pri" href="${esc(L.view)}" target="_blank" rel="noopener">매뉴얼 보기 ↗</a>${L.dl?`<a class="btn sm" href="${esc(L.dl)}" target="_blank" rel="noopener" download>다운로드 ⬇</a>`:''}</div></div>`; };
+  return `<div class="manbar"><div><b>기관 담당자 사용 매뉴얼</b></div><div class="row" style="gap:6px"><a class="btn sm pri" href="${esc(L.view)}" target="_blank" rel="noopener">매뉴얼 보기 ${ico('ext')}</a>${L.dl?`<a class="btn sm" href="${esc(L.dl)}" target="_blank" rel="noopener" download>다운로드 ${ico('down')}</a>`:''}</div></div>`; };
 function manualLinks(u0,dl0){ const u=u0||manualUrl(); if(!u) return null; const dlx=String(dl0!=null?dl0:((S.ops||{}).manualDl||'')).trim(), own=/^https?:/i.test(dlx)?dlx:'';
   let m=/drive\.google\.com/.test(u)&&(u.match(/\/file\/d\/([\w-]+)/)||u.match(/[?&]id=([\w-]+)/));
   if(m) return {view:`https://drive.google.com/file/d/${m[1]}/view`, dl:own||`https://drive.google.com/uc?export=download&id=${m[1]}`};

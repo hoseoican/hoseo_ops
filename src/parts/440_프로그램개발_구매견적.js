@@ -75,7 +75,7 @@ function devPanel(){ const u=S.ui, L=devRecs(), f=u.devF||{}, IT=kitItems();
   V=V.sort((a,b)=>uo(a.univ)-uo(b.univ)||fieldCmp(a.field,b.field)||a.name.localeCompare(b.name,'ko'));
   const SO=u.devSort||{}, sv={univ:r=>String(uo(r.univ)).padStart(3,'0')+(r.univ||''),field:r=>r.field||'',name:r=>r.name,dev:r=>r.dev||'',stage:r=>String(DEV_STAGES.indexOf(r.stage)),rv:r=>String(+((r.review||{}).score)||0).padStart(4,'0'),year:r=>String(r.year||'')};
   if(SO.k&&sv[SO.k]) V=V.slice().sort((a,b)=>(SO.d||1)*sv[SO.k](a).localeCompare(sv[SO.k](b),'ko',{numeric:true}));
-  const devTh=(k,l)=>`<th class="enh-th ${SO.k===k?'on':''}" data-act="devsort" data-k="${k}" tabindex="0" title="눌러서 정렬 (다시 누르면 반대로)">${l}${k==='dev'?' '+qt(['이름에 마우스를 올리면 소통 담당자']):''} <span class="small">${SO.k===k?(SO.d<0?'▼':'▲'):'↕'}</span></th>`;
+  const devTh=(k,l)=>`<th class="enh-th ${SO.k===k?'on':''}" data-act="devsort" data-k="${k}" tabindex="0" title="눌러서 정렬 (다시 누르면 반대로)">${l}${k==='dev'?' '+qt(['이름에 마우스를 올리면 소통 담당자']):''} <span class="small">${(SO.k===k)?ico((SO.d<0)?'dn':'up'):ico('sort')}</span></th>`;
   const live=L.filter(r=>r.stage!=='삭제'), cnt=s=>L.filter(r=>r.stage===s).length;
   const sel=(id,cur,opts,all)=>`<select id="${id}" aria-label="${all}"><option value="">${all}</option>${opts.map(v=>`<option ${cur===v?'selected':''}>${esc(v)}</option>`).join('')}</select>`;
   const docCnt=DEV_DOCS.map(([d,l])=>`${l} <b>${live.filter(r=>(r.docs||{})[d]).length}</b>`).join(' · ');
@@ -106,7 +106,7 @@ function devPanel(){ const u=S.ui, L=devRecs(), f=u.devF||{}, IT=kitItems();
       <td class="small nowrap">${ed?`<input data-dd="year" value="${esc(DR.year||'')}" placeholder="예: 2026" inputmode="numeric" style="width:70px" aria-label="개발연도">`:(r.year?`${esc(r.year)}년`:'<span class="muted">-</span>')}</td>
       <td class="small">${ed?`<input data-dd="dev" value="${esc(DR.dev||'')}" placeholder="개발자" style="width:110px" aria-label="개발자"><input data-dd="liaison" value="${esc(DR.liaison||'')}" placeholder="소통 담당자 (이름·연락처)" style="width:150px;margin-top:4px;display:block" aria-label="소통 담당자">`:devC}</td>
       <td>${ed?`<select data-dd="stage" aria-label="단계">${DEV_STAGES.map(x=>`<option ${DR.stage===x?'selected':''}>${x}</option>`).join('')}</select>`:`<span class="dvst dvst-${DEV_STAGES.indexOf(r.stage)}">${esc(r.stage)}</span>`}</td>
-      <td><div class="dvdocs">${DEV_DOCS.map(([d,l])=>ed?`<label class="dvdoc dvck ${dd[d]?'on':''}"><input type="checkbox" data-ddoc="${d}" ${dd[d]?'checked':''}>${l}</label>`:`<span class="dvdoc ro ${dd[d]?'on':''}">${dd[d]?'✓ ':''}${l}</span>`).join('')}</div>${plan?`<div class="small lv-ok" style="margin-top:3px">계획안 파일 올림 (기준정보)</div>`:''}</td>
+      <td><div class="dvdocs">${DEV_DOCS.map(([d,l])=>ed?`<label class="dvdoc dvck ${dd[d]?'on':''}"><input type="checkbox" data-ddoc="${d}" ${dd[d]?'checked':''}>${l}</label>`:`<span class="dvdoc ro ${dd[d]?'on':''}">${dd[d]?ico('check')+' ':''}${l}</span>`).join('')}</div>${plan?`<div class="small lv-ok" style="margin-top:3px">계획안 파일 올림 (기준정보)</div>`:''}</td>
       <td class="small">${rv.score?`<b>${esc(rv.grade||'')}</b> ${esc(rv.score)}점 · ${esc(rv.pass||'')}`:`<span class="${/필요/.test(rv.state||'')?'lv-warn':'muted'}">${esc(rv.state||'-')}</span>`}${rv.who?`<div class="muted">${esc(rv.who)}</div>`:''}</td>
       <td class="small">${ed?`<input data-dd="memo" value="${esc(DR.memo||'')}" placeholder="${esc(r.note||'')}" style="width:150px" aria-label="메모">`:esc(r.memo||r.note||'')}</td>
       <td class="nowrap">${ed?`<button class="btn sm pri" data-act="devsave" data-k="${esc(r.key)}">저장</button> <button class="btn sm" data-act="devcancel">취소</button>`:`<button class="btn sm" data-act="devedit" data-k="${esc(r.key)}" ${ED?'disabled title="다른 줄 수정을 먼저 마쳐 주세요"':''}>수정</button>`}</td></tr>${ed?devEditTools(r,L):''}`; }).join('')||'<tr><td colspan="10" class="muted small">조건에 맞는 프로그램이 없습니다.</td></tr>'}
@@ -159,7 +159,7 @@ function kitTableHtml(V,curP,stu,IT){ const u=S.ui, all=curP==='*', cols=all?9:8
      <td class="small">${esc(kitBasisTxt(x))}</td>
      <td class="mono small nowrap">${x.price===''||x.price==null?'<span class="lv-warn">단가 없음</span>':price.toLocaleString()+'원'}</td>
      <td class="mono small nowrap">${!used||!buy?'<span class="muted">-</span>':`${esc(kitBuyTxt(x,n))}${price?`<div class="muted">${(price*buyN).toLocaleString()}원</div>`:''}`}</td>
-     <td class="small">${x.link?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(kitHost(x.link))} ↗</a>`:'<span class="lv-warn">구매처 없음</span>'}${x.note?`<div class="muted">${esc(x.note)}</div>`:''}</td>
+     <td class="small">${x.link?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(kitHost(x.link))} ${ico('ext')}</a>`:'<span class="lv-warn">구매처 없음</span>'}${x.note?`<div class="muted">${esc(x.note)}</div>`:''}</td>
      <td class="nowrap"><button class="btn sm ${ed?'pri':''}" data-act="kitedit" data-kid="${esc(x.id)}">${ed?'닫기':'수정'}</button></td></tr>`;
     if(ed) out+=`<tr class="kedit"><td colspan="${cols}"><div class="kedit-g">
       <label class="f">품명<input ${I} data-kf="name" value="${esc(x.name)}"></label><label class="f">규격 <span class="muted small">(규격서용)</span><input ${I} data-kf="spec" value="${esc(x.spec||'')}"></label>
@@ -245,7 +245,7 @@ function quotePanel(){ const u=S.ui, b=u.kqB||'pend', rate=u.kqRate==null?5:+u.k
    ${fp&&G[0]?kqDetailHtml(G[0]):C.groups.length?'':''}</div>`; }
 function kqDetailHtml(g){ const won=n=>Math.round(n).toLocaleString();
   return `<div class="stack" style="gap:6px"><h3>${esc(g.name)} · 품목별 수량</h3><div class="tw"><table><thead><tr><th>품명 · 규격</th><th>반납</th><th>산정 기준</th><th>필요</th><th>예비</th><th>구매</th><th>단가</th><th>금액</th><th>구매처</th></tr></thead><tbody>
-   ${g.lines.map(l=>`<tr><td>${esc(l.it.name)}${l.it.spec?`<div class="small muted">${esc(l.it.spec)}</div>`:''}</td><td>${l.it.ret?'<span class="chip sm warn">반납</span>':''}</td><td class="small">${esc(kitBasisTxt(l.it))}<div class="muted">${g.multi?`요청 ${l.cls}학급 → 강사 ${l.tch}명 기준${l.dup>0?` · <b>중복 ${l.dup}건 합산</b>`:''}<div>${esc(l.progs.join(', '))}</div>`:`${l.cls}학급 · 강사 ${l.tch}`}</div></td><td class="mono">${l.need}${esc(l.it.unit||'개')}</td><td class="mono">${l.spare||''}</td><td class="mono"><b>${l.buy}${esc(l.unit)}</b></td><td class="mono">${l.it.price===''||l.it.price==null?'<span class="lv-warn">없음</span>':won(l.it.price)}</td><td class="mono">${won(l.amt)}</td><td class="small">${l.it.link?`<a href="${esc(l.it.link)}" target="_blank" rel="noopener">${esc(kitHost(l.it.link))} ↗</a>`:'<span class="lv-warn">없음</span>'}</td></tr>`).join('')}
+   ${g.lines.map(l=>`<tr><td>${esc(l.it.name)}${l.it.spec?`<div class="small muted">${esc(l.it.spec)}</div>`:''}</td><td>${l.it.ret?'<span class="chip sm warn">반납</span>':''}</td><td class="small">${esc(kitBasisTxt(l.it))}<div class="muted">${g.multi?`요청 ${l.cls}학급 → 강사 ${l.tch}명 기준${l.dup>0?` · <b>중복 ${l.dup}건 합산</b>`:''}<div>${esc(l.progs.join(', '))}</div>`:`${l.cls}학급 · 강사 ${l.tch}`}</div></td><td class="mono">${l.need}${esc(l.it.unit||'개')}</td><td class="mono">${l.spare||''}</td><td class="mono"><b>${l.buy}${esc(l.unit)}</b></td><td class="mono">${l.it.price===''||l.it.price==null?'<span class="lv-warn">없음</span>':won(l.it.price)}</td><td class="mono">${won(l.amt)}</td><td class="small">${l.it.link?`<a href="${esc(l.it.link)}" target="_blank" rel="noopener">${esc(kitHost(l.it.link))} ${ico('ext')}</a>`:'<span class="lv-warn">없음</span>'}</td></tr>`).join('')}
    </tbody></table></div></div>`; }
 function kqContact(){ if(S.ui.kqContact!=null) return S.ui.kqContact; const bz=(S.bizList||[]).find(x=>x.k===curBiz())||{}, o=S.ops||{};
   return ['호서대학교 '+(bz.center||bizName()),o.phone||'',o.email||(typeof mailReply==='function'?mailReply():'')].filter(Boolean).join(' / '); }
@@ -405,7 +405,7 @@ function tKitHtml(r){ const L=r.kit||[]; if(!L.length) return ''; const nR=L.fil
      <td class="small nowrap">${esc(tKitBasis(x))}</td>
      <td>${x.ret?'<span class="chip sm warn">반납</span>':'<span class="small muted">소모</span>'}</td>
      <td class="mono nowrap"><b>${x.qty!==''&&x.qty!=null?`${x.qty}${esc(x.unit||'개')}`:'-'}</b></td>
-     <td class="small">${x.link?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(kitHost(x.link))} ↗</a>`:'<span class="muted">-</span>'}</td></tr>`).join('')}
+     <td class="small">${x.link?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(kitHost(x.link))} ${ico('ext')}</a>`:'<span class="muted">-</span>'}</td></tr>`).join('')}
    </tbody></table></div>
    <div class="small muted">이번 시기에 운영하는 차시 기준 구매 예정 물품입니다. 제공 수량은 이 학급 학생 수${cnt?`(${esc(cnt)}명)`:''} 기준이며, 실제 수량은 운영기관 안내를 따릅니다.</div></div>`; }
 

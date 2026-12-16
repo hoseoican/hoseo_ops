@@ -173,7 +173,7 @@ function viewJoin(){
       <div class="yn" style="margin-top:8px"><label><input type="radio" name="jf-share" id="jf-share-y" data-jf="share" value="yes" ${f.share==='yes'?'checked':''}>동의합니다</label><label><input type="radio" name="jf-share" id="jf-share-n" data-jf="share" value="no" ${f.share==='no'?'checked':''}>동의하지 않습니다</label></div></div></div>
     ${formCfg(u.jType==='out'?'out':'school').kakao?`<div class="conds"><div class="conds-h"><span>${esc(ss.name)} 단체 카톡방 입장 안내</span>${f.kakao?'<span class="lv-ok">입장함</span>':''}</div>
      <div style="padding:10px 12px" class="stack"><div class="small">일정 변경, 강사 배정, 서류 제출 같은 <b>운영 공지는 단체 카톡방과 이메일로 안내</b>합니다. 꼭 입장해 주세요. 입장 후 "○○초 입장했습니다"라고 남겨 주시면 확인이 쉽습니다.</div>
-      ${kakaoOf(u.jType==='out',ss)?`<div class="row"><a class="btn sm" href="${esc(kakaoOf(u.jType==='out',ss))}" target="_blank" rel="noopener">카톡방 입장하기 ↗</a><span class="mono small" style="word-break:break-all">${esc(kakaoOf(u.jType==='out',ss))}</span></div>`:''}
+      ${kakaoOf(u.jType==='out',ss)?`<div class="row"><a class="btn sm" href="${esc(kakaoOf(u.jType==='out',ss))}" target="_blank" rel="noopener">카톡방 입장하기 ${ico('ext')}</a><span class="mono small" style="word-break:break-all">${esc(kakaoOf(u.jType==='out',ss))}</span></div>`:''}
       <label class="row small"><input type="checkbox" id="jf-kakao" data-jf="kakao" ${f.kakao?'checked':''}> 단체 카톡방에 입장했습니다</label></div></div>`:''}
     <div class="row" style="justify-content:flex-end"><button class="btn pri" data-act="jsubmit">접속 신청하기</button></div>
    </div>`}

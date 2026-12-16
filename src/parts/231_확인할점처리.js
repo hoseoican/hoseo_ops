@@ -10,7 +10,7 @@ function totBad(r){ const n=classDays(r).length; return !!(r.total&&n&&r.perDay*
 function totOk(r){ return !!(r.totOk&&r.totOk.sig===totSig(r)); }
 const chkWhen = () => new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16).replace('T',' ');
 const chkCondAct = r => CHK_AFTER.includes(r.status)&&!r.reopen;
-const CHK_IC = {crit:'!',warn:'△',info:'i',ok:'✓'};
+const CHK_IC = {crit:ico('x'),warn:'!',info:'i',ok:ico('check')};
 
 function chkIssList(r,part){ const L0=issues(r).filter(i=>!/^총차시 확인함/.test(i.t)), L=part==='done'?L0.filter(i=>i.lv==='info'):L0.filter(i=>i.lv!=='info'), id=r.id, op=S.ui.chkOpen||'', cs=condState(r), n=classDays(r).length;
   const btn=(k,l,pri)=>`<button class="btn sm${pri?' pri':''}${op===id+'|'+k?' on':''}" data-act="chkopen" data-id="${id}" data-v="${k}" aria-expanded="${op===id+'|'+k}">${l}</button>`;
@@ -30,8 +30,8 @@ function chkIssList(r,part){ const L0=issues(r).filter(i=>!/^총차시 확인함
       if(op===id+'|tot') form=`<div class="chk-f"><label class="f">확인 내용<input id="chk-twhy-${id}" placeholder="예: 학교 확인 결과 ${n*r.perDay}차시로 운영" autocomplete="off"></label>
         <div class="row"><button class="btn sm pri" data-act="chktot" data-id="${id}">확인 완료</button><button class="btn sm" data-act="chkopen" data-id="${id}" data-v="">닫기</button><span class="small muted">일정 · 원본 차시가 바뀌면 다시 알립니다</span></div></div>`; }
     return `<li class="chk-i lv-${i.lv}"><i aria-hidden="true">${CHK_IC[i.lv]||'·'}</i><div class="chk-t"><span>${t}</span>${sub?`<small>${sub}</small>`:''}</div>${acts?`<div class="chk-a">${acts}</div>`:''}${form}</li>`; });
-  if(part==='done'&&totBad(r)&&totOk(r)) rows.push(`<li class="chk-i lv-ok"><i aria-hidden="true">✓</i><div class="chk-t"><span>총차시 확인함</span><small>원본 ${r.total}차시 · 현재 ${n*r.perDay}차시 · ${esc(r.totOk.why||'')} · ${esc(r.totOk.by||'')} ${esc(r.totOk.at||'')}</small></div><div class="chk-a"><button class="lnk small" data-act="chktotx" data-id="${id}">확인 취소</button></div></li>`);
-  if(part==='done'&&r.condWaive) rows.push(`<li class="chk-i lv-ok"><i aria-hidden="true">✓</i><div class="chk-t"><span>운영 조건 예외 승인</span><small>${esc((r.condWaive.texts||[]).join(', '))}${r.condWaive.why?` · ${esc(r.condWaive.why)}`:''} · ${esc(r.condWaive.by||'')} ${esc(r.condWaive.at||'')}</small></div><div class="chk-a"><button class="lnk small" data-act="waiveoff" data-id="${id}">예외 승인 취소</button></div></li>`);
+  if(part==='done'&&totBad(r)&&totOk(r)) rows.push(`<li class="chk-i lv-ok"><i aria-hidden="true">${ico('check')}</i><div class="chk-t"><span>총차시 확인함</span><small>원본 ${r.total}차시 · 현재 ${n*r.perDay}차시 · ${esc(r.totOk.why||'')} · ${esc(r.totOk.by||'')} ${esc(r.totOk.at||'')}</small></div><div class="chk-a"><button class="lnk small" data-act="chktotx" data-id="${id}">확인 취소</button></div></li>`);
+  if(part==='done'&&r.condWaive) rows.push(`<li class="chk-i lv-ok"><i aria-hidden="true">${ico('check')}</i><div class="chk-t"><span>운영 조건 예외 승인</span><small>${esc((r.condWaive.texts||[]).join(', '))}${r.condWaive.why?` · ${esc(r.condWaive.why)}`:''} · ${esc(r.condWaive.by||'')} ${esc(r.condWaive.at||'')}</small></div><div class="chk-a"><button class="lnk small" data-act="waiveoff" data-id="${id}">예외 승인 취소</button></div></li>`);
   if(!rows.length) return '';
   if(part==='done') return `<details class="chkdone" data-uiopen="chkDoneOpen" ${S.ui.chkDoneOpen?'open':''}><summary class="small">처리한 확인 사항 · 참고 ${rows.length}</summary><ul class="chk-ul">${rows.join('')}</ul></details>`;
   const hasAct=L.some(i=>/^총차시 불일치/.test(i.t)||(/^운영 조건 (미충족|학교 체크 전)/.test(i.t)&&chkCondAct(r)));

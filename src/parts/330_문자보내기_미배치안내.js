@@ -119,7 +119,7 @@ function smsBrDlg(){ if(!S.ui.smsBrDlg) return '';
    <ol class="small" style="margin:0;padding-left:18px;line-height:1.8">
     <li>Chrome 웹 스토어에서 <b>Tampermonkey</b>를 설치합니다.</li>
     <li><span class="mono">chrome://extensions</span> → Tampermonkey 「세부정보」 → <b>사용자 스크립트 허용</b>을 켭니다. (메뉴에 없으면 오른쪽 위 「개발자 모드」를 켭니다)</li>
-    <li>${(S.ops.smsBridge||(window.ON_PAGES?'hoseo-sms-bridge.user.js':''))?`<a href="${esc(S.ops.smsBridge||'hoseo-sms-bridge.user.js')}" target="_blank" rel="noopener">문자 보내기 스크립트 설치 ↗</a>를 열고 「설치」를 누릅니다.`:'운영 담당자가 받은 <b>hoseo-sms-bridge.user.js</b>를 Tampermonkey 대시보드 → 「유틸리티」 → 「파일에서 가져오기」로 설치합니다.'}</li>
+    <li>${(S.ops.smsBridge||(window.ON_PAGES?'hoseo-sms-bridge.user.js':''))?`<a href="${esc(S.ops.smsBridge||'hoseo-sms-bridge.user.js')}" target="_blank" rel="noopener">문자 보내기 스크립트 설치 ${ico('ext')}</a>를 열고 「설치」를 누릅니다.`:'운영 담당자가 받은 <b>hoseo-sms-bridge.user.js</b>를 Tampermonkey 대시보드 → 「유틸리티」 → 「파일에서 가져오기」로 설치합니다.'}</li>
     <li>같은 Chrome에서 <b>i-ONE 캠퍼스(campus.ibk.co.kr)</b>에 로그인해 둡니다.</li>
     <li>이 화면을 새로 고치면 문자 버튼의 「· 설치 필요」 표시가 사라집니다.</li></ol>
    

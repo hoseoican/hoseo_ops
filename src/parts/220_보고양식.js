@@ -88,7 +88,7 @@ function viewExport(){
   const rgSeg=allBizOk()?`<div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><span class="small"><b>범위</b></span><div class="seg2" role="tablist">${[['cur',`이번 시기 · ${esc(season().name)}`],['all','사업 · 시기 · 대학 선택']].map(([k,l])=>`<button class="${RG===k?'on':''}" data-act="xrng" data-v="${k}" role="tab">${l}</button>`).join('')}</div>${qt(['이번 시기: 지금 보고 있는 사업·시기 학급','사업 · 시기 · 대학 선택: 총괄관리자만 · 여러 사업·시기를 한 파일로(전체 + 사업·시기별 시트)'])}</div>`:'';
   if(RG==='all') return `<div class="stack"><div><h2>현황 내려받기</h2></div>${tabs}<div class="panel stack">${rgSeg}${allBizBar(true)}</div></div>`;
   return `<div class="stack"><div><h2>현황 내려받기</h2></div>${tabs}
-  <div class="panel stack">${rgSeg}<div class="row">${notConf?`<span class="iss lv-warn"><i>△</i>학교 확인 전 ${notConf}학급은 교육청 원본 값으로 채웁니다</span>`:''}${crit?`<span class="iss lv-crit"><i>!</i>조건 미충족·겹침 ${crit}학급</span>`:''}</div>
+  <div class="panel stack">${rgSeg}<div class="row">${notConf?`<span class="iss lv-warn"><i>!</i>학교 확인 전 ${notConf}학급은 교육청 원본 값으로 채웁니다</span>`:''}${crit?`<span class="iss lv-crit"><i>!</i>조건 미충족·겹침 ${crit}학급</span>`:''}</div>
    <div class="stack" style="gap:6px"><div class="small"><b>① 학급</b></div>
     <div class="yn">${[['all',`전체 ${rows.length}학급`],['sub',`학교 제출 완료 학급만 ${rows.filter(r=>r.sc.at).length}학급`],['school','특정 학교만']].map(([k,t])=>`<label><input type="radio" name="xscope" id="xscope-${k}" data-xscope="${k}" ${(S.ui.xscope||'all')===k?'checked':''}>${t}</label>`).join('')}
      ${S.ui.xscope==='school'?`<select id="xschool" aria-label="학교 선택">${[...new Set(rows.map(r=>r.school))].sort((a,b)=>a.localeCompare(b,'ko')).map(x=>`<option ${S.ui.xschool===x?'selected':''}>${esc(x)}</option>`).join('')}</select>`:''}</div></div>

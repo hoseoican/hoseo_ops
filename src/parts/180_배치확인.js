@@ -162,7 +162,7 @@ function viewTeacher(){
      <div class="tb-row"><span class="tb-l">시작 시각</span><div class="fchips">${chips('bands',TBANDS.map(b=>[b[0],b[1]]))}</div></div>
      <div class="tb-row"><span class="tb-l">가능 기간</span><div class="fdates"><label class="f">이날부터<input type="date" id="tf-from" value="${esc(f.from)}"></label><label class="f">이날까지<input type="date" id="tf-to" value="${esc(f.to)}"></label><span class="tb-hint">수업 기간 전체가 이 안에 드는 학급</span></div></div>
      <div class="tb-row"><span class="tb-l">그 밖에</span><div class="fchips"><label class="row small" style="gap:6px"><input type="checkbox" data-tflag="hideClash" ${f.hideClash?'checked':''}> 내 일정과 겹치는 수업 숨기기</label><label class="row small" style="gap:6px"><input type="checkbox" data-tflag="starOnly" ${f.starOnly?'checked':''}> 관심 수업만</label></div></div>`:''}
-    <div class="tb-foot"><button class="btn sm" data-act="tfopen" aria-expanded="${!!f.open}">${f.open?'세부 조건 접기 ▲':'세부 조건 (시작 시각 · 기간) ▼'}</button><span class="tb-hint">분야와 상관없이 모든 프로그램에 신청할 수 있습니다.</span></div>
+    <div class="tb-foot"><button class="btn sm" data-act="tfopen" aria-expanded="${!!f.open}">${f.open?'세부 조건 접기 '+ico('chev','up'):'세부 조건 (시작 시각 · 기간) '+ico('chev')}</button><span class="tb-hint">분야와 상관없이 모든 프로그램에 신청할 수 있습니다.</span></div>
    </div>
     <section class="tres" aria-label="수업 목록">
      <div class="tres-h"><span class="cnt">수업 ${shown.length}개</span><span class="muted small">전체 ${all.length}개 중${hiddenClash?` · 일정 겹침 ${hiddenClash}개 숨김`:''}</span>

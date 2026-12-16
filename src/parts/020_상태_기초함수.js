@@ -108,7 +108,7 @@ const kitLink = () => { const u=String((S.ops||{}).kitSheet||'').trim(); return 
 function progCardHtml(p){ const c=progCard(p); if(!c||!((c.acts||[]).length||c.kit||c.place)) return '';
   return `<div class="panel pcard"><div class="pcard-h"><b>프로그램 소개</b>${newTag(p)}<span class="muted small">${esc(p.name)}</span></div>
    ${(c.acts||[]).length?`<div class="pcard-r"><span class="pcard-l">주요 활동</span><ol>${c.acts.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`:''}
-   ${c.kit||kitLink()?`<div class="pcard-r"><span class="pcard-l">교구재</span><span>${esc(c.kit||'')}${kitLink()?` <a class="lnk small" href="${esc(kitLink())}" target="_blank" rel="noopener">교구재 목록 보기 ↗</a>`:''}</span></div>`:''}
+   ${c.kit||kitLink()?`<div class="pcard-r"><span class="pcard-l">교구재</span><span>${esc(c.kit||'')}${kitLink()?` <a class="lnk small" href="${esc(kitLink())}" target="_blank" rel="noopener">교구재 목록 보기 ${ico('ext')}</a>`:''}</span></div>`:''}
    ${c.place?`<div class="pcard-r"><span class="pcard-l">수업 공간</span><span>${esc(c.place)}</span></div>`:''}</div>`; }
 function progOf(name){ return progLoose(name); }
 

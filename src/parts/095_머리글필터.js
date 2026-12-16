@@ -21,7 +21,7 @@ function cfPop(t,k,anchor){ const R=CF_REG[t]; if(!R) return; const c=R.cols.fin
   const sel=cfGet(t)[k]||[]; sel.forEach(v=>{ if(!N.has(v)) N.set(v,0); }); (c.off||[]).forEach(v=>{ if(!N.has(v)&&R.rows.some(r=>cfV(c,r).includes(v))) N.set(v,R.rows.filter(r=>cfV(c,r).includes(v)).length); });
   const vals=cfOrder(c,[...N.keys()]), on=v=>sel.length?sel.includes(v):!(c.off||[]).includes(v);
   const box=document.createElement('div'); box.className='cfpop'; box.setAttribute('role','dialog'); box.setAttribute('aria-label',c.l+' 거르기');
-  box.innerHTML=`${R.sort?`<div class="cfpop-s"><button class="btn sm" data-s="asc">오름차순 ▲</button><button class="btn sm" data-s="desc">내림차순 ▼</button></div>`:''}
+  box.innerHTML=`${R.sort?`<div class="cfpop-s"><button class="btn sm" data-s="asc">오름차순 ${ico('up')}</button><button class="btn sm" data-s="desc">내림차순 ${ico('dn')}</button></div>`:''}
    ${vals.length>8?'<input class="cfpop-q" placeholder="값 찾기" aria-label="값 찾기">':''}
    <label class="cfpop-all"><input type="checkbox"> 모두 선택</label>
    <div class="cfpop-l">${vals.map(v=>`<label data-v="${esc(v)}"><input type="checkbox" ${on(v)?'checked':''}><span>${esc(v)}</span><em>${N.get(v)}</em></label>`).join('')||'<div class="small muted">값이 없습니다</div>'}</div>

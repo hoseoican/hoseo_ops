@@ -86,7 +86,7 @@ function dopsLoad(force){ if(!window.ON_PAGES||!window.opsDocsAuth||S.adminOrg) 
   setTimeout(()=>docsCall('ping').then(j=>{ S.ui.docsOps=j.ops||[]; render(); }).catch(e=>{ S.ui.docsOps={err:e.message}; render(); }),0); }
 function dopsBar(){ if(!window.ON_PAGES||!window.opsDocsAuth||S.adminOrg) return ''; dopsLoad();
   const L=S.ui.docsOps, o=Array.isArray(L)?L.find(x=>dopsHit(x)):null;
-  const st=L===null||L===undefined?'<span class="small muted">확인 중…</span>':!Array.isArray(L)?`<span class="small lv-warn" title="${esc(L.err)}">불러오지 못함</span>`:o?`<a class="btn sm" href="${esc(dopsUrl(o.id))}" target="_blank" rel="noopener">열기 ↗</a>`:'<span class="small muted">없음</span>';
+  const st=L===null||L===undefined?'<span class="small muted">확인 중…</span>':!Array.isArray(L)?`<span class="small lv-warn" title="${esc(L.err)}">불러오지 못함</span>`:o?`<a class="btn sm" href="${esc(dopsUrl(o.id))}" target="_blank" rel="noopener">열기 ${ico('ext')}</a>`:'<span class="small muted">없음</span>';
   return `<span class="sb-l" style="margin-left:10px">운영현황 시트</span>${st}${Array.isArray(L)?`<button class="btn sm" data-act="dops-edit">${o?'바꾸기':'연결…'}</button>`:''}${qt(['이 시기의 운영현황 구글 시트(학교·학급·강사 운영 현황)','강사서류 「구글 시트 연동」의 운영현황 시트 목록과 같은 목록 · 여기서 넣으면 강사서류에도 바로 반영','구분 이름에 시기 이름(예: 2027 1학기)이 들어 있는 시트를 이 시기 시트로 봄','시트는 강사서류 앱스 스크립트 계정이 열 수 있어야 함'])}`; }
 function dopsPanel(){ if(!S.ui.dopsOpen||!Array.isArray(S.ui.docsOps)) return ''; const o=S.ui.docsOps.find(x=>dopsHit(x));
   return `<div class="panel stack" style="margin:-4px 0 12px"><b>${esc(dopsName())} 운영현황 시트</b>
@@ -103,9 +103,9 @@ function seasonCtl(){
   return `<div class="actx-r">${bizSel()}</div><div class="actx-r"><label class="sb-l" for="seasonSel">시기</label>
    <select id="seasonSel" class="sb-sel" aria-label="관리할 시기">${ys.map(y=>`<optgroup label="${y}년">${L.filter(x=>parseInt(x.k,10)===y).map(x=>`<option value="${esc(x.k)}" ${x.k===cur?'selected':''}>${esc(x.name)}${x.k===pub?' · 공개 중':''}</option>`).join('')}</optgroup>`).join('')}</select>
    ${cur===pub?'<span class="sb-pub" title="학교·강사에게 공개 중">공개 중</span>':''}
-   ${noScope()&&bizSM()==='vac'?`${/-(w|s)$/.test(cur)?`<span class="small muted">학기 운영</span><button class="btn sm" data-act="seasonsem" title="이 시기에 학기 운영을 함께 하는지 바꾸기">${semOf(season())?'함께 ('+esc(semOf(season()))+')':'안 함'} ⇄</button>`:''}<button class="btn sm" data-act="seasonadd" title="새 시기 생성">+ 새 시기 생성…</button>`:`<button class="btn sm" data-act="seasonadd" title="다음 시기 생성">+ ${esc(ny.name)} 생성</button>`}
+   ${noScope()&&bizSM()==='vac'?`${/-(w|s)$/.test(cur)?`<span class="small muted">학기 운영</span><button class="btn sm" data-act="seasonsem" title="이 시기에 학기 운영을 함께 하는지 바꾸기">${semOf(season())?'함께 ('+esc(semOf(season()))+')':'안 함'} ${ico('swap')}</button>`:''}<button class="btn sm" data-act="seasonadd" title="새 시기 생성">+ 새 시기 생성…</button>`:`<button class="btn sm" data-act="seasonadd" title="다음 시기 생성">+ ${esc(ny.name)} 생성</button>`}
    ${canDel?(S.ui.sdelAsk?`<button class="btn sm danger" data-act="seasondel2">${esc(season().name)} 삭제</button><button class="btn sm" data-act="seasondel">취소</button>`:'<button class="btn sm" data-act="seasondel" title="학급이 없는 시기만 지울 수 있음">이 시기 삭제…</button>'):''}</div>
-   <div class="actx-r">${dopsBar()}</div>${yf?`<div class="actx-r"><a class="btn sm" href="${esc(yf)}" target="_blank" rel="noopener">${parseInt(cur,10)}년 시트 열기 ↗</a></div>`:''}
+   <div class="actx-r">${dopsBar()}</div>${yf?`<div class="actx-r"><a class="btn sm" href="${esc(yf)}" target="_blank" rel="noopener">${parseInt(cur,10)}년 시트 열기 ${ico('ext')}</a></div>`:''}
    <details class="actx-tip"><summary>알아 두기</summary><ul>${tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`;
 }
 /* 본문 위: 새 시기 패널 · 운영현황 시트 패널 · 공개 중이 아닌 시기를 볼 때 안내 (조작은 머리 창으로 옮김) */
@@ -455,14 +455,14 @@ function reviewPanel(r){
   if(!['confirmed','proposed','change','fixed'].includes(r.status)||!r.sc.at) return '';
   if(r.status==='fixed'&&r.reviewedAt) return `<div class="edbox stack review" style="gap:8px"><div><h3>검토 완료 · 강사 화면 공개 전</h3><div class="small muted" style="margin-top:2px">${esc(r.reviewedAt)} 검토를 마쳤습니다. 강사 화면에는 아직 보이지 않습니다. 공개하면 선발 강사 화면에 모집 카드가 올라갑니다.</div></div><div class="row"><button class="btn pri" data-act="recone" data-id="${r.id}" ${gate(r)&&!r.inst?'':'disabled'}>이 학급 강사 화면에 공개</button></div></div>`;
   const ch=reviewChecks(r), ok=reviewOk(r), bad=ch.filter(x=>!x.ok), good=ch.filter(x=>x.ok);   /* 11.421: 걸린 항목만 펼침, 확인된 항목 · 카드 설명은 접음 */
-  const liH=x=>`<li class="${x.ok?'ok':x.block?'bad':'warn'}"><span class="rv-i">${x.ok?'✓':x.block?'✕':'△'}</span><div><b>${esc(x.t)}</b>${x.d?`<div class="small muted">${esc(x.d)}</div>`:''}</div></li>`;
+  const liH=x=>`<li class="${x.ok?'ok':x.block?'bad':'warn'}"><span class="rv-i">${ico(x.ok?'ok':x.block?'no':'warn')}<span class="sr-only">${x.ok?'확인됨':x.block?'막힘':'확인 필요'}</span></span><div><b>${esc(x.t)}</b>${x.d?`<div class="small muted">${esc(x.d)}</div>`:''}</div></li>`;
   return `<div class="edbox stack review" style="gap:10px">
    <div class="dv-sh"><h3>검토 · 운영 확정</h3><span class="small ${bad.some(x=>x.block)?'lv-crit':bad.length?'lv-warn':'lv-ok'}">${ch.length}개 중 ${good.length}개 확인${bad.length?` · ${bad.length}개 남음`:''}</span></div>
    ${bad.length?`<ul class="rv">${bad.map(liH).join('')}</ul>`:''}
    <details><summary class="small">확인된 항목 ${good.length}개 · 강사 모집 카드 만드는 방식</summary><div class="stack" style="gap:8px;margin-top:8px"><ul class="rv">${good.map(liH).join('')}</ul><div class="rvflow small"><b>학교 입력 → 강사 모집 카드</b><div>학급·프로그램·확정 인원 → 카드 제목 · 학교가 확인한 기간·요일·시간 → 운영 기간 · 달력(휴강 제외) → 수업 횟수와 수업일 · 신청서 비고 + 학교 요청사항 + 운영 조건 답변 → 수업 신청 참고사항</div></div></div></details>
    <details ${ok?'open':''}><summary class="small">강사 화면에 보일 모집 수업 미리보기</summary><div class="stack" style="margin-top:8px;gap:8px" inert><div class="jl2">${tRow(tJob(r,{id:'_preview'}),null)}</div>${notesHtml(r)}</div></details>
    <div class="row"><button class="btn pri" data-act="review-ok" data-id="${r.id}" ${ok?'':'disabled'}>검토 완료 (운영 확정)</button>
-    ${ok?'':'<span class="small lv-crit">✕ 표시 항목을 먼저 해결해 주세요</span>'}
+    ${ok?'':'<span class="small lv-crit">'+ico('no')+' 표시 항목을 먼저 해결해 주세요</span>'}
 </div>
   </div>`;
 }

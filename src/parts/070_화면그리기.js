@@ -1,6 +1,6 @@
 /* ---------- render ---------- */
 const stPill = s => { const [t,c]=ST[s]; return `<span class="pill st-${c}">${t}</span>`; };
-const issList = (list,max=9) => list.slice(0,max).map(i=>`<span class="iss lv-${i.lv}"><i>${i.lv==='crit'?'!':i.lv==='warn'?'△':'i'}</i>${esc(i.t)}</span>`).join('<br>');
+const issList = (list,max=9) => list.slice(0,max).map(i=>`<span class="iss lv-${i.lv}"><i>${i.lv==='crit'?ico('x'):i.lv==='warn'?'!':'i'}</i>${esc(i.t)}</span>`).join('<br>');
 /* 기록 남긴 쪽: 타대학 관리자 = 그 대학, 호서대(총괄)가 타대학 관리 학급을 처리하면 「호서대 (대신 처리)」 */
 const actWho = r => { if(S.adminOrg) return orgShort(S.adminOrg)||S.adminOrg; const o=r?orgOfRow(r):''; return o&&o!=='미지정'&&o!==MY_ORG&&activeOrgs().includes(o)?'호서대 (대신 처리)':'호서대'; };
 const rOrgS = r => { const o=r?orgOfRow(r):''; return o&&o!=='미지정'?(orgShort(o)||o):'호서대'; };
@@ -93,9 +93,9 @@ function enhanceTables(cur,root){
       const fold=hit.length>=4&&!st.open, vis=new Set(fold?hit.slice(0,3):hit);
       L.forEach(r=>{ r.style.display=vis.has(r)?'':'none'; });
       nEl.textContent=w.length?`${hit.length} / ${rows.length}건`:`${rows.length}건`;
-      foot.style.display=top.style.display=hit.length>=4?'':'none'; foot.textContent=top.textContent=st.open?'접기 ▲':`외 ${hit.length-3}건 더 보기 ▼`;
+      foot.style.display=top.style.display=hit.length>=4?'':'none'; foot.innerHTML=top.innerHTML=st.open?'접기 '+ico('chev','up'):`외 ${hit.length-3}건 더 보기 ${ico('chev')}`;
       bar.style.display=rows.length>=4?'':'none';
-      ths.forEach((th,ci)=>{ const ic=th.querySelector('.enh-i'); if(ic) ic.textContent=st.k===ci?(st.d>0?' ▲':' ▼'):' ↕'; });
+      ths.forEach((th,ci)=>{ const ic=th.querySelector('.enh-i'); if(ic) ic.innerHTML=st.k===ci?ico(st.d>0?'up':'dn'):ico('sort'); });
     }
     apply();
   });
@@ -115,14 +115,14 @@ function foldMain(tb,key){
     if(items.length<4){ foot.style.display=top.style.display='none'; rows.forEach(r=>r.style.display=''); return; }
     const cut=rows.indexOf(items[2]);
     rows.forEach((r,j)=>{ r.style.display=(st.open||j<=cut)?'':'none'; });
-    foot.style.display=top.style.display=''; foot.textContent=top.textContent=st.open?`접기 ▲ (전체 ${items.length}학급)`:`외 ${items.length-3}학급 더 보기 ▼ (전체 ${items.length}학급)`;
+    foot.style.display=top.style.display=''; foot.innerHTML=top.innerHTML=st.open?`접기 ${ico('chev','up')} (전체 ${items.length}학급)`:`외 ${items.length-3}학급 더 보기 ${ico('chev')} (전체 ${items.length}학급)`;
   }
   apply();
 }
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.424';
+const LIB_VER = '11.425';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -130,7 +130,7 @@ function qnParts(){
   const pair=(label,url,title,demoAct,demoV)=>{
     if(!live) return `<span class="ql"><button class="ql-o" data-act="${demoAct}" data-v="${esc(demoV||'')}">${label}</button></span>`;
     if(!url) return `<span class="ql off" title="웹앱 주소가 정해지면 열 수 있습니다"><span class="ql-o">${label}</span></span>`;
-    return `<span class="ql"><a class="ql-o" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(title)}">${label} <span aria-hidden="true">↗</span></a><button class="ql-c" data-act="copytext" data-t="${esc(url)}" title="주소 복사: ${esc(url)}" aria-label="${esc(label)} 주소 복사">복사</button></span>`; };
+    return `<span class="ql"><a class="ql-o" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(title)}">${label} ${ico('ext')}</a><button class="ql-c" data-act="copytext" data-t="${esc(url)}" title="주소 복사: ${esc(url)}" aria-label="${esc(label)} 주소 복사">복사</button></span>`; };
   const schools=[...new Set(myRows().map(r=>r.school))].sort((a,b)=>a.localeCompare(b,'ko'));
   const sel=schools.includes(u.qnSchool)?u.qnSchool:schools[0]||'';
   const sLink=((S.schoolLinks||[]).find(x=>x.school===sel)||{}).link||'';
@@ -140,9 +140,9 @@ function qnParts(){
   const uo=orgs.includes(u.qnUniv)?u.qnUniv:(orgs.find(o=>S.rows.some(r=>r.ext&&r.extOrg===o))||orgs[0]||'');
   const uLink=((S.univLinks||[]).find(x=>x.org===uo)||{}).link||'';
   const apply=pair('주강사 신청',pub('t'),'선발 강사 명단에 있는 강사만 로그인','role','teacher')+pair('보조강사 신청',pub('a'),'명단에 없어도 가입 후 신청','role','teacher')+pair(sW+' 접속 신청',pub('j'),'기관 담당자에게 안내하는 대표 주소 (신청 · 승인 후 다시 들어오기)','role','join');
-  const sch=schools.length?`<select id="qn-school" class="qn-sel" aria-label="${sW} 선택">${schools.map(x=>`<option value="${esc(x)}" ${x===sel?'selected':''}>${esc(shortSch(x))}</option>`).join('')}</select>${live?`<span class="ql"><button class="ql-o" data-act="schprev" title="고른 ${sW} 담당자에게 보이는 화면을 새 탭으로 엽니다 · 미리보기라 입력·제출해도 저장되지 않음">${sW} 화면 미리보기 <span aria-hidden="true">↗</span></button>${sLink?`<button class="ql-c" data-act="copytext" data-t="${esc(sLink)}" title="담당자 전용 링크 복사: ${esc(sLink)}">링크 복사</button>`:''}</span>`:`<span class="ql"><button class="ql-o" data-act="qn-school-go">${sW} 화면</button></span>`}`:`<span class="small muted">${sW} 없음</span>`;
+  const sch=schools.length?`<select id="qn-school" class="qn-sel" aria-label="${sW} 선택">${schools.map(x=>`<option value="${esc(x)}" ${x===sel?'selected':''}>${esc(shortSch(x))}</option>`).join('')}</select>${live?`<span class="ql"><button class="ql-o" data-act="schprev" title="고른 ${sW} 담당자에게 보이는 화면을 새 탭으로 엽니다 · 미리보기라 입력·제출해도 저장되지 않음">${sW} 화면 미리보기 ${ico('ext')}</button>${sLink?`<button class="ql-c" data-act="copytext" data-t="${esc(sLink)}" title="담당자 전용 링크 복사: ${esc(sLink)}">링크 복사</button>`:''}</span>`:`<span class="ql"><button class="ql-o" data-act="qn-school-go">${sW} 화면</button></span>`}`:`<span class="small muted">${sW} 없음</span>`;
   const uni=orgs.length?`<select id="qn-univ" class="qn-sel" aria-label="대학 선택">${orgs.map(o=>`<option value="${esc(o)}" ${o===uo?'selected':''}>${esc(orgShort(o))}</option>`).join('')}</select>${live?(uLink?pair('대학 화면',uLink,orgShort(uo)+' 희망 강사 선택 화면(고르면 실제로 저장되니 보기만 하세요)'):`<button class="btn sm" data-act="univlink" data-o="${esc(uo)}" title="${esc(orgShort(uo))} 화면 링크가 아직 없습니다">링크 생성</button>`):`<span class="ql"><button class="ql-o" data-act="univview" data-o="${esc(uo)}">대학 화면</button></span>`}${!S.adminOrg?`<span class="ql"><button class="ql-o" data-act="orgprev" data-o="${esc(uo)}" title="${esc(orgShort(uo))} 운영 관리자 계정으로 들어갔을 때의 화면 (저장되지 않음)">관리자 화면 미리보기</button></span>`:''}`:'';
-  const tips=['「이름 ↗」 = 새 탭으로 열기, 「복사」 = 공지·문자에 붙일 주소 복사',...(bizListC().length>1?['신청 화면 주소는 위에서 고른 사업 것(다른 사업 주소는 사업을 바꾸면 나옴)']:[]),'주강사 신청: 선발 강사 명단에 있는 강사만 로그인 · 보조강사 신청: 가입 후 신청',sW+' 화면 미리보기: 담당자에게 보이는 화면을 새 탭으로(승인 전 '+sW+'도 가능 · 저장·제출 안 됨 · 1시간 동안 열림)','대학 화면: 그대로 열어 봄(고르면 실제 저장)',...(orgs.length?['대학 링크 새로 생성은 「기준정보 → 타대학 수업」']:[])];
+  const tips=['이름 옆 새 창 아이콘 = 새 탭으로 열기, 「복사」 = 공지·문자에 붙일 주소 복사',...(bizListC().length>1?['신청 화면 주소는 위에서 고른 사업 것(다른 사업 주소는 사업을 바꾸면 나옴)']:[]),'주강사 신청: 선발 강사 명단에 있는 강사만 로그인 · 보조강사 신청: 가입 후 신청',sW+' 화면 미리보기: 담당자에게 보이는 화면을 새 탭으로(승인 전 '+sW+'도 가능 · 저장·제출 안 됨 · 1시간 동안 열림)','대학 화면: 그대로 열어 봄(고르면 실제 저장)',...(orgs.length?['대학 링크 새로 생성은 「기준정보 → 타대학 수업」']:[])];
   return { apply, sch, uni, tips };
 }
 /* 위쪽 「신청 주소 · 미리보기」 창: 「사업 · 시기」 창처럼 단추 아래에 열림, 줄 = 이름 | 단추들 */
@@ -155,7 +155,7 @@ function qnPop(){ const q=qnParts();
 /* 머리(#admCtx)가 없는 화면에서만 본문 위 띠로 보임 */
 function adminQuickNav(){
   if(document.getElementById('admCtx')) return '';
-  if(!S.ui.qnOpen) return `<div class="qnav qnav2" role="navigation" aria-label="바로가기"><button class="btn sm" data-act="qnopen">링크 · 미리보기 ▾</button><span class="small muted">주강사·보조강사 신청 주소 · 접속 신청 주소 · 학교·대학 담당자 화면 미리보기</span></div>`;
+  if(!S.ui.qnOpen) return `<div class="qnav qnav2" role="navigation" aria-label="바로가기"><button class="btn sm" data-act="qnopen">링크 · 미리보기 ${ico('chev')}</button><span class="small muted">주강사·보조강사 신청 주소 · 접속 신청 주소 · 학교·대학 담당자 화면 미리보기</span></div>`;
   const q=qnParts();
   return `<div class="qnav qnav2" role="navigation" aria-label="바로가기">
    <span class="qnav-g"><span class="qnav-l">신청 화면</span>${q.apply}</span>
