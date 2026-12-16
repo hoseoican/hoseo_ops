@@ -332,7 +332,7 @@ const tHelp = (compact,inst,orgs) => { if(!(S.bizInfo||[]).length&&!S._bizAsk&&t
   if(S.ui.role==='teacher'&&!S.ui.tAuth&&cur!=='anchor'){ const only=sorted.filter(b=>b.k===cur); if(only.length) sorted=only; }
   const og=inst&&orgs&&orgs.filter(o=>ORG_CONTACTS[o]).length?orgs.filter(o=>ORG_CONTACTS[o]):null;
   return `<div class="helpbox small${compact?' compact':''}"><b>문의 안내</b>
-  <span class="muted">${inst?'우리 기관 수업을 관리하는 담당자입니다. 아래 담당자에게 문의해 주세요.':'사업마다 문의처가 다릅니다. 내 수업이 속한 사업의 담당자에게 문의해 주세요. 수업이 어느 사업인지는 수업 신청 화면의 사업 표시에서 확인할 수 있습니다.'}</span>
+  <span class="muted">${inst?'이 기관 수업을 관리하는 담당자입니다. 아래 담당자에게 문의해 주세요.':'사업마다 문의처가 다릅니다. 내 수업이 속한 사업의 담당자에게 문의해 주세요. 수업이 어느 사업인지는 수업 신청 화면의 사업 표시에서 확인할 수 있습니다.'}</span>
   <div class="hb-grid">${sorted.map((b,i)=>`<section class="hb-card hb-c${bzIdx(b.k)}"><div class="hb-head"><span class="hb-tag">사업</span><b>${esc(b.name)}</b><span class="hb-ctr">${esc(bizCtr(b.center))}</span></div>${bizIntroHtml(b.k,b.ops)}<div class="hb-body">
     ${b.k==='anchor'&&inst&&og&&!og.includes('호서대학교')?`<div class="hb-row"><span class="hb-l">문의처</span><span><b>이 기관 수업을 맡은 운영 대학 담당자</b> <span class="muted">(프로그램·수업 정보, 강사 배치, 수업 운영, 화면 이용)</span></span></div>${orgContactTable(og)}`
     :b.k==='anchor'?`<div class="hb-row"><span class="hb-l">문의처</span><span><b>해당 수업의 운영 대학 담당자</b> <span class="muted">${inst?'(프로그램·학급 정보, 강사 배치, 수업 운영)':'(프로그램·학급 정보, 강사 선발·등록, 배치, 수업 운영 · 강사 선발·등록은 면접을 본 대학)'}</span></span></div>

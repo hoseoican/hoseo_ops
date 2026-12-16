@@ -2,13 +2,13 @@
 const RESULT_MAIL_DEFAULT = {subject:'[충남 1권역 앵커늘봄] {차수} 앵커늘봄 프로그램 강사 배치 완료 안내 ({학교})', body:`{학교} {담당자} 선생님, 안녕하세요.
 충남 1권역 앵커늘봄 운영기관 호서대학교입니다.
 
-{차수} 앵커늘봄 프로그램의 강사 배치가 모두 끝나 우리 학교 운영 내용을 안내드립니다.
+{차수} 앵커늘봄 프로그램의 강사 배치가 모두 끝나 학교 운영 내용을 안내드립니다.
 
 [학급별 운영 내용]
 {학급목록}
 
 [첨부 파일]
-1. 우리 학교 운영 목록(엑셀): 학급별 일정, 수업일, 배치 강사 연락처
+1. 학교 운영 목록(엑셀): 학급별 일정, 수업일, 배치 강사 연락처
 2. 프로그램 계획안
 
 · 강사 배치 이후에는 일정 변경이 어려울 수 있습니다. 꼭 바꿔야 하면 운영 담당자에게 먼저 문의해 주세요.
@@ -22,7 +22,7 @@ const RESULT_MAIL_DEFAULT = {subject:'[충남 1권역 앵커늘봄] {차수} 앵
 const RESULT_TAGS = [['학교','학교 이름'],['담당자','학교 담당자 이름'],['차수','차수 이름'],['학급목록','학급별 프로그램·일정·강사 요약'],['링크','그 학교 확인 링크'],['운영담당자','운영 담당자 이름'],['운영연락처','운영 담당자 연락처'],['운영메일','운영 담당자 메일'],['카톡방','차수 단체 카톡방 링크']];
 const RESULT_HEAD = ['순번','운영기관(대학명)','지역1','지역2','학교명(초등학교)','시기','교실명/위치','프로그램명','분야','총차시','학년','예상인원','시작일','종료일','요일','시작시간','종료시간','강사명','연락처','강사메일주소'];
 const PLAN_EXT = /\.(hwp|hwpx|pdf|docx?)$/i;
-const resultMailTpl = () => { const m=S.resultMail||{}; return {subject:m.subject!=null?m.subject:RESULT_MAIL_DEFAULT.subject, body:m.body!=null?m.body:RESULT_MAIL_DEFAULT.body}; };
+const resultMailTpl = () => { const m=S.resultMail||{}; return {subject:m.subject!=null?m.subject:RESULT_MAIL_DEFAULT.subject, body:oldWoori(m.body!=null?m.body:RESULT_MAIL_DEFAULT.body)}; };
 const resultSentMap = () => (S.resultSent = S.resultSent || {});
 const seasonTerm = () => { const n=season().name||''; return /여름|하계/.test(n)?'하계':/겨울|동계/.test(n)?'동계':n; };
 const seasonTermOf = r => { const n=((S.seasons||[]).find(x=>x.k===rowSeason(r))||{}).name||season().name||''; return /여름|하계/.test(n)?'하계':/겨울|동계/.test(n)?'동계':n; };
@@ -41,12 +41,14 @@ function resultPlans(sch){
     if(seen.has(p.key)) return; seen.add(p.key); if(p.plan&&p.plan.id) plans.push({...p.plan,prog:p.name}); else missing.push(p.name); });
   return {plans,missing};
 }
+/* 예전에 저장한 안내 문구의 「우리 학교 · 우리 기관」을 새 표기로(배치 완료 메일 · 접속 안내 메일 · 담당자 알림 문자) */
+const oldWoori = t => String(t).replace(/▶ ?우리 학교 확인 링크/g,'학교 확인 링크').replace(/우리 학교 운영 (내용|목록)/g,'학교 운영 $1').replace(/우리 (기관|학교) 페이지/g,'기관 페이지');
 function resultFill(tpl,sch){
   const ss=season(), c=S.contacts[sch]||{}, link=schoolLinkOf(sch);
   const list=resultRowsOf(sch).map(r=>{ const t=S.instructors.find(x=>x.id===r.inst), a=S.instructors.find(x=>x.id===r.asst), n=classDays(r).length;
     return `· ${clsName(r)} (${rowGrade(r)||''}, ${r.sc.count||r.expected||'-'}명) - ${prog(r.prog).name}\n  ${md(r.start)}~${md(r.end)} ${daysTxt(r.days)} ${hm(r.ts)}~${hm(r.te)} · ${n}회 ${n*r.perDay}차시\n  강사 ${t?`${t.name} ${t.phone||''}`.trim():'미배정'}${a?` · 보조 ${a.name} ${a.phone||''}`.trim():''}`; }).join('\n');
-  const m={학교:sch,담당자:c.name||'',차수:ss.name,학급목록:list,링크:link?`▶ 우리 학교 확인 링크: ${link}`:'',운영담당자:sendWho(),운영연락처:sendTel(),운영메일:S.ops.email||'',카톡방:kakaoOf(S.rows.some(r=>r.school===sch&&isOut(r)),ss)};
-  return bizWords(askFix(String(tpl||'').replace(/\{([^{}\s]+)\}/g,(all,k)=>k in m?m[k]:all),askRowsP(resultRowsOf(sch))));
+  const m={학교:sch,담당자:c.name||'',차수:ss.name,학급목록:list,링크:link?`학교 확인 링크: ${link}`:'',운영담당자:sendWho(),운영연락처:sendTel(),운영메일:S.ops.email||'',카톡방:kakaoOf(S.rows.some(r=>r.school===sch&&isOut(r)),ss)};
+  return bizWords(askFix(oldWoori(tpl||'').replace(/\{([^{}\s]+)\}/g,(all,k)=>k in m?m[k]:all),askRowsP(resultRowsOf(sch))));
 }
 function resultMailOf(sch){
   const t=resultMailTpl(), c=S.contacts[sch]||{}, P=resultPlans(sch);

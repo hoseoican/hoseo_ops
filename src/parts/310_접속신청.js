@@ -5,7 +5,7 @@ const JOIN_MAIL_DEFAULT = {subject:'[충남 1권역 앵커늘봄] {차수} 운�
 보내 주신 접속 신청을 확인하여 {학교} 전용 운영 정보 확인 링크를 보내 드립니다.
 아래 링크에서 학급별 예상 인원, 교실, 일정, 프로그램 운영 조건을 확인하고 입력해 주세요.
 
-▶ 우리 학교 확인 링크
+학교 확인 링크
 {링크}
 
 · 이 링크는 {학교} 전용입니다. 학교 밖으로 공유하지 말아 주세요.
@@ -27,7 +27,7 @@ function joinPicked(pend){ const P=S.ui.jPick||{}, seen={}; return (pend||joinRe
 const joinOkAsk = L => confirm(`${L.length>1?`선택한 ${L.length}곳을 승인할까요?\n(${L.slice(0,3).map(q=>q.school).join(', ')}${L.length>3?' 외':''})`:`${L[0].school} ${L[0].name} 담당자를 승인할까요?`}\n승인하면 학교 확인 링크가 만들어집니다.${joinAutoMail()?'\n승인 안내 메일도 자동으로 보냅니다.':''}`);
 /* 승인 대기 신청 수: scoped=지금 고른 학교 / 학교밖만, 아니면 전체(메뉴 숫자) */
 const joinPendN = scoped => joinReqs().filter(q=>q.status==='pending'&&(!scoped||nameInScope(q.school))).length;
-const joinMailTpl = () => { const m=S.joinMail||{}; return {subject:m.subject!=null?m.subject:JOIN_MAIL_DEFAULT.subject, body:m.body!=null?m.body:JOIN_MAIL_DEFAULT.body}; };
+const joinMailTpl = () => { const m=S.joinMail||{}; return {subject:m.subject!=null?m.subject:JOIN_MAIL_DEFAULT.subject, body:oldWoori(m.body!=null?m.body:JOIN_MAIL_DEFAULT.body)}; };
 const joinUrl = () => (S.webAppUrl||'https://script.google.com/macros/s/(웹앱 주소)/exec')+'?join=1'+(curBiz()!=='anchor'?'&b='+curBiz():'');
 const schoolLinkOf = sch => ((S.schoolLinks||[]).find(x=>x.school===sch)||{}).link||'';
 function joinFill(tpl,q){
@@ -115,16 +115,16 @@ function viewJoin(){
     const st=JST[m.status]||JST.pending;
     const body = m.status==='approved'
       ? `<div class="notice good"><b>승인되었습니다.</b> 아래가 <b>${esc(m.school)} 전용 확인 링크</b>입니다. 학급 정보 입력과 이후 진행 상황 확인은 모두 이 링크로 들어오시면 됩니다.</div>
-         ${m.link?`<div class="jlink"><div class="small muted">우리 학교 전용 링크</div><div class="row" style="gap:6px;flex-wrap:nowrap"><input id="jmylink" readonly value="${esc(m.link)}" style="flex:1;min-width:0" aria-label="우리 학교 전용 링크" onclick="this.select()"><button class="btn" data-act="copytext" data-t="${esc(m.link)}">링크 복사</button></div></div>`:''}
-         <div class="row"><button class="btn pri" data-act="jopen">우리 기관 확인 페이지 열기</button></div>
-         <ul class="small" style="margin:0;padding-left:18px;line-height:1.7"><li>이 기기에서는 <b>접속 신청 주소로 다시 들어오면 바로 우리 기관 페이지가 열립니다.</b> 다른 PC나 휴대폰에서는 접속 신청 주소에서 기관을 고른 뒤 이름과 메일 주소(또는 휴대폰번호)로 들어올 수 있습니다.</li><li>안내 메일은 학교 메일 환경에 따라 도착하지 않거나 스팸함으로 갈 수 있습니다. 메일을 기다리지 않으셔도 됩니다.</li><li>이 링크는 우리 학교 전용입니다. 학교 밖으로 공유하지 말아 주세요.</li></ul><div class="row small" style="gap:8px;border-top:1px dashed var(--line);padding-top:10px;margin-top:4px;align-items:center"><button class="btn sm" data-act="jnew">처음 신청 화면으로</button></div>`
+         ${m.link?`<div class="jlink"><div class="small muted">학교 전용 링크</div><div class="row" style="gap:6px;flex-wrap:nowrap"><input id="jmylink" readonly value="${esc(m.link)}" style="flex:1;min-width:0" aria-label="학교 전용 링크" onclick="this.select()"><button class="btn" data-act="copytext" data-t="${esc(m.link)}">링크 복사</button></div></div>`:''}
+         <div class="row"><button class="btn pri" data-act="jopen">기관 확인 페이지 열기</button></div>
+         <ul class="small" style="margin:0;padding-left:18px;line-height:1.7"><li>이 기기에서는 <b>접속 신청 주소로 다시 들어오면 바로 기관 페이지가 열립니다.</b> 다른 PC나 휴대폰에서는 접속 신청 주소에서 기관을 고른 뒤 이름과 메일 주소(또는 휴대폰번호)로 들어올 수 있습니다.</li><li>안내 메일은 학교 메일 환경에 따라 도착하지 않거나 스팸함으로 갈 수 있습니다. 메일을 기다리지 않으셔도 됩니다.</li><li>이 링크는 이 학교 전용입니다. 학교 밖으로 공유하지 말아 주세요.</li></ul><div class="row small" style="gap:8px;border-top:1px dashed var(--line);padding-top:10px;margin-top:4px;align-items:center"><button class="btn sm" data-act="jnew">처음 신청 화면으로</button></div>`
       : m.status==='revoked'
       ? `<div class="notice bad"><b>승인이 취소되었습니다.</b> 이전에 받은 확인 링크는 더 이상 열리지 않습니다. 필요하면 다시 신청해 주세요.</div><div class="row"><button class="btn pri" data-act="jnew">다시 신청하기</button></div>`
       : m.status==='rejected'
       ? `<div class="notice bad"><b>신청이 반려되었습니다.</b>${m.reason?` 사유: ${esc(m.reason)}`:''}</div><div class="row"><button class="btn pri" data-act="jnew">다시 신청하기</button></div>`
       : `<div class="notice"><b>접속 신청이 완료되었습니다.</b> 운영기관(호서대학교)이 학교와 담당자를 확인한 뒤 승인합니다.</div>
          <div class="jlink stack" style="gap:6px"><div><b>승인 후 확인 방법</b></div>
-          <div class="small">승인되면 <b>지금 이 주소(접속 신청 링크)로 다시 들어오시면 바로 우리 기관 페이지가 열립니다.</b> 메일을 기다리지 않으셔도 됩니다.</div>
+          <div class="small">승인되면 <b>지금 이 주소(접속 신청 링크)로 다시 들어오시면 바로 기관 페이지가 열립니다.</b> 메일을 기다리지 않으셔도 됩니다.</div>
           <div class="row" style="gap:6px;flex-wrap:nowrap"><input readonly value="${esc(joinUrl())}" style="flex:1;min-width:0" aria-label="접속 신청 링크" onclick="this.select()"><button class="btn sm" data-act="copytext" data-t="${esc(joinUrl())}">주소 복사</button></div>
           <ul class="small muted" style="margin:0;padding-left:18px;line-height:1.7"><li>신청하신 <b>같은 PC · 같은 브라우저</b>로 열어야 승인 결과가 보입니다. (인터넷 사용 기록을 지우면 보이지 않을 수 있습니다)</li><li>승인 안내 메일도 보내 드리지만, 학교 메일 환경에 따라 도착하지 않을 수 있습니다.</li><li>다른 PC나 휴대폰에서는 이 주소에서 기관을 고른 뒤, 신청 때 입력한 이름과 메일 주소(또는 휴대폰번호)로 들어올 수 있습니다.</li></ul></div>
          <div class="row"><button class="btn" data-act="jrefresh">승인 여부 다시 확인</button><button class="btn sm" data-act="jnew">다른 학교로 새로 신청</button></div>`;
@@ -157,7 +157,7 @@ function viewJoin(){
     ${(all.find(x=>x.school===f.school)||{}).approved?`<div class="notice good">이 기관은 담당자 승인이 끝났습니다. <b>승인받은 담당자</b>라면 신청 때 입력한 이름과 메일 주소(또는 휴대폰번호)로 바로 들어갈 수 있습니다.</div>
     <div class="fgrid"><label class="f">담당자 이름<input id="jr-name" autocomplete="name"></label>
      <label class="f" style="grid-column:span 2">신청 때 입력한 메일 주소 또는 휴대폰번호<input id="jr-key" placeholder="name@example.com 또는 010-0000-0000" autocomplete="off"></label></div>
-    <div class="row" style="justify-content:flex-end"><button class="btn pri" data-act="jreenter">우리 기관 페이지 들어가기</button></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn pri" data-act="jreenter">기관 페이지 들어가기</button></div>
     <div class="small muted">담당자가 바뀌었거나 입력한 정보가 기억나지 않으면 아래 문의처로 연락해 주세요.</div>
    </div>`:`    ${needArea()?`<div class="fgrid">${areaField('jf',f,true)}</div>`:''}
     <div class="fgrid"><label class="f">담당자 이름 *<input id="jf-name" data-jf="name" value="${esc(f.name)}" autocomplete="name"></label>
@@ -169,7 +169,7 @@ function viewJoin(){
      <div style="padding:10px 12px"><dl class="kv small"><dt>수집 목적</dt><dd>학교 확인 링크 발송, 앵커늘봄 운영 연락</dd><dt>수집 항목</dt><dd>필수: 담당자 이름, 내선번호(업무 전화), 휴대폰번호, 메일 주소</dd><dt>보유·이용 기간</dt><dd>${esc(S.retention)} 파기</dd><dt>동의 거부 권리</dt><dd>동의하지 않을 수 있습니다. 이 경우 접속 신청이 어려우니 운영기관에 전화로 문의해 주세요.</dd></dl>
       <div class="yn" style="margin-top:8px"><label><input type="radio" name="jf-consent" id="jf-consent-y" data-jf="consent" value="yes" ${f.consent==='yes'?'checked':''}>동의합니다</label><label><input type="radio" name="jf-consent" id="jf-consent-n" data-jf="consent" value="no" ${f.consent==='no'?'checked':''}>동의하지 않습니다</label></div></div></div>
     <div class="conds"><div class="conds-h"><span>개인정보 제3자 제공 동의 (선택)</span>${f.share==='yes'?'<span class="lv-ok">동의함</span>':f.share==='no'?'<span class="muted">동의하지 않음</span>':''}</div>
-     <div style="padding:10px 12px"><dl class="kv small"><dt>제공받는 자</dt><dd>우리 학교 수업에 배정된 강사</dd><dt>제공 목적</dt><dd>수업 준비·운영 연락</dd><dt>제공 항목</dt><dd>담당자 이름, 내선번호, 휴대폰번호</dd><dt>보유·이용 기간</dt><dd>해당 차수 수업 종료 시까지</dd><dt>동의 거부 권리</dt><dd>동의하지 않아도 됩니다. 이 경우 강사는 이 수업의 운영 대학 담당자를 통해 연락합니다.</dd></dl>
+     <div style="padding:10px 12px"><dl class="kv small"><dt>제공받는 자</dt><dd>해당 학교(기관) 수업에 배정된 강사</dd><dt>제공 목적</dt><dd>수업 준비·운영 연락</dd><dt>제공 항목</dt><dd>담당자 이름, 내선번호, 휴대폰번호</dd><dt>보유·이용 기간</dt><dd>해당 차수 수업 종료 시까지</dd><dt>동의 거부 권리</dt><dd>동의하지 않아도 됩니다. 이 경우 강사는 이 수업의 운영 대학 담당자를 통해 연락합니다.</dd></dl>
       <div class="yn" style="margin-top:8px"><label><input type="radio" name="jf-share" id="jf-share-y" data-jf="share" value="yes" ${f.share==='yes'?'checked':''}>동의합니다</label><label><input type="radio" name="jf-share" id="jf-share-n" data-jf="share" value="no" ${f.share==='no'?'checked':''}>동의하지 않습니다</label></div></div></div>
     ${formCfg(u.jType==='out'?'out':'school').kakao?`<div class="conds"><div class="conds-h"><span>${esc(ss.name)} 단체 카톡방 입장 안내</span>${f.kakao?'<span class="lv-ok">입장함</span>':''}</div>
      <div style="padding:10px 12px" class="stack"><div class="small">일정 변경, 강사 배정, 서류 제출 같은 <b>운영 공지는 단체 카톡방과 이메일로 안내</b>합니다. 꼭 입장해 주세요. 입장 후 "○○초 입장했습니다"라고 남겨 주시면 확인이 쉽습니다.</div>

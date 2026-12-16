@@ -3258,7 +3258,7 @@ const tHelp = (compact,inst,orgs) => { if(!(S.bizInfo||[]).length&&!S._bizAsk&&t
   if(S.ui.role==='teacher'&&!S.ui.tAuth&&cur!=='anchor'){ const only=sorted.filter(b=>b.k===cur); if(only.length) sorted=only; }
   const og=inst&&orgs&&orgs.filter(o=>ORG_CONTACTS[o]).length?orgs.filter(o=>ORG_CONTACTS[o]):null;
   return `<div class="helpbox small${compact?' compact':''}"><b>문의 안내</b>
-  <span class="muted">${inst?'우리 기관 수업을 관리하는 담당자입니다. 아래 담당자에게 문의해 주세요.':'사업마다 문의처가 다릅니다. 내 수업이 속한 사업의 담당자에게 문의해 주세요. 수업이 어느 사업인지는 수업 신청 화면의 사업 표시에서 확인할 수 있습니다.'}</span>
+  <span class="muted">${inst?'이 기관 수업을 관리하는 담당자입니다. 아래 담당자에게 문의해 주세요.':'사업마다 문의처가 다릅니다. 내 수업이 속한 사업의 담당자에게 문의해 주세요. 수업이 어느 사업인지는 수업 신청 화면의 사업 표시에서 확인할 수 있습니다.'}</span>
   <div class="hb-grid">${sorted.map((b,i)=>`<section class="hb-card hb-c${bzIdx(b.k)}"><div class="hb-head"><span class="hb-tag">사업</span><b>${esc(b.name)}</b><span class="hb-ctr">${esc(bizCtr(b.center))}</span></div>${bizIntroHtml(b.k,b.ops)}<div class="hb-body">
     ${b.k==='anchor'&&inst&&og&&!og.includes('호서대학교')?`<div class="hb-row"><span class="hb-l">문의처</span><span><b>이 기관 수업을 맡은 운영 대학 담당자</b> <span class="muted">(프로그램·수업 정보, 강사 배치, 수업 운영, 화면 이용)</span></span></div>${orgContactTable(og)}`
     :b.k==='anchor'?`<div class="hb-row"><span class="hb-l">문의처</span><span><b>해당 수업의 운영 대학 담당자</b> <span class="muted">${inst?'(프로그램·학급 정보, 강사 배치, 수업 운영)':'(프로그램·학급 정보, 강사 선발·등록, 배치, 수업 운영 · 강사 선발·등록은 면접을 본 대학)'}</span></span></div>
@@ -3610,7 +3610,7 @@ const actWho = r => { if(S.adminOrg) return orgShort(S.adminOrg)||S.adminOrg; co
 const rOrgS = r => { const o=r?orgOfRow(r):''; return o&&o!=='미지정'?(orgShort(o)||o):'호서대'; };
 const rsOrgS = rs => { const L=[...new Set((rs||[]).map(rOrgS))]; return L.length===1?L[0]:'운영 대학교'; };
 const thread = r => r.thread.length?`<div class="thread">${r.thread.map(m=>`<div class="msg"><b>${esc(m.who)}</b>${esc(m.text)} <span class="muted small">${esc(m.at)}</span></div>`).join('')}</div>`:'';
-const ROUTES = {admin:[['setup','<span class="tno">1</span>기준정보'],['dev','<span class="tno">2</span>프로그램 개발'],['board','<span class="tno">3</span>운영현황'],['joinadm','<span class="tno">4</span>접속 승인'],['iv','<span class="tno">5</span>강사 면접'],['match','<span class="tno">6</span>검토 · 매칭'],['docs','<span class="tno">7</span>강사서류'],['kit','<span class="tno">8</span>교구재'],['inq','<span class="tno">9</span>문의 · 요청'],['cons','<span class="tno">10</span>운영 점검'],['export','<span class="tno">11</span>현황 내려받기'],['stats','<span class="tno">12</span>운영 통계']],school:[['school','우리 학교 확인']],univ:[['univ','희망 강사 선택']],teacher:[['teacher','수업 신청'],['tiv','면접'],['tnotice','공지사항'],['tmine','마이페이지']],join:[['join','접속 신청']],stats:[['stats','운영 통계']]};
+const ROUTES = {admin:[['setup','<span class="tno">1</span>기준정보'],['dev','<span class="tno">2</span>프로그램 개발'],['board','<span class="tno">3</span>운영현황'],['joinadm','<span class="tno">4</span>접속 승인'],['iv','<span class="tno">5</span>강사 면접'],['match','<span class="tno">6</span>검토 · 매칭'],['docs','<span class="tno">7</span>강사서류'],['kit','<span class="tno">8</span>교구재'],['inq','<span class="tno">9</span>문의 · 요청'],['cons','<span class="tno">10</span>운영 점검'],['export','<span class="tno">11</span>현황 내려받기'],['stats','<span class="tno">12</span>운영 통계']],school:[['school','학교 확인']],univ:[['univ','희망 강사 선택']],teacher:[['teacher','수업 신청'],['tiv','면접'],['tnotice','공지사항'],['tmine','마이페이지']],join:[['join','접속 신청']],stats:[['stats','운영 통계']]};
 /* 보조강사 신청 페이지(?r=asst): 주강사 신청 페이지와 완전히 분리. 강사 DB에 없는 사람도 가입해 보조강사 신청 */
 const tRoleA = () => ((document.body&&document.body.dataset.trole)||new URLSearchParams(location.search).get('r')||'')==='asst';
 /* 타대학 관리자에게 보일 탭: 기본값 + 대학별 따로(S.orgTabs = {def:{탭:bool}, orgs:{대학:{탭:bool}}}). 서버도 같은 기준으로 자료를 보내지 않음 */
@@ -3725,7 +3725,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.422';
+const LIB_VER = '11.423';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -5167,7 +5167,7 @@ function finPanel(O){ const u=S.ui, B=u.fin;
     <div class="row" style="gap:6px"><button class="btn pri" data-act="finmatch" ${B.map.includes('n')&&(B.map.includes('school')||B.map.includes('no'))?'':'disabled'}>학급 맞춰 보기</button><button class="btn" data-act="finclr">취소</button></div></div>`;
   else if(B){ const R=finBuild(B), cnt=k=>R.filter(o=>o.st===k).length, go=R.filter(finGo);
     body=`<div class="stack" style="gap:8px"><div class="row between" style="flex-wrap:wrap;gap:6px"><b class="small">${esc(B.file)}${B.sheet?` · ${esc(B.sheet)} 시트`:''} · ${R.length}줄</b><span class="row small" style="gap:6px">${Object.keys(FIN_ST).filter(k=>cnt(k)).map(k=>`<span class="${FIN_ST[k][1]}">${FIN_ST[k][0]} ${cnt(k)}</span>`).join(' · ')}</span></div>
-     <div class="row small" style="gap:10px"><label class="row" style="gap:4px"><input type="radio" name="finscope" data-finscope="mine" ${B.scope==='mine'?'checked':''}>우리 대학 학급만</label><label class="row" style="gap:4px"><input type="radio" name="finscope" data-finscope="all" ${B.scope==='all'?'checked':''}>다른 대학 학급도 반영</label>${B.step==='match'&&B.map.includes('no')?'':'<button class="lnk" data-act="finmap">열 다시 맞추기</button>'}</div>
+     <div class="row small" style="gap:10px"><label class="row" style="gap:4px"><input type="radio" name="finscope" data-finscope="mine" ${B.scope==='mine'?'checked':''}>${esc(MY_ORG)} 학급만</label><label class="row" style="gap:4px"><input type="radio" name="finscope" data-finscope="all" ${B.scope==='all'?'checked':''}>다른 대학 학급도 반영</label>${B.step==='match'&&B.map.includes('no')?'':'<button class="lnk" data-act="finmap">열 다시 맞추기</button>'}</div>
      <div class="tw" style="max-height:420px;overflow:auto"><table class="noenh"><thead><tr><th>파일</th><th>시스템 학급</th><th class="num">현재</th><th class="num">최종</th><th class="num">다문화</th><th>결과</th></tr></thead><tbody>${(B.showNf?R.filter(o=>o.st!=='skip'):R.filter(o=>['amb','warn','ok','same'].includes(o.st))).sort((a,b)=>['amb','warn','nf','ok','same','other','dup'].indexOf(a.st)-['amb','warn','nf','ok','same','other','dup'].indexOf(b.st)).map(o=>`<tr class="${['nf','amb','warn'].includes(o.st)?'need':''}"><td class="small">${esc(String(finCell(B,o.row,'no')||''))} ${esc(o.src)}</td>
        <td class="small">${o.st==='amb'?`<select data-finpick="${o.i}"><option value="">학급 고르기</option>${o.C.map(r=>`<option value="${r.id}">${esc(shortSch(r.school))} · ${esc((prog(r.prog)||{}).name||'')} · ${esc(clsName(r))} · ${esc(sdMd(r.start))}</option>`).join('')}</select>`:o.r?`${esc(shortSch(o.r.school))} · <b>${esc((prog(o.r.prog)||{}).name||'')}</b> · ${esc(clsName(o.r))}`:'<span class="muted">-</span>'}</td>
        <td class="num small">${o.cur!=null?o.cur:''}</td><td class="num"><b>${o.n}</b></td><td class="num small">${o.multi??''}</td><td class="small"><span class="${FIN_ST[o.st][1]}">${esc(o.msg)}</span></td></tr>`).join('')}</tbody></table></div>
@@ -5194,7 +5194,7 @@ document.addEventListener('change',e=>{ const t=e.target; if(!t) return;
   if(t.dataset&&t.dataset.finmap!=null&&S.ui.fin){ const i=+t.dataset.finmap, v=t.value, M=S.ui.fin.map.slice(); if(v) M.forEach((x,j)=>{ if(x===v) M[j]=''; }); M[i]=v; S.ui.fin.map=M; render(); }
   if(t.dataset&&t.dataset.finpick!=null&&S.ui.fin){ S.ui.fin.pick={...S.ui.fin.pick,[t.dataset.finpick]:t.value}; render(); }
   if(t.dataset&&t.dataset.finscope&&S.ui.fin){ S.ui.fin.scope=t.dataset.finscope; render(); } });
-/* ===== 기관 화면(제출 뒤): 지금 할 일 → 진행 단계 → 우리 수업 → 기관 정보 → 운영 조건 → 문의. 같은 정보는 한 곳에만 ===== */
+/* ===== 기관 화면(제출 뒤): 지금 할 일 → 진행 단계 → 학급 → 기관 정보 → 운영 조건 → 문의. 같은 정보는 한 곳에만 ===== */
 const sdMd = v => { const t=String(v||'').trim(); let m=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if(m) return `${+m[2]}/${+m[3]}`; m=t.match(/^(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})/); if(m) return `${+m[2]}/${+m[3]}`; m=t.match(/^(\d{1,2})\/(\d{1,2})/); if(m) return `${+m[1]}/${+m[2]}`; return ''; };
 function schBadge(r){ if((r.adminEdits||[]).some(a=>!a.seen)) return ['수정 내용 확인','lv-crit'];
   if(r.status==='proposed') return ['운영안 확인 필요','lv-crit']; if(r.status==='blocked') return ['조건 미충족','lv-crit'];
@@ -5244,15 +5244,15 @@ function viewSchoolDone(o){ const {sch,rs,c,cFilled,orgBlock,kakaoBlock,headBloc
   const sumTxt=[c.consent==='yes'?`담당자 ${c.name||'-'}`:'대표 연락처',fmtPhone(c.mobile||c.phone||''),c.addr||addrJoin(c),fcSch().kakao?(c.kakao?'카톡방 입장함':'카톡방 입장 전'):''].filter(Boolean).join(' · ');
   const org=orgOpen?`<div class="stack sdorg" id="sdorg" style="gap:10px"><div class="row between" style="align-items:center"><h3>기관 정보${cFilled?'':` <span class="lv-crit small">${esc((cMissing(c).join(' · ')||'정보'))} 입력 필요</span>`}</h3><button class="btn sm" data-act="orginfo" data-v="0">접기 ▴</button></div>${orgBlock}${kakaoBlock}<div class="sdfold"><button class="btn sm" data-act="orginfo" data-v="0">기관 정보 접기 ▴</button></div></div>`
     :`<div class="panel sdsum"><span><b>기관 정보</b> <span class="small muted">${esc(sumTxt)}</span></span><button class="btn sm" data-act="orginfo" data-v="1">보기 · 수정</button></div>${fcSch().kakao&&!c.kakao?kakaoBlock:''}`;
-  /* 메뉴 탭: 홈 · 우리 학급 · 문의 · 요청 · 기관 정보. 할 일이 있는 탭에 숫자 */
+  /* 메뉴 탭: 홈 · 학급 · 문의 · 요청 · 기관 정보. 할 일이 있는 탭에 숫자 */
   const tabOfT=T.map(t=>schTabOf(t[0])), nT=k=>tabOfT.filter(x=>x===k).length;
   const iu=inqList(sch).filter(inqUnread).length, orgN=(cFilled?0:1)+(costOk(c)?0:1)+(fcSch().kakao&&!c.kakao?1:0);
-  const TB=[['home','홈',nTodo],['cls','우리 '+W,nT('cls')],['inq','문의 · 요청',iu],['org','기관 정보',orgN]];
+  const TB=[['home','홈',nTodo],['cls','학급',nT('cls')],['inq','문의 · 요청',iu],['org','기관 정보',orgN]];
   const tab=TB.some(x=>x[0]===S.ui.schTab)?S.ui.schTab:'home'; S.ui.schTabsOn=true;
-  const glance=`<div class="panel stack" style="gap:6px"><div class="row between" style="align-items:center"><h3>우리 ${W} 한눈에 <span class="small muted" style="font-weight:400">${live.length}개</span></h3><button class="btn sm" data-act="schtab" data-v="cls">자세히 보기 ›</button></div>
+  const glance=`<div class="panel stack" style="gap:6px"><div class="row between" style="align-items:center"><h3>학급 한눈에 <span class="small muted" style="font-weight:400">${live.length}개</span></h3><button class="btn sm" data-act="schtab" data-v="cls">자세히 보기 ›</button></div>
     ${live.map(r=>{ const [bt,bc]=schBadge(r); return `<button type="button" class="sdgl" data-act="schgo" data-id="${r.id}"><span><b>${esc((prog(r.prog)||{}).name||'')}</b> <span class="small muted">${esc(clsName(r))} · ${esc(daysTxt(r.days||[]))} ${r.ts!=null?hm(r.ts):''}</span></span><span class="small ${bc}">${esc(bt)}</span><span class="muted">›</span></button>`; }).join('')}</div>`;
   const body=tab==='home'?`${just?`<div class="donebox"><span class="emb-w" role="img" aria-label="호서대학교"></span><div><b>✓ 확인 완료 제출이 접수되었습니다.</b><div class="sub">${esc(at)} 제출 · 운영 대학 담당자 화면에 바로 반영되었습니다.</div></div></div>`:''}${now}${glance}`
-    :tab==='cls'?`${fillPanel(rs)}${grPanel(rs)}<div class="panel stack" style="gap:8px"><div class="row between" style="align-items:center"><h3>우리 ${W} <span class="small muted" style="font-weight:400">${live.length}개</span></h3></div>${schClassTable(live)}<div class="sdexp">${schExports(rs)}</div></div>${plSchPanel(sch,rs)}`
+    :tab==='cls'?`${fillPanel(rs)}${grPanel(rs)}<div class="panel stack" style="gap:8px"><div class="row between" style="align-items:center"><h3>학급 목록 <span class="small muted" style="font-weight:400">${live.length}개</span></h3></div>${schClassTable(live)}<div class="sdexp">${schExports(rs)}</div></div>${plSchPanel(sch,rs)}`
     :tab==='inq'?`${inqPanel(sch,rs)}`
     :`${orgBlock.replace('<span class="stepno">1</span>','')}${kakaoBlock}${costCard(rs,false)}${S.ui.role==='school'?tHelp(false,true,[...new Set(rs.map(orgOfRow))]):''}`;
   return `<div class="stack">${headBlock}${S.ui.schFull?'<div class="small" style="text-align:right"><button class="lnk" data-act="schfull" data-v="0">간단히 보기</button></div>':''}
@@ -5289,7 +5289,7 @@ function viewSchool(){
      <div class="muted small">개인정보 수집·이용 ${c.consent==='yes'?'동의':'미동의'} · 이미 등록된 정보입니다. 바뀐 내용이 있을 때만 「수정」을 눌러 주세요.</div></div>
      <button class="btn sm" data-act="cedit">수정</button></div>
     ${c.share&&c.consent==='yes'?`<div class="small">강사에게 연락처 제공: <b>${c.share==='yes'?'동의함':'동의하지 않음'}</b> <span class="muted">· 바꾸려면 「수정」</span></div>`:`${c.consent==='yes'?`<div class="conds"><div class="conds-h"><span>개인정보 제3자 제공 동의 (선택)</span>${c.share==='yes'?'<span class="lv-ok">동의함</span>':c.share==='no'?'<span class="muted">동의하지 않음</span>':''}</div>
-     <div style="padding:10px 12px"><dl class="kv small"><dt>제공받는 자</dt><dd>우리 학교 수업에 배정된 강사</dd><dt>제공 목적</dt><dd>수업 준비·운영 연락</dd><dt>제공 항목</dt><dd>담당자 이름, 내선번호, 휴대폰번호</dd><dt>보유·이용 기간</dt><dd>해당 차수 수업 종료 시까지</dd><dt>동의 거부 권리</dt><dd>동의하지 않아도 됩니다. 이 경우 강사는 이 수업의 운영 대학 담당자를 통해 연락합니다.</dd></dl>
+     <div style="padding:10px 12px"><dl class="kv small"><dt>제공받는 자</dt><dd>해당 학교(기관) 수업에 배정된 강사</dd><dt>제공 목적</dt><dd>수업 준비·운영 연락</dd><dt>제공 항목</dt><dd>담당자 이름, 내선번호, 휴대폰번호</dd><dt>보유·이용 기간</dt><dd>해당 차수 수업 종료 시까지</dd><dt>동의 거부 권리</dt><dd>동의하지 않아도 됩니다. 이 경우 강사는 이 수업의 운영 대학 담당자를 통해 연락합니다.</dd></dl>
       <div class="yn" style="margin-top:8px"><label><input type="radio" name="c-share" id="c-share-y" data-c="share" value="yes" ${c.share==='yes'?'checked':''}>동의합니다</label><label><input type="radio" name="c-share" id="c-share-n" data-c="share" value="no" ${c.share==='no'?'checked':''}>동의하지 않습니다</label></div></div></div>`:''}`}
    </div>`:`<div class="panel stack" id="cpanel"><div><h3 class="row between"><span><span class="stepno">1</span>담당자 정보</span>${cFilled?'<button class="btn sm" data-act="cedit-done">다 고쳤어요 · 접기</button>':''}</h3><div class="muted small" style="margin-top:2px">강사 배정과 일정 안내를 받을 분입니다. 개인정보 동의 후 <b>내선번호 · 휴대폰번호 · 이메일</b>을 적어 주세요. 담당자가 바뀌면 여기서 고쳐 주세요.</div></div>
     <div class="conds"><div class="conds-h"><span>${schIsOut()?'기관':'학교'} 주소 (필수)</span>${cAddr?'<span class="lv-ok">입력됨</span>':'<span class="lv-warn">입력 필요</span>'}</div>
@@ -5303,7 +5303,7 @@ function viewSchool(){
       <dt>동의 거부 권리</dt><dd>동의하지 않을 수 있습니다. 동의하지 않으면 담당자 이름 없이 학교 대표번호와 학교 대표 이메일로만 연락드리며, 개별 안내가 늦어질 수 있습니다.</dd></dl>
       <div class="yn" style="margin-top:8px"><label><input type="radio" name="c-consent" id="c-consent-y" data-c="consent" value="yes" ${c.consent==='yes'?'checked':''}>동의합니다</label><label><input type="radio" name="c-consent" id="c-consent-n" data-c="consent" value="no" ${c.consent==='no'?'checked':''}>동의하지 않습니다</label></div></div></div>
     ${c.consent==='yes'?`<div class="conds"><div class="conds-h"><span>개인정보 제3자 제공 동의 (선택)</span>${c.share==='yes'?'<span class="lv-ok">동의함</span>':c.share==='no'?'<span class="muted">동의하지 않음</span>':''}</div>
-     <div style="padding:10px 12px"><dl class="kv small"><dt>제공받는 자</dt><dd>우리 학교 수업에 배정된 강사</dd><dt>제공 목적</dt><dd>수업 준비·운영 연락</dd><dt>제공 항목</dt><dd>담당자 이름, 내선번호, 휴대폰번호</dd><dt>보유·이용 기간</dt><dd>해당 차수 수업 종료 시까지</dd><dt>동의 거부 권리</dt><dd>동의하지 않아도 됩니다. 이 경우 강사는 이 수업의 운영 대학 담당자를 통해 연락합니다.</dd></dl>
+     <div style="padding:10px 12px"><dl class="kv small"><dt>제공받는 자</dt><dd>해당 학교(기관) 수업에 배정된 강사</dd><dt>제공 목적</dt><dd>수업 준비·운영 연락</dd><dt>제공 항목</dt><dd>담당자 이름, 내선번호, 휴대폰번호</dd><dt>보유·이용 기간</dt><dd>해당 차수 수업 종료 시까지</dd><dt>동의 거부 권리</dt><dd>동의하지 않아도 됩니다. 이 경우 강사는 이 수업의 운영 대학 담당자를 통해 연락합니다.</dd></dl>
       <div class="yn" style="margin-top:8px"><label><input type="radio" name="c-share" id="c-share-y" data-c="share" value="yes" ${c.share==='yes'?'checked':''}>동의합니다</label><label><input type="radio" name="c-share" id="c-share-n" data-c="share" value="no" ${c.share==='no'?'checked':''}>동의하지 않습니다</label></div></div></div>`:''}
     ${c.consent==='yes'?`<div class="fgrid"><label class="f">담당자 이름 *<input id="c-name" data-c="name" value="${esc(c.name)}" autocomplete="off"></label><label class="f">내선번호 (업무 전화) *<input id="c-phone" data-c="phone" value="${esc(c.phone)}" placeholder="041-000-0000" inputmode="tel" autocomplete="off"></label><label class="f">휴대폰번호 *<input id="c-mobile" data-c="mobile" value="${esc(c.mobile||'')}" placeholder="010-0000-0000" inputmode="tel" autocomplete="off"></label><label class="f">이메일 *<input id="c-email" data-c="email" type="email" value="${esc(c.email)}" placeholder="name@school.kr" inputmode="email" autocomplete="off"></label></div>`
      :c.consent==='no'?`<div class="fgrid"><label class="f">학교 대표번호 *<input id="c-phone" data-c="phone" value="${esc(c.phone)}" placeholder="041-000-0000" inputmode="tel" autocomplete="off"></label><label class="f">학교 대표 이메일 *<input id="c-email" data-c="email" type="email" value="${esc(c.email)}" inputmode="email" autocomplete="off"></label></div>`:''}
@@ -6091,7 +6091,7 @@ function trPendHtml(){ const P=S.ui.trPend, L=P.list, nNew=L.filter(x=>x.tid&&!x
     return `<tr><td>${esc(nm)}</td><td class="num">${names[nm].n}</td><td>${names[nm].auto?`<select data-trc="${esc(nm)}" aria-label="${esc(nm)} 과정 구분"><option value="공통" ${cur==='공통'?'selected':''}>공통과정</option><option value="프로그램" ${cur!=='공통'?'selected':''}>프로그램 연수</option></select>`:esc(cur)}</td></tr>`; }).join('');
   return `<div class="notice stack" style="gap:8px"><div><b>${esc(P.file)}</b> · ${L.length}건 읽음 · 강사 ${new Set(L.map(x=>x.name+'|'+digits(x.phone))).size}명</div>
    <div class="row small" style="gap:12px;flex-wrap:wrap"><span>새로 넣을 이력 <b>${nNew}</b>건</span><span>시간 · 과정이 바뀐 이력 <b>${nUpd}</b>건 (고쳐 넣음)</span><span class="muted">같은 이력 ${P.dup||0}건 (건너뜀)</span>${nNo?`<span class="lv-warn">명단에 없는 ${nNo}건 (반영 안 함)</span>`:''}</div>
-   ${auto?`<details open><summary class="small"><b>연수명별 과정 구분</b> · 우리 프로그램 이름과 같으면 「프로그램 연수」, 나머지는 「공통과정」으로 골랐습니다. 다르면 바꿔 주세요.</summary><div class="tw" style="max-height:320px;overflow:auto;margin-top:6px"><table class="noenh"><thead><tr><th>연수명</th><th class="num">건수</th><th style="width:150px">과정 구분</th></tr></thead><tbody>${rowsC}</tbody></table></div></details>`:''}
+   ${auto?`<details open><summary class="small"><b>연수명별 과정 구분</b> · 운영 프로그램 이름과 같으면 「프로그램 연수」, 나머지는 「공통과정」으로 골랐습니다. 다르면 바꿔 주세요.</summary><div class="tw" style="max-height:320px;overflow:auto;margin-top:6px"><table class="noenh"><thead><tr><th>연수명</th><th class="num">건수</th><th style="width:150px">과정 구분</th></tr></thead><tbody>${rowsC}</tbody></table></div></details>`:''}
    ${nNo?`<details><summary class="small">명단에 없는 사람 보기</summary><div class="small">${L.filter(x=>!x.tid).map(x=>`${esc(x.name)} ${esc(x.phone)} · ${esc(x.tname)}`).join('<br>')}</div></details>`:''}
    <div class="row"><button class="btn sm pri" data-act="trapply" ${nNew+nUpd?'':'disabled'}>${nNew+nUpd}건 반영하기</button><button class="btn sm" data-act="trno">취소</button></div></div>`; }
 /* 연수 과정 구분: 연수명이 우리 프로그램 이름이면 그 프로그램(과목별) 연수, 아니면 공통과정. 미리 보기에서 연수명별로 바꿀 수 있음(P.cmap) */
@@ -8630,13 +8630,13 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S&&S.ui&&S.ui.dMor
 const RESULT_MAIL_DEFAULT = {subject:'[충남 1권역 앵커늘봄] {차수} 앵커늘봄 프로그램 강사 배치 완료 안내 ({학교})', body:`{학교} {담당자} 선생님, 안녕하세요.
 충남 1권역 앵커늘봄 운영기관 호서대학교입니다.
 
-{차수} 앵커늘봄 프로그램의 강사 배치가 모두 끝나 우리 학교 운영 내용을 안내드립니다.
+{차수} 앵커늘봄 프로그램의 강사 배치가 모두 끝나 학교 운영 내용을 안내드립니다.
 
 [학급별 운영 내용]
 {학급목록}
 
 [첨부 파일]
-1. 우리 학교 운영 목록(엑셀): 학급별 일정, 수업일, 배치 강사 연락처
+1. 학교 운영 목록(엑셀): 학급별 일정, 수업일, 배치 강사 연락처
 2. 프로그램 계획안
 
 · 강사 배치 이후에는 일정 변경이 어려울 수 있습니다. 꼭 바꿔야 하면 운영 담당자에게 먼저 문의해 주세요.
@@ -8650,7 +8650,7 @@ const RESULT_MAIL_DEFAULT = {subject:'[충남 1권역 앵커늘봄] {차수} 앵
 const RESULT_TAGS = [['학교','학교 이름'],['담당자','학교 담당자 이름'],['차수','차수 이름'],['학급목록','학급별 프로그램·일정·강사 요약'],['링크','그 학교 확인 링크'],['운영담당자','운영 담당자 이름'],['운영연락처','운영 담당자 연락처'],['운영메일','운영 담당자 메일'],['카톡방','차수 단체 카톡방 링크']];
 const RESULT_HEAD = ['순번','운영기관(대학명)','지역1','지역2','학교명(초등학교)','시기','교실명/위치','프로그램명','분야','총차시','학년','예상인원','시작일','종료일','요일','시작시간','종료시간','강사명','연락처','강사메일주소'];
 const PLAN_EXT = /\.(hwp|hwpx|pdf|docx?)$/i;
-const resultMailTpl = () => { const m=S.resultMail||{}; return {subject:m.subject!=null?m.subject:RESULT_MAIL_DEFAULT.subject, body:m.body!=null?m.body:RESULT_MAIL_DEFAULT.body}; };
+const resultMailTpl = () => { const m=S.resultMail||{}; return {subject:m.subject!=null?m.subject:RESULT_MAIL_DEFAULT.subject, body:oldWoori(m.body!=null?m.body:RESULT_MAIL_DEFAULT.body)}; };
 const resultSentMap = () => (S.resultSent = S.resultSent || {});
 const seasonTerm = () => { const n=season().name||''; return /여름|하계/.test(n)?'하계':/겨울|동계/.test(n)?'동계':n; };
 const seasonTermOf = r => { const n=((S.seasons||[]).find(x=>x.k===rowSeason(r))||{}).name||season().name||''; return /여름|하계/.test(n)?'하계':/겨울|동계/.test(n)?'동계':n; };
@@ -8669,12 +8669,14 @@ function resultPlans(sch){
     if(seen.has(p.key)) return; seen.add(p.key); if(p.plan&&p.plan.id) plans.push({...p.plan,prog:p.name}); else missing.push(p.name); });
   return {plans,missing};
 }
+/* 예전에 저장한 안내 문구의 「우리 학교 · 우리 기관」을 새 표기로(배치 완료 메일 · 접속 안내 메일 · 담당자 알림 문자) */
+const oldWoori = t => String(t).replace(/▶ ?우리 학교 확인 링크/g,'학교 확인 링크').replace(/우리 학교 운영 (내용|목록)/g,'학교 운영 $1').replace(/우리 (기관|학교) 페이지/g,'기관 페이지');
 function resultFill(tpl,sch){
   const ss=season(), c=S.contacts[sch]||{}, link=schoolLinkOf(sch);
   const list=resultRowsOf(sch).map(r=>{ const t=S.instructors.find(x=>x.id===r.inst), a=S.instructors.find(x=>x.id===r.asst), n=classDays(r).length;
     return `· ${clsName(r)} (${rowGrade(r)||''}, ${r.sc.count||r.expected||'-'}명) - ${prog(r.prog).name}\n  ${md(r.start)}~${md(r.end)} ${daysTxt(r.days)} ${hm(r.ts)}~${hm(r.te)} · ${n}회 ${n*r.perDay}차시\n  강사 ${t?`${t.name} ${t.phone||''}`.trim():'미배정'}${a?` · 보조 ${a.name} ${a.phone||''}`.trim():''}`; }).join('\n');
-  const m={학교:sch,담당자:c.name||'',차수:ss.name,학급목록:list,링크:link?`▶ 우리 학교 확인 링크: ${link}`:'',운영담당자:sendWho(),운영연락처:sendTel(),운영메일:S.ops.email||'',카톡방:kakaoOf(S.rows.some(r=>r.school===sch&&isOut(r)),ss)};
-  return bizWords(askFix(String(tpl||'').replace(/\{([^{}\s]+)\}/g,(all,k)=>k in m?m[k]:all),askRowsP(resultRowsOf(sch))));
+  const m={학교:sch,담당자:c.name||'',차수:ss.name,학급목록:list,링크:link?`학교 확인 링크: ${link}`:'',운영담당자:sendWho(),운영연락처:sendTel(),운영메일:S.ops.email||'',카톡방:kakaoOf(S.rows.some(r=>r.school===sch&&isOut(r)),ss)};
+  return bizWords(askFix(oldWoori(tpl||'').replace(/\{([^{}\s]+)\}/g,(all,k)=>k in m?m[k]:all),askRowsP(resultRowsOf(sch))));
 }
 function resultMailOf(sch){
   const t=resultMailTpl(), c=S.contacts[sch]||{}, P=resultPlans(sch);
@@ -9438,7 +9440,7 @@ function msBanner(sch,rs,onlyCur){ const live=msLive(rs); if(!live.length) retur
   const cur=st0.filter(s=>s.ask).pop(), W=schIsOut()?'수업':'학급', O=rsOrgS(live);
   const strip=`<div class="msstrip">${st0.map((s,i)=>`<div class="mss ${s.ok?'ok':s.ask?'on':''}"><span>${i+1} ${esc(s.l)}</span><b>${s.ok?`${s.k==='cnt'?'입력함':'확인함'} ${esc(sdMd(s.a.at))}`:s.ask?(s.k==='cnt'?'입력해 주세요':'확인해 주세요'):'준비 중'}</b></div>`).join('')}</div>`;
   const insL=r=>{ const t=S.instructors.find(y=>y.id===r.inst); return t?`<b>${esc(t.name)} 강사</b> <span class="mono">${esc(fmtPhone(mobileOf(t.phone)||t.phone||''))}</span>`:''; };
-  const lines=rs0=>onlyCur?`<div class="small muted" style="margin:2px 0 6px">아래 「우리 ${W}」 표에서 ${cur&&cur.k==='place'?'배치 강사와 ':''}일정을 확인해 주세요.</div>`:`<ul class="msl">${rs0.map(r=>`<li><b>${esc(clsName(r))}</b> · ${esc((prog(r.prog)||{}).name||'')} · ${esc(md(r.start))}~${esc(md(r.end))} · ${esc(daysTxt(r.days))} ${r.ts!=null?hm(r.ts)+'~'+hm(r.te):''}${cur&&cur.k==='place'?` · ${insL(r)}`:''}</li>`).join('')}</ul>`;
+  const lines=rs0=>onlyCur?`<div class="small muted" style="margin:2px 0 6px">아래 「학급 목록」 표에서 ${cur&&cur.k==='place'?'배치 강사와 ':''}일정을 확인해 주세요.</div>`:`<ul class="msl">${rs0.map(r=>`<li><b>${esc(clsName(r))}</b> · ${esc((prog(r.prog)||{}).name||'')} · ${esc(md(r.start))}~${esc(md(r.end))} · ${esc(daysTxt(r.days))} ${r.ts!=null?hm(r.ts)+'~'+hm(r.te):''}${cur&&cur.k==='place'?` · ${insL(r)}`:''}</li>`).join('')}</ul>`;
   const body=!cur?'':cur.k==='fix'?`<b class="msh">운영이 확정되었습니다</b>${lines(live)}<div>강사 배치가 끝나면 다시 안내드립니다. <b>강사 배치 이후에는 일정 변경이 어려울 수 있으니</b>, 바꿔야 할 일정이 있으면 지금 ${esc(O)} 담당자에게 알려 주세요.</div>`
     :cur.k==='place'?`<b class="msh">강사 배치가 완료되었습니다</b>${lines(live)}<div><b>강사 배치 이후에는 일정 변경이 어려울 수 있습니다.</b> 꼭 바꿔야 하면 ${esc(O)} 담당자에게 먼저 문의해 주세요.</div><div class="mswarn">강사 서류는 모이는 대로 메일로 보내 드리겠습니다.</div>`
     :cur.k==='cnt'?`<b class="msh">확정 인원을 입력해 주세요</b><div>처음에 입력하신 예상 인원이 아니라, 운영 직전 <b>최종 확정된 학생 수</b>로 입력해 주세요.</div><div class="mswarn">확정 인원은 교구재 준비 수량에 그대로 반영됩니다.</div>`
@@ -9570,7 +9572,7 @@ const JOIN_MAIL_DEFAULT = {subject:'[충남 1권역 앵커늘봄] {차수} 운�
 보내 주신 접속 신청을 확인하여 {학교} 전용 운영 정보 확인 링크를 보내 드립니다.
 아래 링크에서 학급별 예상 인원, 교실, 일정, 프로그램 운영 조건을 확인하고 입력해 주세요.
 
-▶ 우리 학교 확인 링크
+학교 확인 링크
 {링크}
 
 · 이 링크는 {학교} 전용입니다. 학교 밖으로 공유하지 말아 주세요.
@@ -9592,7 +9594,7 @@ function joinPicked(pend){ const P=S.ui.jPick||{}, seen={}; return (pend||joinRe
 const joinOkAsk = L => confirm(`${L.length>1?`선택한 ${L.length}곳을 승인할까요?\n(${L.slice(0,3).map(q=>q.school).join(', ')}${L.length>3?' 외':''})`:`${L[0].school} ${L[0].name} 담당자를 승인할까요?`}\n승인하면 학교 확인 링크가 만들어집니다.${joinAutoMail()?'\n승인 안내 메일도 자동으로 보냅니다.':''}`);
 /* 승인 대기 신청 수: scoped=지금 고른 학교 / 학교밖만, 아니면 전체(메뉴 숫자) */
 const joinPendN = scoped => joinReqs().filter(q=>q.status==='pending'&&(!scoped||nameInScope(q.school))).length;
-const joinMailTpl = () => { const m=S.joinMail||{}; return {subject:m.subject!=null?m.subject:JOIN_MAIL_DEFAULT.subject, body:m.body!=null?m.body:JOIN_MAIL_DEFAULT.body}; };
+const joinMailTpl = () => { const m=S.joinMail||{}; return {subject:m.subject!=null?m.subject:JOIN_MAIL_DEFAULT.subject, body:oldWoori(m.body!=null?m.body:JOIN_MAIL_DEFAULT.body)}; };
 const joinUrl = () => (S.webAppUrl||'https:\/\/script.google.com/macros/s/(웹앱 주소)/exec')+'?join=1'+(curBiz()!=='anchor'?'&b='+curBiz():'');
 const schoolLinkOf = sch => ((S.schoolLinks||[]).find(x=>x.school===sch)||{}).link||'';
 function joinFill(tpl,q){
@@ -9680,16 +9682,16 @@ function viewJoin(){
     const st=JST[m.status]||JST.pending;
     const body = m.status==='approved'
       ? `<div class="notice good"><b>승인되었습니다.</b> 아래가 <b>${esc(m.school)} 전용 확인 링크</b>입니다. 학급 정보 입력과 이후 진행 상황 확인은 모두 이 링크로 들어오시면 됩니다.</div>
-         ${m.link?`<div class="jlink"><div class="small muted">우리 학교 전용 링크</div><div class="row" style="gap:6px;flex-wrap:nowrap"><input id="jmylink" readonly value="${esc(m.link)}" style="flex:1;min-width:0" aria-label="우리 학교 전용 링크" onclick="this.select()"><button class="btn" data-act="copytext" data-t="${esc(m.link)}">링크 복사</button></div></div>`:''}
-         <div class="row"><button class="btn pri" data-act="jopen">우리 기관 확인 페이지 열기</button></div>
-         <ul class="small" style="margin:0;padding-left:18px;line-height:1.7"><li>이 기기에서는 <b>접속 신청 주소로 다시 들어오면 바로 우리 기관 페이지가 열립니다.</b> 다른 PC나 휴대폰에서는 접속 신청 주소에서 기관을 고른 뒤 이름과 메일 주소(또는 휴대폰번호)로 들어올 수 있습니다.</li><li>안내 메일은 학교 메일 환경에 따라 도착하지 않거나 스팸함으로 갈 수 있습니다. 메일을 기다리지 않으셔도 됩니다.</li><li>이 링크는 우리 학교 전용입니다. 학교 밖으로 공유하지 말아 주세요.</li></ul><div class="row small" style="gap:8px;border-top:1px dashed var(--line);padding-top:10px;margin-top:4px;align-items:center"><button class="btn sm" data-act="jnew">처음 신청 화면으로</button></div>`
+         ${m.link?`<div class="jlink"><div class="small muted">학교 전용 링크</div><div class="row" style="gap:6px;flex-wrap:nowrap"><input id="jmylink" readonly value="${esc(m.link)}" style="flex:1;min-width:0" aria-label="학교 전용 링크" onclick="this.select()"><button class="btn" data-act="copytext" data-t="${esc(m.link)}">링크 복사</button></div></div>`:''}
+         <div class="row"><button class="btn pri" data-act="jopen">기관 확인 페이지 열기</button></div>
+         <ul class="small" style="margin:0;padding-left:18px;line-height:1.7"><li>이 기기에서는 <b>접속 신청 주소로 다시 들어오면 바로 기관 페이지가 열립니다.</b> 다른 PC나 휴대폰에서는 접속 신청 주소에서 기관을 고른 뒤 이름과 메일 주소(또는 휴대폰번호)로 들어올 수 있습니다.</li><li>안내 메일은 학교 메일 환경에 따라 도착하지 않거나 스팸함으로 갈 수 있습니다. 메일을 기다리지 않으셔도 됩니다.</li><li>이 링크는 이 학교 전용입니다. 학교 밖으로 공유하지 말아 주세요.</li></ul><div class="row small" style="gap:8px;border-top:1px dashed var(--line);padding-top:10px;margin-top:4px;align-items:center"><button class="btn sm" data-act="jnew">처음 신청 화면으로</button></div>`
       : m.status==='revoked'
       ? `<div class="notice bad"><b>승인이 취소되었습니다.</b> 이전에 받은 확인 링크는 더 이상 열리지 않습니다. 필요하면 다시 신청해 주세요.</div><div class="row"><button class="btn pri" data-act="jnew">다시 신청하기</button></div>`
       : m.status==='rejected'
       ? `<div class="notice bad"><b>신청이 반려되었습니다.</b>${m.reason?` 사유: ${esc(m.reason)}`:''}</div><div class="row"><button class="btn pri" data-act="jnew">다시 신청하기</button></div>`
       : `<div class="notice"><b>접속 신청이 완료되었습니다.</b> 운영기관(호서대학교)이 학교와 담당자를 확인한 뒤 승인합니다.</div>
          <div class="jlink stack" style="gap:6px"><div><b>승인 후 확인 방법</b></div>
-          <div class="small">승인되면 <b>지금 이 주소(접속 신청 링크)로 다시 들어오시면 바로 우리 기관 페이지가 열립니다.</b> 메일을 기다리지 않으셔도 됩니다.</div>
+          <div class="small">승인되면 <b>지금 이 주소(접속 신청 링크)로 다시 들어오시면 바로 기관 페이지가 열립니다.</b> 메일을 기다리지 않으셔도 됩니다.</div>
           <div class="row" style="gap:6px;flex-wrap:nowrap"><input readonly value="${esc(joinUrl())}" style="flex:1;min-width:0" aria-label="접속 신청 링크" onclick="this.select()"><button class="btn sm" data-act="copytext" data-t="${esc(joinUrl())}">주소 복사</button></div>
           <ul class="small muted" style="margin:0;padding-left:18px;line-height:1.7"><li>신청하신 <b>같은 PC · 같은 브라우저</b>로 열어야 승인 결과가 보입니다. (인터넷 사용 기록을 지우면 보이지 않을 수 있습니다)</li><li>승인 안내 메일도 보내 드리지만, 학교 메일 환경에 따라 도착하지 않을 수 있습니다.</li><li>다른 PC나 휴대폰에서는 이 주소에서 기관을 고른 뒤, 신청 때 입력한 이름과 메일 주소(또는 휴대폰번호)로 들어올 수 있습니다.</li></ul></div>
          <div class="row"><button class="btn" data-act="jrefresh">승인 여부 다시 확인</button><button class="btn sm" data-act="jnew">다른 학교로 새로 신청</button></div>`;
@@ -9722,7 +9724,7 @@ function viewJoin(){
     ${(all.find(x=>x.school===f.school)||{}).approved?`<div class="notice good">이 기관은 담당자 승인이 끝났습니다. <b>승인받은 담당자</b>라면 신청 때 입력한 이름과 메일 주소(또는 휴대폰번호)로 바로 들어갈 수 있습니다.</div>
     <div class="fgrid"><label class="f">담당자 이름<input id="jr-name" autocomplete="name"></label>
      <label class="f" style="grid-column:span 2">신청 때 입력한 메일 주소 또는 휴대폰번호<input id="jr-key" placeholder="name@example.com 또는 010-0000-0000" autocomplete="off"></label></div>
-    <div class="row" style="justify-content:flex-end"><button class="btn pri" data-act="jreenter">우리 기관 페이지 들어가기</button></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn pri" data-act="jreenter">기관 페이지 들어가기</button></div>
     <div class="small muted">담당자가 바뀌었거나 입력한 정보가 기억나지 않으면 아래 문의처로 연락해 주세요.</div>
    </div>`:`    ${needArea()?`<div class="fgrid">${areaField('jf',f,true)}</div>`:''}
     <div class="fgrid"><label class="f">담당자 이름 *<input id="jf-name" data-jf="name" value="${esc(f.name)}" autocomplete="name"></label>
@@ -9734,7 +9736,7 @@ function viewJoin(){
      <div style="padding:10px 12px"><dl class="kv small"><dt>수집 목적</dt><dd>학교 확인 링크 발송, 앵커늘봄 운영 연락</dd><dt>수집 항목</dt><dd>필수: 담당자 이름, 내선번호(업무 전화), 휴대폰번호, 메일 주소</dd><dt>보유·이용 기간</dt><dd>${esc(S.retention)} 파기</dd><dt>동의 거부 권리</dt><dd>동의하지 않을 수 있습니다. 이 경우 접속 신청이 어려우니 운영기관에 전화로 문의해 주세요.</dd></dl>
       <div class="yn" style="margin-top:8px"><label><input type="radio" name="jf-consent" id="jf-consent-y" data-jf="consent" value="yes" ${f.consent==='yes'?'checked':''}>동의합니다</label><label><input type="radio" name="jf-consent" id="jf-consent-n" data-jf="consent" value="no" ${f.consent==='no'?'checked':''}>동의하지 않습니다</label></div></div></div>
     <div class="conds"><div class="conds-h"><span>개인정보 제3자 제공 동의 (선택)</span>${f.share==='yes'?'<span class="lv-ok">동의함</span>':f.share==='no'?'<span class="muted">동의하지 않음</span>':''}</div>
-     <div style="padding:10px 12px"><dl class="kv small"><dt>제공받는 자</dt><dd>우리 학교 수업에 배정된 강사</dd><dt>제공 목적</dt><dd>수업 준비·운영 연락</dd><dt>제공 항목</dt><dd>담당자 이름, 내선번호, 휴대폰번호</dd><dt>보유·이용 기간</dt><dd>해당 차수 수업 종료 시까지</dd><dt>동의 거부 권리</dt><dd>동의하지 않아도 됩니다. 이 경우 강사는 이 수업의 운영 대학 담당자를 통해 연락합니다.</dd></dl>
+     <div style="padding:10px 12px"><dl class="kv small"><dt>제공받는 자</dt><dd>해당 학교(기관) 수업에 배정된 강사</dd><dt>제공 목적</dt><dd>수업 준비·운영 연락</dd><dt>제공 항목</dt><dd>담당자 이름, 내선번호, 휴대폰번호</dd><dt>보유·이용 기간</dt><dd>해당 차수 수업 종료 시까지</dd><dt>동의 거부 권리</dt><dd>동의하지 않아도 됩니다. 이 경우 강사는 이 수업의 운영 대학 담당자를 통해 연락합니다.</dd></dl>
       <div class="yn" style="margin-top:8px"><label><input type="radio" name="jf-share" id="jf-share-y" data-jf="share" value="yes" ${f.share==='yes'?'checked':''}>동의합니다</label><label><input type="radio" name="jf-share" id="jf-share-n" data-jf="share" value="no" ${f.share==='no'?'checked':''}>동의하지 않습니다</label></div></div></div>
     ${formCfg(u.jType==='out'?'out':'school').kakao?`<div class="conds"><div class="conds-h"><span>${esc(ss.name)} 단체 카톡방 입장 안내</span>${f.kakao?'<span class="lv-ok">입장함</span>':''}</div>
      <div style="padding:10px 12px" class="stack"><div class="small">일정 변경, 강사 배정, 서류 제출 같은 <b>운영 공지는 단체 카톡방과 이메일로 안내</b>합니다. 꼭 입장해 주세요. 입장 후 "○○초 입장했습니다"라고 남겨 주시면 확인이 쉽습니다.</div>
@@ -9781,10 +9783,10 @@ function joinPanel(){
 const AL_ST = [['신청 전','al0','목록에는 있지만 접속 신청을 하지 않은 기관'],['승인 대기','al1','신청했고 운영기관 승인을 기다리는 기관'],['입력 전','al2','승인됐지만 수업(학급) 정보를 아직 고치지 않은 기관'],['입력 중','al3','일부 입력했지만 「확인 완료 제출」 전인 기관'],['제출 완료','al4','모든 수업(학급)을 제출한 기관']];
 const AL_TPL_DEF = {
   0:'[충남 1권역 앵커늘봄] {기관} 담당자님, 안녕하세요. {차수} 앵커늘봄 프로그램 운영을 위해 기관 담당자 접속 신청이 필요합니다. 아래 주소에서 기관과 담당자 정보를 입력해 신청해 주세요.\n{주소}\n문의. {담당자} {직위} {연락처}',
-  2:'[충남 1권역 앵커늘봄] {기관} {담당자}님, 접속 승인이 완료되었습니다. 아래 주소로 들어오시면 우리 기관 페이지가 바로 열립니다. 수업별 운영 정보를 확인하고 「확인 완료 제출」까지 눌러 주세요.\n{주소}\n문의. {담당자} {직위} {연락처}',
+  2:'[충남 1권역 앵커늘봄] {기관} {담당자}님, 접속 승인이 완료되었습니다. 아래 주소로 들어오시면 기관 페이지가 바로 열립니다. 수업별 운영 정보를 확인하고 「확인 완료 제출」까지 눌러 주세요.\n{주소}\n문의. {담당자} {직위} {연락처}',
   3:'[충남 1권역 앵커늘봄] {기관} {담당자}님, 입력하신 운영 정보는 임시 저장되어 있지만 아직 제출 전입니다. 아래 주소에서 남은 항목을 확인하고 「확인 완료 제출」을 눌러 주세요.\n{주소}\n문의. {담당자} {직위} {연락처}'};
 /* 문구는 사업별 기준정보(ops)에 따로 저장 · 기본 문구는 그 사업 이름으로 */
-const alTpl = k => { const t=((S.ops||{}).alarmTpl||{})[k]; return t&&String(t).trim()?t:bizWords(AL_TPL_DEF[k]); };
+const alTpl = k => { const t=((S.ops||{}).alarmTpl||{})[k]; return t&&String(t).trim()?oldWoori(t):bizWords(AL_TPL_DEF[k]); };
 const alTouched = r => { const sc=r.sc||{}; return Object.keys(r.cond||{}).length>0||['room','gk','count','multi','spYn','reqEtc','changeReq','label'].some(k=>String(sc[k]??'').trim())||(sc.off||[]).length>0||Object.values(sc.req||{}).some(Boolean)||Object.values(r.edited||{}).some(Boolean); };
 function alList(){
   const by={}; myRows().filter(r=>r.status!=='cancel').forEach(r=>(by[r.school]=by[r.school]||[]).push(r));
@@ -11101,7 +11103,7 @@ function csMw(){ const D=mwDB(); if(!D.loaded){ mwLoad(); return '<div class="pa
      <td class="small muted">${last?esc(last.t.slice(0,40)):'-'}</td><td><button class="btn sm" data-act="mwopen" data-v="${esc(x.id)}">${on?'닫기':'열기'}</button></td></tr>${on?`<tr><td colspan="10">${mwDetail(x)}</td></tr>`:''}`; };
   const sum=MW_KIND.map(([k,l])=>{ const A=all.filter(x=>x.kind===k); return `<div class="panel" style="flex:1;min-width:160px;padding:10px 14px"><div class="small muted">${l}</div><div><b style="font-size:20px">${A.length}</b>건 <span class="small ${A.some(x=>x.status!=='done')?'lv-warn':'muted'}">처리 중 ${A.filter(x=>x.status!=='done').length}</span></div></div>`; }).join('');
   return `<div class="stack" style="gap:10px">
-   <div class="row between" style="align-items:center"><div class="small muted">${mwMine()?'운영기관 민원 전체와 우리 대학 학급·강사 민원을 봅니다.':'운영기관 · 참여기관 · 강사 민원과 조치를 기록합니다. 강사 민원은 종결하면 강사 평가에 반영됩니다.'} ${qt(['강사 민원: 「종결」이고 「평가 반영」인 것만 강사 평가 감점에 들어감','운영기관 민원: 타대학도 함께 봄','참여기관 민원: 다음 시기 운영 때 참고','학급 상세·강사 상세에서도 바로 등록할 수 있음'])}</div><button class="btn pri" data-act="mwnew">민원 등록</button></div>
+   <div class="row between" style="align-items:center"><div class="small muted">${mwMine()?'운영기관 민원 전체와 소속 대학 학급·강사 민원을 봅니다.':'운영기관 · 참여기관 · 강사 민원과 조치를 기록합니다. 강사 민원은 종결하면 강사 평가에 반영됩니다.'} ${qt(['강사 민원: 「종결」이고 「평가 반영」인 것만 강사 평가 감점에 들어감','운영기관 민원: 타대학도 함께 봄','참여기관 민원: 다음 시기 운영 때 참고','학급 상세·강사 상세에서도 바로 등록할 수 있음'])}</div><button class="btn pri" data-act="mwnew">민원 등록</button></div>
    <div class="row" style="gap:10px;flex-wrap:wrap">${sum}</div>
    ${open.length?`<div class="notice">처리 중인 민원 <b>${open.length}건</b>${open.filter(x=>String(x.level)==='3').length?` · 심각 ${open.filter(x=>String(x.level)==='3').length}건`:''}</div>`:''}
    <div class="fbar"><input id="mw-q" class="fq" placeholder="대상 · 학교 · 내용 검색" value="${esc(u.mwQ||'')}">
@@ -13231,8 +13233,8 @@ function csGDetail(g){ const i=csGong().indexOf(g), cp=`gongmun.items.${i}`, K=C
     <div class="small muted">발송 처리하면 이 공문은 「회신(제출) 관리」 화면으로 열립니다. 수신처별 제출 여부는 거기서 체크합니다.</div></div></div>`; }
 function csMyGong(){ const o=csMine(), q=S.ui.csQ||csQNow(), P=csPen(o,q), t=csToday();
   const L=csGong().filter(g=>g.tgt==='univ'&&(g.rc||[]).some(r=>r.name===o));
-  return `<div class="small muted">우리 대학이 받은 공문과 회신 기한입니다. 회신은 그룹웨어로 해 주세요.</div>
-   <div class="tw"><table><thead><tr><th>제목</th><th>문서번호</th><th>발송</th><th>회신 기한</th><th>우리 대학 회신</th></tr></thead><tbody>${L.map(g=>{ const r=g.rc.find(x=>x.name===o), late=g.reply&&g.due&&!r.ex&&(r.rep?r.rep>g.due:t>g.due); return `<tr><td>${esc(g.title)}</td><td class="small muted">${esc(g.no||'')}</td><td>${g.sent?csFmtD(g.sent):'-'}</td><td>${g.reply&&g.due?csFmtD(g.due):'-'}</td><td>${!g.reply?'-':r.rep?`<span class="chip ${late?'x':'ok'}">${csFmtD(r.rep)} 회신</span>`:late?'<span class="chip x">기한 지남</span>':'<span class="chip">회신 전</span>'}</td></tr>`; }).join('')||'<tr><td colspan="5" class="small muted">받은 공문이 없습니다.</td></tr>'}</tbody></table></div>`; }
+  return `<div class="small muted">소속 대학이 받은 공문과 회신 기한입니다. 회신은 그룹웨어로 해 주세요.</div>
+   <div class="tw"><table><thead><tr><th>제목</th><th>문서번호</th><th>발송</th><th>회신 기한</th><th>소속 대학 회신</th></tr></thead><tbody>${L.map(g=>{ const r=g.rc.find(x=>x.name===o), late=g.reply&&g.due&&!r.ex&&(r.rep?r.rep>g.due:t>g.due); return `<tr><td>${esc(g.title)}</td><td class="small muted">${esc(g.no||'')}</td><td>${g.sent?csFmtD(g.sent):'-'}</td><td>${g.reply&&g.due?csFmtD(g.due):'-'}</td><td>${!g.reply?'-':r.rep?`<span class="chip ${late?'x':'ok'}">${csFmtD(r.rep)} 회신</span>`:late?'<span class="chip x">기한 지남</span>':'<span class="chip">회신 전</span>'}</td></tr>`; }).join('')||'<tr><td colspan="5" class="small muted">받은 공문이 없습니다.</td></tr>'}</tbody></table></div>`; }
 /* ---------- 분기 점검 · 판정 ---------- */
 function csJudge(){ const q=S.ui.csQ||csQNow(), c=csCfg(), U=CS_UNIVS();
   return `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><span class="small muted">점검 운영위원회 날짜</span><input type="date" data-cp="consJudge.${q}._meta.date" data-cat="consJudge.${q}._meta" value="${esc((((S.consJudge||{})[q]||{})._meta||{}).date||'')}" aria-label="위원회 날짜"></div>
@@ -15288,7 +15290,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.422';
+const APP_VER = '11.423';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -15758,7 +15760,7 @@ document.addEventListener('click', e => {
       if (!nm.trim() || !k.trim()) { toast('담당자 이름과 메일 주소(또는 휴대폰번호)를 입력해 주세요'); return; }
       el.disabled = true; el.textContent = '확인 중…';
       run('joinReenter', BIZ, sch, nm, k).then(r => { jqSet({ id: r.id, rt: r.rtoken }); S.joinMine = r.mine; if (r.mine.token) enterSchool(r.mine.token); else render(); })
-        .catch(err => { el.disabled = false; el.textContent = '우리 기관 페이지 들어가기'; toast(errMsg(err)); });
+        .catch(err => { el.disabled = false; el.textContent = '기관 페이지 들어가기'; toast(errMsg(err)); });
       return;
     }
   }
