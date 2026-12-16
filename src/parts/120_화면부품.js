@@ -135,29 +135,24 @@ const bizRule = () => BIZ_RULE[curBiz()]||{};
 const orgFullName = o => { o=String(o||'').trim(); return !o||o==='미지정'?'':/대학교$/.test(o)?o:o.replace(/대학?$/,'')+'대학교'; };
 function centerOf(rs){ const b=bizOf(curBiz()), os=[...new Set((rs||[]).map(r=>orgFullName(orgOfRow(r))).filter(Boolean))], o=os[0]||'호서대학교';
   return /호서/.test(o)?`호서대학교${b.center?' '+b.center:''}`:o; }
-function costItems(){ const k=curBiz(), L=[], O=schIsOut();
-  if(O) {}
-  else if(k==='rural') L.push(['split','1~2학년 학급은 전액 무상(대학 진행)이고, 3~6학년 학급은 강사 계약서 작성과 강사료 지급을 학교에서 진행합니다']);
-  else { L.push(['contract','강사 계약서 작성은 학교에서 진행합니다']); L.push(['pay','강사료 지급은 학교에서 진행합니다']); }
-  L.push(['crime','성범죄 · 아동학대 경력 조회는 학교에서 진행합니다']);
-  const g=bizRule().grade; if(g) L.unshift(['grade',`3~6학년 대상 사업입니다. 1~2학년이 학급 인원의 ${g.max}% 이상이면 운영할 수 없습니다(운영하면 환수 대상). 수업 개시 ${g.days}일 전에 학년별 인원을 입력합니다`]);
-  return L; }
+/* 학교 쪽 항목이 곧 확인 체크(키는 저장값 costAck[사업]과 같음): grade · contract · pay · split · crime */
+function costSides(){ const k=curBiz(), O=schIsOut(), g=bizRule().grade, sch=[], uni=['강사 모집 · 배치','교구재 준비'];
+  if(g) sch.push({key:'grade',t:'학년 비율 조건',d:`1~2학년이 학급 인원의 ${g.max}% 미만 · 수업 개시 ${g.days}일 전 학년별 인원 입력`});
+  if(O) uni.push('강사 계약서 작성','강사료 지급');
+  else if(k==='rural'){ sch.push({key:'split',t:'강사 계약서 작성 · 강사료 지급',d:'3~6학년 학급만 · 1~2학년 학급은 전액 무상으로 대학 진행'}); uni.push('1~2학년 학급의 강사 계약서 작성 · 강사료 지급'); }
+  else sch.push({key:'contract',t:'강사 계약서 작성'},{key:'pay',t:'강사료 지급'});
+  sch.push({key:'crime',t:'성범죄 · 아동학대 경력 조회',d:'모든 사업 공통 · 대학은 조회 권한이 없습니다'});
+  return {W:O?'기관':'학교',sch,uni}; }
 const costAckOf = c => ((c&&c.costAck)||{})[curBiz()]||{};
-const costOk = c => { const a=costAckOf(c); return costItems().every(([k])=>a[k]); };
-function costCard(rs,open,step){ const c=contactOf(S.ui.school), a=costAckOf(c), cn=centerOf(rs), k=curBiz(), g=bizRule().grade, ok=costOk(c), O=schIsOut();
-  const S1='background:#FFF4E0;color:#8A5300;font-weight:600', O1='background:#E8F4EC;color:#1E6B3C;font-weight:600';
-  const tbl=(rows,head)=>`<table class="noenh" style="width:100%;font-size:13px"><thead><tr><th style="width:44%">항목</th>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([n,...v])=>`<tr><td>${n}</td>${v.map(x=>`<td style="${x==='학교 진행'?S1:x?O1:''}">${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-  const body=k==='rural'
-    ?`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px"><div><div class="small muted" style="margin-bottom:4px"><b>1~2학년 학급</b> · 전액 무상</div>${tbl([['강사 모집 · 배치','대학 진행'],['교구재 준비','대학 진행'],['강사 계약서 작성','대학 진행'],['강사료 지급','대학 진행'],['성범죄 · 아동학대 경력 조회','학교 진행']],['진행'])}</div>
-       <div><div class="small muted" style="margin-bottom:4px"><b>3~6학년 학급</b> · 수익자 부담</div>${tbl([['강사 모집 · 배치','대학 진행'],['교구재 준비','대학 진행'],['강사 계약서 작성','학교 진행'],['강사료 지급','학교 진행'],['성범죄 · 아동학대 경력 조회','학교 진행']],['진행'])}</div></div>`
-    :O?tbl([['강사 모집 · 배치','','대학 진행'],['교구재 준비','','대학 진행'],['강사 계약서 작성','','대학 진행'],['성범죄 · 아동학대 경력 조회','학교 진행',''],['강사료 지급','','대학 진행']],['기관 <span class="muted" style="font-weight:400">(학&#8203;교, 다함께돌봄센터 등)</span>',`운영 대학 (${esc(cn)})`])
-    :tbl([['강사 모집 · 배치','','대학 진행'],['교구재 준비','','대학 진행'],['강사 계약서 작성','학교 진행',''],['성범죄 · 아동학대 경력 조회','학교 진행',''],['강사료 지급','학교 진행','']],['학교',`운영 대학 (${esc(cn)})`]);
-  const rule=g?`<div class="notice" style="margin:0"><b>이 사업의 운영 조건</b> · 3~6학년 대상 사업입니다. 1~2학년은 학급 전체 인원의 <b>${g.max}% 미만</b>이어야 하며, 넘으면 운영할 수 없습니다(운영하면 환수 대상). 학생 모집이 끝난 뒤 수업 개시 <b>${g.days}일 전</b>에 학년별 인원을 입력해 주세요.</div>`:'';
-  const checks=costItems().map(([key,t])=>`<label class="row small" style="gap:8px;align-items:flex-start;flex-wrap:nowrap;padding:6px 0;border-top:1px solid var(--line)"><input type="checkbox" data-cack="${key}" ${a[key]?'checked':''} ${open||!ok?'':'disabled'} style="flex:none;margin-top:2px"> <span style="flex:1">${esc(t)}</span></label>`).join('');
-  const inner=`<div class="small">이 학급은 <b>${esc(cn)}</b>가 운영을 맡습니다. 운영 대학이 강사를 모집 · 배치하고 교구재를 준비합니다.${O?' 강사 계약서 작성과 강사료 지급도 운영 대학이 진행합니다.':''}</div>${rule}${body}<div>${checks}</div>`;
-  if(open) return `<div class="panel stack" id="costcard" style="gap:10px"><div class="row between" style="align-items:center"><h3>${step?'<span class="stepno">2</span>':''}운영 조건 · 비용 · 계약 안내 확인 <span class="lv-crit small">*</span></h3>${ok?'<span class="lv-ok small">모두 확인함</span>':`<span class="lv-warn small">${step?'모두 체크해야 다음 단계로 넘어갑니다':'제출 전에 모두 확인해 주세요'}</span>`}</div>${inner}</div>`;
-  const todo=O?'성범죄 · 아동학대 경력 조회':k==='rural'?'성범죄 · 아동학대 경력 조회 (3~6학년 학급은 강사 계약서 작성 · 강사료 지급도)':'강사 계약서 작성 · 성범죄 · 아동학대 경력 조회 · 강사료 지급';
-  return `<details class="panel" id="costcard" ${(S.ui.costOpen!=null?S.ui.costOpen:!ok)?'open':''}><summary class="row between" style="cursor:pointer;list-style:none;align-items:center"><span><b style="color:var(--ink,#222)">학교에서 하실 일</b>${ok?'':' <span class="lv-crit small">확인 필요</span>'} <span class="small muted">· ${esc(todo)}</span></span><span class="small" style="color:#89171A;font-weight:600;white-space:nowrap">운영 조건 · 비용 안내 <span class="cc-arr"></span></span></summary><div class="stack" style="gap:10px;margin-top:10px">${inner}<div class="sdfold"><button class="btn sm" data-act="costfold">접기 ▴</button></div></div></details>`; }
+const costOk = c => { const a=costAckOf(c); return costSides().sch.every(x=>a[x.key]); };
+function costCard(rs,open,step){ const c=contactOf(S.ui.school), a=costAckOf(c), cn=centerOf(rs), g=bizRule().grade, ok=costOk(c), {W,sch,uni}=costSides(), can=open||!ok, n=sch.filter(x=>a[x.key]).length;
+  const rule=g?`<div class="notice" style="margin:0"><b>이 사업의 운영 조건</b> · 3~6학년 대상 사업입니다. 1~2학년은 학급 전체 인원의 <b>${g.max}% 미만</b>이어야 하며, 넘으면 운영할 수 없습니다(운영하면 환수 대상).</div>`:'';
+  const inner=`${rule}<div class="cc2"><section class="cc2-s cc2-me" aria-labelledby="cc2-me-h"><div class="cc2-h"><h4 id="cc2-me-h">${W}에서 진행</h4><span class="cc2-n${n===sch.length?' on':''}">${n} / ${sch.length} 확인</span></div>
+      ${sch.map(x=>`<label class="cc2-i"><input type="checkbox" id="cack-${x.key}" data-cack="${x.key}" ${a[x.key]?'checked':''} ${can?'':'disabled'}><span><b>${esc(x.t)}</b>${x.d?`<small>${esc(x.d)}</small>`:''}</span></label>`).join('')}
+      <p class="cc2-f">항목을 읽고 체크해 주세요</p></section>
+    <section class="cc2-s cc2-uni" aria-labelledby="cc2-uni-h"><div class="cc2-h"><h4 id="cc2-uni-h">운영 대학이 진행</h4></div><p class="cc2-org">${esc(cn)}</p><ul>${uni.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></section></div>`;
+  if(open) return `<div class="panel stack" id="costcard" style="gap:12px"><div class="row between" style="align-items:center"><h3>${step?'<span class="stepno">2</span>':''}운영 조건 · 비용 · 계약 안내 확인 <span class="lv-crit small">*</span></h3>${ok?'<span class="lv-ok small">모두 확인함</span>':`<span class="lv-warn small">${step?'모두 체크해야 다음 단계로 넘어갑니다':'제출 전에 모두 확인해 주세요'}</span>`}</div>${inner}</div>`;
+  return `<details class="panel" id="costcard" ${(S.ui.costOpen!=null?S.ui.costOpen:!ok)?'open':''}><summary class="row between" style="cursor:pointer;list-style:none;align-items:center"><span><b style="color:var(--ink,#222)">${W}에서 하실 일</b>${ok?'':' <span class="lv-crit small">확인 필요</span>'} <span class="small muted">· ${esc(sch.map(x=>x.t).join(' · '))}</span></span><span class="small" style="color:#89171A;font-weight:600;white-space:nowrap">운영 조건 · 비용 안내 <span class="cc-arr"></span></span></summary><div class="stack" style="gap:12px;margin-top:10px">${inner}<div class="sdfold"><button class="btn sm" data-act="costfold">접기 ▴</button></div></div></details>`; }
 /* 방학집중형 학년 비율: 관리자가 「확정 인원」 요청을 보낸 기관만 학교가 학년별 인원 입력. r.sc.gr = {1..6: 숫자}, r.sc.grAt */
 /* 인원 이력: 신청(원본 예상 인원) → 제출(기관이 처음 입력) → 확정(운영 직전 재입력) */
 const cntNote = r => { const sc=r.sc||{}, f=finOf(r); if(f) return ` <span class="chip ok sm" title="신청 ${esc(String(r.expected??'-'))}명 · 제출 ${esc(String(sc.countSub??sc.count??'-'))}명 · 확정 ${esc(String(sc.count??'-'))}명 · 최종 ${esc(String(f.n))}명${f.multi!=null&&f.multi!==''?` (다문화 ${esc(String(f.multi))})`:''} · ${f.src==='doe'?'도교육청':'출결 사이트'} ${esc(sdMd(f.at))}">최종 ${esc(String(f.n))}</span>`; if(!sc.cntAt) return ''; const sub=sc.countSub!=null&&sc.countSub!==''?sc.countSub:''; return ` <span class="chip ok sm" title="신청 ${esc(String(r.expected??'-'))}명 · 제출 ${esc(sub||'-')}명 · 확정 ${esc(String(sc.count))}명 (${esc(sdMd(sc.cntAt))} 입력)">확정</span>${sub&&sub!==String(sc.count)?` <span class="small muted">(제출 ${esc(sub)})</span>`:''}`; };

@@ -2246,6 +2246,35 @@ body.jgmode main#app{max-width:none;padding:0}
 .chkdone{border-top:1px solid var(--line);padding-top:10px}
 .chkdone>summary{cursor:pointer;color:var(--muted);padding:4px 0}.chkdone>summary:hover{color:var(--fg)}
 .chkdone .chk-ul{margin-top:6px;border:1px solid var(--line);border-radius:10px;overflow:hidden}.chkdone .chk-i:first-child{border-top:0}
+/* 11.422 운영 조건 · 비용 · 계약 안내: 학교에서 진행(체크) / 운영 대학이 진행 두 목록 */
+.cc2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+.cc2-s{border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.cc2-me{background:#FFFBF3;border-color:#F0DDB8}
+.cc2-uni{background:#F5FAF6;border-color:#CFE5D6}
+.cc2-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.cc2-h h4{margin:0;font-size:14px;font-weight:700}
+.cc2-me h4{color:#7A4A00}.cc2-uni h4{color:#1E6B3C}
+.cc2-n{font-size:12px;font-weight:600;color:#7A4A00;background:#FCEBC9;border-radius:999px;padding:2px 9px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cc2-n.on{color:#1E6B3C;background:#DCEFE2}
+.cc2-i{display:flex;gap:10px;align-items:flex-start;padding:10px 8px;margin:0 -8px;border-radius:8px;min-height:44px;box-sizing:border-box;cursor:pointer;transition:background-color .15s ease,transform .12s cubic-bezier(.23,1,.32,1)}
+.cc2-i{position:relative}.cc2-i+.cc2-i::before{content:"";position:absolute;left:8px;right:8px;top:0;border-top:1px solid #F0E3C8}
+.cc2-i input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:var(--accent)}
+.cc2-i span{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere}
+.cc2-i b{font-size:14px;font-weight:600;color:var(--ink,#222)}
+.cc2-i small{font-size:12.5px;color:#6B5A3E;line-height:1.45}
+.cc2-i:has(input:checked) b{color:#5C4A2A}
+.cc2-i:has(input:focus-visible){outline:2px solid var(--focus,#89171A);outline-offset:1px}
+.cc2-i:has(input:disabled){cursor:default}
+@media (hover:hover) and (pointer:fine){.cc2-i:not(:has(input:disabled)):hover{background:#FCF1DC}}
+.cc2-i:not(:has(input:disabled)):active{transform:scale(.985)}
+.cc2-f{margin:8px 0 0;font-size:12px;color:#8A6A35}
+.cc2-org{margin:0 0 6px;font-size:12.5px;color:#3F6B4F;overflow-wrap:anywhere}
+.cc2-uni ul{margin:0;padding:0;list-style:none}
+.cc2-uni li{position:relative;padding:7px 0 7px 16px;font-size:14px;color:#24402E;overflow-wrap:anywhere}
+.cc2-uni li+li{border-top:1px solid #DCEBE1}
+.cc2-uni li::before{content:"";position:absolute;left:2px;top:14px;width:6px;height:6px;border-radius:50%;background:#3E8E5A}
+@media (max-width:640px){.cc2{grid-template-columns:1fr}.cc2-s{padding:12px 14px}}
+@media (prefers-reduced-motion:reduce){.cc2-i{transition:background-color .15s ease}.cc2-i:active{transform:none}}
 </style>
 
 <header class="top">

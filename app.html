@@ -2250,6 +2250,35 @@ body.jgmode main#app{max-width:none;padding:0}
 .chkdone{border-top:1px solid var(--line);padding-top:10px}
 .chkdone>summary{cursor:pointer;color:var(--muted);padding:4px 0}.chkdone>summary:hover{color:var(--fg)}
 .chkdone .chk-ul{margin-top:6px;border:1px solid var(--line);border-radius:10px;overflow:hidden}.chkdone .chk-i:first-child{border-top:0}
+/* 11.422 운영 조건 · 비용 · 계약 안내: 학교에서 진행(체크) / 운영 대학이 진행 두 목록 */
+.cc2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+.cc2-s{border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.cc2-me{background:#FFFBF3;border-color:#F0DDB8}
+.cc2-uni{background:#F5FAF6;border-color:#CFE5D6}
+.cc2-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.cc2-h h4{margin:0;font-size:14px;font-weight:700}
+.cc2-me h4{color:#7A4A00}.cc2-uni h4{color:#1E6B3C}
+.cc2-n{font-size:12px;font-weight:600;color:#7A4A00;background:#FCEBC9;border-radius:999px;padding:2px 9px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cc2-n.on{color:#1E6B3C;background:#DCEFE2}
+.cc2-i{display:flex;gap:10px;align-items:flex-start;padding:10px 8px;margin:0 -8px;border-radius:8px;min-height:44px;box-sizing:border-box;cursor:pointer;transition:background-color .15s ease,transform .12s cubic-bezier(.23,1,.32,1)}
+.cc2-i{position:relative}.cc2-i+.cc2-i::before{content:"";position:absolute;left:8px;right:8px;top:0;border-top:1px solid #F0E3C8}
+.cc2-i input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:var(--accent)}
+.cc2-i span{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere}
+.cc2-i b{font-size:14px;font-weight:600;color:var(--ink,#222)}
+.cc2-i small{font-size:12.5px;color:#6B5A3E;line-height:1.45}
+.cc2-i:has(input:checked) b{color:#5C4A2A}
+.cc2-i:has(input:focus-visible){outline:2px solid var(--focus,#89171A);outline-offset:1px}
+.cc2-i:has(input:disabled){cursor:default}
+@media (hover:hover) and (pointer:fine){.cc2-i:not(:has(input:disabled)):hover{background:#FCF1DC}}
+.cc2-i:not(:has(input:disabled)):active{transform:scale(.985)}
+.cc2-f{margin:8px 0 0;font-size:12px;color:#8A6A35}
+.cc2-org{margin:0 0 6px;font-size:12.5px;color:#3F6B4F;overflow-wrap:anywhere}
+.cc2-uni ul{margin:0;padding:0;list-style:none}
+.cc2-uni li{position:relative;padding:7px 0 7px 16px;font-size:14px;color:#24402E;overflow-wrap:anywhere}
+.cc2-uni li+li{border-top:1px solid #DCEBE1}
+.cc2-uni li::before{content:"";position:absolute;left:2px;top:14px;width:6px;height:6px;border-radius:50%;background:#3E8E5A}
+@media (max-width:640px){.cc2{grid-template-columns:1fr}.cc2-s{padding:12px 14px}}
+@media (prefers-reduced-motion:reduce){.cc2-i{transition:background-color .15s ease}.cc2-i:active{transform:none}}
 </style>
 
 <style>
@@ -3696,7 +3725,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.421';
+const LIB_VER = '11.422';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -4750,29 +4779,24 @@ const bizRule = () => BIZ_RULE[curBiz()]||{};
 const orgFullName = o => { o=String(o||'').trim(); return !o||o==='미지정'?'':/대학교$/.test(o)?o:o.replace(/대학?$/,'')+'대학교'; };
 function centerOf(rs){ const b=bizOf(curBiz()), os=[...new Set((rs||[]).map(r=>orgFullName(orgOfRow(r))).filter(Boolean))], o=os[0]||'호서대학교';
   return /호서/.test(o)?`호서대학교${b.center?' '+b.center:''}`:o; }
-function costItems(){ const k=curBiz(), L=[], O=schIsOut();
-  if(O) {}
-  else if(k==='rural') L.push(['split','1~2학년 학급은 전액 무상(대학 진행)이고, 3~6학년 학급은 강사 계약서 작성과 강사료 지급을 학교에서 진행합니다']);
-  else { L.push(['contract','강사 계약서 작성은 학교에서 진행합니다']); L.push(['pay','강사료 지급은 학교에서 진행합니다']); }
-  L.push(['crime','성범죄 · 아동학대 경력 조회는 학교에서 진행합니다']);
-  const g=bizRule().grade; if(g) L.unshift(['grade',`3~6학년 대상 사업입니다. 1~2학년이 학급 인원의 ${g.max}% 이상이면 운영할 수 없습니다(운영하면 환수 대상). 수업 개시 ${g.days}일 전에 학년별 인원을 입력합니다`]);
-  return L; }
+/* 학교 쪽 항목이 곧 확인 체크(키는 저장값 costAck[사업]과 같음): grade · contract · pay · split · crime */
+function costSides(){ const k=curBiz(), O=schIsOut(), g=bizRule().grade, sch=[], uni=['강사 모집 · 배치','교구재 준비'];
+  if(g) sch.push({key:'grade',t:'학년 비율 조건',d:`1~2학년이 학급 인원의 ${g.max}% 미만 · 수업 개시 ${g.days}일 전 학년별 인원 입력`});
+  if(O) uni.push('강사 계약서 작성','강사료 지급');
+  else if(k==='rural'){ sch.push({key:'split',t:'강사 계약서 작성 · 강사료 지급',d:'3~6학년 학급만 · 1~2학년 학급은 전액 무상으로 대학 진행'}); uni.push('1~2학년 학급의 강사 계약서 작성 · 강사료 지급'); }
+  else sch.push({key:'contract',t:'강사 계약서 작성'},{key:'pay',t:'강사료 지급'});
+  sch.push({key:'crime',t:'성범죄 · 아동학대 경력 조회',d:'모든 사업 공통 · 대학은 조회 권한이 없습니다'});
+  return {W:O?'기관':'학교',sch,uni}; }
 const costAckOf = c => ((c&&c.costAck)||{})[curBiz()]||{};
-const costOk = c => { const a=costAckOf(c); return costItems().every(([k])=>a[k]); };
-function costCard(rs,open,step){ const c=contactOf(S.ui.school), a=costAckOf(c), cn=centerOf(rs), k=curBiz(), g=bizRule().grade, ok=costOk(c), O=schIsOut();
-  const S1='background:#FFF4E0;color:#8A5300;font-weight:600', O1='background:#E8F4EC;color:#1E6B3C;font-weight:600';
-  const tbl=(rows,head)=>`<table class="noenh" style="width:100%;font-size:13px"><thead><tr><th style="width:44%">항목</th>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([n,...v])=>`<tr><td>${n}</td>${v.map(x=>`<td style="${x==='학교 진행'?S1:x?O1:''}">${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-  const body=k==='rural'
-    ?`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px"><div><div class="small muted" style="margin-bottom:4px"><b>1~2학년 학급</b> · 전액 무상</div>${tbl([['강사 모집 · 배치','대학 진행'],['교구재 준비','대학 진행'],['강사 계약서 작성','대학 진행'],['강사료 지급','대학 진행'],['성범죄 · 아동학대 경력 조회','학교 진행']],['진행'])}</div>
-       <div><div class="small muted" style="margin-bottom:4px"><b>3~6학년 학급</b> · 수익자 부담</div>${tbl([['강사 모집 · 배치','대학 진행'],['교구재 준비','대학 진행'],['강사 계약서 작성','학교 진행'],['강사료 지급','학교 진행'],['성범죄 · 아동학대 경력 조회','학교 진행']],['진행'])}</div></div>`
-    :O?tbl([['강사 모집 · 배치','','대학 진행'],['교구재 준비','','대학 진행'],['강사 계약서 작성','','대학 진행'],['성범죄 · 아동학대 경력 조회','학교 진행',''],['강사료 지급','','대학 진행']],['기관 <span class="muted" style="font-weight:400">(학&#8203;교, 다함께돌봄센터 등)</span>',`운영 대학 (${esc(cn)})`])
-    :tbl([['강사 모집 · 배치','','대학 진행'],['교구재 준비','','대학 진행'],['강사 계약서 작성','학교 진행',''],['성범죄 · 아동학대 경력 조회','학교 진행',''],['강사료 지급','학교 진행','']],['학교',`운영 대학 (${esc(cn)})`]);
-  const rule=g?`<div class="notice" style="margin:0"><b>이 사업의 운영 조건</b> · 3~6학년 대상 사업입니다. 1~2학년은 학급 전체 인원의 <b>${g.max}% 미만</b>이어야 하며, 넘으면 운영할 수 없습니다(운영하면 환수 대상). 학생 모집이 끝난 뒤 수업 개시 <b>${g.days}일 전</b>에 학년별 인원을 입력해 주세요.</div>`:'';
-  const checks=costItems().map(([key,t])=>`<label class="row small" style="gap:8px;align-items:flex-start;flex-wrap:nowrap;padding:6px 0;border-top:1px solid var(--line)"><input type="checkbox" data-cack="${key}" ${a[key]?'checked':''} ${open||!ok?'':'disabled'} style="flex:none;margin-top:2px"> <span style="flex:1">${esc(t)}</span></label>`).join('');
-  const inner=`<div class="small">이 학급은 <b>${esc(cn)}</b>가 운영을 맡습니다. 운영 대학이 강사를 모집 · 배치하고 교구재를 준비합니다.${O?' 강사 계약서 작성과 강사료 지급도 운영 대학이 진행합니다.':''}</div>${rule}${body}<div>${checks}</div>`;
-  if(open) return `<div class="panel stack" id="costcard" style="gap:10px"><div class="row between" style="align-items:center"><h3>${step?'<span class="stepno">2</span>':''}운영 조건 · 비용 · 계약 안내 확인 <span class="lv-crit small">*</span></h3>${ok?'<span class="lv-ok small">모두 확인함</span>':`<span class="lv-warn small">${step?'모두 체크해야 다음 단계로 넘어갑니다':'제출 전에 모두 확인해 주세요'}</span>`}</div>${inner}</div>`;
-  const todo=O?'성범죄 · 아동학대 경력 조회':k==='rural'?'성범죄 · 아동학대 경력 조회 (3~6학년 학급은 강사 계약서 작성 · 강사료 지급도)':'강사 계약서 작성 · 성범죄 · 아동학대 경력 조회 · 강사료 지급';
-  return `<details class="panel" id="costcard" ${(S.ui.costOpen!=null?S.ui.costOpen:!ok)?'open':''}><summary class="row between" style="cursor:pointer;list-style:none;align-items:center"><span><b style="color:var(--ink,#222)">학교에서 하실 일</b>${ok?'':' <span class="lv-crit small">확인 필요</span>'} <span class="small muted">· ${esc(todo)}</span></span><span class="small" style="color:#89171A;font-weight:600;white-space:nowrap">운영 조건 · 비용 안내 <span class="cc-arr"></span></span></summary><div class="stack" style="gap:10px;margin-top:10px">${inner}<div class="sdfold"><button class="btn sm" data-act="costfold">접기 ▴</button></div></div></details>`; }
+const costOk = c => { const a=costAckOf(c); return costSides().sch.every(x=>a[x.key]); };
+function costCard(rs,open,step){ const c=contactOf(S.ui.school), a=costAckOf(c), cn=centerOf(rs), g=bizRule().grade, ok=costOk(c), {W,sch,uni}=costSides(), can=open||!ok, n=sch.filter(x=>a[x.key]).length;
+  const rule=g?`<div class="notice" style="margin:0"><b>이 사업의 운영 조건</b> · 3~6학년 대상 사업입니다. 1~2학년은 학급 전체 인원의 <b>${g.max}% 미만</b>이어야 하며, 넘으면 운영할 수 없습니다(운영하면 환수 대상).</div>`:'';
+  const inner=`${rule}<div class="cc2"><section class="cc2-s cc2-me" aria-labelledby="cc2-me-h"><div class="cc2-h"><h4 id="cc2-me-h">${W}에서 진행</h4><span class="cc2-n${n===sch.length?' on':''}">${n} / ${sch.length} 확인</span></div>
+      ${sch.map(x=>`<label class="cc2-i"><input type="checkbox" id="cack-${x.key}" data-cack="${x.key}" ${a[x.key]?'checked':''} ${can?'':'disabled'}><span><b>${esc(x.t)}</b>${x.d?`<small>${esc(x.d)}</small>`:''}</span></label>`).join('')}
+      <p class="cc2-f">항목을 읽고 체크해 주세요</p></section>
+    <section class="cc2-s cc2-uni" aria-labelledby="cc2-uni-h"><div class="cc2-h"><h4 id="cc2-uni-h">운영 대학이 진행</h4></div><p class="cc2-org">${esc(cn)}</p><ul>${uni.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></section></div>`;
+  if(open) return `<div class="panel stack" id="costcard" style="gap:12px"><div class="row between" style="align-items:center"><h3>${step?'<span class="stepno">2</span>':''}운영 조건 · 비용 · 계약 안내 확인 <span class="lv-crit small">*</span></h3>${ok?'<span class="lv-ok small">모두 확인함</span>':`<span class="lv-warn small">${step?'모두 체크해야 다음 단계로 넘어갑니다':'제출 전에 모두 확인해 주세요'}</span>`}</div>${inner}</div>`;
+  return `<details class="panel" id="costcard" ${(S.ui.costOpen!=null?S.ui.costOpen:!ok)?'open':''}><summary class="row between" style="cursor:pointer;list-style:none;align-items:center"><span><b style="color:var(--ink,#222)">${W}에서 하실 일</b>${ok?'':' <span class="lv-crit small">확인 필요</span>'} <span class="small muted">· ${esc(sch.map(x=>x.t).join(' · '))}</span></span><span class="small" style="color:#89171A;font-weight:600;white-space:nowrap">운영 조건 · 비용 안내 <span class="cc-arr"></span></span></summary><div class="stack" style="gap:12px;margin-top:10px">${inner}<div class="sdfold"><button class="btn sm" data-act="costfold">접기 ▴</button></div></div></details>`; }
 /* 방학집중형 학년 비율: 관리자가 「확정 인원」 요청을 보낸 기관만 학교가 학년별 인원 입력. r.sc.gr = {1..6: 숫자}, r.sc.grAt */
 /* 인원 이력: 신청(원본 예상 인원) → 제출(기관이 처음 입력) → 확정(운영 직전 재입력) */
 const cntNote = r => { const sc=r.sc||{}, f=finOf(r); if(f) return ` <span class="chip ok sm" title="신청 ${esc(String(r.expected??'-'))}명 · 제출 ${esc(String(sc.countSub??sc.count??'-'))}명 · 확정 ${esc(String(sc.count??'-'))}명 · 최종 ${esc(String(f.n))}명${f.multi!=null&&f.multi!==''?` (다문화 ${esc(String(f.multi))})`:''} · ${f.src==='doe'?'도교육청':'출결 사이트'} ${esc(sdMd(f.at))}">최종 ${esc(String(f.n))}</span>`; if(!sc.cntAt) return ''; const sub=sc.countSub!=null&&sc.countSub!==''?sc.countSub:''; return ` <span class="chip ok sm" title="신청 ${esc(String(r.expected??'-'))}명 · 제출 ${esc(sub||'-')}명 · 확정 ${esc(String(sc.count))}명 (${esc(sdMd(sc.cntAt))} 입력)">확정</span>${sub&&sub!==String(sc.count)?` <span class="small muted">(제출 ${esc(sub)})</span>`:''}`; };
@@ -14876,7 +14900,7 @@ document.addEventListener('change',e=>{
   if(t.dataset.rg2){ const s2=document.getElementById(t.dataset.rg2); if(s2) s2.innerHTML=rg2Opts(t.value,''); return; }
   if(['if-vendor','if-role','if-region','if-field','if-kind','if-pin'].includes(t.id)){ S.ui.if={...(S.ui.if||{}),[t.id.slice(3)]:t.value}; render(); return; }
   if(t.id==='mts'){ S.ui.mts=t.value; render(); return; }
-  if(t.dataset&&t.dataset.cack){ const c=contactOf(S.ui.school), b=curBiz(), A={...(c.costAck||{})}; A[b]={...(A[b]||{}),[t.dataset.cack]:t.checked,at:now()}; c.costAck=A; save(); render(); return; }
+  if(t.dataset&&t.dataset.cack){ const c=contactOf(S.ui.school), b=curBiz(), A={...(c.costAck||{})}; A[b]={...(A[b]||{}),[t.dataset.cack]:t.checked,at:now()}; c.costAck=A; save(); render(); const f=t.id&&document.getElementById(t.id); if(f) f.focus({preventScroll:true}); return; }
   if(t.dataset&&t.dataset.trc!=null&&S.ui.trPend){ const P=S.ui.trPend; P.cmap={...(P.cmap||{}),[t.dataset.trc]:t.value}; return; }   /* 다시 그리지 않음: 목록 스크롤 · 순서를 그대로 두고 값만 기억(반영할 때 씀) */
   if(t.dataset&&t.dataset.adj&&S.ui.adj){ const d=S.ui.adj.d[t.dataset.adj]=S.ui.adj.d[t.dataset.adj]||{}; d[t.dataset.k]=t.value; renderLayer(); return; }
   if(t.id==='adj-why'&&S.ui.adj){ S.ui.adj.why=t.value; return; }
@@ -15264,7 +15288,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.421';
+const APP_VER = '11.422';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
