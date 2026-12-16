@@ -1595,13 +1595,16 @@ nav.tabs a.on .tno,nav.tabs .tabbtn.on .tno{color:var(--accent-ink)}
 
 /* ───── 2단계 공통 부품 (11.373): 단계 막대 · 단계 카드 · 알림 · 하위 칸 · 칩 · 단추 · 표 · 상태 색 ───── */
 :root{--st-cr:#8f1a28;--st-crb:#f8dfe2;--st-wa:#6e5010;--st-wab:#f6ecd0;--st-ok:#1f5e34;--st-okb:#dcefe1;--st-in:#1b4f86;--st-inb:#e2ecf6;--ez:cubic-bezier(.23,1,.32,1)}
-.stg{display:grid;grid-template-columns:repeat(var(--stgn,8),minmax(118px,1fr));gap:4px 8px;padding:10px 12px 12px;overflow-x:auto}
-.stg-gl{font-size:11.5px;font-weight:700;color:var(--muted);border-bottom:2px solid var(--line2,var(--line));padding:0 2px 3px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stg-b{flex:none;min-width:0;gap:3px;padding:9px 9px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);transition:transform 140ms var(--ez),border-color 160ms ease,background-color 160ms ease}
+.stgw{container-type:inline-size;min-width:0}
+.stg{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px 6px;padding:8px 10px 10px;overflow:visible}
+.stg-grp{flex:var(--n) 1 calc(var(--n) * 86px + (var(--n) - 1) * 6px);min-width:0;display:flex;flex-direction:column}
+.stg-row{flex:1;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
+.stg-gl{font-size:11.5px;font-weight:700;color:var(--muted);border-bottom:2px solid var(--line2,var(--line));padding:0 2px 3px;margin:0 4px 4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stg-b{flex:none;min-width:0;gap:3px;padding:9px 8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);transition:transform 140ms var(--ez),border-color 160ms ease,background-color 160ms ease}
 .stg-b:active{transform:scale(.97)}
 .stg-b.on{background:color-mix(in srgb,var(--accent) 5%,var(--surface));border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
 @media (hover:hover) and (pointer:fine){.stg-b:hover{background:var(--sunk)}.stg-b.on:hover{background:color-mix(in srgb,var(--accent) 7%,var(--surface))}}
-.stg-t{font-size:13px;font-weight:700;gap:5px;letter-spacing:-.01em;min-width:0;max-width:100%}.stg-tt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.stg-t{font-size:13px;font-weight:700;gap:5px;letter-spacing:-.01em;min-width:0;max-width:100%}.stg-tt{white-space:normal;word-break:keep-all;text-wrap:balance;line-height:1.3;min-width:0}
 .stg-d{width:18px;height:18px;flex:0 0 18px;font-size:11px}
 .stg-b.now .stg-d{background:var(--st-crb);color:var(--st-cr)}
 .stg-b.on .stg-d{background:var(--accent);color:var(--on-accent)}
@@ -1749,7 +1752,27 @@ body:has(#nver) .toast{bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 }
 @media (max-width:600px) and (prefers-reduced-motion:reduce){ .tcards tr{transition:none} .tcards tr.click:active{transform:none} }
 /* 칸이 많은 단계 막대(운영현황 10칸): 노트북 폭에서는 칸을 좁히고 이름은 잘라 내지 않고 두 줄로 */
-@media (max-width:1439px){.stg{grid-template-columns:repeat(var(--stgn,8),minmax(92px,1fr))}.stg-t{align-items:flex-start}.stg-tt{white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;text-wrap:balance}}
+.stg-t{align-items:flex-start}
+/* 11.426 단계 막대: 자리가 좁으면 묶음째 다음 줄(이름 한 줄), 아주 좁으면(휴대폰) 한 줄 가로 넘김 */
+@container (max-width:989px){
+ .stg{gap:10px}
+ .stg-grp{flex-basis:calc(var(--n) * 122px + (var(--n) - 1) * 6px);max-width:calc(var(--n) * 200px)}
+ .stg-t{align-items:center}
+ .stg-tt{white-space:nowrap}
+}
+@container (max-width:600px){
+ .stg{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:8px;scroll-snap-type:x proximity;scroll-padding:8px;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);scrollbar-width:none}
+ .stg::-webkit-scrollbar{display:none}
+ .stg-grp{flex:none;max-width:none}
+ .stg-gl{display:none}
+ .stg-row{display:flex;gap:6px}
+ .stg-b{flex-direction:row;align-items:center;gap:6px;min-height:44px;padding:6px 12px 6px 8px;scroll-snap-align:start;white-space:nowrap}
+ .stg-n{margin:0;font-size:15px}
+ .stg-n small{font-size:11px}
+ .stg-b.done .stg-n{font-size:15px}
+ .stg-s,.ivstg .ivbrk{display:none}
+ .stg-grp:last-child .stg-b:last-child{margin-right:24px}
+}
 /* ===== 11.395 관리자 왼쪽 메뉴 · 제목 줄 · 화면 안 메뉴 =====
    1100px 이상: 왼쪽 메뉴가 늘 보이고 위쪽 메뉴 줄은 숨김. 1100px 미만: 머리 둘째 줄 「메뉴」 단추로 여는 서랍 */
 .ph{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;min-height:40px}
@@ -1828,12 +1851,6 @@ body.sbon #sbx>#app{margin:0;max-width:none;padding-left:24px}
  body.sbon .btbl div.bt-x{display:block;margin-top:2px}
  body.sbon .btbl span.bt-x{display:inline}
  body.sbon .btbl td[data-l="강사"]{white-space:normal;min-width:120px}
-}
-@media (min-width:1100px) and (max-width:1439px){
- body.sbon .stg{grid-template-columns:repeat(var(--stgn,8),minmax(78px,1fr));gap:4px 5px;padding:8px}
- body.sbon .stg-b{padding:8px 7px 9px}
- body.sbon .stg-t{font-size:12.5px}
- body.sbon .stg-n{font-size:18px}
 }
 body.docs-on #sideNav{zoom:1.1}
 /* ===== 11.398 인력 명단 · 점수 내역 · 외부 연수 이수증 ===== */

@@ -1599,13 +1599,16 @@ nav.tabs a.on .tno,nav.tabs .tabbtn.on .tno{color:var(--accent-ink)}
 
 /* ───── 2단계 공통 부품 (11.373): 단계 막대 · 단계 카드 · 알림 · 하위 칸 · 칩 · 단추 · 표 · 상태 색 ───── */
 :root{--st-cr:#8f1a28;--st-crb:#f8dfe2;--st-wa:#6e5010;--st-wab:#f6ecd0;--st-ok:#1f5e34;--st-okb:#dcefe1;--st-in:#1b4f86;--st-inb:#e2ecf6;--ez:cubic-bezier(.23,1,.32,1)}
-.stg{display:grid;grid-template-columns:repeat(var(--stgn,8),minmax(118px,1fr));gap:4px 8px;padding:10px 12px 12px;overflow-x:auto}
-.stg-gl{font-size:11.5px;font-weight:700;color:var(--muted);border-bottom:2px solid var(--line2,var(--line));padding:0 2px 3px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stg-b{flex:none;min-width:0;gap:3px;padding:9px 9px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);transition:transform 140ms var(--ez),border-color 160ms ease,background-color 160ms ease}
+.stgw{container-type:inline-size;min-width:0}
+.stg{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px 6px;padding:8px 10px 10px;overflow:visible}
+.stg-grp{flex:var(--n) 1 calc(var(--n) * 86px + (var(--n) - 1) * 6px);min-width:0;display:flex;flex-direction:column}
+.stg-row{flex:1;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
+.stg-gl{font-size:11.5px;font-weight:700;color:var(--muted);border-bottom:2px solid var(--line2,var(--line));padding:0 2px 3px;margin:0 4px 4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stg-b{flex:none;min-width:0;gap:3px;padding:9px 8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);transition:transform 140ms var(--ez),border-color 160ms ease,background-color 160ms ease}
 .stg-b:active{transform:scale(.97)}
 .stg-b.on{background:color-mix(in srgb,var(--accent) 5%,var(--surface));border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
 @media (hover:hover) and (pointer:fine){.stg-b:hover{background:var(--sunk)}.stg-b.on:hover{background:color-mix(in srgb,var(--accent) 7%,var(--surface))}}
-.stg-t{font-size:13px;font-weight:700;gap:5px;letter-spacing:-.01em;min-width:0;max-width:100%}.stg-tt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.stg-t{font-size:13px;font-weight:700;gap:5px;letter-spacing:-.01em;min-width:0;max-width:100%}.stg-tt{white-space:normal;word-break:keep-all;text-wrap:balance;line-height:1.3;min-width:0}
 .stg-d{width:18px;height:18px;flex:0 0 18px;font-size:11px}
 .stg-b.now .stg-d{background:var(--st-crb);color:var(--st-cr)}
 .stg-b.on .stg-d{background:var(--accent);color:var(--on-accent)}
@@ -1753,7 +1756,27 @@ body:has(#nver) .toast{bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 }
 @media (max-width:600px) and (prefers-reduced-motion:reduce){ .tcards tr{transition:none} .tcards tr.click:active{transform:none} }
 /* 칸이 많은 단계 막대(운영현황 10칸): 노트북 폭에서는 칸을 좁히고 이름은 잘라 내지 않고 두 줄로 */
-@media (max-width:1439px){.stg{grid-template-columns:repeat(var(--stgn,8),minmax(92px,1fr))}.stg-t{align-items:flex-start}.stg-tt{white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;text-wrap:balance}}
+.stg-t{align-items:flex-start}
+/* 11.426 단계 막대: 자리가 좁으면 묶음째 다음 줄(이름 한 줄), 아주 좁으면(휴대폰) 한 줄 가로 넘김 */
+@container (max-width:989px){
+ .stg{gap:10px}
+ .stg-grp{flex-basis:calc(var(--n) * 122px + (var(--n) - 1) * 6px);max-width:calc(var(--n) * 200px)}
+ .stg-t{align-items:center}
+ .stg-tt{white-space:nowrap}
+}
+@container (max-width:600px){
+ .stg{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:8px;scroll-snap-type:x proximity;scroll-padding:8px;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);scrollbar-width:none}
+ .stg::-webkit-scrollbar{display:none}
+ .stg-grp{flex:none;max-width:none}
+ .stg-gl{display:none}
+ .stg-row{display:flex;gap:6px}
+ .stg-b{flex-direction:row;align-items:center;gap:6px;min-height:44px;padding:6px 12px 6px 8px;scroll-snap-align:start;white-space:nowrap}
+ .stg-n{margin:0;font-size:15px}
+ .stg-n small{font-size:11px}
+ .stg-b.done .stg-n{font-size:15px}
+ .stg-s,.ivstg .ivbrk{display:none}
+ .stg-grp:last-child .stg-b:last-child{margin-right:24px}
+}
 /* ===== 11.395 관리자 왼쪽 메뉴 · 제목 줄 · 화면 안 메뉴 =====
    1100px 이상: 왼쪽 메뉴가 늘 보이고 위쪽 메뉴 줄은 숨김. 1100px 미만: 머리 둘째 줄 「메뉴」 단추로 여는 서랍 */
 .ph{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;min-height:40px}
@@ -1832,12 +1855,6 @@ body.sbon #sbx>#app{margin:0;max-width:none;padding-left:24px}
  body.sbon .btbl div.bt-x{display:block;margin-top:2px}
  body.sbon .btbl span.bt-x{display:inline}
  body.sbon .btbl td[data-l="강사"]{white-space:normal;min-width:120px}
-}
-@media (min-width:1100px) and (max-width:1439px){
- body.sbon .stg{grid-template-columns:repeat(var(--stgn,8),minmax(78px,1fr));gap:4px 5px;padding:8px}
- body.sbon .stg-b{padding:8px 7px 9px}
- body.sbon .stg-t{font-size:12.5px}
- body.sbon .stg-n{font-size:18px}
 }
 body.docs-on #sideNav{zoom:1.1}
 /* ===== 11.398 인력 명단 · 점수 내역 · 외부 연수 이수증 ===== */
@@ -3757,7 +3774,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.425';
+const LIB_VER = '11.426';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -4690,11 +4707,17 @@ function subNav(G,cur,act,label,bd){ const all=G.flatMap(g=>g[1]), flat=all.leng
     return `<button type="button" class="${on?'on':''}" aria-current="${on?'true':'false'}" data-act="${act}" data-v="${esc(g[1][0][0])}">${esc(g[0])}${todo?'<span class="ph-gdot" aria-hidden="true"></span><span class="sr-only"> · 할 일 있음</span>':''}</button>`; }).join('')}</div>`;
   return {grp, nav:`<nav class="stn" aria-label="${esc(label)}">${(flat?all:cg[1]).map(it).join('')}</nav>`}; }
 const roleSeg = (g,opts,cur) => `<div class="rseg" role="tablist" aria-label="보기 전환">${opts.map(([k,l,n])=>`<button class="${cur===k?'on':''}" data-act="rolesw" data-g="${g}" data-v="${k}" role="tab" aria-selected="${cur===k}">${esc(l)}${n!=null&&n!==''?` <em>${esc(String(n))}</em>`:''}</button>`).join('')}</div>`;
+/* 단계 막대 틀(11.426): 묶음(보기 · 학교 · 검토 …)째 감싸 좁아지면 묶음째 다음 줄로, 휴대폰은 한 줄 가로 넘김. G=[{l:묶음 이름, items:[단추 html]}] */
+const stgWrap = (G, attrs) => `<div class="stgw"><div class="stg" ${attrs}>${G.map(g=>`<div class="stg-grp" style="--n:${g.items.length}">${g.l?`<span class="stg-gl" aria-hidden="true">${esc(g.l)}</span>`:''}<div class="stg-row">${g.items.join('')}</div></div>`).join('')}</div></div>`;
+/* 가로로 넘기는 단계 막대에서 고른 단계가 안 보이면 보이게(다시 그린 뒤) */
+function stgShowOn(root){ (root||document).querySelectorAll('.stg').forEach(s=>{ if(s.scrollWidth<=s.clientWidth+1) return; const b=s.querySelector('.stg-b.on'); if(!b) return;
+  const l=b.offsetLeft-s.offsetLeft, r=l+b.offsetWidth; if(l<s.scrollLeft) s.scrollLeft=Math.max(0,l-8); else if(r>s.scrollLeft+s.clientWidth) s.scrollLeft=r-s.clientWidth+32; }); }
 function stageBar(g,defs,cur){ let no=0; const gl=d=>d.g||(d.k==='all'?'보기':''), G=[];
-  defs.forEach(d=>{ const l=gl(d), L=G[G.length-1]; if(L&&L.l===l) L.n++; else G.push({l,n:1}); });
   const stl=d=>d.k==='all'?['보기','']:d.st==='done'?['완료','done']:d.st==='now'?[`할 일 ${d.n}`,'now']:[d.n?`${d.n}${d.u||''}`:'대기',''];
-  return `<div class="stg" role="tablist" aria-label="진행 단계" style="--stgn:${defs.length}">${G.map(x=>`<span class="stg-gl" aria-hidden="true" style="grid-column:span ${x.n}">${esc(x.l)}</span>`).join('')}${defs.map(d=>{ const done=d.st==='done', all=d.k==='all'; if(!all) no++; const [sl,sc]=stl(d);
-    return `<button class="stg-b ${d.k===cur?'on':''} ${done?'done':''} ${d.st==='now'?'now':''}" data-act="stgsw" data-g="${g}" data-v="${d.k}" role="tab" aria-selected="${d.k===cur}" title="${esc(d.t)}"><span class="stg-t"><span class="stg-d" aria-hidden="true">${done?ico('check'):all?'≡':no}</span><span class="stg-tt">${esc(d.t)}</span></span><span class="stg-n">${esc(String(d.n))}<small>${esc(d.u||'')}</small></span><span class="stg-s ${sc}">${esc(sl)}</span></button>`; }).join('')}</div>`; }
+  defs.forEach(d=>{ const done=d.st==='done', all=d.k==='all'; if(!all) no++; const [sl,sc]=stl(d);
+    const h=`<button class="stg-b ${d.k===cur?'on':''} ${done?'done':''} ${d.st==='now'?'now':''}" data-act="stgsw" data-g="${g}" data-v="${d.k}" role="tab" aria-selected="${d.k===cur}" title="${esc(d.t)}"><span class="stg-t"><span class="stg-d" aria-hidden="true">${done?ico('check'):all?'≡':no}</span><span class="stg-tt">${esc(d.t)}</span></span><span class="stg-n">${esc(String(d.n))}<small>${esc(d.u||'')}</small></span><span class="stg-s ${sc}">${esc(sl)}</span></button>`;
+    const l=gl(d), L=G[G.length-1]; if(L&&L.l===l) L.items.push(h); else G.push({l,items:[h]}); });
+  return stgWrap(G,'role="tablist" aria-label="진행 단계"'); }
 const stageCard = o => `<section class="scard"><div class="scard-h"><div style="min-width:0;flex:1"><h2>${esc(o.title)}${o.badge?`<span class="sbadge ${o.tone||''}">${esc(o.badge)}</span>`:''}</h2>${o.desc?`<div class="scard-d" tabindex="0" title="${esc(String(o.desc).replace(/<[^>]+>/g,''))}">${o.desc}</div>`:''}</div>${o.acts?`<div class="scard-a">${o.acts}</div>`:''}</div><div class="scard-b">${o.body||''}</div></section>`;
 const stageDone = (nextT,g,nextK) => `<div class="sempty"><div class="sempty-i">${ico('check')}</div><div style="font-size:16px;font-weight:800;margin-top:12px">이 단계는 모두 끝났습니다</div>${nextK?`<button class="btn" style="margin-top:14px" data-act="stgsw" data-g="${g}" data-v="${nextK}">다음 단계: ${esc(nextT)} →</button>`:''}</div>`;
 const stageBadge = d => d.st==='done'?['완료','done']:d.k==='all'?[`${d.n}${d.u||''}`,'']:d.st==='now'?[`${d.n}${d.u||''} 남음`,'now']:[`${d.n}${d.u||''}`,''];
@@ -11487,8 +11510,9 @@ function ivFlowBar(all,cur,extra,hasR,B){ const n=k=>ivFlowN(k,all), on=!!(B&&B.
   const side=[['dup','다른 회차 중복'],['psup','보완 요청 중'],['pall','신규 등록자 전체'],['pother','타대학 결과 대기'],['pdone','면접 완료 기록'],['res','결과 나옴'],['pool','면접 대기'],['wait','지역 면접 대기'],['cancel','취소 · 불참'],['pcancel','등록 취소']].map(([k,l])=>n(k)?`<button class="ivp ${cur===k?'on':''}" data-act="ivf" data-v="${k}">${l} ${n(k)}</button>`:'').join('');
   /* 3단계 ④(11.388): 공통 단계 막대(.stg) 모양. 관리자 차례이고 사람이 있으면 「할 일 n」, 강사 차례면 「강사 차례」. 같은 단계를 다시 누르면 전체 */
   const G=[['등록 · 이력서',2],['일정',2],['면접 · 결과',2]];
-  const bar=`<div class="stg ivstg" role="group" aria-label="면접 진행 단계" style="--stgn:6">${G.map(([l,k])=>`<span class="stg-gl" aria-hidden="true" style="grid-column:span ${k}">${l}</span>`).join('')}${IV_FLOW.map(([k,who,t,d,adm],i)=>{ const c=n(k), off=!IV_PF[k]&&!hasR, now=adm&&c&&!off, [sl,sc]=off?['회차 없음','']:now?[`할 일 ${c}`,'now']:c&&!adm?['강사 차례','']:['대기',''];
-    return `<button class="stg-b ${cur===k?'on':''} ${now?'now':''}" data-act="ivf" data-v="${cur===k?'':k}" aria-pressed="${cur===k}" ${off?'disabled':''} title="${esc(d+(adm?' · 관리자 차례':' · 강사 차례')+(off?' · 면접 회차를 열면 보입니다':''))}"><span class="stg-t"><span class="stg-d" aria-hidden="true">${i+1}</span><span class="stg-tt">${esc(t.replace(/^\S+\s/,''))}</span></span><span class="stg-n">${off?'-':c}<small>명</small></span><span class="stg-s ${sc}">${esc(sl)}</span>${brk(k)}</button>`; }).join('')}</div>`;
+  const btn=IV_FLOW.map(([k,who,t,d,adm],i)=>{ const c=n(k), off=!IV_PF[k]&&!hasR, now=adm&&c&&!off, [sl,sc]=off?['회차 없음','']:now?[`할 일 ${c}`,'now']:c&&!adm?['강사 차례','']:['대기',''];
+    return `<button class="stg-b ${cur===k?'on':''} ${now?'now':''}" data-act="ivf" data-v="${cur===k?'':k}" aria-pressed="${cur===k}" ${off?'disabled':''} title="${esc(d+(adm?' · 관리자 차례':' · 강사 차례')+(off?' · 면접 회차를 열면 보입니다':''))}"><span class="stg-t"><span class="stg-d" aria-hidden="true">${i+1}</span><span class="stg-tt">${esc(t.replace(/^\S+\s/,''))}</span></span><span class="stg-n">${off?'-':c}<small>명</small></span><span class="stg-s ${sc}">${esc(sl)}</span>${brk(k)}</button>`; });
+  let at=0; const bar=stgWrap(G.map(([l,k])=>({l,items:btn.slice(at,at+=k)})),'role="group" aria-label="면접 진행 단계"').replace('class="stg"','class="stg ivstg"');
   return `${bar}
    <div class="btool ivtool">${hasR?`<button class="ivp all ${cur===''?'on':''}" data-act="ivf" data-v="" aria-pressed="${cur===''}" title="취소 · 불참은 빼고 셉니다">${on?'전체 회차 신청자':'이 회차 신청자 전체'} ${n('')}</button>`:''}${on&&B.rounds.length>1?B.rounds.map(x=>{ const c=all.filter(a=>a.rid===x.id&&!IV_OUT.includes(a.status)).length; return c?`<button class="ivp ${U.ivAllR===x.id?'on':''}" data-act="ivallr" data-v="${esc(x.id)}" aria-pressed="${U.ivAllR===x.id}" title="${esc(x.title||'')}">${esc(ivRShort(x))} ${c}</button>`:''; }).join(''):''}${side}${extra||''}<span class="small muted ivtool-n">할 일 = 관리자 차례 · 1 · 2 단계는 모든 회차 공통, 3~6은 ${on?'전체 회차 합계':'고른 회차'}</span></div>`; }
 function ivAckCell(a){ if(a.status==='ok') return `<span class="ivp ok">강사 참석 확정</span> <span class="small muted">${esc(a.ack||'')}</span>`;
@@ -15322,7 +15346,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.425';
+const APP_VER = '11.426';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -15340,6 +15364,7 @@ function docsShow(on) {
 window.addEventListener('resize', docsFit);
 function afterRender() {
   try { if (typeof ivqMenuPlace === 'function') ivqMenuPlace(); } catch (e) {}
+  try { if (typeof stgShowOn === 'function') stgShowOn(document.getElementById('app')); } catch (e) {}
   if (MODE !== 'admin') return;
   try { docsShow(!!(S && S.ui && ADMIN_KEY && route() === 'docs')); } catch (e) {}
   const w = document.getElementById('admWho'); if (!w || !S) return;
