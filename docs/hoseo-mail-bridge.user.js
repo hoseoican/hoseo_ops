@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         호서대 운영 관리 · 강사서류 → 호서대 메일 보내기
 // @namespace    https://hoseoican.github.io/hoseo_docs/
-// @version      0.5.6
+// @version      0.5.7
 // @updateURL    https://hoseoican.github.io/hoseo_ops/docs/hoseo-mail-bridge.user.js
 // @downloadURL  https://hoseoican.github.io/hoseo_ops/docs/hoseo-mail-bridge.user.js
 // @description  운영 관리(접속 승인·배치 완료 메일), 강사서류(학교별 발송), 사업 현황 센터(행사 안내)에서 메일을 보내면 호서대 웹메일 쓰기 창에 받는 사람·제목·본문·첨부를 채웁니다.
@@ -22,7 +22,7 @@
 // ==/UserScript==
 (function () {
   'use strict';
-  var VERSION = '0.5.6';
+  var VERSION = '0.5.7';
   var MAIL_HOME = 'https://mail.hoseo.edu/mail/allmail';
   var JOB_TTL = 20 * 60 * 1000; // 20분 지난 작업은 버림
 
@@ -63,8 +63,13 @@
     /* 로그인 중간 화면(2단계 인증 · 보안 안내 · 비밀번호 변경 등)에서는 절대 다른 주소로 옮기지 않음: 메일 화면(/mail…)에 들어온 뒤에만 이어서 채움 */
     var lt = setInterval(function () {
       if (Date.now() - job.created > JOB_TTL) { clearInterval(lt); panel('시간이 지나 작업을 취소했습니다. 처음 화면에서 다시 보내 주세요.', []); return; }
-      if (!isLogin() && /^\/mail(\/|$)/.test(location.pathname)) { clearInterval(lt); location.reload(); }
+      if (!isLogin() && /^\/mail(\/|$)/.test(location.pathname)) { clearInterval(lt); location.reload(); return; }
+      /* 다른 탭에서(포털 → 메일) 로그인했는지 5초마다 살펴봄: 메일 목록 주소가 로그인 화면으로 넘기지 않으면 로그인된 것 → 쓰기 창으로 이동. 아이디·비밀번호는 절대 넣지 않음 */
+      if (++lc % 5 === 0) fetch('/mail/allmail', { credentials: 'include', redirect: 'manual', cache: 'no-store' }).then(function (r) {
+        if (r.type !== 'opaqueredirect' && r.ok && !/login/i.test(r.url || '')) { clearInterval(lt); location.href = '/mail/write?prepare=' + encodeURIComponent(btoa(encodeURIComponent(JSON.stringify({ t: Date.now() })))); }
+      }).catch(function () {});
     }, 1000);
+    var lc = 0;
     return;
   }
 
