@@ -1,12 +1,13 @@
 // ==UserScript==
 // @name         호서대 운영 관리 · 강사서류 → 호서대 메일 보내기
 // @namespace    https://hoseoican.github.io/hoseo_docs/
-// @version      0.5.3
+// @version      0.5.4
 // @updateURL    https://hoseoican.github.io/hoseo_ops/docs/hoseo-mail-bridge.user.js
 // @downloadURL  https://hoseoican.github.io/hoseo_ops/docs/hoseo-mail-bridge.user.js
-// @description  운영 관리(접속 승인·배치 완료 메일)와 강사서류(학교별 발송)에서 메일을 보내면 호서대 웹메일 쓰기 창에 받는 사람·제목·본문·첨부를 채웁니다.
+// @description  운영 관리(접속 승인·배치 완료 메일), 강사서류(학교별 발송), 사업 현황 센터(행사 안내)에서 메일을 보내면 호서대 웹메일 쓰기 창에 받는 사람·제목·본문·첨부를 채웁니다.
 // @match        https://hoseoican.github.io/hoseo_ops/*
 // @match        https://hoseoican.github.io/hoseo_docs/*
+// @match        https://hoseoican.github.io/ican-center/*
 // @match        https://mail.hoseo.edu/*
 // @grant        GM_setValue
 // @grant        GM_getValue
@@ -21,7 +22,7 @@
 // ==/UserScript==
 (function () {
   'use strict';
-  var VERSION = '0.5.3';
+  var VERSION = '0.5.4';
   var MAIL_HOME = 'https://mail.hoseo.edu/mail/allmail';
   var JOB_TTL = 20 * 60 * 1000; // 20분 지난 작업은 버림
 
@@ -171,7 +172,16 @@
     await sleep(600);
 
     var toIn = inputByLabel(['받는 사람', '받는사람', '수신', 'To', 'to']);
-    if (toIn) { setVal(toIn, job.to); key(toIn, 'Enter'); await sleep(300); if (toIn.value) { toIn.dispatchEvent(new Event('blur', { bubbles: true })); } log('받는 사람', true, job.to); }
+    /* 받는 사람이 여럿(쉼표로 이어 옴, 예: 사업 현황 센터 행사 안내)이면 한 명씩 넣고 Enter. 칸이 주소를 묶어 주지 않으면(값이 그대로 남으면) 쉼표로 이어 한 번에 넣음 */
+    var tos = String(job.to || '').split(/[,;]\s*/).map(function (x) { return x.trim(); }).filter(Boolean);
+    if (toIn && tos.length > 1) {
+      var plain = false;
+      for (var ti = 0; ti < tos.length; ti++) { setVal(toIn, tos[ti]); key(toIn, 'Enter'); await sleep(250); if (toIn.value && toIn.value.trim() === tos[ti]) { plain = true; break; } }
+      if (plain) { setVal(toIn, tos.join(', ')); key(toIn, 'Enter'); await sleep(300); }
+      if (toIn.value) toIn.dispatchEvent(new Event('blur', { bubbles: true }));
+      log('받는 사람', true, tos.length + '명');
+    }
+    else if (toIn) { setVal(toIn, job.to); key(toIn, 'Enter'); await sleep(300); if (toIn.value) { toIn.dispatchEvent(new Event('blur', { bubbles: true })); } log('받는 사람', true, job.to); }
     else log('받는 사람', false, job.to + ' 를 직접 넣어 주세요');
 
     var subj = inputByLabel(['제목', 'subject', 'Subject']);
