@@ -1515,7 +1515,7 @@ if(EMBED) document.documentElement.classList.add('embed');
   function sweep(){ var L=document.querySelectorAll('input:not([data-af])'); for(var i=0;i<L.length;i++){ L[i].setAttribute('data-af',''); off(L[i]); } }
   try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
   sweep(); })();
-var APP_VERSION = '2026.12.17-2';
+var APP_VERSION = '2026.12.17-3';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -2601,10 +2601,10 @@ async function pledgeZip(){
       }
       n++;
     }
-    if(!n){ toast('만든 서약서가 없습니다. 서명이 없는 강사: '+skip.join(', ')); return; }
+    if(!n){ toast('만든 서약서가 없습니다. 서명이 없는 강사 '+skip.length+'명: '+skip.slice(0,5).join(', ')+(skip.length>5?' 외 '+(skip.length-5)+'명':'')); return; }
     btn.textContent='묶는 중…';
     var blob=await zip.generateAsync({type:'blob', compression:'DEFLATE'});
-    var note=[]; if(skip.length) note.push('서명이 없어 뺀 강사: '+skip.join(', ')); 
+    var cut=function(L){ return L.slice(0,5).join(', ')+(L.length>5?' 외 '+(L.length-5)+'명':''); }, note=[]; if(skip.length) note.push('서명이 없어 뺀 강사 '+skip.length+'명: '+cut(skip)); 
     await saveBlob(blob, '센터 보관용_안전관리·강사 서약서_'+n+'명_'+today()+'.zip', note.concat(warns.slice(0,3)));
   }catch(e){ console.error(e); toast('만들지 못했습니다: '+(e.message||e)); }
   finally{ btn.textContent=label; rsSelInfo(); }
