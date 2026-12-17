@@ -2612,6 +2612,52 @@ details[open]>summary:not(.btn):not([style*="list-style"])::before{transform:rot
 .ivstep{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--fg);margin-top:2px}
 .ivstep-n{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--sunk);color:var(--fg);font-size:11px}
 @media (max-width:640px){.ivc3-kv,.ivc3-do{grid-template-columns:1fr;gap:2px 0}.ivc3-kv dd{margin-bottom:6px}.ivc3-lk{margin-left:0}}
+/* 11.438 기준정보 › 참여 대학 › 대학별 관리: 링크 · 관리자 계정 · 공개 메뉴 세 칸 */
+.ua-top{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}.ua-top .ua-cards{flex:1;min-width:0}
+.ua-main{display:flex;flex-direction:column}
+.ua-hd{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding-bottom:12px}.ua-hd h3{margin:0}
+.ua-match{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer}
+.ua-match.on{border-color:var(--ok);color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,transparent)}
+.ua-sec{display:grid;grid-template-columns:minmax(170px,220px) minmax(0,1fr);gap:12px 28px;padding:18px 0;border-top:1px solid var(--line)}
+.ua-l h3{margin:0 0 6px;font-size:15px}.ua-l h3 .muted{font-weight:500;font-size:13px}
+.ua-l p{margin:0;font-size:13px;color:var(--muted);line-height:1.55}
+.ua-r{min-width:0;display:flex;flex-direction:column;gap:10px}
+.ua-lk{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--sunk);display:flex;flex-direction:column;gap:6px}
+.ua-lk-h{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap}.ua-lk-h b{font-size:13.5px}.ua-lk-h span{font-size:12.5px;color:var(--muted)}
+.ua-lk-r{display:flex;align-items:center;gap:10px;min-width:0}
+.ua-url{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+.ua-btns{flex:none;display:flex;gap:6px}
+.ua-acc{width:100%}.ua-acc th[scope=row]{font-weight:400;white-space:nowrap}
+.ua-act{white-space:nowrap;text-align:right}.ua-act .lnk{margin-left:10px;font-size:13px}.ua-act .lnk.dz{color:var(--muted)}
+.ua-grp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ua-g{border:1px solid var(--line);border-radius:10px;padding:8px 12px 10px;margin:0;min-width:0}
+.ua-g legend{font-size:12.5px;font-weight:700;color:var(--muted);padding:0 4px}
+.ua-t{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);flex-wrap:wrap}.ua-t:first-of-type{border-top:0}
+.ua-tn{display:flex;align-items:baseline;gap:6px;min-width:0;flex:1}.ua-tn b{font-size:13.5px;white-space:nowrap}.ua-tn small{font-size:12px;color:var(--muted)}
+.ua-dot{width:7px;height:7px;border-radius:50%;background:var(--line);flex:none;align-self:center}.ua-t.on .ua-dot{background:var(--ok)}
+.ua-eff{margin-left:auto;font-size:12px;font-weight:700;color:var(--muted)}.ua-t.on .ua-eff{color:var(--ok)}
+.ua-seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
+.ua-seg label{display:inline-flex;align-items:center;gap:3px;font-size:12.5px;padding:4px 9px;min-height:30px;cursor:pointer;border-left:1px solid var(--line);color:var(--muted);background:var(--surface)}
+.ua-seg label:first-child{border-left:0}.ua-seg label small{font-size:11px}
+.ua-seg input{position:absolute;opacity:0;width:1px;height:1px}
+.ua-seg label.on{background:var(--sunk);color:var(--fg);font-weight:700}
+.ua-seg label:focus-within{outline:2px solid var(--focus);outline-offset:-2px}
+@media (max-width:1100px){.ua-grp{grid-template-columns:1fr}}
+@media (max-width:900px){.ua-sec{grid-template-columns:1fr;gap:8px}}
+@media (max-width:640px){.ua-lk-r{flex-direction:column;align-items:stretch}.ua-btns{flex-wrap:wrap}}
+.ua-hd .ua-h{margin:0;font-size:18px}
+
+.ua-acc tbody th,.ua-acc td{background:var(--surface)}
+.ua-act .lnk{margin-left:8px}
+.ua-acc th[scope=row]{white-space:normal;min-width:140px}.ua-acc th[scope=row] b{font-weight:700}
+.ua-pw{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}.ua-pw input{width:170px}
+.ua-act{display:table-cell}.ua-act .btn+.lnk{margin-left:10px}
+.ua-add{border:1px dashed var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.ua-add-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.ua-card{transition:transform .14s cubic-bezier(.23,1,.32,1),border-color .12s}.ua-card:active{transform:scale(.98)}
+.ua-seg label{transition:background-color .12s,color .12s}
+@media (hover:hover) and (pointer:fine){.ua-seg label:not(.on):hover{color:var(--fg)}}
+@media (prefers-reduced-motion:reduce){.ua-card{transition:border-color .12s}.ua-card:active{transform:none}}
 </style>
 
 <style>
@@ -4073,7 +4119,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.437';
+const LIB_VER = '11.438';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -7442,40 +7488,63 @@ function accFillTodo(){ return (S.admins||[]).filter(a=>{ const d=UNIV_CONTACT[a
 function accFillDefaults(){ if(S.ui.accFilling||S.adminOrg||S.isMaster===false) return; const L=accFillTodo(); if(!L.length) return; S.ui.accFilling=1; let ch=Promise.resolve(), n=0;
   L.forEach(a=>{ const d=UNIV_CONTACT[accOrgOf(a)]; ch=ch.then(()=>adminAcc('info',{id:a.id,biz:a.biz,name:a.name,pos:a.pos||'',phone:a.phone||d.phone,chat:a.chat||d.chat,asOps:false})).then(()=>{ n++; }).catch(()=>{}); });
   ch.then(()=>{ S.ui.accFilling=0; S.ui.accFilled=1; if(n) toast(`관리자 계정 ${n}개에 대학 기본 연락처(비어 있던 내선번호·오픈채팅)를 넣었습니다`); render(); }); }
-/* 참여 대학 › 대학별 관리: 대학마다 시스템 사용·관리자 계정·공개 탭·희망 강사 선택 링크를 한 화면에 */
-function univAdminPanel(){ const U=ORGS.filter(o=>o!=='미지정'&&o!==MY_ORG), on=activeOrgs(), c=orgTabsCfg(), T=ROUTES.admin.map(([k,l])=>[k,l.replace(/<[^>]+>/g,'').replace(/^\d+/,'').trim()]);
+/* 참여 대학 › 대학별 관리 (11.438): 대학 고르기 카드 / 한 대학 = 링크 · 관리자 계정 · 공개 메뉴 세 칸(왼쪽 제목 · 설명, 오른쪽 내용).
+   공개 메뉴는 왼쪽 메뉴 묶음(NAV_GROUPS)과 같은 순서 · 「기본 · 공개 · 비공개」 세 칸. 없어진 메뉴(MENU_GONE: 접속 승인)는 빼고 운영현황을 따름 */
+const UA_TAB_NOTE = {board:'접속 승인 포함', docs:'그 대학 학급 강사만'};
+const uaTabs = () => NAV_GROUPS.map(([g,ks])=>[g,ks.filter(k=>!MENU_GONE.includes(k)).map(k=>[k,((ROUTES.admin.find(x=>x[0]===k)||[])[1]||k).replace(/<[^>]+>/g,'').replace(/^\d+/,'').trim()])]);
+const uaTabKeys = () => uaTabs().flatMap(g=>g[1].map(x=>x[0]));
+const uaLink = (label,sub,url,btns) => `<div class="ua-lk"><div class="ua-lk-h"><b>${label}</b>${sub?`<span>${sub}</span>`:''}</div><div class="ua-lk-r"><span class="ua-url" title="${esc(url||'')}">${url?esc(url):'<span class="muted">아직 링크가 없습니다</span>'}</span><span class="ua-btns">${btns}</span></div></div>`;
+function univAdminPanel(){ const U=ORGS.filter(o=>o!=='미지정'&&o!==MY_ORG), on=activeOrgs(), c=orgTabsCfg();
   let o=S.ui.uaOrg; if(!U.includes(o)) o=U[0]; if(!o) return '<div class="panel muted small">참여 대학이 없습니다.</div>';
   if(!S.ui.accFilled&&!S.ui.accFilling&&accFillTodo().length) setTimeout(accFillDefaults,0);
   if(!S.univJoin&&!S.ui.ujLoading){ S.ui.ujLoading=1; univJoinCall('',false).then(m=>{ S.univJoin=m||{}; }).catch(()=>{ S.univJoin={}; }).finally(()=>{ S.ui.ujLoading=0; render(); }); }
-  const ju=univJoinUrl(o), allLinks=U.every(x=>univJoinUrl(x));
-  const acc=x=>(S.admins||[]).filter(a=>a.org===x), tabsOn=x=>T.filter(([k])=>orgTabOk(k,x)), rows=x=>S.rows.filter(r=>orgOfRow(r)===x&&r.status!=='cancel').length, lk=x=>((S.univLinks||[]).find(y=>y.org===x)||{}).link||'';
-  const dv=k=>(c.def||{})[k]!=null?!!c.def[k]:!!ORG_TAB_DEF[k], st=(k)=>{ const v=((c.orgs||{})[o]||{})[k]; return v==null?'':v?'on':'off'; };
-  const card=x=>`<button type="button" class="ua-card ${x===o?'on':''}" data-act="uaorg" data-v="${esc(x)}"><b>${esc(orgShort(x))}</b><span class="chip ${on.includes(x)?'ok':''}">${on.includes(x)?'매칭 참여':'매칭 미참여'}</span><span class="small muted">관리자 ${acc(x).length}명 · 공개 탭 ${tabsOn(x).length}개${rows(x)?` · 학급 ${rows(x)}`:''}</span></button>`;
+  const T=uaTabs(), K=uaTabKeys(), ju=univJoinUrl(o), allLinks=U.every(x=>univJoinUrl(x)), web=!!S.adminLinkUrl;
+  const acc=x=>(S.admins||[]).filter(a=>a.org===x), tabsOn=x=>K.filter(k=>orgTabOk(k,x)), rows=x=>S.rows.filter(r=>orgOfRow(r)===x&&r.status!=='cancel').length, lk=((S.univLinks||[]).find(y=>y.org===o)||{}).link||'';
+  const dv=k=>(c.def||{})[k]!=null?!!c.def[k]:!!ORG_TAB_DEF[k], st=k=>{ const v=((c.orgs||{})[o]||{})[k]; return v==null?'':v?'on':'off'; };
+  const card=x=>`<button type="button" class="ua-card ${x===o?'on':''}" data-act="uaorg" data-v="${esc(x)}" aria-pressed="${x===o}"><b>${esc(orgShort(x))}</b><span class="chip ${on.includes(x)?'ok':''}">${on.includes(x)?'매칭 참여':'매칭 미참여'}</span><span class="small muted">관리자 ${acc(x).length}명 · 공개 메뉴 ${tabsOn(x).length}개${rows(x)?` · 학급 ${rows(x)}`:''}</span></button>`;
+  const seg=([k,l])=>{ const v=st(k), eff=orgTabOk(k,o), nm=`ot-${o}-${k}`; return `<div class="ua-t ${eff?'on':''}"><div class="ua-tn"><span class="ua-dot" aria-hidden="true"></span><b>${esc(l)}</b>${UA_TAB_NOTE[k]?`<small>${UA_TAB_NOTE[k]}</small>`:''}<span class="sr-only">지금 ${eff?'공개':'비공개'}</span></div>
+    <div class="ua-seg" role="radiogroup" aria-label="${esc(l)} 공개 설정">${[['','기본'],['on','공개'],['off','비공개']].map(([val,t])=>`<label class="${v===val?'on':''}"><input type="radio" name="${esc(nm)}" value="${val}" data-oto="${esc(o)}" data-otk="${k}" ${v===val?'checked':''}>${t}${val===''?` <small>${dv(k)?'공개':'비공개'}</small>`:''}</label>`).join('')}</div></div>`; };
   return `<div class="stack">
-   <div class="panel stack" style="gap:6px"><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><b>대학 접속 링크</b><span class="small muted">담당자가 링크로 들어와 처음 한 번 자기 정보·비밀번호를 등록하고, 이후 같은 링크에서 로그인합니다. 등록한 정보는 아래 관리자 계정에 바로 보입니다.</span><span style="flex:1"></span>${S.adminLinkUrl?`<button class="btn sm" data-act="ujall">${allLinks?'':'없는 링크 만들고 '}전체 링크 복사 (공문용)</button>`:''}</div>
-    ${S.adminLinkUrl?'':'<div class="small muted">웹앱 주소가 있어야 링크를 만들 수 있습니다(실제 화면에서).</div>'}</div>
-   <div class="ua-cards">${U.map(card).join('')}</div>
-   <div class="panel stack" style="gap:14px"><div class="row" style="gap:10px;align-items:center"><h3 style="margin:0">${esc(o)}</h3><label class="row small orgchk ${on.includes(o)?'on':''}" style="gap:6px;border:1px solid var(--line);border-radius:8px;padding:5px 10px"><input type="checkbox" data-org="${esc(o)}" ${on.includes(o)?'checked':''}> 매칭 참여 ${qt(['학교 확인·강사 모집·배치를 이 시스템에서 함께 진행','체크하면 학교 확인 화면·접속 신청·강사 수업 신청에 이 대학 학급도 나옴','통계·운영 점검은 체크와 상관없이 씀'])}</label></div>
-    <section class="stack" style="gap:6px"><b>접속 링크</b>
-     <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${ju?`<span class="mono small" style="word-break:break-all">${esc(ju)}</span><button class="btn sm pri" data-act="copytext" data-t="${esc(ju)}">링크 복사</button><button class="btn sm" data-act="ujmake" data-o="${esc(o)}" data-regen="1" title="이전 링크는 더 이상 열리지 않습니다(이미 등록한 계정은 새 링크에서 로그인)">새 링크</button>`:`<button class="btn sm pri" data-act="ujmake" data-o="${esc(o)}" ${S.adminLinkUrl?'':'disabled'}>링크 만들기</button>`}</div>
-     <div class="small muted">이 링크를 받은 담당자가 직접 등록합니다. 링크가 바깥에 퍼졌으면 「새 링크」로 바꾸세요.</div></section>
-    <section class="stack" style="gap:6px"><b>관리자 계정</b><div class="small muted">이 대학 관리자는 「${esc(orgShort(o))}만」 보고 관리합니다. 보통은 위 링크로 담당자가 직접 등록하고, 필요하면 아래에서 직접 만들 수도 있습니다.</div>${accountsPanel(o)}</section>
-    <section class="stack" style="gap:6px"><div class="row" style="gap:6px;align-items:center"><b>공개 탭</b><span class="small muted">이 대학 관리자 화면에 보일 메뉴 · 「기본」은 아래 「모든 대학 기본값」을 따름</span></div>
-     <div class="ua-tabs">${T.map(([k,l])=>{ const v=st(k), eff=orgTabOk(k,o); return `<label class="ua-tab ${eff?'on':''}"><span>${esc(l)}</span><select data-oto="${esc(o)}" data-otk="${k}"><option value="" ${v===''?'selected':''}>기본 (${dv(k)?'공개':'비공개'})</option><option value="on" ${v==='on'?'selected':''}>공개</option><option value="off" ${v==='off'?'selected':''}>비공개</option></select></label>`; }).join('')}</div>
-     <div class="small muted">9 강사서류는 공개로 바꿔도 타대학 화면에는 열리지 않습니다(개인정보). 비공개 탭의 자료는 서버가 그 대학에 보내지 않습니다.</div></section>
-    <section class="stack" style="gap:6px"><b>희망 강사 선택 링크</b><div class="small muted">매칭에 참여하지 않는 대학이 공동 운영 학급의 희망 강사만 고르는 화면 (「타대학 공동 운영 수업」에서 학급을 올린 경우)</div>
-     <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${lk(o)?`<span class="mono small" style="word-break:break-all">${esc(lk(o))}</span><button class="btn sm" data-act="copytext" data-t="${esc(lk(o))}">링크 복사</button><button class="btn sm" data-act="univlink" data-o="${esc(o)}" data-regen="1" title="이전 링크는 더 이상 열리지 않습니다">새 링크</button>`:`<button class="btn sm" data-act="univlink" data-o="${esc(o)}">링크 생성</button>`}<button class="btn sm" data-act="univview" data-o="${esc(o)}">화면 보기</button></div></section>
+   <div class="ua-top"><div class="ua-cards">${U.map(card).join('')}</div>${web?`<button type="button" class="btn sm" data-act="ujall">${allLinks?'':'없는 링크 만들고 '}모든 대학 접속 링크 복사 (공문용)</button>`:''}</div>
+   <div class="panel ua-main">
+    <div class="ua-hd"><h2 class="ua-h">${esc(o)}</h2><label class="ua-match ${on.includes(o)?'on':''}"><input type="checkbox" data-org="${esc(o)}" ${on.includes(o)?'checked':''}> 매칭 참여</label><span class="small muted">학교 확인 · 강사 모집 · 배치를 이 시스템에서 함께 진행 · 통계 · 운영 점검은 체크와 상관없이 씀</span></div>
+    <section class="ua-sec" aria-labelledby="ua-s1"><div class="ua-l"><h3 id="ua-s1">링크</h3><p>대학 담당자에게 보냅니다. 링크가 바깥에 퍼졌으면 「새 링크」로 바꾸세요. 예전 링크는 더 열리지 않습니다.</p></div>
+     <div class="ua-r">${uaLink('대학 관리자 접속','담당자가 처음 한 번 등록하고, 이후 같은 링크로 로그인',ju,ju?`<button type="button" class="btn sm" data-act="copytext" data-t="${esc(ju)}" aria-label="대학 관리자 접속 링크 복사">복사</button><button type="button" class="btn sm ghost" data-act="ujmake" data-o="${esc(o)}" data-regen="1">새 링크…</button>`:`<button type="button" class="btn sm pri" data-act="ujmake" data-o="${esc(o)}" ${web?'':'disabled title="웹앱 주소가 있어야 만들 수 있습니다(실제 화면에서)"'}>링크 만들기</button>`)}
+      ${uaLink('희망 강사 선택','매칭 미참여 대학이 공동 운영 학급의 희망 강사만 고름',lk,`${lk?`<button type="button" class="btn sm" data-act="copytext" data-t="${esc(lk)}" aria-label="희망 강사 선택 링크 복사">복사</button>`:''}<button type="button" class="btn sm" data-act="univview" data-o="${esc(o)}">화면 보기</button>${lk?`<button type="button" class="btn sm ghost" data-act="univlink" data-o="${esc(o)}" data-regen="1">새 링크…</button>`:`<button type="button" class="btn sm" data-act="univlink" data-o="${esc(o)}">링크 만들기</button>`}`)}</div></section>
+    <section class="ua-sec" aria-labelledby="ua-s2"><div class="ua-l"><h3 id="ua-s2">관리자 계정 <span class="muted">${acc(o).length}명</span></h3><p>「${esc(orgShort(o))}만」 보고 관리합니다. 보통은 위 접속 링크로 담당자가 직접 등록합니다.</p></div>
+     <div class="ua-r">${uaAccPanel(o)}</div></section>
+    <section class="ua-sec" aria-labelledby="ua-s3"><div class="ua-l"><h3 id="ua-s3">공개 메뉴 <span class="muted">${tabsOn(o).length}개</span></h3><p>이 대학 관리자 화면 왼쪽 메뉴에 보일 것. 「기본」은 맨 아래 「모든 대학 기본값」을 따릅니다. 비공개 메뉴의 자료는 서버가 보내지 않습니다.</p></div>
+     <div class="ua-r ua-grp">${T.map(([g,ks])=>`<fieldset class="ua-g"><legend>${esc(g)}</legend>${ks.map(seg).join('')}</fieldset>`).join('')}</div></section>
    </div>
-   <details class="panel"><summary><b>모든 대학 기본값 · 한눈에 보기</b> <span class="small muted">탭별 기본 공개 여부와 대학별 적용 결과</span></summary><div style="margin-top:10px">${orgTabsPanel()}</div></details>
+   <details class="panel"><summary><b>모든 대학 기본값 · 한눈에 보기</b> <span class="small muted">메뉴별 기본 공개 여부와 대학별 적용 결과</span></summary><div style="margin-top:10px">${orgTabsPanel()}</div></details>
   </div>`; }
-function orgTabsPanel(){ const c=orgTabsCfg(), U=ORGS.filter(o=>o!=='미지정'&&o!=='호서대학교'), T=ROUTES.admin.map(([k,l])=>[k,l.replace(/<[^>]+>/g,'').replace(/^\d+/,'').trim()]);
+/* 대학 관리자 계정 표: 이름(+ 표시 · 만든 날) · 사업 · 직위 · 내선번호 · 오픈채팅 · 관리(링크 복사 · 수정 · 비밀번호 · 삭제). 직접 추가 칸은 누를 때만 */
+function uaAccPanel(fo){ const L=(S.admins||[]).filter(a=>a.org===fo), B=bizListC(), u=S.ui, add=u.uaAdd===fo;
+  const chatA=c=>c?`<a href="${esc(c)}" target="_blank" rel="noopener">열기 ${ico('ext')}</a>`:'<span class="muted">-</span>';
+  const act=a=>u.accPw===a.id?`<span class="ua-pw"><label class="sr-only" for="acc-pw2">${esc(a.name)} 새 비밀번호</label><input type="password" id="acc-pw2" name="acc-pw2" autocomplete="new-password" placeholder="새 비밀번호 8자 이상…"><button type="button" class="btn sm pri" data-act="accpwok" data-id="${a.id}">바꾸기</button><button type="button" class="btn sm" data-act="accpwinit" data-id="${a.id}" title="최초 비밀번호(${ADM_INIT_PW})로 되돌리고, 다음 로그인 때 새 비밀번호로 바꾸게 함">최초 비밀번호로 초기화…</button><button type="button" class="lnk" data-act="accpw" data-id="">취소</button></span>`
+    :u.accDel===a.id?`<span class="ua-pw"><span class="small">${esc(a.name)} 계정을 지울까요?</span><button type="button" class="btn sm danger" data-act="accdelok" data-id="${a.id}">삭제</button><button type="button" class="lnk" data-act="accdel" data-id="">취소</button></span>`
+    :`${(()=>{ const l=accLink(a); return l?`<button type="button" class="btn sm" data-act="copytext" data-t="${esc(l)}" aria-label="${esc(a.name)} 접속 링크 복사">링크 복사</button>`:'<button type="button" class="btn sm" disabled title="웹앱에서만 만들 수 있습니다">링크 복사</button>'; })()}<button type="button" class="lnk" data-act="accinfo" data-id="${a.id}">수정</button><button type="button" class="lnk" data-act="accpw" data-id="${a.id}">비밀번호</button><button type="button" class="lnk dz" data-act="accdel" data-id="${a.id}">삭제…</button>`;
+  const row=a=>u.accInfo===a.id?`<tr><th scope="row"><b>${esc(a.name)}</b></th><td>${esc(bizOf(a.biz).name)}</td><td><label class="sr-only" for="acc-epos">직위</label><input id="acc-epos" name="acc-epos" autocomplete="off" value="${esc(a.pos||'')}" placeholder="예: 팀장…" style="width:100px"><label class="sr-only" for="acc-ephone">내선번호</label><input id="acc-ephone" name="acc-ephone" autocomplete="off" inputmode="tel" value="${esc(a.phone||'')}" placeholder="041-000-0000…" style="width:130px;margin-top:4px"></td><td><label class="sr-only" for="acc-echat">오픈채팅 링크</label><input id="acc-echat" name="acc-echat" autocomplete="off" inputmode="url" value="${esc(a.chat||'')}" placeholder="open.kakao.com/o/…" style="width:100%"></td><td class="ua-act"><input type="checkbox" id="acc-eops" hidden><button type="button" class="btn sm pri" data-act="accinfook" data-id="${a.id}">저장</button><button type="button" class="lnk" data-act="accinfo" data-id="">취소</button></td></tr>`
+    :`<tr><th scope="row"><b>${esc(a.name)}</b>${a.mustPw?' <span class="chip sm warn" title="처음 로그인하면 새 비밀번호로 바꾸게 됨">최초 비밀번호</span>':''}${a.via==='link'?' <span class="chip sm">링크로 등록</span>':''}${a.at?`<div class="small muted">${esc(a.at)} 만듦</div>`:''}</th><td>${esc(bizOf(a.biz).name)}</td><td>${esc(a.pos||'-')}<div class="small muted mono nowrap">${esc(a.phone||'')}</div></td><td>${chatA(a.chat)}</td><td class="ua-act">${act(a)}</td></tr>`;
+  return `<div class="tw"><table class="ua-acc noenh"><thead><tr><th scope="col">이름</th><th scope="col">사업</th><th scope="col">직위 · 내선번호</th><th scope="col">오픈채팅</th><th scope="col"><span class="sr-only">관리</span></th></tr></thead><tbody>
+    ${L.length?L.map(row).join(''):`<tr><td colspan="5" class="muted small">아직 관리자 계정이 없습니다. 위 접속 링크를 보내면 담당자가 직접 등록합니다.</td></tr>`}</tbody></table></div>
+   ${add?`<div class="ua-add" id="ua-add"><div class="ua-add-h"><b>관리자 직접 추가</b><span class="small muted">${esc(orgShort(fo))} 담당자 정보 · * 는 꼭 넣어야 합니다</span></div>
+    <div class="acc-new"><label class="f small"><span>사업 *</span><select id="acc-biz" name="acc-biz">${B.map(b=>`<option value="${esc(b.k)}">${esc(b.center||'')} · ${esc(b.name)}</option>`).join('')}</select></label><select id="acc-org" hidden><option value="${esc(fo)}" selected>${esc(fo)}</option></select>
+     <label class="f small"><span>이름 * <span class="muted">로그인할 때 고르는 이름</span></span><input id="acc-name" placeholder="예: 홍길동…" autocomplete="off" name="ua-new-name"></label>
+     <label class="f small"><span>비밀번호 <span class="muted">비우면 ${ADM_INIT_PW} · 처음 로그인 때 본인이 바꿈</span></span><input id="acc-pw" type="password" placeholder="비우면 최초 비밀번호…" autocomplete="new-password" name="ua-new-pw"></label>
+     <label class="f small"><span>직위</span><input id="acc-pos" name="ua-new-pos" placeholder="예: 연구원…" autocomplete="off"></label>
+     <label class="f small"><span>내선번호</span><input id="acc-phone" name="ua-new-phone" placeholder="예: 041-623-0000…" inputmode="tel" autocomplete="off"></label>
+     <label class="f small" style="grid-column:span 2"><span>오픈채팅 링크 <span class="muted">강사 · 학교 문의용</span></span><input id="acc-chat" name="ua-new-chat" placeholder="open.kakao.com/o/…" inputmode="url" autocomplete="off" value="${esc((UNIV_CONTACT[fo]||{}).chat||'')}"></label></div>
+    <div class="row" style="gap:6px;align-items:center"><input type="checkbox" id="acc-ops" hidden><button type="button" class="btn sm pri" data-act="accadd">계정 생성</button><button type="button" class="btn sm" data-act="uaaddx">닫기</button><span class="small muted">만든 뒤 「링크 복사」로 링크를 보내고, 비밀번호는 따로 알려 주세요.</span></div></div>`
+    :`<div><button type="button" class="btn sm" data-act="uaadd" data-v="${esc(fo)}" aria-expanded="false">+ 관리자 직접 추가</button></div>`}`; }
+function orgTabsPanel(){ const c=orgTabsCfg(), U=ORGS.filter(o=>o!=='미지정'&&o!=='호서대학교'), T=uaTabs().flatMap(g=>g[1]);
   const st=(k,o)=>{ const v=((c.orgs||{})[o]||{})[k]; return v==null?'':v?'on':'off'; };
   const dv=k=>(c.def||{})[k]!=null?!!c.def[k]:!!ORG_TAB_DEF[k];
-  return `<div class="panel stack noenh" style="gap:8px"><div class="row" style="gap:6px;align-items:center"><h3>타대학 공개 탭</h3>${qt(['타대학 관리자 화면에 보일 탭','「모든 대학」이 기본값, 대학별로 따로 정하면 그 값이 우선','비공개 탭의 자료는 서버가 그 대학에 보내지 않음(서버 2026.11.24-4 이상)','「관리자 화면 미리보기」로 확인'])}</div>
+  return `<div class="panel stack noenh" style="gap:8px"><div class="row" style="gap:6px;align-items:center"><h3>타대학 공개 메뉴</h3>${qt(['타대학 관리자 화면 왼쪽 메뉴에 보일 것','「모든 대학」이 기본값, 대학별로 따로 정하면 그 값이 우선','비공개 탭의 자료는 서버가 그 대학에 보내지 않음(서버 2026.11.24-4 이상)','「관리자 화면 미리보기」로 확인'])}</div>
    <div class="tw"><table class="va-m"><thead><tr><th>탭</th><th class="nowrap">모든 대학</th>${U.map(o=>`<th class="nowrap">${esc(orgShort(o))}</th>`).join('')}</tr></thead><tbody>
    ${T.map(([k,l])=>`<tr><td class="nowrap">${esc(l)}</td><td><label class="row small" style="gap:4px"><input type="checkbox" data-otd="${k}" ${dv(k)?'checked':''}> 공개</label></td>${U.map(o=>{ const v=st(k,o), eff=orgTabOk(k,o); return `<td><select data-oto="${esc(o)}" data-otk="${k}" class="${eff?'ot-on':'ot-off'}"><option value="" ${v===''?'selected':''}>기본 (${dv(k)?'공개':'비공개'})</option><option value="on" ${v==='on'?'selected':''}>공개</option><option value="off" ${v==='off'?'selected':''}>비공개</option></select></td>`; }).join('')}</tr>`).join('')}
    </tbody></table></div>
-   <div class="small muted">9 강사서류: 대학 계정은 그 대학 학급에 배치된 강사를 기본으로 보고, 검토 · 학교 발송 기록에 대학 이름이 남습니다.</div></div>`; }
+   <div class="small muted">운영현황: 그 안의 접속 승인도 함께 따릅니다. 강사서류: 대학 계정은 그 대학 학급에 배치된 강사를 기본으로 보고, 검토 · 학교 발송 기록에 대학 이름이 남습니다.</div></div>`; }
 /* 보려는 기준정보 탭: 고른 탭 → 지난번 탭(이 브라우저) → 첫 탭 */
 const setTabWant = () => S.ui.setTab||(()=>{ try{ return localStorage.getItem('anchorSetTab')||''; }catch(e){ return ''; } })()||SET_GROUPS[0][1][0];
 /* 무거운 칸(인력 명단 · 링크)은 그 탭을 볼 때만 만듦. 안 볼 때는 「칸이 있다」는 표시만 남겨 메뉴에는 그대로 나옴 */
@@ -7609,6 +7678,10 @@ function viewSetupAll(only){
 }
 
 const EXTRA_COLS=['협의 수정 이력','개인정보 수집 동의','강사 제공 동의','카톡방 입장','진행 상태','학교 확인 일시','신청 프로그램(원본)','프로그램 변경 사유','운영 조건 확인','요청사항','학교 미운영일','신청 강사','학교와 주고받은 내용'];
+/* 링크 새로 만들기(대학 관리자 접속 · 희망 강사 선택): 예전 링크가 끊기므로 한 번 더 물음. App.html 의 처리보다 먼저(capture) */
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-regen][data-act="ujmake"],[data-regen][data-act="univlink"]'); if(!b) return;
+  const what=b.dataset.act==='ujmake'?'대학 관리자 접속 링크':'희망 강사 선택 링크';
+  if(!confirm(`${orgShort(b.dataset.o||'')} ${what}를 새로 만들까요?\n예전 링크는 더 이상 열리지 않습니다. 새 링크를 담당자에게 다시 보내야 합니다.`)){ e.stopImmediatePropagation(); e.preventDefault(); } },true);
 /* 기준정보 › 운영 담당자 · 안내 (11.432)
    세 덩어리: 대표 운영 담당자(who) · 문의 안내 문구(bi-사업) · 매뉴얼 · 자료 링크(links). 덩어리마다 저장 단추.
    입력은 S.ui.opsD(고치는 중인 값)에만 담고, 저장을 눌러야 S.ops에 넣어 저장함(자동 저장 안 함).
@@ -15219,6 +15292,8 @@ document.addEventListener('click',async e=>{
     case 'pcapply': { const x=pcApply(); toast(`프로그램 ${x.add}개 추가 · ${x.up}개 바꿈${x.del?` · ${x.del}개 지움`:''}`); break; }
     case 'pcno': S.ui.pcPend=null; S.ui.pcDrop=false; break;
     case 'uaorg': S.ui.uaOrg=el.dataset.v; break;
+    case 'uaadd': S.ui.uaAdd=el.dataset.v; render(); { const f=document.getElementById('acc-name'); if(f) f.focus(); } return;
+    case 'uaaddx': S.ui.uaAdd=''; break;
     case 'ujmake': univJoinCall(el.dataset.o,!!el.dataset.regen).then(m=>{ S.univJoin=m||{}; toast(el.dataset.regen?'새 링크를 만들었습니다. 이전 링크는 열리지 않습니다':'접속 링크를 만들었습니다'); render(); }).catch(e=>toast(e&&e.message||String(e))); return;
     case 'ujall': { const U=ORGS.filter(o=>o!=='미지정'&&o!==MY_ORG); let ch=Promise.resolve(); U.forEach(o=>{ if(!univJoinUrl(o)) ch=ch.then(()=>univJoinCall(o,false)).then(m=>{ S.univJoin=m||{}; }); });
       ch.then(()=>{ const t=univJoinText(); const done=()=>toast('대학별 접속 링크를 복사했습니다'); (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(done).catch(()=>{ prompt('복사해 주세요',t); }); render(); }).catch(e=>toast(e&&e.message||String(e))); return; }
@@ -15659,8 +15734,10 @@ document.addEventListener('change',e=>{
   if(t.id==='adj-why'&&S.ui.adj){ S.ui.adj.why=t.value; return; }
   if(t.id==='aw-kind'){ S.ui.awKind=t.value; S.ui.awDraft=null; render(); return; }
   if(t.dataset&&(t.dataset.otd||t.dataset.oto)){ const c=JSON.parse(JSON.stringify(orgTabsCfg())); c.def=c.def||{}; c.orgs=c.orgs||{};
-    if(t.dataset.otd) c.def[t.dataset.otd]=t.checked; else { const o=t.dataset.oto, k=t.dataset.otk; c.orgs[o]=c.orgs[o]||{}; if(t.value==='') delete c.orgs[o][k]; else c.orgs[o][k]=t.value==='on'; }
-    S.orgTabs=c; toast('타대학 공개 탭을 바꿨습니다'); render(); return; }
+    /* 접속 승인(joinadm)은 운영현황 안으로 들어가 메뉴가 없어짐: 운영현황(board) 설정을 그대로 따라감(서버도 joinadm 값으로 접속 승인 자료를 보내므로 함께 저장) */
+    const mir=(m,k,v)=>{ if(k!=='board') return; if(v===undefined) delete m.joinadm; else m.joinadm=v; };
+    if(t.dataset.otd){ c.def[t.dataset.otd]=t.checked; mir(c.def,t.dataset.otd,t.checked); } else { const o=t.dataset.oto, k=t.dataset.otk; c.orgs[o]=c.orgs[o]||{}; if(t.value===''){ delete c.orgs[o][k]; mir(c.orgs[o],k,undefined); } else { c.orgs[o][k]=t.value==='on'; mir(c.orgs[o],k,t.value==='on'); } }
+    S.orgTabs=c; toast('타대학 공개 메뉴를 바꿨습니다 · 저장 중…'); render(); return; }
   if(t.id==='as-ts'){ S.ui.asTs=t.value; render(); return; }
   if(t.id==='if-sort2'){ const [k,d]=t.value.split('|'); S.ui.isort=k; S.ui.idir=d==='desc'?'desc':'asc'; render(); return; }
   if(t.id==='fborg'){ u.orgs=t.value?[t.value]:[]; u.bprog=''; } else if(t.id==='fbprob') u.probOnly=!!t.value; else if(t.id==='fmorg') u.morgs=t.value?[t.value]:[]; else if(t.id==='fmrg') u.mrg=t.value; else if(t.id==='foprg') u.oprg=t.value; else if(t.id==='fbrg') u.brg=t.value; else if(t.id==='fmst') u.mst=t.value; else if(t.id==='fiflag') u.if={...(u.if||{}),flag:t.value}; else if(t.id==='fkitflag') u.kitF={...(u.kitF||{}),flag:t.value}; else if(t.id==='fbprog') u.bprog=t.value; else if(t.id==='fsort'){ u.bsort=t.value; u.bdir=BSORT_DESC0.includes(t.value)?'desc':'asc'; } else if(t.id==='fregion') u.region=t.value; else if(t.id==='fprob') u.probOnly=t.checked; else if(t.id==='showWait') u.showWait=t.checked; else if(t.id==='onlyApps') u.onlyApps=t.checked; else if(t.id==='allCands') u.allCands=t.checked;
@@ -16043,7 +16120,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.437';
+const APP_VER = '11.438';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;

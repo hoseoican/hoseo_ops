@@ -495,6 +495,8 @@ document.addEventListener('click',async e=>{
     case 'pcapply': { const x=pcApply(); toast(`프로그램 ${x.add}개 추가 · ${x.up}개 바꿈${x.del?` · ${x.del}개 지움`:''}`); break; }
     case 'pcno': S.ui.pcPend=null; S.ui.pcDrop=false; break;
     case 'uaorg': S.ui.uaOrg=el.dataset.v; break;
+    case 'uaadd': S.ui.uaAdd=el.dataset.v; render(); { const f=document.getElementById('acc-name'); if(f) f.focus(); } return;
+    case 'uaaddx': S.ui.uaAdd=''; break;
     case 'ujmake': univJoinCall(el.dataset.o,!!el.dataset.regen).then(m=>{ S.univJoin=m||{}; toast(el.dataset.regen?'새 링크를 만들었습니다. 이전 링크는 열리지 않습니다':'접속 링크를 만들었습니다'); render(); }).catch(e=>toast(e&&e.message||String(e))); return;
     case 'ujall': { const U=ORGS.filter(o=>o!=='미지정'&&o!==MY_ORG); let ch=Promise.resolve(); U.forEach(o=>{ if(!univJoinUrl(o)) ch=ch.then(()=>univJoinCall(o,false)).then(m=>{ S.univJoin=m||{}; }); });
       ch.then(()=>{ const t=univJoinText(); const done=()=>toast('대학별 접속 링크를 복사했습니다'); (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(done).catch(()=>{ prompt('복사해 주세요',t); }); render(); }).catch(e=>toast(e&&e.message||String(e))); return; }
@@ -935,8 +937,10 @@ document.addEventListener('change',e=>{
   if(t.id==='adj-why'&&S.ui.adj){ S.ui.adj.why=t.value; return; }
   if(t.id==='aw-kind'){ S.ui.awKind=t.value; S.ui.awDraft=null; render(); return; }
   if(t.dataset&&(t.dataset.otd||t.dataset.oto)){ const c=JSON.parse(JSON.stringify(orgTabsCfg())); c.def=c.def||{}; c.orgs=c.orgs||{};
-    if(t.dataset.otd) c.def[t.dataset.otd]=t.checked; else { const o=t.dataset.oto, k=t.dataset.otk; c.orgs[o]=c.orgs[o]||{}; if(t.value==='') delete c.orgs[o][k]; else c.orgs[o][k]=t.value==='on'; }
-    S.orgTabs=c; toast('타대학 공개 탭을 바꿨습니다'); render(); return; }
+    /* 접속 승인(joinadm)은 운영현황 안으로 들어가 메뉴가 없어짐: 운영현황(board) 설정을 그대로 따라감(서버도 joinadm 값으로 접속 승인 자료를 보내므로 함께 저장) */
+    const mir=(m,k,v)=>{ if(k!=='board') return; if(v===undefined) delete m.joinadm; else m.joinadm=v; };
+    if(t.dataset.otd){ c.def[t.dataset.otd]=t.checked; mir(c.def,t.dataset.otd,t.checked); } else { const o=t.dataset.oto, k=t.dataset.otk; c.orgs[o]=c.orgs[o]||{}; if(t.value===''){ delete c.orgs[o][k]; mir(c.orgs[o],k,undefined); } else { c.orgs[o][k]=t.value==='on'; mir(c.orgs[o],k,t.value==='on'); } }
+    S.orgTabs=c; toast('타대학 공개 메뉴를 바꿨습니다 · 저장 중…'); render(); return; }
   if(t.id==='as-ts'){ S.ui.asTs=t.value; render(); return; }
   if(t.id==='if-sort2'){ const [k,d]=t.value.split('|'); S.ui.isort=k; S.ui.idir=d==='desc'?'desc':'asc'; render(); return; }
   if(t.id==='fborg'){ u.orgs=t.value?[t.value]:[]; u.bprog=''; } else if(t.id==='fbprob') u.probOnly=!!t.value; else if(t.id==='fmorg') u.morgs=t.value?[t.value]:[]; else if(t.id==='fmrg') u.mrg=t.value; else if(t.id==='foprg') u.oprg=t.value; else if(t.id==='fbrg') u.brg=t.value; else if(t.id==='fmst') u.mst=t.value; else if(t.id==='fiflag') u.if={...(u.if||{}),flag:t.value}; else if(t.id==='fkitflag') u.kitF={...(u.kitF||{}),flag:t.value}; else if(t.id==='fbprog') u.bprog=t.value; else if(t.id==='fsort'){ u.bsort=t.value; u.bdir=BSORT_DESC0.includes(t.value)?'desc':'asc'; } else if(t.id==='fregion') u.region=t.value; else if(t.id==='fprob') u.probOnly=t.checked; else if(t.id==='showWait') u.showWait=t.checked; else if(t.id==='onlyApps') u.onlyApps=t.checked; else if(t.id==='allCands') u.allCands=t.checked;

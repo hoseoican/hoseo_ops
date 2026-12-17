@@ -2608,6 +2608,52 @@ details[open]>summary:not(.btn):not([style*="list-style"])::before{transform:rot
 .ivstep{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--fg);margin-top:2px}
 .ivstep-n{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--sunk);color:var(--fg);font-size:11px}
 @media (max-width:640px){.ivc3-kv,.ivc3-do{grid-template-columns:1fr;gap:2px 0}.ivc3-kv dd{margin-bottom:6px}.ivc3-lk{margin-left:0}}
+/* 11.438 기준정보 › 참여 대학 › 대학별 관리: 링크 · 관리자 계정 · 공개 메뉴 세 칸 */
+.ua-top{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}.ua-top .ua-cards{flex:1;min-width:0}
+.ua-main{display:flex;flex-direction:column}
+.ua-hd{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding-bottom:12px}.ua-hd h3{margin:0}
+.ua-match{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer}
+.ua-match.on{border-color:var(--ok);color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,transparent)}
+.ua-sec{display:grid;grid-template-columns:minmax(170px,220px) minmax(0,1fr);gap:12px 28px;padding:18px 0;border-top:1px solid var(--line)}
+.ua-l h3{margin:0 0 6px;font-size:15px}.ua-l h3 .muted{font-weight:500;font-size:13px}
+.ua-l p{margin:0;font-size:13px;color:var(--muted);line-height:1.55}
+.ua-r{min-width:0;display:flex;flex-direction:column;gap:10px}
+.ua-lk{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--sunk);display:flex;flex-direction:column;gap:6px}
+.ua-lk-h{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap}.ua-lk-h b{font-size:13.5px}.ua-lk-h span{font-size:12.5px;color:var(--muted)}
+.ua-lk-r{display:flex;align-items:center;gap:10px;min-width:0}
+.ua-url{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+.ua-btns{flex:none;display:flex;gap:6px}
+.ua-acc{width:100%}.ua-acc th[scope=row]{font-weight:400;white-space:nowrap}
+.ua-act{white-space:nowrap;text-align:right}.ua-act .lnk{margin-left:10px;font-size:13px}.ua-act .lnk.dz{color:var(--muted)}
+.ua-grp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ua-g{border:1px solid var(--line);border-radius:10px;padding:8px 12px 10px;margin:0;min-width:0}
+.ua-g legend{font-size:12.5px;font-weight:700;color:var(--muted);padding:0 4px}
+.ua-t{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);flex-wrap:wrap}.ua-t:first-of-type{border-top:0}
+.ua-tn{display:flex;align-items:baseline;gap:6px;min-width:0;flex:1}.ua-tn b{font-size:13.5px;white-space:nowrap}.ua-tn small{font-size:12px;color:var(--muted)}
+.ua-dot{width:7px;height:7px;border-radius:50%;background:var(--line);flex:none;align-self:center}.ua-t.on .ua-dot{background:var(--ok)}
+.ua-eff{margin-left:auto;font-size:12px;font-weight:700;color:var(--muted)}.ua-t.on .ua-eff{color:var(--ok)}
+.ua-seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
+.ua-seg label{display:inline-flex;align-items:center;gap:3px;font-size:12.5px;padding:4px 9px;min-height:30px;cursor:pointer;border-left:1px solid var(--line);color:var(--muted);background:var(--surface)}
+.ua-seg label:first-child{border-left:0}.ua-seg label small{font-size:11px}
+.ua-seg input{position:absolute;opacity:0;width:1px;height:1px}
+.ua-seg label.on{background:var(--sunk);color:var(--fg);font-weight:700}
+.ua-seg label:focus-within{outline:2px solid var(--focus);outline-offset:-2px}
+@media (max-width:1100px){.ua-grp{grid-template-columns:1fr}}
+@media (max-width:900px){.ua-sec{grid-template-columns:1fr;gap:8px}}
+@media (max-width:640px){.ua-lk-r{flex-direction:column;align-items:stretch}.ua-btns{flex-wrap:wrap}}
+.ua-hd .ua-h{margin:0;font-size:18px}
+
+.ua-acc tbody th,.ua-acc td{background:var(--surface)}
+.ua-act .lnk{margin-left:8px}
+.ua-acc th[scope=row]{white-space:normal;min-width:140px}.ua-acc th[scope=row] b{font-weight:700}
+.ua-pw{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}.ua-pw input{width:170px}
+.ua-act{display:table-cell}.ua-act .btn+.lnk{margin-left:10px}
+.ua-add{border:1px dashed var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.ua-add-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.ua-card{transition:transform .14s cubic-bezier(.23,1,.32,1),border-color .12s}.ua-card:active{transform:scale(.98)}
+.ua-seg label{transition:background-color .12s,color .12s}
+@media (hover:hover) and (pointer:fine){.ua-seg label:not(.on):hover{color:var(--fg)}}
+@media (prefers-reduced-motion:reduce){.ua-card{transition:border-color .12s}.ua-card:active{transform:none}}
 </style>
 
 <header class="top">
