@@ -1002,7 +1002,7 @@ if(EMBED) document.documentElement.classList.add('embed');
         <div class="fchips" id="rsFilter" style="margin:0"></div>
         <div class="row" style="margin:0;gap:6px"><select id="rsSort" title="정렬"><option value="miss">미구비 먼저</option><option value="name">이름순</option><option value="recent">최근 수정순</option></select><input type="search" id="rsQ" placeholder="이름·학교 찾기" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" style="width:220px"></div>
       </div>
-      <div class="bulkbar"><span id="rsSelInfo"></span><button type="button" class="ghost sm" id="rsAll">보이는 강사 전체 선택</button><button type="button" class="ghost sm" id="rsNone">선택 해제</button><span style="flex:1"></span><button type="button" class="ghost sm" id="rsReg" hidden>선택 강사 등록</button><button type="button" class="ghost sm" id="rsTerm" hidden title="고른 강사의 배치 학교(새 학교 추가·지난 학기 학교 빼기)·프로그램명·첫 출강일을 지금 고른 학기의 운영현황에 맞춥니다">운영현황 반영</button><button type="button" class="ghost sm" id="rsCareer" title="고른 강사의 경력 사항을 「보완 필요」로 표시합니다. 보완 요청 문자에 함께 들어가고, 강사가 제출 링크에서 경력을 고치면 표시가 자동으로 풀립니다">경력 업데이트 요청</button><button type="button" class="ghost sm" id="rsSms">서류 제출·보완 요청</button><button type="button" class="ghost sm" id="rsDrive" title="고른 강사의 서류를 만들어 공유 폴더의 「생성서류 › 강사별」에 저장합니다">공유드라이브에 저장</button><button type="button" class="ghost sm" id="rsPledge" title="고른 강사(주강사 · 보조강사)의 11번 안전관리 서약서 · 12번 강사 서약서만 모아 받습니다. 프로그램명은 운영 목록의 배치 수업으로 채웁니다. 학교로 보내는 서류에는 들어가지 않습니다">센터 보관용 서약서 받기</button><button type="button" class="sm" id="rsZip" title="고른 강사마다 학교별로 0 · 1 · 2 · 3 · 7~10번과 PDF를 담습니다. 11 · 12번 서약서는 들어가지 않습니다">학교 발송용 서류 받기</button><button type="button" class="del sm" id="rsDel">선택 강사 삭제</button></div>
+      <div class="bulkbar"><span id="rsSelInfo"></span><button type="button" class="ghost sm" id="rsAll">보이는 강사 전체 선택</button><button type="button" class="ghost sm" id="rsNone">선택 해제</button><span style="flex:1"></span><button type="button" class="ghost sm" id="rsReg" hidden>선택 강사 등록</button><button type="button" class="ghost sm" id="rsTerm" hidden title="고른 강사의 배치 학교(새 학교 추가·지난 학기 학교 빼기)·프로그램명·첫 출강일을 지금 고른 학기의 운영현황에 맞춥니다">운영현황 반영</button><button type="button" class="ghost sm" id="rsCareer" title="고른 강사의 경력 사항을 「보완 필요」로 표시합니다. 보완 요청 문자에 함께 들어가고, 강사가 제출 링크에서 경력을 고치면 표시가 자동으로 풀립니다">경력 업데이트 요청</button><button type="button" class="ghost sm" id="rsSms">서류 제출·보완 요청</button><button type="button" class="ghost sm" id="rsDrive" title="고른 강사의 서류를 만들어 공유 폴더의 「생성서류 › 강사별」에 저장합니다">공유드라이브에 저장</button><button type="button" class="ghost sm" id="rsPledge" title="고른 강사(주강사 · 보조강사)의 11번 안전관리 서약서 · 12번 강사 서약서만 모아 받습니다. 11번 프로그램명은 「[1권역] 앵커늘봄학교 고도화 운영 프로그램」으로 넣습니다. 학교로 보내는 서류에는 들어가지 않습니다">센터 보관용 서약서 받기</button><button type="button" class="sm" id="rsZip" title="고른 강사마다 학교별로 0 · 1 · 2 · 3 · 7~10번과 PDF를 담습니다. 11 · 12번 서약서는 들어가지 않습니다">학교 발송용 서류 받기</button><button type="button" class="del sm" id="rsDel">선택 강사 삭제</button></div>
       <div class="gview"><table class="stt" id="rsTable"></table></div>
     </div>
   </section>
@@ -1515,7 +1515,7 @@ if(EMBED) document.documentElement.classList.add('embed');
   function sweep(){ var L=document.querySelectorAll('input:not([data-af])'); for(var i=0;i<L.length;i++){ L[i].setAttribute('data-af',''); off(L[i]); } }
   try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
   sweep(); })();
-var APP_VERSION = '2026.12.17-3';
+var APP_VERSION = '2026.12.17-4';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -2571,17 +2571,9 @@ function renderRoster(){
   each('[data-rsreg]', function(b){ b.onclick=function(){ var x=unregList().filter(function(u){ return u.name===b.dataset.rsreg; })[0]; if(!x) return; var t=registerUnreg(x.ops); delete rsSel[x.p.id]; renderAll(); select(t.id); go('info'); toast(x.name+' 강사를 등록했습니다. 인적사항과 제출서류를 넣어 주세요'); }; }, $('rsTable'));
   rsSelInfo();
 }
-/* 센터 보관용 서약서(2026.12.17-2): 고른 강사(주강사 · 보조강사)의 11번 안전관리 서약서 · 12번 강사 서약서만 ZIP 하나로(이름순, 파일 이름은 파일명 규칙 그대로).
-   11번 프로그램명 = 증명서 발급과 같이 운영 목록에서 그 강사가 배치된 수업(주강사 · 보조강사 모두)의 「[분야] 프로그램명」, 없으면 강사 정보의 운영 프로그램명.
-   학교 발송용 서류(rosterZip · 학교별 메일)에는 들어가지 않음. 이름 · 서명이 없으면 빼고, 프로그램명이 없으면 알림 */
-var FIELD_ORD = ['창의과학','문화예술','체육','교과교육','기후환경','학교적응정서','인문사회'];
-function pledgeProgs(p){
-  var nm=(p.name||'').trim(), tel=String(p.phone||'').replace(/\D/g,''), seen={}, L=[];
-  (certPeople()[nm]||[]).forEach(function(it){ var t=String(it.tel||'').replace(/\D/g,''); if(tel && t && t!==tel) return; var r=it.row, k=(r.field?'['+r.field+'] ':'')+(r.program||'').trim(); if(!r.program||seen[k]) return; seen[k]=1; L.push({k:k, f:r.field||''}); });
-  var fi=function(f){ var i=FIELD_ORD.indexOf(f); return i<0?99:i; };
-  L.sort(function(a,b){ return fi(a.f)-fi(b.f) || a.k.localeCompare(b.k,'ko'); });
-  return L.length ? L.map(function(x){ return x.k; }).join(', ') : (p.programs||'').trim();
-}
+/* 센터 보관용 서약서(2026.12.17-4): 고른 강사(주강사 · 보조강사)의 11번 안전관리 서약서 · 12번 강사 서약서만 ZIP 하나로(이름순, 파일 이름은 파일명 규칙 그대로).
+   11번 프로그램명은 모든 강사 같은 문구(PLEDGE_PROG). 학교 발송용 서류(rosterZip · 학교별 메일)에는 들어가지 않음. 이름 · 서명이 없으면 빼고 알림 */
+var PLEDGE_PROG = '[1권역] 앵커늘봄학교 고도화 운영 프로그램';
 async function pledgeZip(){
   var sel=rsSelected(); if(!sel.length) return;
   var mains=sel.slice().sort(function(a,b){ return (a.name||'').trim().localeCompare((b.name||'').trim(),'ko'); }), subN=0;
@@ -2592,8 +2584,7 @@ async function pledgeZip(){
       var p=mains[i], nm=(p.name||'').trim(); btn.textContent='만드는 중… '+(i+1)+'/'+mains.length;
       await syEnsureSoft(p); await shrinkStoredImgs(p);
       if(!nm||!(p.imgs.sign&&p.imgs.sign.data)){ skip.push(nm||'(이름 없음)'); continue; }
-      var S0=fillSrc(p); S0.d.programs=pledgeProgs(p);
-      if(!S0.d.programs) warns.push(nm+': 배치된 프로그램을 찾지 못해 11번 프로그램명이 비어 있습니다');
+      var S0=fillSrc(p); S0.d.programs=PLEDGE_PROG;
       for(const f of F){
         var tpl=b64(TEMPLATES[f.file]), r=f.hwpx ? await Forms.fillHwpx(S0.env, f, tpl, S0.d, '', S0.imgs, settings) : Forms.fillHwp(S0.env, f, tpl, S0.d, '', S0.imgs, settings);
         r.warn.forEach(function(w){ var t=nm+': '+w; if(warns.indexOf(t)<0) warns.push(t); });
