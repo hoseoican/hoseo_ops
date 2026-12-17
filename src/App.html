@@ -366,7 +366,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.439';
+const APP_VER = '11.440';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -945,6 +945,8 @@ if (MODE === 'admin') window.opsDocsSent = (biz, map) => { try { S.docsSent = { 
 } catch (e) {} };
 if (MODE === 'admin') window.opsSchoolContacts = () => { try { const o = {}; Object.entries(S.contacts || {}).forEach(([k, c]) => { o[k] = { name: c.name || '', phone: c.phone || '', mobile: c.mobile || '', email: c.email || '' }; }); return o; } catch (e) { return {}; } };
 if (MODE === 'admin') window.opsBizGo = b => bizGo(b); /* 9번 강사서류에서 사업을 바꿀 때 */
+/* 강사서류 화면에는 위쪽 사업 · 시기 머리가 없으므로, 사업을 고를 수 있는 관리자(총괄)면 강사서류 안의 사업 띠를 보여 줌 */
+if (MODE === 'admin') window.opsBizCanPick = () => !!(S && S.isMaster !== false && typeof bizListC === 'function' && bizListC().length > 1);
 const docsBizNotify = () => setTimeout(() => { try { const f = document.getElementById('docsFrame'); if (f && f.contentWindow && f.contentWindow.bizFromTop) f.contentWindow.bizFromTop(); } catch (e) {} }, 0);
 if (MODE === 'admin') window.opsInstructors = () => S && S.instructors ? S.instructors.map(x => ({ id: x.id, name: x.name || '', phone: x.phone || '', email: x.email || '', region: x.region || '', asst: !!x.asstOnly, cv: x.cv || null })) : null;
 /* 9번 강사서류: 면접 대기 등록 때 받은 증명사진(강사 기록 t.cv.photoId) */
@@ -955,7 +957,7 @@ if (MODE === 'admin') bizGo = function (b) {
   const go = () => {
     if (saving || dirtyPayload()) { if (++n > 40) { toast('저장이 끝나지 않아 사업을 바꾸지 못했습니다'); render(); return; } flush(); setTimeout(go, 500); return; }
     setSave('사업 바꾸는 중…');
-    run('adminSetBiz', ADMIN_KEY, b).then(d => { const keep = S.ui; aUse(d, true); docsBizNotify(); S.ui = { ...keep, view: 'board', scope: '', st: '', q: '', cf: {}, cfOrgBT: false, cfOrgMT: false, sel: '', mDrawer: '', drawer: '', asOpen: false, afAsk: false, spAsk: false, pending: null, spubAsk: false, sdelAsk: false }; setSave('불러옴 · ' + now()); render(); toast(`${bizName()} 관리로 바꿨습니다`); })
+    run('adminSetBiz', ADMIN_KEY, b).then(d => { const keep = S.ui; aUse(d, true); docsBizNotify(); S.ui = { ...keep, view: keep.view === 'docs' ? 'docs' : 'board', scope: '', st: '', q: '', cf: {}, cfOrgBT: false, cfOrgMT: false, sel: '', mDrawer: '', drawer: '', asOpen: false, afAsk: false, spAsk: false, pending: null, spubAsk: false, sdelAsk: false }; setSave('불러옴 · ' + now()); render(); toast(`${bizName()} 관리로 바꿨습니다`); })
       .catch(e => { setSave('사업을 바꾸지 못했습니다', true); toast(errMsg(e)); render(); });
   };
   go();
