@@ -287,8 +287,8 @@ function showUnivLogin(g, UJ, after) {
         if (v('#uj-chat') && !/^https?:\/\//.test(v('#uj-chat'))) { msg.textContent = '오픈채팅 링크는 https 주소로 넣어 주세요.'; return; }
       }
       btn.disabled = true; btn.textContent = '확인 중…';
-      const p = mode === 'reg' ? run('univRegister', ADMIN_LINK, UJ, { name: v('#uj-name'), pos: v('#uj-pos'), phone: v('#uj-phone'), email: v('#uj-email'), chat: v('#uj-chat'), pw: q('#uj-pw').value })
-        : run('adminLoginLoad', ADMIN_LINK, q('#uj-pw').value, 'anchor', v('#uj-name'));
+      const p = mode === 'reg' ? run('univRegister', ADMIN_LINK, UJ, { name: v('#uj-name'), pos: v('#uj-pos'), phone: v('#uj-phone'), email: v('#uj-email'), chat: v('#uj-chat'), pw: q('#uj-pw').value }, LOAD_OPT)
+        : run('adminLoginLoad', ADMIN_LINK, q('#uj-pw').value, 'anchor', v('#uj-name'), LOAD_OPT);
       p.then(ok).catch(e => { btn.disabled = false; btn.textContent = mode === 'reg' ? '등록하고 들어가기' : '들어가기'; msg.textContent = errMsg(e); });
     });
   };
@@ -330,7 +330,7 @@ function showAdminLogin(pwSet, after, bizL) {
       btn.disabled = true; btn.textContent = '확인 중…';
       const nm = (box.querySelector('#adm-name') || {}).value || '';
       /* 로그인과 자료 불러오기를 한 번에 (서버가 예전 버전이면 따로) */
-      run('adminLoginLoad', ADMIN_LINK, pw.value, master ? '' : who, nm).catch(e => /알 수 없는 요청/.test(errMsg(e)) ? run('adminLogin', ADMIN_LINK, pw.value, master ? '' : who, nm) : Promise.reject(e)).then(r => {
+      run('adminLoginLoad', ADMIN_LINK, pw.value, master ? '' : who, nm, LOAD_OPT).catch(e => /알 수 없는 요청/.test(errMsg(e)) ? run('adminLogin', ADMIN_LINK, pw.value, master ? '' : who, nm) : Promise.reject(e)).then(r => {
         ADMIN_KEY = r.key; ADM_PRELOAD = r.data || null; try { sessionStorage.setItem(ADM_SS, r.key); localStorage.setItem('anc_admwho', master ? '' : who); if (!master && nm) localStorage.setItem('anc_admname_' + who, nm); } catch (e) {}
         if (r.mustPw) { pwChangeForm(box, pw.value, true, () => { box.remove(); if (after) after(); }); return; }
         box.remove(); if (after) after();
@@ -367,7 +367,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.442';
+const APP_VER = '11.443';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -446,6 +446,25 @@ function bizMemPut(d) { if (d && d.rows && d.biz) BIZ_MEM[d.biz] = d; }
 function admCachePut(d) { bizMemPut(d); try { sessionStorage.setItem(ADM_CACHE, JSON.stringify(d)); } catch (e) { try { sessionStorage.removeItem(ADM_CACHE); } catch (_) {} } }
 function admCacheGet() { try { return JSON.parse(sessionStorage.getItem(ADM_CACHE) || 'null'); } catch (e) { return null; } }
 let ADM_PRELOAD = null;   /* 로그인과 함께 받은 자료 */
+/* 다른 사업 배치(겹침 점검용) 나중에 받기(11.443 · 서버 2026.12.17-6부터).
+   다른 사업의 연도 파일을 하나씩 여는 일이라 느림 → 로그인 · 새로 열기 · 사업/시기 바꾸기 요청에 LOAD_OPT 를 붙이면 서버가 저장해 둔 값만 먼저 보내고(d.xbLater),
+   화면을 그린 뒤 xbLater 가 새 값을 따로 받아 끼움. 받은 목록의 지문(xh)으로 자료 지문 뒤 조각을 바꿔 다음 자동 새로고침이 「그대로」로 끝나게 함.
+   실패하거나 그 사이 사업을 바꾸면 버림(1분 뒤 자동 새로고침이 전체를 다시 받음). 예전 서버는 LOAD_OPT 를 모르고 xbLater 도 보내지 않으므로 예전처럼 동작 */
+const LOAD_OPT = { xb: 1 };
+let XB_SEQ = 0;
+function xbLater(d, sess) {
+  if (!d || !d.xbLater || !ADMIN_KEY) return;
+  const seq = ++XB_SEQ, key = ADMIN_KEY, base = String(d.h || '').split('.')[0];
+  run('adminExtBusy', key).then(r => {
+    if (seq !== XB_SEQ || key !== ADMIN_KEY || !S || BIZ_WAIT || !r || r.biz !== S.biz || d.biz !== S.biz) return;
+    if (String(S.ui.loadH || '').split('.')[0] !== base) return;   /* 그 사이 자동 새로고침이 전체를 새로 받음 */
+    const list = r.extBusy || [], changed = JSON.stringify(S.extBusy || []) !== JSON.stringify(list);
+    d.extBusy = list; delete d.xbLater; if (r.xh) { d.h = base + '.' + r.xh; S.ui.loadH = d.h; }
+    S.extBusy = list;
+    if (sess) admCachePut(d);
+    if (changed && !(typing() || S.ui.drawer || S.ui.pending || S.ui.idbPending)) { const fk = formKeep(); render(); formRestore(fk); }
+  }).catch(() => {});
+}
 function adminBoot() {
   /* 새로 열면 항상: 공개 중인 시기 · 학교 · 목록 업로드 화면 */
   const startView = () => (new URLSearchParams(location.search).get('v') === 'docs' && !S.adminOrg) ? 'docs' : 'board';
@@ -455,7 +474,7 @@ function adminBoot() {
     render(); setSave('불러옴 · ' + now());
     showMissing(d.missing); admCachePut(d); loadWarnShow(d);
     if (first) { toast('처음 실행입니다. 기본 설정을 저장했습니다. [교육청 목록 업로드]와 기준정보의 [강사 DB 업로드]로 시작하세요'); adminPersist(); }
-    tick();
+    tick(); xbLater(d, true);
   };
   const tick = () => {
     if (ADM_TIMER) clearInterval(ADM_TIMER);
@@ -472,12 +491,12 @@ function adminBoot() {
     if (old) { try { aUse(old, false); S.ui.view = startView(); S.ui.scope = ''; render(); setSave('지난 내용 표시 · 최신 내용 불러오는 중…'); showMissing(old.missing); shown = true; } catch (e) { shown = false; } }
     /* 최신 자료를 못 받으면 15초 · 45초 · 2분 뒤 다시 시도(지난 자료는 그대로 보임). 이유는 상태 글자에 마우스를 올리면 */
     let tries = 0;
-    const load = () => run('adminLoad', ADMIN_KEY, true).then(d => {
+    const load = () => run('adminLoad', ADMIN_KEY, true, '', LOAD_OPT).then(d => {
       if (!shown) { use(d); return; }
       const keep = saving || dirtyPayload() || typing() || S.ui.drawer;
       if (keep) { admCachePut(d); tick(); setSave('지난 내용 표시 중 · 곧 최신 내용으로 바뀝니다'); return; }
       /* 지난 자료를 보는 동안 옮겨 간 메뉴·하위 탭·필터를 그대로 두고 자료만 바꿈 */
-      { const fk = formKeep(); aUse(d, true); S.ui.loadH = d.h || ''; render(); formRestore(fk); } setSave('불러옴 · ' + now()); showMissing(d.missing); admCachePut(d); loadWarnShow(d); tick();
+      { const fk = formKeep(); aUse(d, true); S.ui.loadH = d.h || ''; render(); formRestore(fk); } setSave('불러옴 · ' + now()); showMissing(d.missing); admCachePut(d); loadWarnShow(d); tick(); xbLater(d, true);
     }).catch(e => {
       if (/만료/.test(errMsg(e))) { try { sessionStorage.removeItem(ADM_SS); sessionStorage.removeItem(ADM_CACHE); } catch (_) {} ADMIN_KEY = ''; S = null; if (typeof sideNavOff === 'function') sideNavOff(); document.getElementById('app').innerHTML = ''; adminAskLogin(adminBoot); return; }
       if (shown) { const w = [15, 45, 120][tries++]; if (w == null) { setSave('최신 내용을 불러오지 못했습니다 · 새로 고침해 주세요', true, errMsg(e)); toast(errMsg(e)); tick(); return; }
@@ -971,7 +990,7 @@ if (MODE === 'admin') bizGo = function (b) {
     bizWaitSet(b);
     if (old) { try { const keep = S.ui; aUse(old, true); S.ui = bizUiReset(keep); render(); setSave('지난 내용 · 최신 내용 불러오는 중…'); } catch (e) { S = prev; } }
     else setSave('사업 바꾸는 중…');
-    run('adminSetBiz', ADMIN_KEY, b).then(d => { const keep = S.ui; aUse(d, true); bizWaitSet(''); admCachePut(d); docsBizNotify(); S.ui = old ? keep : bizUiReset(keep); setSave('불러옴 · ' + now()); render(); toast(`${bizName()} 관리로 바꿨습니다`); })
+    run('adminSetBiz', ADMIN_KEY, b, LOAD_OPT).then(d => { const keep = S.ui; aUse(d, true); bizWaitSet(''); bizMemPut(d); docsBizNotify(); S.ui = old ? keep : bizUiReset(keep); S.ui.loadH = d.h || ''; setSave('불러옴 · ' + now()); render(); toast(`${bizName()} 관리로 바꿨습니다`); xbLater(d); })
       .catch(e => { bizWaitSet(''); if (old) { S = prev; } setSave('사업을 바꾸지 못했습니다', true); toast(errMsg(e)); render(); });
   };
   go();
@@ -1001,7 +1020,7 @@ if (MODE === 'admin') seasonGo = function (k, after) {
   const go = () => {
     if (saving || dirtyPayload()) { if (++n > 40) { toast('저장이 끝나지 않아 시기를 바꾸지 못했습니다. 잠시 뒤 다시 골라 주세요'); render(); return; } flush(); setTimeout(go, 500); return; }
     setSave('시기 바꾸는 중…');
-    run('adminSetSeason', ADMIN_KEY, k).then(d => { const keep = S.ui; aUse(d, true); S.ui = { ...keep, st: '', q: '', cf: {}, cfOrgBT: false, cfOrgMT: false, sel: '', mDrawer: '', drawer: '', asOpen: false, afAsk: false, spAsk: false, pending: null, spubAsk: false, sdelAsk: false }; setSave('불러옴 · ' + now()); render(); toast(`${season().name} 운영 관리로 바꿨습니다`); if (after) after(); })
+    run('adminSetSeason', ADMIN_KEY, k, LOAD_OPT).then(d => { const keep = S.ui; aUse(d, true); bizMemPut(d); S.ui = { ...keep, st: '', q: '', cf: {}, cfOrgBT: false, cfOrgMT: false, sel: '', mDrawer: '', drawer: '', asOpen: false, afAsk: false, spAsk: false, pending: null, spubAsk: false, sdelAsk: false, loadH: d.h || '' }; setSave('불러옴 · ' + now()); render(); toast(`${season().name} 운영 관리로 바꿨습니다`); if (after) after(); xbLater(d); })
       .catch(e => { setSave('시기를 바꾸지 못했습니다', true); toast(errMsg(e)); render(); });
   };
   go();

@@ -2670,12 +2670,26 @@ body.biz-wait #app{cursor:progress}
 .rt-dot{width:8px;height:8px;border-radius:50%;background:#2f8a4a;flex:none}.rt-dot.slow{background:#b7791f}.rt-dot.bad{background:var(--crit)}
 .rt-pan{width:min(380px,calc(100vw - 32px));padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 10px 30px rgba(40,20,20,.16)}
 .rt-hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.rt-hd h2{margin:0;font-size:14px}
-.rt-tw{max-height:min(50vh,360px);overflow:auto;margin-top:8px;overscroll-behavior:contain}
+.rt-tw{max-height:min(60vh,460px);overflow:auto;margin-top:8px;overscroll-behavior:contain}
 .rt-t{width:100%;border-collapse:collapse;font-size:12.5px}.rt-t th{background:none;position:static}.rt-t th,.rt-t td{padding:5px 0 5px 8px;text-align:right;border-bottom:1px solid var(--sunk);white-space:nowrap}
 .rt-t thead th{font-weight:600;color:var(--muted);border-bottom-color:var(--line)}.rt-t th:first-child{text-align:left;padding-left:0;font-weight:400;white-space:normal}.rt-t thead th:first-child{font-weight:600}
 .rt-slow{color:var(--crit);font-weight:700}.rt-bad{font-size:11.5px;color:var(--crit);font-weight:700}
 .rt-ft{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap}.rt-bt{display:inline-flex;gap:6px}
-@media (prefers-reduced-motion:reduce){.rt-pill{transition:none}.rt-pill:active{transform:none}}
+/* 11.443 단계별 시간: 요청 이름을 누르면 그 아래에 오래 걸린 단계부터 */
+.rt-x{display:inline-flex;align-items:center;gap:4px;min-height:24px;padding:0;border:0;border-radius:4px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.rt-x .ic{width:12px;height:12px;color:var(--muted)}.rt-x[aria-expanded=true] .ic{transform:rotate(180deg)}
+.rt-x:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.rt-x{transition:transform .12s cubic-bezier(.23,1,.32,1)}.rt-x:active{transform:scale(.98)}
+.rt-t tr.rt-on th,.rt-t tr.rt-on td{border-bottom-color:transparent}
+.rt-t tr.rt-sr td{padding:0 0 8px;text-align:left;white-space:normal}
+.rt-st{list-style:none;margin:0;padding:8px 10px;border-radius:8px;background:var(--bg);display:grid;gap:5px}
+.rt-st li{display:grid;grid-template-columns:minmax(0,1fr) 64px 52px;align-items:center;gap:8px;font-size:12px}
+.rt-sn{overflow-wrap:anywhere}.rt-sv{text-align:right}
+.rt-sb{height:6px;border-radius:3px;background:var(--sunk);overflow:hidden}.rt-sb i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+.rt-st li.dim .rt-sn{color:var(--muted)}.rt-st li.dim .rt-sb i{background:#a89c9c}
+@media (hover:hover) and (pointer:fine){.rt-x:hover{color:var(--accent-ink)}}
+@media (pointer:coarse){.rt-x{min-height:36px}}
+@media (prefers-reduced-motion:reduce){.rt-pill,.rt-x{transition:none}.rt-pill:active,.rt-x:active{transform:none}}
 @media print{.rt-box{display:none}}
 </style>
 
@@ -2711,9 +2725,10 @@ body.docs-on{overflow:hidden}
 (function(){
   var API = window.OPS_API || '';
   try { var t=new URLSearchParams(location.search).get('api'); if(t && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API=t; } catch(e){}
-  /* 응답 시간 기록(11.442): 요청마다 전체 시간 · 서버 처리 시간(j.ms)을 최근 30건만 모아 두고 알림(opsrpc). 화면 표시는 parts/076 */
+  /* 응답 시간 기록(11.442): 요청마다 전체 시간 · 서버 처리 시간(j.ms) · 단계별 시간(11.443)을 최근 30건만 모아 두고 알림(opsrpc). 화면 표시는 parts/076 */
   window.__rpcLog = [];
-  function rpcRec(fn, t0, j){ try{ var L=window.__rpcLog; L.unshift({ fn: fn, t: Date.now()-t0, ms: (j && typeof j.ms==='number') ? j.ms : null, ok: !!(j && j.ok), at: Date.now() }); if(L.length>30) L.length=30; window.dispatchEvent(new Event('opsrpc')); }catch(e){} }
+  function rpcRec(fn, t0, j){ try{ var L=window.__rpcLog, r=j && j.r, st=(r && (r.loadMs || (r.data && r.data.loadMs))) || null;   /* st: 서버가 단계별로 잰 시간(로그인 · 불러오기 · 사업/시기 바꾸기) */
+    L.unshift({ fn: fn, t: Date.now()-t0, ms: (j && typeof j.ms==='number') ? j.ms : null, ok: !!(j && j.ok), at: Date.now(), st: (st && typeof st==='object') ? st : null }); if(L.length>30) L.length=30; window.dispatchEvent(new Event('opsrpc')); }catch(e){} }
   function rpc(fn, args){
     if(typeof window.__opsLocal==='function') return window.__opsLocal(fn, args);
     if(!API) return Promise.reject(new Error('운영 관리 서버 주소가 설정되지 않았습니다 (config.js 의 OPS_API).'));
@@ -4141,7 +4156,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.442';
+const LIB_VER = '11.443';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -4287,42 +4302,64 @@ function a11yFix0(){ const A=document.getElementById('app'); if(!A) return;
   A.querySelectorAll('tr[data-act]:not([tabindex]),td[data-act]:not([tabindex]),div[data-act]:not([tabindex]),span[data-act]:not([tabindex]),li[data-act]:not([tabindex])').forEach(e=>{ if(!e.closest('button,a')) e.tabIndex=0; }); }
 document.addEventListener('keydown',e=>{ const t=e.target; if(!t||!t.dataset||!t.dataset.act||(e.key!=='Enter'&&e.key!==' ')||e.isComposing) return;
   if(/^(BUTTON|A|INPUT|SELECT|TEXTAREA|LABEL|SUMMARY)$/.test(t.tagName)) return; e.preventDefault(); t.click(); });
-/* 응답 시간 보기 (11.442)
+/* 응답 시간 보기 (11.442 · 단계별 시간 11.443)
    관리자 계정 메뉴 「응답 시간 보기」를 켠 사람에게만 왼쪽 아래 작은 카드로 마지막 서버 요청 시간을 보여 줌.
    실행 = 서버(앱스 스크립트)가 일한 시간(응답의 ms), 회선 = 전체 − 실행(구글 쪽 대기 · 인터넷).
-   누르면 최근 10건 표 · 평균 · 복사. 기록은 shim 의 window.__rpcLog(최근 30건). 켜짐 여부는 이 브라우저(localStorage anc_rt) */
+   누르면 최근 10건 표 · 평균 · 복사. 기록은 shim 의 window.__rpcLog(최근 30건). 켜짐 여부는 이 브라우저(localStorage anc_rt).
+   서버가 단계별 시간(loadMs)을 함께 보내는 요청(로그인 · 불러오기 · 사업/시기 바꾸기)은 요청 이름을 누르면 오래 걸린 단계부터 펼쳐 보임 */
 const RT_KEY = 'anc_rt';
 const RT_SLOW = 3000;
 const RT_NAMES = { adminLoad:'불러오기', adminLoginLoad:'로그인', adminLogin:'로그인', adminGate:'접속 확인', adminSetBiz:'사업 바꾸기', adminSetSeason:'시기 바꾸기', adminSave:'저장', adminLogout:'로그아웃',
   adminIvLoad:'강사 면접 불러오기', adminIvPut:'면접 저장', adminIvPatch:'면접 저장', adminIvSlot:'면접 시간', adminIvOther:'타대학 면접', adminIvPhoto:'증명사진', adminStatsLoad:'운영 통계', adminStatsPut:'통계 저장', adminAllBiz:'모든 사업 자료',
   adminAccounts:'관리자 계정', adminReqList:'개선 요청', adminReqNew:'개선 요청 보내기', adminInq:'문의 · 요청', adminKitLoad:'교구재', adminKitPut:'교구재 저장', adminMwLoad:'민원 대장', adminMwPut:'민원 저장', adminTrxLoad:'외부 연수',
-  adminPlanSave:'계획안 저장', adminDevPut:'프로그램 개발 저장', adminUnivJoin:'대학 링크', adminUnivLink:'희망 강사 링크', adminSheetRead:'운영 시트 읽기', adminSheetWrite:'운영 시트 쓰기', adminExportToSheet:'시트로 내보내기', adminBizIntroList:'사업 소개', adminBizIntroSet:'사업 소개 저장' };
+  adminPlanSave:'계획안 저장', adminDevPut:'프로그램 개발 저장', adminUnivJoin:'대학 링크', adminUnivLink:'희망 강사 링크', adminSheetRead:'운영 시트 읽기', adminSheetWrite:'운영 시트 쓰기', adminExportToSheet:'시트로 내보내기', adminBizIntroList:'사업 소개', adminBizIntroSet:'사업 소개 저장', adminExtBusy:'다른 사업 배치' };
 const rtOn = () => { try { return localStorage.getItem(RT_KEY) === '1'; } catch (e) { return false; } };
 const rtName = fn => RT_NAMES[fn] || '그 밖의 요청';
 const rtSec = v => v == null ? '-' : (v / 1000).toFixed(2) + '초';
-const RT = { open: false };
+const RT = { open: false, exp: '' };   /* exp: 단계를 펼친 요청 */
+const RT_MIN = 50;
+/* 서버 단계 이름 가운데 풀어 써야 알 수 있는 것 */
+const RT_STEP = { '지문': '변경 확인 준비' };
+const rtKey = x => String(x.at) + x.fn;
+/* 단계별 시간: 오래 걸린 순서. 실행 시간에서 단계 합을 뺀 나머지(접속 확인 · 기록 남기기 · 보내기 준비)는 「나머지 처리」로 같은 순서에 넣고,
+   0.05초 미만 단계는 맨 아래 「그 밖 n단계」로 묶음 */
+function rtSteps(x) {
+  const E = Object.entries(x.st || {}).filter(e => typeof e[1] === 'number' && e[1] >= 0), sum = E.reduce((n, e) => n + e[1], 0);
+  const L = E.filter(e => e[1] >= RT_MIN).map(e => ({ n: RT_STEP[e[0]] || e[0], v: e[1] })), small = E.filter(e => e[1] < RT_MIN);
+  if (x.ms != null && x.ms - sum >= RT_MIN) L.push({ n: '나머지 처리', v: x.ms - sum, dim: true });
+  L.sort((a, b) => b.v - a.v);
+  if (small.length) L.push({ n: `그 밖 ${small.length}단계`, v: small.reduce((n, e) => n + e[1], 0), dim: true });
+  return L;
+}
+function rtStepList(x) { const L = rtSteps(x), mx = Math.max(1, ...L.map(s => s.v));
+  return `<ul class="rt-st" aria-label="${esc(rtName(x.fn))} 단계별 실행 시간">${L.map(s => `<li class="${s.dim ? 'dim' : ''}"><span class="rt-sn">${esc(s.n)}</span><span class="rt-sb" aria-hidden="true"><i style="width:${Math.max(2, Math.round(s.v / mx * 100))}%"></i></span><span class="rt-sv">${rtSec(s.v)}</span></li>`).join('')}</ul>`; }
 function rtLog() { return (window.__rpcLog || []).slice(0, 10); }
-function rtRow(x) { const net = x.ms == null ? null : Math.max(0, x.t - x.ms);
-  return `<tr><th scope="row" title="${esc(x.fn)}">${esc(rtName(x.fn))}${x.ok ? '' : ' <span class="rt-bad">실패</span>'}</th><td>${rtSec(x.ms)}</td><td>${rtSec(net)}</td><td class="${x.t >= RT_SLOW ? 'rt-slow' : ''}">${rtSec(x.t)}</td></tr>`; }
+function rtRow(x) { const net = x.ms == null ? null : Math.max(0, x.t - x.ms), has = !!(x.st && Object.keys(x.st).length), k = rtKey(x), open = has && RT.exp === k;
+  const nm = esc(rtName(x.fn)) + (x.ok ? '' : ' <span class="rt-bad">실패</span>');
+  return `<tr class="${open ? 'rt-on' : ''}"><th scope="row" title="${esc(x.fn)}">${has ? `<button type="button" class="rt-x" data-rt="exp" data-k="${esc(k)}" aria-expanded="${open}">${nm}${ico('chev')}<span class="sr-only"> 단계별 시간</span></button>` : nm}</th><td>${rtSec(x.ms)}</td><td>${rtSec(net)}</td><td class="${x.t >= RT_SLOW ? 'rt-slow' : ''}">${rtSec(x.t)}</td></tr>${open ? `<tr class="rt-sr"><td colspan="4">${rtStepList(x)}</td></tr>` : ''}`; }
 function rtAvg(L) { const M = L.filter(x => x.ms != null); if (!M.length) return ''; const a = M.reduce((s, x) => s + x.ms, 0) / M.length, b = M.reduce((s, x) => s + Math.max(0, x.t - x.ms), 0) / M.length; return `평균 실행 ${rtSec(a)} · 회선 ${rtSec(b)}`; }
 function rtPaint() {
   let el = document.getElementById('rtBox');
   if (!(document.body.dataset.mode === 'admin' && rtOn())) { if (el) el.remove(); return; }
   if (!el) { el = document.createElement('div'); el.id = 'rtBox'; el.className = 'rt-box'; document.body.appendChild(el); }
   const L = rtLog(), x = L[0];
+  /* 다른 요청이 끝나 다시 그릴 때 누르던 단추의 포커스를 잃지 않게 */
+  const af = document.activeElement, fk = af && el.contains(af) && af.dataset ? [af.dataset.rt || '', af.dataset.k || ''] : null;
+  const refocus = () => { if (!fk) return; const t = [...el.querySelectorAll('[data-rt]')].find(b => b.dataset.rt === fk[0] && (b.dataset.k || '') === fk[1]); if (t) t.focus(); };
   if (!RT.open) {
     const net = x && x.ms != null ? Math.max(0, x.t - x.ms) : null;
     el.innerHTML = `<button type="button" class="rt-pill" data-rt="open" aria-expanded="false" aria-label="응답 시간 자세히 보기">${x
       ? `<span class="rt-dot ${x.ok ? (x.t >= RT_SLOW ? 'slow' : '') : 'bad'}" aria-hidden="true"></span><span><span class="rt-k">실행</span> <b>${rtSec(x.ms)}</b></span><span><span class="rt-k">회선</span> <b>${rtSec(net)}</b></span><span class="rt-fn">${esc(rtName(x.fn))} · ${rtSec(x.t)}</span>`
       : '<span class="rt-k">아직 서버 요청이 없습니다</span>'}</button>`;
-    return;
+    refocus(); return;
   }
   el.innerHTML = `<section class="rt-pan" role="region" aria-labelledby="rtH"><div class="rt-hd"><h2 id="rtH">응답 시간</h2><span class="rt-k">실행 = 서버 처리 · 회선 = 구글 · 인터넷</span></div>
     ${L.length ? `<div class="rt-tw"><table class="rt-t noenh"><thead><tr><th scope="col">요청</th><th scope="col">실행</th><th scope="col">회선</th><th scope="col">전체</th></tr></thead><tbody>${L.map(rtRow).join('')}</tbody></table></div>` : '<p class="rt-k">아직 서버 요청이 없습니다.</p>'}
     <div class="rt-ft"><span class="rt-k">${rtAvg(L)}</span><span class="rt-bt"><button type="button" class="btn sm" data-rt="copy" ${L.length ? '' : 'disabled'}>복사</button><button type="button" class="btn sm" data-rt="close">닫기</button></span></div></section>`;
+  refocus();
 }
-function rtCopy() { const L = window.__rpcLog || [];
-  const t = ['요청\t실행(초)\t회선(초)\t전체(초)\t시각'].concat(L.map(x => [rtName(x.fn) + (RT_NAMES[x.fn] ? '' : ' ' + x.fn) + (x.ok ? '' : ' (실패)'), x.ms == null ? '' : (x.ms / 1000).toFixed(2), x.ms == null ? '' : (Math.max(0, x.t - x.ms) / 1000).toFixed(2), (x.t / 1000).toFixed(2), new Date(x.at).toLocaleTimeString('ko-KR')].join('\t'))).join('\n');
+function rtCopy() { const L = window.__rpcLog || [], f = v => (v / 1000).toFixed(2);
+  const t = ['요청\t실행(초)\t회선(초)\t전체(초)\t시각\t단계별 실행(초)'].concat(L.map(x => [rtName(x.fn) + (RT_NAMES[x.fn] ? '' : ' ' + x.fn) + (x.ok ? '' : ' (실패)'), x.ms == null ? '' : f(x.ms), x.ms == null ? '' : f(Math.max(0, x.t - x.ms)), f(x.t), new Date(x.at).toLocaleTimeString('ko-KR'), x.st ? rtSteps(x).map(s => s.n + ' ' + f(s.v)).join(' · ') : ''].join('\t'))).join('\n');
   const ok = () => toast('응답 시간 기록 ' + L.length + '건을 복사했습니다');
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, () => toast('복사하지 못했습니다'));
   else toast('이 브라우저는 복사를 지원하지 않습니다'); }
@@ -4331,6 +4368,7 @@ window.addEventListener('opsrpc', () => { if (rtOn()) rtPaint(); });
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-rt]'); if (!b) return; const a = b.dataset.rt;
   if (a === 'open') { RT.open = true; rtPaint(); const c = document.querySelector('#rtBox [data-rt="close"]'); if (c) c.focus(); }
   else if (a === 'close') { RT.open = false; rtPaint(); const o = document.querySelector('#rtBox [data-rt="open"]'); if (o) o.focus(); }
+  else if (a === 'exp') { RT.exp = RT.exp === b.dataset.k ? '' : b.dataset.k; rtPaint(); }
   else if (a === 'copy') rtCopy(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && RT.open && document.getElementById('rtBox') && document.getElementById('rtBox').contains(document.activeElement)) { RT.open = false; rtPaint(); const o = document.querySelector('#rtBox [data-rt="open"]'); if (o) o.focus(); } });
 /* ===== 새 버전 안내 (11.389) =====
@@ -16111,8 +16149,8 @@ function showUnivLogin(g, UJ, after) {
         if (v('#uj-chat') && !/^https?:\/\//.test(v('#uj-chat'))) { msg.textContent = '오픈채팅 링크는 https 주소로 넣어 주세요.'; return; }
       }
       btn.disabled = true; btn.textContent = '확인 중…';
-      const p = mode === 'reg' ? run('univRegister', ADMIN_LINK, UJ, { name: v('#uj-name'), pos: v('#uj-pos'), phone: v('#uj-phone'), email: v('#uj-email'), chat: v('#uj-chat'), pw: q('#uj-pw').value })
-        : run('adminLoginLoad', ADMIN_LINK, q('#uj-pw').value, 'anchor', v('#uj-name'));
+      const p = mode === 'reg' ? run('univRegister', ADMIN_LINK, UJ, { name: v('#uj-name'), pos: v('#uj-pos'), phone: v('#uj-phone'), email: v('#uj-email'), chat: v('#uj-chat'), pw: q('#uj-pw').value }, LOAD_OPT)
+        : run('adminLoginLoad', ADMIN_LINK, q('#uj-pw').value, 'anchor', v('#uj-name'), LOAD_OPT);
       p.then(ok).catch(e => { btn.disabled = false; btn.textContent = mode === 'reg' ? '등록하고 들어가기' : '들어가기'; msg.textContent = errMsg(e); });
     });
   };
@@ -16154,7 +16192,7 @@ function showAdminLogin(pwSet, after, bizL) {
       btn.disabled = true; btn.textContent = '확인 중…';
       const nm = (box.querySelector('#adm-name') || {}).value || '';
       /* 로그인과 자료 불러오기를 한 번에 (서버가 예전 버전이면 따로) */
-      run('adminLoginLoad', ADMIN_LINK, pw.value, master ? '' : who, nm).catch(e => /알 수 없는 요청/.test(errMsg(e)) ? run('adminLogin', ADMIN_LINK, pw.value, master ? '' : who, nm) : Promise.reject(e)).then(r => {
+      run('adminLoginLoad', ADMIN_LINK, pw.value, master ? '' : who, nm, LOAD_OPT).catch(e => /알 수 없는 요청/.test(errMsg(e)) ? run('adminLogin', ADMIN_LINK, pw.value, master ? '' : who, nm) : Promise.reject(e)).then(r => {
         ADMIN_KEY = r.key; ADM_PRELOAD = r.data || null; try { sessionStorage.setItem(ADM_SS, r.key); localStorage.setItem('anc_admwho', master ? '' : who); if (!master && nm) localStorage.setItem('anc_admname_' + who, nm); } catch (e) {}
         if (r.mustPw) { pwChangeForm(box, pw.value, true, () => { box.remove(); if (after) after(); }); return; }
         box.remove(); if (after) after();
@@ -16191,7 +16229,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.442';
+const APP_VER = '11.443';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -16270,6 +16308,25 @@ function bizMemPut(d) { if (d && d.rows && d.biz) BIZ_MEM[d.biz] = d; }
 function admCachePut(d) { bizMemPut(d); try { sessionStorage.setItem(ADM_CACHE, JSON.stringify(d)); } catch (e) { try { sessionStorage.removeItem(ADM_CACHE); } catch (_) {} } }
 function admCacheGet() { try { return JSON.parse(sessionStorage.getItem(ADM_CACHE) || 'null'); } catch (e) { return null; } }
 let ADM_PRELOAD = null;   /* 로그인과 함께 받은 자료 */
+/* 다른 사업 배치(겹침 점검용) 나중에 받기(11.443 · 서버 2026.12.17-6부터).
+   다른 사업의 연도 파일을 하나씩 여는 일이라 느림 → 로그인 · 새로 열기 · 사업/시기 바꾸기 요청에 LOAD_OPT 를 붙이면 서버가 저장해 둔 값만 먼저 보내고(d.xbLater),
+   화면을 그린 뒤 xbLater 가 새 값을 따로 받아 끼움. 받은 목록의 지문(xh)으로 자료 지문 뒤 조각을 바꿔 다음 자동 새로고침이 「그대로」로 끝나게 함.
+   실패하거나 그 사이 사업을 바꾸면 버림(1분 뒤 자동 새로고침이 전체를 다시 받음). 예전 서버는 LOAD_OPT 를 모르고 xbLater 도 보내지 않으므로 예전처럼 동작 */
+const LOAD_OPT = { xb: 1 };
+let XB_SEQ = 0;
+function xbLater(d, sess) {
+  if (!d || !d.xbLater || !ADMIN_KEY) return;
+  const seq = ++XB_SEQ, key = ADMIN_KEY, base = String(d.h || '').split('.')[0];
+  run('adminExtBusy', key).then(r => {
+    if (seq !== XB_SEQ || key !== ADMIN_KEY || !S || BIZ_WAIT || !r || r.biz !== S.biz || d.biz !== S.biz) return;
+    if (String(S.ui.loadH || '').split('.')[0] !== base) return;   /* 그 사이 자동 새로고침이 전체를 새로 받음 */
+    const list = r.extBusy || [], changed = JSON.stringify(S.extBusy || []) !== JSON.stringify(list);
+    d.extBusy = list; delete d.xbLater; if (r.xh) { d.h = base + '.' + r.xh; S.ui.loadH = d.h; }
+    S.extBusy = list;
+    if (sess) admCachePut(d);
+    if (changed && !(typing() || S.ui.drawer || S.ui.pending || S.ui.idbPending)) { const fk = formKeep(); render(); formRestore(fk); }
+  }).catch(() => {});
+}
 function adminBoot() {
   /* 새로 열면 항상: 공개 중인 시기 · 학교 · 목록 업로드 화면 */
   const startView = () => (new URLSearchParams(location.search).get('v') === 'docs' && !S.adminOrg) ? 'docs' : 'board';
@@ -16279,7 +16336,7 @@ function adminBoot() {
     render(); setSave('불러옴 · ' + now());
     showMissing(d.missing); admCachePut(d); loadWarnShow(d);
     if (first) { toast('처음 실행입니다. 기본 설정을 저장했습니다. [교육청 목록 업로드]와 기준정보의 [강사 DB 업로드]로 시작하세요'); adminPersist(); }
-    tick();
+    tick(); xbLater(d, true);
   };
   const tick = () => {
     if (ADM_TIMER) clearInterval(ADM_TIMER);
@@ -16296,12 +16353,12 @@ function adminBoot() {
     if (old) { try { aUse(old, false); S.ui.view = startView(); S.ui.scope = ''; render(); setSave('지난 내용 표시 · 최신 내용 불러오는 중…'); showMissing(old.missing); shown = true; } catch (e) { shown = false; } }
     /* 최신 자료를 못 받으면 15초 · 45초 · 2분 뒤 다시 시도(지난 자료는 그대로 보임). 이유는 상태 글자에 마우스를 올리면 */
     let tries = 0;
-    const load = () => run('adminLoad', ADMIN_KEY, true).then(d => {
+    const load = () => run('adminLoad', ADMIN_KEY, true, '', LOAD_OPT).then(d => {
       if (!shown) { use(d); return; }
       const keep = saving || dirtyPayload() || typing() || S.ui.drawer;
       if (keep) { admCachePut(d); tick(); setSave('지난 내용 표시 중 · 곧 최신 내용으로 바뀝니다'); return; }
       /* 지난 자료를 보는 동안 옮겨 간 메뉴·하위 탭·필터를 그대로 두고 자료만 바꿈 */
-      { const fk = formKeep(); aUse(d, true); S.ui.loadH = d.h || ''; render(); formRestore(fk); } setSave('불러옴 · ' + now()); showMissing(d.missing); admCachePut(d); loadWarnShow(d); tick();
+      { const fk = formKeep(); aUse(d, true); S.ui.loadH = d.h || ''; render(); formRestore(fk); } setSave('불러옴 · ' + now()); showMissing(d.missing); admCachePut(d); loadWarnShow(d); tick(); xbLater(d, true);
     }).catch(e => {
       if (/만료/.test(errMsg(e))) { try { sessionStorage.removeItem(ADM_SS); sessionStorage.removeItem(ADM_CACHE); } catch (_) {} ADMIN_KEY = ''; S = null; if (typeof sideNavOff === 'function') sideNavOff(); document.getElementById('app').innerHTML = ''; adminAskLogin(adminBoot); return; }
       if (shown) { const w = [15, 45, 120][tries++]; if (w == null) { setSave('최신 내용을 불러오지 못했습니다 · 새로 고침해 주세요', true, errMsg(e)); toast(errMsg(e)); tick(); return; }
@@ -16795,7 +16852,7 @@ if (MODE === 'admin') bizGo = function (b) {
     bizWaitSet(b);
     if (old) { try { const keep = S.ui; aUse(old, true); S.ui = bizUiReset(keep); render(); setSave('지난 내용 · 최신 내용 불러오는 중…'); } catch (e) { S = prev; } }
     else setSave('사업 바꾸는 중…');
-    run('adminSetBiz', ADMIN_KEY, b).then(d => { const keep = S.ui; aUse(d, true); bizWaitSet(''); admCachePut(d); docsBizNotify(); S.ui = old ? keep : bizUiReset(keep); setSave('불러옴 · ' + now()); render(); toast(`${bizName()} 관리로 바꿨습니다`); })
+    run('adminSetBiz', ADMIN_KEY, b, LOAD_OPT).then(d => { const keep = S.ui; aUse(d, true); bizWaitSet(''); bizMemPut(d); docsBizNotify(); S.ui = old ? keep : bizUiReset(keep); S.ui.loadH = d.h || ''; setSave('불러옴 · ' + now()); render(); toast(`${bizName()} 관리로 바꿨습니다`); xbLater(d); })
       .catch(e => { bizWaitSet(''); if (old) { S = prev; } setSave('사업을 바꾸지 못했습니다', true); toast(errMsg(e)); render(); });
   };
   go();
@@ -16825,7 +16882,7 @@ if (MODE === 'admin') seasonGo = function (k, after) {
   const go = () => {
     if (saving || dirtyPayload()) { if (++n > 40) { toast('저장이 끝나지 않아 시기를 바꾸지 못했습니다. 잠시 뒤 다시 골라 주세요'); render(); return; } flush(); setTimeout(go, 500); return; }
     setSave('시기 바꾸는 중…');
-    run('adminSetSeason', ADMIN_KEY, k).then(d => { const keep = S.ui; aUse(d, true); S.ui = { ...keep, st: '', q: '', cf: {}, cfOrgBT: false, cfOrgMT: false, sel: '', mDrawer: '', drawer: '', asOpen: false, afAsk: false, spAsk: false, pending: null, spubAsk: false, sdelAsk: false }; setSave('불러옴 · ' + now()); render(); toast(`${season().name} 운영 관리로 바꿨습니다`); if (after) after(); })
+    run('adminSetSeason', ADMIN_KEY, k, LOAD_OPT).then(d => { const keep = S.ui; aUse(d, true); bizMemPut(d); S.ui = { ...keep, st: '', q: '', cf: {}, cfOrgBT: false, cfOrgMT: false, sel: '', mDrawer: '', drawer: '', asOpen: false, afAsk: false, spAsk: false, pending: null, spubAsk: false, sdelAsk: false, loadH: d.h || '' }; setSave('불러옴 · ' + now()); render(); toast(`${season().name} 운영 관리로 바꿨습니다`); if (after) after(); xbLater(d); })
       .catch(e => { setSave('시기를 바꾸지 못했습니다', true); toast(errMsg(e)); render(); });
   };
   go();

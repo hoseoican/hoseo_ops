@@ -12,9 +12,10 @@
 (function(){
   var API = window.OPS_API || '';
   try { var t=new URLSearchParams(location.search).get('api'); if(t && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API=t; } catch(e){}
-  /* 응답 시간 기록(11.442): 요청마다 전체 시간 · 서버 처리 시간(j.ms)을 최근 30건만 모아 두고 알림(opsrpc). 화면 표시는 parts/076 */
+  /* 응답 시간 기록(11.442): 요청마다 전체 시간 · 서버 처리 시간(j.ms) · 단계별 시간(11.443)을 최근 30건만 모아 두고 알림(opsrpc). 화면 표시는 parts/076 */
   window.__rpcLog = [];
-  function rpcRec(fn, t0, j){ try{ var L=window.__rpcLog; L.unshift({ fn: fn, t: Date.now()-t0, ms: (j && typeof j.ms==='number') ? j.ms : null, ok: !!(j && j.ok), at: Date.now() }); if(L.length>30) L.length=30; window.dispatchEvent(new Event('opsrpc')); }catch(e){} }
+  function rpcRec(fn, t0, j){ try{ var L=window.__rpcLog, r=j && j.r, st=(r && (r.loadMs || (r.data && r.data.loadMs))) || null;   /* st: 서버가 단계별로 잰 시간(로그인 · 불러오기 · 사업/시기 바꾸기) */
+    L.unshift({ fn: fn, t: Date.now()-t0, ms: (j && typeof j.ms==='number') ? j.ms : null, ok: !!(j && j.ok), at: Date.now(), st: (st && typeof st==='object') ? st : null }); if(L.length>30) L.length=30; window.dispatchEvent(new Event('opsrpc')); }catch(e){} }
   function rpc(fn, args){
     if(typeof window.__opsLocal==='function') return window.__opsLocal(fn, args);
     if(!API) return Promise.reject(new Error('운영 관리 서버 주소가 설정되지 않았습니다 (config.js 의 OPS_API).'));
