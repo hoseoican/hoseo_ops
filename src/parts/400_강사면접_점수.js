@@ -59,16 +59,20 @@ function ivJudgeView(){ const U=S.ui, Ds=ivJDays(), d=ivJDay(), L0=ivJList(), F=
   const row=a=>{ const sc=a.scores||{}, v=ivAppAvg(a), n=J.filter(j=>sc[j.k]).length, isO=open===a.id, tp=a.tid?S.instructors.find(y=>y.id===a.tid):null, prev=tp&&tIvScore(tp);
     return `<tr class="${isO?'on':''}"><td class="t">${esc(a.slot.slice(11))}</td><th scope="row"><button class="rs-nm" type="button" data-act="ivrsopen" data-v="${esc(a.id)}" aria-expanded="${isO}"${isO?` aria-controls="rs-d-${esc(a.id)}"`:''}>${ico('chev')}<b>${esc(a.name)}</b></button><span class="rs-sub">${a.tid?'기존':'신규'} · ${esc(IV_RS_ST[a.status]||'')}${prev?` · 이전 면접 ${prev.avg}점`:''}</span></th>
      ${J.map(j=>{ const x=sc[j.k]; return `<td class="n">${x?esc(String(x.total)):'<span class="rs-miss">미입력</span>'}</td>`; }).join('')}
-     <td class="n rs-avg">${v?`<b>${v.avg}</b>`:'<span class="muted">-</span>'}</td><td class="n"><span class="ivp ${J.length&&n>=J.length?'ok':n?'w':'g'}">${n}/${J.length}</span></td></tr>
-     ${isO?`<tr class="rs-d" id="rs-d-${esc(a.id)}"><td colspan="${J.length+4}">${ivRsDetail(a,J,F)}</td></tr>`:''}`; };
+     <td class="n rs-avg">${v?`<b>${v.avg}</b>`:'<span class="muted">-</span>'}</td><td class="n"><span class="ivp ${J.length&&n>=J.length?'ok':n?'w':'g'}">${n}/${J.length}</span></td><td>${ivRsDec(a)}</td></tr>
+     ${isO?`<tr class="rs-d" id="rs-d-${esc(a.id)}"><td colspan="${J.length+5}">${ivRsDetail(a,J,F)}</td></tr>`:''}`; };
   return `${jlPanel()}<section class="panel rs" aria-labelledby="rs-h">
    <div class="rs-hd"><h2 id="rs-h">평가 결과</h2><span class="small muted">심사위원이 링크로 저장한 점수가 여기에 모입니다.</span><span class="jl2-sp"></span>
     <button class="btn sm" type="button" data-act="ivjre">새로 고침</button><button class="btn sm" type="button" data-act="ivrsxls" ${L0.some(a=>Object.keys(a.scores||{}).length)?'':'disabled'}>${ico('down')}엑셀 내려받기</button></div>
    <div class="rs-bar"><div class="ivdcs" role="group" aria-label="면접일">${Ds.map(day).join('')}</div>
     <div class="rs-sum"><span><b>${esc(ivDayLab(d))}</b> 면접자 ${L0.length}명 · 평가 받은 면접자 <b>${done}</b>명</span>${J.length?`<span class="rs-js">심사위원 ${J.map(j=>`<span class="rs-jp">${esc(j.k)}${j.pos?` <span class="muted">${esc(j.pos)}</span>`:''} · <b>${j.n}</b>명</span>`).join('')}</span>`:'<span class="muted">아직 저장된 점수가 없습니다</span>'}</div>
     <div class="seg2 rs-sort" role="group" aria-label="정렬">${[['time','시간순'],['avg','평균 높은 순']].map(([k,l])=>`<button type="button" class="${srt===k?'on':''}" data-act="ivrssort" data-v="${k}" aria-pressed="${srt===k}">${l}</button>`).join('')}</div></div>
-   <div class="rs-wrap noenh"><table class="rs-t"><thead><tr><th scope="col">시간</th><th scope="col">면접자</th>${J.map(j=>`<th scope="col" class="n">${esc(j.k)}</th>`).join('')}<th scope="col" class="n">평균 <span class="muted">/ ${max}</span></th><th scope="col" class="n">입력</th></tr></thead>
+   <div class="rs-wrap noenh"><table class="rs-t"><thead><tr><th scope="col">시간</th><th scope="col">면접자</th>${J.map(j=>`<th scope="col" class="n">${esc(j.k)}</th>`).join('')}<th scope="col" class="n">평균 <span class="muted">/ ${max}</span></th><th scope="col" class="n">입력</th><th scope="col">결정</th></tr></thead>
     <tbody>${L.map(row).join('')}</tbody></table></div></section>`; }
+/* 결정: 결정 전(면접 완료) · 합격 · 보류 · 불합격. 불참은 표시만. 저장하는 동안 그 줄은 「저장 중…」 */
+const IV_DEC = [['done','결정 전'],['pass','합격'],['hold','보류'],['fail','불합격']];
+function ivRsDec(a){ if(a.status==='noshow') return '<span class="ivp bad">불참</span>'; const U=S.ui, bz=U.ivDecBusy===a.id, cur=['pass','hold','fail'].includes(a.status)?a.status:'done';
+  return `<div class="rs-dec" role="group" aria-label="${esc(a.name)} 결정">${IV_DEC.map(([k,l])=>`<button type="button" class="rs-dc ${k} ${cur===k?'on':''}" data-act="ivdec" data-v="${esc(a.id)}" data-s="${k}" aria-pressed="${cur===k}" ${bz?'disabled':''}>${l}</button>`).join('')}</div>${bz?'<span class="small muted rs-dbz" role="status"><span class="spin" aria-hidden="true"></span> 저장 중…</span>':''}`; }
 function ivRsDetail(a,J,F){ const sc=a.scores||{}, ks=J.filter(j=>sc[j.k]);
   return `<div class="rs-dt">${ks.length?`<table class="rs-it"><thead><tr><th scope="col">문항</th>${ks.map(j=>`<th scope="col" class="n">${esc(j.k)}</th>`).join('')}</tr></thead><tbody>${(F.items||[]).map((it,i)=>`<tr><th scope="row">${esc(it.no||'')} ${esc(it.t||'')}</th>${ks.map(j=>`<td class="n">${esc(String((sc[j.k].items||[])[i]??''))}</td>`).join('')}</tr>`).join('')}<tr class="tot"><th scope="row">합계</th>${ks.map(j=>`<td class="n"><b>${esc(String(sc[j.k].total))}</b></td>`).join('')}</tr></tbody></table>`:'<div class="small muted">아직 이 면접자 점수를 넣은 심사위원이 없습니다.</div>'}
    <div class="rs-memo"><b class="small">심사의견</b>${ks.filter(j=>sc[j.k].memo).map(j=>`<div><b>${esc(j.k)}</b> ${esc(sc[j.k].memo)}</div>`).join('')||'<div class="small muted">심사의견 없음</div>'}</div>
@@ -162,6 +166,9 @@ function ivSAct(a,el){ const U=S.ui, D=U.ivSc;
     case 'ivoundo': { if(!confirm('「기록 없음」을 되돌릴까요? 다시 결과 등록을 기다리는 강사로 돌아갑니다.')) return; ivoRun(el.dataset.v,'undo'); return; }
     case 'ivsc': { const x=ivFind(el.dataset.v); if(x) ivScOpenApp(x); return true; }
     case 'ivrsopen': U.ivRsOpen=U.ivRsOpen===el.dataset.v?'':el.dataset.v; return true;
+    case 'ivdec': { const x=ivFind(el.dataset.v), v=el.dataset.s; if(!x||U.ivDecBusy) return; const cur=['pass','hold','fail'].includes(x.status)?x.status:'done'; if(v===cur) return;
+      const p=ivSetStatus(x,v==='done'&&!Object.keys(x.scores||{}).length&&!['pass','hold','fail'].includes(x.status)?x.status:v); if(!p) return; U.ivDecBusy=x.id;
+      p.finally(()=>{ U.ivDecBusy=''; render(); const b=document.querySelector(`[data-act="ivdec"][data-v="${CSS.escape(x.id)}"][data-s="${v}"]`); if(b) b.focus(); }); return true; }
     case 'ivrssort': U.ivRsSort=el.dataset.v; return true;
     case 'ivjre': ivLoad(true); toast('평가 결과를 새로 불러옵니다'); return true;
     case 'ivrsxls': ivRsXls(); return false;

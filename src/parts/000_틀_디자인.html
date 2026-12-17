@@ -2564,6 +2564,18 @@ details[open]>summary:not(.btn):not([style*="list-style"])::before{transform:rot
 .ivr-rg2::before,.ivr-w::before{content:'·';color:var(--muted);margin-right:6px;font-weight:400}
 .ivr-w{color:var(--warn);font-weight:600}
 .ivr-ack{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+/* 11.436 결정은 평가 결과에서 · 신청자 탭은 면접 뒤 상태를 표시만 */
+.ivr-post{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px}
+.rs-dec{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface);vertical-align:middle}
+.rs-dc{font:inherit;font-size:12.5px;min-height:32px;padding:4px 10px;border:0;border-left:1px solid var(--line);background:none;color:var(--muted);cursor:pointer;white-space:nowrap;transition:background-color .12s,color .12s}
+.rs-dc:first-child{border-left:0}
+.rs-dc:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.rs-dc:disabled{cursor:progress}
+@media (hover:hover) and (pointer:fine){.rs-dc:not(.on):not(:disabled):hover{background:var(--sunk);color:var(--fg)}}
+.rs-dc.on{color:#fff;font-weight:700}.rs-dc.done.on{background:var(--sunk);color:var(--fg)}
+.rs-dc.pass.on{background:var(--ok)}.rs-dc.hold.on{background:var(--warn)}.rs-dc.fail.on{background:var(--crit)}
+.rs-dbz{display:inline-flex;align-items:center;gap:4px;margin-left:8px}
+@media (prefers-color-scheme:dark){.rs-dc.on:not(.done){color:#111}}
 </style>
 
 <header class="top">
