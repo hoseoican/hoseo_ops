@@ -348,7 +348,7 @@ function kitClick(a,el){ const u=S.ui;
     case 'kqxlsx': kqXlsx(); return false;
     case 'kqspec': kqSpec(); return false;
     case 'kitok': { const x=kitById(el.dataset.kid); if(x){ x.chk=false; kitTouch('kit',x.pk); } return true; }
-    case 'kitdel': { const x=kitById(el.dataset.kid); if(!x) return true; const D=kitDB(); D.items=D.items.filter(y=>y!==x); kitTouch('kit',x.pk); toast(`${x.name} 삭제`); return true; }
+    case 'kitdel': { const x=kitById(el.dataset.kid); if(!x) return true; if(!confirm(`교구재 품목 「${x.name}」을(를) 지울까요?`)) return false; const D=kitDB(); D.items=D.items.filter(y=>y!==x); kitTouch('kit',x.pk); toast(`${x.name} 삭제`); return true; }
     case 'kitdelall0': u.kitDelAll=el.dataset.k||''; return true;
     case 'kitdelall': { const k=el.dataset.k, D=kitDB(), n=kitItems().filter(x=>x.pk===k).length; D.items=D.items.filter(x=>!(x.biz===curBiz()&&x.pk===k)); u.kitDelAll=''; kitTouch('kit',k); toast(`${n}개 품목을 지웠습니다`); return true; }
     case 'kitadd': { const k=el.dataset.k, nm=((document.getElementById('kit-new')||{}).value||'').trim(), comp=((document.getElementById('kit-new-comp')||{}).value||'').trim(); if(!nm){ toast('품명을 적어 주세요'); return false; }

@@ -61,7 +61,7 @@ document.addEventListener('click',async e=>{
     case 'jno2': { const why=((document.getElementById('jrej-why')||{}).value||'').trim(); if(!why){ toast('반려 사유를 적어 주세요'); return; } joinDecideLocal(el.dataset.id,false,why); S.ui.jRej=''; break; }
     case 'jmail': S.ui.jLayer={kind:'mail',id:el.dataset.id}; break;
     case 'jtpl': S.ui.jLayer={kind:'tpl'}; break;
-    case 'jtpl-reset': S.joinMail={...JOIN_MAIL_DEFAULT}; S.joinSms=JOIN_SMS_DEFAULT; break;
+    case 'jtpl-reset': if(!confirm('접속 안내 메일 · 문자를 모두 기본 문구로 되돌릴까요?\n고쳐 둔 문구는 사라집니다.')) return; S.joinMail={...JOIN_MAIL_DEFAULT}; S.joinSms=JOIN_SMS_DEFAULT; break;
     case 'jins': { const f=document.getElementById(S.ui.jFocus==='subject'?'jm-subject':S.ui.jFocus==='sms'?'jm-sms':'jm-body'); if(!f) return; const a0=f.selectionStart??f.value.length, b0=f.selectionEnd??a0, tag=el.dataset.t; f.value=f.value.slice(0,a0)+tag+f.value.slice(b0); f.focus(); f.setSelectionRange(a0+tag.length,a0+tag.length); f.dispatchEvent(new Event('input',{bubbles:true})); return; }
     case 'jxls': joinXlsx(); return;
     case 'instsms': instSmsXlsx(); return;
@@ -131,7 +131,7 @@ document.addEventListener('click',async e=>{
       const open=rs.some(x=>x.status==='recruit');
       rs.forEach(x=>{ x.bundle={...b}; if(cross&&!mine(x)&&!x.hsPub){ x.hsPub=true; x.hsPubBy='bundle'; (x.thread=x.thread||[]).push({who:'운영기관',at:now(),text:`교구 공유 묶음 ${b.name}에 들어가 총괄(호서대)이 강사 화면 공개와 배정을 맡습니다`}); } if(open&&x.status==='fixed'){ x.status='recruit'; x.openedAt=now(); } }); S.ui.bunEdit=''; S.ui.bunMode='';
       const insts=new Set(rs.map(x=>x.inst||'')); toast(`${rs.length}학급을 묶음 ${b.name}(으)로 묶었습니다${insts.size>1?'. 주강사가 서로 달라 한 강사로 맞춰 주세요':''}`); break; }
-    case 'bunrm': { if(!bunEditOk(r)){ toast('다른 대학 학급이 섞인 묶음은 총괄 관리자만 바꿀 수 있습니다'); return; } const g=bunRows(r); bunUnpub(r); delete r.bundle; if(g.length===2) g.forEach(x=>{ bunUnpub(x); delete x.bundle; }); toast(g.length===2?'묶음을 풀었습니다':`${clsName(r)}을 묶음에서 뺐습니다`); break; }
+    case 'bunrm': { if(!bunEditOk(r)){ toast('다른 대학 학급이 섞인 묶음은 총괄 관리자만 바꿀 수 있습니다'); return; } if(!confirm(`${clsName(r)}을(를) 묶음에서 뺄까요?\n묶음 모집 공개도 함께 내려갑니다.`)) return; const g=bunRows(r); bunUnpub(r); delete r.bundle; if(g.length===2) g.forEach(x=>{ bunUnpub(x); delete x.bundle; }); toast(g.length===2?'묶음을 풀었습니다':`${clsName(r)}을 묶음에서 뺐습니다`); break; }
     case 'bundis': { if(!bunEditOk(r)){ toast('다른 대학 학급이 섞인 묶음은 총괄 관리자만 풀 수 있습니다'); return; } bunRows(r).forEach(x=>{ bunUnpub(x); delete x.bundle; }); toast('묶음을 풀었습니다'); break; }
     case 'wishassign': { if(!r.wish) return; if(!canAssign(r)){ toast(gateReason(r)||'강사를 배치할 수 없는 상태입니다'); return; } const prev=r.inst; r.inst=r.wish.tid; if(prev&&prev!==r.inst) reopenFinal(r); bunSync(r); toast(`${instName(r.inst)} 강사를 가배치했습니다`); break; }
     case 'wishall': { const rs=matchRows().filter(x=>x.wish&&x.inst!==x.wish.tid&&x.status!=='final'&&canAssign(x)), ov=rs.filter(x=>x.inst).length; if(ov&&!confirm(`대학 희망대로 ${rs.length}학급을 가배치합니다.\n이 중 ${ov}학급은 이미 다른 강사가 가배치되어 있어 희망 강사로 바뀝니다.\n\n계속할까요?`)) return; rs.forEach(x=>{ x.inst=x.wish.tid; }); toast(`대학 희망대로 ${rs.length}학급을 가배치했습니다. 「배치 확정」 전까지 학교·강사에게 보이지 않습니다`); break; }
@@ -178,7 +178,7 @@ document.addEventListener('click',async e=>{
     case 'rmopen': S.ui.rmOpen=!S.ui.rmOpen; break;
     case 'rmprev': S.ui.drawer=''; S.ui.rLayer={kind:'prev',school:el.dataset.s}; break;
     case 'rmtpl': S.ui.drawer=''; S.ui.rLayer={kind:'tpl'}; break;
-    case 'rmtpl-reset': S.resultMail={...RESULT_MAIL_DEFAULT}; break;
+    case 'rmtpl-reset': if(!confirm('배치 완료 메일을 기본 문구로 되돌릴까요?\n고쳐 둔 문구는 사라집니다.')) return; S.resultMail={...RESULT_MAIL_DEFAULT}; break;
     case 'rmxls': resultXlsxDownload(el.dataset.s); return;
     case 'rmsend': { el.disabled=true; el.textContent='보내는 중…'; resultSend(el.dataset.s).then(()=>{ el.disabled=false; }); return; }
     case 'rmsendsel': { const list=resultSchools().ready.filter(x=>rmSelected(x.school)&&(S.contacts[x.school]||{}).email).map(x=>x.school); if(!list.length) return;
@@ -186,7 +186,7 @@ document.addEventListener('click',async e=>{
     case 'rmins': { const f=document.getElementById(S.ui.rFocus==='subject'?'rm-subject':'rm-body'); if(!f) return; const a0=f.selectionStart??f.value.length, b0=f.selectionEnd??a0, tag=el.dataset.t; f.value=f.value.slice(0,a0)+tag+f.value.slice(b0); f.focus(); f.setSelectionRange(a0+tag.length,a0+tag.length); f.dispatchEvent(new Event('input',{bubbles:true})); return; }
     case 'planlinkopen': S.ui.planLink=S.ui.planLink===+el.dataset.p?null:+el.dataset.p; break;
     case 'planlink': { const v=((document.getElementById('planurl-'+el.dataset.p)||{}).value||'').trim(); if(!v){ toast('드라이브 파일 링크를 붙여 넣어 주세요'); return; } planLink(+el.dataset.p,v); return; }
-    case 'plandel': { const pp=S.programs[+el.dataset.p]; if(pp){ pp.plan=null; toast(`${pp.name} 계획안 연결을 뺐습니다. 드라이브의 파일은 지우지 않습니다`); } break; }
+    case 'plandel': { const pp=S.programs[+el.dataset.p]; if(pp&&!confirm(`${pp.name} 계획안 연결을 뺄까요?\n드라이브의 파일은 지우지 않습니다.`)) return; if(pp){ pp.plan=null; toast(`${pp.name} 계획안 연결을 뺐습니다. 드라이브의 파일은 지우지 않습니다`); } break; }
     case 'gojoin': S.ui.drawer=''; S.ui.st='join'; goView('board'); break;
     case 'sbnav': { const v=el.dataset.v; S.ui.drawer=''; sbSet(false,true); if(route()!==v) subNavPush({view:v}); goView(v); window.scrollTo({top:0}); break; }
     case 'open': S.ui.dOpener=el.dataset.id||''; S.ui.dMore=''; S.ui.chkOpen=''; S.ui.drawer=el.dataset.id; S.ui.cancelAsk=''; S.ui.delAsk=''; S.ui.edit=null; S.ui.reopenAsk=''; S.ui.nEdit=''; break;
@@ -227,14 +227,14 @@ document.addEventListener('click',async e=>{
     case 'up-no': S.ui.pending=null; S.ui.mgOpen=''; break;
     case 'man-open': S.ui.manual={open:true,out:el.dataset.out==='1'}; break;
     case 'man-close': S.ui.manual=null; break;
-    case 'sch-rename-no': { const c=(S.contacts||{})[el.dataset.s]; if(c){ c.nameFix=''; save(); } toast('이름 수정 요청을 반려했습니다'); break; }
+    case 'sch-rename-no': { if(!confirm(`${el.dataset.s}의 이름 수정 요청을 반려할까요?`)) return; const c=(S.contacts||{})[el.dataset.s]; if(c){ c.nameFix=''; save(); } toast('이름 수정 요청을 반려했습니다'); break; }
     case 'man-add': manualAdd(); break;
     case 'mgmode': S.ui.pending.mode=el.dataset.v; break;
     case 'mgopen': S.ui.mgOpen=el.dataset.v; break;
     case 'up-merge': mgApply(); break;
     case 'srcapply': { const T=r.srcChg&&r.srcChg.toRow; if(!T) return; ['start','end','days','ts','te','total','expected','room','grade','perDay'].forEach(f=>{ r[f]=T[f]; }); if(T.daysList) r.daysList=T.daysList; else delete r.daysList; r.src=r.srcChg.to||r.src; r.thread.push({who:actWho(r),text:`원본 변경 반영: ${(r.srcChg.diff||[]).map(x=>`${x.l} ${x.from} → ${x.to}`).join(', ')}`,at:now()}); delete r.srcChg; toast('원본대로 고쳤습니다'); break; }
     case 'srckeep': { r.thread.push({who:actWho(r),text:`원본 변경 확인 · 지금 값 유지 (${(r.srcChg&&r.srcChg.fields||[]).join(', ')})`,at:now()}); delete r.srcChg; toast('지금 값을 유지합니다'); break; }
-    case 'srcgonecx': { r.status='cancel'; delete r.srcGone; r.thread.push({who:actWho(r),text:'목록에서 빠져 운영 취소',at:now()}); toast('운영 취소로 바꿨습니다'); break; }
+    case 'srcgonecx': { if(!confirm(`${shortSch(r.school)} ${clsName(r)}을(를) 운영 취소로 바꿀까요?`)) return; r.status='cancel'; delete r.srcGone; r.thread.push({who:actWho(r),text:'목록에서 빠져 운영 취소',at:now()}); toast('운영 취소로 바꿨습니다'); break; }
     case 'srcgonekeep': { delete r.srcGone; r.thread.push({who:actWho(r),text:'목록에서 빠졌지만 계속 운영',at:now()}); toast('계속 운영합니다'); break; }
     case 'msel': case 'mopen': S.ui.sel=el.dataset.id; S.ui.mDrawer=el.dataset.id; S.ui.drawer=''; S.ui.bunEdit=''; S.ui.acx=''; break;
     case 'mview': S.ui.mview=el.dataset.v; break;
@@ -258,7 +258,7 @@ document.addEventListener('click',async e=>{
     case 'opsel': { const O={...(S.ui.opOff||{})}; matchRows().filter(toOpen).filter(r=>rgMatch(r,S.ui.oprg)).forEach(r=>{ if(el.dataset.v==='all') delete O[r.id]; else O[r.id]=true; }); S.ui.opOff=O; break; }
     case 'recruit': { const rs=matchRows().filter(toOpen).filter(opOn); if(!rs.length){ toast('공개할 학급을 골라 주세요'); return; } rs.forEach(r=>{ r.status='recruit'; r.openedAt=now(); bunRows(r).forEach(x=>{ if(x.status==='fixed'&&!x.inst){ x.status='recruit'; x.openedAt=now(); } }); }); toast(`${rs.length}학급을 강사 화면에 공개했습니다`); break; }
     case 'recone': if(r.status==='fixed'&&gate(r)){ const g=bunRows(r).filter(x=>x.status==='fixed'&&!x.inst); g.forEach(x=>{ x.status='recruit'; x.openedAt=now(); }); if(!g.includes(r)){ r.status='recruit'; r.openedAt=now(); } toast(g.length>1?`묶음 ${g.length}학급을 함께 강사 화면에 공개했습니다`:'이 학급을 강사 화면에 공개했습니다'); } break;
-    case 'recclose': if(r.status==='recruit'){ bunRows(r).forEach(x=>{ if(x.status==='recruit') x.status='fixed'; }); r.status='fixed'; toast('강사 화면에서 내렸습니다. 이미 받은 신청은 그대로 남습니다'); } break;
+    case 'recclose': if(r.status==='recruit'){ if(!confirm(`${clsName(r)}을(를) 강사 화면에서 내릴까요?\n이미 받은 신청은 그대로 남습니다.`)) return; bunRows(r).forEach(x=>{ if(x.status==='recruit') x.status='fixed'; }); r.status='fixed'; toast('강사 화면에서 내렸습니다. 이미 받은 신청은 그대로 남습니다'); } break;
     case 'publish': { const rs=myRows().filter(r=>r.status==='confirmed'&&gate(r)); rs.forEach(r=>{ r.status='proposed'; r.thread.push({who:actWho(r),text:'운영안을 보냈습니다. 확인해 주세요.',at:now()}); }); toast(`${new Set(rs.map(r=>r.school)).size}개 학교(${rs.length}학급)에 운영안을 보냈습니다`); break; }
     case 'review-ok': { if(!reviewOk(r)){ toast('검토 항목 중 해결되지 않은 것이 있습니다'); return; }
       r.status='fixed'; r.reviewedAt=now(); r.thread.push({who:actWho(r),text:'제출 내용 검토를 마쳤습니다. 운영을 확정합니다. 강사 배치가 끝나면 다시 안내드립니다.',at:now()});
@@ -319,7 +319,7 @@ document.addEventListener('click',async e=>{
     case 'republish': r.status='proposed'; r.thread.push({who:actWho(r),text:'요청하신 내용을 반영한 운영안을 다시 보냈습니다. 확인해 주세요.',at:now()}); break;
     case 'assign': if(!canAssign(r)){ toast(gateReason(r)||'운영 확정 뒤에 강사를 배치할 수 있습니다'); return; } { const prev=r.inst; r.inst=el.dataset.t; if(r.asst===r.inst) r.asst=''; if(prev&&prev!==r.inst){ reopenFinal(r); toast(`주강사를 ${instName(prev)}에서 ${instName(r.inst)}(으)로 바꿨습니다`); } const bn=bunSync(r); if(bn) toast(`한 강사 묶음이라 ${bn+1}학급 모두 ${instName(r.inst)} 강사로 배정했습니다`); else if(S.ui.mtPick&&S.ui.mtPick.r===r.id) toast(`${shortSch(r.school)} ${clsName(r)}에 ${instName(r.inst)} 강사를 가배치했습니다`); if(S.ui.mtPick&&S.ui.mtPick.r===r.id) S.ui.mtPick=null; } break;
     case 'uninst': { if(r.status==='final'&&!confirm(`${shortSch(r.school)} ${clsName(r)}\n확정된 주강사 ${instName(r.inst)} 배치를 해제할까요?\n\n배치 확정이 풀리고, 학교·강사 화면에서도 빠집니다.`)) return; const prev=r.inst; r.inst=''; reopenFinal(r); const bn=bunSync(r); toast(bn?`한 강사 묶음 ${bn+1}학급 모두 ${instName(prev)} 주강사를 해제했습니다`:`${instName(prev)} 주강사 선택을 해제했습니다. 다른 강사를 골라 주세요`); break; }
-    case 'unasst': { const prev=r.asst; r.asst=''; delete r.asstPend; toast(`${instName(prev)} 보조강사 선택을 해제했습니다`); break; }
+    case 'unasst': { if(!confirm(`${instName(r.asst)} 보조강사의 ${clsName(r)} 배정을 해제할까요?`)) return; const prev=r.asst; r.asst=''; delete r.asstPend; toast(`${instName(prev)} 보조강사 선택을 해제했습니다`); break; }
     case 'assist': if(!canAssign(r)){ toast(gateReason(r)||'운영 확정 뒤에 강사를 배치할 수 있습니다'); return; } { const prev=r.asst; r.asst=el.dataset.t; if(r.status==='final'){ if(prev!==r.asst){ r.asstPend=true; toast('보조강사 가배치. 「7. 보조강사 배치」에서 확정하면 강사 화면에 보입니다'); } } else if(prev&&prev!==r.asst) reopenFinal(r); } break;
     case 'unassign': r.inst=''; r.asst=''; reopenFinal(r); break;
     case 'offask': S.ui.offAsk={id:r.id,d:el.dataset.d}; break;
@@ -379,7 +379,7 @@ document.addEventListener('click',async e=>{
       if(g('oo-itemson').checked) x.items=g('oo-items').value.split('\n').map(t=>t.trim()).filter(Boolean).slice(0,10);
       const orgs={...outOrgs()}; if(Object.keys(x).length) orgs[nm]=x; else delete orgs[nm];
       S.outRules={...(S.outRules||{}),orgs}; toast(Object.keys(x).length?`${nm} 운영 조건 예외를 저장했습니다`:`${nm}은(는) 기본 조건을 따릅니다`); break; }
-    case 'ororgdel': { const nm=S.ui.orOrg, orgs={...outOrgs()}; delete orgs[nm]; S.outRules={...(S.outRules||{}),orgs}; toast(`${nm} 예외를 삭제했습니다`); break; }
+    case 'ororgdel': { if(!confirm(`${S.ui.orOrg} 예외를 지우고 기본 조건으로 되돌릴까요?`)) return; const nm=S.ui.orOrg, orgs={...outOrgs()}; delete orgs[nm]; S.outRules={...(S.outRules||{}),orgs}; toast(`${nm} 예외를 삭제했습니다`); break; }
     case 'fckind': S.ui.fcKind=el.dataset.v; break;
     case 'fcedit': { const k=S.ui.fcKind==='out'?'out':'school'; S.ui.fcDraft={kind:k,cfg:JSON.parse(JSON.stringify(formCfg(k)))}; break; }
     case 'fccancel': S.ui.fcDraft=null; break;
@@ -417,7 +417,7 @@ document.addEventListener('click',async e=>{
     case 'reopen-no': S.ui.reopenAsk=''; break;
     case 'reopen-ok': { const v=document.getElementById('reopen-why').value.trim(); if(!v){ toast('수정 요청 내용을 적어 주세요'); return; }
       r.reopen={why:v,at:now(),prev:r.status}; r.status='change'; r.thread.push({who:actWho(r),text:`수정 요청: ${v}`,at:now()}); S.ui.reopenAsk=''; toast('학교에 수정 요청을 보냈습니다. 학교가 다시 제출하면 알 수 있습니다'); break; }
-    case 'reopen-cancel': { r.status=r.reopen.prev||'confirmed'; r.thread.push({who:actWho(r),text:'수정 요청을 철회했습니다.',at:now()}); r.reopen=null; break; }
+    case 'reopen-cancel': { if(!confirm('보낸 수정 요청을 철회할까요?')) return; r.status=r.reopen.prev||'confirmed'; r.thread.push({who:actWho(r),text:'수정 요청을 철회했습니다.',at:now()}); r.reopen=null; break; }
     case 'ne-start': S.ui.nEdit=r.id; break;
     case 'ne-done': { const ed=r?noteEd(r):null; S.ui.nEdit=''; if(ed) ed.added=ed.added.filter(a=>a.text.trim()); toast('강사 화면에 반영했습니다'); break; }
     case 'ne-hide': { const o=decodeURIComponent(el.dataset.o), ed=noteEd(r); if(!ed.hidden.includes(o)) ed.hidden.push(o); break; }
@@ -503,7 +503,7 @@ document.addEventListener('click',async e=>{
       if(a==='evadd'){ const sc=+g('ev-score'); (t.evals=t.evals||[]).push({id:nid('e'),season:season().name,biz:curBiz(),score:sc,comment:g('ev-comment'),by:S.adminName||'운영기관',at:now()}); toast('운영 평가를 추가했습니다'); }
       if(a==='pladd'){ const sn=g('pl-season'), sch=g('pl-school'); if(!sn||!sch){ toast('시기와 학교·기관을 입력해 주세요'); return; } (t.places=t.places||[]).push({k:nid('m'),season:sn,school:sch,prog:g('pl-prog'),role:g('pl-role'),manual:true,at:now()}); toast('이전 배치 실적을 추가했습니다'); }
       break; }
-    case 'trdel': case 'isdel': case 'evdel': case 'isnopen': { const t=S.instructors.find(x=>x.id===el.dataset.t); if(!t) return; const v=el.dataset.v;
+    case 'trdel': case 'isdel': case 'evdel': case 'isnopen': { const t=S.instructors.find(x=>x.id===el.dataset.t); if(!t) return; const v=el.dataset.v; if(a!=='isnopen'&&!confirm(`${t.name} 강사의 ${a==='trdel'?'연수 기록':a==='evdel'?'평가 기록':'확인 사항'}을 지울까요?`)) return;
       if(a==='trdel') t.trainings=(t.trainings||[]).filter(x=>x.id!==v);
       if(a==='evdel') t.evals=(t.evals||[]).filter(x=>x.id!==v);
       if(a==='isdel'){ const x=(t.issues||[]).find(z=>z.id===v); if(x){ if(x.auto) x.del=true; else t.issues=t.issues.filter(z=>z.id!==v); } }
@@ -535,12 +535,12 @@ document.addEventListener('click',async e=>{
     case 'tfreview': { const t=S.instructors.find(x=>x.id===el.dataset.t); if(t){ t.fieldsReviewed=true; toast(t.name+' 강사 분야를 확인했습니다'); } break; }
     case 'taask': S.ui.taAsk=el.dataset.id||''; break;
     case 'aapply': { const tid=S.ui.teacher; if(!canAsstNow()){ toast('지금은 보조강사 신청 기간이 아닙니다'); render(); return; } if(!r||!asOk(r)||!r.aOpen){ toast('지금은 신청할 수 없는 수업입니다'); render(); return; } const c=document.getElementById('asc-'+r.id); if(!c||!c.checked){ toast('수업일 참여 확인에 체크해 주세요'); return; } const cx=document.getElementById('asx-'+r.id); if(cx&&!cx.checked){ toast('배치 취소 안내 확인에 체크해 주세요'); return; } if(fi(r)===tid){ toast('이 수업의 주강사입니다'); return; } const cl=teacherClash(tid,r,true); if(cl.length){ toast(`${shortSch(cl[0].x.school)} ${clsName(cl[0].x)} 수업과 시간이 겹쳐 신청할 수 없습니다`); return; } if(tTravelAsk(el,r.id,true)) return; if(!tDocAt()){ tDocAsk(el); return; } r.aApps=r.aApps||[]; if(!r.aApps.some(a=>a.tid===tid)) r.aApps.push({tid,at:now(),dc:tDocAt(),note:((document.getElementById('asn-'+r.id)||{}).value||'').trim().slice(0,200)}); S.ui.taAsk=''; toast('보조강사로 신청했습니다'); break; }
-    case 'aunapply': { const tid=S.ui.teacher; if(!r) return; if(!canAsstNow()){ toast('보조강사 신청 기간이 아니라 신청을 취소할 수 없습니다'); render(); return; } if(fa(r)===tid){ toast('이미 배정된 수업입니다. 해당 수업의 운영 대학 담당자에게 문의해 주세요'); return; } r.aApps=(r.aApps||[]).filter(a=>a.tid!==tid); if(r.asst===tid){ r.asst=''; delete r.asstPend; } toast('보조강사 신청을 취소했습니다'); break; }
+    case 'aunapply': { const tid=S.ui.teacher; if(!r) return; if(!confirm(`${clsName(r)} 보조강사 신청을 취소할까요?`)) return; if(!canAsstNow()){ toast('보조강사 신청 기간이 아니라 신청을 취소할 수 없습니다'); render(); return; } if(fa(r)===tid){ toast('이미 배정된 수업입니다. 해당 수업의 운영 대학 담당자에게 문의해 주세요'); return; } r.aApps=(r.aApps||[]).filter(a=>a.tid!==tid); if(r.asst===tid){ r.asst=''; delete r.asstPend; } toast('보조강사 신청을 취소했습니다'); break; }
     case 'accadd': { const g=id=>(document.getElementById(id)||{}).value||'', d={biz:g('acc-biz'),org:g('acc-biz')==='anchor'?g('acc-org'):'',name:g('acc-name').trim(),pw:g('acc-pw'),pos:g('acc-pos').trim(),phone:g('acc-phone').trim(),chat:g('acc-chat').trim(),asOps:!!(document.getElementById('acc-ops')||{}).checked}; if(!d.name){ toast('관리자 이름을 적어 주세요'); return; } if(!d.pw) d.init=true; else if(d.pw.length<8){ toast('비밀번호는 8자 이상으로 정해 주세요 (비워 두면 최초 비밀번호 '+ADM_INIT_PW+')'); return; } if(d.chat&&!/^https?:[/][/]/.test(d.chat)){ toast('오픈채팅 링크는 https 주소로 넣어 주세요'); return; } adminAcc('add',d).then(()=>{ accOpsLocal(d); toast(`${bizOf(d.biz).name} 관리자 「${d.name}」 계정을 만들었습니다${d.init?` · 최초 비밀번호 ${ADM_INIT_PW}`:''}${d.asOps?' · 운영 담당자 연락처에도 넣었습니다':''}`); }).catch(()=>{}); return; }
     case 'accinfo': S.ui.accInfo=el.dataset.id||''; break;
     case 'accinfook': { const a=(S.admins||[]).find(x=>x.id===el.dataset.id)||{}, d={id:el.dataset.id,biz:a.biz,name:a.name,pos:((document.getElementById('acc-epos')||{}).value||'').trim(),phone:((document.getElementById('acc-ephone')||{}).value||'').trim(),chat:((document.getElementById('acc-echat')||{}).value||'').trim(),asOps:!!(document.getElementById('acc-eops')||{}).checked}; if(d.chat&&!/^https?:[/][/]/.test(d.chat)){ toast('오픈채팅 링크는 https 주소로 넣어 주세요'); return; } S.ui.accInfo=''; adminAcc('info',d).then(()=>{ accOpsLocal(d); toast(`연락처를 저장했습니다${d.asOps?' · 운영 담당자 연락처에도 넣었습니다':''}`); }).catch(()=>{}); return; }
     case 'accpw': S.ui.accPw=el.dataset.id||''; break;
-    case 'accpwinit': { S.ui.accPw=''; adminAcc('pw',{id:el.dataset.id,init:true}).then(()=>toast(`최초 비밀번호(${ADM_INIT_PW})로 초기화했습니다 · 다음 로그인 때 새 비밀번호로 바꾸게 됩니다`)).catch(()=>{}); return; }
+    case 'accpwinit': { if(!confirm('이 계정 비밀번호를 최초 비밀번호로 초기화할까요?\n다음 로그인 때 새 비밀번호를 정하게 됩니다.')) return; S.ui.accPw=''; adminAcc('pw',{id:el.dataset.id,init:true}).then(()=>toast(`최초 비밀번호(${ADM_INIT_PW})로 초기화했습니다 · 다음 로그인 때 새 비밀번호로 바꾸게 됩니다`)).catch(()=>{}); return; }
     case 'accpwok': { const pw=(document.getElementById('acc-pw2')||{}).value||''; if(pw.length<8){ toast('비밀번호는 8자 이상으로 정해 주세요'); return; } S.ui.accPw=''; adminAcc('pw',{id:el.dataset.id,pw}).then(()=>toast('비밀번호를 바꿨습니다')).catch(()=>{}); return; }
     case 'accdel': S.ui.accDel=el.dataset.id; break;
     case 'accface': S.ui.accFace=el.dataset.id||''; break;
@@ -598,9 +598,9 @@ document.addEventListener('click',async e=>{
     case 'pcreset': { const q=prog(S.ui.pcEdit); if(!q) return; const nw=!!(q.card&&q.card.isNew); q.card=nw?{isNew:true}:undefined; if(!nw) delete q.card; toast('프로그램 카드 기본값으로 되돌렸습니다'); break; }
     case 'condedit': S.ui.condEdit=S.ui.condEdit===el.dataset.k?'':el.dataset.k; break;
     case 'condadd': { const v=document.getElementById('ce-new').value.trim(); if(!v){ toast('조건 문구를 적어 주세요'); return; } const p=curProg(); p.conds.push(newCond(v,document.getElementById('ce-newkind').value)); afterCondChange(p); break; }
-    case 'conddel': { const p=curProg(); p.conds=p.conds.filter(c=>c.id!==el.dataset.c); afterCondChange(p); break; }
+    case 'conddel': { const p=curProg(), dc=(p.conds||[]).find(c=>c.id===el.dataset.c); if(!confirm(`운영 조건 「${(dc&&dc.text)||'이 조건'}」을(를) 지울까요?\n이 프로그램 학급의 검토 항목에서도 빠집니다.`)) return; p.conds=p.conds.filter(c=>c.id!==el.dataset.c); afterCondChange(p); break; }
     case 'addhol': { const v=document.getElementById('newhol').value; if(v&&!S.holidays.includes(v)) S.holidays.push(v); break; }
-    case 'delhol': S.holidays=S.holidays.filter(d=>d!==el.dataset.d); break;
+    case 'delhol': if(!confirm(`${el.dataset.d} 공휴일 · 미운영일을 지울까요?`)) return; S.holidays=S.holidays.filter(d=>d!==el.dataset.d); break;
     case 'tfill': S.ui.tlName=el.dataset.n; S.ui.tlPhone=el.dataset.p; S.ui.tlPin=el.dataset.pin||''; break;
     case 'tpinback': S.ui.tPinSetup=null; break;
     case 'tpinset': { const ps=S.ui.tPinSetup, v=((document.getElementById('tl-pin2')||{}).value||'').trim(); if(!ps) break;
@@ -674,7 +674,7 @@ document.addEventListener('click',async e=>{
     case 'xab-seaall': { const X=S.ui.xab, b=el.dataset.b, m=((S.ui.xabMeta||{}).list||[]).find(x=>x.biz===b); if(!m) break; X.seas[b]=(X.seas[b]||[]).length===m.seasons.length?(m.pub?[m.pub]:[]):m.seasons.map(x=>x.k); break; }
     case 'xab-org': { const X=S.ui.xab, v=el.dataset.v; X.orgs=!v?[]:X.orgs.includes(v)?X.orgs.filter(x=>x!==v):[...X.orgs,v]; break; }
     case 'x-fmt': { S.ui.xfmt=el.dataset.v; const E=S.ui.edu=S.ui.edu||{}; if(el.dataset.v==='edu'&&!E.tpl&&!E.tried){ E.tried=true; const o=eduTplRecall(); if(o) eduReadTpl(o.buf,o.file).then(T=>{ E.tpl=T; render(); }).catch(()=>{}); } E.sys=null; break; }
-    case 'edu-tclear': { const E=S.ui.edu||{}; E.tpl=null; E.map={}; try{ localStorage.removeItem('eduTpl'); }catch(e){} break; }
+    case 'edu-tclear': { if(!confirm('올려 둔 보고 양식을 지울까요?')) return; const E=S.ui.edu||{}; E.tpl=null; E.map={}; try{ localStorage.removeItem('eduTpl'); }catch(e){} break; }
     case 'edu-sh': { const E=S.ui.edu||{}, f=E.file; if(!f||!f.stat) return; const p=f.stat, pick={...p.pick,[el.dataset.s]:!p.pick[el.dataset.s]}; E.file=eduFromStat(stParsePick(p._src,p.file,p.cand,pick,p)); break; }
     case 'edu-x': S.ui.eduX=!S.ui.eduX; break;
     case 'edu-dl': eduDownload().catch(e=>toast('다운로드하지 못했습니다: '+(e&&e.message||e))); return;
