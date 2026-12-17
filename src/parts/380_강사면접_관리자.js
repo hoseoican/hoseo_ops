@@ -416,8 +416,7 @@ function ivAct(a,el){ const U=S.ui;
         .catch(e=>{ toast('되살리지 못했습니다: '+(typeof errMsg==='function'?errMsg(e):e)); ivLoad(true); }); return false; }
     case 'ivlostok': { if(!confirm('지워진 면접 시간 안내를 닫을까요?\n되살리지 않은 신청은 강사에게 따로 연락해 주세요. 닫으면 다시 보이지 않습니다.')) return false; IV_LOST=[]; ivPut({...ivCfgRec(),lostOk:grToday()},'안내를 닫았습니다'); return true; }
     case 'ivtab': U.ivTab=el.dataset.v; U.ivEdit=null; U.ivFEdit=null; if(U.ivSc&&U.ivSc.inline) U.ivSc=null; if(el.dataset.v==='judge') ivLoad(true); return true;
-    case 'ivjd': U.ivJD=el.dataset.v; U.ivJA=''; U.ivSc=null; return true;
-    case 'ivja': U.ivJA=el.dataset.v; U.ivSc=null; return true;
+    case 'ivjd': U.ivJD=el.dataset.v; U.ivRsOpen=''; return true;
     case 'ivnew': U.ivEdit=ivRoundNew(); return true;
     case 'ivedit': { const r=ivFind(el.dataset.v); if(r) U.ivEdit=JSON.parse(JSON.stringify(r)); return true; }
     case 'ivedx': U.ivEdit=null; return true;

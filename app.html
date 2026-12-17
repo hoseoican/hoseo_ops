@@ -2028,16 +2028,6 @@ select.ivr-st{width:132px;min-width:0;max-width:132px}
 @container sx (max-width:620px){.sx-cols{display:none}.sx-it{grid-template-columns:1fr}.sx-cs{width:100%;grid-template-columns:repeat(5,minmax(0,1fr))!important}.sx-bar{display:none}.sx-head{gap:10px}}
 @media (prefers-reduced-motion:reduce){.sx-c,.sx-bar i{transition:none}.sx-c:active{transform:none}}
 /* 11.409 심사위원 링크: 관리자 칸 · 심사위원 화면 */
-.jlk{display:flex;flex-direction:column;gap:12px;padding:16px 18px;margin-bottom:14px}
-.jlk-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.jlk-h h2{margin:0;font-size:15px}
-.jlk-row0{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}.jlk-row0 .btn{margin-left:auto}
-.jlk-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;align-items:end}.jlk-row .jlk-f:has(input[aria-label="심사위원 링크"]){grid-column:span 2}
-.jlk-f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;min-width:0}.jlk-f .in{display:flex;gap:6px}.jlk-f input{flex:1;min-width:0;font-weight:400;background:var(--sunk)}
-.jlk-code input{letter-spacing:.18em;font-weight:700;font-size:15px;text-align:center;font-variant-numeric:tabular-nums}
-.jlk-st{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding-bottom:6px}
-.jlk-on{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--fin-fg);background:var(--fin-bg);padding:4px 10px;border-radius:999px}.jlk-on i{width:7px;height:7px;border-radius:50%;background:currentColor}
-.jlk-off{display:inline-flex;font-size:12.5px;font-weight:700;color:var(--muted);background:var(--sunk);padding:4px 10px;border-radius:999px}
-.jlk-who{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px}.jlk-p{background:var(--sunk);border-radius:999px;padding:3px 10px}
 body.jgmode header.top,body.jgmode footer.site,body.jgmode #sideNav{display:none}
 body.jgmode main#app{max-width:none;padding:0}
 .jg-top{display:flex;align-items:center;gap:14px;padding:12px 24px;background:var(--surface);border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -2496,6 +2486,83 @@ details[open]>summary:not(.btn):not([style*="list-style"])::before{transform:rot
  .jgs-sh .sx-head{top:50px}
 }
 @media (prefers-reduced-motion:reduce){.jgs-p{transition:border-color .12s,background-color .12s}.jgs-p:active{transform:none}}
+/* 11.434 면접 평가 탭: 심사위원 링크 칸 · 평가 결과 */
+.jl2{display:flex;flex-direction:column;gap:12px;padding:16px 18px;margin-bottom:14px}
+.jl2-hd{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}.jl2-hd h2{margin:0;font-size:16px}
+.jl2-rt{font-size:13.5px;color:var(--muted)}
+.jl2-r select{min-height:34px}
+.jl2-st{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 10px}
+.jl2-st.on{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}.jl2-st.on i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.jl2-st.off{color:var(--muted);background:var(--sunk)}
+.jl2-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.jl2-box{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px 8px 8px 12px;background:var(--sunk);min-width:0}
+.jl2-l{flex:none;font-size:12px;font-weight:700;color:var(--muted)}
+.jl2-v{flex:1;min-width:0;font-size:13.5px}
+.jl2-url{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+.jl2-code{font-size:20px;font-weight:800;letter-spacing:.12em;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center}.jl2-code i{width:8px}
+.jl2-btns{flex:none;display:flex;gap:6px}
+.jl2-btns .btn,.rs-hd .btn{display:inline-flex;align-items:center;gap:5px}.jl2-btns .ic,.rs-hd .ic{width:14px;height:14px}
+.jl2-act{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line)}
+.jl2-sp{flex:1}
+.jl2-danger{display:flex;gap:6px}
+.btn.ghost{background:none;color:var(--muted)}.btn.ghost.dz{color:var(--muted)}
+@media (hover:hover) and (pointer:fine){.btn.ghost:hover{background:var(--sunk);color:var(--fg)}.btn.ghost.dz:hover{color:var(--crit);border-color:color-mix(in srgb,var(--crit) 40%,var(--line))}}
+.jl2-empty{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rs{display:flex;flex-direction:column;gap:12px;padding:16px 18px}
+.rs-hd{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}.rs-hd h2{margin:0;font-size:16px}
+.rs-bar{display:flex;flex-direction:column;gap:10px}
+.rs-sum{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px}
+.rs-js{display:flex;gap:6px;flex-wrap:wrap;align-items:center;color:var(--muted)}
+.rs-sort{align-self:flex-start}
+.rs-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.rs-t{width:100%;border-collapse:collapse;font-size:13.5px}
+.rs-t th,.rs-t td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.rs-t thead th{background:var(--sunk);font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap}
+.rs-t .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rs-t .t{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:600;width:64px}
+.rs-t tbody th{font-weight:400}
+.rs-nm{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:0;font:inherit;color:var(--fg);cursor:pointer}
+.rs-nm .ic{width:14px;height:14px;color:var(--muted);transform:rotate(-90deg);transition:transform .16s cubic-bezier(.23,1,.32,1)}
+.rs-nm[aria-expanded=true] .ic{transform:none}
+.rs-t tr.on>*{background:color-mix(in srgb,var(--accent) 5%,var(--surface))}
+.rs-t .avg b{font-size:15px}
+.rs-miss{font-size:12px;color:var(--wait-fg,#8a5a12)}
+.rs-d>td{background:var(--sunk);padding:12px 14px}
+.rs-dt{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px 18px}
+.rs-it{width:100%;border-collapse:collapse;font-size:12.5px;background:var(--surface);border-radius:8px;overflow:hidden}
+.rs-it th,.rs-it td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:left}.rs-it thead th{color:var(--muted);font-weight:700}
+.rs-it .n{text-align:right;font-variant-numeric:tabular-nums}.rs-it tr.tot>*{border-bottom:0;background:var(--sunk)}
+.rs-memo{display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.5}
+.rs-proxy{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding-top:8px;border-top:1px dashed var(--line)}
+@media (max-width:760px){.jl2-grid{grid-template-columns:1fr}.jl2-box{flex-wrap:wrap}.jl2-url{flex-basis:100%;order:2}.jl2-btns{order:3}.rs-dt{grid-template-columns:1fr}.jl2-st{margin-left:0}}
+@media (prefers-reduced-motion:reduce){.rs-nm .ic{transition:none}}
+.rs-t th,.rs-t td{background:var(--surface)}
+.rs-t thead th{background:var(--sunk)}
+.rs-it th,.rs-it td{background:var(--surface)}
+.rs-it thead th{background:var(--surface)}
+.rs-bar{flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.rs-bar .ivdcs{flex-basis:100%}
+.rs-sum{flex:1;min-width:0}
+.rs-sort{align-self:center}
+.jl2-hd .small{font-size:12px}
+.jl2-msg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;align-items:start}
+.jl2-ml{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.jl2-ml b{font-size:13.5px}
+.jl2-pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:13px;line-height:1.6;background:var(--sunk);border-radius:8px;padding:10px 12px;max-height:190px;overflow:auto}
+.jl2-mb{display:flex;flex-direction:column;gap:6px}
+.jl2-msg.ed{grid-template-columns:1fr}
+.jl2-tok{display:flex;gap:6px;flex-wrap:wrap}
+.jl2-tk{font:inherit;font-size:12.5px;padding:3px 9px;min-height:30px;border-radius:999px;border:1px dashed var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+@media (hover:hover) and (pointer:fine){.jl2-tk:hover{border-color:var(--fg)}}.jl2-tk:active{transform:scale(.97)}
+.jl2-msg textarea{width:100%;font:inherit;font-size:13px;line-height:1.6}
+.jl2-mf{display:flex;gap:6px;align-items:center}
+.jl2-act{border-top:0;padding-top:0}
+@media (max-width:760px){.jl2-msg{grid-template-columns:1fr}.jl2-mb{flex-direction:row}}
+.rs-jp{display:inline-flex;align-items:center;gap:4px;background:var(--sunk);border-radius:999px;padding:2px 10px;font-size:12.5px;color:var(--fg)}
+.rs-sub{display:block;margin-left:22px;font-size:12px;color:var(--muted)}
+.rs-nm:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+.rs-memo>b{color:var(--muted)}
+.jl2-tk:focus-visible,.rs-nm:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (max-width:760px){.rs-dt{position:sticky;left:0;width:calc(100vw - 128px)}}
 </style>
 
 <style>
@@ -3957,7 +4024,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.433';
+const LIB_VER = '11.434';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -12091,8 +12158,7 @@ function ivAct(a,el){ const U=S.ui;
         .catch(e=>{ toast('되살리지 못했습니다: '+(typeof errMsg==='function'?errMsg(e):e)); ivLoad(true); }); return false; }
     case 'ivlostok': { if(!confirm('지워진 면접 시간 안내를 닫을까요?\n되살리지 않은 신청은 강사에게 따로 연락해 주세요. 닫으면 다시 보이지 않습니다.')) return false; IV_LOST=[]; ivPut({...ivCfgRec(),lostOk:grToday()},'안내를 닫았습니다'); return true; }
     case 'ivtab': U.ivTab=el.dataset.v; U.ivEdit=null; U.ivFEdit=null; if(U.ivSc&&U.ivSc.inline) U.ivSc=null; if(el.dataset.v==='judge') ivLoad(true); return true;
-    case 'ivjd': U.ivJD=el.dataset.v; U.ivJA=''; U.ivSc=null; return true;
-    case 'ivja': U.ivJA=el.dataset.v; U.ivSc=null; return true;
+    case 'ivjd': U.ivJD=el.dataset.v; U.ivRsOpen=''; return true;
     case 'ivnew': U.ivEdit=ivRoundNew(); return true;
     case 'ivedit': { const r=ivFind(el.dataset.v); if(r) U.ivEdit=JSON.parse(JSON.stringify(r)); return true; }
     case 'ivedx': U.ivEdit=null; return true;
@@ -13101,18 +13167,40 @@ const IV_JST = ['sent','ok','done','pass','hold','fail','noshow'];
 function ivJDays(){ const L=ivAll('app').filter(a=>a.slot&&a.mode!=='local'&&IV_JST.includes(a.status)&&ivCanScore(ivFind(a.rid))); return [...new Set(L.map(a=>a.slot.slice(0,10)))].sort(); }
 function ivJDay(){ const D=ivJDays(), t=grToday(); let d=S.ui.ivJD; if(!D.includes(d)) d=D.includes(t)?t:(D.find(x=>x>=t)||D[D.length-1]||''); return d; }
 function ivJList(){ const d=ivJDay(); return ivAll('app').filter(a=>a.slot&&a.slot.slice(0,10)===d&&a.mode!=='local'&&IV_JST.includes(a.status)&&ivCanScore(ivFind(a.rid))).sort((a,b)=>a.slot.localeCompare(b.slot)); }
-function ivJudgeView(){ const U=S.ui, Ds=ivJDays(), d=ivJDay(), L=ivJList(), jn=ivJudge(), jp=ivJudgePos();
-  if(!Ds.length) return jlPanel()+`<div class="panel muted">평가할 면접이 없습니다. 신청자가 「일정 확인」과 「참석합니다」를 거치면 면접일에 여기 나옵니다.</div>`;
-  let a=L.find(x=>x.id===U.ivJA)||L.find(x=>!(x.scores||{})[jn])||L[0];
-  if(a&&(!U.ivSc||!U.ivSc.inline||U.ivSc.aid!==a.id)){ ivScOpenApp(a); U.ivSc.inline=true; U.ivJA=a.id; }
-  const mine=L.filter(x=>(x.scores||{})[jn]).length, st=x=>({sent:'응답 대기',noshow:'불참'})[x.status]||'';
-  return `${jlPanel()}<div class="ivjg">
-   <div class="panel stack ivjl"><div class="ivgrid" style="grid-template-columns:1fr 1fr"><label class="f">면접관 이름<input data-ivj="name" value="${esc(jn)}" placeholder="이름"></label><label class="f">직위<input data-ivj="pos" value="${esc(jp)}" placeholder="예: 연구교수"></label></div>
-    <div class="small muted">이 기기에서 저장하는 점수는 이 이름 · 직위로 들어갑니다.</div>
-    <div><div class="small muted" style="margin-bottom:4px">면접일</div><div class="ivdcs">${Ds.map(x=>`<button class="ivdc ${x===d?'on':''}" data-act="ivjd" data-v="${esc(x)}"><b>${esc(ivDayLab(x).replace(/\(.\)/,''))}</b><i>${DOWS[dowOf(x)]}${x===grToday()?' · 오늘':''}</i></button>`).join('')}</div></div>
-    <div class="small"><b>${esc(ivDayLab(d))} 면접자 ${L.length}명</b> <span class="muted">· 내 입력 ${mine}</span></div>
-    <div class="ivjlist">${L.map(x=>{ const m=(x.scores||{})[jn], v=ivAppAvg(x); return `<button class="ivji ${a&&x.id===a.id?'on':''}" data-act="ivja" data-v="${esc(x.id)}"><span><b>${esc(x.slot.slice(11))}</b> ${esc(x.name)}${st(x)?` <span class="small muted">${st(x)}</span>`:''}</span><span class="ivp ${m?'ok':'g'}">${m?`${esc(m.total)}`:'미입력'}</span>${v?`<span class="small muted ivjav">평균 ${v.avg} (${v.n}명)</span>`:''}</button>`; }).join('')}</div></div>
-   <div class="panel stack ivscm">${a?`${(()=>{ const t=a.tid?S.instructors.find(y=>y.id===a.tid):null; return `<div class="small muted">${esc(ivSlotLab(a.slot))} · ${a.tid?'기존 강사':'신규'} · ${esc(a.region||'')} · 희망 분야 ${esc(a.field||'-')}${a.years!==''&&a.years!=null?` · 경력 ${esc(a.years)}년`:''}${t&&tIvScore(t)?` · 이전 면접 ${tIvScore(t).avg}점`:''}</div>`; })()}${ivSheetHtml(U.ivSc,true)}`:'<div class="muted">면접자를 고르세요.</div>'}</div></div>`; }
+/* 11.434 면접 평가 탭 = 심사위원 링크 관리 + 평가 결과. 점수는 심사위원 링크로 넣고, 여기서는 모아 봄.
+   종이 채점 · 정정은 펼친 줄의 「점수 대신 입력…」(심사표 창 · 심사위원 이름을 적고 저장) */
+const IV_RS_ST = {sent:'응답 대기',noshow:'불참',ok:'참석 확정',done:'평가 중',pass:'합격',hold:'보류',fail:'불합격'};
+function ivRsJudges(L){ const m=new Map(); L.forEach(a=>Object.values(a.scores||{}).forEach(x=>{ const k=x.by||x.judge||''; if(!k) return; if(!m.has(k)) m.set(k,{k,pos:x.pos||'',n:0}); m.get(k).n++; })); return [...m.values()]; }
+const ivRsDayN = d => { const l=ivAll('app').filter(a=>a.slot&&a.slot.slice(0,10)===d&&a.mode!=='local'&&IV_JST.includes(a.status)&&ivCanScore(ivFind(a.rid))); return [l.filter(a=>Object.keys(a.scores||{}).length).length,l.length]; };
+function ivJudgeView(){ const U=S.ui, Ds=ivJDays(), d=ivJDay(), L0=ivJList(), F=ivForms()[0]||{items:[]}, max=ivFormMax(F);
+  if(!Ds.length) return jlPanel()+`<section class="panel rs"><div class="rs-hd"><h2>평가 결과</h2></div><div class="muted">평가할 면접이 없습니다. 신청자가 「일정 확인」과 「참석합니다」를 거치면 면접일에 여기 나옵니다.</div></section>`;
+  const J=ivRsJudges(L0), srt=U.ivRsSort==='avg'?'avg':'time', av=a=>(ivAppAvg(a)||{avg:-1}).avg, L=L0.slice().sort((a,b)=>srt==='avg'?(av(b)-av(a))||a.slot.localeCompare(b.slot):a.slot.localeCompare(b.slot)), done=L0.filter(a=>Object.keys(a.scores||{}).length).length, open=U.ivRsOpen||'';
+  const day=x=>{ const [n,t]=ivRsDayN(x); return `<button class="ivdc ${x===d?'on':''}" type="button" data-act="ivjd" data-v="${esc(x)}" aria-pressed="${x===d}"><b>${esc(ivDayLab(x).replace(/\(.\)/,''))}</b><i>${DOWS[dowOf(x)]}${x===grToday()?' · 오늘':''} · ${n}/${t}</i></button>`; };
+  const row=a=>{ const sc=a.scores||{}, v=ivAppAvg(a), n=J.filter(j=>sc[j.k]).length, isO=open===a.id, tp=a.tid?S.instructors.find(y=>y.id===a.tid):null, prev=tp&&tIvScore(tp);
+    return `<tr class="${isO?'on':''}"><td class="t">${esc(a.slot.slice(11))}</td><th scope="row"><button class="rs-nm" type="button" data-act="ivrsopen" data-v="${esc(a.id)}" aria-expanded="${isO}"${isO?` aria-controls="rs-d-${esc(a.id)}"`:''}>${ico('chev')}<b>${esc(a.name)}</b></button><span class="rs-sub">${a.tid?'기존':'신규'} · ${esc(IV_RS_ST[a.status]||'')}${prev?` · 이전 면접 ${prev.avg}점`:''}</span></th>
+     ${J.map(j=>{ const x=sc[j.k]; return `<td class="n">${x?esc(String(x.total)):'<span class="rs-miss">미입력</span>'}</td>`; }).join('')}
+     <td class="n rs-avg">${v?`<b>${v.avg}</b>`:'<span class="muted">-</span>'}</td><td class="n"><span class="ivp ${J.length&&n>=J.length?'ok':n?'w':'g'}">${n}/${J.length}</span></td></tr>
+     ${isO?`<tr class="rs-d" id="rs-d-${esc(a.id)}"><td colspan="${J.length+4}">${ivRsDetail(a,J,F)}</td></tr>`:''}`; };
+  return `${jlPanel()}<section class="panel rs" aria-labelledby="rs-h">
+   <div class="rs-hd"><h2 id="rs-h">평가 결과</h2><span class="small muted">심사위원이 링크로 저장한 점수가 여기에 모입니다.</span><span class="jl2-sp"></span>
+    <button class="btn sm" type="button" data-act="ivjre">새로 고침</button><button class="btn sm" type="button" data-act="ivrsxls" ${L0.some(a=>Object.keys(a.scores||{}).length)?'':'disabled'}>${ico('down')}엑셀 내려받기</button></div>
+   <div class="rs-bar"><div class="ivdcs" role="group" aria-label="면접일">${Ds.map(day).join('')}</div>
+    <div class="rs-sum"><span><b>${esc(ivDayLab(d))}</b> 면접자 ${L0.length}명 · 평가 받은 면접자 <b>${done}</b>명</span>${J.length?`<span class="rs-js">심사위원 ${J.map(j=>`<span class="rs-jp">${esc(j.k)}${j.pos?` <span class="muted">${esc(j.pos)}</span>`:''} · <b>${j.n}</b>명</span>`).join('')}</span>`:'<span class="muted">아직 저장된 점수가 없습니다</span>'}</div>
+    <div class="seg2 rs-sort" role="group" aria-label="정렬">${[['time','시간순'],['avg','평균 높은 순']].map(([k,l])=>`<button type="button" class="${srt===k?'on':''}" data-act="ivrssort" data-v="${k}" aria-pressed="${srt===k}">${l}</button>`).join('')}</div></div>
+   <div class="rs-wrap noenh"><table class="rs-t"><thead><tr><th scope="col">시간</th><th scope="col">면접자</th>${J.map(j=>`<th scope="col" class="n">${esc(j.k)}</th>`).join('')}<th scope="col" class="n">평균 <span class="muted">/ ${max}</span></th><th scope="col" class="n">입력</th></tr></thead>
+    <tbody>${L.map(row).join('')}</tbody></table></div></section>`; }
+function ivRsDetail(a,J,F){ const sc=a.scores||{}, ks=J.filter(j=>sc[j.k]);
+  return `<div class="rs-dt">${ks.length?`<table class="rs-it"><thead><tr><th scope="col">문항</th>${ks.map(j=>`<th scope="col" class="n">${esc(j.k)}</th>`).join('')}</tr></thead><tbody>${(F.items||[]).map((it,i)=>`<tr><th scope="row">${esc(it.no||'')} ${esc(it.t||'')}</th>${ks.map(j=>`<td class="n">${esc(String((sc[j.k].items||[])[i]??''))}</td>`).join('')}</tr>`).join('')}<tr class="tot"><th scope="row">합계</th>${ks.map(j=>`<td class="n"><b>${esc(String(sc[j.k].total))}</b></td>`).join('')}</tr></tbody></table>`:'<div class="small muted">아직 이 면접자 점수를 넣은 심사위원이 없습니다.</div>'}
+   <div class="rs-memo"><b class="small">심사의견</b>${ks.filter(j=>sc[j.k].memo).map(j=>`<div><b>${esc(j.k)}</b> ${esc(sc[j.k].memo)}</div>`).join('')||'<div class="small muted">심사의견 없음</div>'}</div>
+   <div class="rs-proxy"><span class="small muted">종이로 채점했거나 점수를 고쳐야 할 때</span><button class="btn sm" type="button" data-act="ivrsproxy" data-v="${esc(a.id)}">점수 대신 입력…</button></div></div>`; }
+/* 엑셀: 1) 면접자별 요약(심사위원 합계 · 평균) 2) 문항별 점수(심사위원 한 줄씩) */
+function ivRsXls(){ const d=ivJDay(), L=ivJList().filter(a=>Object.keys(a.scores||{}).length), F=ivForms()[0]||{items:[]}, J=ivRsJudges(L); if(!L.length){ toast('저장된 점수가 없습니다'); return; }
+  const A=[['면접일','시간','면접자','구분',...J.map(j=>j.k),'평균','입력 심사위원 수']].concat(L.map(a=>{ const v=ivAppAvg(a); return [d,a.slot.slice(11),a.name,a.tid?'기존':'신규',...J.map(j=>((a.scores||{})[j.k]||{}).total??''),v?v.avg:'',Object.keys(a.scores||{}).length]; }));
+  const B=[['면접일','시간','면접자','심사위원','직위',...(F.items||[]).map(it=>`${it.no||''} ${it.t||''}`.trim()),'합계','심사의견']];
+  L.forEach(a=>Object.values(a.scores||{}).forEach(x=>B.push([d,a.slot.slice(11),a.name,x.by||'',x.pos||'',...(F.items||[]).map((_,i)=>(x.items||[])[i]??''),x.total??'',x.memo||''])));
+  const wb=XLSX.utils.book_new(), w1=XLSX.utils.aoa_to_sheet(A), w2=XLSX.utils.aoa_to_sheet(B); w1['!cols']=A[0].map((_,i)=>({wch:i<4?12:10})); w2['!cols']=B[0].map((_,i)=>({wch:i===B[0].length-1?40:i<5?12:9}));
+  XLSX.utils.book_append_sheet(wb,w1,'면접자별 요약'); XLSX.utils.book_append_sheet(wb,w2,'문항별 점수');
+  saveXlsx(wb,`면접 평가 결과 ${d}.xlsx`,{set textContent(v){ toast(v); }}); }
 /* 기존 강사 점수 */
 function ivTplX(){ const F=ivForms()[0], H=['이름','휴대폰','면접일','기관','심사위원','직위',...(F.items||[]).map(it=>`${it.no} ${it.t} (${Math.max(0,...(it.lv||[]).map(l=>+l[0]||0))})`),'합계','의견'];
   const wb=XLSX.utils.book_new(), ws=XLSX.utils.aoa_to_sheet([H,['김하늘','010-1234-5678','2025-07-03',orgShort(ivMyOrg()),'홍길동','연구교수',...(F.items||[]).map(()=>''),'','(예시 줄은 지우고 입력)']]); ws['!cols']=H.map((h,i)=>({wch:i<6?14:i>=H.length-2?14:12}));
@@ -13193,6 +13281,11 @@ function ivSAct(a,el){ const U=S.ui, D=U.ivSc;
     case 'ivonook': ivoRun(el.dataset.v,'none'); return;
     case 'ivoundo': { if(!confirm('「기록 없음」을 되돌릴까요? 다시 결과 등록을 기다리는 강사로 돌아갑니다.')) return; ivoRun(el.dataset.v,'undo'); return; }
     case 'ivsc': { const x=ivFind(el.dataset.v); if(x) ivScOpenApp(x); return true; }
+    case 'ivrsopen': U.ivRsOpen=U.ivRsOpen===el.dataset.v?'':el.dataset.v; return true;
+    case 'ivrssort': U.ivRsSort=el.dataset.v; return true;
+    case 'ivjre': ivLoad(true); toast('평가 결과를 새로 불러옵니다'); return true;
+    case 'ivrsxls': ivRsXls(); return false;
+    case 'ivrsproxy': { const x=ivFind(el.dataset.v); if(x) ivScOpenApp(x); return true; }
     case 'ivsman': { const t=S.instructors.find(x=>x.id===el.dataset.t); if(!t) return; ivScOpenManual(t); U.ivTab='score'; if(route()!=='iv') goView('iv'); return true; }
     case 'ivscx': U.ivSc=null; return true;
     case 'ivscdel': { if(!D||D.mode!=='app') return; const x=ivFind(D.aid), k=el.dataset.v; if(!x||!(x.scores||{})[k]) return; if(!confirm(`${x.name} · 심사위원 「${k}」 점수(${x.scores[k].total}점)를 지울까요?\n평균은 남은 심사위원 점수로 다시 계산됩니다.`)) return;
@@ -13220,7 +13313,6 @@ function ivSAct(a,el){ const U=S.ui, D=U.ivSc;
   }
   return null; }
 document.addEventListener('change',e=>{ const t=e.target, U=S&&S.ui; if(!t||!U||U.role!=='admin') return;
-  if(t.dataset.ivj){ const v=t.value.trim(); if(t.dataset.ivj==='name'){ ivJudgeSet(v,null); } else ivJudgeSet(null,v); if(U.ivSc&&U.ivSc.inline){ const a=ivFind(U.ivSc.aid); if(a){ ivScOpenApp(a); U.ivSc.inline=true; } } render(); return; }
   if(t.dataset.ivsc&&U.ivSc){ const k=t.dataset.ivsc; U.ivSc[k]=t.value;
     if(k==='judge'&&U.ivSc.mode==='app'){ const a=ivFind(U.ivSc.aid)||{}, m=(a.scores||{})[t.value.trim()]; const F=ivForms().find(f=>f.id===U.ivSc.fid)||{}; U.ivSc.items=(F.items||[]).map((_,i)=>m?(m.items||[])[i]??'':''); U.ivSc.memo=m?m.memo||'':''; render(); return; } if(k==='fid'){ const F=ivForms().find(f=>f.id===t.value); if(F) U.ivSc.items=(F.items||[]).map(()=>''); render(); } return; }
   if(t.id==='ivs-q'){ U.ivSQ=t.value; render(); return; }
@@ -13319,20 +13411,35 @@ const jlUrl = r => r&&r.jl?`${window.ON_PAGES?location.origin+location.pathname:
 const jlLast = r => { const L=ivSlots(r).flatMap(d=>d.list.map(s=>s.key)).concat(ivAppsOf(r.id).filter(a=>a.slot).map(a=>a.slot)).sort(); return L.length?L[L.length-1].slice(0,10):String((r.range||{}).to||r.to||''); };
 const jlOpen = r => !!(r&&r.jl&&r.jl.on)&&!(jlLast(r)&&grToday()>jlLast(r));
 const jlMd = d => d?`${+d.slice(5,7)}/${+d.slice(8,10)}`:'';
+/* 11.434 심사위원 링크 칸: 링크 · 접속 코드(복사 · 열어 보기) / 안내 문구 복사 · 고치기(고칠 때만 열림) / 위험 단추는 오른쪽 끝.
+   안내 문구는 회차마다 r.jl.msg 에 { } 칸이 든 원문으로 저장 → 복사할 때 실제 값으로 바꿈(접속 코드를 바꿔도 문구는 그대로) */
+const JL_MSG_DEF = '[{대학}] 강사 면접 심사 안내\n회차: {회차}\n면접일: {면접일}\n평가 화면: {링크}\n접속 코드: {접속 코드}\n이름 · 직위 · 접속 코드를 넣고 「평가 시작」을 누르세요.\n문의. {문의처}';
+const JL_TOK = ['회차','면접일','링크','접속 코드','문의처','대학'];
+const jlMsg = (r,tpl) => { const d0=ivSlots(r)[0]&&ivSlots(r)[0].d, last=jlLast(r), V={'대학':orgShort(r.org||MY_ORG),'회차':r.title||'','면접일':`${jlMd(d0)}${last&&last!==d0?' ~ '+jlMd(last):''}`,'링크':jlUrl(r),'접속 코드':String((r.jl||{}).code||''),'문의처':`${smsWho()} ${smsTel()}`.trim()};
+  return String(tpl||JL_MSG_DEF).replace(/\{([^}]+)\}/g,(m,k)=>k in V?V[k]:m).replace(/ +\n/g,'\n'); };
 function jlPanel(){ const U=S.ui, R=ivRounds().filter(ivCanScore); if(!R.length) return '';
   const r=R.find(x=>x.id===U.jlR)||R.find(x=>x.jl&&x.jl.on)||R.find(x=>x.open)||R[0], bz=U.jlBusy===r.id;
-  const sel=R.length>1?`<label class="jlk-f">회차<select data-jlr="1">${R.map(x=>`<option value="${esc(x.id)}" ${x.id===r.id?'selected':''}>${esc(x.title||'(제목 없음)')}</option>`).join('')}</select></label>`:'';
-  const head=`<div class="jlk-h"><h2 id="jlk-h">심사위원 링크</h2><span class="small muted">관리자 계정 없이 이 회차의 면접 평가표만 쓰는 화면입니다. 외부 심사위원에게 보내 주세요.</span></div>`;
-  if(!r.jl) return `<section class="panel jlk" aria-labelledby="jlk-h">${head}<div class="jlk-row0">${sel}<span class="small muted">「${esc(r.title||'')}」 회차에는 아직 링크가 없습니다.</span><button class="btn sm pri" data-act="jlmake" data-v="${esc(r.id)}" ${bz?'disabled':''}>${bz?'만드는 중…':'심사위원 링크 만들기'}</button></div></section>`;
-  const on=jlOpen(r), url=jlUrl(r), W={}; ivAppsOf(r.id).forEach(a=>Object.values(a.scores||{}).forEach(x=>{ if(x.via==='link'){ const k=ivJLab(x); W[k]=(W[k]||0)+1; } }));
-  const msg=`[${orgShort(r.org||MY_ORG)}] 강사 면접 심사 안내\n회차: ${r.title||''}\n면접일: ${jlMd(ivSlots(r)[0]&&ivSlots(r)[0].d)}${jlLast(r)?' ~ '+jlMd(jlLast(r)):''}\n평가 화면: ${url}\n접속 코드는 따로 알려 드립니다. 이름 · 직위 · 접속 코드를 넣고 「평가 시작」을 누르세요.\n문의. ${smsWho()} ${smsTel()}`.replace(/ +\n/g,'\n');
-  return `<section class="panel jlk" aria-labelledby="jlk-h">${head}
-   <div class="jlk-row">${sel}<label class="jlk-f">링크<span class="in"><input readonly value="${esc(url)}" aria-label="심사위원 링크"><button class="btn sm" type="button" data-act="copytext" data-t="${esc(url)}">링크 복사</button></span></label>
-    <label class="jlk-f jlk-code">접속 코드<span class="in"><input readonly value="${esc(r.jl.code)}" aria-label="접속 코드"><button class="btn sm" type="button" data-act="copytext" data-t="${esc(r.jl.code)}">복사</button></span></label>
-    <div class="jlk-st">${on?`<span class="jlk-on"><i aria-hidden="true"></i>열림${jlLast(r)?' · '+jlMd(jlLast(r))+'까지':''}</span>`:`<span class="jlk-off">${r.jl.on?'면접 기간이 끝나 닫힘':'닫힘'}</span>`}</div></div>
-   <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><div class="jlk-who"><span class="muted">이 링크로 평가한 심사위원</span>${Object.keys(W).length?Object.entries(W).map(([k,n])=>`<span class="jlk-p">${esc(k)} <b>${n}</b>명</span>`).join(''):'<span class="muted">아직 없음</span>'}</div>
-    <span style="flex:1"></span><button class="btn sm" type="button" data-act="copytext" data-t="${esc(msg)}">안내 문구 복사</button><button class="btn sm danger-o" data-act="jlcode" data-v="${esc(r.id)}" ${bz?'disabled':''}>접속 코드 바꾸기</button>${r.jl.on?`<button class="btn sm danger-o" data-act="jloff" data-v="${esc(r.id)}" ${bz?'disabled':''}>링크 닫기</button>`:`<button class="btn sm" data-act="jlon" data-v="${esc(r.id)}" ${bz?'disabled':''}>다시 열기</button>`}</div>
-   <div class="small muted">링크와 접속 코드는 따로 보내 주세요. 면접 마지막 날이 지나면 자동으로 닫힙니다. 코드를 바꾸면 이전 코드로는 들어올 수 없고, 들어와 있던 심사위원도 새 코드를 넣어야 합니다. 심사위원은 자기 점수만 보고, 점수는 여기 「면접 평가」에 이름별로 쌓입니다.</div></section>`; }
+  const sel=R.length>1?`<label class="jl2-r"><span class="sr-only">회차</span><select data-jlr="1" name="jl-round">${R.map(x=>`<option value="${esc(x.id)}" ${x.id===r.id?'selected':''}>${esc(x.title||'(제목 없음)')}</option>`).join('')}</select></label>`:`<span class="jl2-rt">${esc(r.title||'')}</span>`;
+  const hd=st=>`<div class="jl2-hd"><h2 id="jl2-h">심사위원 링크</h2>${sel}<span class="jl2-sp"></span>${st||''}</div>`;
+  if(!r.jl) return `<section class="panel jl2" aria-labelledby="jl2-h">${hd()}<div class="jl2-empty"><span class="muted">이 회차에는 아직 링크가 없습니다. 링크를 만들어 외부 심사위원에게 보내면, 심사위원이 관리자 계정 없이 평가표를 씁니다.</span><button class="btn pri" type="button" data-act="jlmake" data-v="${esc(r.id)}" ${bz?'disabled':''}>${bz?'만드는 중…':'심사위원 링크 만들기'}</button></div></section>`;
+  const on=jlOpen(r), url=jlUrl(r), code=String(r.jl.code||''), tpl=r.jl.msg||'', ed=U.jlMsgEd===r.id, mb=U.jlMsgBusy===r.id;
+  const st=on?`<span class="jl2-st on"><i aria-hidden="true"></i>열림${jlLast(r)?' · '+jlMd(jlLast(r))+'까지':''}</span><span class="small muted">마지막 면접일이 지나면 자동으로 닫힙니다</span>`:`<span class="jl2-st off">${r.jl.on?'면접 기간이 끝나 닫힘':'닫힘'}</span>`;
+  const edit=ed?`<div class="jl2-msg" id="jl-msgbox"><div class="jl2-ml"><b>안내 문구 고치기</b><span class="small muted">중괄호 { } 칸은 복사할 때 실제 값으로 바뀝니다. 접속 코드를 바꾸면 문구에도 새 코드가 들어갑니다.</span></div>
+     <div class="jl2-tok" role="group" aria-label="문구에 넣을 칸">${JL_TOK.map(k=>`<button type="button" class="jl2-tk" data-act="jltok" data-k="${esc(k)}">{${esc(k)}}</button>`).join('')}</div>
+     <label class="sr-only" for="jl-msg">안내 문구</label><textarea id="jl-msg" name="jl-msg" rows="8" maxlength="800" autocomplete="off" ${mb?'readonly':''}>${esc(U.jlMsgDraft!=null?U.jlMsgDraft:(tpl||JL_MSG_DEF))}</textarea>
+     <div class="jl2-mf"><button type="button" class="btn sm ghost" data-act="jlmsgdef" data-v="${esc(r.id)}" ${mb||!tpl?'disabled':''}>기본 문구로 되돌리기…</button><span class="jl2-sp"></span><button type="button" class="btn sm" data-act="jlmsgx" ${mb?'disabled':''}>취소</button><button type="button" class="btn sm pri${mb?' busy':''}" data-act="jlmsgsave" data-v="${esc(r.id)}" ${mb?'aria-disabled="true" aria-busy="true"':''}>${mb?'<span class="spin" aria-hidden="true"></span> 저장 중…':'저장'}</button></div></div>`:'';
+  return `<section class="panel jl2" aria-labelledby="jl2-h">${hd(st)}
+   <div class="jl2-grid">
+    <div class="jl2-box"><span class="jl2-l">링크</span><span class="jl2-v jl2-url" title="${esc(url)}" data-url="${esc(url)}">${esc(url)}</span>
+     <span class="jl2-btns"><button class="btn sm" type="button" data-act="copytext" data-t="${esc(url)}" aria-label="링크 복사">복사</button><a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">열어 보기 ${ico('ext')}</a></span></div>
+    <div class="jl2-box"><span class="jl2-l">접속 코드</span><span class="jl2-v jl2-code" aria-label="접속 코드 ${esc(code.split('').join(' '))}">${esc(code.slice(0,3))}<i aria-hidden="true"></i>${esc(code.slice(3))}</span>
+     <span class="jl2-btns"><button class="btn sm" type="button" data-act="copytext" data-t="${esc(code)}" aria-label="접속 코드 복사">복사</button></span></div></div>
+   ${edit}
+   <div class="jl2-act">${ed?'':`<button class="btn sm pri" type="button" data-act="copytext" data-t="${esc(jlMsg(r,tpl))}">안내 문구 복사</button><button class="btn sm" type="button" data-act="jlmsged" data-v="${esc(r.id)}" aria-expanded="false">안내 문구 고치기</button><span class="small muted">${tpl?'고친 문구 사용 중':'기본 문구 사용 중'} · 링크 · 접속 코드 포함</span>`}
+    <span class="jl2-sp"></span><span class="jl2-danger"><button class="btn sm ghost" type="button" data-act="jlcode" data-v="${esc(r.id)}" ${bz?'disabled':''}>접속 코드 바꾸기…</button>${r.jl.on?`<button class="btn sm ghost dz" type="button" data-act="jloff" data-v="${esc(r.id)}" ${bz?'disabled':''}>링크 닫기…</button>`:`<button class="btn sm" type="button" data-act="jlon" data-v="${esc(r.id)}" ${bz?'disabled':''}>다시 열기</button>`}</span></div></section>`; }
+function jlMsgSave(r,msg,okMsg){ const U=S.ui; U.jlMsgBusy=r.id; render();
+  Promise.resolve(ivPut({...r,jl:{...r.jl,msg}},okMsg)).finally(()=>{ U.jlMsgBusy=''; const x=ivFind(r.id); if(x&&x.jl&&(x.jl.msg||'')===msg){ U.jlMsgEd=''; U.jlMsgDraft=null; } render();
+    const b=document.querySelector(U.jlMsgEd?'#jl-msg':'[data-act="jlmsged"]'); if(b) b.focus(); }); }
 function jlSave(r,jl,msg){ S.ui.jlBusy=r.id; render(); Promise.resolve(ivPut({...r,jl},msg)).finally(()=>{ S.ui.jlBusy=''; render(); }); }
 function jlAct(a,el){ const r=ivFind(el.dataset.v);
   switch(a){
@@ -13340,9 +13447,16 @@ function jlAct(a,el){ const r=ivFind(el.dataset.v);
     case 'jlcode': if(!r||!r.jl) return; if(!confirm(`「${r.title||''}」 심사위원 접속 코드를 바꿀까요?\n이전 코드로는 들어올 수 없고, 들어와 있던 심사위원도 새 코드를 넣어야 합니다.`)) return false; jlSave(r,{...r.jl,code:jlRand(6,'0123456789'),at:now()},'접속 코드를 바꿨습니다'); return false;
     case 'jloff': if(!r||!r.jl) return; if(!confirm(`「${r.title||''}」 심사위원 링크를 닫을까요?\n닫으면 심사위원이 이 링크로 들어오거나 점수를 저장할 수 없습니다.`)) return false; jlSave(r,{...r.jl,on:false},'심사위원 링크를 닫았습니다'); return false;
     case 'jlon': if(!r||!r.jl) return; jlSave(r,{...r.jl,on:true},'심사위원 링크를 다시 열었습니다'); return false;
+    case 'jlmsged': if(!r||!r.jl) return; S.ui.jlMsgEd=r.id; S.ui.jlMsgDraft=null; render(); { const t=document.getElementById('jl-msg'); if(t){ t.focus(); t.setSelectionRange(t.value.length,t.value.length); } } return false;
+    case 'jlmsgx': { const R0=ivFind(S.ui.jlMsgEd), cur=R0&&R0.jl?(R0.jl.msg||JL_MSG_DEF):''; if(S.ui.jlMsgDraft!=null&&S.ui.jlMsgDraft!==cur&&!confirm('고치던 안내 문구를 저장하지 않고 닫을까요?')) return false; S.ui.jlMsgEd=''; S.ui.jlMsgDraft=null; render(); const b=document.querySelector('[data-act="jlmsged"]'); if(b) b.focus(); return false; }
+    case 'jltok': { const t=document.getElementById('jl-msg'); if(!t||t.readOnly) return false; t.setRangeText('{'+el.dataset.k+'}',t.selectionStart,t.selectionEnd,'end'); S.ui.jlMsgDraft=t.value; t.focus(); return false; }
+    case 'jlmsgsave': { if(!r||!r.jl||S.ui.jlMsgBusy) return false; const t=document.getElementById('jl-msg'), v=String(t?t.value:'').replace(/\r/g,'').trim(); if(!v){ toast('안내 문구를 적어 주세요'); if(t) t.focus(); return false; }
+      jlMsgSave(r,v===JL_MSG_DEF?'':v,'안내 문구를 저장했습니다'); return false; }
+    case 'jlmsgdef': if(!r||!r.jl) return; if(!confirm('안내 문구를 기본 문구로 되돌릴까요?\n고친 문구는 지워집니다.')) return false; S.ui.jlMsgDraft=null; jlMsgSave(r,'','안내 문구를 기본 문구로 되돌렸습니다'); return false;
   }
   return null; }
-document.addEventListener('change',e=>{ const t=e.target; if(t&&t.dataset&&t.dataset.jlr){ S.ui.jlR=t.value; render(); } });
+document.addEventListener('change',e=>{ const t=e.target; if(t&&t.dataset&&t.dataset.jlr){ S.ui.jlR=t.value; S.ui.jlMsgEd=''; S.ui.jlMsgDraft=null; render(); } });
+document.addEventListener('input',e=>{ const t=e.target; if(t&&t.id==='jl-msg') S.ui.jlMsgDraft=t.value; });
 
 /* ---------- 심사위원 화면 (?j=링크) ---------- */
 const JG = {t:'',info:null,err:'',busy:false,saving:false,cvs:{},draft:{}};
@@ -15823,7 +15937,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.433';
+const APP_VER = '11.434';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;

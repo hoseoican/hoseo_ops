@@ -28,7 +28,7 @@ async def main():
         await adm.click('[data-act=jlmake]'); await adm.wait_for_timeout(800)
         r = await adm.evaluate("()=>{ const r=window.__SRV.__get().find(o=>o.kind==='round'); return r.jl||null; }")
         check('관리자: 링크 만들기 → 서버 회차에 링크 · 6자리 코드', r and len(r.get('code', '')) == 6 and len(r.get('t', '')) >= 8, r and r.get('code'))
-        url = await adm.evaluate("()=>document.querySelector('[aria-label=\"심사위원 링크\"]').value")
+        url = await adm.evaluate("()=>document.querySelector('.jl2-url').dataset.url")
         check('관리자: 링크 주소에 ?j=', ('?j=' + r['t']) in url, url[-30:])
         pub = await adm.evaluate("()=>JSON.stringify(window.__SRV.ivPublic?window.__SRV.ivPublic():{})")
         check('강사 공개 자료에 접속 코드가 없음', r['code'] not in pub)
@@ -74,7 +74,7 @@ async def main():
         check('다시 열면 바로 평가 화면', '면접자 3명' in await jg.inner_text('#app'))
         # 관리자 화면에 그 점수
         await adm.evaluate("()=>ivLoad(true)"); await adm.wait_for_timeout(600); await adm.evaluate("()=>render()"); await adm.wait_for_timeout(300)
-        check('관리자: 링크로 평가한 심사위원 표시', '김심사' in await adm.inner_text('.jlk'))
+        check('관리자: 링크로 평가한 심사위원 표시', '김심사' in await adm.inner_text('.rs'))
         # 코드 바꾸면 기존 심사위원 막힘
         await adm.click('[data-act=jlcode]'); await adm.wait_for_timeout(800)
         await jg.click('[data-act=jgre]'); await jg.wait_for_timeout(900)

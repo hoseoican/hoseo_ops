@@ -7,20 +7,35 @@ const jlUrl = r => r&&r.jl?`${window.ON_PAGES?location.origin+location.pathname:
 const jlLast = r => { const L=ivSlots(r).flatMap(d=>d.list.map(s=>s.key)).concat(ivAppsOf(r.id).filter(a=>a.slot).map(a=>a.slot)).sort(); return L.length?L[L.length-1].slice(0,10):String((r.range||{}).to||r.to||''); };
 const jlOpen = r => !!(r&&r.jl&&r.jl.on)&&!(jlLast(r)&&grToday()>jlLast(r));
 const jlMd = d => d?`${+d.slice(5,7)}/${+d.slice(8,10)}`:'';
+/* 11.434 심사위원 링크 칸: 링크 · 접속 코드(복사 · 열어 보기) / 안내 문구 복사 · 고치기(고칠 때만 열림) / 위험 단추는 오른쪽 끝.
+   안내 문구는 회차마다 r.jl.msg 에 { } 칸이 든 원문으로 저장 → 복사할 때 실제 값으로 바꿈(접속 코드를 바꿔도 문구는 그대로) */
+const JL_MSG_DEF = '[{대학}] 강사 면접 심사 안내\n회차: {회차}\n면접일: {면접일}\n평가 화면: {링크}\n접속 코드: {접속 코드}\n이름 · 직위 · 접속 코드를 넣고 「평가 시작」을 누르세요.\n문의. {문의처}';
+const JL_TOK = ['회차','면접일','링크','접속 코드','문의처','대학'];
+const jlMsg = (r,tpl) => { const d0=ivSlots(r)[0]&&ivSlots(r)[0].d, last=jlLast(r), V={'대학':orgShort(r.org||MY_ORG),'회차':r.title||'','면접일':`${jlMd(d0)}${last&&last!==d0?' ~ '+jlMd(last):''}`,'링크':jlUrl(r),'접속 코드':String((r.jl||{}).code||''),'문의처':`${smsWho()} ${smsTel()}`.trim()};
+  return String(tpl||JL_MSG_DEF).replace(/\{([^}]+)\}/g,(m,k)=>k in V?V[k]:m).replace(/ +\n/g,'\n'); };
 function jlPanel(){ const U=S.ui, R=ivRounds().filter(ivCanScore); if(!R.length) return '';
   const r=R.find(x=>x.id===U.jlR)||R.find(x=>x.jl&&x.jl.on)||R.find(x=>x.open)||R[0], bz=U.jlBusy===r.id;
-  const sel=R.length>1?`<label class="jlk-f">회차<select data-jlr="1">${R.map(x=>`<option value="${esc(x.id)}" ${x.id===r.id?'selected':''}>${esc(x.title||'(제목 없음)')}</option>`).join('')}</select></label>`:'';
-  const head=`<div class="jlk-h"><h2 id="jlk-h">심사위원 링크</h2><span class="small muted">관리자 계정 없이 이 회차의 면접 평가표만 쓰는 화면입니다. 외부 심사위원에게 보내 주세요.</span></div>`;
-  if(!r.jl) return `<section class="panel jlk" aria-labelledby="jlk-h">${head}<div class="jlk-row0">${sel}<span class="small muted">「${esc(r.title||'')}」 회차에는 아직 링크가 없습니다.</span><button class="btn sm pri" data-act="jlmake" data-v="${esc(r.id)}" ${bz?'disabled':''}>${bz?'만드는 중…':'심사위원 링크 만들기'}</button></div></section>`;
-  const on=jlOpen(r), url=jlUrl(r), W={}; ivAppsOf(r.id).forEach(a=>Object.values(a.scores||{}).forEach(x=>{ if(x.via==='link'){ const k=ivJLab(x); W[k]=(W[k]||0)+1; } }));
-  const msg=`[${orgShort(r.org||MY_ORG)}] 강사 면접 심사 안내\n회차: ${r.title||''}\n면접일: ${jlMd(ivSlots(r)[0]&&ivSlots(r)[0].d)}${jlLast(r)?' ~ '+jlMd(jlLast(r)):''}\n평가 화면: ${url}\n접속 코드는 따로 알려 드립니다. 이름 · 직위 · 접속 코드를 넣고 「평가 시작」을 누르세요.\n문의. ${smsWho()} ${smsTel()}`.replace(/ +\n/g,'\n');
-  return `<section class="panel jlk" aria-labelledby="jlk-h">${head}
-   <div class="jlk-row">${sel}<label class="jlk-f">링크<span class="in"><input readonly value="${esc(url)}" aria-label="심사위원 링크"><button class="btn sm" type="button" data-act="copytext" data-t="${esc(url)}">링크 복사</button></span></label>
-    <label class="jlk-f jlk-code">접속 코드<span class="in"><input readonly value="${esc(r.jl.code)}" aria-label="접속 코드"><button class="btn sm" type="button" data-act="copytext" data-t="${esc(r.jl.code)}">복사</button></span></label>
-    <div class="jlk-st">${on?`<span class="jlk-on"><i aria-hidden="true"></i>열림${jlLast(r)?' · '+jlMd(jlLast(r))+'까지':''}</span>`:`<span class="jlk-off">${r.jl.on?'면접 기간이 끝나 닫힘':'닫힘'}</span>`}</div></div>
-   <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><div class="jlk-who"><span class="muted">이 링크로 평가한 심사위원</span>${Object.keys(W).length?Object.entries(W).map(([k,n])=>`<span class="jlk-p">${esc(k)} <b>${n}</b>명</span>`).join(''):'<span class="muted">아직 없음</span>'}</div>
-    <span style="flex:1"></span><button class="btn sm" type="button" data-act="copytext" data-t="${esc(msg)}">안내 문구 복사</button><button class="btn sm danger-o" data-act="jlcode" data-v="${esc(r.id)}" ${bz?'disabled':''}>접속 코드 바꾸기</button>${r.jl.on?`<button class="btn sm danger-o" data-act="jloff" data-v="${esc(r.id)}" ${bz?'disabled':''}>링크 닫기</button>`:`<button class="btn sm" data-act="jlon" data-v="${esc(r.id)}" ${bz?'disabled':''}>다시 열기</button>`}</div>
-   <div class="small muted">링크와 접속 코드는 따로 보내 주세요. 면접 마지막 날이 지나면 자동으로 닫힙니다. 코드를 바꾸면 이전 코드로는 들어올 수 없고, 들어와 있던 심사위원도 새 코드를 넣어야 합니다. 심사위원은 자기 점수만 보고, 점수는 여기 「면접 평가」에 이름별로 쌓입니다.</div></section>`; }
+  const sel=R.length>1?`<label class="jl2-r"><span class="sr-only">회차</span><select data-jlr="1" name="jl-round">${R.map(x=>`<option value="${esc(x.id)}" ${x.id===r.id?'selected':''}>${esc(x.title||'(제목 없음)')}</option>`).join('')}</select></label>`:`<span class="jl2-rt">${esc(r.title||'')}</span>`;
+  const hd=st=>`<div class="jl2-hd"><h2 id="jl2-h">심사위원 링크</h2>${sel}<span class="jl2-sp"></span>${st||''}</div>`;
+  if(!r.jl) return `<section class="panel jl2" aria-labelledby="jl2-h">${hd()}<div class="jl2-empty"><span class="muted">이 회차에는 아직 링크가 없습니다. 링크를 만들어 외부 심사위원에게 보내면, 심사위원이 관리자 계정 없이 평가표를 씁니다.</span><button class="btn pri" type="button" data-act="jlmake" data-v="${esc(r.id)}" ${bz?'disabled':''}>${bz?'만드는 중…':'심사위원 링크 만들기'}</button></div></section>`;
+  const on=jlOpen(r), url=jlUrl(r), code=String(r.jl.code||''), tpl=r.jl.msg||'', ed=U.jlMsgEd===r.id, mb=U.jlMsgBusy===r.id;
+  const st=on?`<span class="jl2-st on"><i aria-hidden="true"></i>열림${jlLast(r)?' · '+jlMd(jlLast(r))+'까지':''}</span><span class="small muted">마지막 면접일이 지나면 자동으로 닫힙니다</span>`:`<span class="jl2-st off">${r.jl.on?'면접 기간이 끝나 닫힘':'닫힘'}</span>`;
+  const edit=ed?`<div class="jl2-msg" id="jl-msgbox"><div class="jl2-ml"><b>안내 문구 고치기</b><span class="small muted">중괄호 { } 칸은 복사할 때 실제 값으로 바뀝니다. 접속 코드를 바꾸면 문구에도 새 코드가 들어갑니다.</span></div>
+     <div class="jl2-tok" role="group" aria-label="문구에 넣을 칸">${JL_TOK.map(k=>`<button type="button" class="jl2-tk" data-act="jltok" data-k="${esc(k)}">{${esc(k)}}</button>`).join('')}</div>
+     <label class="sr-only" for="jl-msg">안내 문구</label><textarea id="jl-msg" name="jl-msg" rows="8" maxlength="800" autocomplete="off" ${mb?'readonly':''}>${esc(U.jlMsgDraft!=null?U.jlMsgDraft:(tpl||JL_MSG_DEF))}</textarea>
+     <div class="jl2-mf"><button type="button" class="btn sm ghost" data-act="jlmsgdef" data-v="${esc(r.id)}" ${mb||!tpl?'disabled':''}>기본 문구로 되돌리기…</button><span class="jl2-sp"></span><button type="button" class="btn sm" data-act="jlmsgx" ${mb?'disabled':''}>취소</button><button type="button" class="btn sm pri${mb?' busy':''}" data-act="jlmsgsave" data-v="${esc(r.id)}" ${mb?'aria-disabled="true" aria-busy="true"':''}>${mb?'<span class="spin" aria-hidden="true"></span> 저장 중…':'저장'}</button></div></div>`:'';
+  return `<section class="panel jl2" aria-labelledby="jl2-h">${hd(st)}
+   <div class="jl2-grid">
+    <div class="jl2-box"><span class="jl2-l">링크</span><span class="jl2-v jl2-url" title="${esc(url)}" data-url="${esc(url)}">${esc(url)}</span>
+     <span class="jl2-btns"><button class="btn sm" type="button" data-act="copytext" data-t="${esc(url)}" aria-label="링크 복사">복사</button><a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">열어 보기 ${ico('ext')}</a></span></div>
+    <div class="jl2-box"><span class="jl2-l">접속 코드</span><span class="jl2-v jl2-code" aria-label="접속 코드 ${esc(code.split('').join(' '))}">${esc(code.slice(0,3))}<i aria-hidden="true"></i>${esc(code.slice(3))}</span>
+     <span class="jl2-btns"><button class="btn sm" type="button" data-act="copytext" data-t="${esc(code)}" aria-label="접속 코드 복사">복사</button></span></div></div>
+   ${edit}
+   <div class="jl2-act">${ed?'':`<button class="btn sm pri" type="button" data-act="copytext" data-t="${esc(jlMsg(r,tpl))}">안내 문구 복사</button><button class="btn sm" type="button" data-act="jlmsged" data-v="${esc(r.id)}" aria-expanded="false">안내 문구 고치기</button><span class="small muted">${tpl?'고친 문구 사용 중':'기본 문구 사용 중'} · 링크 · 접속 코드 포함</span>`}
+    <span class="jl2-sp"></span><span class="jl2-danger"><button class="btn sm ghost" type="button" data-act="jlcode" data-v="${esc(r.id)}" ${bz?'disabled':''}>접속 코드 바꾸기…</button>${r.jl.on?`<button class="btn sm ghost dz" type="button" data-act="jloff" data-v="${esc(r.id)}" ${bz?'disabled':''}>링크 닫기…</button>`:`<button class="btn sm" type="button" data-act="jlon" data-v="${esc(r.id)}" ${bz?'disabled':''}>다시 열기</button>`}</span></div></section>`; }
+function jlMsgSave(r,msg,okMsg){ const U=S.ui; U.jlMsgBusy=r.id; render();
+  Promise.resolve(ivPut({...r,jl:{...r.jl,msg}},okMsg)).finally(()=>{ U.jlMsgBusy=''; const x=ivFind(r.id); if(x&&x.jl&&(x.jl.msg||'')===msg){ U.jlMsgEd=''; U.jlMsgDraft=null; } render();
+    const b=document.querySelector(U.jlMsgEd?'#jl-msg':'[data-act="jlmsged"]'); if(b) b.focus(); }); }
 function jlSave(r,jl,msg){ S.ui.jlBusy=r.id; render(); Promise.resolve(ivPut({...r,jl},msg)).finally(()=>{ S.ui.jlBusy=''; render(); }); }
 function jlAct(a,el){ const r=ivFind(el.dataset.v);
   switch(a){
@@ -28,9 +43,16 @@ function jlAct(a,el){ const r=ivFind(el.dataset.v);
     case 'jlcode': if(!r||!r.jl) return; if(!confirm(`「${r.title||''}」 심사위원 접속 코드를 바꿀까요?\n이전 코드로는 들어올 수 없고, 들어와 있던 심사위원도 새 코드를 넣어야 합니다.`)) return false; jlSave(r,{...r.jl,code:jlRand(6,'0123456789'),at:now()},'접속 코드를 바꿨습니다'); return false;
     case 'jloff': if(!r||!r.jl) return; if(!confirm(`「${r.title||''}」 심사위원 링크를 닫을까요?\n닫으면 심사위원이 이 링크로 들어오거나 점수를 저장할 수 없습니다.`)) return false; jlSave(r,{...r.jl,on:false},'심사위원 링크를 닫았습니다'); return false;
     case 'jlon': if(!r||!r.jl) return; jlSave(r,{...r.jl,on:true},'심사위원 링크를 다시 열었습니다'); return false;
+    case 'jlmsged': if(!r||!r.jl) return; S.ui.jlMsgEd=r.id; S.ui.jlMsgDraft=null; render(); { const t=document.getElementById('jl-msg'); if(t){ t.focus(); t.setSelectionRange(t.value.length,t.value.length); } } return false;
+    case 'jlmsgx': { const R0=ivFind(S.ui.jlMsgEd), cur=R0&&R0.jl?(R0.jl.msg||JL_MSG_DEF):''; if(S.ui.jlMsgDraft!=null&&S.ui.jlMsgDraft!==cur&&!confirm('고치던 안내 문구를 저장하지 않고 닫을까요?')) return false; S.ui.jlMsgEd=''; S.ui.jlMsgDraft=null; render(); const b=document.querySelector('[data-act="jlmsged"]'); if(b) b.focus(); return false; }
+    case 'jltok': { const t=document.getElementById('jl-msg'); if(!t||t.readOnly) return false; t.setRangeText('{'+el.dataset.k+'}',t.selectionStart,t.selectionEnd,'end'); S.ui.jlMsgDraft=t.value; t.focus(); return false; }
+    case 'jlmsgsave': { if(!r||!r.jl||S.ui.jlMsgBusy) return false; const t=document.getElementById('jl-msg'), v=String(t?t.value:'').replace(/\r/g,'').trim(); if(!v){ toast('안내 문구를 적어 주세요'); if(t) t.focus(); return false; }
+      jlMsgSave(r,v===JL_MSG_DEF?'':v,'안내 문구를 저장했습니다'); return false; }
+    case 'jlmsgdef': if(!r||!r.jl) return; if(!confirm('안내 문구를 기본 문구로 되돌릴까요?\n고친 문구는 지워집니다.')) return false; S.ui.jlMsgDraft=null; jlMsgSave(r,'','안내 문구를 기본 문구로 되돌렸습니다'); return false;
   }
   return null; }
-document.addEventListener('change',e=>{ const t=e.target; if(t&&t.dataset&&t.dataset.jlr){ S.ui.jlR=t.value; render(); } });
+document.addEventListener('change',e=>{ const t=e.target; if(t&&t.dataset&&t.dataset.jlr){ S.ui.jlR=t.value; S.ui.jlMsgEd=''; S.ui.jlMsgDraft=null; render(); } });
+document.addEventListener('input',e=>{ const t=e.target; if(t&&t.id==='jl-msg') S.ui.jlMsgDraft=t.value; });
 
 /* ---------- 심사위원 화면 (?j=링크) ---------- */
 const JG = {t:'',info:null,err:'',busy:false,saving:false,cvs:{},draft:{}};
