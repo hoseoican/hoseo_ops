@@ -2658,6 +2658,8 @@ details[open]>summary:not(.btn):not([style*="list-style"])::before{transform:rot
 .ua-seg label{transition:background-color .12s,color .12s}
 @media (hover:hover) and (pointer:fine){.ua-seg label:not(.on):hover{color:var(--fg)}}
 @media (prefers-reduced-motion:reduce){.ua-card{transition:border-color .12s}.ua-card:active{transform:none}}
+/* 11.441 사업 바꾸는 중: 화면은 보이되 고치기는 잠깐 막힘(App.html BIZ_WAIT) */
+body.biz-wait #app{cursor:progress}
 </style>
 
 <style>
@@ -4119,7 +4121,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.440';
+const LIB_VER = '11.441';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -15915,6 +15917,7 @@ function saveWDone(err) { const L = SAVE_W; SAVE_W = []; L.forEach(w => err ? w.
 function saveNow() { return new Promise((ok, no) => { SAVE_W.push({ ok, no }); clearTimeout(saveTimer); if (saving) { again = true; return; } flush(); if (!saving) saveWDone(); }); }
 function flush() {
   if (ORG_PREV) return;
+  if (BIZ_WAIT) { setTimeout(flush, 600); return; }   /* 사업 바꾸는 중: 서버가 새 사업으로 바뀐 뒤 저장 */
   if (saving) { again = true; return; }
   if (!S.adminOrg && typeof fixPhonesAll === 'function') { try { fixPhonesAll(); if (typeof snapDatesAll === 'function') snapDatesAll(); } catch (e) {} }
   const p = dirtyPayload();
@@ -16122,7 +16125,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.440';
+const APP_VER = '11.441';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -16171,7 +16174,7 @@ function adminLogoutGo() {
     const k = ADMIN_KEY;
     run('adminLogout', k).catch(() => {}).then(() => {
       if (ADM_TIMER) { clearInterval(ADM_TIMER); ADM_TIMER = null; }
-      try { sessionStorage.removeItem(ADM_SS); sessionStorage.removeItem('anc_admdata'); } catch (e) {}
+      try { sessionStorage.removeItem(ADM_SS); sessionStorage.removeItem('anc_admdata'); } catch (e) {} Object.keys(BIZ_MEM).forEach(k => delete BIZ_MEM[k]);
       ADMIN_KEY = '';
       const w = document.getElementById('admWho'); if (w) { w.innerHTML = ''; delete w.dataset.who; }
       const cx = document.getElementById('admCtx'); if (cx) cx.innerHTML = '';
@@ -16194,7 +16197,10 @@ function showMissing(L) {
 }
 /* 지난 화면 자료: 이 탭에만(sessionStorage) 두었다가 새로고침 때 먼저 보여 주고, 최신 자료가 오면 바꿈. 로그아웃하면 지움 */
 const ADM_CACHE = 'anc_admdata';
-function admCachePut(d) { try { sessionStorage.setItem(ADM_CACHE, JSON.stringify(d)); } catch (e) { try { sessionStorage.removeItem(ADM_CACHE); } catch (_) {} } }
+/* 사업별 지난 자료(이 탭 메모리에만, 11.441): 한 번 본 사업으로 바꾸면 먼저 보여 주고, 서버 자료가 오면 바꿔 끼움 */
+const BIZ_MEM = {};
+function bizMemPut(d) { if (d && d.rows && d.biz) BIZ_MEM[d.biz] = d; }
+function admCachePut(d) { bizMemPut(d); try { sessionStorage.setItem(ADM_CACHE, JSON.stringify(d)); } catch (e) { try { sessionStorage.removeItem(ADM_CACHE); } catch (_) {} } }
 function admCacheGet() { try { return JSON.parse(sessionStorage.getItem(ADM_CACHE) || 'null'); } catch (e) { return null; } }
 let ADM_PRELOAD = null;   /* 로그인과 함께 받은 자료 */
 function adminBoot() {
@@ -16212,8 +16218,8 @@ function adminBoot() {
     if (ADM_TIMER) clearInterval(ADM_TIMER);
     ADM_TIMER = setInterval(() => {
       if (!S || !ADMIN_KEY) return;
-      if (ORG_PREV || saving || dirtyPayload() || S.ui.drawer || typing() || S.ui.pending || S.ui.idbPending) return;
-      run('adminLoad', ADMIN_KEY, false, S.ui.loadH || '').then(d2 => { if (d2 && d2.same) { setSave('최신 내용 · ' + now()); return; } if (saving || dirtyPayload() || typing() || S.ui.drawer) return; const fk = formKeep(); aUse(d2, true); S.ui.loadH = d2.h || ''; render(); formRestore(fk); setSave('최신 내용 · ' + now()); }).catch(() => {});
+      if (ORG_PREV || BIZ_WAIT || saving || dirtyPayload() || S.ui.drawer || typing() || S.ui.pending || S.ui.idbPending) return;
+      run('adminLoad', ADMIN_KEY, false, S.ui.loadH || '').then(d2 => { if (d2 && d2.same) { setSave('최신 내용 · ' + now()); return; } if (saving || dirtyPayload() || typing() || S.ui.drawer) return; const fk = formKeep(); aUse(d2, true); bizMemPut(d2); S.ui.loadH = d2.h || ''; render(); formRestore(fk); setSave('최신 내용 · ' + now()); }).catch(() => {});
     }, 60000);
   };
   if (ADM_PRELOAD) { const d = ADM_PRELOAD; ADM_PRELOAD = null; use(d); }
@@ -16707,17 +16713,36 @@ const docsBizNotify = () => setTimeout(() => { try { const f = document.getEleme
 if (MODE === 'admin') window.opsInstructors = () => S && S.instructors ? S.instructors.map(x => ({ id: x.id, name: x.name || '', phone: x.phone || '', email: x.email || '', region: x.region || '', asst: !!x.asstOnly, cv: x.cv || null })) : null;
 /* 9번 강사서류: 면접 대기 등록 때 받은 증명사진(강사 기록 t.cv.photoId) */
 if (MODE === 'admin') window.opsInstPhoto = id => run('adminIvPhoto', ADMIN_KEY, id);
+/* 사업 바꾸기(11.441): 한 번 본 사업이면 그 자료를 바로 보여 주고(「지난 내용 · 최신 내용 불러오는 중…」), 서버가 새 사업으로 바뀌어 최신 자료가 오면 바꿔 끼움.
+   서버가 바뀌기 전에는 고치기 · 저장을 막음(BIZ_WAIT): 저장이 예전 사업으로 들어가지 않게. 실패하면 예전 사업 화면으로 되돌림 */
+let BIZ_WAIT = '';
+const bizUiReset = keep => ({ ...keep, view: keep.view === 'docs' ? 'docs' : 'board', scope: '', st: '', q: '', cf: {}, cfOrgBT: false, cfOrgMT: false, sel: '', mDrawer: '', drawer: '', asOpen: false, afAsk: false, spAsk: false, pending: null, spubAsk: false, sdelAsk: false });
+const bizWaitSet = b => { BIZ_WAIT = b || ''; document.body.classList.toggle('biz-wait', !!BIZ_WAIT); };
 if (MODE === 'admin') bizGo = function (b) {
   if (!b || b === S.biz) return;
+  if (BIZ_WAIT) { toast('사업을 바꾸는 중입니다. 잠시 뒤 다시 눌러 주세요'); render(); return; }
   let n = 0;
   const go = () => {
     if (saving || dirtyPayload()) { if (++n > 40) { toast('저장이 끝나지 않아 사업을 바꾸지 못했습니다'); render(); return; } flush(); setTimeout(go, 500); return; }
-    setSave('사업 바꾸는 중…');
-    run('adminSetBiz', ADMIN_KEY, b).then(d => { const keep = S.ui; aUse(d, true); docsBizNotify(); S.ui = { ...keep, view: keep.view === 'docs' ? 'docs' : 'board', scope: '', st: '', q: '', cf: {}, cfOrgBT: false, cfOrgMT: false, sel: '', mDrawer: '', drawer: '', asOpen: false, afAsk: false, spAsk: false, pending: null, spubAsk: false, sdelAsk: false }; setSave('불러옴 · ' + now()); render(); toast(`${bizName()} 관리로 바꿨습니다`); })
-      .catch(e => { setSave('사업을 바꾸지 못했습니다', true); toast(errMsg(e)); render(); });
+    const prev = S, old = BIZ_MEM[b];
+    bizWaitSet(b);
+    if (old) { try { const keep = S.ui; aUse(old, true); S.ui = bizUiReset(keep); render(); setSave('지난 내용 · 최신 내용 불러오는 중…'); } catch (e) { S = prev; } }
+    else setSave('사업 바꾸는 중…');
+    run('adminSetBiz', ADMIN_KEY, b).then(d => { const keep = S.ui; aUse(d, true); bizWaitSet(''); admCachePut(d); docsBizNotify(); S.ui = old ? keep : bizUiReset(keep); setSave('불러옴 · ' + now()); render(); toast(`${bizName()} 관리로 바꿨습니다`); })
+      .catch(e => { bizWaitSet(''); if (old) { S = prev; } setSave('사업을 바꾸지 못했습니다', true); toast(errMsg(e)); render(); });
   };
   go();
 };
+/* 사업 바꾸는 중에는 화면 안 고치기 · 단추를 막고 알림(보기 · 넘기기 · 왼쪽 메뉴 이동은 됨) */
+['click', 'input', 'change', 'keydown'].forEach(t => document.addEventListener(t, e => {
+  if (!BIZ_WAIT) return;
+  const app = document.getElementById('app'), el = e.target;
+  if (!app || !el || !app.contains(el)) return;
+  if (t === 'keydown' && !/^(Enter| )$/.test(e.key) && !(el.matches && el.matches('input,textarea,select,[contenteditable]'))) return;
+  if (t === 'click' && !el.closest('button,a,input,select,textarea,label,[data-act],[role=button],[role=tab],summary')) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (t === 'click' || t === 'keydown') toast('사업을 바꾸는 중입니다. 최신 내용을 받은 뒤 고칠 수 있습니다');
+}, true));
 if (MODE === 'admin') {
   allBizCall = function (opt) { return run('adminAllBiz', ADMIN_KEY, opt || {}); };
   bizSwap = function (it, fn) { const keep = S; try { S = { ...keep, ...base(it.settings || {}), rows: it.rows || [], contacts: it.contacts || {}, instructors: it.instructors || [], biz: it.biz, season: it.season || (it.settings || {}).season, ui: keep.ui }; return fn(); } finally { S = keep; } };
