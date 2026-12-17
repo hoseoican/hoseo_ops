@@ -86,7 +86,7 @@ async def main():
         check('일정표: 변경 요청한 사람은 시간을 차지하지 않음', '시간변' not in tk, tk)
         tpg = await teacher_page(ctx, log); await look(tpg, A['name'], A['phone'])
         tt = await tpg.evaluate("()=>document.body.innerText")
-        check('강사 화면: 「면접 시간을 다시 골라 주세요」 · 이전 시간 · 「면접 시간 고르기」', '면접 시간을 다시 골라 주세요' in tt and '변경 요청으로 비웠습니다' in tt and '면접 시간 고르기' in tt)
+        check('강사 화면: 「면접 시간을 다시 골라 주세요」 · 이전 시간 · 「면접 시간 고르기」', '면접 시간을 다시 골라 주세요' in tt and '변경 요청으로 비움' in tt and '면접 시간 고르기' in tt)
         rp = await sp.evaluate("""(X)=>{ const S0=window.__SRV; S0.ivAct(X.A.name,X.A.phone,X.A.pin,X.id,'chg','',X.s); return S0.__get().find(o=>o.id===X.id); }""", dict(A=A, id=X['A'], s=D8 + ' 11:15'))
         check('강사가 새 시간을 고르면 접수 · 이전 시간 지움', rp['status'] == 'applied' and rp['slot'] == D8 + ' 11:15' and not rp.get('prevSlot'), [rp['status'], rp['slot'], rp.get('prevSlot')])
 
@@ -98,7 +98,7 @@ async def main():
         await tp.click(f'.ivchg [data-act="ivday1"][data-v="{D8}"]'); await tp.wait_for_timeout(200)
         s2 = await tp.evaluate("()=>S.ui.ivqSlot"); bt = await tp.evaluate("()=>document.querySelector('[data-act=ivqgo]').innerText")
         check('강사: 다른 날짜를 누르면 고른 시간 지움', s1 and s1.startswith(D7) and not s2 and '시간을 고르세요' in bt, [s1, s2, bt])
-        hint = await tp.evaluate("()=>document.querySelector('.ivchg').innerText")
+        hint = await tp.evaluate("()=>document.querySelector('.ivchg').closest('.ivc3').textContent")
         check('강사: 하루 · 한 시간 안내', '면접은 하루, 한 시간만 고릅니다' in hint)
         print('LOG', [x for x in log if 'PAGEERROR' in x][:3])
         await b.close()

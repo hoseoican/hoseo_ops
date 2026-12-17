@@ -221,7 +221,7 @@ function ivSlotEdBox(a,r0){ const U=S.ui, R=ivRounds(), r=R.find(x=>x.id===U.ivS
   return `<div class="ivslotbox"><div><b>${esc(a.name)} 님 면접 시간 · 회차 변경</b> <span class="small muted">· 지금 ${esc(r0.title||'')} ${a.slot?esc(ivSlotLab(a.slot))+(mv?'':' (빨간 칸)'):'시간 비움'+(a.prevSlot?' · '+esc(ivPrevTxt(a)):'')+' (변경 요청)'}</span></div>
    ${R.length>1?`<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><span class="small muted">회차</span>${R.map(x=>`<button class="ivp ${x.id===r.id?'on':''}" data-act="ivslotrd" data-v="${esc(x.id)}" aria-pressed="${x.id===r.id}">${esc(x.title||'(제목 없음)')}${x.id===a.rid?' · 지금':''}</button>`).join('')}</div>`:''}
    ${same?`<div class="ivqlock wait"><b>이 회차에 같은 사람의 신청이 이미 있습니다</b><span>옮기지 말고 「이력서 보기」에서 남기지 않을 신청을 취소해 주세요.</span></div>`:`<div class="small muted">${mv?`「${esc(r.title||'')}」 회차로 옮깁니다. 새 회차의 시간을 한 칸 고르세요.`:'새 시간을 한 칸 고르세요.'} 다른 사람이 고른 시간 · 닫은 칸은 고를 수 없습니다.</div>
-   ${ivSlotPick({...r,taken:tk},nw,'ivslotpk','',mv?'':a.slot||'')}
+   ${ivSlotPick({...r,taken:tk},nw,'ivslotpk','',mv?'':a.slot||'',true)}
    <div class="small muted">${a.status==='applied'?'바꾼 뒤 「일정 확인」을 누르면 강사에게 참석 여부를 묻습니다.':'바꾸면 강사 화면에 새 시간으로 참석 여부를 다시 묻습니다.'} 바꾼 줄은 선택된 채로 남아, 「안내 문자 보내기」로 새 시간 안내를 바로 보낼 수 있습니다.${mv?' 옮긴 뒤에는 새 회차 목록에 나옵니다.':''}</div>`}
    <div class="row" style="gap:6px"><button class="btn pri" data-act="ivslotgo" data-v="${esc(a.id)}" ${nw&&!bz&&!same?'':'disabled'}>${bz?'바꾸는 중…':nw?(mv?esc(r.title||'')+' · ':'')+esc(ivSlotLab(nw))+(mv?'(으)로 옮기기':'으로 변경'):'새 시간을 고르세요'}</button><button class="btn" data-act="ivslotx" ${bz?'disabled':''}>닫기</button></div></div>`; }
 function ivSlotSave(x,nw,rid){ const U=S.ui, mv=!!rid&&rid!==x.rid; U.ivSlotBusy=true; render();

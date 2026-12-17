@@ -46,9 +46,9 @@ async def main():
 
         # 2) 신청 확인: 타대학 결과 대기 · 예전 등록자 질문
         tp2 = await teacher_page(ctx, log); await look(tp2, A['name'], A['phone'])
-        t = await tp2.evaluate("()=>[...document.querySelectorAll('.ivtc .ivqlock.wait')].map(x=>x.innerText.replace(/\\s+/g,' '))")
+        t = await tp2.evaluate("()=>[...document.querySelectorAll('.ivtc .ivqlock.wait, .ivc3 .ivqlock.wait')].map(x=>x.innerText.replace(/\\s+/g,' '))")
         check('신청 확인: 상명대 결과 등록 대기 안내', any('상명대학교 면접 결과 등록을 기다리고' in x for x in t), t[:1])
-        await (await tp2.query_selector('.ivtc')).screenshot(path=SHOTS + '/f5_mine_wait.png')
+        await (await tp2.query_selector('.ivc3, .ivtc')).screenshot(path=SHOTS + '/f5_mine_wait.png')
         tp3 = await teacher_page(ctx, log); await look(tp3, C['name'], C['phone'])
         has_ask = await tp3.evaluate("()=>!!document.querySelector('.ivqoask')")
         check('예전 등록자: 질문 상자', has_ask)
@@ -92,7 +92,7 @@ async def main():
         pan = await un.evaluate("()=>(document.querySelector('.ivopanel')||{}).innerText||''")
         check('상명대: 대기 0명 · 처리한 강사 1명', '기다리는 강사 0명' in pan and '처리한 강사 1명' in pan, pan.replace('\n', ' ')[:90])
         tp4 = await teacher_page(ctx, log); await look(tp4, A['name'], A['phone'])
-        t = await tp4.evaluate("()=>[...document.querySelectorAll('.ivtc .ivqlock')].map(x=>x.innerText.replace(/\\s+/g,' ')).join(' / ')")
+        t = await tp4.evaluate("()=>[...document.querySelectorAll('.ivtc .ivqlock, .ivc3 .ivqlock')].map(x=>x.innerText.replace(/\\s+/g,' ')).join(' / ')")
         check('강사 화면: 상명대 면접 결과가 등록되었습니다 (점수라는 말 없음)', '상명대학교 면접 결과가 등록되었습니다' in t and '점수' not in t, t[:80])
         print('LOG', [x for x in log if 'PAGEERROR' in x][:3])
         await b.close()

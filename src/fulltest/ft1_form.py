@@ -84,7 +84,7 @@ async def main():
         await pg.click('.ivchg [data-act="ivqgo"]'); await pg.wait_for_timeout(900)
         D = await db(pg); a = [o for o in D if o['kind'] == 'app'][0]
         print('after picking time:', {k: a.get(k) for k in ['mode', 'status', 'rid', 'slot', 'poolAt']}, '| cv kept:', bool(a.get('cv')), '| records:', len([o for o in D if o['kind'] == 'app']))
-        print('teacher card:', (await pg.evaluate("()=>[...document.querySelectorAll('.ivtc')].map(e=>e.innerText.replace(/\\n+/g,' / ').slice(0,200))")))
+        print('teacher card:', (await pg.evaluate("()=>[...document.querySelectorAll('.ivtc, .ivc3')].map(e=>e.innerText.replace(/\\n+/g,' / ').slice(0,200))")))
         print('old direct form hidden:', await pg.evaluate("()=>!document.querySelector('[data-act=\"ivpsend\"]')"), '| pool form hidden:', await pg.evaluate("()=>!document.querySelector('.ivq')"))
         await pg.screenshot(path=SHOTS + '/f1_after.png', full_page=True)
         print('server log:', await pg.evaluate("()=>window.__SRV.__log"))

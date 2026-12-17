@@ -43,7 +43,7 @@ async def main():
         await tp.click('[data-act="ivqtsend"]'); await tp.wait_for_timeout(400)
         d = await db(tp); pool = [a for a in d if a.get('kind') == 'app' and a.get('tid') == 't91']
         check('제출 → 면접 대기 기록(tid · cv · pool)', len(pool) == 1 and pool[0].get('cv') and pool[0]['status'] == 'pool', [(a['status'], a.get('mode')) for a in pool])
-        v2 = await tp.evaluate("()=>({card:[...document.querySelectorAll('.ivtc')].map(x=>x.innerText.replace(/\\s+/g,' ').slice(0,60)), form:!!document.querySelector('[data-act=\"ivqtsend\"]'), apply:!!document.querySelector('.ivform h3')&&document.querySelector('.ivform h3').textContent})")
+        v2 = await tp.evaluate("()=>({card:[...document.querySelectorAll('.ivtc, .ivc3')].map(x=>x.innerText.replace(/\\s+/g,' ').slice(0,60)), form:!!document.querySelector('[data-act=\"ivqtsend\"]'), apply:!!document.querySelector('.ivform h3')&&document.querySelector('.ivform h3').textContent})")
         check('제출 뒤: 「강사 이력서」 카드 + 면접 신청 양식', any('강사 이력서' in c for c in v2['card']) and not v2['form'] and v2['apply'] == '면접 신청', v2)
         # 4) 회차 신청 → 같은 기록이 회차 신청으로
         pid = pool[0]['id']
