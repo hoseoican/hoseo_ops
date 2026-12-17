@@ -1002,7 +1002,7 @@ if(EMBED) document.documentElement.classList.add('embed');
         <div class="fchips" id="rsFilter" style="margin:0"></div>
         <div class="row" style="margin:0;gap:6px"><select id="rsSort" title="정렬"><option value="miss">미구비 먼저</option><option value="name">이름순</option><option value="recent">최근 수정순</option></select><input type="search" id="rsQ" placeholder="이름·학교 찾기" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" style="width:220px"></div>
       </div>
-      <div class="bulkbar"><span id="rsSelInfo"></span><button type="button" class="ghost sm" id="rsAll">보이는 강사 전체 선택</button><button type="button" class="ghost sm" id="rsNone">선택 해제</button><span style="flex:1"></span><button type="button" class="ghost sm" id="rsReg" hidden>선택 강사 등록</button><button type="button" class="ghost sm" id="rsTerm" hidden title="고른 강사의 배치 학교(새 학교 추가·지난 학기 학교 빼기)·프로그램명·첫 출강일을 지금 고른 학기의 운영현황에 맞춥니다">운영현황 반영</button><button type="button" class="ghost sm" id="rsCareer" title="고른 강사의 경력 사항을 「보완 필요」로 표시합니다. 보완 요청 문자에 함께 들어가고, 강사가 제출 링크에서 경력을 고치면 표시가 자동으로 풀립니다">경력 업데이트 요청</button><button type="button" class="ghost sm" id="rsSms">서류 제출·보완 요청</button><button type="button" class="ghost sm" id="rsDrive" title="고른 강사의 서류를 만들어 공유 폴더의 「생성서류 › 강사별」에 저장합니다">공유드라이브에 저장</button><button type="button" class="ghost sm" id="rsPledge" title="고른 강사(주강사 · 보조강사)의 11번 안전관리 서약서 · 12번 강사 서약서만 모아 받습니다. 11번 프로그램명은 「[1권역] 앵커늘봄학교 고도화 운영 프로그램」으로 넣습니다. 학교로 보내는 서류에는 들어가지 않습니다">센터 보관용 서약서 받기</button><button type="button" class="sm" id="rsZip" title="고른 강사마다 학교별로 0 · 1 · 2 · 3 · 7~10번과 PDF를 담습니다. 11 · 12번 서약서는 들어가지 않습니다">학교 발송용 서류 받기</button><button type="button" class="del sm" id="rsDel">선택 강사 삭제</button></div>
+      <div class="bulkbar"><span id="rsSelInfo"></span><button type="button" class="ghost sm" id="rsAll">보이는 강사 전체 선택</button><button type="button" class="ghost sm" id="rsNone">선택 해제</button><span style="flex:1"></span><button type="button" class="ghost sm" id="rsReg" hidden>선택 강사 등록</button><button type="button" class="ghost sm" id="rsTerm" hidden title="고른 강사의 배치 학교(새 학교 추가·지난 학기 학교 빼기)·프로그램명·첫 출강일을 지금 고른 학기의 운영현황에 맞춥니다">운영현황 반영</button><button type="button" class="ghost sm" id="rsCareer" title="고른 강사의 경력 사항을 「보완 필요」로 표시합니다. 보완 요청 문자에 함께 들어가고, 강사가 제출 링크에서 경력을 고치면 표시가 자동으로 풀립니다">경력 업데이트 요청</button><button type="button" class="ghost sm" id="rsSms">서류 제출·보완 요청</button><button type="button" class="ghost sm" id="rsDrive" title="고른 강사의 서류를 만들어 공유 폴더의 「생성서류 › 강사별」에 저장합니다">공유드라이브에 저장</button><button type="button" class="ghost sm" id="rsPledge" title="고른 강사(주강사 · 보조강사)의 안전관리 서약서 · 강사 서약서만 모아 받습니다. 양식은 지금 고른 사업을 따릅니다. 학교로 보내는 서류에는 들어가지 않습니다">센터 보관용 서약서 받기</button><button type="button" class="sm" id="rsZip" title="고른 강사마다 학교별로 0 · 1 · 2 · 3 · 7~10번과 PDF를 담습니다. 11 · 12번 서약서는 들어가지 않습니다">학교 발송용 서류 받기</button><button type="button" class="del sm" id="rsDel">선택 강사 삭제</button></div>
       <div class="gview"><table class="stt" id="rsTable"></table></div>
     </div>
   </section>
@@ -1515,7 +1515,7 @@ if(EMBED) document.documentElement.classList.add('embed');
   function sweep(){ var L=document.querySelectorAll('input:not([data-af])'); for(var i=0;i<L.length;i++){ L[i].setAttribute('data-af',''); off(L[i]); } }
   try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
   sweep(); })();
-var APP_VERSION = '2026.12.17-4';
+var APP_VERSION = '2026.12.17-5';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -2534,6 +2534,7 @@ function rsSelInfo(){
   var sel=rsSelected(), un=rsSelUnreg(), n=sel.length+un.length;
   $('rsSelInfo').innerHTML = n ? '<b>'+n+'명</b> 선택'+(un.length?' (미등록 '+un.length+'명)':'') : '선택한 강사 없음';
   ['rsZip','rsPledge','rsDel'].forEach(function(id){ $(id).disabled=!sel.length; });
+  if(!/중…/.test($('rsPledge').textContent)) $('rsPledge').textContent=pledgeLabel();
   ['rsSms','rsNone'].forEach(function(id){ $(id).disabled=!n; });
   $('rsReg').disabled=!un.length; $('rsReg').hidden=!unregList().length;
   var tm=sel.filter(function(p){ var t=termDiff(p); return t && !t.none; }); $('rsTerm').disabled=!tm.length; $('rsTerm').hidden=!people.some(function(p){ var t=termDiff(p); return t && !t.none; });
@@ -2571,32 +2572,48 @@ function renderRoster(){
   each('[data-rsreg]', function(b){ b.onclick=function(){ var x=unregList().filter(function(u){ return u.name===b.dataset.rsreg; })[0]; if(!x) return; var t=registerUnreg(x.ops); delete rsSel[x.p.id]; renderAll(); select(t.id); go('info'); toast(x.name+' 강사를 등록했습니다. 인적사항과 제출서류를 넣어 주세요'); }; }, $('rsTable'));
   rsSelInfo();
 }
-/* 센터 보관용 서약서(2026.12.17-4): 고른 강사(주강사 · 보조강사)의 11번 안전관리 서약서 · 12번 강사 서약서만 ZIP 하나로(이름순, 파일 이름은 파일명 규칙 그대로).
-   11번 프로그램명은 모든 강사 같은 문구(PLEDGE_PROG). 학교 발송용 서류(rosterZip · 학교별 메일)에는 들어가지 않음. 이름 · 서명이 없으면 빼고 알림 */
-var PLEDGE_PROG = '[1권역] 앵커늘봄학교 고도화 운영 프로그램';
+/* 센터 보관용 서약서(2026.12.17-5): 고른 강사(주강사 · 보조강사)의 안전관리 서약서 · 강사 서약서만 ZIP 하나로(이름순, 파일 이름은 파일명 규칙 그대로).
+   양식은 지금 고른 사업(docBiz)을 따름: 앵커늘봄 = 11 · 12번, 방학집중형 = V11 · V12. 양식이 없는 사업은 알림만.
+   프로그램명은 사업마다 모든 강사 같은 문구(PLEDGE_BIZ.prog), 방학집중형 운영 기간은 그 강사가 배치된 학급의 수업 기간(가장 이른 시작 ~ 가장 늦은 끝).
+   학교 발송용 서류(rosterZip · 학교별 메일)에는 들어가지 않음. 이름 · 서명이 없으면 빼고 알림 */
+var PLEDGE_BIZ = { anchor:{ prog:'[1권역] 앵커늘봄학교 고도화 운영 프로그램' }, vac:{ prog:'방학집중형 운영 프로그램', period:true } };
+function pledgeForms(){ return FORMS.filter(function(f){ return f.optional && (f.biz||'anchor')===docBiz; }); }
+function pledgeLabel(){ return '센터 보관용 서약서 받기 · '+bizDef(docBiz).name; }
+/* 이 사업 운영현황에서 그 강사가 배치된 학급의 수업 기간 */
+function pledgePeriod(p){ var n=String(p.name||'').replace(/\s/g,''), a='', b='';
+  subsOpsRows().forEach(function(r){ if(!(r.people||[]).some(function(q){ return String(q.name||'').replace(/\s/g,'')===n; })) return;
+    if(r.start && (!a || r.start<a)) a=r.start; if(r.end && r.end>b) b=r.end; });
+  return a||b ? [a?dotDate(a):'', b?dotDate(b):''].join(' ~ ') : ''; }
+/* ZIP 이름의 인원 자리: 한 명이면 강사 이름 */
+function zipWho(L){ return L.length===1 && (L[0].name||'').trim() ? cleanFile(L[0].name.trim()) : L.length+'명'; }
 async function pledgeZip(){
   var sel=rsSelected(); if(!sel.length) return;
-  var mains=sel.slice().sort(function(a,b){ return (a.name||'').trim().localeCompare((b.name||'').trim(),'ko'); }), subN=0;
+  var F=pledgeForms(), B=PLEDGE_BIZ[docBiz]||{}, bn=bizDef(docBiz).name;
+  if(!F.length){ toast(bn+' 사업은 센터 보관용 서약서 양식이 아직 없습니다'); return; }
+  var mains=sel.slice().sort(function(a,b){ return (a.name||'').trim().localeCompare((b.name||'').trim(),'ko'); });
   var btn=$('rsPledge'), label=btn.textContent; btn.disabled=true;
   try{
-    var zip=new JSZip(), warns=[], skip=[], n=0, used={}, F=FORMS.filter(function(f){ return f.optional; });
+    var zip=new JSZip(), warns=[], skip=[], noPer=[], done=[], used={};
     for(var i=0;i<mains.length;i++){
       var p=mains[i], nm=(p.name||'').trim(); btn.textContent='만드는 중… '+(i+1)+'/'+mains.length;
       await syEnsureSoft(p); await shrinkStoredImgs(p);
       if(!nm||!(p.imgs.sign&&p.imgs.sign.data)){ skip.push(nm||'(이름 없음)'); continue; }
-      var S0=fillSrc(p); S0.d.programs=PLEDGE_PROG;
+      var S0=fillSrc(p); S0.d.programs=B.prog||'';
+      if(B.period){ S0.d.period=pledgePeriod(p); if(!S0.d.period) noPer.push(nm); }
       for(const f of F){
         var tpl=b64(TEMPLATES[f.file]), r=f.hwpx ? await Forms.fillHwpx(S0.env, f, tpl, S0.d, '', S0.imgs, settings) : Forms.fillHwp(S0.env, f, tpl, S0.d, '', S0.imgs, settings);
         r.warn.forEach(function(w){ var t=nm+': '+w; if(warns.indexOf(t)<0) warns.push(t); });
         var fn=formName(p, f, ''); if(used[fn]) fn=(i+1)+'_'+fn; used[fn]=1; zip.file(fn, r.bytes);
       }
-      n++;
+      done.push(p);
     }
-    if(!n){ toast('만든 서약서가 없습니다. 서명이 없는 강사 '+skip.length+'명: '+skip.slice(0,5).join(', ')+(skip.length>5?' 외 '+(skip.length-5)+'명':'')); return; }
+    var cut=function(L){ return L.slice(0,5).join(', ')+(L.length>5?' 외 '+(L.length-5)+'명':''); };
+    if(!done.length){ toast('만든 서약서가 없습니다. 서명이 없는 강사 '+skip.length+'명: '+cut(skip)); return; }
     btn.textContent='묶는 중…';
-    var blob=await zip.generateAsync({type:'blob', compression:'DEFLATE'});
-    var cut=function(L){ return L.slice(0,5).join(', ')+(L.length>5?' 외 '+(L.length-5)+'명':''); }, note=[]; if(skip.length) note.push('서명이 없어 뺀 강사 '+skip.length+'명: '+cut(skip)); 
-    await saveBlob(blob, '센터 보관용_안전관리·강사 서약서_'+n+'명_'+today()+'.zip', note.concat(warns.slice(0,3)));
+    var blob=await zip.generateAsync({type:'blob', compression:'DEFLATE'}), note=[];
+    if(skip.length) note.push('서명이 없어 뺀 강사 '+skip.length+'명: '+cut(skip));
+    if(noPer.length) note.push('배치된 학급이 없어 운영 기간을 비운 강사 '+noPer.length+'명: '+cut(noPer));
+    await saveBlob(blob, '센터 보관용_'+(docBiz==='anchor'?'':bn+'_')+'안전관리·강사 서약서_'+zipWho(done)+'_'+today()+'.zip', note.concat(warns.slice(0,3)));
   }catch(e){ console.error(e); toast('만들지 못했습니다: '+(e.message||e)); }
   finally{ btn.textContent=label; rsSelInfo(); }
 }
@@ -2614,7 +2631,7 @@ async function rosterZip(){
     }
     btn.textContent='묶는 중…';
     var blob=await zip.generateAsync({type:'blob', compression:'DEFLATE'});
-    await saveBlob(blob, '강사서류_'+ok.length+'명_'+today()+'.zip', (skip.length ? ['빨간 항목이 있어 뺀 강사: '+skip.map(function(p){ return p.name.trim()||'(이름 없음)'; }).join(', ')] : []).concat(warns.slice(0,3)));
+    await saveBlob(blob, '강사서류_'+zipWho(ok)+'_'+today()+'.zip', (skip.length ? ['빨간 항목이 있어 뺀 강사: '+skip.map(function(p){ return p.name.trim()||'(이름 없음)'; }).join(', ')] : []).concat(warns.slice(0,3)));
   }catch(e){ console.error(e); toast('만들지 못했습니다: '+(e.message||e)); }
   finally{ btn.textContent=label; rsSelInfo(); }
 }
@@ -3089,7 +3106,7 @@ function renderPdfs(){
 }
 function renderSettings(){
   $('sSignW').value=settings.signW; $('sSignH').value=settings.signHmax;
-  var names={'0':'0. 범죄경력·행정정보 동의서','1':'1. 이력서','3':'3. 개인정보 동의서','7':'7. 청렴서약서','8':'8. 성범죄·아동학대 서약서','9':'9. 개인정보 보안서약서','10':'10. 교육의 중립성 서약서','11':'11. 안전관리 서약서','12':'12. 강사 서약서'};
+  var names={'0':'0. 범죄경력·행정정보 동의서','1':'1. 이력서','3':'3. 개인정보 동의서','7':'7. 청렴서약서','8':'8. 성범죄·아동학대 서약서','9':'9. 개인정보 보안서약서','10':'10. 교육의 중립성 서약서','11':'11. 안전관리 서약서','12':'12. 강사 서약서','V11':'방학집중형 안전관리 서약서','V12':'방학집중형 강사 서약서'};
   $('adj').innerHTML='<tr><th>서류</th><th>가로</th><th>세로</th></tr>'+Object.keys(names).map(function(k){ var a=settings.signAdj[k]||{};
     return '<tr><td>'+names[k]+'</td><td><input type="number" step="1" data-adj="'+k+'" data-ax="x" value="'+(a.x||0)+'"></td><td><input type="number" step="1" data-adj="'+k+'" data-ax="y" value="'+(a.y||0)+'"></td></tr>'; }).join('');
   each('input', function(inp){ inp.oninput=function(){ var a=settings.signAdj[inp.dataset.adj]=settings.signAdj[inp.dataset.adj]||{}; a[inp.dataset.ax]=+inp.value||0; kvPut('settings',settings); }; }, $('adj'));
@@ -3115,7 +3132,7 @@ function startRename(btn){
 function renderNames(){
   var n=namesCfg(), ex={ '성명':'홍길동', '구분':'주강사', '학교명':'천안성정초등학교', '인원':'3', '번호':'4-1', '서류명':'채용신체검사서' };
   var rows=[['person','강사 폴더·ZIP',n.person,DEFAULT_NAMES.person,'.zip'],['school','학교 묶음 ZIP',n.school,DEFAULT_NAMES.school,'.zip'],['pdf','증빙서류(PDF)',n.pdf,DEFAULT_NAMES.pdf,'.pdf']];
-  FORMS.forEach(function(f){ rows.push(['f'+f.no, f.no+'번'+(f.school?' (학교별)':'')+(f.optional?' · 센터 보관용':''), n.forms[f.no]||formBase(f), formBase(f), formExt(f)]); });
+  FORMS.forEach(function(f){ rows.push(['f'+f.no, (f.label||f.no+'번')+(f.school?' (학교별)':'')+(f.optional?' · 센터 보관용':''), n.forms[f.no]||formBase(f), formBase(f), formExt(f)]); });
   $('nameGrid').innerHTML=rows.map(function(r){ return '<span>'+esc(r[1])+'</span><input type="text" data-nk="'+r[0]+'" value="'+esc(r[2])+'" placeholder="'+esc(r[3])+'"><div class="ex2" data-nx="'+r[0]+'"></div>'; }).join('');
   function upd(inp){ var k=inp.dataset.nk, r=rows.filter(function(x){return x[0]===k;})[0]; var v=inp.value.trim()||r[3]; $('nameGrid').querySelector('[data-nx="'+k+'"]').textContent='예: '+cleanFile(fillName(v, ex))+r[4]; }
   each('[data-nk]', function(inp){ upd(inp); inp.oninput=function(){

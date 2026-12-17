@@ -164,6 +164,21 @@
       ops: [
         { i: 24, expect: '강사 성명:', gap: ['강사 성명:', 'name'], sign: { x: 104, y: -4 } }
       ]
+    },
+    /* 방학집중형 센터 보관용 서약서(2026.12.17-5). biz 가 있는 양식은 그 사업에서만 씀(없으면 앵커늘봄) */
+    {
+      no: 'V11', biz: 'vac', label: '방학집중형 안전관리 서약서', file: '방학집중형 안전관리 서약서_OOO.hwpx', out: '안전관리 서약서_{name}.hwpx', school: false, roles: ['주강사', '보조강사'], optional: true, hwpx: true,
+      x: {
+        cells: [[1, 0, function (d) { return d.programs || null; }], [1, 1, function (d) { return d.period || null; }], [1, 5, function (d) { return d.name; }], [3, 5, function (d) { return fmtPhone(d.phone); }]],
+        reps: [['<hp:t>                           안전관리요원 :              (서명)</hp:t>', function (d) { return '<hp:t>                           안전관리요원 :    ' + xmlEsc(spaced(d.name)) + '  (서명)</hp:t>'; }]],
+        sign: { after: '<hp:run charPrIDRef="15">', before: '<hp:t>                           안전관리요원 :', x: 152, y: -2 }
+      }
+    },
+    {
+      no: 'V12', biz: 'vac', label: '방학집중형 강사 서약서', file: '방학집중형 강사 서약서_OOO.hwp', out: '강사 서약서_{name}.hwp', school: false, roles: ['주강사', '보조강사'], optional: true,
+      ops: [
+        { i: 32, expect: '강사 성명:', gap: ['강사 성명:', 'name'], sign: { x: 104, y: -4 } }
+      ]
     }
   ];
 
@@ -219,38 +234,56 @@
     return { bytes: doc.save(), warn: warn };
   }
 
-  /* HWPX(10번) 채우기: env.JSZip 필요 */
+  /* HWPX 채우기: env.JSZip 필요. 10번은 X10(글자 바꾸기 + 서명), 그 밖은 양식의 x(표 칸 · 글자 바꾸기 · 서명 자리) */
   function xmlEsc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  var X10 = {
+    reps: [['<hp:t> 2026년  월  일</hp:t>', function (d) { return '<hp:t> ' + xmlEsc(dateKor(d.date)) + '</hp:t>'; }],
+      ['<hp:t>            </hp:t>', function (d) { return '<hp:t>' + xmlEsc(spaced(d.name)) + '</hp:t>'; }],
+      ['OO초등학교장', function (d, s) { return xmlEsc(s) + '장'; }]],
+    sign: { after: '<hp:run charPrIDRef="17">', before: '<hp:t>  (인 또는 서명)</hp:t></hp:run>', x: 45, y: -2 }
+  };
+  /* 표 칸(열, 행) 글자 넣기: 그 칸의 첫 문단 run 에 넣음(빈 run 이면 채우고, 글자가 있으면 바꿈) */
+  function hwpxCell(sec, no, col, row, text) {
+    var mark = '<hp:cellAddr colAddr="' + col + '" rowAddr="' + row + '"/>', e = sec.indexOf(mark), s = e < 0 ? -1 : sec.lastIndexOf('<hp:tc ', e);
+    if (s < 0) throw new Error(no + '번 양식에서 표 칸(' + col + ', ' + row + ')을 찾지 못했습니다');
+    var cell = sec.slice(s, e), t = '<hp:t>' + xmlEsc(text) + '</hp:t>', neu;
+    if (/<hp:run charPrIDRef="\d+"\/>/.test(cell)) neu = cell.replace(/<hp:run charPrIDRef="(\d+)"\/>/, function (m, c) { return '<hp:run charPrIDRef="' + c + '">' + t + '</hp:run>'; });
+    else if (cell.indexOf('<hp:t>') >= 0) neu = cell.replace(/<hp:t>[^<]*<\/hp:t>/, function () { return t; });
+    else throw new Error(no + '번 양식의 표 칸(' + col + ', ' + row + ')에 글자 자리가 없습니다');
+    return sec.slice(0, s) + neu + sec.slice(e);
+  }
+  // 한글이 HWPX에 쓰는 그림 요소 순서와 같게: 원본 크기(orgSz) · 표시 크기(curSz) · 확대 행렬 = 표시/원본
+  function hwpxPic(id, im, W, H, X, Y) {
+    var oW = im.pxW * 75, oH = im.pxH * 75;
+    return '<hp:pic id="' + (1900000000 + Math.floor(Math.random() * 1e8)) + '" zOrder="20" numberingType="PICTURE" textWrap="IN_FRONT_OF_TEXT" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" href="" groupLevel="0" instid="' + (900000000 + Math.floor(Math.random() * 1e8)) + '" reverse="0">' +
+      '<hp:offset x="0" y="0"/><hp:orgSz width="' + oW + '" height="' + oH + '"/><hp:curSz width="' + W + '" height="' + H + '"/>' +
+      '<hp:flip horizontal="0" vertical="0"/><hp:rotationInfo angle="0" centerX="' + (W >> 1) + '" centerY="' + (H >> 1) + '" rotateimage="1"/>' +
+      '<hp:renderingInfo><hc:transMatrix e1="1" e2="0" e3="0" e4="0" e5="1" e6="0"/><hc:scaMatrix e1="' + (W / oW).toFixed(6) + '" e2="0" e3="0" e4="0" e5="' + (H / oH).toFixed(6) + '" e6="0"/><hc:rotMatrix e1="1" e2="0" e3="0" e4="0" e5="1" e6="0"/></hp:renderingInfo>' +
+      '<hp:imgRect><hc:pt0 x="0" y="0"/><hc:pt1 x="' + oW + '" y="0"/><hc:pt2 x="' + oW + '" y="' + oH + '"/><hc:pt3 x="0" y="' + oH + '"/></hp:imgRect>' +
+      '<hp:imgClip left="0" right="' + oW + '" top="0" bottom="' + oH + '"/><hp:inMargin left="0" right="0" top="0" bottom="0"/>' +
+      '<hp:imgDim dimwidth="' + oW + '" dimheight="' + oH + '"/>' +
+      '<hc:img binaryItemIDRef="' + id + '" bright="0" contrast="0" effect="REAL_PIC" alpha="0"/><hp:effects/>' +
+      '<hp:sz width="' + W + '" widthRelTo="ABSOLUTE" height="' + H + '" heightRelTo="ABSOLUTE" protect="0"/>' +
+      '<hp:pos treatAsChar="0" affectLSpacing="0" flowWithText="1" allowOverlap="1" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="COLUMN" vertAlign="TOP" horzAlign="LEFT" vertOffset="' + Y + '" horzOffset="' + X + '"/>' +
+      '<hp:outMargin left="0" right="0" top="0" bottom="0"/></hp:pic>';
+  }
   async function fillHwpx(env, form, tpl, d, school, imgs, opts) {
     opts = opts || {};
-    var zip = await env.JSZip.loadAsync(tpl), warn = [];
+    var zip = await env.JSZip.loadAsync(tpl), warn = [], x = form.x || X10;
     var sec = await zip.file('Contents/section0.xml').async('string');
-    function rep(a, b) { if (sec.indexOf(a) < 0) throw new Error('10번 양식에서 "' + a + '"를 찾지 못했습니다'); sec = sec.replace(a, b); }
-    rep('<hp:t> 2026년  월  일</hp:t>', '<hp:t> ' + xmlEsc(dateKor(d.date)) + '</hp:t>');
-    rep('<hp:t>            </hp:t>', '<hp:t>' + xmlEsc(spaced(d.name)) + '</hp:t>');
-    rep('OO초등학교장', xmlEsc(school) + '장');
+    function rep(a, b) { if (sec.indexOf(a) < 0) throw new Error(form.no + '번 양식에서 "' + a + '"를 찾지 못했습니다'); sec = sec.replace(a, function () { return b; }); }
+    (x.cells || []).forEach(function (c) { var v = c[2](d, school); if (v != null && v !== '') sec = hwpxCell(sec, form.no, c[0], c[1], v); });
+    (x.reps || []).forEach(function (r) { rep(r[0], r[1](d, school)); });
     if (imgs.sign) {
       var HU = 7200 / 25.4, im = imgs.sign;
       var sw = opts.signW || 24, sh = sw * im.pxH / im.pxW;
       if (sh > (opts.signHmax || 12)) { sh = opts.signHmax || 12; sw = sh * im.pxW / im.pxH; }
-      var adj = (opts.signAdj && opts.signAdj['10']) || {};
-      var W = Math.round(sw * HU), H = Math.round(sh * HU), oW = im.pxW * 75, oH = im.pxH * 75;
-      var X = Math.round((45 + (adj.x || 0) - sw / 2) * HU), Y = Math.round((-2 + (adj.y || 0) - (sh - 8) / 2) * HU);
-      var id = 'image' + (Date.now() % 100000);
-      // 한글이 HWPX에 쓰는 그림 요소 순서와 같게: 원본 크기(orgSz) · 표시 크기(curSz) · 확대 행렬 = 표시/원본
-      var pic = '<hp:pic id="' + (1900000000 + Math.floor(Math.random() * 1e8)) + '" zOrder="20" numberingType="PICTURE" textWrap="IN_FRONT_OF_TEXT" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" href="" groupLevel="0" instid="' + (900000000 + Math.floor(Math.random() * 1e8)) + '" reverse="0">' +
-        '<hp:offset x="0" y="0"/><hp:orgSz width="' + oW + '" height="' + oH + '"/><hp:curSz width="' + W + '" height="' + H + '"/>' +
-        '<hp:flip horizontal="0" vertical="0"/><hp:rotationInfo angle="0" centerX="' + (W >> 1) + '" centerY="' + (H >> 1) + '" rotateimage="1"/>' +
-        '<hp:renderingInfo><hc:transMatrix e1="1" e2="0" e3="0" e4="0" e5="1" e6="0"/><hc:scaMatrix e1="' + (W / oW).toFixed(6) + '" e2="0" e3="0" e4="0" e5="' + (H / oH).toFixed(6) + '" e6="0"/><hc:rotMatrix e1="1" e2="0" e3="0" e4="0" e5="1" e6="0"/></hp:renderingInfo>' +
-        '<hp:imgRect><hc:pt0 x="0" y="0"/><hc:pt1 x="' + oW + '" y="0"/><hc:pt2 x="' + oW + '" y="' + oH + '"/><hc:pt3 x="0" y="' + oH + '"/></hp:imgRect>' +
-        '<hp:imgClip left="0" right="' + oW + '" top="0" bottom="' + oH + '"/><hp:inMargin left="0" right="0" top="0" bottom="0"/>' +
-        '<hp:imgDim dimwidth="' + oW + '" dimheight="' + oH + '"/>' +
-        '<hc:img binaryItemIDRef="' + id + '" bright="0" contrast="0" effect="REAL_PIC" alpha="0"/><hp:effects/>' +
-        '<hp:sz width="' + W + '" widthRelTo="ABSOLUTE" height="' + H + '" heightRelTo="ABSOLUTE" protect="0"/>' +
-        '<hp:pos treatAsChar="0" affectLSpacing="0" flowWithText="1" allowOverlap="1" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="COLUMN" vertAlign="TOP" horzAlign="LEFT" vertOffset="' + Y + '" horzOffset="' + X + '"/>' +
-        '<hp:outMargin left="0" right="0" top="0" bottom="0"/></hp:pic>';
-      // 서약자 칸 문단의 "(인 또는 서명)" 앞에 그림 넣기
-      rep('<hp:run charPrIDRef="17"><hp:t>  (인 또는 서명)</hp:t></hp:run>', '<hp:run charPrIDRef="17">' + pic + '<hp:t>  (인 또는 서명)</hp:t></hp:run>');
+      var adj = (opts.signAdj && opts.signAdj[form.no]) || {};
+      var W = Math.round(sw * HU), H = Math.round(sh * HU);
+      var X = Math.round((x.sign.x + (adj.x || 0) - sw / 2) * HU), Y = Math.round((x.sign.y + (adj.y || 0) - (sh - 8) / 2) * HU);
+      var id = 'image' + (Date.now() % 100000) + Math.floor(Math.random() * 1000);
+      // 서명 자리 문단의 run 맨 앞에 그림 넣기
+      rep(x.sign.after + x.sign.before, x.sign.after + hwpxPic(id, im, W, H, X, Y) + x.sign.before);
       zip.file('BinData/' + id + '.' + im.ext, im.bytes);
       var hpf = await zip.file('Contents/content.hpf').async('string');
       hpf = hpf.replace('</opf:manifest>', '<opf:item id="' + id + '" href="BinData/' + id + '.' + im.ext + '" media-type="image/' + (im.ext === 'jpg' ? 'jpeg' : im.ext) + '" isEmbeded="1"/></opf:manifest>');
