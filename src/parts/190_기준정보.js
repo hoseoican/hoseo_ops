@@ -170,7 +170,7 @@ function uaAccPanel(fo){ const L=(S.admins||[]).filter(a=>a.org===fo), B=bizList
    ${add?`<div class="ua-add" id="ua-add"><div class="ua-add-h"><b>관리자 직접 추가</b><span class="small muted">${esc(orgShort(fo))} 담당자 정보 · * 는 꼭 넣어야 합니다</span></div>
     <div class="acc-new"><label class="f small"><span>사업 *</span><select id="acc-biz" name="acc-biz">${B.map(b=>`<option value="${esc(b.k)}">${esc(b.center||'')} · ${esc(b.name)}</option>`).join('')}</select></label><select id="acc-org" hidden><option value="${esc(fo)}" selected>${esc(fo)}</option></select>
      <label class="f small"><span>이름 * <span class="muted">로그인할 때 고르는 이름</span></span><input id="acc-name" placeholder="예: 홍길동…" autocomplete="off" name="ua-new-name"></label>
-     <label class="f small"><span>비밀번호 <span class="muted">비우면 ${ADM_INIT_PW} · 처음 로그인 때 본인이 바꿈</span></span><input id="acc-pw" type="password" placeholder="비우면 최초 비밀번호…" autocomplete="new-password" name="ua-new-pw"></label>
+     <label class="f small"><span>비밀번호 <span class="muted">비우면 ${ADM_INIT_PW}</span></span><input id="acc-pw" type="password" placeholder="첫 로그인 때 본인이 바꿈…" autocomplete="new-password" name="ua-new-pw"></label>
      <label class="f small"><span>직위</span><input id="acc-pos" name="ua-new-pos" placeholder="예: 연구원…" autocomplete="off"></label>
      <label class="f small"><span>내선번호</span><input id="acc-phone" name="ua-new-phone" placeholder="예: 041-623-0000…" inputmode="tel" autocomplete="off"></label>
      <label class="f small" style="grid-column:span 2"><span>오픈채팅 링크 <span class="muted">강사 · 학교 문의용</span></span><input id="acc-chat" name="ua-new-chat" placeholder="open.kakao.com/o/…" inputmode="url" autocomplete="off" value="${esc((UNIV_CONTACT[fo]||{}).chat||'')}"></label></div>
