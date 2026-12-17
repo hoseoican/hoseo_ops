@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         호서대 운영 관리 · 강사서류 → 호서대 메일 보내기
 // @namespace    https://hoseoican.github.io/hoseo_docs/
-// @version      0.5.4
+// @version      0.5.5
 // @updateURL    https://hoseoican.github.io/hoseo_ops/docs/hoseo-mail-bridge.user.js
 // @downloadURL  https://hoseoican.github.io/hoseo_ops/docs/hoseo-mail-bridge.user.js
 // @description  운영 관리(접속 승인·배치 완료 메일), 강사서류(학교별 발송), 사업 현황 센터(행사 안내)에서 메일을 보내면 호서대 웹메일 쓰기 창에 받는 사람·제목·본문·첨부를 채웁니다.
@@ -22,7 +22,7 @@
 // ==/UserScript==
 (function () {
   'use strict';
-  var VERSION = '0.5.4';
+  var VERSION = '0.5.5';
   var MAIL_HOME = 'https://mail.hoseo.edu/mail/allmail';
   var JOB_TTL = 20 * 60 * 1000; // 20분 지난 작업은 버림
 
@@ -59,9 +59,10 @@
   var isLogin = function () { return /login|signin|sign-in|auth|otp|cert|verify|mfa|2fa/i.test(location.pathname + location.search) || !!document.querySelector('input[type=password]'); };
   if (isLogin()) {
     panel('로그인(2단계 인증 포함)을 마치면 메일 쓰기 창을 열어 이어서 채웁니다. 20분 안에 로그인해 주세요.', []);
+    /* 로그인 중간 화면(2단계 인증 · 보안 안내 · 비밀번호 변경 등)에서는 절대 다른 주소로 옮기지 않음: 메일 화면(/mail…)에 들어온 뒤에만 이어서 채움 */
     var lt = setInterval(function () {
-      if (Date.now() - job.created > JOB_TTL) { clearInterval(lt); panel('시간이 지나 작업을 취소했습니다. 운영 관리에서 다시 보내 주세요.', []); return; }
-      if (!isLogin()) { clearInterval(lt); location.href = MAIL_HOME; }
+      if (Date.now() - job.created > JOB_TTL) { clearInterval(lt); panel('시간이 지나 작업을 취소했습니다. 처음 화면에서 다시 보내 주세요.', []); return; }
+      if (!isLogin() && /^\/mail(\/|$)/.test(location.pathname)) { clearInterval(lt); location.reload(); }
     }, 1000);
     return;
   }
