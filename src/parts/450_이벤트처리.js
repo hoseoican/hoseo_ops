@@ -3,6 +3,7 @@ document.addEventListener('click',async e=>{
   /* 창 바깥(어두운 배경)을 눌렀을 때만 닫음: 창 안의 드롭다운 · 칸을 눌러도 닫히지 않게(모든 창 공통) */
   if(el.classList.contains('ov')&&e.target!==el) return;
   if(S.ui.role==='school'){ const q=inqAct(a,el); if(q===false) return; if(q===true){ render(); return; } }
+  if(S.ui.role==='admin'&&(a==='sbnav'||(a==='settab'&&el.dataset.v!==S.ui.setTab))&&!opsLeaveOk()) return;
   if(S.ui.role==='admin'){ const q=inqAdminAct(a,el); if(q===false) return; if(q===true){ render(); return; } }
   if(S.ui.role==='admin'){ const rq=rqAct(a,el); if(rq===false) return; if(rq===true){ render(); return; } }
   if(S.ui.role==='admin'){ const ap=apAct(a,el); if(ap===false) return; if(ap===true){ render(); return; } }
@@ -528,9 +529,6 @@ document.addEventListener('click',async e=>{
     case 'cmpclear': S.ui.cmpSel={}; break;
     case 'cmpapps': { S.ui.cmpSel={}; r.apps.forEach(a=>S.ui.cmpSel[a.tid]=true); if(r.inst) S.ui.cmpSel[r.inst]=true; break; }
     case 'isortk': { const k=el.dataset.v; if((S.ui.isort||'name')===k) S.ui.idir=S.ui.idir==='desc'?'asc':'desc'; else { S.ui.isort=k; S.ui.idir='asc'; } break; }
-    case 'manrevask': S.ui.manRevAsk=true; break;
-    case 'manrevno': S.ui.manRevAsk=false; break;
-    case 'manrev': S.ops={...S.ops,manualRev:now()}; S.ui.manRevAsk=false; toast('모든 강사가 다음 로그인 때 매뉴얼을 다시 확인하게 했습니다'); break;
     case 'tinfo-save': { const x=tInfoRead(); if(x.err){ toast(x.err); render(); return; }
       if(x.nd.manual){ x.t.manualAt=now(); x.t.manualRev=(S.ops||{}).manualRev||''; } if(x.nd.kind) x.t.kind=x.info.kind; if(x.nd.years) x.t.years=x.info.years; if(x.nd.car) x.t.car=x.info.car;
       if(x.nd.email) x.t.email=x.info.email; if(x.nd.fields){ x.t.fields=x.info.fields.slice(); x.t.progs=[...new Set(x.info.fields.flatMap(f=>progsOfField(f).map(p=>p.key)))]; x.t.fieldsSelf=true; x.t.fieldsReviewed=false; }
@@ -823,6 +821,9 @@ document.addEventListener('change',e=>{
   const t=e.target, u=S.ui, r=t.dataset.r?R(t.dataset.r):null;
   if(u.role==='admin'&&typeof kitChange==='function'&&kitChange(t)) return;
   if(u.role==='admin'&&svChange(t)) return;
+  /* 운영 담당자 · 안내(192): 입력은 저장 단추로만 저장. 관리자 계정 고르기도 고치는 중인 값으로 */
+  if(t.dataset&&t.dataset.opsd) return;
+  if(t.id==='ops-acc'){ const A=(S.admins||[]).find(a=>a.id===t.value), D=opsD(); D.who={...(D.who||{}),...(A?{accId:A.id,name:A.name,pos:A.pos||'',phone:A.phone||'',chat:A.chat||''}:{accId:''})}; render(); const f=document.getElementById('ops-acc'); if(f) f.focus(); return; }
   if(t.id==='cd-q'){ S.ui.cdQ=t.value; render(); return; }
   if(t.id==='mtprog'){ S.ui.mtProg=t.value; S.ui.mtPick=null; render(); return; }
   if(t.id&&/^mw-(k|s|l|o|sea)$/.test(t.id)){ const k=t.id.slice(3); u['mw'+(k==='sea'?'Sea':k.toUpperCase())]=t.value; render(); return; }
@@ -907,7 +908,7 @@ document.addEventListener('change',e=>{
   if(t.id==='foundtpl'){ const f=t.files[0]; t.value=''; if(f) foundExport(f); return; }
   if(t.id==='opsall'){ S.ui.opsAll=t.checked; render(); return; }
   if(t.id==='seasonSel'){ S.ui.ctxOpen=false; seasonGo(t.value); return; }
-  if(t.id==='bizSel'){ S.ui.ctxOpen=false; bizGo(t.value); return; }
+  if(t.id==='bizSel'){ if(!opsLeaveOk()){ t.value=curBiz(); return; } S.ui.ctxOpen=false; S.ui.opsBiz=null; bizGo(t.value); return; }
   if(t.id==='oo-org'){ S.ui.orOrg=t.value; render(); return; }
   if(t.id==='up'){ const f=t.files[0]; t.value=''; if(!f) return; f.arrayBuffer().then(b=>{ try{ u.pending=parseUpload(b,f.name,scopeOut()); if(noScope()&&u.pending) u.pending.mixed=true; }catch(err){ toast(err.message); } render(); }); return; }
   if(t.dataset.assel!=null){ (u.asSel=u.asSel||{})[t.dataset.assel]=t.checked; render(); return; }
@@ -949,8 +950,6 @@ document.addEventListener('change',e=>{
   else if(t.id==='curSeason') S.season=t.value;
   else if(t.id==='retention') S.retention=t.value;
   else if(t.id==='recruitLink') S.recruitLink=t.value.trim()||RECRUIT_LINK;
-  else if(t.id==='ops-acc'){ const A=(S.admins||[]).find(a=>a.id===t.value); S.ops=A?{...S.ops,accId:A.id,name:A.name,pos:A.pos||'',phone:A.phone||'',chat:A.chat||''}:{...S.ops,accId:''}; toast(A?`운영 담당자를 ${A.name} 계정 연락처로 맞췄습니다`:'운영 담당자를 직접 입력으로 바꿨습니다'); }
-  else if(t.dataset.ops){ if(S.ops.accId&&['name','pos','phone','chat'].includes(t.dataset.ops)) return; S.ops[t.dataset.ops]=t.value.trim(); }
   else if(t.dataset.treg&&S.ui.tReg){ S.ui.tReg[t.dataset.treg]=t.value; return; }
   else if(t.dataset.tregp&&S.ui.tReg){ const k=t.dataset.tregp, g=S.ui.tReg; g.progs=t.checked?[...new Set([...g.progs,k])]:g.progs.filter(x=>x!==k); return; }
   else if(t.dataset.tregc&&S.ui.tReg){ S.ui.tReg[t.dataset.tregc]=t.checked; return; }

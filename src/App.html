@@ -151,6 +151,10 @@ function dirtyPayload() {
   return (n || p.replaceRows) ? p : null;
 }
 function adminPersist() { if (ORG_PREV) return; clearTimeout(saveTimer); saveTimer = setTimeout(flush, 700); }
+/* 저장 단추용(11.432): 지금 바로 저장하고, 끝나면(남은 변경까지 모두) 알려 줌. 실패하면 그 이유로 reject */
+let SAVE_W = [];
+function saveWDone(err) { const L = SAVE_W; SAVE_W = []; L.forEach(w => err ? w.no(err) : w.ok()); }
+function saveNow() { return new Promise((ok, no) => { SAVE_W.push({ ok, no }); clearTimeout(saveTimer); if (saving) { again = true; return; } flush(); if (!saving) saveWDone(); }); }
 function flush() {
   if (ORG_PREV) return;
   if (saving) { again = true; return; }
@@ -194,9 +198,9 @@ function flush() {
     setSave('저장됨 · ' + now());
     saving = false;
     if (rerender && !typing()) render();
-    if (again || dirtyPayload()) { again = false; adminPersist(); }
+    if (again || dirtyPayload()) { again = false; if (SAVE_W.length) { flush(); if (!saving) saveWDone(); } else adminPersist(); } else saveWDone();
   }).catch(e => {
-    saving = false; setSave('저장 실패 · 잠시 뒤 다시 저장합니다', true); toast(errMsg(e));
+    saving = false; setSave('저장 실패 · 잠시 뒤 다시 저장합니다', true); toast(errMsg(e)); saveWDone(e);
     if (/만료/.test(errMsg(e))) { if (ADMIN_LINK) adminAskLogin(() => adminPersist()); return; }
     setTimeout(adminPersist, 8000);
   });
@@ -360,7 +364,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.431';
+const APP_VER = '11.432';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -384,19 +388,21 @@ function afterRender() {
   try { docsShow(!!(S && S.ui && ADMIN_KEY && route() === 'docs')); } catch (e) {}
   const w = document.getElementById('admWho'); if (!w || !S) return;
   const who = S.isMaster ? '총괄 관리자' : `${bizName()}${S.adminOrg ? ' · ' + orgShort(S.adminOrg) : ''} · ${S.adminName || '관리자'}`;
-  if (w.dataset.who === who) return;
-  w.dataset.who = who;
+  const omu = typeof opsManLink === 'function' ? opsManLink() : '', wk = who + '|' + omu;
+  if (w.dataset.who === wk) return;
+  w.dataset.who = wk;
   const lv = typeof LIB_VER !== 'undefined' ? LIB_VER : '';
   const verOk = lv === APP_VER, ini = esc(String(S.adminName || (S.isMaster ? '총괄' : '관리')).slice(0, 1));
   /* 계정 단추: 누르면 버전 · 비밀번호 변경 · 로그아웃. 화면 코드 버전이 다르면 빨간 안내는 밖에 그대로 */
   w.innerHTML = `${verOk ? '' : '<span class="small" style="color:#c0392b" title="Lib.html이 예전 버전입니다. Lib.html을 바꾸고 새 버전으로 배포해 주세요">Lib 예전 버전 · 교체 필요</span>'}<div class="accw"><button class="accb" id="admAcc" type="button" aria-haspopup="menu" aria-expanded="false"><span class="acc-av" aria-hidden="true">${ini}</span><span class="acc-n">${esc(who)}</span><span class="acc-c" aria-hidden="true">${typeof ico === 'function' ? ico('chev') : '▾'}</span></button>
-    <div class="accm" id="admAccM" role="menu" hidden><div class="accm-v">${verOk ? '버전 ' + APP_VER + (S && S.serverVer ? ' · 서버 ' + esc(S.serverVer) : '') : '화면 코드 버전이 다릅니다'}</div><button role="menuitem" id="admUpd" class="upm" type="button"><span>업데이트 이력</span></button>${S.isMaster ? '' : '<button role="menuitem" id="admPw" type="button">비밀번호 변경</button>'}<button role="menuitem" id="admOut" type="button">로그아웃</button></div></div>`;
+    <div class="accm" id="admAccM" role="menu" hidden><div class="accm-v">${verOk ? '버전 ' + APP_VER + (S && S.serverVer ? ' · 서버 ' + esc(S.serverVer) : '') : '화면 코드 버전이 다릅니다'}</div><button role="menuitem" id="admUpd" class="upm" type="button"><span>업데이트 이력</span></button>${omu ? `<a role="menuitem" class="accm-a" href="${esc(omu)}" target="_blank" rel="noopener">운영진 매뉴얼${typeof ico === 'function' ? ico('ext') : ''}</a>` : ''}${S.isMaster ? '' : '<button role="menuitem" id="admPw" type="button">비밀번호 변경</button>'}<button role="menuitem" id="admOut" type="button">로그아웃</button></div></div>`;
   const ab = w.querySelector('#admAcc'), am = w.querySelector('#admAccM');
   const accSet = on => { am.hidden = !on; ab.setAttribute('aria-expanded', String(on)); };
-  ab.addEventListener('click', ev => { ev.stopPropagation(); accSet(am.hidden); if (!am.hidden) { const f = am.querySelector('button'); if (f) f.focus(); } });
+  ab.addEventListener('click', ev => { ev.stopPropagation(); accSet(am.hidden); if (!am.hidden) { const f = am.querySelector('[role=menuitem]'); if (f) f.focus(); } });
   if (!window.__accDoc) { window.__accDoc = 1; document.addEventListener('click', ev => { const m = document.getElementById('admAccM'), b = document.getElementById('admAcc'); if (m && !m.hidden && !ev.target.closest('.accw')) { m.hidden = true; if (b) b.setAttribute('aria-expanded', 'false'); } }); }
   am.addEventListener('keydown', ev => { if (ev.key === 'Escape') { accSet(false); ab.focus(); } });
   { const ub = w.querySelector('#admUpd'); if (ub) ub.addEventListener('click', () => { accSet(false); if (typeof updOpen === 'function') updOpen(); }); if (typeof updPaint === 'function') updPaint(); }
+  am.querySelectorAll('a[role=menuitem]').forEach(x => x.addEventListener('click', () => accSet(false)));
   w.querySelector('#admOut').addEventListener('click', ev => { ev.stopPropagation(); accSet(false); adminLogoutGo(); });
   const pb = w.querySelector('#admPw'); if (pb) pb.addEventListener('click', ev => { ev.stopPropagation(); accSet(false); pwChangeOpen(); });
 }
@@ -610,6 +616,7 @@ function planUpload(i, file) {
 /* 계획안 차시표: 운영 대학별 한 줄 (서버 adminPlanSave · adminPlanDel) */
 /* 문의 · 요청 (대학 관리자): 서버 adminInq */
 /* 시스템 개선 요청(282): 서버 2026.12.17-2 부터 */
+function opsIntroApi(fn, ...a) { return run(fn, ADMIN_KEY, ...a); }
 function rqApi(fn, ...a) { if (typeof srvAtLeast === 'function' && !srvAtLeast('2026.12.17-2')) return Promise.reject(new Error('서버를 새 판(2026.12.17-2)으로 배포한 뒤 쓸 수 있습니다')); return run(fn, ADMIN_KEY, ...a); }
 function inqAdminSend(sch, id, op, data) { return run('adminInq', ADMIN_KEY, sch, id, op, data).then(r => { S.inqs = S.inqs || {}; S.inqs[r.school] = r.inq || []; return true; }); }
 function planCfgPut(k, sc, comp) { return run('adminPlanCfg', ADMIN_KEY, k, sc, comp).then(r => { S.planCfg = (r && r.planCfg) || S.planCfg; return true; }); }

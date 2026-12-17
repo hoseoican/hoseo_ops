@@ -1035,7 +1035,7 @@ button.isq{border:0;background:none;font:inherit;padding:0;cursor:pointer}button
 
 .hb-grid{display:grid;gap:10px;margin-top:6px}
 .hb-card{border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden;border-left:5px solid var(--hbc)}
-.hb-c0{--hbc:#89171A}.hb-c1{--hbc:#1f6fb2}.hb-c2{--hbc:#2e7d4f}.hb-c3{--hbc:#8a5a12}
+.hb-c0{--hbc:#89171A}.hb-c1{--hbc:#1f6fb2}.hb-c2{--hbc:#256b42}.hb-c3{--hbc:#8a5a12}
 .hb-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:color-mix(in srgb,var(--hbc) 9%,var(--surface));border-bottom:1px solid var(--line)}
 .hb-desc{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:0 12px 8px;font-size:12.5px;line-height:1.6;background:color-mix(in srgb,var(--hbc) 9%,var(--surface));border-bottom:1px solid var(--line);margin-top:-1px}
 .hb-pl{font-size:11px;font-weight:600;color:var(--hbc);background:var(--surface);border:1px solid color-mix(in srgb,var(--hbc) 35%,transparent);border-radius:999px;padding:0 8px;white-space:nowrap}
@@ -2390,6 +2390,66 @@ details[open]>summary:not(.btn):not([style*="list-style"])::before{transform:rot
 .gr-chg{color:#8f6008;font-weight:600}
 .btn.pri.gr-busy:disabled{opacity:.78;background:var(--accent);color:#fff;border-color:transparent;cursor:progress}
 @media (prefers-reduced-motion:reduce){.gr-card{transition:none}}
+/* 11.432 기준정보 › 운영 담당자 · 안내: 세 덩어리(왼쪽 설명 · 오른쪽 입력) · 덩어리마다 저장 단추 */
+.ops3{display:flex;flex-direction:column}
+.ops3 .ops-hd{padding-bottom:6px}.ops3 .ops-hd h3{margin:0}
+.ops3 .ops-sec{display:grid;grid-template-columns:minmax(180px,240px) minmax(0,1fr);gap:16px 32px;padding:20px 0;border-top:1px solid var(--line)}
+.ops3 .ops-l h4{margin:0 0 6px;font-size:15px}
+.ops3 .ops-l p{margin:0;font-size:13px;color:var(--muted);line-height:1.55;text-wrap:pretty}
+.ops3 .ops-l .ops-lm{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.ops3 .ops-r{min-width:0;display:flex;flex-direction:column;gap:12px}
+.ops3 .ops-acc{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.ops3 .ops-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px}
+.ops3 .ops-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.ops3 .ops-fl{display:flex;flex-direction:column;gap:10px;min-width:0}
+.ops3 .ops-note{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.55;background:var(--sunk);border-radius:10px;padding:10px 12px}
+.ops3 .ops-note>.ic{flex:none;width:16px;height:16px;margin-top:2px;color:var(--muted)}
+.ops3 .ops-r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.ops3 .ops-r2>*{min-width:0}
+.ops3 .ops-pv{margin:0}.ops3 .ops-pv,.ops3 .ops-pv *{min-width:0;overflow-wrap:anywhere}
+.ops3 .ops-pv figcaption{font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.ops3 .ops-pv .hb-card{max-width:none}
+.ops3 .ops-pvc{padding:8px 14px 12px;border-top:1px dashed var(--line);font-size:13px}
+.ops3 .nw{white-space:nowrap}
+.ops3 .oi-card.m{border:1px solid var(--line);border-radius:12px;padding:12px 14px 14px}
+.ops3 .oi-hd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:10px}
+.ops3 .oi-hd b{font-size:14.5px}
+.ops3 .oi-cur{font-size:12px;font-weight:600;color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent);border-radius:5px;padding:1px 7px}
+.ops3 .oi-by{font-size:12.5px;color:var(--muted)}
+.ops3 .ol{gap:0}
+.ops3 .ol-row{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-top:1px solid var(--line)}
+.ops3 .ol-row:first-child{border-top:0;padding-top:0}
+.ops3 .ol-l{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.ops3 .ol-l label{font-size:14px;font-weight:600}
+.ops3 .ol-l p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.5}
+.ops3 .ol-opt{font-size:12px;font-weight:600;color:var(--muted);background:var(--sunk);border-radius:5px;padding:0 6px}
+.ops3 .ol-r{min-width:0;display:flex;flex-direction:column;gap:8px}
+.ops3 .ol-in{display:flex;gap:8px;align-items:center}
+.ops3 .ol-in input{flex:1;min-width:0}
+.ops3 .ol-btns{display:flex;gap:6px;flex:none}.ops3 .ol-btns:empty{display:none}
+.ops3 .ol-btns .btn{white-space:nowrap}
+.ops3 .ol-err{font-size:12.5px;color:var(--crit)}
+.ops3 .ol-stat{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--sunk);border-radius:10px;padding:8px 12px}
+.ops3 .ol-bar{width:120px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.ops3 .ol-bar>span{display:block;height:100%;background:var(--ok);border-radius:3px}
+.osv-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 12px;padding-top:12px;border-top:1px solid var(--line)}
+.oi-card.m .osv-bar{margin-top:12px}
+.osv-st{font-size:13px;outline-offset:2px}
+.osv-msg{display:inline-flex;align-items:center;gap:5px}
+.osv-msg .ic{width:13px;height:13px;stroke-width:2.6}
+.osv-msg.ok{color:var(--ok)}.osv-msg.chg{color:var(--warn);font-weight:600}.osv-msg.bad{color:var(--crit);font-weight:600}
+.osv-dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.osv-btn{min-width:84px;justify-content:center;transition:transform .14s cubic-bezier(.23,1,.32,1),background-color .12s,opacity .12s}
+.osv-btn:not(:disabled):not([aria-disabled="true"]):active{transform:scale(.97)}
+.osv-btn.busy[aria-disabled="true"]{opacity:1;cursor:progress}
+.osv-btn .spin{margin-right:6px}
+.accm .accm-a{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px;padding:9px 10px;border-radius:8px;color:var(--fg);text-decoration:none}
+.accm .accm-a .ic{width:14px;height:14px;color:var(--muted)}
+@media (hover:hover) and (pointer:fine){.accm .accm-a:hover{background:var(--sunk)}}
+@media (prefers-reduced-motion:reduce){.osv-btn{transition:background-color .12s,opacity .12s}.osv-btn:active{transform:none}}
+@media (max-width:1100px){.ops3 .ops-r2{grid-template-columns:1fr}}
+@media (max-width:900px){.ops3 .ops-sec{grid-template-columns:1fr;gap:10px}.ops3 .ops-g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.ops3 .ops-g3,.ops3 .ops-g2{grid-template-columns:1fr}.ops3 .ol-in{flex-wrap:wrap}.ops3 .ol-in input{flex-basis:100%}.osv-bar{justify-content:space-between}}
 </style>
 
 <header class="top">

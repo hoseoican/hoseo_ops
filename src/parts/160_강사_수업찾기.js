@@ -83,13 +83,13 @@ const tBanChip = t => t&&t.ban&&S.ui.role==='admin'?`<span class="chip bad" titl
 const tKindChip = t => `${tBanChip(t)}${vendorChip(t)}${t.asstOnly?`<span class="chip info" title="${esc(t.src||'보조강사 가입')} · ${esc(t.joinedAt||'')}">보조강사</span> `:''}${t.asstOnly&&t.job?`<span class="chip" title="${esc(asstJobTxt(t))}">${esc(asstJobTxt(t))}</span> `:''}${carTxt(t)?`<span class="chip ${t.car==='yes'?'ok':''}">${carTxt(t)}</span> `:''}${tKindTxt(t)&&!(t.asstOnly&&t.job)?`<span class="chip">${esc(tKindTxt(t))}</span>`:''}${tNewStudent(t)?' <span class="chip warn" title="학부생 강사이면서 교육 경력 '+T_NEW_YEARS+'년 이하">신규 학생 강사</span>':''}`;
 /* 강사 사용 매뉴얼: 운영 담당자 설정(S.ops.manual 링크)이 있으면 강사가 처음 한 번(또는 「다시 확인 받기」 뒤 다시) 확인해야 신청 가능 */
 const manualUrl = () => { const u=String((S.ops||{}).manual||'').trim(); return /^https?:/i.test(u)?u:''; };
-/* 매뉴얼 링크에서 미리보기 · 다운로드 주소를 만듦 (구글 드라이브 파일 / 구글 문서·슬라이드). S.ops.manualDl을 넣으면 다운로드는 그 주소 */
+/* 매뉴얼 링크에서 미리보기 · 다운로드 주소를 만듦 (구글 드라이브 파일 / 구글 문서·슬라이드). 다운로드 주소는 링크에서 자동으로 만듦(11.432부터 따로 넣는 칸 없음) */
 /* 기관 담당자 사용 매뉴얼: 기준정보 「기관 담당자 매뉴얼 링크」, 비우면 앵커늘봄 기본 매뉴얼 */
 const INST_MAN_DEF = 'https://drive.google.com/file/d/1Z_2yWSjVT8InhPlkZKNXw_pyPC1DL89S/view';
 const instManualUrl = () => { const u=String((S.ops||{}).instManual||'').trim(); return /^https?:/i.test(u)?u:(curBiz()==='anchor'?INST_MAN_DEF:''); };
 const instManBox = () => { const u=instManualUrl(); if(!u) return ''; const L=manualLinks(u,'');
   return `<div class="manbar"><div><b>기관 담당자 사용 매뉴얼</b></div><div class="row" style="gap:6px"><a class="btn sm pri" href="${esc(L.view)}" target="_blank" rel="noopener">매뉴얼 보기 ${ico('ext')}</a>${L.dl?`<a class="btn sm" href="${esc(L.dl)}" target="_blank" rel="noopener" download>다운로드 ${ico('down')}</a>`:''}</div></div>`; };
-function manualLinks(u0,dl0){ const u=u0||manualUrl(); if(!u) return null; const dlx=String(dl0!=null?dl0:((S.ops||{}).manualDl||'')).trim(), own=/^https?:/i.test(dlx)?dlx:'';
+function manualLinks(u0,dl0){ const u=u0||manualUrl(); if(!u) return null; const dlx=String(dl0||'').trim(), own=/^https?:/i.test(dlx)?dlx:'';
   let m=/drive\.google\.com/.test(u)&&(u.match(/\/file\/d\/([\w-]+)/)||u.match(/[?&]id=([\w-]+)/));
   if(m) return {view:`https://drive.google.com/file/d/${m[1]}/view`, dl:own||`https://drive.google.com/uc?export=download&id=${m[1]}`};
   m=u.match(/docs\.google\.com\/(document|presentation|spreadsheets)\/d\/([\w-]+)/);
