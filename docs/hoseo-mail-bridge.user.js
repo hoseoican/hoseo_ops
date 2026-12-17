@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         호서대 운영 관리 · 강사서류 → 호서대 메일 보내기
 // @namespace    https://hoseoican.github.io/hoseo_docs/
-// @version      0.5.5
+// @version      0.5.6
 // @updateURL    https://hoseoican.github.io/hoseo_ops/docs/hoseo-mail-bridge.user.js
 // @downloadURL  https://hoseoican.github.io/hoseo_ops/docs/hoseo-mail-bridge.user.js
 // @description  운영 관리(접속 승인·배치 완료 메일), 강사서류(학교별 발송), 사업 현황 센터(행사 안내)에서 메일을 보내면 호서대 웹메일 쓰기 창에 받는 사람·제목·본문·첨부를 채웁니다.
@@ -22,7 +22,7 @@
 // ==/UserScript==
 (function () {
   'use strict';
-  var VERSION = '0.5.5';
+  var VERSION = '0.5.6';
   var MAIL_HOME = 'https://mail.hoseo.edu/mail/allmail';
   var JOB_TTL = 20 * 60 * 1000; // 20분 지난 작업은 버림
 
@@ -39,7 +39,8 @@
         GM_setValue('hsJob', { id: d.id, school: d.school, names: d.names, to: d.to, toName: d.toName, subject: d.subject, body: d.body, bodyHtml: d.bodyHtml || '',
           fileName: files.map(function (f) { return f.name; }).join(', '), files: files, auto: !!d.auto, kind: d.kind || 'docs', reqId: d.reqId || '', label: d.label || '', created: Date.now(), state: 'new' });
         GM_deleteValue('hsResult');
-        GM_openInTab(MAIL_HOME, { active: true, insert: true });
+        /* 쓰기 창을 바로 엶(학교 메일 주소 /mail/write?prepare=…). 로그인이 안 돼 있으면 학교 메일이 로그인 화면으로 보냄 */
+        GM_openInTab('https://mail.hoseo.edu/mail/write?prepare=' + encodeURIComponent(btoa(encodeURIComponent(JSON.stringify({ t: Date.now() })))), { active: true, insert: true });
         window.postMessage({ type: 'hs-mail-ack', id: d.id }, location.origin);
       } catch (er) {
         window.postMessage({ type: 'hs-mail-error', id: d.id, msg: String(er && er.message || er) }, location.origin);
@@ -58,7 +59,7 @@
   /* 로그인·2단계 인증 화면: 작업은 20분 동안 보관해 두고, 로그인이 끝나 메일 화면으로 넘어오면(새로고침 없이 넘어와도) 이어서 채움 */
   var isLogin = function () { return /login|signin|sign-in|auth|otp|cert|verify|mfa|2fa/i.test(location.pathname + location.search) || !!document.querySelector('input[type=password]'); };
   if (isLogin()) {
-    panel('로그인(2단계 인증 포함)을 마치면 메일 쓰기 창을 열어 이어서 채웁니다. 20분 안에 로그인해 주세요.', []);
+    panel('학교 메일 로그인이 필요해요. 이 창에 포털 비밀번호를 넣지 마세요(메일 비밀번호와 달라서 계정이 잠길 수 있어요). 포털에 로그인한 뒤 포털의 「메일」로 학교 메일을 열면, 20분 안에 이 창이 이어서 채웁니다.', []);
     /* 로그인 중간 화면(2단계 인증 · 보안 안내 · 비밀번호 변경 등)에서는 절대 다른 주소로 옮기지 않음: 메일 화면(/mail…)에 들어온 뒤에만 이어서 채움 */
     var lt = setInterval(function () {
       if (Date.now() - job.created > JOB_TTL) { clearInterval(lt); panel('시간이 지나 작업을 취소했습니다. 처음 화면에서 다시 보내 주세요.', []); return; }
@@ -159,6 +160,7 @@
 
   async function openCompose() {
     if (inputByLabel(['제목'])) return true;
+    if (/^\/mail\/write/.test(location.pathname) && await waitFor(function () { return inputByLabel(['제목']); }, 8000)) return true;   // 쓰기 창으로 바로 열었을 때
     var b = await waitFor(function () { return buttonByText(['메일쓰기', '메일 쓰기', '편지쓰기', '새메일']); }, 15000);
     if (!b) return false;
     b.click();
