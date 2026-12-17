@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         호서대 운영 관리 · 강사서류 → 호서대 메일 보내기
 // @namespace    https://hoseoican.github.io/hoseo_docs/
-// @version      0.5.7
+// @version      0.5.8
 // @updateURL    https://hoseoican.github.io/hoseo_ops/docs/hoseo-mail-bridge.user.js
 // @downloadURL  https://hoseoican.github.io/hoseo_ops/docs/hoseo-mail-bridge.user.js
 // @description  운영 관리(접속 승인·배치 완료 메일), 강사서류(학교별 발송), 사업 현황 센터(행사 안내)에서 메일을 보내면 호서대 웹메일 쓰기 창에 받는 사람·제목·본문·첨부를 채웁니다.
@@ -22,7 +22,7 @@
 // ==/UserScript==
 (function () {
   'use strict';
-  var VERSION = '0.5.7';
+  var VERSION = '0.5.8';
   var MAIL_HOME = 'https://mail.hoseo.edu/mail/allmail';
   var JOB_TTL = 20 * 60 * 1000; // 20분 지난 작업은 버림
 
@@ -59,7 +59,7 @@
   /* 로그인·2단계 인증 화면: 작업은 20분 동안 보관해 두고, 로그인이 끝나 메일 화면으로 넘어오면(새로고침 없이 넘어와도) 이어서 채움 */
   var isLogin = function () { return /login|signin|sign-in|auth|otp|cert|verify|mfa|2fa/i.test(location.pathname + location.search) || !!document.querySelector('input[type=password]'); };
   if (isLogin()) {
-    panel('학교 메일 로그인이 필요해요. 이 창에 포털 비밀번호를 넣지 마세요(메일 비밀번호와 달라서 계정이 잠길 수 있어요). 포털에 로그인한 뒤 포털의 「메일」로 학교 메일을 열면, 20분 안에 이 창이 이어서 채웁니다.', []);
+    panel('학교 메일 로그인이 필요해요. 여기서 로그인하거나, 포털 → 「메일」로 다른 탭에서 메일을 열면 20분 안에 이 창이 이어서 채웁니다. 「비밀번호 5회 오류」가 뜨면 더 넣지 말고 정보원에 잠금 해제를 요청해 주세요.', []);
     /* 로그인 중간 화면(2단계 인증 · 보안 안내 · 비밀번호 변경 등)에서는 절대 다른 주소로 옮기지 않음: 메일 화면(/mail…)에 들어온 뒤에만 이어서 채움 */
     var lt = setInterval(function () {
       if (Date.now() - job.created > JOB_TTL) { clearInterval(lt); panel('시간이 지나 작업을 취소했습니다. 처음 화면에서 다시 보내 주세요.', []); return; }
