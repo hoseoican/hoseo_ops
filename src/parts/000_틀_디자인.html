@@ -1456,7 +1456,6 @@ img.trxv-doc{max-width:100%;height:auto;display:block}iframe.trxv-doc{width:100%
 .ivqlist tr.ivqrowc{cursor:pointer}.ivqlist tr.ivqrowc:hover td{background:var(--tint,#fbf3f3)}.ivqlist tr.ivqrowc.on td{background:var(--tint,#fbf3f3)}
 .ivqhint{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;font-size:13px;padding:8px 12px;border-radius:10px;background:var(--conf-bg);color:var(--conf-fg)}
 .fchips .fsep{display:inline-block;width:1px;height:18px;background:var(--line);margin:0 4px;vertical-align:middle}
-.ivqres{margin-top:3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .progline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 5%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 14%,transparent)}
 .progline-i{color:var(--accent);display:flex}.progline>span:nth-child(2){flex:1;min-width:220px;line-height:1.5}
 .progline a{color:var(--accent);font-weight:700;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}.progline a:hover{text-decoration:underline}
@@ -1968,7 +1967,6 @@ button.il-c:active{transform:scale(.97)}
 .ivr-nm:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
 tr.il-on .ivr-nm{color:var(--accent-ink);text-decoration-color:currentColor}
 tr.il-on>td{background:color-mix(in srgb,var(--accent) 5%,var(--surface))}
-.ivr-ph{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap}
 .ivr-chg{font-size:12.5px;font-weight:600;color:var(--accent-ink)}
 select.ivr-st{width:132px;min-width:0;max-width:132px}
 @media (prefers-reduced-motion:reduce){.ivr-nm{transition:none}}
@@ -2559,6 +2557,13 @@ details[open]>summary:not(.btn):not([style*="list-style"])::before{transform:rot
 .rs-memo>b{color:var(--muted)}
 .jl2-tk:focus-visible,.rs-nm:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 @media (max-width:760px){.rs-dt{position:sticky;left:0;width:calc(100vw - 128px)}}
+/* 11.435 신청자 표: 이름 칸 두 줄 · 이력서 상태는 안내 · 확인 칸 */
+.ivr-l1{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.ivr-l2{display:flex;align-items:center;gap:6px;margin-top:2px;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;max-width:260px}
+.ivr-l2>*{flex:none}.ivr-l2>.ivr-w:last-child{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ivr-rg2::before,.ivr-w::before{content:'·';color:var(--muted);margin-right:6px;font-weight:400}
+.ivr-w{color:var(--warn);font-weight:600}
+.ivr-ack{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 </style>
 
 <header class="top">

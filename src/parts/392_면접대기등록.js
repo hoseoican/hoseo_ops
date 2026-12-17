@@ -474,7 +474,6 @@ const ivqResOk = a => { if(ivqIsPool(a)) return true; const p=ivqCvRec(a); retur
 /* 단계별 목록에 드는지: all 진행 중인 등록자 전체 · time 확인을 마쳤고 아직 시간을 안 고른 사람 · 그 밖은 상태(new · sup · cancel) */
 const ivqStOk = (a,k) => k==='all'?(ivqLive(a)&&!ivqHold(a))||ivqBucket(a)==='kept':k==='time'?ivqIsPool(a)&&ivqBucket(a)==='done'&&!ivqRoundsOf(a).length:k==='done'?['done','kept'].includes(ivqBucket(a)):ivqBucket(a)===k;
 /* 회차 신청자 줄의 이력서 상태 */
-const ivqResCell = a => { if(ivqIsPool(a)) return ''; const p=ivqCvRec(a); return p?`<div class="ivqres">${ivqResChip(p)}</div>`:a.tid||a.status==='cancel'?'':'<div class="ivqres"><span class="ivp bad" title="신규 강사 등록(이력서) 없이 면접 시간만 신청했습니다">이력서 미등록</span></div>'; };
 /* 신청자 목록 위 처리 줄: 아무도 안 고르면 안내만, 고르면 그 단계에서 할 일만(① 등록 확인 · 보완 요청 중 → 보완 요청 안내 문자 · ② 면접 신청 안내 문자) */
 function ivqActBar(st,P,r,R){ const U=S.ui, n=P.length, PN=P.filter(a=>!a.chk), J=k=>P.filter(a=>ivqSmsJob(a,k,r).job).length;
   const tpl=`<button class="lnk small" data-act="ivqtpl">${U.ivqTplOn?'문구 설정 닫기':'문자 문구 설정'}</button>`;

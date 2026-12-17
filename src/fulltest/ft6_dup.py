@@ -49,7 +49,7 @@ async def main():
         # 관리자 화면
         adm = await admin_page(ctx, log); await adm.wait_for_timeout(500)
         await adm.evaluate("()=>{ S.ui.ivTab='app'; S.ui.ivRid='ivr-t1'; S.ui.ivF=''; render(); }"); await adm.wait_for_timeout(300)
-        bar = await adm.evaluate("()=>[...document.querySelectorAll('.ivbar .ivp')].map(b=>b.innerText.trim())")
+        bar = await adm.evaluate("()=>[...document.querySelectorAll('.ivtool .ivp, .ivbar .ivp')].map(b=>b.innerText.trim())")
         check('칩 「다른 회차 중복 1」', '다른 회차 중복 1' in bar, bar)
         rows = await adm.evaluate("()=>[...document.querySelectorAll('.ivqlist tbody tr, table tbody tr')].map(tr=>tr.innerText.replace(/\\s+/g,' ')).filter(t=>t.includes('중복일')||t.includes('한회차'))")
         check('줄 표시 「공통과정 면접에도 신청」(중복일만)', any('중복일' in r and '공통과정 면접에도 신청' in r for r in rows) and not any('한회차' in r and '에도 신청' in r for r in rows), rows)
@@ -63,7 +63,7 @@ async def main():
         check('취소 전 확인 창', dl and '「공통과정 면접」 면접 신청을 취소할까요' in dl[0] and '「상시 면접」 신청은 그대로' in dl[0], dl[:1])
         D = {o['id']: o for o in await db(adm)}
         check('서버: 공통과정 신청만 취소', D[dup]['status'] == 'cancel' and D[X['A']]['status'] == 'applied', [D[dup]['status'], D[X['A']]['status']])
-        bar = await adm.evaluate("()=>[...document.querySelectorAll('.ivbar .ivp')].map(b=>b.innerText.trim())")
+        bar = await adm.evaluate("()=>[...document.querySelectorAll('.ivtool .ivp, .ivbar .ivp')].map(b=>b.innerText.trim())")
         check('정리 뒤 칩 사라짐', not any('다른 회차 중복' in x for x in bar), bar)
 
         # 상태 목록 확인 창
