@@ -65,8 +65,12 @@
       if (Date.now() - job.created > JOB_TTL) { clearInterval(lt); panel('시간이 지나 작업을 취소했습니다. 처음 화면에서 다시 보내 주세요.', []); return; }
       if (!isLogin() && /^\/mail(\/|$)/.test(location.pathname)) { clearInterval(lt); location.reload(); return; }
       /* 다른 탭에서(포털 → 메일) 로그인했는지 5초마다 살펴봄: 메일 목록 주소가 로그인 화면으로 넘기지 않으면 로그인된 것 → 쓰기 창으로 이동. 아이디·비밀번호는 절대 넣지 않음 */
-      if (++lc % 5 === 0) fetch('/mail/allmail', { credentials: 'include', redirect: 'manual', cache: 'no-store' }).then(function (r) {
-        if (r.type !== 'opaqueredirect' && r.ok && !/login/i.test(r.url || '')) { clearInterval(lt); location.href = '/mail/write?prepare=' + encodeURIComponent(btoa(encodeURIComponent(JSON.stringify({ t: Date.now() })))); }
+      if (!job.autoNav && ++lc % 5 === 0) fetch('/mail/allmail', { credentials: 'include', cache: 'no-store' }).then(function (r) {
+        if (!r.ok || /\/member\/|login/i.test(r.url || '')) return null; return r.text();
+      }).then(function (t) {
+        if (!t || /member\/login|type=["']?password/i.test(t)) return;   // 아직 로그인 전
+        clearInterval(lt); job.autoNav = true; GM_setValue('hsJob', job);   // 한 번만 옮김(되돌아오면 더 옮기지 않음)
+        location.href = '/mail/write?prepare=' + encodeURIComponent(btoa(encodeURIComponent(JSON.stringify({ t: Date.now() }))));
       }).catch(function () {});
     }, 1000);
     var lc = 0;
