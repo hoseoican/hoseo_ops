@@ -1002,7 +1002,7 @@ if(EMBED) document.documentElement.classList.add('embed');
         <div class="fchips" id="rsFilter" style="margin:0"></div>
         <div class="row" style="margin:0;gap:6px"><select id="rsSort" title="정렬"><option value="miss">미구비 먼저</option><option value="name">이름순</option><option value="recent">최근 수정순</option></select><input type="search" id="rsQ" placeholder="이름·학교 찾기" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" style="width:220px"></div>
       </div>
-      <div class="bulkbar"><span id="rsSelInfo"></span><button type="button" class="ghost sm" id="rsAll">보이는 강사 전체 선택</button><button type="button" class="ghost sm" id="rsNone">선택 해제</button><span style="flex:1"></span><button type="button" class="ghost sm" id="rsReg" hidden>선택 강사 등록</button><button type="button" class="ghost sm" id="rsTerm" hidden title="고른 강사의 배치 학교(새 학교 추가·지난 학기 학교 빼기)·프로그램명·첫 출강일을 지금 고른 학기의 운영현황에 맞춥니다">운영현황 반영</button><button type="button" class="ghost sm" id="rsCareer" title="고른 강사의 경력 사항을 「보완 필요」로 표시합니다. 보완 요청 문자에 함께 들어가고, 강사가 제출 링크에서 경력을 고치면 표시가 자동으로 풀립니다">경력 업데이트 요청</button><button type="button" class="ghost sm" id="rsSms">서류 제출·보완 요청</button><button type="button" class="ghost sm" id="rsDrive" title="고른 강사의 서류를 만들어 공유 폴더의 「생성서류 › 강사별」에 저장합니다">공유드라이브에 저장</button><button type="button" class="ghost sm" id="rsPledge" title="고른 주강사의 11번 안전관리 서약서 · 12번 강사 서약서만 모아 받습니다. 학교로 보내는 서류에는 들어가지 않습니다">센터 보관용 서약서 받기</button><button type="button" class="sm" id="rsZip" title="고른 강사마다 학교별로 0 · 1 · 2 · 3 · 7~10번과 PDF를 담습니다. 11 · 12번 서약서는 들어가지 않습니다">학교 발송용 서류 받기</button><button type="button" class="del sm" id="rsDel">선택 강사 삭제</button></div>
+      <div class="bulkbar"><span id="rsSelInfo"></span><button type="button" class="ghost sm" id="rsAll">보이는 강사 전체 선택</button><button type="button" class="ghost sm" id="rsNone">선택 해제</button><span style="flex:1"></span><button type="button" class="ghost sm" id="rsReg" hidden>선택 강사 등록</button><button type="button" class="ghost sm" id="rsTerm" hidden title="고른 강사의 배치 학교(새 학교 추가·지난 학기 학교 빼기)·프로그램명·첫 출강일을 지금 고른 학기의 운영현황에 맞춥니다">운영현황 반영</button><button type="button" class="ghost sm" id="rsCareer" title="고른 강사의 경력 사항을 「보완 필요」로 표시합니다. 보완 요청 문자에 함께 들어가고, 강사가 제출 링크에서 경력을 고치면 표시가 자동으로 풀립니다">경력 업데이트 요청</button><button type="button" class="ghost sm" id="rsSms">서류 제출·보완 요청</button><button type="button" class="ghost sm" id="rsDrive" title="고른 강사의 서류를 만들어 공유 폴더의 「생성서류 › 강사별」에 저장합니다">공유드라이브에 저장</button><button type="button" class="ghost sm" id="rsPledge" title="고른 강사(주강사 · 보조강사)의 11번 안전관리 서약서 · 12번 강사 서약서만 모아 받습니다. 프로그램명은 운영 목록의 배치 수업으로 채웁니다. 학교로 보내는 서류에는 들어가지 않습니다">센터 보관용 서약서 받기</button><button type="button" class="sm" id="rsZip" title="고른 강사마다 학교별로 0 · 1 · 2 · 3 · 7~10번과 PDF를 담습니다. 11 · 12번 서약서는 들어가지 않습니다">학교 발송용 서류 받기</button><button type="button" class="del sm" id="rsDel">선택 강사 삭제</button></div>
       <div class="gview"><table class="stt" id="rsTable"></table></div>
     </div>
   </section>
@@ -1180,7 +1180,7 @@ if(EMBED) document.documentElement.classList.add('embed');
       <h3>강사 구분</h3>
       <div class="row" style="margin:0">
         <div class="modes" id="role"><label data-v="주강사" class="on">주강사</label><label data-v="보조강사">보조강사</label></div>
-        <span class="hint tip" tabindex="0"><i class="ti">i</i><span class="tipbody"><b>주강사 · 보조강사</b>: 학교 발송용으로 0~3번, 7~10번 서류를 만듭니다.<br><b>주강사</b>의 11번(안전관리 서약서) · 12번(강사 서약서)은 센터 보관용이라 「강사 명단 › 센터 보관용 서약서 받기」로 따로 받습니다.<br>메일 제목 앞머리도 (주강사)/(보조강사)로 바뀝니다.</span></span>
+        <span class="hint tip" tabindex="0"><i class="ti">i</i><span class="tipbody"><b>주강사 · 보조강사</b>: 학교 발송용으로 0~3번, 7~10번 서류를 만듭니다.<br>11번(안전관리 서약서) · 12번(강사 서약서)은 센터 보관용이라 「강사 명단 › 센터 보관용 서약서 받기」로 따로 받습니다(주강사 · 보조강사 모두).<br>메일 제목 앞머리도 (주강사)/(보조강사)로 바뀝니다.</span></span>
         <span class="hint" id="roleHint"></span>
       </div>
     </div>
@@ -1515,7 +1515,7 @@ if(EMBED) document.documentElement.classList.add('embed');
   function sweep(){ var L=document.querySelectorAll('input:not([data-af])'); for(var i=0;i<L.length;i++){ L[i].setAttribute('data-af',''); off(L[i]); } }
   try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
   sweep(); })();
-var APP_VERSION = '2026.12.17-1';
+var APP_VERSION = '2026.12.17-2';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -2571,12 +2571,20 @@ function renderRoster(){
   each('[data-rsreg]', function(b){ b.onclick=function(){ var x=unregList().filter(function(u){ return u.name===b.dataset.rsreg; })[0]; if(!x) return; var t=registerUnreg(x.ops); delete rsSel[x.p.id]; renderAll(); select(t.id); go('info'); toast(x.name+' 강사를 등록했습니다. 인적사항과 제출서류를 넣어 주세요'); }; }, $('rsTable'));
   rsSelInfo();
 }
-/* 센터 보관용 서약서(2026.12.17-1): 고른 주강사의 11번 안전관리 서약서 · 12번 강사 서약서만 ZIP 하나로(이름순, 파일 이름은 파일명 규칙 그대로).
-   학교 발송용 서류(rosterZip · 학교별 메일)에는 들어가지 않음. 이름 · 서명이 없으면 빼고, 운영 프로그램명이 없으면 알림 */
+/* 센터 보관용 서약서(2026.12.17-2): 고른 강사(주강사 · 보조강사)의 11번 안전관리 서약서 · 12번 강사 서약서만 ZIP 하나로(이름순, 파일 이름은 파일명 규칙 그대로).
+   11번 프로그램명 = 증명서 발급과 같이 운영 목록에서 그 강사가 배치된 수업(주강사 · 보조강사 모두)의 「[분야] 프로그램명」, 없으면 강사 정보의 운영 프로그램명.
+   학교 발송용 서류(rosterZip · 학교별 메일)에는 들어가지 않음. 이름 · 서명이 없으면 빼고, 프로그램명이 없으면 알림 */
+var FIELD_ORD = ['창의과학','문화예술','체육','교과교육','기후환경','학교적응정서','인문사회'];
+function pledgeProgs(p){
+  var nm=(p.name||'').trim(), tel=String(p.phone||'').replace(/\D/g,''), seen={}, L=[];
+  (certPeople()[nm]||[]).forEach(function(it){ var t=String(it.tel||'').replace(/\D/g,''); if(tel && t && t!==tel) return; var r=it.row, k=(r.field?'['+r.field+'] ':'')+(r.program||'').trim(); if(!r.program||seen[k]) return; seen[k]=1; L.push({k:k, f:r.field||''}); });
+  var fi=function(f){ var i=FIELD_ORD.indexOf(f); return i<0?99:i; };
+  L.sort(function(a,b){ return fi(a.f)-fi(b.f) || a.k.localeCompare(b.k,'ko'); });
+  return L.length ? L.map(function(x){ return x.k; }).join(', ') : (p.programs||'').trim();
+}
 async function pledgeZip(){
   var sel=rsSelected(); if(!sel.length) return;
-  var mains=sel.filter(function(p){ return p.role==='주강사'; }).sort(function(a,b){ return (a.name||'').trim().localeCompare((b.name||'').trim(),'ko'); }), subN=sel.length-mains.length;
-  if(!mains.length){ toast('고른 강사 가운데 주강사가 없습니다. 안전관리 · 강사 서약서는 주강사만 만듭니다'); return; }
+  var mains=sel.slice().sort(function(a,b){ return (a.name||'').trim().localeCompare((b.name||'').trim(),'ko'); }), subN=0;
   var btn=$('rsPledge'), label=btn.textContent; btn.disabled=true;
   try{
     var zip=new JSZip(), warns=[], skip=[], n=0, used={}, F=FORMS.filter(function(f){ return f.optional; });
@@ -2584,8 +2592,8 @@ async function pledgeZip(){
       var p=mains[i], nm=(p.name||'').trim(); btn.textContent='만드는 중… '+(i+1)+'/'+mains.length;
       await syEnsureSoft(p); await shrinkStoredImgs(p);
       if(!nm||!(p.imgs.sign&&p.imgs.sign.data)){ skip.push(nm||'(이름 없음)'); continue; }
-      if(!(p.programs||'').trim()) warns.push(nm+': 운영 프로그램명이 비어 있습니다 (11번)');
-      var S0=fillSrc(p);
+      var S0=fillSrc(p); S0.d.programs=pledgeProgs(p);
+      if(!S0.d.programs) warns.push(nm+': 배치된 프로그램을 찾지 못해 11번 프로그램명이 비어 있습니다');
       for(const f of F){
         var tpl=b64(TEMPLATES[f.file]), r=f.hwpx ? await Forms.fillHwpx(S0.env, f, tpl, S0.d, '', S0.imgs, settings) : Forms.fillHwp(S0.env, f, tpl, S0.d, '', S0.imgs, settings);
         r.warn.forEach(function(w){ var t=nm+': '+w; if(warns.indexOf(t)<0) warns.push(t); });
@@ -2596,7 +2604,7 @@ async function pledgeZip(){
     if(!n){ toast('만든 서약서가 없습니다. 서명이 없는 강사: '+skip.join(', ')); return; }
     btn.textContent='묶는 중…';
     var blob=await zip.generateAsync({type:'blob', compression:'DEFLATE'});
-    var note=[]; if(skip.length) note.push('서명이 없어 뺀 강사: '+skip.join(', ')); if(subN) note.push('보조강사 '+subN+'명은 서약서 대상이 아니라 뺐습니다');
+    var note=[]; if(skip.length) note.push('서명이 없어 뺀 강사: '+skip.join(', ')); 
     await saveBlob(blob, '센터 보관용_안전관리·강사 서약서_'+n+'명_'+today()+'.zip', note.concat(warns.slice(0,3)));
   }catch(e){ console.error(e); toast('만들지 못했습니다: '+(e.message||e)); }
   finally{ btn.textContent=label; rsSelInfo(); }
@@ -3374,7 +3382,6 @@ function checks(p){
   p.email ? add('info','ok','이메일') : add('info','warn','이메일이 비어 있습니다 (이력서)');
   if(!sch.length) add('school','err','배치 학교를 넣어 주세요');
   else sch.forEach(function(s){ schoolOk(s) ? add('school','ok',s) : add('school','warn','「'+s+'」 정식 학교·기관명인지 확인'); });
-  if(p.role==='주강사') p.programs ? add('school','ok','운영 프로그램명') : add('school','warn','운영 프로그램명이 비어 있습니다 (센터 보관용 11번 서약서)');
   (p.edu||[]).some(function(r){return r&&r.school;}) ? add('cv','ok','학력') : add('cv','warn','학력이 비어 있습니다');
   IMG_KEYS.forEach(function(m){ p.imgs[m.k] ? add('imgs','ok', m.t+' 이미지') : add('imgs', m.k==='sign'||m.k==='photo'?'err':'warn', m.t+' 이미지가 없습니다'); });
   PDFS.forEach(function(m){ if(!pdfNeed(p, m)) return; if(m.k==='tb' && p.tbIn41 && (p.pdfs.exam||[]).length){ add('pdf','ok', m.t+' (4-1 파일에 포함)'); return; } (p.pdfs[m.k]||[]).length ? add('pdf','ok', m.t) : add('pdf','warn', m.t+' PDF가 없습니다'); });
@@ -3451,8 +3458,8 @@ function refresh(){
   $('btnMake').disabled = !!errs.length; $('btnDrive').disabled = !!errs.length;
   $('btnMake').title = errs.length ? '빨간 항목을 먼저 채워 주세요' : '';
   $('phWho').textContent = cur.name.trim() ? '— '+cur.name.trim()+' ('+cur.role+')' : '';
-  $('roleHint').textContent = cur.role==='주강사' ? '11·12번 서약서는 「강사 명단 › 센터 보관용 서약서 받기」로 따로 받습니다' : '11·12번 서약서는 만들지 않습니다';
-  $('progBox').style.display = cur.role==='주강사' ? '' : 'none';
+  $('roleHint').textContent = '11·12번 서약서는 「강사 명단 › 센터 보관용 서약서 받기」로 따로 받습니다';
+  $('progBox').style.display = '';
   var nr=!!cur.noRrn; $('noRrn').checked=nr; $('birth').hidden=!nr; $('birth').value=cur.birth||''; $('rrn').disabled=nr; $('rrn').placeholder=nr?'없음':'900101-1234567';
   var b=nr?Forms.birthOf({birth:cur.birth}):Forms.birthFromRrn(cur.rrn); $('birthHint').innerHTML = b ? '생년월일 <b>'+b+'</b> · '+(nr?'직접 입력 (0번 동의서의 주민등록번호 칸은 비워 둠)':'주민등록번호에서 자동') : (nr?'생년월일을 넣어 주세요 (0번 동의서 · 1번 이력서에 들어감)':'');
   var e=examState(cur); $('examHint').innerHTML = e ? '<span style="color:'+({ok:'var(--ok)',warn:'var(--warn)',err:'var(--danger)'}[e.lv])+';font-weight:600">'+esc(e.t)+'</span>' : '첫 출강일을 비우면 작성일을 기준으로 봅니다.';
