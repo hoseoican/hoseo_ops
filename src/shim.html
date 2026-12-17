@@ -12,13 +12,16 @@
 (function(){
   var API = window.OPS_API || '';
   try { var t=new URLSearchParams(location.search).get('api'); if(t && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API=t; } catch(e){}
+  /* 응답 시간 기록(11.442): 요청마다 전체 시간 · 서버 처리 시간(j.ms)을 최근 30건만 모아 두고 알림(opsrpc). 화면 표시는 parts/076 */
+  window.__rpcLog = [];
+  function rpcRec(fn, t0, j){ try{ var L=window.__rpcLog; L.unshift({ fn: fn, t: Date.now()-t0, ms: (j && typeof j.ms==='number') ? j.ms : null, ok: !!(j && j.ok), at: Date.now() }); if(L.length>30) L.length=30; window.dispatchEvent(new Event('opsrpc')); }catch(e){} }
   function rpc(fn, args){
     if(typeof window.__opsLocal==='function') return window.__opsLocal(fn, args);
     if(!API) return Promise.reject(new Error('운영 관리 서버 주소가 설정되지 않았습니다 (config.js 의 OPS_API).'));
     var t0=Date.now(), body=JSON.stringify({ fn: fn, args: args });
     function once(){ return fetch(API, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: body, redirect:'follow' }).then(function(r){ return r.text(); }); }
     return once().catch(function(e){ return /^admin(Gate|Load)$/.test(fn) ? once() : Promise.reject(e); })
-      .then(function(t){ var j; try { j=JSON.parse(t); } catch(e){ throw new Error('서버 응답을 읽을 수 없습니다. 앱스 스크립트 Code.gs 가 최신인지, 「배포 관리 → 연필 → 새 버전 → 배포」를 했는지 확인해 주세요.'); } if(!j.ok){ if(j.message!=null&&/^(server|code)$/.test(j.error||'')) throw new Error('운영 관리 주소에 강사서류 서버 코드가 배포되어 있는 것 같습니다. 운영 관리 앱스 스크립트에 운영관리_Code.gs를 다시 붙여 넣고 새 버전으로 배포해 주세요. ('+j.message+')'); throw new Error(j.error||'요청을 처리하지 못했습니다'); } return j.r; },
+      .then(function(t){ var j; try { j=JSON.parse(t); } catch(e){ throw new Error('서버 응답을 읽을 수 없습니다. 앱스 스크립트 Code.gs 가 최신인지, 「배포 관리 → 연필 → 새 버전 → 배포」를 했는지 확인해 주세요.'); } rpcRec(fn, t0, j); if(!j.ok){ if(j.message!=null&&/^(server|code)$/.test(j.error||'')) throw new Error('운영 관리 주소에 강사서류 서버 코드가 배포되어 있는 것 같습니다. 운영 관리 앱스 스크립트에 운영관리_Code.gs를 다시 붙여 넣고 새 버전으로 배포해 주세요. ('+j.message+')'); throw new Error(j.error||'요청을 처리하지 못했습니다'); } return j.r; },
             function(e){ throw new Error('서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요. (' + fn + ', ' + Math.round((Date.now()-t0)/1000) + '초, ' + (e && e.message || e) + ')'); });
   }
   function mk(ok, fail){

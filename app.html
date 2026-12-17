@@ -2660,6 +2660,23 @@ details[open]>summary:not(.btn):not([style*="list-style"])::before{transform:rot
 @media (prefers-reduced-motion:reduce){.ua-card{transition:border-color .12s}.ua-card:active{transform:none}}
 /* 11.441 사업 바꾸는 중: 화면은 보이되 고치기는 잠깐 막힘(App.html BIZ_WAIT) */
 body.biz-wait #app{cursor:progress}
+/* 11.442 응답 시간 보기(parts/076): 왼쪽 아래 작은 카드 · 누르면 최근 10건 */
+.rt-box{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));z-index:25;font-variant-numeric:tabular-nums}
+.rt-pill{display:inline-flex;align-items:center;gap:10px;min-height:36px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--fg);font:inherit;font-size:13px;box-shadow:0 6px 20px rgba(40,20,20,.12);cursor:pointer;transition:transform .14s cubic-bezier(.23,1,.32,1)}
+.rt-pill:active{transform:scale(.97)}
+.rt-pill:focus-visible,.rt-pan .btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.rt-k{font-size:12px;color:var(--muted)}
+.rt-fn{font-size:12px;color:var(--muted);border-left:1px solid var(--line);padding-left:10px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rt-dot{width:8px;height:8px;border-radius:50%;background:#2f8a4a;flex:none}.rt-dot.slow{background:#b7791f}.rt-dot.bad{background:var(--crit)}
+.rt-pan{width:min(380px,calc(100vw - 32px));padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 10px 30px rgba(40,20,20,.16)}
+.rt-hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.rt-hd h2{margin:0;font-size:14px}
+.rt-tw{max-height:min(50vh,360px);overflow:auto;margin-top:8px;overscroll-behavior:contain}
+.rt-t{width:100%;border-collapse:collapse;font-size:12.5px}.rt-t th{background:none;position:static}.rt-t th,.rt-t td{padding:5px 0 5px 8px;text-align:right;border-bottom:1px solid var(--sunk);white-space:nowrap}
+.rt-t thead th{font-weight:600;color:var(--muted);border-bottom-color:var(--line)}.rt-t th:first-child{text-align:left;padding-left:0;font-weight:400;white-space:normal}.rt-t thead th:first-child{font-weight:600}
+.rt-slow{color:var(--crit);font-weight:700}.rt-bad{font-size:11.5px;color:var(--crit);font-weight:700}
+.rt-ft{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap}.rt-bt{display:inline-flex;gap:6px}
+@media (prefers-reduced-motion:reduce){.rt-pill{transition:none}.rt-pill:active{transform:none}}
+@media print{.rt-box{display:none}}
 </style>
 
 <style>
@@ -2694,13 +2711,16 @@ body.docs-on{overflow:hidden}
 (function(){
   var API = window.OPS_API || '';
   try { var t=new URLSearchParams(location.search).get('api'); if(t && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API=t; } catch(e){}
+  /* 응답 시간 기록(11.442): 요청마다 전체 시간 · 서버 처리 시간(j.ms)을 최근 30건만 모아 두고 알림(opsrpc). 화면 표시는 parts/076 */
+  window.__rpcLog = [];
+  function rpcRec(fn, t0, j){ try{ var L=window.__rpcLog; L.unshift({ fn: fn, t: Date.now()-t0, ms: (j && typeof j.ms==='number') ? j.ms : null, ok: !!(j && j.ok), at: Date.now() }); if(L.length>30) L.length=30; window.dispatchEvent(new Event('opsrpc')); }catch(e){} }
   function rpc(fn, args){
     if(typeof window.__opsLocal==='function') return window.__opsLocal(fn, args);
     if(!API) return Promise.reject(new Error('운영 관리 서버 주소가 설정되지 않았습니다 (config.js 의 OPS_API).'));
     var t0=Date.now(), body=JSON.stringify({ fn: fn, args: args });
     function once(){ return fetch(API, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: body, redirect:'follow' }).then(function(r){ return r.text(); }); }
     return once().catch(function(e){ return /^admin(Gate|Load)$/.test(fn) ? once() : Promise.reject(e); })
-      .then(function(t){ var j; try { j=JSON.parse(t); } catch(e){ throw new Error('서버 응답을 읽을 수 없습니다. 앱스 스크립트 Code.gs 가 최신인지, 「배포 관리 → 연필 → 새 버전 → 배포」를 했는지 확인해 주세요.'); } if(!j.ok){ if(j.message!=null&&/^(server|code)$/.test(j.error||'')) throw new Error('운영 관리 주소에 강사서류 서버 코드가 배포되어 있는 것 같습니다. 운영 관리 앱스 스크립트에 운영관리_Code.gs를 다시 붙여 넣고 새 버전으로 배포해 주세요. ('+j.message+')'); throw new Error(j.error||'요청을 처리하지 못했습니다'); } return j.r; },
+      .then(function(t){ var j; try { j=JSON.parse(t); } catch(e){ throw new Error('서버 응답을 읽을 수 없습니다. 앱스 스크립트 Code.gs 가 최신인지, 「배포 관리 → 연필 → 새 버전 → 배포」를 했는지 확인해 주세요.'); } rpcRec(fn, t0, j); if(!j.ok){ if(j.message!=null&&/^(server|code)$/.test(j.error||'')) throw new Error('운영 관리 주소에 강사서류 서버 코드가 배포되어 있는 것 같습니다. 운영 관리 앱스 스크립트에 운영관리_Code.gs를 다시 붙여 넣고 새 버전으로 배포해 주세요. ('+j.message+')'); throw new Error(j.error||'요청을 처리하지 못했습니다'); } return j.r; },
             function(e){ throw new Error('서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요. (' + fn + ', ' + Math.round((Date.now()-t0)/1000) + '초, ' + (e && e.message || e) + ')'); });
   }
   function mk(ok, fail){
@@ -4121,7 +4141,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.441';
+const LIB_VER = '11.442';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -4267,6 +4287,52 @@ function a11yFix0(){ const A=document.getElementById('app'); if(!A) return;
   A.querySelectorAll('tr[data-act]:not([tabindex]),td[data-act]:not([tabindex]),div[data-act]:not([tabindex]),span[data-act]:not([tabindex]),li[data-act]:not([tabindex])').forEach(e=>{ if(!e.closest('button,a')) e.tabIndex=0; }); }
 document.addEventListener('keydown',e=>{ const t=e.target; if(!t||!t.dataset||!t.dataset.act||(e.key!=='Enter'&&e.key!==' ')||e.isComposing) return;
   if(/^(BUTTON|A|INPUT|SELECT|TEXTAREA|LABEL|SUMMARY)$/.test(t.tagName)) return; e.preventDefault(); t.click(); });
+/* 응답 시간 보기 (11.442)
+   관리자 계정 메뉴 「응답 시간 보기」를 켠 사람에게만 왼쪽 아래 작은 카드로 마지막 서버 요청 시간을 보여 줌.
+   실행 = 서버(앱스 스크립트)가 일한 시간(응답의 ms), 회선 = 전체 − 실행(구글 쪽 대기 · 인터넷).
+   누르면 최근 10건 표 · 평균 · 복사. 기록은 shim 의 window.__rpcLog(최근 30건). 켜짐 여부는 이 브라우저(localStorage anc_rt) */
+const RT_KEY = 'anc_rt';
+const RT_SLOW = 3000;
+const RT_NAMES = { adminLoad:'불러오기', adminLoginLoad:'로그인', adminLogin:'로그인', adminGate:'접속 확인', adminSetBiz:'사업 바꾸기', adminSetSeason:'시기 바꾸기', adminSave:'저장', adminLogout:'로그아웃',
+  adminIvLoad:'강사 면접 불러오기', adminIvPut:'면접 저장', adminIvPatch:'면접 저장', adminIvSlot:'면접 시간', adminIvOther:'타대학 면접', adminIvPhoto:'증명사진', adminStatsLoad:'운영 통계', adminStatsPut:'통계 저장', adminAllBiz:'모든 사업 자료',
+  adminAccounts:'관리자 계정', adminReqList:'개선 요청', adminReqNew:'개선 요청 보내기', adminInq:'문의 · 요청', adminKitLoad:'교구재', adminKitPut:'교구재 저장', adminMwLoad:'민원 대장', adminMwPut:'민원 저장', adminTrxLoad:'외부 연수',
+  adminPlanSave:'계획안 저장', adminDevPut:'프로그램 개발 저장', adminUnivJoin:'대학 링크', adminUnivLink:'희망 강사 링크', adminSheetRead:'운영 시트 읽기', adminSheetWrite:'운영 시트 쓰기', adminExportToSheet:'시트로 내보내기', adminBizIntroList:'사업 소개', adminBizIntroSet:'사업 소개 저장' };
+const rtOn = () => { try { return localStorage.getItem(RT_KEY) === '1'; } catch (e) { return false; } };
+const rtName = fn => RT_NAMES[fn] || '그 밖의 요청';
+const rtSec = v => v == null ? '-' : (v / 1000).toFixed(2) + '초';
+const RT = { open: false };
+function rtLog() { return (window.__rpcLog || []).slice(0, 10); }
+function rtRow(x) { const net = x.ms == null ? null : Math.max(0, x.t - x.ms);
+  return `<tr><th scope="row" title="${esc(x.fn)}">${esc(rtName(x.fn))}${x.ok ? '' : ' <span class="rt-bad">실패</span>'}</th><td>${rtSec(x.ms)}</td><td>${rtSec(net)}</td><td class="${x.t >= RT_SLOW ? 'rt-slow' : ''}">${rtSec(x.t)}</td></tr>`; }
+function rtAvg(L) { const M = L.filter(x => x.ms != null); if (!M.length) return ''; const a = M.reduce((s, x) => s + x.ms, 0) / M.length, b = M.reduce((s, x) => s + Math.max(0, x.t - x.ms), 0) / M.length; return `평균 실행 ${rtSec(a)} · 회선 ${rtSec(b)}`; }
+function rtPaint() {
+  let el = document.getElementById('rtBox');
+  if (!(document.body.dataset.mode === 'admin' && rtOn())) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'rtBox'; el.className = 'rt-box'; document.body.appendChild(el); }
+  const L = rtLog(), x = L[0];
+  if (!RT.open) {
+    const net = x && x.ms != null ? Math.max(0, x.t - x.ms) : null;
+    el.innerHTML = `<button type="button" class="rt-pill" data-rt="open" aria-expanded="false" aria-label="응답 시간 자세히 보기">${x
+      ? `<span class="rt-dot ${x.ok ? (x.t >= RT_SLOW ? 'slow' : '') : 'bad'}" aria-hidden="true"></span><span><span class="rt-k">실행</span> <b>${rtSec(x.ms)}</b></span><span><span class="rt-k">회선</span> <b>${rtSec(net)}</b></span><span class="rt-fn">${esc(rtName(x.fn))} · ${rtSec(x.t)}</span>`
+      : '<span class="rt-k">아직 서버 요청이 없습니다</span>'}</button>`;
+    return;
+  }
+  el.innerHTML = `<section class="rt-pan" role="region" aria-labelledby="rtH"><div class="rt-hd"><h2 id="rtH">응답 시간</h2><span class="rt-k">실행 = 서버 처리 · 회선 = 구글 · 인터넷</span></div>
+    ${L.length ? `<div class="rt-tw"><table class="rt-t noenh"><thead><tr><th scope="col">요청</th><th scope="col">실행</th><th scope="col">회선</th><th scope="col">전체</th></tr></thead><tbody>${L.map(rtRow).join('')}</tbody></table></div>` : '<p class="rt-k">아직 서버 요청이 없습니다.</p>'}
+    <div class="rt-ft"><span class="rt-k">${rtAvg(L)}</span><span class="rt-bt"><button type="button" class="btn sm" data-rt="copy" ${L.length ? '' : 'disabled'}>복사</button><button type="button" class="btn sm" data-rt="close">닫기</button></span></div></section>`;
+}
+function rtCopy() { const L = window.__rpcLog || [];
+  const t = ['요청\t실행(초)\t회선(초)\t전체(초)\t시각'].concat(L.map(x => [rtName(x.fn) + (RT_NAMES[x.fn] ? '' : ' ' + x.fn) + (x.ok ? '' : ' (실패)'), x.ms == null ? '' : (x.ms / 1000).toFixed(2), x.ms == null ? '' : (Math.max(0, x.t - x.ms) / 1000).toFixed(2), (x.t / 1000).toFixed(2), new Date(x.at).toLocaleTimeString('ko-KR')].join('\t'))).join('\n');
+  const ok = () => toast('응답 시간 기록 ' + L.length + '건을 복사했습니다');
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, () => toast('복사하지 못했습니다'));
+  else toast('이 브라우저는 복사를 지원하지 않습니다'); }
+function rtToggle(on) { try { localStorage.setItem(RT_KEY, on ? '1' : '0'); } catch (e) {} RT.open = false; rtPaint(); toast(on ? '응답 시간을 왼쪽 아래에 보여 줍니다' : '응답 시간 보기를 껐습니다'); }
+window.addEventListener('opsrpc', () => { if (rtOn()) rtPaint(); });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-rt]'); if (!b) return; const a = b.dataset.rt;
+  if (a === 'open') { RT.open = true; rtPaint(); const c = document.querySelector('#rtBox [data-rt="close"]'); if (c) c.focus(); }
+  else if (a === 'close') { RT.open = false; rtPaint(); const o = document.querySelector('#rtBox [data-rt="open"]'); if (o) o.focus(); }
+  else if (a === 'copy') rtCopy(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && RT.open && document.getElementById('rtBox') && document.getElementById('rtBox').contains(document.activeElement)) { RT.open = false; rtPaint(); const o = document.querySelector('#rtBox [data-rt="open"]'); if (o) o.focus(); } });
 /* ===== 새 버전 안내 (11.389) =====
    build.py 가 저장소 맨 위에 version.json {"v":"판 번호"} 를 함께 만듦. 열려 있는 화면이 10분마다 · 다른 창에서 돌아왔을 때 확인해
    지금 화면(LIB_VER)보다 새 판이면 화면 아래에 띠를 띄움. 「지금 새로 고침」은 입력 중인 내용이 있으면 한 번 더 묻고, 「나중에」는 30분 숨김.
@@ -16125,7 +16191,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.441';
+const APP_VER = '11.442';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -16156,7 +16222,7 @@ function afterRender() {
   const verOk = lv === APP_VER, ini = esc(String(S.adminName || (S.isMaster ? '총괄' : '관리')).slice(0, 1));
   /* 계정 단추: 누르면 버전 · 비밀번호 변경 · 로그아웃. 화면 코드 버전이 다르면 빨간 안내는 밖에 그대로 */
   w.innerHTML = `${verOk ? '' : '<span class="small" style="color:#c0392b" title="Lib.html이 예전 버전입니다. Lib.html을 바꾸고 새 버전으로 배포해 주세요">Lib 예전 버전 · 교체 필요</span>'}<div class="accw"><button class="accb" id="admAcc" type="button" aria-haspopup="menu" aria-expanded="false"><span class="acc-av" aria-hidden="true">${ini}</span><span class="acc-n">${esc(who)}</span><span class="acc-c" aria-hidden="true">${typeof ico === 'function' ? ico('chev') : '▾'}</span></button>
-    <div class="accm" id="admAccM" role="menu" hidden><div class="accm-v">${verOk ? '버전 ' + APP_VER + (S && S.serverVer ? ' · 서버 ' + esc(S.serverVer) : '') : '화면 코드 버전이 다릅니다'}</div><button role="menuitem" id="admUpd" class="upm" type="button"><span>업데이트 이력</span></button>${omu ? `<a role="menuitem" class="accm-a" href="${esc(omu)}" target="_blank" rel="noopener">운영진 매뉴얼${typeof ico === 'function' ? ico('ext') : ''}</a>` : ''}${S.isMaster ? '' : '<button role="menuitem" id="admPw" type="button">비밀번호 변경</button>'}<button role="menuitem" id="admOut" type="button">로그아웃</button></div></div>`;
+    <div class="accm" id="admAccM" role="menu" hidden><div class="accm-v">${verOk ? '버전 ' + APP_VER + (S && S.serverVer ? ' · 서버 ' + esc(S.serverVer) : '') : '화면 코드 버전이 다릅니다'}</div><button role="menuitem" id="admUpd" class="upm" type="button"><span>업데이트 이력</span></button>${omu ? `<a role="menuitem" class="accm-a" href="${esc(omu)}" target="_blank" rel="noopener">운영진 매뉴얼${typeof ico === 'function' ? ico('ext') : ''}</a>` : ''}${S.isMaster ? '' : '<button role="menuitem" id="admPw" type="button">비밀번호 변경</button>'}<button role="menuitem" id="admRt" type="button">${typeof rtOn === 'function' && rtOn() ? '응답 시간 끄기' : '응답 시간 보기'}</button><button role="menuitem" id="admOut" type="button">로그아웃</button></div></div>`;
   const ab = w.querySelector('#admAcc'), am = w.querySelector('#admAccM');
   const accSet = on => { am.hidden = !on; ab.setAttribute('aria-expanded', String(on)); };
   ab.addEventListener('click', ev => { ev.stopPropagation(); accSet(am.hidden); if (!am.hidden) { const f = am.querySelector('[role=menuitem]'); if (f) f.focus(); } });
@@ -16165,6 +16231,7 @@ function afterRender() {
   { const ub = w.querySelector('#admUpd'); if (ub) ub.addEventListener('click', () => { accSet(false); if (typeof updOpen === 'function') updOpen(); }); if (typeof updPaint === 'function') updPaint(); }
   am.querySelectorAll('a[role=menuitem]').forEach(x => x.addEventListener('click', () => accSet(false)));
   w.querySelector('#admOut').addEventListener('click', ev => { ev.stopPropagation(); accSet(false); adminLogoutGo(); });
+  const rb = w.querySelector('#admRt'); if (rb) rb.addEventListener('click', ev => { ev.stopPropagation(); accSet(false); rtToggle(!rtOn()); rb.textContent = rtOn() ? '응답 시간 끄기' : '응답 시간 보기'; });
   const pb = w.querySelector('#admPw'); if (pb) pb.addEventListener('click', ev => { ev.stopPropagation(); accSet(false); pwChangeOpen(); });
 }
 function adminLogoutGo() {
@@ -16174,7 +16241,7 @@ function adminLogoutGo() {
     const k = ADMIN_KEY;
     run('adminLogout', k).catch(() => {}).then(() => {
       if (ADM_TIMER) { clearInterval(ADM_TIMER); ADM_TIMER = null; }
-      try { sessionStorage.removeItem(ADM_SS); sessionStorage.removeItem('anc_admdata'); } catch (e) {} Object.keys(BIZ_MEM).forEach(k => delete BIZ_MEM[k]);
+      try { sessionStorage.removeItem(ADM_SS); sessionStorage.removeItem('anc_admdata'); } catch (e) {} Object.keys(BIZ_MEM).forEach(k => delete BIZ_MEM[k]); { const rb = document.getElementById('rtBox'); if (rb) rb.remove(); }
       ADMIN_KEY = '';
       const w = document.getElementById('admWho'); if (w) { w.innerHTML = ''; delete w.dataset.who; }
       const cx = document.getElementById('admCtx'); if (cx) cx.innerHTML = '';

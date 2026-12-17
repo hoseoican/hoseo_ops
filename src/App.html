@@ -367,7 +367,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.441';
+const APP_VER = '11.442';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -398,7 +398,7 @@ function afterRender() {
   const verOk = lv === APP_VER, ini = esc(String(S.adminName || (S.isMaster ? '총괄' : '관리')).slice(0, 1));
   /* 계정 단추: 누르면 버전 · 비밀번호 변경 · 로그아웃. 화면 코드 버전이 다르면 빨간 안내는 밖에 그대로 */
   w.innerHTML = `${verOk ? '' : '<span class="small" style="color:#c0392b" title="Lib.html이 예전 버전입니다. Lib.html을 바꾸고 새 버전으로 배포해 주세요">Lib 예전 버전 · 교체 필요</span>'}<div class="accw"><button class="accb" id="admAcc" type="button" aria-haspopup="menu" aria-expanded="false"><span class="acc-av" aria-hidden="true">${ini}</span><span class="acc-n">${esc(who)}</span><span class="acc-c" aria-hidden="true">${typeof ico === 'function' ? ico('chev') : '▾'}</span></button>
-    <div class="accm" id="admAccM" role="menu" hidden><div class="accm-v">${verOk ? '버전 ' + APP_VER + (S && S.serverVer ? ' · 서버 ' + esc(S.serverVer) : '') : '화면 코드 버전이 다릅니다'}</div><button role="menuitem" id="admUpd" class="upm" type="button"><span>업데이트 이력</span></button>${omu ? `<a role="menuitem" class="accm-a" href="${esc(omu)}" target="_blank" rel="noopener">운영진 매뉴얼${typeof ico === 'function' ? ico('ext') : ''}</a>` : ''}${S.isMaster ? '' : '<button role="menuitem" id="admPw" type="button">비밀번호 변경</button>'}<button role="menuitem" id="admOut" type="button">로그아웃</button></div></div>`;
+    <div class="accm" id="admAccM" role="menu" hidden><div class="accm-v">${verOk ? '버전 ' + APP_VER + (S && S.serverVer ? ' · 서버 ' + esc(S.serverVer) : '') : '화면 코드 버전이 다릅니다'}</div><button role="menuitem" id="admUpd" class="upm" type="button"><span>업데이트 이력</span></button>${omu ? `<a role="menuitem" class="accm-a" href="${esc(omu)}" target="_blank" rel="noopener">운영진 매뉴얼${typeof ico === 'function' ? ico('ext') : ''}</a>` : ''}${S.isMaster ? '' : '<button role="menuitem" id="admPw" type="button">비밀번호 변경</button>'}<button role="menuitem" id="admRt" type="button">${typeof rtOn === 'function' && rtOn() ? '응답 시간 끄기' : '응답 시간 보기'}</button><button role="menuitem" id="admOut" type="button">로그아웃</button></div></div>`;
   const ab = w.querySelector('#admAcc'), am = w.querySelector('#admAccM');
   const accSet = on => { am.hidden = !on; ab.setAttribute('aria-expanded', String(on)); };
   ab.addEventListener('click', ev => { ev.stopPropagation(); accSet(am.hidden); if (!am.hidden) { const f = am.querySelector('[role=menuitem]'); if (f) f.focus(); } });
@@ -407,6 +407,7 @@ function afterRender() {
   { const ub = w.querySelector('#admUpd'); if (ub) ub.addEventListener('click', () => { accSet(false); if (typeof updOpen === 'function') updOpen(); }); if (typeof updPaint === 'function') updPaint(); }
   am.querySelectorAll('a[role=menuitem]').forEach(x => x.addEventListener('click', () => accSet(false)));
   w.querySelector('#admOut').addEventListener('click', ev => { ev.stopPropagation(); accSet(false); adminLogoutGo(); });
+  const rb = w.querySelector('#admRt'); if (rb) rb.addEventListener('click', ev => { ev.stopPropagation(); accSet(false); rtToggle(!rtOn()); rb.textContent = rtOn() ? '응답 시간 끄기' : '응답 시간 보기'; });
   const pb = w.querySelector('#admPw'); if (pb) pb.addEventListener('click', ev => { ev.stopPropagation(); accSet(false); pwChangeOpen(); });
 }
 function adminLogoutGo() {
@@ -416,7 +417,7 @@ function adminLogoutGo() {
     const k = ADMIN_KEY;
     run('adminLogout', k).catch(() => {}).then(() => {
       if (ADM_TIMER) { clearInterval(ADM_TIMER); ADM_TIMER = null; }
-      try { sessionStorage.removeItem(ADM_SS); sessionStorage.removeItem('anc_admdata'); } catch (e) {} Object.keys(BIZ_MEM).forEach(k => delete BIZ_MEM[k]);
+      try { sessionStorage.removeItem(ADM_SS); sessionStorage.removeItem('anc_admdata'); } catch (e) {} Object.keys(BIZ_MEM).forEach(k => delete BIZ_MEM[k]); { const rb = document.getElementById('rtBox'); if (rb) rb.remove(); }
       ADMIN_KEY = '';
       const w = document.getElementById('admWho'); if (w) { w.innerHTML = ''; delete w.dataset.who; }
       const cx = document.getElementById('admCtx'); if (cx) cx.innerHTML = '';
