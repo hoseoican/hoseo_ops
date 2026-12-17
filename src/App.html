@@ -360,7 +360,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.429';
+const APP_VER = '11.430';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -379,6 +379,7 @@ window.addEventListener('resize', docsFit);
 function afterRender() {
   try { if (typeof ivqMenuPlace === 'function') ivqMenuPlace(); } catch (e) {}
   try { if (typeof stgShowOn === 'function') stgShowOn(document.getElementById('app')); } catch (e) {}
+  try { if (typeof RQ !== 'undefined' && S.ui.role === 'admin') { if (S.ui.view !== 'inq') RQ.prev = S.ui.view; if (!S.rqs && !RQ.busy && typeof srvAtLeast === 'function' && srvAtLeast('2026.12.17-2')) rqLoad(); } } catch (e) {}
   if (MODE !== 'admin') return;
   try { docsShow(!!(S && S.ui && ADMIN_KEY && route() === 'docs')); } catch (e) {}
   const w = document.getElementById('admWho'); if (!w || !S) return;
@@ -608,6 +609,8 @@ function planUpload(i, file) {
 }
 /* 계획안 차시표: 운영 대학별 한 줄 (서버 adminPlanSave · adminPlanDel) */
 /* 문의 · 요청 (대학 관리자): 서버 adminInq */
+/* 시스템 개선 요청(282): 서버 2026.12.17-2 부터 */
+function rqApi(fn, ...a) { if (typeof srvAtLeast === 'function' && !srvAtLeast('2026.12.17-2')) return Promise.reject(new Error('서버를 새 판(2026.12.17-2)으로 배포한 뒤 쓸 수 있습니다')); return run(fn, ADMIN_KEY, ...a); }
 function inqAdminSend(sch, id, op, data) { return run('adminInq', ADMIN_KEY, sch, id, op, data).then(r => { S.inqs = S.inqs || {}; S.inqs[r.school] = r.inq || []; return true; }); }
 function planCfgPut(k, sc, comp) { return run('adminPlanCfg', ADMIN_KEY, k, sc, comp).then(r => { S.planCfg = (r && r.planCfg) || S.planCfg; return true; }); }
 function planPut(rec) { return run('adminPlanSave', ADMIN_KEY, rec).then(r => { S.plans = (r && r.plans) || S.plans; return true; }); }

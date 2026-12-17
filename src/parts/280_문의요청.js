@@ -73,7 +73,7 @@ function inqAllAdmin(){ const out=[]; Object.entries(S.inqs||{}).forEach(([sch,L
 const inqMine = q => S.adminOrg?true:!(q.orgs||[]).length||(q.orgs||[]).some(o=>orgByName(o)===MY_ORG||o===MY_ORG);
 const inqNewN = () => inqAllAdmin().filter(x=>x.q.st==='new'&&inqMine(x.q)).length;
 /* 메뉴 옆 숫자(위쪽 탭 · 왼쪽 메뉴 공통) */
-const tabN = k => k==='board'&&S.ui.role==='admin'&&!S.adminOrg?joinPendN():k==='inq'&&S.ui.role==='admin'?inqNewN():k==='iv'&&S.ui.role==='admin'&&typeof ivqNew==='function'?(ivLoad(),ivqNew()+(S.adminOrg&&typeof ivoWaitN==='function'?ivoWaitN():0)):S.ui.role==='teacher'?tTabN(k):0;
+const tabN = k => k==='board'&&S.ui.role==='admin'&&!S.adminOrg?joinPendN():k==='inq'&&S.ui.role==='admin'?inqNewN()+(typeof rqBadgeN==='function'?rqBadgeN():0):k==='iv'&&S.ui.role==='admin'&&typeof ivqNew==='function'?(ivLoad(),ivqNew()+(S.adminOrg&&typeof ivoWaitN==='function'?ivoWaitN():0)):S.ui.role==='teacher'?tTabN(k):0;
 const tabBadge = k => { const n=tabN(k); return n?` <span class="tbadge" style="display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#c0392b;color:#fff;font-size:11px;line-height:18px;text-align:center">${n}</span>`:''; };
 function inqAdminSend(sch,id,op,data){ const L=(S.inqs||{})[sch]||[], q=L.find(x=>x.id===id); if(!q) return Promise.reject(new Error('문의를 찾지 못했습니다'));
   const at=new Date().toISOString().replace('T',' ').slice(0,19);
@@ -81,11 +81,17 @@ function inqAdminSend(sch,id,op,data){ const L=(S.inqs||{})[sch]||[], q=L.find(x
   if(op==='st'){ q.st=data.st; q.upd=at; }
   return new Promise(ok=>setTimeout(()=>ok(true),300)); }
 const inqAgo = v => { const t=Date.parse(String(v||'').replace(' ','T')+'+09:00'); if(!t) return ''; const m=Math.max(0,Math.round((Date.now()-t)/60000)); return m<60?`${m}분 전`:m<1440?`${Math.round(m/60)}시간 전`:`${Math.round(m/1440)}일 전`; };
-function viewInq(){ const U=S.ui, A=inqAllAdmin(), cnt={new:0,ing:0,done:0}; A.forEach(x=>{ cnt[x.q.st]=(cnt[x.q.st]||0)+1; });
+/* 문의 · 요청 위 탭: 기관 문의(이 파일) · 시스템 개선 요청(282) */
+const inqTopSeg = t => `<div class="seg rq-top" role="tablist" aria-label="문의 · 요청 종류">${[['org','기관 문의',inqNewN()],['req','시스템 개선 요청',typeof rqBadgeN==='function'?rqBadgeN():0]].map(([k,l,n])=>`<button type="button" role="tab" aria-selected="${t===k}" class="${t===k?'on':''}" data-act="inqtop" data-v="${k}">${l}${n?` <span class="rq-tb">${n}</span>`:''}</button>`).join('')}</div>`;
+function viewInq(){ const t=S.ui.inqTop||'org', seg=inqTopSeg(t);
+  if(t==='req') return `<div class="stack">${pageHead('','문의 · 요청',qt(['운영 관리 화면을 쓰다가 불편한 점 · 오류 · 필요한 기능을 남기는 곳','사업 · 대학 관리자 누구나 쓰고, 모든 관리자가 함께 봄','상태 · 반영한 판은 총괄 관리자가 정함','반영되면 업데이트 이력에도 표시']))}${seg}
+   <p class="small muted rq-intro">운영 관리 화면을 쓰다가 불편한 점 · 오류 · 필요한 기능을 남겨 주세요. 사업마다 관리자 누구나 남길 수 있고, 반영되면 업데이트 이력에도 표시됩니다.</p>${viewReq()}</div>`;
+  return viewInqOrg(seg); }
+function viewInqOrg(seg){ const U=S.ui, A=inqAllAdmin(), cnt={new:0,ing:0,done:0}; A.forEach(x=>{ cnt[x.q.st]=(cnt[x.q.st]||0)+1; });
   const f=U.inqF||(cnt.new?'new':'all'), L=A.filter(x=>f==='all'||x.q.st===f).sort((a,b)=>(a.q.st==='new'?0:1)-(b.q.st==='new'?0:1)||String(b.q.upd||b.q.at).localeCompare(String(a.q.upd||a.q.at)));
   const fb=(k,l,n)=>`<button type="button" class="${f===k?'on':''}" data-act="inqf" data-v="${k}">${l}${n!=null?` ${n}`:''}</button>`;
   return `<div class="stack">${pageHead('','문의 · 요청',qt(['기관(학교 · 학교밖) 담당자가 보낸 문의 · 요청','각 대학은 소속 대학이 운영하는 기관 것만 봄','「확인 중으로 답변」: 중간 답변, 「답변 완료」: 마무리 답변','일정 · 시간 변경을 운영 확정 전 학급에 보내면 그 학급은 「조정 검토 중」']))}
-   <div class="panel stack" style="gap:0"><div class="row between" style="align-items:center;margin-bottom:6px"><div class="seg">${fb('new','미답변',cnt.new)}${fb('ing','확인 중',cnt.ing)}${fb('done','답변 완료',cnt.done)}${fb('all','전체',A.length)}</div></div>
+   ${seg}<div class="panel stack" style="gap:0"><div class="row between" style="align-items:center;margin-bottom:6px"><div class="seg">${fb('new','미답변',cnt.new)}${fb('ing','확인 중',cnt.ing)}${fb('done','답변 완료',cnt.done)}${fb('all','전체',A.length)}</div></div>
     ${L.length?L.map(({sch,q})=>{ const op=U.inqOpenA===q.id, c=S.contacts[sch]||{}, mob=typeof pdMobile==='function'?pdMobile(c):'';
       return `<div style="border-top:1px solid var(--line);padding:11px 0"><button type="button" data-act="inqopen2" data-id="${q.id}" style="all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;width:100%">${q.st==='new'?`<span class="chip ${inqMine(q)?'bad':''}" style="white-space:nowrap">새 요청 · ${esc(inqAgo(q.upd||q.at))}</span>`:inqStChip(q)}<span style="flex:1;min-width:0"><span class="chip bzchip ${bzCls(curBiz())}" style="font-size:11px;padding:0 6px;margin-right:4px">${esc(bizShort(curBiz()))}</span>${(q.orgs||[]).map(o=>`<span class="orgtag og${tOrgIdx(orgByName(o)||o)}" style="margin-right:4px">${esc(orgShort(o)||o)}</span>`).join('')}<b>${esc(shortSch(sch))} · ${esc(inqCat(q.cat))}</b>${q.coord==='done'?' <span class="chip ok" style="font-size:11px;padding:0 6px">강사 협의 완료</span>':q.coord==='not'?' <span class="chip warn" style="font-size:11px;padding:0 6px">강사 협의 전</span>':''}${!S.adminOrg&&(q.orgs||[]).length&&!inqMine(q)?` <span class="small muted">${(q.orgs||[]).map(o=>esc(orgShort(o)||o)).join(' · ')} 답변</span>`:''}<span class="small muted" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc((q.labels&&q.labels[0])||'전체')} · ${esc(((q.msgs||[]).slice(-1)[0]||{}).text||q.text)}</span></span><span class="small muted">${op?'접기':'열기'}</span></button>
        ${op?`<div style="background:var(--sunk);border-radius:12px;padding:12px;margin-top:8px">
