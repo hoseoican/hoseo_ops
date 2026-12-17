@@ -2021,7 +2021,7 @@ select.ivr-st{width:132px;min-width:0;max-width:132px}
 .sx-c[aria-checked=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.sx-c[aria-checked=true] span{color:rgba(255,255,255,.9)}
 @media (hover:hover) and (pointer:fine){.sx-c:hover{border-color:var(--fg)}}
 .sx-ft{display:flex;flex-direction:column;gap:10px;padding-top:12px;margin-top:4px;border-top:1px solid var(--line)}.sx-ft textarea{width:100%;min-height:76px}
-@container sx (max-width:620px){.sx-cols{display:none}.sx-it{grid-template-columns:1fr}.sx-cs{width:100%;grid-template-columns:repeat(5,minmax(0,1fr))!important}.sx-bar{width:80px}}
+@container sx (max-width:620px){.sx-cols{display:none}.sx-it{grid-template-columns:1fr}.sx-cs{width:100%;grid-template-columns:repeat(5,minmax(0,1fr))!important}.sx-bar{display:none}.sx-head{gap:10px}}
 @media (prefers-reduced-motion:reduce){.sx-c,.sx-bar i{transition:none}.sx-c:active{transform:none}}
 /* 11.409 심사위원 링크: 관리자 칸 · 심사위원 화면 */
 .jlk{display:flex;flex-direction:column;gap:12px;padding:16px 18px;margin-bottom:14px}
@@ -2040,9 +2040,6 @@ body.jgmode main#app{max-width:none;padding:0}
 .jg-brand{font-weight:800;color:var(--accent-ink);font-size:15px}.jg-rd{font-size:14px;color:var(--muted);min-width:0}
 .jg-me{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;flex-wrap:wrap}.jg-me b{font-size:14px}
 .jg-wrap{max-width:1240px;margin:0 auto;padding:20px 24px 40px}
-.jgg .sx-head{top:0}
-.jg-cv{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;background:var(--sunk);border-radius:10px;font-size:13px}.jg-cv .sp{flex:1}
-.jgcvd{width:min(760px,100%)}
 .jge{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg)}
 .jge-c{width:min(420px,100%);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:26px 24px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow)}
 .jge-b{font-size:13px;font-weight:700;color:var(--accent-ink)}.jge-c h1{margin:0;font-size:21px;text-wrap:balance}
@@ -2052,7 +2049,7 @@ body.jgmode main#app{max-width:none;padding:0}
 .jge-c .btn.pri{min-height:46px;font-size:15px}
 .jge-err{font-size:13px;color:var(--crit);background:var(--blk-bg);border-radius:8px;padding:8px 12px}
 .jge-ft{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
-@media (max-width:900px){.jgg{display:block}.jgg .ivjl{position:static;margin-bottom:12px}.jgg .ivjlist{flex-direction:row;overflow-x:auto;max-height:none;scroll-snap-type:x mandatory;padding-bottom:4px}.jgg .ivji{flex:0 0 auto;scroll-snap-align:start}.jg-wrap{padding:14px 14px 32px}.jg-top{padding:10px 14px}}
+@media (max-width:900px){.jg-wrap{padding:14px 14px 32px}.jg-top{padding:10px 14px}}
 /* 11.410 강사 면접 나머지 탭: 회차 카드 · 공통 설정 접기 · 심사표 문항 칩 · 좁은 화면 지역 칸 */
 .ivh2{margin:0;font-size:17px;font-weight:800}
 .ivrc2-l{display:flex;flex-direction:column;gap:10px}
@@ -2450,6 +2447,51 @@ details[open]>summary:not(.btn):not([style*="list-style"])::before{transform:rot
 @media (max-width:1100px){.ops3 .ops-r2{grid-template-columns:1fr}}
 @media (max-width:900px){.ops3 .ops-sec{grid-template-columns:1fr;gap:10px}.ops3 .ops-g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.ops3 .ops-g3,.ops3 .ops-g2{grid-template-columns:1fr}.ops3 .ol-in{flex-wrap:wrap}.ops3 .ol-in input{flex-basis:100%}.osv-bar{justify-content:space-between}}
+/* 11.433 심사위원 화면: 이력서 · 심사표 나란히(각자 스크롤) · 면접자는 위쪽 한 줄 · 좁은 화면은 전환 */
+.jgs-bar{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:10px 24px;background:var(--surface);border-bottom:1px solid var(--line)}
+.jgs-days{display:flex;gap:6px;flex-wrap:wrap}
+.jgs-cnt{font-size:13px;color:var(--muted);white-space:nowrap}.jgs-cnt b{color:var(--fg)}
+.jgs-list{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;padding:2px;scrollbar-width:thin;overscroll-behavior-x:contain}
+.jgs-p{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);font:inherit;font-size:13.5px;cursor:pointer;color:var(--fg);transition:transform .14s cubic-bezier(.23,1,.32,1),border-color .12s,background-color .12s}
+.jgs-p .t{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:600}
+.jgs-p.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--surface));box-shadow:inset 0 0 0 1px var(--accent)}
+.jgs-p:active{transform:scale(.97)}.jgs-p:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){.jgs-p:not(.on):hover{border-color:var(--fg)}}
+.jgs-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--bg)}
+.jgs-pane{display:flex;flex-direction:column;min-height:0;min-width:0}
+.jgs-cv{border-right:1px solid var(--line);background:var(--surface)}
+.jgs-ph{display:flex;flex-direction:column;gap:6px;padding:12px 20px 10px;border-bottom:1px solid var(--line);background:var(--surface)}
+.jgs-ph>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.jgs-ph h2{margin:0;font-size:15px}
+.jgs-jump{display:flex;gap:4px;flex-wrap:wrap}.jgs-jump:empty{display:none}
+.jgs-jump button{font:inherit;font-size:12.5px;min-height:30px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.jgs-jump button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){.jgs-jump button:hover{border-color:var(--fg)}}
+.jgs-body{flex:1;min-height:0;padding:14px 20px 40px}
+.jgs-body:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.jgs-cv .ivqcv{max-width:none}
+.jgs-sh{background:var(--surface)}
+.jgs-sh .jgs-body{padding-top:0}
+.jgs-sh .sx-head{top:0}
+.jgs-empty{padding:40px 0;text-align:center;color:var(--muted);font-size:14px}
+.jgs-seg{display:none}
+/* 노트북 · 가로 태블릿: 화면 높이에 맞춘 두 칸, 각자 스크롤. PC는 body를 1.1배(zoom)로 보여 주므로 높이를 1.1로 나눔 */
+@media (min-width:861px){
+ body.jgmode main#app{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+ .jgs-split{flex:1;min-height:0}
+ .jgs-body{overflow:auto;overscroll-behavior:contain}
+}
+@media (min-width:900px){body.jgmode main#app{height:calc(100dvh / 1.1)}}
+@media (max-width:860px){
+ .jgs-bar{padding:10px 16px}
+ .jgs-seg{display:flex;gap:4px;margin:10px 16px 0;padding:3px;background:var(--sunk);border-radius:10px;position:sticky;top:0;z-index:5}
+ .jgs-seg button{flex:1;font:inherit;font-size:14px;font-weight:600;min-height:40px;border:0;border-radius:8px;background:none;color:var(--muted);cursor:pointer}
+ .jgs-seg button[aria-pressed=true]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+ .jgs-split{display:block;margin-top:10px}
+ .jgs-split[data-tab=cv] .jgs-sh,.jgs-split[data-tab=sheet] .jgs-cv{display:none}
+ .jgs-cv{border-right:0}.jgs-body{padding:12px 16px 40px}
+ .jgs-sh .sx-head{top:50px}
+}
+@media (prefers-reduced-motion:reduce){.jgs-p{transition:border-color .12s,background-color .12s}.jgs-p:active{transform:none}}
 </style>
 
 <header class="top">

@@ -33,7 +33,7 @@ function jlAct(a,el){ const r=ivFind(el.dataset.v);
 document.addEventListener('change',e=>{ const t=e.target; if(t&&t.dataset&&t.dataset.jlr){ S.ui.jlR=t.value; render(); } });
 
 /* ---------- 심사위원 화면 (?j=링크) ---------- */
-const JG = {t:'',info:null,err:'',busy:false,saving:false,cv:null,draft:{}};
+const JG = {t:'',info:null,err:'',busy:false,saving:false,cvs:{},draft:{}};
 const jgKey = () => 'anc_jg_'+JG.t;
 const jgSess = () => { try{ return JSON.parse(localStorage.getItem(jgKey())||'null'); }catch(e){ return null; } };
 const jgSessSet = v => { try{ if(v) localStorage.setItem(jgKey(),JSON.stringify(v)); else localStorage.removeItem(jgKey()); }catch(e){} };
@@ -61,25 +61,39 @@ function jgEntry(){ const i=JG.info||{}, s={...JG.draft,...(jgSess()||{})}, r=i.
    <button class="btn pri" type="submit" ${JG.busy?'disabled':''}>${JG.busy?'확인하는 중…':'평가 시작'}</button>
    <div class="small muted">이 기기에서 입력한 점수는 위 이름으로 저장됩니다. 심사위원마다 이름을 다르게 적어 주세요.</div>`:JG.busy?'<div class="small muted">불러오는 중…</div>':''}
    ${i.contact?`<div class="jge-ft">문의. ${esc(i.contact)}</div>`:''}</form></div>`; }
-function jgMain(){ const s=jgSess(), d=JG.data||{}, r=d.round||{}, D=jgDays(), dd=S.ui.ivJD, L=jgList(), a=S.ui.ivSc&&ivFind(S.ui.ivSc.aid), mine=L.filter(x=>(x.scores||{})[s.name]).length, st=x=>({sent:'응답 대기',noshow:'불참'})[x.status]||'';
+/* 11.433 이력서와 심사표를 나란히: 노트북 · 가로 태블릿은 두 칸(각자 스크롤), 좁은 화면은 「이력서 | 심사표」 전환.
+   면접자를 고르면 이력서를 바로 불러옴(면접자마다 한 번, JG.cvs에 둠) */
+function jgCvLoad(aid){ const s=jgSess(), a=ivFind(aid); if(!s||!a||!a.hasCv||JG.cvs[aid]) return; JG.cvs[aid]={busy:true};
+  run('ivJudgeCv',JG.t,s.code,aid).then(c=>{ JG.cvs[aid]={...c,busy:false}; }).catch(e=>{ JG.cvs[aid]={err:errMsg(e)}; }).finally(jgRender); }
+function jgCvPane(a){ const c=JG.cvs[a.id], meta=`${a.tid?'기존 강사':'신규'} · ${esc(a.region||'')} · 희망 분야 ${esc(a.field||'-')}${a.years!==''&&a.years!=null?` · 경력 ${esc(a.years)}년`:''}`;
+  const body=!a.hasCv?'<div class="jgs-empty">이력서가 아직 없습니다.</div>'
+    :!c||c.busy?'<div class="jgs-empty" role="status"><span class="spin" aria-hidden="true"></span> 이력서를 불러오는 중…</div>'
+    :c.err?`<div class="jgs-empty" role="alert">이력서를 불러오지 못했습니다 · ${esc(c.err)} <button class="btn sm" type="button" data-act="jgcvre" data-v="${esc(a.id)}">다시 불러오기</button></div>`
+    :ivqCvHtml({name:a.name,phone:'',email:'',cv:c.cv},true,'','').replace(/<h4/g,'<h4 role="heading" aria-level="3"');
+  return `<section class="jgs-pane jgs-cv" aria-labelledby="jgs-cvt"><div class="jgs-ph"><div><h2 id="jgs-cvt">${esc(a.name)} 이력서</h2><span class="small muted">${meta}</span></div><nav class="jgs-jump" aria-label="이력서 바로 가기"></nav></div><div class="jgs-body" id="jgs-cvb" tabindex="0">${body}</div></section>`; }
+function jgMain(){ const s=jgSess(), d=JG.data||{}, r=d.round||{}, D=jgDays(), dd=S.ui.ivJD, L=jgList(), a=S.ui.ivSc&&ivFind(S.ui.ivSc.aid), mine=L.filter(x=>(x.scores||{})[s.name]).length, st=x=>({sent:'응답 대기',noshow:'불참'})[x.status]||'', tab=S.ui.jgTab||'sheet';
+  if(a&&a.hasCv&&!JG.cvs[a.id]) setTimeout(()=>jgCvLoad(a.id),0);
   return `<header class="jg-top"><span class="jg-brand">${esc(orgShort(r.org||MY_ORG))} 앵커늘봄</span><span class="jg-rd">${esc(r.title||'')} · 강사 면접 평가</span>
    <div class="jg-me"><span>심사위원 <b>${esc(s.name)}</b>${s.pos?` · ${esc(s.pos)}`:''}</span><button class="btn sm" type="button" data-act="jgre" ${JG.busy?'disabled':''}>${JG.busy?'불러오는 중…':'새로 고침'}</button><button class="btn sm" type="button" data-act="jgout">나가기</button></div></header>
-  <div class="jg-wrap" id="jg-main"><div class="ivjg jgg">
-   <div class="panel stack ivjl">${D.length>1?`<div><div class="small muted" style="margin-bottom:4px">면접일</div><div class="ivdcs">${D.map(x=>`<button class="ivdc ${x===dd?'on':''}" data-act="jgd" data-v="${esc(x)}" aria-pressed="${x===dd}"><b>${esc(ivDayLab(x).replace(/\(.\)/,''))}</b><i>${DOWS[dowOf(x)]}${x===grToday()?' · 오늘':''}</i></button>`).join('')}</div></div>`:''}
-    <div class="small"><b>${esc(dd?ivDayLab(dd):'')} 면접자 ${L.length}명</b> <span class="muted">· 내 입력 ${mine}</span></div>
-    ${L.length?`<div class="ivjlist">${L.map(x=>{ const m=(x.scores||{})[s.name]; return `<button class="ivji ${a&&x.id===a.id?'on':''}" data-act="jga" data-v="${esc(x.id)}" aria-current="${a&&x.id===a.id?'true':'false'}"><span><b>${esc(x.slot.slice(11))}</b> ${esc(x.name)}${st(x)?` <span class="small muted">${st(x)}</span>`:''}</span><span class="ivp ${m?'ok':'g'}">${m?esc(String(m.total)):'미입력'}</span></button>`; }).join('')}</div>`:'<div class="small muted">이 날 평가할 면접자가 없습니다. 면접자가 일정 확인을 마치면 여기 나옵니다.</div>'}</div>
-   <div class="panel stack ivscm">${a?`<div class="small muted">${esc(ivSlotLab(a.slot))} · ${a.tid?'기존 강사':'신규'} · ${esc(a.region||'')} · 희망 분야 ${esc(a.field||'-')}${a.years!==''&&a.years!=null?` · 경력 ${esc(a.years)}년`:''}</div>
-    <div class="jg-cv"><span>이력서 · 자기소개 · 경력을 면접 전에 확인하세요.</span><span class="sp"></span><button class="btn sm" type="button" data-act="jgcv" data-v="${esc(a.id)}" ${a.hasCv?'':'disabled title="이력서가 아직 없습니다"'}>${a.hasCv?'이력서 보기':'이력서 없음'}</button></div>${ivSheetHtml(S.ui.ivSc,true)}`:'<div class="muted">면접자를 고르세요.</div>'}</div></div></div>`; }
-function jgCvHtml(){ const c=JG.cv; if(!c) return ''; return `<div class="ov" data-act="jgcvx"><div class="drawer jgcvd" role="dialog" aria-modal="true" aria-label="${esc(c.name)} 이력서"><div class="row between" style="margin-bottom:10px"><b>${esc(c.name)} 이력서</b><button class="btn sm" type="button" data-act="jgcvx">닫기</button></div>${c.busy?'<div class="small muted">불러오는 중…</div>':c.cv?ivqCvHtml({name:c.name,phone:'',email:'',cv:c.cv},true,'',''):'<div class="small muted">이력서가 없습니다.</div>'}</div></div>`; }
-function jgRender(){ const app=document.getElementById('app'); if(!app) return; const scY=window.scrollY;
-  app.innerHTML=jgSess()&&JG.data?jgMain():jgEntry(); const L=document.getElementById('layer'); if(L) L.innerHTML=jgCvHtml();
-  if(S.ui.ivSc) window.scrollTo(0,scY); }
+  <div class="jgs-bar"><h1 class="sr-only">강사 면접 평가</h1>${D.length>1?`<div class="jgs-days">${D.map(x=>`<button class="ivdc ${x===dd?'on':''}" type="button" data-act="jgd" data-v="${esc(x)}" aria-pressed="${x===dd}"><b>${esc(ivDayLab(x).replace(/\(.\)/,''))}</b><i>${DOWS[dowOf(x)]}${x===grToday()?' · 오늘':''}</i></button>`).join('')}</div>`:''}
+   <span class="jgs-cnt"><b>${esc(dd?ivDayLab(dd):'')}</b> 면접자 ${L.length}명 · 내 입력 <b>${mine}</b>/${L.length}</span>
+   ${L.length?`<div class="jgs-list" aria-label="면접자">${L.map(x=>{ const m=(x.scores||{})[s.name], on=!!(a&&x.id===a.id); return `<button class="jgs-p ${on?'on':''}" type="button" data-act="jga" data-v="${esc(x.id)}" aria-current="${on}"><span class="t">${esc(x.slot.slice(11))}</span><b>${esc(x.name)}</b>${st(x)?`<span class="small muted">${st(x)}</span>`:''}<span class="ivp ${m?'ok':'g'}">${m?esc(String(m.total))+'점':'미입력'}</span></button>`; }).join('')}</div>`:''}</div>
+  ${!L.length?'<div class="jg-wrap"><div class="panel muted">이 날 평가할 면접자가 없습니다. 면접자가 일정 확인을 마치면 여기 나옵니다.</div></div>'
+   :a?`<div class="jgs-seg" role="group" aria-label="보기"><button type="button" data-act="jgtab" data-v="cv" aria-pressed="${tab==='cv'}">이력서</button><button type="button" data-act="jgtab" data-v="sheet" aria-pressed="${tab==='sheet'}">심사표</button></div>
+  <div class="jgs-split" data-tab="${tab}" id="jg-main">${jgCvPane(a)}<section class="jgs-pane jgs-sh" aria-label="${esc(a.name)} 심사표"><div class="jgs-body" tabindex="-1">${ivSheetHtml(S.ui.ivSc,true)}</div></section></div>`
+   :'<div class="jg-wrap"><div class="panel muted">면접자를 고르세요.</div></div>'}`; }
+/* 다시 그려도 같은 면접자면 두 칸의 스크롤 위치를 지킴. 이력서 소제목으로 바로 가기 단추를 만듦 */
+function jgRender(){ const app=document.getElementById('app'); if(!app) return; const scY=window.scrollY, cb=document.getElementById('jgs-cvb'), sb=document.querySelector('.jgs-sh .jgs-body'), y1=cb?cb.scrollTop:0, y2=sb?sb.scrollTop:0, aid=S.ui.ivSc&&S.ui.ivSc.aid, same=!!aid&&JG.paneAid===aid;
+  app.innerHTML=jgSess()&&JG.data?jgMain():jgEntry(); JG.paneAid=aid;
+  const c2=document.getElementById('jgs-cvb'), s2=document.querySelector('.jgs-sh .jgs-body'); if(same){ if(c2) c2.scrollTop=y1; if(s2) s2.scrollTop=y2; }
+  const nav=document.querySelector('.jgs-jump'); if(nav&&c2) nav.innerHTML=[...c2.querySelectorAll('h4')].map((h,i)=>{ h.id='jgcvh'+i; return `<button type="button" data-act="jgjump" data-v="${h.id}">${esc(h.textContent.replace(/(사항|서)$/,'').trim())}</button>`; }).join('');
+  if(S.ui.ivSc&&same) window.scrollTo(0,scY); }
 function jgSaveScore(el){ const D=S.ui.ivSc, s=jgSess(); if(!D||JG.saving||!s) return; D.memo=((document.getElementById('ivsc-memo')||{}).value||'').trim();
   if(!D.items.some(v=>v!==''&&v!=null)){ toast('문항 점수를 골라 주세요'); return; }
   const next=el.dataset.next?jgNext(D):null; JG.saving=true; document.querySelectorAll('[data-act="ivscsave"]').forEach(b=>{ b.disabled=true; if(b===el) b.textContent='저장 중…'; });
   run('ivJudgeSave',JG.t,s.code,s.name,s.pos||'',D.aid,D.items.slice(),D.memo).then(res=>{ const L=ivDB().list, i=L.findIndex(x=>x.id===D.aid); if(i>=0&&res&&res.app) L[i]={...L[i],...res.app};
       const a=ivFind(D.aid), tot=((a&&a.scores||{})[s.name]||{}).total; toast(`${a?a.name:''} 심사표를 저장했습니다 · ${tot}점`);
-      if(next){ jgPick(next); window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); } else if(el.dataset.next){ toast('그날 마지막 면접자입니다'); jgPick(a); } else jgPick(a); })
+      if(next){ jgPick(next); window.scrollTo({top:0}); } else if(el.dataset.next){ toast('그날 마지막 면접자입니다'); jgPick(a); } else jgPick(a); })
     .catch(e=>{ const m=errMsg(e); toast('저장하지 못했습니다: '+m); if(/코드|닫힌|끝나/.test(m)){ jgSessSet(null); JG.err=m; } })
     .finally(()=>{ JG.saving=false; jgRender(); }); }
 function judgeBoot(){ JG.t=String(document.body.dataset.token||'').trim(); document.body.classList.add('jgmode');
@@ -90,14 +104,16 @@ function judgeBoot(){ JG.t=String(document.body.dataset.token||'').trim(); docum
 if(document.body&&document.body.dataset.mode==='judge'){
   /* 심사위원 화면 동작: 관리자 화면 동작보다 먼저 받아 끝냄 */
   document.addEventListener('click',e=>{ const el=e.target.closest('[data-act]'); if(!el) return; const a=el.dataset.act; if(el.classList.contains('ov')&&e.target!==el) return;
-    const own=['jgre','jgout','jgd','jga','jgcv','jgcvx','ivlv','ivscsave','ivsctodo','copytext'].includes(a); if(!own) return; if(a==='copytext') return;
+    const own=['jgre','jgout','jgd','jga','jgtab','jgjump','jgcvre','ivlv','ivscsave','ivsctodo','copytext'].includes(a); if(!own) return; if(a==='copytext') return;
     e.stopImmediatePropagation(); e.preventDefault(); const s=jgSess(), D=S.ui.ivSc;
-    if(a==='jgre'&&s) jgLoad(s,false);
-    else if(a==='jgout'){ if(!confirm('나갈까요? 다시 들어오려면 접속 코드를 넣어야 합니다.')) return; jgSessSet(null); JG.data=null; S.ui.ivSc=null; jgRender(); }
+    if(a==='jgre'&&s){ JG.cvs={}; jgLoad(s,false); }
+    else if(a==='jgout'){ if(!confirm('나갈까요? 다시 들어오려면 접속 코드를 넣어야 합니다.')) return; jgSessSet(null); JG.data=null; JG.cvs={}; S.ui.ivSc=null; jgRender(); }
     else if(a==='jgd'){ S.ui.ivJD=el.dataset.v; const x=jgList().find(y=>!(y.scores||{})[s.name])||jgList()[0]; if(x) jgPick(x); jgRender(); }
     else if(a==='jga'){ const x=ivFind(el.dataset.v); if(x){ if(D) D.memo=(document.getElementById('ivsc-memo')||{}).value??D.memo; jgPick(x); jgRender(); } }
-    else if(a==='jgcv'){ JG.cv={name:(ivFind(el.dataset.v)||{}).name||'',busy:true}; jgRender(); run('ivJudgeCv',JG.t,s.code,el.dataset.v).then(c=>{ JG.cv={...c,busy:false}; }).catch(err=>{ JG.cv=null; toast(errMsg(err)); }).finally(jgRender); }
-    else if(a==='jgcvx'){ JG.cv=null; jgRender(); }
+    else if(a==='jgtab'){ S.ui.jgTab=el.dataset.v; jgRender(); }
+    else if(a==='jgjump'){ const h=document.getElementById(el.dataset.v), b=document.getElementById('jgs-cvb'); if(h&&b){ const narrow=getComputedStyle(b).overflowY==='visible', rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(narrow) h.scrollIntoView({block:'start',behavior:rm?'auto':'smooth'}); else b.scrollTo({top:h.getBoundingClientRect().top-b.getBoundingClientRect().top+b.scrollTop-8,behavior:rm?'auto':'smooth'}); } }
+    else if(a==='jgcvre'){ delete JG.cvs[el.dataset.v]; jgCvLoad(el.dataset.v); jgRender(); }
     else if(a==='ivlv'&&D){ const i=+el.dataset.i, p=+el.dataset.p; D.items[i]=String(D.items[i])===String(p)?'':p; D.memo=(document.getElementById('ivsc-memo')||{}).value??D.memo; jgRender(); }
     else if(a==='ivscsave') jgSaveScore(el);
     else if(a==='ivsctodo'){ const t=document.querySelector('.sx-it.todo'); if(t){ t.scrollIntoView({block:'center'}); const b=t.querySelector('.sx-c'); if(b) b.focus({preventScroll:true}); } }
@@ -105,5 +121,4 @@ if(document.body&&document.body.dataset.mode==='judge'){
   document.addEventListener('submit',e=>{ if(e.target.id!=='jg-form') return; e.preventDefault(); const v=id=>((document.getElementById(id)||{}).value||'').trim(), name=v('jg-name'), pos=v('jg-pos'), code=v('jg-code').replace(/\D/g,'');
     if(!name){ JG.err='이름을 적어 주세요'; jgRender(); document.getElementById('jg-name').focus(); return; } if(code.length!==6){ JG.err='접속 코드 6자리를 넣어 주세요'; jgRender(); const c=document.getElementById('jg-code'); if(c) c.focus(); return; }
     JG.draft={name,pos}; jgLoad({name,pos,code},true); });
-  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&JG.cv){ JG.cv=null; jgRender(); } });
 }

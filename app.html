@@ -2025,7 +2025,7 @@ select.ivr-st{width:132px;min-width:0;max-width:132px}
 .sx-c[aria-checked=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.sx-c[aria-checked=true] span{color:rgba(255,255,255,.9)}
 @media (hover:hover) and (pointer:fine){.sx-c:hover{border-color:var(--fg)}}
 .sx-ft{display:flex;flex-direction:column;gap:10px;padding-top:12px;margin-top:4px;border-top:1px solid var(--line)}.sx-ft textarea{width:100%;min-height:76px}
-@container sx (max-width:620px){.sx-cols{display:none}.sx-it{grid-template-columns:1fr}.sx-cs{width:100%;grid-template-columns:repeat(5,minmax(0,1fr))!important}.sx-bar{width:80px}}
+@container sx (max-width:620px){.sx-cols{display:none}.sx-it{grid-template-columns:1fr}.sx-cs{width:100%;grid-template-columns:repeat(5,minmax(0,1fr))!important}.sx-bar{display:none}.sx-head{gap:10px}}
 @media (prefers-reduced-motion:reduce){.sx-c,.sx-bar i{transition:none}.sx-c:active{transform:none}}
 /* 11.409 심사위원 링크: 관리자 칸 · 심사위원 화면 */
 .jlk{display:flex;flex-direction:column;gap:12px;padding:16px 18px;margin-bottom:14px}
@@ -2044,9 +2044,6 @@ body.jgmode main#app{max-width:none;padding:0}
 .jg-brand{font-weight:800;color:var(--accent-ink);font-size:15px}.jg-rd{font-size:14px;color:var(--muted);min-width:0}
 .jg-me{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;flex-wrap:wrap}.jg-me b{font-size:14px}
 .jg-wrap{max-width:1240px;margin:0 auto;padding:20px 24px 40px}
-.jgg .sx-head{top:0}
-.jg-cv{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;background:var(--sunk);border-radius:10px;font-size:13px}.jg-cv .sp{flex:1}
-.jgcvd{width:min(760px,100%)}
 .jge{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg)}
 .jge-c{width:min(420px,100%);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:26px 24px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow)}
 .jge-b{font-size:13px;font-weight:700;color:var(--accent-ink)}.jge-c h1{margin:0;font-size:21px;text-wrap:balance}
@@ -2056,7 +2053,7 @@ body.jgmode main#app{max-width:none;padding:0}
 .jge-c .btn.pri{min-height:46px;font-size:15px}
 .jge-err{font-size:13px;color:var(--crit);background:var(--blk-bg);border-radius:8px;padding:8px 12px}
 .jge-ft{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
-@media (max-width:900px){.jgg{display:block}.jgg .ivjl{position:static;margin-bottom:12px}.jgg .ivjlist{flex-direction:row;overflow-x:auto;max-height:none;scroll-snap-type:x mandatory;padding-bottom:4px}.jgg .ivji{flex:0 0 auto;scroll-snap-align:start}.jg-wrap{padding:14px 14px 32px}.jg-top{padding:10px 14px}}
+@media (max-width:900px){.jg-wrap{padding:14px 14px 32px}.jg-top{padding:10px 14px}}
 /* 11.410 강사 면접 나머지 탭: 회차 카드 · 공통 설정 접기 · 심사표 문항 칩 · 좁은 화면 지역 칸 */
 .ivh2{margin:0;font-size:17px;font-weight:800}
 .ivrc2-l{display:flex;flex-direction:column;gap:10px}
@@ -2454,6 +2451,51 @@ details[open]>summary:not(.btn):not([style*="list-style"])::before{transform:rot
 @media (max-width:1100px){.ops3 .ops-r2{grid-template-columns:1fr}}
 @media (max-width:900px){.ops3 .ops-sec{grid-template-columns:1fr;gap:10px}.ops3 .ops-g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.ops3 .ops-g3,.ops3 .ops-g2{grid-template-columns:1fr}.ops3 .ol-in{flex-wrap:wrap}.ops3 .ol-in input{flex-basis:100%}.osv-bar{justify-content:space-between}}
+/* 11.433 심사위원 화면: 이력서 · 심사표 나란히(각자 스크롤) · 면접자는 위쪽 한 줄 · 좁은 화면은 전환 */
+.jgs-bar{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:10px 24px;background:var(--surface);border-bottom:1px solid var(--line)}
+.jgs-days{display:flex;gap:6px;flex-wrap:wrap}
+.jgs-cnt{font-size:13px;color:var(--muted);white-space:nowrap}.jgs-cnt b{color:var(--fg)}
+.jgs-list{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;padding:2px;scrollbar-width:thin;overscroll-behavior-x:contain}
+.jgs-p{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);font:inherit;font-size:13.5px;cursor:pointer;color:var(--fg);transition:transform .14s cubic-bezier(.23,1,.32,1),border-color .12s,background-color .12s}
+.jgs-p .t{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:600}
+.jgs-p.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--surface));box-shadow:inset 0 0 0 1px var(--accent)}
+.jgs-p:active{transform:scale(.97)}.jgs-p:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){.jgs-p:not(.on):hover{border-color:var(--fg)}}
+.jgs-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--bg)}
+.jgs-pane{display:flex;flex-direction:column;min-height:0;min-width:0}
+.jgs-cv{border-right:1px solid var(--line);background:var(--surface)}
+.jgs-ph{display:flex;flex-direction:column;gap:6px;padding:12px 20px 10px;border-bottom:1px solid var(--line);background:var(--surface)}
+.jgs-ph>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.jgs-ph h2{margin:0;font-size:15px}
+.jgs-jump{display:flex;gap:4px;flex-wrap:wrap}.jgs-jump:empty{display:none}
+.jgs-jump button{font:inherit;font-size:12.5px;min-height:30px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.jgs-jump button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){.jgs-jump button:hover{border-color:var(--fg)}}
+.jgs-body{flex:1;min-height:0;padding:14px 20px 40px}
+.jgs-body:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.jgs-cv .ivqcv{max-width:none}
+.jgs-sh{background:var(--surface)}
+.jgs-sh .jgs-body{padding-top:0}
+.jgs-sh .sx-head{top:0}
+.jgs-empty{padding:40px 0;text-align:center;color:var(--muted);font-size:14px}
+.jgs-seg{display:none}
+/* 노트북 · 가로 태블릿: 화면 높이에 맞춘 두 칸, 각자 스크롤. PC는 body를 1.1배(zoom)로 보여 주므로 높이를 1.1로 나눔 */
+@media (min-width:861px){
+ body.jgmode main#app{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+ .jgs-split{flex:1;min-height:0}
+ .jgs-body{overflow:auto;overscroll-behavior:contain}
+}
+@media (min-width:900px){body.jgmode main#app{height:calc(100dvh / 1.1)}}
+@media (max-width:860px){
+ .jgs-bar{padding:10px 16px}
+ .jgs-seg{display:flex;gap:4px;margin:10px 16px 0;padding:3px;background:var(--sunk);border-radius:10px;position:sticky;top:0;z-index:5}
+ .jgs-seg button{flex:1;font:inherit;font-size:14px;font-weight:600;min-height:40px;border:0;border-radius:8px;background:none;color:var(--muted);cursor:pointer}
+ .jgs-seg button[aria-pressed=true]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+ .jgs-split{display:block;margin-top:10px}
+ .jgs-split[data-tab=cv] .jgs-sh,.jgs-split[data-tab=sheet] .jgs-cv{display:none}
+ .jgs-cv{border-right:0}.jgs-body{padding:12px 16px 40px}
+ .jgs-sh .sx-head{top:50px}
+}
+@media (prefers-reduced-motion:reduce){.jgs-p{transition:border-color .12s,background-color .12s}.jgs-p:active{transform:none}}
 </style>
 
 <style>
@@ -3915,7 +3957,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.432';
+const LIB_VER = '11.433';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -13303,7 +13345,7 @@ function jlAct(a,el){ const r=ivFind(el.dataset.v);
 document.addEventListener('change',e=>{ const t=e.target; if(t&&t.dataset&&t.dataset.jlr){ S.ui.jlR=t.value; render(); } });
 
 /* ---------- 심사위원 화면 (?j=링크) ---------- */
-const JG = {t:'',info:null,err:'',busy:false,saving:false,cv:null,draft:{}};
+const JG = {t:'',info:null,err:'',busy:false,saving:false,cvs:{},draft:{}};
 const jgKey = () => 'anc_jg_'+JG.t;
 const jgSess = () => { try{ return JSON.parse(localStorage.getItem(jgKey())||'null'); }catch(e){ return null; } };
 const jgSessSet = v => { try{ if(v) localStorage.setItem(jgKey(),JSON.stringify(v)); else localStorage.removeItem(jgKey()); }catch(e){} };
@@ -13331,25 +13373,39 @@ function jgEntry(){ const i=JG.info||{}, s={...JG.draft,...(jgSess()||{})}, r=i.
    <button class="btn pri" type="submit" ${JG.busy?'disabled':''}>${JG.busy?'확인하는 중…':'평가 시작'}</button>
    <div class="small muted">이 기기에서 입력한 점수는 위 이름으로 저장됩니다. 심사위원마다 이름을 다르게 적어 주세요.</div>`:JG.busy?'<div class="small muted">불러오는 중…</div>':''}
    ${i.contact?`<div class="jge-ft">문의. ${esc(i.contact)}</div>`:''}</form></div>`; }
-function jgMain(){ const s=jgSess(), d=JG.data||{}, r=d.round||{}, D=jgDays(), dd=S.ui.ivJD, L=jgList(), a=S.ui.ivSc&&ivFind(S.ui.ivSc.aid), mine=L.filter(x=>(x.scores||{})[s.name]).length, st=x=>({sent:'응답 대기',noshow:'불참'})[x.status]||'';
+/* 11.433 이력서와 심사표를 나란히: 노트북 · 가로 태블릿은 두 칸(각자 스크롤), 좁은 화면은 「이력서 | 심사표」 전환.
+   면접자를 고르면 이력서를 바로 불러옴(면접자마다 한 번, JG.cvs에 둠) */
+function jgCvLoad(aid){ const s=jgSess(), a=ivFind(aid); if(!s||!a||!a.hasCv||JG.cvs[aid]) return; JG.cvs[aid]={busy:true};
+  run('ivJudgeCv',JG.t,s.code,aid).then(c=>{ JG.cvs[aid]={...c,busy:false}; }).catch(e=>{ JG.cvs[aid]={err:errMsg(e)}; }).finally(jgRender); }
+function jgCvPane(a){ const c=JG.cvs[a.id], meta=`${a.tid?'기존 강사':'신규'} · ${esc(a.region||'')} · 희망 분야 ${esc(a.field||'-')}${a.years!==''&&a.years!=null?` · 경력 ${esc(a.years)}년`:''}`;
+  const body=!a.hasCv?'<div class="jgs-empty">이력서가 아직 없습니다.</div>'
+    :!c||c.busy?'<div class="jgs-empty" role="status"><span class="spin" aria-hidden="true"></span> 이력서를 불러오는 중…</div>'
+    :c.err?`<div class="jgs-empty" role="alert">이력서를 불러오지 못했습니다 · ${esc(c.err)} <button class="btn sm" type="button" data-act="jgcvre" data-v="${esc(a.id)}">다시 불러오기</button></div>`
+    :ivqCvHtml({name:a.name,phone:'',email:'',cv:c.cv},true,'','').replace(/<h4/g,'<h4 role="heading" aria-level="3"');
+  return `<section class="jgs-pane jgs-cv" aria-labelledby="jgs-cvt"><div class="jgs-ph"><div><h2 id="jgs-cvt">${esc(a.name)} 이력서</h2><span class="small muted">${meta}</span></div><nav class="jgs-jump" aria-label="이력서 바로 가기"></nav></div><div class="jgs-body" id="jgs-cvb" tabindex="0">${body}</div></section>`; }
+function jgMain(){ const s=jgSess(), d=JG.data||{}, r=d.round||{}, D=jgDays(), dd=S.ui.ivJD, L=jgList(), a=S.ui.ivSc&&ivFind(S.ui.ivSc.aid), mine=L.filter(x=>(x.scores||{})[s.name]).length, st=x=>({sent:'응답 대기',noshow:'불참'})[x.status]||'', tab=S.ui.jgTab||'sheet';
+  if(a&&a.hasCv&&!JG.cvs[a.id]) setTimeout(()=>jgCvLoad(a.id),0);
   return `<header class="jg-top"><span class="jg-brand">${esc(orgShort(r.org||MY_ORG))} 앵커늘봄</span><span class="jg-rd">${esc(r.title||'')} · 강사 면접 평가</span>
    <div class="jg-me"><span>심사위원 <b>${esc(s.name)}</b>${s.pos?` · ${esc(s.pos)}`:''}</span><button class="btn sm" type="button" data-act="jgre" ${JG.busy?'disabled':''}>${JG.busy?'불러오는 중…':'새로 고침'}</button><button class="btn sm" type="button" data-act="jgout">나가기</button></div></header>
-  <div class="jg-wrap" id="jg-main"><div class="ivjg jgg">
-   <div class="panel stack ivjl">${D.length>1?`<div><div class="small muted" style="margin-bottom:4px">면접일</div><div class="ivdcs">${D.map(x=>`<button class="ivdc ${x===dd?'on':''}" data-act="jgd" data-v="${esc(x)}" aria-pressed="${x===dd}"><b>${esc(ivDayLab(x).replace(/\(.\)/,''))}</b><i>${DOWS[dowOf(x)]}${x===grToday()?' · 오늘':''}</i></button>`).join('')}</div></div>`:''}
-    <div class="small"><b>${esc(dd?ivDayLab(dd):'')} 면접자 ${L.length}명</b> <span class="muted">· 내 입력 ${mine}</span></div>
-    ${L.length?`<div class="ivjlist">${L.map(x=>{ const m=(x.scores||{})[s.name]; return `<button class="ivji ${a&&x.id===a.id?'on':''}" data-act="jga" data-v="${esc(x.id)}" aria-current="${a&&x.id===a.id?'true':'false'}"><span><b>${esc(x.slot.slice(11))}</b> ${esc(x.name)}${st(x)?` <span class="small muted">${st(x)}</span>`:''}</span><span class="ivp ${m?'ok':'g'}">${m?esc(String(m.total)):'미입력'}</span></button>`; }).join('')}</div>`:'<div class="small muted">이 날 평가할 면접자가 없습니다. 면접자가 일정 확인을 마치면 여기 나옵니다.</div>'}</div>
-   <div class="panel stack ivscm">${a?`<div class="small muted">${esc(ivSlotLab(a.slot))} · ${a.tid?'기존 강사':'신규'} · ${esc(a.region||'')} · 희망 분야 ${esc(a.field||'-')}${a.years!==''&&a.years!=null?` · 경력 ${esc(a.years)}년`:''}</div>
-    <div class="jg-cv"><span>이력서 · 자기소개 · 경력을 면접 전에 확인하세요.</span><span class="sp"></span><button class="btn sm" type="button" data-act="jgcv" data-v="${esc(a.id)}" ${a.hasCv?'':'disabled title="이력서가 아직 없습니다"'}>${a.hasCv?'이력서 보기':'이력서 없음'}</button></div>${ivSheetHtml(S.ui.ivSc,true)}`:'<div class="muted">면접자를 고르세요.</div>'}</div></div></div>`; }
-function jgCvHtml(){ const c=JG.cv; if(!c) return ''; return `<div class="ov" data-act="jgcvx"><div class="drawer jgcvd" role="dialog" aria-modal="true" aria-label="${esc(c.name)} 이력서"><div class="row between" style="margin-bottom:10px"><b>${esc(c.name)} 이력서</b><button class="btn sm" type="button" data-act="jgcvx">닫기</button></div>${c.busy?'<div class="small muted">불러오는 중…</div>':c.cv?ivqCvHtml({name:c.name,phone:'',email:'',cv:c.cv},true,'',''):'<div class="small muted">이력서가 없습니다.</div>'}</div></div>`; }
-function jgRender(){ const app=document.getElementById('app'); if(!app) return; const scY=window.scrollY;
-  app.innerHTML=jgSess()&&JG.data?jgMain():jgEntry(); const L=document.getElementById('layer'); if(L) L.innerHTML=jgCvHtml();
-  if(S.ui.ivSc) window.scrollTo(0,scY); }
+  <div class="jgs-bar"><h1 class="sr-only">강사 면접 평가</h1>${D.length>1?`<div class="jgs-days">${D.map(x=>`<button class="ivdc ${x===dd?'on':''}" type="button" data-act="jgd" data-v="${esc(x)}" aria-pressed="${x===dd}"><b>${esc(ivDayLab(x).replace(/\(.\)/,''))}</b><i>${DOWS[dowOf(x)]}${x===grToday()?' · 오늘':''}</i></button>`).join('')}</div>`:''}
+   <span class="jgs-cnt"><b>${esc(dd?ivDayLab(dd):'')}</b> 면접자 ${L.length}명 · 내 입력 <b>${mine}</b>/${L.length}</span>
+   ${L.length?`<div class="jgs-list" aria-label="면접자">${L.map(x=>{ const m=(x.scores||{})[s.name], on=!!(a&&x.id===a.id); return `<button class="jgs-p ${on?'on':''}" type="button" data-act="jga" data-v="${esc(x.id)}" aria-current="${on}"><span class="t">${esc(x.slot.slice(11))}</span><b>${esc(x.name)}</b>${st(x)?`<span class="small muted">${st(x)}</span>`:''}<span class="ivp ${m?'ok':'g'}">${m?esc(String(m.total))+'점':'미입력'}</span></button>`; }).join('')}</div>`:''}</div>
+  ${!L.length?'<div class="jg-wrap"><div class="panel muted">이 날 평가할 면접자가 없습니다. 면접자가 일정 확인을 마치면 여기 나옵니다.</div></div>'
+   :a?`<div class="jgs-seg" role="group" aria-label="보기"><button type="button" data-act="jgtab" data-v="cv" aria-pressed="${tab==='cv'}">이력서</button><button type="button" data-act="jgtab" data-v="sheet" aria-pressed="${tab==='sheet'}">심사표</button></div>
+  <div class="jgs-split" data-tab="${tab}" id="jg-main">${jgCvPane(a)}<section class="jgs-pane jgs-sh" aria-label="${esc(a.name)} 심사표"><div class="jgs-body" tabindex="-1">${ivSheetHtml(S.ui.ivSc,true)}</div></section></div>`
+   :'<div class="jg-wrap"><div class="panel muted">면접자를 고르세요.</div></div>'}`; }
+/* 다시 그려도 같은 면접자면 두 칸의 스크롤 위치를 지킴. 이력서 소제목으로 바로 가기 단추를 만듦 */
+function jgRender(){ const app=document.getElementById('app'); if(!app) return; const scY=window.scrollY, cb=document.getElementById('jgs-cvb'), sb=document.querySelector('.jgs-sh .jgs-body'), y1=cb?cb.scrollTop:0, y2=sb?sb.scrollTop:0, aid=S.ui.ivSc&&S.ui.ivSc.aid, same=!!aid&&JG.paneAid===aid;
+  app.innerHTML=jgSess()&&JG.data?jgMain():jgEntry(); JG.paneAid=aid;
+  const c2=document.getElementById('jgs-cvb'), s2=document.querySelector('.jgs-sh .jgs-body'); if(same){ if(c2) c2.scrollTop=y1; if(s2) s2.scrollTop=y2; }
+  const nav=document.querySelector('.jgs-jump'); if(nav&&c2) nav.innerHTML=[...c2.querySelectorAll('h4')].map((h,i)=>{ h.id='jgcvh'+i; return `<button type="button" data-act="jgjump" data-v="${h.id}">${esc(h.textContent.replace(/(사항|서)$/,'').trim())}</button>`; }).join('');
+  if(S.ui.ivSc&&same) window.scrollTo(0,scY); }
 function jgSaveScore(el){ const D=S.ui.ivSc, s=jgSess(); if(!D||JG.saving||!s) return; D.memo=((document.getElementById('ivsc-memo')||{}).value||'').trim();
   if(!D.items.some(v=>v!==''&&v!=null)){ toast('문항 점수를 골라 주세요'); return; }
   const next=el.dataset.next?jgNext(D):null; JG.saving=true; document.querySelectorAll('[data-act="ivscsave"]').forEach(b=>{ b.disabled=true; if(b===el) b.textContent='저장 중…'; });
   run('ivJudgeSave',JG.t,s.code,s.name,s.pos||'',D.aid,D.items.slice(),D.memo).then(res=>{ const L=ivDB().list, i=L.findIndex(x=>x.id===D.aid); if(i>=0&&res&&res.app) L[i]={...L[i],...res.app};
       const a=ivFind(D.aid), tot=((a&&a.scores||{})[s.name]||{}).total; toast(`${a?a.name:''} 심사표를 저장했습니다 · ${tot}점`);
-      if(next){ jgPick(next); window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); } else if(el.dataset.next){ toast('그날 마지막 면접자입니다'); jgPick(a); } else jgPick(a); })
+      if(next){ jgPick(next); window.scrollTo({top:0}); } else if(el.dataset.next){ toast('그날 마지막 면접자입니다'); jgPick(a); } else jgPick(a); })
     .catch(e=>{ const m=errMsg(e); toast('저장하지 못했습니다: '+m); if(/코드|닫힌|끝나/.test(m)){ jgSessSet(null); JG.err=m; } })
     .finally(()=>{ JG.saving=false; jgRender(); }); }
 function judgeBoot(){ JG.t=String(document.body.dataset.token||'').trim(); document.body.classList.add('jgmode');
@@ -13360,14 +13416,16 @@ function judgeBoot(){ JG.t=String(document.body.dataset.token||'').trim(); docum
 if(document.body&&document.body.dataset.mode==='judge'){
   /* 심사위원 화면 동작: 관리자 화면 동작보다 먼저 받아 끝냄 */
   document.addEventListener('click',e=>{ const el=e.target.closest('[data-act]'); if(!el) return; const a=el.dataset.act; if(el.classList.contains('ov')&&e.target!==el) return;
-    const own=['jgre','jgout','jgd','jga','jgcv','jgcvx','ivlv','ivscsave','ivsctodo','copytext'].includes(a); if(!own) return; if(a==='copytext') return;
+    const own=['jgre','jgout','jgd','jga','jgtab','jgjump','jgcvre','ivlv','ivscsave','ivsctodo','copytext'].includes(a); if(!own) return; if(a==='copytext') return;
     e.stopImmediatePropagation(); e.preventDefault(); const s=jgSess(), D=S.ui.ivSc;
-    if(a==='jgre'&&s) jgLoad(s,false);
-    else if(a==='jgout'){ if(!confirm('나갈까요? 다시 들어오려면 접속 코드를 넣어야 합니다.')) return; jgSessSet(null); JG.data=null; S.ui.ivSc=null; jgRender(); }
+    if(a==='jgre'&&s){ JG.cvs={}; jgLoad(s,false); }
+    else if(a==='jgout'){ if(!confirm('나갈까요? 다시 들어오려면 접속 코드를 넣어야 합니다.')) return; jgSessSet(null); JG.data=null; JG.cvs={}; S.ui.ivSc=null; jgRender(); }
     else if(a==='jgd'){ S.ui.ivJD=el.dataset.v; const x=jgList().find(y=>!(y.scores||{})[s.name])||jgList()[0]; if(x) jgPick(x); jgRender(); }
     else if(a==='jga'){ const x=ivFind(el.dataset.v); if(x){ if(D) D.memo=(document.getElementById('ivsc-memo')||{}).value??D.memo; jgPick(x); jgRender(); } }
-    else if(a==='jgcv'){ JG.cv={name:(ivFind(el.dataset.v)||{}).name||'',busy:true}; jgRender(); run('ivJudgeCv',JG.t,s.code,el.dataset.v).then(c=>{ JG.cv={...c,busy:false}; }).catch(err=>{ JG.cv=null; toast(errMsg(err)); }).finally(jgRender); }
-    else if(a==='jgcvx'){ JG.cv=null; jgRender(); }
+    else if(a==='jgtab'){ S.ui.jgTab=el.dataset.v; jgRender(); }
+    else if(a==='jgjump'){ const h=document.getElementById(el.dataset.v), b=document.getElementById('jgs-cvb'); if(h&&b){ const narrow=getComputedStyle(b).overflowY==='visible', rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(narrow) h.scrollIntoView({block:'start',behavior:rm?'auto':'smooth'}); else b.scrollTo({top:h.getBoundingClientRect().top-b.getBoundingClientRect().top+b.scrollTop-8,behavior:rm?'auto':'smooth'}); } }
+    else if(a==='jgcvre'){ delete JG.cvs[el.dataset.v]; jgCvLoad(el.dataset.v); jgRender(); }
     else if(a==='ivlv'&&D){ const i=+el.dataset.i, p=+el.dataset.p; D.items[i]=String(D.items[i])===String(p)?'':p; D.memo=(document.getElementById('ivsc-memo')||{}).value??D.memo; jgRender(); }
     else if(a==='ivscsave') jgSaveScore(el);
     else if(a==='ivsctodo'){ const t=document.querySelector('.sx-it.todo'); if(t){ t.scrollIntoView({block:'center'}); const b=t.querySelector('.sx-c'); if(b) b.focus({preventScroll:true}); } }
@@ -13375,7 +13433,6 @@ if(document.body&&document.body.dataset.mode==='judge'){
   document.addEventListener('submit',e=>{ if(e.target.id!=='jg-form') return; e.preventDefault(); const v=id=>((document.getElementById(id)||{}).value||'').trim(), name=v('jg-name'), pos=v('jg-pos'), code=v('jg-code').replace(/\D/g,'');
     if(!name){ JG.err='이름을 적어 주세요'; jgRender(); document.getElementById('jg-name').focus(); return; } if(code.length!==6){ JG.err='접속 코드 6자리를 넣어 주세요'; jgRender(); const c=document.getElementById('jg-code'); if(c) c.focus(); return; }
     JG.draft={name,pos}; jgLoad({name,pos,code},true); });
-  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&JG.cv){ JG.cv=null; jgRender(); } });
 }
 /* ---------- 제출 이력: 최초 제출 → 보완 요청 → 보완 제출(n차) → 확인. 마일스톤은 consOrg.대학.subLog.기준월, 운영 보고는 rep.분기.log ---------- */
 const csTs = v => String(v||'').slice(5,16).replace('-','.');
@@ -15766,7 +15823,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.432';
+const APP_VER = '11.433';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
