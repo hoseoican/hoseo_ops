@@ -48,7 +48,7 @@ function dEdBand(r){ if(!dEdOk(r)) return ''; const sc=r.sc, L=r.adminEdits||[],
   return `<div class="dg2-ed">
    ${sc.changeReq?`<div class="dg2-req"><b>학교 변경 요청</b> ${esc(sc.changeReq)}</div>`:''}
    ${r.reopen?`<div class="dg2-req"><b>학교에 수정 요청 중</b> ${esc(r.reopen.why)} <span class="muted small">${esc(r.reopen.at)}</span> <button class="btn sm" data-act="reopen-cancel" data-id="${r.id}">요청 철회</button></div>`:''}
-   <div class="dg2-er"><div class="dg2-last">${a?`<div class="dg2-lm small muted"><span>최근 협의 수정 ${esc(a.at)}</span><span class="${a.seen?'':'dg2-un'}">${a.seen?'학교 확인함':'학교 확인 전'}</span>${L.length>1?`<button class="lnk dg2-hl" data-act="dtab" data-v="info">이력 ${L.length}건 보기</button>`:''}</div><ul class="dg2-cl">${a.changes.slice(0,3).map(c=>`<li>${esc(c)}</li>`).join('')}${a.changes.length>3?`<li class="muted">외 ${a.changes.length-3}건</li>`:''}</ul>`:'<span class="small muted">협의 후 수정한 내용이 없습니다.</span>'}</div>
+   <div class="dg2-er"><div class="dg2-last">${a?`<div class="dg2-lm small muted"><span>최근 협의 수정 ${esc(a.at)}</span><span class="${a.seen?'':'dg2-un'}">${a.seen?'학교 확인함':'학교 확인 전'}</span>${L.length>1?`<button class="lnk dg2-hl" data-act="dhist">이력 ${L.length}건 보기</button>`:''}</div><ul class="dg2-cl">${a.changes.slice(0,3).map(c=>`<li>${esc(c)}</li>`).join('')}${a.changes.length>3?`<li class="muted">외 ${a.changes.length-3}건</li>`:''}</ul>`:'<span class="small muted">협의 후 수정한 내용이 없습니다.</span>'}</div>
     ${ed?'':`<div class="dg2-eb"><button class="btn sm pri" data-act="ed-start" data-id="${r.id}">직접 수정</button>${sc.at?`<button class="btn sm" data-act="reopen-ask" data-id="${r.id}" ${r.reopen?'disabled':''}>학교에 수정 요청</button>`:''}</div>`}</div>
    ${S.ui.reopenAsk===r.id?`<div class="stack" style="gap:6px"><textarea id="reopen-why" aria-label="학교에 보낼 수정 요청 내용" placeholder="학교에 보낼 수정 요청 내용 (예: 태블릿 수량을 다시 확인해 주세요)"></textarea><div class="row"><button class="btn sm pri" data-act="reopen-ok" data-id="${r.id}">수정 요청 보내기</button><button class="btn sm" data-act="reopen-no">취소</button></div></div>`:''}</div>`; }
 function dEdForm(r){ if(!dEdOk(r)||!S.ui.edit||S.ui.edit.id!==r.id) return ''; const e=S.ui.edit;
@@ -73,7 +73,7 @@ function dEdForm(r){ if(!dEdOk(r)||!S.ui.edit||S.ui.edit.id!==r.id) return ''; c
      <label class="f">학교와 협의한 내용 (필수, 학교 화면에 함께 표시)<input id="ed-why" data-ed="why" value="${esc(e.why)}" placeholder="예: 확정 인원 18명으로 변경 확인"></label>
      <div class="row"><button class="btn sm pri" data-act="ed-save" data-id="${r.id}">수정 저장</button><button class="btn sm" data-act="ed-cancel">취소</button></div></section>`; }
 function dEdHist(r){ const L=r.adminEdits||[]; if(!L.length) return '';
-  return `<div class="dv-sec"><div class="dv-sh"><h3>협의 후 수정 이력</h3><span class="small muted">${L.length}건 · 최근 순</span></div>
+  return `<div class="dv-sec" id="dv-hist"><div class="dv-sh"><h3 id="dv-histh" tabindex="-1">협의 후 수정 이력</h3><span class="small muted">${L.length}건 · 최근 순</span></div>
    <ol class="dv-hist">${L.slice().reverse().map(a=>`<li><div class="dv-hc">${esc(a.changes.join(', '))}</div><div class="small muted">${a.cdate?esc(ainfo(a))+' · ':''}${esc(a.why)}</div><div class="small muted">기록 ${esc(a.at)} · ${a.seen?'학교 확인함':'학교 확인 전'}</div></li>`).join('')}</ol></div>`; }
 
 function dTabsHtml(r,P){ const cur=D_TABS.some(x=>x[0]===S.ui.dTab)?S.ui.dTab:'inst', nn=dNewN(r);
@@ -81,7 +81,9 @@ function dTabsHtml(r,P){ const cur=D_TABS.some(x=>x[0]===S.ui.dTab)?S.ui.dTab:'i
   return `<div class="dv-tabs" role="tablist" aria-label="학급 정보">${D_TABS.map(([k,l])=>`<button role="tab" id="dvt-${k}" aria-controls="dvp-${k}" aria-selected="${cur===k}" tabindex="${cur===k?0:-1}" class="${cur===k?'on':''}" data-act="dtab" data-v="${k}">${l}${k==='log'&&nn?` <em class="dv-n" aria-label="새 글 ${nn}건">${nn}</em>`:''}</button>`).join('')}</div>
    <div class="dv-pane" role="tabpanel" id="dvp-${cur}" aria-labelledby="dvt-${cur}" tabindex="0">${P[cur]||''}</div>`; }
 
-function dAct(a,el){ if(!['dmore','dtab','dcmpall'].includes(a)) return null;
+function dAct(a,el){ if(!['dmore','dtab','dcmpall','dhist'].includes(a)) return null;
+  /* 「이력 n건 보기」: 일정 · 정보 탭으로 바꾸고 이력 위치로 내려감 (11.452) */
+  if(a==='dhist'){ S.ui.dTab='info'; S.ui.dMore=''; setTimeout(()=>{ const h=document.getElementById('dv-histh'); if(h){ h.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); h.focus({preventScroll:true}); } },60); return true; }
   if(a==='dmore'){ S.ui.dMore=S.ui.dMore===el.dataset.id?'':el.dataset.id; return true; }
   if(a==='dtab'){ S.ui.dTab=el.dataset.v; S.ui.dMore=''; setTimeout(()=>{ const t=document.getElementById('dvt-'+el.dataset.v); if(t) t.focus(); },0); return true; }
   if(a==='dcmpall'){ S.ui.dCmpAll=!S.ui.dCmpAll; return true; }

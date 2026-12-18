@@ -411,7 +411,11 @@ document.addEventListener('click',async e=>{
       set('시작일',ymd(r.start),ymd(e.start),()=>{r.start=e.start;r.edited.date=true;}); set('종료일',ymd(r.end),ymd(e.end),()=>{r.end=e.end;r.edited.date=true;});
       set('시간',`${hm(r.ts)}~${hm(r.te)}`,`${e.ts}~${e.te}`,()=>{ r.ts=toMin(e.ts); r.te=toMin(e.te); r.edited.time=true; });
       const nd=[...e.days].sort(); set('요일',daysTxt(r.days),daysTxt(nd),()=>{r.days=nd;r.edited.days=true;});
-      if(ch.some(x=>/^(시작일|종료일|요일) /.test(x))) rowRedays(r);
+      if(ch.some(x=>/^(시작일|종료일|요일) /.test(x))){
+        /* 11.452: 예전 기간 밖이던 휴강일은 새 기간에서 수업일을 지우지 않게 정리(예: 종료일 연장한 날이 예전 휴강 목록에 남아 있던 경우) */
+        const off=(r.sc.off||[]), keep=off.filter(d=>d>=g0.start&&d<=g0.end), gone=off.filter(d=>!keep.includes(d)&&d>=r.start&&d<=r.end);
+        if(gone.length){ r.sc.off=off.filter(d=>!gone.includes(d)); if(r.offLog) r.offLog=r.offLog.filter(x=>!gone.includes(x.d)); ch.push(`휴강일 정리 ${gone.map(d=>md(d)).join(', ')}`); }
+        rowRedays(r); }
       [['exp','경력 강사'],['assist','보조강사'],['same','같은 강사']].forEach(([k,t])=>set(t+' 요청',r.sc.req[k]?'예':'아니오',e.req[k]?'예':'아니오',()=>r.sc.req[k]=e.req[k]));
       set('그 밖의 요청',r.sc.reqEtc,e.reqEtc,()=>r.sc.reqEtc=e.reqEtc);
       if(!ch.length){ toast('바뀐 내용이 없습니다'); return; }
