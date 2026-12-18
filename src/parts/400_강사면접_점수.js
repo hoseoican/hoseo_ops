@@ -45,11 +45,14 @@ function ivSheetHtml(D,inline){ const F=ivForms().find(f=>f.id===D.fid)||ivFormO
 /* 면접 평가 (면접관용): 왼쪽 그날 면접자 · 오른쪽 심사표 */
 const IV_JST = ['sent','ok','done','pass','hold','fail','noshow'];
 function ivJDays(){ const L=ivAll('app').filter(a=>a.slot&&a.mode!=='local'&&IV_JST.includes(a.status)&&ivCanScore(ivFind(a.rid))); return [...new Set(L.map(a=>a.slot.slice(0,10)))].sort(); }
-function ivJDay(){ const D=ivJDays(), t=grToday(); let d=S.ui.ivJD; if(!D.includes(d)) d=D.includes(t)?t:(D.find(x=>x>=t)||D[D.length-1]||''); return d; }
+/* 결정할 사람(점수가 있고 아직 합격 · 보류 · 불합격 전)이 있는 가장 이른 면접일 (11.456) */
+function ivJPendDay(){ const D=ivJDays(); return D.find(x=>ivAll('app').some(a=>a.slot&&a.slot.slice(0,10)===x&&['ok','done'].includes(a.status)&&Object.keys(a.scores||{}).length&&ivCanScore(ivFind(a.rid))))||''; }
+/* 처음 열 때: 결정 대기가 있는 날 → 오늘 → 다음 면접일 → 마지막 면접일 */
+function ivJDay(){ const D=ivJDays(), t=grToday(); let d=S.ui.ivJD; if(!D.includes(d)) d=ivJPendDay()||(D.includes(t)?t:(D.find(x=>x>=t)||D[D.length-1]||'')); return d; }
 function ivJList(){ const d=ivJDay(); return ivAll('app').filter(a=>a.slot&&a.slot.slice(0,10)===d&&a.mode!=='local'&&IV_JST.includes(a.status)&&ivCanScore(ivFind(a.rid))).sort((a,b)=>a.slot.localeCompare(b.slot)); }
 /* 11.434 면접 평가 탭 = 심사위원 링크 관리 + 평가 결과. 점수는 심사위원 링크로 넣고, 여기서는 모아 봄.
    종이 채점 · 정정은 펼친 줄의 「점수 대신 입력…」(심사표 창 · 심사위원 이름을 적고 저장) */
-const IV_RS_ST = {sent:'응답 대기',noshow:'불참',ok:'참석 확정',done:'평가 중',pass:'합격',hold:'보류',fail:'불합격'};
+const IV_RS_ST = {sent:'참석 회신 대기',noshow:'불참',ok:'참석 확정',done:'평가 중',pass:'합격',hold:'보류',fail:'불합격'};
 function ivRsJudges(L){ const m=new Map(); L.forEach(a=>Object.values(a.scores||{}).forEach(x=>{ const k=x.by||x.judge||''; if(!k) return; if(!m.has(k)) m.set(k,{k,pos:x.pos||'',n:0}); m.get(k).n++; })); return [...m.values()]; }
 const ivRsDayN = d => { const l=ivAll('app').filter(a=>a.slot&&a.slot.slice(0,10)===d&&a.mode!=='local'&&IV_JST.includes(a.status)&&ivCanScore(ivFind(a.rid))); return [l.filter(a=>Object.keys(a.scores||{}).length).length,l.length]; };
 function ivJudgeView(noLink){ const U=S.ui, Ds=ivJDays(), d=ivJDay(), L0=ivJList(), F=ivForms()[0]||{items:[]}, max=ivFormMax(F);
