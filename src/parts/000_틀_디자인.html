@@ -113,6 +113,7 @@ label.f > input, label.f > select{color:var(--fg)}
 .chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:1px 8px;border-radius:5px;background:var(--sunk);color:var(--fg);white-space:nowrap}
 .chip.org-me{background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent-ink);font-weight:600}
 .chip.app{background:var(--rec-bg);color:var(--rec-fg);font-weight:600}
+.chip.bad{background:#fdecea;color:#b3261e;font-weight:600}   /* 11.457 배치 제한 · 면접 불합격 (관리자 화면) */
 .iss{font-size:12px;display:inline-flex;gap:5px;align-items:baseline}
 .iss i{font-style:normal;font-weight:700}
 .lv-crit{color:var(--crit)}.lv-warn{color:var(--warn)}.lv-info{color:var(--info)}.lv-ok{color:var(--ok)}
@@ -2257,6 +2258,9 @@ body.jgmode main#app{max-width:none;padding:0}
 .dv-sh .lnk{font-size:12.5px;font-weight:500;color:var(--muted)}.dv-sh .lnk:hover{color:var(--fg)}
 .review .dv-sh h3{font-size:15px}
 @media (max-width:560px){.dv-h{flex-direction:column-reverse;gap:8px}.dv-ha{width:100%;justify-content:flex-start}.dv-ha .stpill,.dv-ha>span:first-child{margin-right:auto}}
+/* 11.457 면접 점수 엑셀: 신규 등록 · 합격 기준 */
+.lv-new{color:#5B3FA8;font-weight:600}
+.ivpass{background:var(--sunk);border-left:3px solid var(--accent);border-radius:6px;padding:8px 10px;line-height:1.55}
 /* 11.453 협의 내용으로 수정 칸: 묶음(일정 · 인원 · 장소 · 강사 요청 · 협의 기록) + 바뀌는 항목 요약 */
 .dv-edf{gap:14px}
 .edg{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;min-width:0}

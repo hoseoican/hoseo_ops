@@ -79,7 +79,9 @@ const subCount = tid => S.rows.reduce((n,r)=>n+(r.subLog||[]).filter(x=>x.tid===
 const vendorShort = v => { v=String(v||'').replace(/\(주\)|㈜|주식회사|\s/g,'').trim(); if(v.length<5) return v; const c=v.replace(/(사회적)?(교육)?(협동조합|연구소|센터|아카데미|컴퍼니)$/,''); return c.length>=2&&c.length<=4?c:v.slice(0,4); };
 const vendorIdx = v => { let h=0; for(const ch of String(v||'')) h=(h*31+ch.charCodeAt(0))%997; return h%6; };
 const vendorChip = t => t&&t.vendor?`<span class="vdchip vd${vendorIdx(t.vendor)}" title="소속 업체 · ${esc(t.vendor)}">${esc(vendorShort(t.vendor))}</span> `:'';
-const tBanChip = t => t&&t.ban&&S.ui.role==='admin'?`<span class="chip bad" title="민원 관리 대장 · ${esc([t.ban.why,t.ban.org?orgShort(t.ban.org):'',String(t.ban.at||'').slice(0,10)].filter(Boolean).join(' · '))} · 관리자에게만 보임">배치 제한</span> `:'';
+/* 면접 불합격(면접 점수 평균 70점 미만으로 명단에 등록 · 강사 로그인 불가): 관리자 화면에만 */
+const tFailChip = t => t&&t.ivFail&&S.ui.role==='admin'?`<span class="chip bad" title="${esc(['면접 평균 '+t.ivFail.avg+'점',t.ivFail.org?orgShort(t.ivFail.org):'',t.ivFail.date||''].filter(Boolean).join(' · '))} · 강사 로그인 불가">면접 불합격</span> `:'';
+const tBanChip = t => tFailChip(t)+(t&&t.ban&&S.ui.role==='admin'?`<span class="chip bad" title="민원 관리 대장 · ${esc([t.ban.why,t.ban.org?orgShort(t.ban.org):'',String(t.ban.at||'').slice(0,10)].filter(Boolean).join(' · '))} · 관리자에게만 보임">배치 제한</span> `:'');
 const tKindChip = t => `${tBanChip(t)}${vendorChip(t)}${t.asstOnly?`<span class="chip info" title="${esc(t.src||'보조강사 가입')} · ${esc(t.joinedAt||'')}">보조강사</span> `:''}${t.asstOnly&&t.job?`<span class="chip" title="${esc(asstJobTxt(t))}">${esc(asstJobTxt(t))}</span> `:''}${carTxt(t)?`<span class="chip ${t.car==='yes'?'ok':''}">${carTxt(t)}</span> `:''}${tKindTxt(t)&&!(t.asstOnly&&t.job)?`<span class="chip">${esc(tKindTxt(t))}</span>`:''}${tNewStudent(t)?' <span class="chip warn" title="학부생 강사이면서 교육 경력 '+T_NEW_YEARS+'년 이하">신규 학생 강사</span>':''}`;
 /* 강사 사용 매뉴얼: 운영 담당자 설정(S.ops.manual 링크)이 있으면 강사가 처음 한 번(또는 「다시 확인 받기」 뒤 다시) 확인해야 신청 가능 */
 const manualUrl = () => { const u=String((S.ops||{}).manual||'').trim(); return /^https?:/i.test(u)?u:''; };
