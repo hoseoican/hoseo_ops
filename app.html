@@ -2263,6 +2263,8 @@ body.jgmode main#app{max-width:none;padding:0}
 .dv-sh .lnk{font-size:12.5px;font-weight:500;color:var(--muted)}.dv-sh .lnk:hover{color:var(--fg)}
 .review .dv-sh h3{font-size:15px}
 @media (max-width:560px){.dv-h{flex-direction:column-reverse;gap:8px}.dv-ha{width:100%;justify-content:flex-start}.dv-ha .stpill,.dv-ha>span:first-child{margin-right:auto}}
+/* 11.462 신청자 상세 연락처 */
+.kv dd a{color:inherit;font-variant-numeric:tabular-nums;text-underline-offset:2px}.kv dd a.tel{white-space:nowrap}
 /* 11.461 심사위원 링크: 합격 기준 안내 */
 .jg-pass{font-size:13px;color:var(--fg);background:var(--sunk);border-left:3px solid var(--accent);border-radius:6px;padding:4px 10px;white-space:nowrap}.jg-pass b{font-weight:700}
 .sx-tot .sx-pass{display:block;font-size:12px;font-weight:600;color:var(--muted);text-align:right;line-height:1.2}
@@ -4232,7 +4234,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.461';
+const LIB_VER = '11.462';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -6773,6 +6775,7 @@ function cmpDetHtml(x,r){ const t=x.t, s=x.s, P=pfOf(t), I=tIssues(t), age=P&&P.
   return `<div class="cs-modal" role="dialog" aria-modal="true" aria-label="${esc(t.name)} 강사 상세" data-act="cmpdetx" data-self="1"><div class="cs-mbox stack" style="gap:10px;max-width:600px;max-height:86vh;overflow:auto">
    <div class="row between"><b style="font-size:16px">${esc(t.name)} <span class="muted small" style="font-weight:400">${esc([tKind(t),s.grade+' '+s.total+'점'].filter(Boolean).join(' · '))}</span></b><button class="btn sm" data-act="cmpdetx">닫기</button></div>
    <dl class="kv small">
+    ${kv('연락처',[...new Set(String(t.phone||'').split(/[,\/]|\s{2,}/).map(v=>v.trim()).filter(Boolean))].map(v=>`<a class="tel" href="tel:${esc(v.replace(/[^0-9+]/g,''))}">${esc(fmtPhone1(v))}</a>`).join(' · ')+(t.email?` <span class="muted">·</span> <a href="mailto:${esc(t.email)}">${esc(t.email)}</a>`:'')||'<span class="muted">미등록</span>')}
     ${kv('생년월일',P&&P.birth?`${esc(P.birth.replace(/-/g,'. ').replace(/^(\d{4})\. 0?(\d+)\. 0?(\d+)$/,'$1. $2. $3.'))}${age!=null?` (만 ${age}세)`:''}`:'')}
     ${kv('지역',esc(t.region||''))}
     ${kv('교육 경력',`${t.years??'-'}년`)}
@@ -16368,7 +16371,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.461';
+const APP_VER = '11.462';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;

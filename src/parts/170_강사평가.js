@@ -275,6 +275,7 @@ function cmpDetHtml(x,r){ const t=x.t, s=x.s, P=pfOf(t), I=tIssues(t), age=P&&P.
   return `<div class="cs-modal" role="dialog" aria-modal="true" aria-label="${esc(t.name)} 강사 상세" data-act="cmpdetx" data-self="1"><div class="cs-mbox stack" style="gap:10px;max-width:600px;max-height:86vh;overflow:auto">
    <div class="row between"><b style="font-size:16px">${esc(t.name)} <span class="muted small" style="font-weight:400">${esc([tKind(t),s.grade+' '+s.total+'점'].filter(Boolean).join(' · '))}</span></b><button class="btn sm" data-act="cmpdetx">닫기</button></div>
    <dl class="kv small">
+    ${kv('연락처',[...new Set(String(t.phone||'').split(/[,\/]|\s{2,}/).map(v=>v.trim()).filter(Boolean))].map(v=>`<a class="tel" href="tel:${esc(v.replace(/[^0-9+]/g,''))}">${esc(fmtPhone1(v))}</a>`).join(' · ')+(t.email?` <span class="muted">·</span> <a href="mailto:${esc(t.email)}">${esc(t.email)}</a>`:'')||'<span class="muted">미등록</span>')}
     ${kv('생년월일',P&&P.birth?`${esc(P.birth.replace(/-/g,'. ').replace(/^(\d{4})\. 0?(\d+)\. 0?(\d+)$/,'$1. $2. $3.'))}${age!=null?` (만 ${age}세)`:''}`:'')}
     ${kv('지역',esc(t.region||''))}
     ${kv('교육 경력',`${t.years??'-'}년`)}
