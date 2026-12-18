@@ -477,7 +477,7 @@
   table.stt.cmp .sc .badge { font-size: 11px; }
   table.stt.cmp button.sm { padding: 2px 8px; font-size: 12px; white-space: nowrap; }
   .badge { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
-  .badge.ok { background: #E3F1E8; color: var(--ok); } .badge.err { background: #FDE4E1; color: var(--danger); } .badge.no { background: #F1EBEA; color: var(--mute); }
+  .badge.ok { background: #E3F1E8; color: var(--ok); } .badge.err { background: #FDE4E1; color: var(--danger); } .badge.no { background: #F1EBEA; color: #625657; }
   .badge.sent { background: #E4ECF7; color: #2C5282; } .badge.wait { background: #FFF4DE; color: #8A5A00; } .badge.part { background: #EFE7FA; color: #5B3B8C; }
   .sendcell { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
   .sendcell button { padding: 2px 8px; font-size: 11.5px; }
@@ -803,6 +803,8 @@
   .orgsel{font-size:13px;padding:4px 8px;border-radius:8px}
   @media (max-width:760px){ #flowBar.flow{grid-template-columns:repeat(2,minmax(0,1fr))} }
 .ctneed{display:flex;flex-direction:column;gap:2px;margin:0 0 12px;padding:11px 14px;border-radius:10px;border:1px solid #f1d9a8;background:#fff8eb;color:#7c4a03;font-size:13px;line-height:1.6;max-width:1080px}.ctneed span{color:#8a5a14}
+.rvdelask{margin:6px 0 10px;padding:10px 12px;border:1px solid #F3B8B2;background:#FDF3F2;border-radius:8px;font-size:13px;line-height:1.6}.rvdelask b{color:#8F1D16}
+.rvdelfx{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:6px}.rvdelask .hint{color:#5F5354}.rvdelb{display:flex;gap:6px;margin-top:8px}
 </style>
 <script>
 /* 운영 관리 화면 안에 들어 있으면(같은 주소의 틀) 머리글을 감추고 틀과 맞춘다 */
@@ -1515,7 +1517,7 @@ if(EMBED) document.documentElement.classList.add('embed');
   function sweep(){ var L=document.querySelectorAll('input:not([data-af])'); for(var i=0;i<L.length;i++){ L[i].setAttribute('data-af',''); off(L[i]); } }
   try{ new MutationObserver(sweep).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
   sweep(); })();
-var APP_VERSION = '2026.12.17-6';
+var APP_VERSION = '2026.12.18-1';
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -1708,6 +1710,8 @@ async function openSplit(){
 var RV_COLS=[['rrn','주민번호'],['phone','연락처'],['addr','주소'],['cv','이력'],['sign','서명'],['photo','사진'],['idcard','신분증'],['bank','통장'],['exam','4-1 검사서'],['tb','4-2 결핵'],['grad','5 학력'],['cert','6 자격·경력']];
 var RV_FILTERS=[['all','전체'],['lsub','강사 제출 · 검토 대기'],['todo','검토 전'],['hold','보류'],['miss','미제출 있음'],['late','지연 사유'],['fix','보완 필요'],['done','검토 완료'],['chg','검토 후 수정'],['unreg','미등록'],['|'],['main','주강사'],['sub','보조강사']];
 var rvF='need', rvSub='', rvList=[], rvIdx=-1, rvUrls=[], rvSea='', rvKind='';
+/* 검토 창에서 잘못 올라온 증빙 파일 바로 삭제(두 번 확인) · 삭제하면서 그 칸을 보완 필요로 표시할 수 있음 */
+var rvDelAsk='', RV_DEL_WHY='해당 서류가 아닌 파일이 제출됨';
 /* 서류 검토 「시기 · 출강 기관」: 이 사업 운영현황 전체(모든 학기 파일)에서 그 시기·구분에 배치된 강사만 */
 function rvKindOf(r){ return /학교\s*밖/.test(rowFile(r)) ? 'out' : 'school'; }
 function rvTermOf(r){ var f=rowFile(r), t='', y='';
@@ -1828,7 +1832,7 @@ function rvUrl(h, mime){ var u=URL.createObjectURL(new Blob([h.data], {type:mime
 function renderReviewKeep(){ var i=rvIdx, L=rvList; try{ renderReview(); }catch(e){} rvList=L; rvIdx=i; }
 function rvClose(){ $('rvDlg').classList.remove('on'); rvFreeUrls(); rvIdx=-1; if(page==='review') renderReview(); }
 async function rvOpen(i, focus){
-  var x=rvList[i]; if(!x) return; rvIdx=i; $('rvDlg').classList.add('on');
+  var x=rvList[i]; if(!x) return; rvIdx=i; rvDelAsk=''; $('rvDlg').classList.add('on');
   if(x.unreg){ rvPaint(x, focus); return; }
   if(syMissing(x.p).length){ rvPaint(x, focus, true); var ok=await syEnsure(x.p); if(rvIdx!==i) return; if(!ok) toast('스캔본을 공유 폴더에서 받지 못했습니다. 연동 상태를 확인해 주십시오'); }
   rvPaint(x, focus);
@@ -1879,7 +1883,11 @@ function rvPaint(x, focus, loading){
     if(m.k==='exam' && L.length){ var es=p.examDate?examState(p):null; extra='<label class="hint" style="display:inline-flex;gap:6px;align-items:center" title="PDF를 보고 검진일을 넣으면 바로 저장됩니다">검진일 <input type="date" data-rvexam="1" value="'+esc(p.examDate||'')+'" style="height:28px;padding:0 6px"></label>'+(es?' <span class="hint">'+esc(es.t)+'</span>':''); }
     var files=L.map(function(f, j){ if(!f.data) return '<div class="rvf"><span>'+esc(f.name)+'</span> <span class="hint">불러오는 중</span></div>';
       var isPdf=/\.pdf$/i.test(f.name), u=rvUrl(f, isPdf?'application/pdf':(f.type||'application/octet-stream'));
-      return '<div class="rvf"><a href="'+u+'" target="_blank" rel="noopener">'+esc(f.name)+'</a>'+(isPdf?'':' <b style="color:var(--warn)">(PDF 아님)</b>')+(isPdf?' <button type="button" class="ghost sm" data-rvpv="'+u+'">미리 보기</button>':'')+'</div>'+(isPdf && j===0 && L.length<4 ? '<iframe class="rvpdf" src="'+u+'#view=FitH" title="'+esc(f.name)+'" loading="lazy"></iframe>' : ''); }).join('');
+      var dk=m.k+'|'+j, ask=rvDelAsk===dk;
+      return '<div class="rvf"><a href="'+u+'" target="_blank" rel="noopener">'+esc(f.name)+'</a>'+(isPdf?'':' <b style="color:var(--warn)">(PDF 아님)</b>')+(isPdf?' <button type="button" class="ghost sm" data-rvpv="'+u+'">미리 보기</button>':'')+(ask?'':' <button type="button" class="ghost sm rvdel" data-rvdel="'+dk+'">삭제</button>')+'</div>'+
+        (ask?'<div class="rvdelask" role="alertdialog" aria-label="파일 삭제 확인"><b>「'+esc(f.name)+'」을(를) '+m.no+'. '+esc(m.t)+'에서 삭제할까요?</b> 삭제한 파일은 되돌릴 수 없습니다.'+
+          '<label class="rvdelfx"><input type="checkbox" id="rvDelFix" checked><span style="white-space:nowrap">보완 필요로 표시</span><span class="hint">사유: '+esc(RV_DEL_WHY)+'</span></label>'+
+          '<div class="rvdelb"><button type="button" class="sm" data-rvdelok="'+dk+'">삭제</button><button type="button" class="ghost sm" data-rvdelno="1">취소</button></div></div>':'')+(isPdf && j===0 && L.length<4 ? '<iframe class="rvpdf" src="'+u+'#view=FitH" title="'+esc(f.name)+'" loading="lazy"></iframe>' : ''); }).join('');
     return '<div class="rvpd'+(c.lv==='fix'?' fx':'')+'" data-rvs="'+m.k+'"><div class="rvph2"><b>'+m.no+'. '+m.t+'</b> <span class="rvc '+c.lv+'">'+(c.lv==='ok'?'✓ '+esc(c.t||'있음'):esc((c.d?c.d+' ':'')+(c.t||'–')))+'</span> '+extra+'<span style="flex:1"></span>'+rvFixCtl(p, m.k)+'</div>'+(files||'')+'</div>'; }).join('')+'</div>';
   h+='</div>';
   var st=rvState(p), r=p.rv||{};
@@ -1907,6 +1915,12 @@ function rvWire(x){
   each('[data-rvnorrn]', function(c){ c.onchange=function(){ p.noRrn=c.checked; if(p.noRrn && !p.birth){ var b0=Forms.birthFromRrn(p.rrn); if(b0){ var q=b0.match(/\d+/g); p.birth=q[0]+'-'+('0'+q[1]).slice(-2)+'-'+('0'+q[2]).slice(-2); } } rvSaveP(p); re(); toast(p.noRrn?x.name+' 강사는 주민등록번호 없이 진행합니다'+(p.birth?'':' · 생년월일을 넣어 주세요'):x.name+' 강사의 「주민등록번호 없이 진행」을 풀었습니다'); }; }, $('rvPane'));
   each('[data-rvbirth]', function(inp){ inp.onchange=function(){ p.birth=inp.value||''; rvSaveP(p); re(); toast(p.birth?x.name+' 생년월일을 저장했습니다':x.name+' 생년월일을 지웠습니다'); }; }, $('rvPane'));
   each('[data-rvexam]', function(inp){ inp.onchange=function(){ p.examDate=inp.value||''; rvSaveP(p); if(cur===p && $('examDate')) $('examDate').value=p.examDate; toast(p.examDate?x.name+' 검진일을 '+dotDate(p.examDate)+'로 저장했습니다':x.name+' 검진일을 지웠습니다'); re(); }; }, $('rvPane'));
+  each('[data-rvdel]', function(b){ b.onclick=function(){ rvDelAsk=b.dataset.rvdel; rvPaint(x); var c=$('rvPane').querySelector('[data-rvdelok]'); if(c){ c.scrollIntoView({block:'nearest'}); c.focus(); } }; }, $('rvPane'));
+  each('[data-rvdelno]', function(b){ b.onclick=function(){ rvDelAsk=''; rvPaint(x); }; }, $('rvPane'));
+  each('[data-rvdelok]', function(b){ b.onclick=function(){ var q=b.dataset.rvdelok.split('|'), k=q[0], j=+q[1], a=(p.pdfs||{})[k]||[], f=a[j], fx=$('rvDelFix')&&$('rvDelFix').checked; rvDelAsk=''; if(!f){ re(); return; }
+    b.disabled=true; b.textContent='삭제 중…'; a.splice(j,1); if(!a.length){ delete p.pdfs[k]; if(k==='exam') clearFix(p,'tb'); }
+    if(fx){ p.fix=p.fix||{}; p.fix[k]={ why:RV_DEL_WHY, at:Date.now() }; } else if(!a.length) clearFix(p,k);
+    rvSaveP(p); re(); toast('「'+f.name+'」을(를) 삭제했습니다'+(fx?' · '+fixName(k)+' 보완 필요로 표시했습니다':'')); }; }, $('rvPane'));
   each('[data-rvpv]', function(b){ b.onclick=function(){ var box=b.closest('.rvpd'), fr=box.querySelector('iframe.rvpdf'); if(!fr){ fr=document.createElement('iframe'); fr.className='rvpdf'; box.appendChild(fr); } fr.src=b.dataset.rvpv+'#view=FitH'; fr.scrollIntoView({block:'nearest'}); }; }, $('rvPane'));
   if($('rvUndo')) $('rvUndo').onclick=function(){ delete p.rv; rvSaveP(p); re(); toast('검토 완료를 취소했습니다'); };
   var fxN=function(){ return Object.keys(p.fix||{}).filter(function(k){ return p.fix[k]; }).length; };
@@ -3097,7 +3111,7 @@ function renderPdfs(){
     else { st.className='pst'; st.textContent = pdfNeed(cur,p)?'미제출':(p.need?'미제출 · 필수 아님':'해당자만'); clr.hidden=true; }
     var tg=row.querySelector('.pnm .tag'); if(tg){ tg.hidden=pdfNeed(cur,p); tg.textContent=p.need?'보조강사 선택':'해당자'; }
   });
-  each('[data-pdk]', function(b){ b.onclick=function(e){ e.preventDefault(); e.stopPropagation(); var k=b.dataset.pdk, a=cur.pdfs[k]||[], f=a[+b.dataset.pdi]; if(!f) return;
+  each('[data-pdk]', function(b){ b.onclick=function(e){ e.preventDefault(); e.stopPropagation(); var k=b.dataset.pdk, a=cur.pdfs[k]||[], f=a[+b.dataset.pdi]; if(!f) return; if(!confirm('「'+f.name+'」을(를) 삭제할까요?\n삭제한 파일은 되돌릴 수 없습니다.')) return;
     a.splice(+b.dataset.pdi, 1); if(!a.length){ delete cur.pdfs[k]; clearFix(cur, k); if(k==='exam') clearFix(cur, 'tb'); }
     save(); renderPdfs(); refresh(); renderList(); toast('「'+f.name+'」을(를) 삭제했습니다'); }; });
   each('[data-po]', function(a){ a.onclick=function(e){ e.preventDefault(); e.stopPropagation(); var f=(cur.pdfs[a.dataset.po]||[])[+a.dataset.pi]; if(f) openStored(f, /\.pdf$/i.test(f.name)?'application/pdf':(f.type||'application/octet-stream')); }; });
