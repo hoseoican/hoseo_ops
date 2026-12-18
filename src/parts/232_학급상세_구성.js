@@ -22,7 +22,7 @@ function dHead(r){ const c=S.contacts[r.school]||{}, op=S.ui.dMore===r.id;
     <button class="btn sm" data-act="close">닫기</button></div></div>`; }
 
 /* 한눈에 보기(11.421 다듬음): 칸 7개 대신 한 판에 위계 — ① 수업 시간(가장 크게) ② 기간 · 차시 · 장소 · 인원 ③ 사람(강사 · 학교 담당자, 바로 걸 수 있는 번호) */
-function dGlance(r){ const sc=r.sc, c=S.contacts[r.school]||{}, n=classDays(r).length, h=n*r.perDay, tdiff=r.total&&h!==r.total, tok=tdiff&&typeof totOk==='function'&&totOk(r);
+function dGlance(r,band){ const sc=r.sc, c=S.contacts[r.school]||{}, n=classDays(r).length, h=n*r.perDay, tdiff=r.total&&h!==r.total, tok=tdiff&&typeof totOk==='function'&&totOk(r);
   const tel=v=>v?`<a class="tel" href="tel:${esc(String(v).replace(/[^0-9+]/g,''))}">${esc(fmtPhone1(v))}</a>`:'';
   const t=S.instructors.find(x=>x.id===r.inst)||{}, fin=r.status==='final', phs=[c.phone,c.mobile].filter(x=>x&&String(x).trim());
   const facts=[r.start?`${md(r.start)} ~ ${md(r.end)}`:'',`수업일 ${n}일`,`${h}차시${tdiff?` <em class="${tok?'dg-ok':'dg-w'}">원본 ${r.total}차시${tok?' · 확인함':''}</em>`:''}`,esc(sc.room||r.room||''),`${esc(sc.count||r.expected||'-')}명${r.cntAt?' 확정':''}`].filter(Boolean);
@@ -32,7 +32,7 @@ function dGlance(r){ const sc=r.sc, c=S.contacts[r.school]||{}, n=classDays(r).l
    <div class="dg2-ppl">
     <div class="dg2-p"><span class="dg2-k">강사</span><div>${r.inst?`<b>${esc(instName(r.inst))}</b>${fin?'':' <small class="muted">배치 전</small>'}${t.phone?` ${tel(t.phone)}`:''}`:'<span class="muted">미배치</span>'}<div class="small muted">${r.asst?`보조 ${esc(instName(r.asst))}${r.asstPend?' (가배치)':''}`:'보조 없음'}</div></div></div>
     <div class="dg2-p"><span class="dg2-k">${isOut(r)?'기관':'학교'}</span><div>${c.name?`<b>${esc(c.name)}</b>`:phs.length?'<b>대표번호</b>':'<span class="muted">담당자 입력 전</span>'} ${phs.map(tel).join(' · ')}<div class="small muted">${c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a> · `:''}카톡방 ${c.kakao?'입장':'미입장'}</div></div></div>
-   </div></section>`; }
+   </div>${band||''}</section>`; }
 function dCmp(r){ const p=prog(r.prog)||{}, sc=r.sc, n=classDays(r).length, all=!!S.ui.dCmpAll;
   const L=[['학교명',r.srcSchool,r.school],['프로그램',r.src.prog,p.name],['시작일',ymd(r.src.start),ymd(r.start)],['종료일',ymd(r.src.end),ymd(r.end)],['요일',r.src.days,daysTxt(r.days)],['시간',r.src.time,`${hm(r.ts)}~${hm(r.te)}`],
     ['총차시',r.total,`${n}일 × ${r.perDay} = ${n*r.perDay}`,r.total&&r.total!==n*r.perDay],['인원',r.expected,sc.count],['장소',r.room,sc.room],['학급 구분','',r.label]]
@@ -40,6 +40,41 @@ function dCmp(r){ const p=prog(r.prog)||{}, sc=r.sc, n=classDays(r).length, all=
   const D=L.filter(x=>x.d), V=all?L:D;
   return `<div class="dv-sec"><div class="dv-sh"><h3>원본과 비교</h3><span class="small muted">${D.length?`다른 항목 ${D.length}`:'원본과 같음'}</span><button class="lnk small" data-act="dcmpall" aria-pressed="${all}">${all?'다른 항목만 보기':'전체 비교 보기'}</button></div>
    ${V.length?`<div class="cmp"><div class="h">항목</div><div class="h">원본</div><div class="h">현재 값</div>${V.map(x=>`<div class="k">${x.k}</div><div>${esc(x.a===''?'-':x.a)}</div><div class="${x.d?'chg':''}">${esc(x.b===''?'-':x.b)}</div>`).join('')}</div>`:''}</div>`; }
+
+/* 협의 후 수정(11.451): 자주 쓰는 수정 버튼을 탭 안 맨 아래에서 한눈에 보기 아래 띠로 올림. 고치는 칸도 탭 위에서 바로 열림.
+   띠 = 학교 변경 요청 · 다시 열기 요청 중 · 최근 수정 1건 · 버튼. 전체 이력은 일정 · 정보 탭 */
+const dEdOk = r => ['confirmed','recruit','proposed','change','fixed','final','blocked'].includes(r.status)&&!!((r.sc&&r.sc.at)||curBiz()!=='anchor');
+function dEdBand(r){ if(!dEdOk(r)) return ''; const sc=r.sc, L=r.adminEdits||[], a=L[L.length-1], ed=S.ui.edit&&S.ui.edit.id===r.id;
+  return `<div class="dg2-ed">
+   ${sc.changeReq?`<div class="dg2-req"><b>학교 변경 요청</b> ${esc(sc.changeReq)}</div>`:''}
+   ${r.reopen?`<div class="dg2-req"><b>학교에 수정 요청 중</b> ${esc(r.reopen.why)} <span class="muted small">${esc(r.reopen.at)}</span> <button class="btn sm" data-act="reopen-cancel" data-id="${r.id}">요청 철회</button></div>`:''}
+   <div class="dg2-er"><div class="dg2-last">${a?`<div class="dg2-lm small muted"><span>최근 협의 수정 ${esc(a.at)}</span><span class="${a.seen?'':'dg2-un'}">${a.seen?'학교 확인함':'학교 확인 전'}</span>${L.length>1?`<button class="lnk dg2-hl" data-act="dtab" data-v="info">이력 ${L.length}건 보기</button>`:''}</div><ul class="dg2-cl">${a.changes.slice(0,3).map(c=>`<li>${esc(c)}</li>`).join('')}${a.changes.length>3?`<li class="muted">외 ${a.changes.length-3}건</li>`:''}</ul>`:'<span class="small muted">협의 후 수정한 내용이 없습니다.</span>'}</div>
+    ${ed?'':`<div class="dg2-eb"><button class="btn sm pri" data-act="ed-start" data-id="${r.id}">직접 수정</button>${sc.at?`<button class="btn sm" data-act="reopen-ask" data-id="${r.id}" ${r.reopen?'disabled':''}>학교에 수정 요청</button>`:''}</div>`}</div>
+   ${S.ui.reopenAsk===r.id?`<div class="stack" style="gap:6px"><textarea id="reopen-why" aria-label="학교에 보낼 수정 요청 내용" placeholder="학교에 보낼 수정 요청 내용 (예: 태블릿 수량을 다시 확인해 주세요)"></textarea><div class="row"><button class="btn sm pri" data-act="reopen-ok" data-id="${r.id}">수정 요청 보내기</button><button class="btn sm" data-act="reopen-no">취소</button></div></div>`:''}</div>`; }
+function dEdForm(r){ if(!dEdOk(r)||!S.ui.edit||S.ui.edit.id!==r.id) return ''; const e=S.ui.edit;
+  return `<section class="edbox stack dv-edf" style="gap:10px" aria-labelledby="dv-edh"><div class="dv-sh"><h3 id="dv-edh">협의 내용으로 수정</h3><span class="small muted">저장하면 학교 화면에 수정 내역이 표시됩니다.</span></div>
+<div class="fgrid">
+      <label class="f">교실명/위치<input id="ed-room" data-ed="room" value="${esc(e.room)}"></label>
+      <label class="f">인원 (예상 · 확정)<input id="ed-count" data-ed="count" type="number" min="0" value="${esc(e.count)}"></label>
+      <label class="f">다문화 인원<input id="ed-multi" data-ed="multi" type="number" min="0" value="${esc(e.multi)}"></label>
+      <label class="f">특수학생 여부<select id="ed-spYn" data-ed="spYn"><option value="">미입력</option><option value="no" ${e.spYn==='no'?'selected':''}>없음</option><option value="yes" ${e.spYn==='yes'?'selected':''}>있음</option></select></label>
+      <label class="f">특수학생 인원<input id="ed-sp" data-ed="sp" type="number" min="0" value="${esc(e.sp??'')}"></label>
+      <label class="f">시작일<input id="ed-start" data-ed="start" type="date" value="${e.start}"></label>
+      <label class="f">종료일<input id="ed-end" data-ed="end" type="date" value="${e.end}"></label>
+      <label class="f">시작 시간<input id="ed-ts" data-ed="ts" type="time" value="${e.ts}"></label>
+      <label class="f">종료 시간<input id="ed-te" data-ed="te" type="time" value="${e.te}"></label></div>
+     <div class="dows">${[1,2,3,4,5].map(d=>`<label><input type="checkbox" id="ed-d${d}" data-edday="${d}" ${e.days.includes(d)?'checked':''}>${DOWS[d]}</label>`).join('')}</div>
+     <div class="row small">${[['exp','경력 강사'],['assist','보조강사'],['same','모든 요일 같은 강사']].map(([k,t])=>`<label class="row" style="gap:4px"><input type="checkbox" id="ed-q${k}" data-edreq="${k}" ${e.req[k]?'checked':''}>${t}</label>`).join('')}</div>
+     <input id="ed-etc" data-ed="reqEtc" value="${esc(e.reqEtc)}" placeholder="그 밖의 요청" aria-label="그 밖의 요청">
+     <div class="fgrid"><label class="f">협의 일자 *<input id="ed-cdate" data-ed="cdate" type="date" value="${esc(e.cdate)}"></label>
+      <label class="f">통화한 사람 (학교 측) *<input id="ed-cwho" data-ed="cwho" value="${esc(e.cwho)}" placeholder="예: 김OO 교사"></label>
+      <label class="f">협의 방법<select id="ed-cway" data-ed="cway">${['전화','카카오톡','이메일','방문'].map(w=>`<option ${e.cway===w?'selected':''}>${w}</option>`).join('')}</select></label>
+      <label class="f">호서대 담당자<input id="ed-cours" data-ed="cours" value="${esc(e.cours)}" placeholder="예: 박OO"></label></div>
+     <label class="f">학교와 협의한 내용 (필수, 학교 화면에 함께 표시)<input id="ed-why" data-ed="why" value="${esc(e.why)}" placeholder="예: 확정 인원 18명으로 변경 확인"></label>
+     <div class="row"><button class="btn sm pri" data-act="ed-save" data-id="${r.id}">수정 저장</button><button class="btn sm" data-act="ed-cancel">취소</button></div></section>`; }
+function dEdHist(r){ const L=r.adminEdits||[]; if(!L.length) return '';
+  return `<div class="dv-sec"><div class="dv-sh"><h3>협의 후 수정 이력</h3><span class="small muted">${L.length}건 · 최근 순</span></div>
+   <ol class="dv-hist">${L.slice().reverse().map(a=>`<li><div class="dv-hc">${esc(a.changes.join(', '))}</div><div class="small muted">${a.cdate?esc(ainfo(a))+' · ':''}${esc(a.why)}</div><div class="small muted">기록 ${esc(a.at)} · ${a.seen?'학교 확인함':'학교 확인 전'}</div></li>`).join('')}</ol></div>`; }
 
 function dTabsHtml(r,P){ const cur=D_TABS.some(x=>x[0]===S.ui.dTab)?S.ui.dTab:'inst', nn=dNewN(r);
   if(cur==='log'&&nn){ const last=(r.thread||[]).filter(dFromSchool).map(m=>String(m.at||'')).sort().pop(); if(last) setTimeout(()=>dSeenSet(r.id,last),0); }

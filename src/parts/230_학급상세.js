@@ -31,34 +31,9 @@ function renderLayer0(){
      <div class="row" style="margin-top:8px"><select id="d-newprog" aria-label="바꿀 프로그램">${alts.filter(x=>x.key!==r.prog).map(x=>`<option value="${x.key}" ${sc.altWish===x.key?'selected':''}>${esc(x.name)} (${S.rows.filter(y=>y.prog===x.key&&y.status!=='cancel').length}/${x.cap||'-'}학급${x.conds.length?', 조건 있음':''})</option>`).join('')}</select>
      <input id="d-newreason" placeholder="사유" value="${esc(condState(r).list.filter(x=>x.met===false&&x.c.required).map(x=>x.c.text+' 불가').join(', '))}" style="flex:1 1 160px" aria-label="변경 사유"><button class="btn sm pri" data-act="chprog" data-id="${r.id}">프로그램 변경</button><button class="btn sm danger" data-act="cancelask" data-id="${r.id}">운영 취소…</button></div></div>`:''}`;
   const P={
-   info:`<div class="stack dv-pn">   ${srcNotice(r)}   ${r.splitFrom?`<div class="small muted">학급 나누기로 추가한 학급입니다${R(r.splitFrom)?` (원래 학급: ${esc(clsName(R(r.splitFrom)))})`:''}. 잘못 만들었으면 삭제할 수 있습니다.</div>`:''}${dCmp(r)}   <details><summary class="small">수업일 ${classDays(r).length}일 달력 보기</summary><div style="margin-top:8px">${calHtml(r,false)}</div></details><div class="dv-sec"><div class="dv-sh"><h3>학급 설정</h3></div>   <div class="fgrid"><label class="f">학급 이름<input id="d-label" value="${esc(r.label)}"></label><label class="f">일별 차시<input id="d-perday" type="number" min="1" value="${r.perDay}"></label>${r.ext||S.adminOrg?'':`<label class="f">운영 대학 ${qt(['이 학급을 실제로 운영하는 대학','목록 파일 「운영기관」 값이 기본','프로그램 담당 대학(개발 대학)과 다를 수 있음'])}<select id="d-org">${[...new Set([orgOfRow(r),...ORGS.filter(o=>o!=='미지정')])].map(o=>`<option value="${esc(o)}" ${o===orgOfRow(r)?'selected':''}>${esc(o)}${!r.org&&o===orgOfRow(r)?' (프로그램 담당 대학)':''}</option>`).join('')}</select></label>`}</div></div>   ${sc.changeReq?`<div class="notice">학교 변경 요청: ${esc(sc.changeReq)}</div>`:''}
-   ${['confirmed','recruit','proposed','change','fixed','final','blocked'].includes(r.status)&&(sc.at||curBiz()!=='anchor')?`<div class="edbox stack" style="gap:10px">
-    <div class="row between"><h3>${sc.at?'제출 후 수정':'학급 정보 수정'}</h3></div>
-    ${r.reopen?`<div class="notice">학교에 수정 요청 중: ${esc(r.reopen.why)} <span class="muted small">${esc(r.reopen.at)}</span> <button class="btn sm" data-act="reopen-cancel" data-id="${r.id}">요청 철회</button></div>`:''}
-    ${!S.ui.edit||S.ui.edit.id!==r.id?`<div class="row"><button class="btn sm pri" data-act="ed-start" data-id="${r.id}">협의한 내용으로 직접 수정</button>${sc.at?`<button class="btn sm" data-act="reopen-ask" data-id="${r.id}" ${r.reopen?'disabled':''}>학교에 수정 요청 (다시 열기)</button>`:''}</div>
-      
-      ${S.ui.reopenAsk===r.id?`<div class="stack" style="gap:6px"><textarea id="reopen-why" placeholder="학교에 보낼 수정 요청 내용 (예: 태블릿 수량을 다시 확인해 주세요)"></textarea><div class="row"><button class="btn sm pri" data-act="reopen-ok" data-id="${r.id}">수정 요청 보내기</button><button class="btn sm" data-act="reopen-no">취소</button></div></div>`:''}`
-    :(()=>{const e=S.ui.edit;return `<div class="fgrid">
-      <label class="f">교실명/위치<input id="ed-room" data-ed="room" value="${esc(e.room)}"></label>
-      <label class="f">인원 (예상 · 확정)<input id="ed-count" data-ed="count" type="number" min="0" value="${esc(e.count)}"></label>
-      <label class="f">다문화 인원<input id="ed-multi" data-ed="multi" type="number" min="0" value="${esc(e.multi)}"></label>
-      <label class="f">특수학생 여부<select id="ed-spYn" data-ed="spYn"><option value="">미입력</option><option value="no" ${e.spYn==='no'?'selected':''}>없음</option><option value="yes" ${e.spYn==='yes'?'selected':''}>있음</option></select></label>
-      <label class="f">특수학생 인원<input id="ed-sp" data-ed="sp" type="number" min="0" value="${esc(e.sp??'')}"></label>
-      <label class="f">시작일<input id="ed-start" data-ed="start" type="date" value="${e.start}"></label>
-      <label class="f">종료일<input id="ed-end" data-ed="end" type="date" value="${e.end}"></label>
-      <label class="f">시작 시간<input id="ed-ts" data-ed="ts" type="time" value="${e.ts}"></label>
-      <label class="f">종료 시간<input id="ed-te" data-ed="te" type="time" value="${e.te}"></label></div>
-     <div class="dows">${[1,2,3,4,5].map(d=>`<label><input type="checkbox" id="ed-d${d}" data-edday="${d}" ${e.days.includes(d)?'checked':''}>${DOWS[d]}</label>`).join('')}</div>
-     <div class="row small">${[['exp','경력 강사'],['assist','보조강사'],['same','모든 요일 같은 강사']].map(([k,t])=>`<label class="row" style="gap:4px"><input type="checkbox" id="ed-q${k}" data-edreq="${k}" ${e.req[k]?'checked':''}>${t}</label>`).join('')}</div>
-     <input id="ed-etc" data-ed="reqEtc" value="${esc(e.reqEtc)}" placeholder="그 밖의 요청" aria-label="그 밖의 요청">
-     <div class="fgrid"><label class="f">협의 일자 *<input id="ed-cdate" data-ed="cdate" type="date" value="${esc(e.cdate)}"></label>
-      <label class="f">통화한 사람 (학교 측) *<input id="ed-cwho" data-ed="cwho" value="${esc(e.cwho)}" placeholder="예: 김OO 교사"></label>
-      <label class="f">협의 방법<select id="ed-cway" data-ed="cway">${['전화','카카오톡','이메일','방문'].map(w=>`<option ${e.cway===w?'selected':''}>${w}</option>`).join('')}</select></label>
-      <label class="f">호서대 담당자<input id="ed-cours" data-ed="cours" value="${esc(e.cours)}" placeholder="예: 박OO"></label></div>
-     <label class="f">학교와 협의한 내용 (필수, 학교 화면에 함께 표시)<input id="ed-why" data-ed="why" value="${esc(e.why)}" placeholder="예: 확정 인원 18명으로 변경 확인"></label>
-     <div class="row"><button class="btn sm pri" data-act="ed-save" data-id="${r.id}">수정 저장</button><button class="btn sm" data-act="ed-cancel">취소</button></div>`;})()}
-    ${(r.adminEdits||[]).length?`<div class="small"><b>수정 이력</b>${r.adminEdits.map(a=>`<div class="muted">${esc(a.changes.join(', '))}<br>${a.cdate?esc(ainfo(a))+' · ':''}${esc(a.why)} · 기록 ${esc(a.at)}${a.seen?' · 학교 확인함':''}</div>`).join('')}</div>`:''}
-   </div>`:''}
+   info:`<div class="stack dv-pn">   ${srcNotice(r)}   ${r.splitFrom?`<div class="small muted">학급 나누기로 추가한 학급입니다${R(r.splitFrom)?` (원래 학급: ${esc(clsName(R(r.splitFrom)))})`:''}. 잘못 만들었으면 삭제할 수 있습니다.</div>`:''}${dCmp(r)}   <details><summary class="small">수업일 ${classDays(r).length}일 달력 보기</summary><div style="margin-top:8px">${calHtml(r,false)}</div></details>
+   ${dEdHist(r)}
+   <details class="panel dv-cfg" data-uiopen="cfgOpen" ${S.ui.cfgOpen?'open':''}><summary class="small"><b>학급 설정</b> <span class="muted">· ${r.label?esc(r.label):'학급 이름 없음'} · 일별 ${r.perDay}차시${r.ext||S.adminOrg?'':` · 운영 ${esc(orgShort(orgOfRow(r))||'-')}`}</span></summary><div style="margin-top:10px">   <div class="fgrid"><label class="f">학급 이름<input id="d-label" value="${esc(r.label)}"></label><label class="f">일별 차시<input id="d-perday" type="number" min="1" value="${r.perDay}"></label>${r.ext||S.adminOrg?'':`<label class="f"><span class="f-l">운영 대학 ${qt(['이 학급을 실제로 운영하는 대학','목록 파일 「운영기관」 값이 기본','프로그램 담당 대학(개발 대학)과 다를 수 있음'])}</span><select id="d-org">${[...new Set([orgOfRow(r),...ORGS.filter(o=>o!=='미지정')])].map(o=>`<option value="${esc(o)}" ${o===orgOfRow(r)?'selected':''}>${esc(o)}${!r.org&&o===orgOfRow(r)?' (프로그램 담당 대학)':''}</option>`).join('')}</select></label>`}</div></div></details>
    ${r.status!=='blocked'&&r.status!=='cancel'?`<details class="panel" data-uiopen="chOpen" ${S.ui.chOpen?'open':''}><summary class="small"><b>프로그램 바꾸기</b> </summary>
      <div class="stack small" style="margin-top:8px;gap:8px">
       
@@ -80,7 +55,7 @@ function renderLayer0(){
     <div class="row" style="margin-top:8px"><input id="d-msg" placeholder="학교에 남길 말" style="flex:1 1 220px" aria-label="학교에 남길 말"><button class="btn sm" data-act="dmsg" data-id="${r.id}">남기기</button></div></div>
    <label class="f">내부 메모 (학교와 강사에게는 보이지 않음)<textarea id="d-memo">${esc(r.memo)}</textarea></label></div>`};
   L.innerHTML=`<div class="ov" data-act="close"><div class="drawer dv2" role="dialog" aria-modal="true" aria-labelledby="dv-t"><div class="stack">
-   ${dHead(r)}${dGlance(r)}${chkIssList(r)}${todo.trim()?`<div class="dv-todo stack">${todo}</div>`:''}
+   ${dHead(r)}${dGlance(r,dEdBand(r))}${dEdForm(r)}${chkIssList(r)}${todo.trim()?`<div class="dv-todo stack">${todo}</div>`:''}
    ${dTabsHtml(r,P)}
    ${chkIssList(r,'done')}
   </div></div></div>`;
