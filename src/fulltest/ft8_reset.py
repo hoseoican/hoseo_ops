@@ -53,11 +53,11 @@ async def main():
         st = await adm.evaluate("()=>({f:S.ui.ivF,sk:S.ui.ivqSk,sel:Object.keys(S.ui.ivqSel||{}).length})")
         check('초기화 뒤 ② 면접 시간 선택 · 세 사람 선택 · 다시 선택 안내', st == {'f': 'p2', 'sk': 'rs', 'sel': 3}, st)
         bar = await adm.evaluate("()=>(document.querySelector('.ivqselbar')||{}).innerText||''")
-        check('선택 줄에 「다시 선택 안내 문자」 · 「선택 삭제」', '다시 선택 안내 문자' in bar and '선택 삭제' in bar, bar.replace('\n', ' ')[:120])
+        check('선택 줄에 「면접 시간 재선택 안내 문자」 · 「선택 삭제」', '면접 시간 재선택 안내 문자' in bar and '선택 삭제' in bar, bar.replace('\n', ' ')[:120])
         txt = await adm.evaluate("(id)=>ivqSmsJob(ivFind(id),'rs',null).job.body", X['A'])
         check('문자: 이전 시간 · 다시 골라 주세요 · 문의 줄', ('10:00' in txt and '다시 골라 주세요' in txt and '문의.' in txt), txt.replace('\n', ' / ')[:160])
-        chip = await adm.evaluate("()=>[...document.querySelectorAll('.ivp.w')].map(x=>x.innerText).filter(t=>t.startsWith('시간 다시 선택'))")
-        check('등록자 목록에 「시간 다시 선택」 표시', len(chip) >= 2, chip)
+        chip = await adm.evaluate("()=>[...document.querySelectorAll('.ivp.w')].map(x=>x.innerText).filter(t=>t.startsWith('강사 재선택 대기'))")
+        check('등록자 목록에 「강사 재선택 대기」 표시', len(chip) >= 2, chip)
         await adm.screenshot(path=SHOTS + '/f8_reset.png', full_page=False)
 
         # 이력서가 따로 있는 신청(예전 신청서로 시간을 고른 뒤 등록) · 이력서가 취소된 기록에만 있는 신청
