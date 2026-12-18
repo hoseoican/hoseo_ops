@@ -67,16 +67,16 @@ async def main():
         rows = await adm.evaluate("()=>[...document.querySelectorAll('.ivqlist tbody tr.ivqrowc')].map(tr=>tr.innerText.replace(/\\s+/g,' ').slice(0,140))")
         check('타대학 결과 대기 목록에 송타대 · 상명대 2025년', len(rows) == 1 and '송타대' in rows[0] and '상명대' in rows[0] and '2025년' in rows[0], rows)
         await adm.screenshot(path=SHOTS + '/f5_admin_other.png', full_page=False)
-        await adm.evaluate("()=>{ S.ui.ivTab='score'; render(); }"); await adm.wait_for_timeout(300)
+        await adm.evaluate("()=>{ S.ui.ivTab='judge'; render(); }"); await adm.wait_for_timeout(300)   # 11.445: 타대학 결과 대기는 평가 · 결과 맨 위
         pan = await adm.evaluate("()=>(document.querySelector('.ivopanel')||{}).innerText||''")
         check('총괄: 면접 결과 등록을 기다리는 강사 1명 · 대학 열', '면접 결과 등록을 기다리는 강사 1명' in pan and '상명대' in pan, pan.replace('\n', ' ')[:90])
 
         # 4) 상명대 계정
         await adm.evaluate("()=>{ localStorage.setItem('__admorg','상명대학교'); }")
         un = await admin_page(ctx, log)
-        await un.evaluate("()=>{ S.adminOrg='상명대학교'; S.ivDB={list:[],loaded:false}; Object.assign(S.ui,{ivTab:'score'}); render(); }"); await un.wait_for_timeout(700)
+        await un.evaluate("()=>{ S.adminOrg='상명대학교'; S.ivDB={list:[],loaded:false}; Object.assign(S.ui,{ivTab:'judge'}); render(); }"); await un.wait_for_timeout(700)
         seg = await un.evaluate("()=>[...document.querySelectorAll('#app .stn button')].map(b=>b.innerText.replace(/\\s+/g,' '))")
-        check('상명대: 「기존 강사 점수」 탭에 대기 1', any('기존 강사 점수 대기 1' in x for x in seg), seg)
+        check('상명대: 「평가 · 결과」 탭에 대기 1', any('평가 · 결과 대기 1' in x for x in seg), seg)
         pan = await un.evaluate("()=>(document.querySelector('.ivopanel')||{}).innerText||''")
         check('상명대: 면접 결과 등록을 기다리는 강사 1명', '면접 결과 등록을 기다리는 강사 1명' in pan, pan.replace('\n', ' ')[:80])
         await un.screenshot(path=SHOTS + '/f5_univ_panel.png', full_page=False)

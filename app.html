@@ -2696,6 +2696,16 @@ body.biz-wait #app{cursor:progress}
 @media (pointer:coarse){.rt-x{min-height:36px}}
 @media (prefers-reduced-motion:reduce){.rt-pill,.rt-x{transition:none}.rt-pill:active,.rt-x:active{transform:none}}
 @media print{.rt-box{display:none}}
+/* 11.445 강사 면접 › 면접 준비 세 칸 고르기 */
+.ivprep{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:-4px}
+.ivprep .seg button{font-size:13.5px;padding:7px 14px;font-weight:600}
+.ivprep .seg em{font-style:normal;font-weight:700;opacity:.75;margin-left:2px}
+.ivprep .seg button{white-space:nowrap}
+@media (max-width:640px){.ivprep .seg{display:flex;width:100%}.ivprep .seg button{flex:1;padding:7px 6px;font-size:13px}.ivprep>.small{display:none}}
+.ivprep .seg button{transition:background-color .12s,color .12s,transform .12s cubic-bezier(.23,1,.32,1)}.ivprep .seg button:active{transform:scale(.97)}
+.ivprep .seg button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+@media (hover:hover) and (pointer:fine){.ivprep .seg button:not(.on):hover{color:var(--fg)}}
+@media (prefers-reduced-motion:reduce){.ivprep .seg button{transition:none}.ivprep .seg button:active{transform:none}}
 </style>
 
 <style>
@@ -4161,7 +4171,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.444';
+const LIB_VER = '11.445';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -12092,21 +12102,22 @@ function ivLostBox(){ const L=ivLostNow(); if(!L.length) return '';
 /* ===== 관리자 화면 ===== */
 /* 지역은 시 · 군 · 구만(도 이름은 마우스를 올리면) */
 const ivRgShort = v => String(v||'').replace(/^(충청남도|충청북도|충남|충북|대전광역시|세종특별자치시|경기도|서울특별시)\s+/,'');
-function viewIv(){ ivLoad(); const D=ivDB(), U=S.ui, tab=['apps','judge','round','form','score'].includes(U.ivTab)?U.ivTab:'apps';
+function viewIv(){ ivLoad(); const D=ivDB(), U=S.ui, tab=['apps','judge','round','form','score'].includes(U.ivTab)?U.ivTab:'apps', top=['round','form','score'].includes(tab)?'prep':tab;
   const head=pageHead(S.adminOrg?orgShort(S.adminOrg):'호서대학교 · 앵커늘봄 · 방학집중형 · 소외지역형','강사 면접');
   if(!D.loaded) return `<div class="stack">${head}<div class="panel row between" style="gap:8px"><span class="muted">면접 자료를 불러오는 중…</span><button class="btn sm" data-act="ivreload">다시 불러오기</button></div></div>`;
   ivLostLoad();
-  const R=ivRounds(), nw=ivqNew(), ow=ivoWaitN();   /* 화면 안 메뉴 = 다른 화면과 같은 밑줄 탭(11.401) */
-  const seg=subNav([['',[['apps','신청자'],['judge','면접 평가'],['round','회차 · 일정표'],['form','심사표 양식'],['score','기존 강사 점수']]]],tab,'ivtab','강사 면접 메뉴',k=>k==='apps'&&nw?ivqBadge(nw):k==='round'&&R.length?`<span class="lb">${R.length}</span>`:k==='score'&&ow?`<span class="ivqbdg" title="면접 결과 등록을 기다리는 강사">대기 ${ow}</span>`:'').nav;
+  const R=ivRounds(), nw=ivqNew(), ow=ivoWaitN();   /* 화면 안 메뉴 = 다른 화면과 같은 밑줄 탭(11.401). 11.445: 자주 보는 순서 신청자 · 평가 · 결과 · 면접 준비, 면접 준비 안에 회차 · 일정표 / 심사표 양식 / 기존 강사 점수(세 칸 고르기, 마지막 칸 기억 U.ivPrep). 타대학 결과 대기(ivOtherPanel)는 평가 · 결과 맨 위 */
+  const seg=subNav([['',[['apps','신청자'],['judge','평가 · 결과'],['prep','면접 준비']]]],top,'ivtab','강사 면접 메뉴',k=>k==='apps'&&nw?ivqBadge(nw):k==='judge'&&ow?`<span class="ivqbdg" title="다른 대학 면접 결과 등록을 기다리는 강사">대기 ${ow}</span>`:'').nav;
+  const prepSeg=`<div class="ivprep"><span class="seg" role="group" aria-label="면접 준비 메뉴">${[['round','회차 · 일정표',R.length],['form','심사표 양식',ivForms().length],['score','기존 강사 점수',0]].map(([k,l,n])=>`<button type="button" class="${tab===k?'on':''}" aria-pressed="${tab===k}" data-act="ivtab" data-v="${k}">${l}${n?` <em>${n}</em>`:''}</button>`).join('')}</span><span class="small muted">면접을 열기 전에 한 번씩 정해 두는 것</span></div>`;
   const err=D.err?`<div class="notice bad row between" style="gap:8px"><span>${esc(D.err)}</span><button class="btn sm" data-act="ivreload">다시 불러오기</button></div>`:'';
-  return `<div class="stack">${head}${err}${seg}${tab==='judge'?ivJudgeView():tab==='round'?ivRoundView():tab==='form'?ivFormView():tab==='score'?ivOtherPanel()+ivScoreView():ivAppView()}${ivScoreModal()}</div>`; }
+  return `<div class="stack">${head}${err}${seg}${top==='prep'?prepSeg:''}${tab==='judge'?ivOtherPanel()+ivJudgeView():tab==='round'?ivRoundView():tab==='form'?ivFormView():tab==='score'?ivScoreView():ivAppView()}${ivScoreModal()}</div>`; }
 
 /* 회차 · 일정표 */
 function ivRoundView(){ const U=S.ui, E=U.ivEdit, R=ivRounds();
   if(E) return ivRoundEdit(E);
   /* 11.410: 회차 카드가 먼저(신청 · 빈칸 막대), 자주 안 바꾸는 설정은 아래 「회차 공통 설정」으로 접음 */
   const card=r=>{ const st=ivState(r), sl=ivSlots(r).reduce((n,x)=>n+x.list.filter(s=>!(r.off||{})[s.key]).length,0), A=ivAppsOf(r.id).filter(a=>!['cancel'].includes(a.status)), used=A.filter(a=>a.mode!=='local'&&a.slot).length, lc=A.filter(a=>a.mode==='local').length, pc=sl?Math.min(100,Math.round(used/sl*100)):0;
-    return `<article class="ivrc2" aria-labelledby="ivrc-${esc(r.id)}"><div class="ivrc2-h"><div class="ivrc2-t"><h3 id="ivrc-${esc(r.id)}">${esc(r.title||'(제목 없음)')}</h3><span class="ivp ${st[1]}">${st[0]}</span>${S.adminOrg?'':`<span class="small muted">${esc(orgShort(r.org))}</span>`}${r.jl&&r.jl.on?'<span class="ivp g" title="면접 평가 탭에서 만든 심사위원 링크가 열려 있습니다">심사위원 링크</span>':''}</div><div class="row" style="gap:6px"><button class="btn sm" data-act="ivopen" data-v="${esc(r.id)}">${r.open?'신청 닫기':'신청 열기'}</button><button class="btn sm" data-act="ivedit" data-v="${esc(r.id)}">수정</button></div></div>
+    return `<article class="ivrc2" aria-labelledby="ivrc-${esc(r.id)}"><div class="ivrc2-h"><div class="ivrc2-t"><h3 id="ivrc-${esc(r.id)}">${esc(r.title||'(제목 없음)')}</h3><span class="ivp ${st[1]}">${st[0]}</span>${S.adminOrg?'':`<span class="small muted">${esc(orgShort(r.org))}</span>`}${r.jl&&r.jl.on?'<span class="ivp g" title="평가 · 결과 탭에서 만든 심사위원 링크가 열려 있습니다">심사위원 링크</span>':''}</div><div class="row" style="gap:6px"><button class="btn sm" data-act="ivopen" data-v="${esc(r.id)}">${r.open?'신청 닫기':'신청 열기'}</button><button class="btn sm" data-act="ivedit" data-v="${esc(r.id)}">수정</button></div></div>
       <div class="ivrc2-m"><span>신청 기간 <b>${esc(r.from?md(r.from):'-')} ~ ${esc(r.to?md(r.to):'-')}</b></span><span>면접 <b>${esc(ivRangeTxt(r))}</b></span>${r.place?`<span>${esc(r.place)}</span>`:''}</div>
       <div class="ivrc2-c"><div class="ivrc2-bar" role="img" aria-label="면접 칸 ${sl}칸 중 ${used}칸 찼음"><i style="width:${pc}%"></i></div><span>신청 <b>${A.length}</b>명 · 빈칸 <b>${Math.max(0,sl-used)}</b> / ${sl}칸${lc?` · 지역 면접 대기 ${lc}명`:''}</span></div></article>`; };
   const cfgN=(()=>{ const c=ivDB().list.find(o=>o.kind==='cfg')||{}, V=ivVenues(null); return `강사 화면 안내 ${c.noScoreNotice?'켜짐':'꺼짐'} · 지역 연수 장소 ${['cn','cb','dj'].filter(k=>V[k]).length}곳`; })();
@@ -12267,7 +12278,7 @@ const ivCfBar = (t,total,shown) => { const R=CF_REG[t], it=R?cfItems(t,R.cols):[
 const ivSendOk = a => a.mode!=='local'&&!!a.slot&&!!mobileOf(a.phone)&&ivqResOk(a)&&!['cancel','done','noshow','pass','hold','fail'].includes(a.status);
 const ivRChip = a => { const R=ivRounds(), i=R.findIndex(x=>x.id===a.rid), x=R[i]; return x?`<span class="ivrc c${i%6}" title="${esc([x.title,x.place,x.from?md(x.from)+' ~ '+(x.to?md(x.to):''):''].filter(Boolean).join(' · '))}">${esc(ivRShort(x))}</span>`:''; };
 const IV_PF = {p1:'new',p2:'time',psup:'sup',pall:'all',pcancel:'cancel',pother:'other',pdone:'ivdone'};
-const IV_FLOW = [['p1','관리자','① 이력서 확인','등록 확인 · 보완 요청',true],['p2','강사','② 면접 시간 선택','안내 문자 → 시간 고름',false],['need','관리자','③ 일정 확인','「일정 확인」 + 안내 문자',true],['sent','강사','④ 참석 응답','응답 대기 · 24시간 재안내',false],['ok','관리자','⑤ 면접','심사위원 링크로 평가',true],['done','관리자','⑥ 결과','면접 평가 탭에서 합격 · 보류 · 불합격 결정',true]];
+const IV_FLOW = [['p1','관리자','① 이력서 확인','등록 확인 · 보완 요청',true],['p2','강사','② 면접 시간 선택','안내 문자 → 시간 고름',false],['need','관리자','③ 일정 확인','「일정 확인」 + 안내 문자',true],['sent','강사','④ 참석 응답','응답 대기 · 24시간 재안내',false],['ok','관리자','⑤ 면접','심사위원 링크로 평가',true],['done','관리자','⑥ 결과','평가 · 결과 탭에서 합격 · 보류 · 불합격 결정',true]];
 const ivFlowN = (k,all) => IV_PF[k]?ivRegAll().filter(a=>ivqStOk(a,IV_PF[k])).length:all.filter((IV_F.find(x=>x[0]===k)||IV_F[0])[2]).length;
 function ivFlowBar(all,cur,extra,hasR,B){ const n=k=>ivFlowN(k,all), on=!!(B&&B.on), U=S.ui;
   const brk=k=>{ if(!on||IV_PF[k]) return ''; const fn=(IV_F.find(x=>x[0]===k)||IV_F[0])[2], t=B.rounds.map(x=>[ivRShort(x),all.filter(a=>a.rid===x.id&&fn(a)).length]).filter(z=>z[1]).map(z=>z[0]+' '+z[1]).join(' · '); return t?`<span class="ivd ivbrk">${esc(t)}</span>`:''; };
@@ -12406,7 +12417,7 @@ function ivAct(a,el){ const U=S.ui;
       run('adminIvRestore',ADMIN_KEY,x.id,x.rid,x.slot).then(d=>{ if(d&&d.rec){ const L=ivDB().list, i=L.findIndex(o=>o.id===d.rec.id); if(i>=0) L[i]=d.rec; (ivDB().sv||(ivDB().sv={}))[d.rec.id]=d.rec.upd||''; } toast(`${x.name}님의 면접 시간을 되살렸습니다`); bgRender(); })
         .catch(e=>{ toast('되살리지 못했습니다: '+(typeof errMsg==='function'?errMsg(e):e)); ivLoad(true); }); return false; }
     case 'ivlostok': { if(!confirm('지워진 면접 시간 안내를 닫을까요?\n되살리지 않은 신청은 강사에게 따로 연락해 주세요. 닫으면 다시 보이지 않습니다.')) return false; IV_LOST=[]; ivPut({...ivCfgRec(),lostOk:grToday()},'안내를 닫았습니다'); return true; }
-    case 'ivtab': U.ivTab=el.dataset.v; U.ivEdit=null; U.ivFEdit=null; if(U.ivSc&&U.ivSc.inline) U.ivSc=null; if(el.dataset.v==='judge') ivLoad(true); return true;
+    case 'ivtab': { const v=el.dataset.v; if(['round','form','score'].includes(v)) U.ivPrep=v; U.ivTab=v==='prep'?(U.ivPrep||'round'):v; } { const kb=el.closest('.ivprep')?'.ivprep':'.stn', vv=el.dataset.v; setTimeout(()=>{ const b=document.querySelector(kb+' [data-act=ivtab][data-v="'+vv+'"]'); if(b&&document.activeElement===document.body) b.focus({preventScroll:true}); },0); }  U.ivEdit=null; U.ivFEdit=null; if(U.ivSc&&U.ivSc.inline) U.ivSc=null; if(el.dataset.v==='judge') ivLoad(true); return true;
     case 'ivjd': U.ivJD=el.dataset.v; U.ivRsOpen=''; return true;
     case 'ivrsgo': { const x=ivFind(el.dataset.v); if(!x) return; U.ivTab='judge'; if(x.slot) U.ivJD=x.slot.slice(0,10); U.ivRsOpen=x.id; ivLoad(true); setTimeout(()=>{ const r=document.querySelector(`[data-act="ivrsopen"][data-v="${CSS.escape(x.id)}"]`); if(r){ r.scrollIntoView({block:'center'}); r.focus({preventScroll:true}); } },0); return true; }
     case 'ivnew': U.ivEdit=ivRoundNew(); return true;
@@ -13693,7 +13704,7 @@ document.addEventListener('keydown',e=>{ const b=e.target&&e.target.closest&&e.t
   const f=document.querySelector(`.sx-c[data-i="${i}"][data-p="${CSS.escape(p)}"]`); if(f) f.focus(); });
 document.addEventListener('change',e=>{ const t=e.target; if(t&&t.dataset&&t.dataset.ivqall){ const D=S.ui.ivSc; if(D) D.memo=(document.getElementById('ivsc-memo')||{}).value??D.memo; S.ui.ivQAll=t.checked; render(); } });
 /* ===== 심사위원 링크 (11.409 · 서버 2026.12.15-2) =====
-   관리자: 「강사 면접 → 면접 평가」 맨 위 「심사위원 링크」에서 회차마다 링크(?j=) · 6자리 접속 코드를 만들고 바꾸고 닫음(회차 기록 r.jl).
+   관리자: 「강사 면접 → 평가 · 결과」 맨 위 「심사위원 링크」에서 회차마다 링크(?j=) · 6자리 접속 코드를 만들고 바꾸고 닫음(회차 기록 r.jl).
    심사위원: 링크로 들어와 이름 · 직위 · 접속 코드를 넣으면 그 회차 면접자와 심사표만 보임(관리자 메뉴 없음). 자기 점수만 보고 씀(서버 ivJudge*).
    심사위원 화면은 관리자 화면과 같은 심사표(ivSheetHtml)를 쓰고, 그리기(render)만 jgRender 로 바꿔 끼움 */
 const jlRand = (n,abc) => { const a=new Uint32Array(n); crypto.getRandomValues(a); return [...a].map(v=>abc[v%abc.length]).join(''); };
@@ -16234,7 +16245,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.444';
+const APP_VER = '11.445';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;

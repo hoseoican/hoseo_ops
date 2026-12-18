@@ -2692,6 +2692,16 @@ body.biz-wait #app{cursor:progress}
 @media (pointer:coarse){.rt-x{min-height:36px}}
 @media (prefers-reduced-motion:reduce){.rt-pill,.rt-x{transition:none}.rt-pill:active,.rt-x:active{transform:none}}
 @media print{.rt-box{display:none}}
+/* 11.445 강사 면접 › 면접 준비 세 칸 고르기 */
+.ivprep{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:-4px}
+.ivprep .seg button{font-size:13.5px;padding:7px 14px;font-weight:600}
+.ivprep .seg em{font-style:normal;font-weight:700;opacity:.75;margin-left:2px}
+.ivprep .seg button{white-space:nowrap}
+@media (max-width:640px){.ivprep .seg{display:flex;width:100%}.ivprep .seg button{flex:1;padding:7px 6px;font-size:13px}.ivprep>.small{display:none}}
+.ivprep .seg button{transition:background-color .12s,color .12s,transform .12s cubic-bezier(.23,1,.32,1)}.ivprep .seg button:active{transform:scale(.97)}
+.ivprep .seg button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+@media (hover:hover) and (pointer:fine){.ivprep .seg button:not(.on):hover{color:var(--fg)}}
+@media (prefers-reduced-motion:reduce){.ivprep .seg button{transition:none}.ivprep .seg button:active{transform:none}}
 </style>
 
 <header class="top">
