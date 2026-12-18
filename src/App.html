@@ -367,7 +367,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.449';
+const APP_VER = '11.450';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -523,7 +523,9 @@ function schoolPersist() {
     const d = schoolDraft(), j = JSON.stringify(d);
     if (j === lastDraft) return;
     setSave('저장 중…');
-    run('schoolSave', TOKEN, d).then(r => { lastDraft = j; setSave('임시 저장됨 · ' + r.at); }).catch(e => { setSave('저장 실패', true); toast(errMsg(e)); });
+    run('schoolSave', TOKEN, d).then(r => { lastDraft = j; setSave('임시 저장됨 · ' + r.at);
+      /* 운영기관이 협의 후 고친 칸을 이 화면의 이전 값이 덮지 않게 서버가 막았으면 최신 내용으로 다시 불러옴 */
+      if (r.kept && r.kept.length) run('schoolLoad', TOKEN).then(p => { sUse(p); render(); toast('운영기관이 협의 후 수정한 내용이 있어 최신 내용으로 바꿨습니다.'); }).catch(() => {}); }).catch(e => { setSave('저장 실패', true); toast(errMsg(e)); });
   }, 900);
 }
 function sUse(p) {

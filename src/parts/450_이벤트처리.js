@@ -404,6 +404,7 @@ document.addEventListener('click',async e=>{
     case 'ocxundo': { const x=R(el.dataset.id); delete x.sc.outCancel; break; }
     case 'ed-save': { const e=S.ui.edit; if(!e.cdate){ toast('협의 일자를 입력해 주세요'); return; } if(!e.cwho.trim()){ toast('통화한 사람(학교 측)을 입력해 주세요'); return; } if(!e.why.trim()){ toast('학교와 협의한 내용을 적어 주세요'); return; }
       const ch=[], set=(lab,a,b,apply)=>{ if(String(a??'')!==String(b??'')){ ch.push(`${lab} ${a===''||a==null?'-':a} → ${b===''||b==null?'-':b}`); apply(); } };
+      const gOf=()=>({start:r.start,end:r.end,days:[...r.days],ts:r.ts,te:r.te,count:r.sc.count,room:r.sc.room||r.room}), g0=gOf();   /* 협의 전 값: 서버가 기관 화면의 이전 내용 저장을 막는 데 씀 */
       set('교실',r.sc.room||r.room,e.room,()=>r.sc.room=e.room);
       set('확정 인원',r.sc.count,e.count,()=>r.sc.count=e.count);
       set('다문화',r.sc.multi,e.multi,()=>r.sc.multi=e.multi); set('소외계층',r.sc.low,e.low,()=>r.sc.low=e.low); set('특수학생',spTxt(r.sc),spTxt(e),()=>{ r.sc.spYn=e.spYn; r.sc.sp=e.spYn==='yes'?e.sp:''; });
@@ -415,7 +416,8 @@ document.addEventListener('click',async e=>{
       set('그 밖의 요청',r.sc.reqEtc,e.reqEtc,()=>r.sc.reqEtc=e.reqEtc);
       if(!ch.length){ toast('바뀐 내용이 없습니다'); return; }
       const cinfo=`${md(e.cdate)} ${e.cway} · 학교 ${e.cwho.trim()}${e.cours.trim()?` · ${myOrgS()} ${e.cours.trim()}`:''}`; S.ui.lastOurs=e.cours.trim();
-      r.adminEdits=(r.adminEdits||[]).concat({at:now(),org:myOrgS(),by:actWho(r),changes:ch,why:e.why.trim(),cdate:e.cdate,cwho:e.cwho.trim(),cway:e.cway,cours:e.cours.trim(),seen:false});
+      const g1=gOf(), g={}; Object.keys(g0).forEach(k=>{ if(JSON.stringify(g0[k]??'')!==JSON.stringify(g1[k]??'')) g[k]=[g0[k]??'',g1[k]??'']; });
+      r.adminEdits=(r.adminEdits||[]).concat({at:now(),org:myOrgS(),by:actWho(r),changes:ch,g,why:e.why.trim(),cdate:e.cdate,cwho:e.cwho.trim(),cway:e.cway,cours:e.cours.trim(),seen:false});
       r.thread.push({who:actWho(r),text:`협의 후 수정: ${ch.join(', ')} (${cinfo} · ${e.why.trim()})`,at:now()});
       S.ui.edit=null; toast('수정했습니다. 학교 화면에 수정 내역이 표시됩니다'); break; }
     case 'reopen-ask': S.ui.reopenAsk=r.id; break;
