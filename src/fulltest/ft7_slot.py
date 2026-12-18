@@ -81,7 +81,7 @@ async def main():
         await adm.evaluate("()=>{ ivLoad(true); }"); await adm.wait_for_timeout(900)
         await adm.evaluate("()=>{ S.ui.ivTab='apps'; S.ui.ivRid='ivr-t1'; S.ui.ivF=''; S.ui.ivSlotEd=''; render(); }"); await adm.wait_for_timeout(300)
         rowA = await adm.evaluate("()=>[...document.querySelectorAll('table tbody tr')].map(t=>t.innerText.replace(/\\s+/g,' ')).find(t=>t.includes('시간변'))||''")
-        check('관리자 목록: 「시간 비움 · 이전 시간」 · 변경 단추', '시간 비움' in rowA and '이전' in rowA and '변경' in rowA, rowA[:90])
+        check('관리자 목록: 「시간 재선택 대기 · 이전 시간」 · 변경 단추', '시간 재선택 대기' in rowA and '이전' in rowA and '변경' in rowA, rowA[:90])
         tk = await adm.evaluate("()=>{ const r=ivRounds().find(x=>x.id==='ivr-t1'); return ivAppsOf(r.id).filter(a=>a.slot&&a.status!=='cancel').map(a=>a.name); }")
         check('일정표: 변경 요청한 사람은 시간을 차지하지 않음', '시간변' not in tk, tk)
         tpg = await teacher_page(ctx, log); await look(tpg, A['name'], A['phone'])
