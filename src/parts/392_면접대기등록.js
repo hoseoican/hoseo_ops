@@ -187,7 +187,7 @@ const ivqRd = k => (ivpS().cvFrom||[]).includes(k)?' ivqrd':'';
 function ivqFormPv(){ if(!ivpS().formPv) return '';
   const EX={name:'',phone:'',email:'',at:'',cv:{edu:[{p:'2025.01. ~ 2025.04.',s:'호서대학교',m:'컴퓨터공학과'}],career:[{p:'2025.01. ~ 2025.04.',s:'천안초등학교',m:'에듀테크 방과후 교사'}],cert:[{d:'2021.03.01',n:'컴퓨터활용능력 1급',o:'대한상공회의소'}],
     intro:'글자크기 11pt 고정 · 글자색 검정 · 양쪽정렬, 줄간격 160%로 고정 · 500자 이내로 작성해 주세요.',cdesc:'가장 최근 이력 1개, 대표 이력 1개, 가장 첫 교육 관련 이력 1개 이렇게 3개 써 주세요. (글자크기 11pt · 500자 이내)'}};
-  const h=ivqCvHtml(EX,true,'','').replace(ivqAtDate(''),'20&nbsp;&nbsp;&nbsp;&nbsp;년&nbsp;&nbsp;&nbsp;&nbsp;월&nbsp;&nbsp;&nbsp;&nbsp;일').replace('<td rowspan="5" class="ivqcv-ph">사진</td>','<td rowspan="5" class="ivqcv-ph">사진<br><span style="font-size:11px">(3×4)<br>필수</span></td>');
+  const h=ivqCvHtml(EX,true,'','').replace(ivqAtDate(''),'20&nbsp;&nbsp;&nbsp;&nbsp;년&nbsp;&nbsp;&nbsp;&nbsp;월&nbsp;&nbsp;&nbsp;&nbsp;일').replace('<td rowspan="5" class="ivqcv-ph">사진</td>','<td rowspan="5" class="ivqcv-ph">사진<br><span style="font-size:12px">(3×4)<br>필수</span></td>');
   return `<div class="ov ivqov" data-act="ivqformpvx"><div class="ivqdm ivqpvm" role="dialog" aria-modal="true" aria-label="이력서 양식 미리보기"><div class="row between" style="gap:8px"><div><b>지정 이력서 양식 미리보기</b><div class="small muted">회색 글씨는 예시 · 안내입니다. 내려받은 한글 파일에 그대로 작성해 올려 주세요.</div></div><button class="btn sm" data-act="ivqformpvx">닫기</button></div>
    <div class="ivqpv-in">${h}</div>
    <div class="row" style="justify-content:flex-end;gap:6px"><button class="btn" data-act="ivqformpvx">닫기</button><a class="btn pri" href="${IVQ_FORM_URL()}" download="신규강사_이력서_양식.hwp" target="_blank" rel="noopener">양식 내려받기 (.hwp)</a></div></div></div>`; }

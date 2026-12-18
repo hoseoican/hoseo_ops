@@ -57,7 +57,7 @@ function planPanel(){
   const tag=(t,c)=>`<span class="chip ${c||''}" style="margin-left:6px">${t}</span>`;
   const st=src.via==='own'?tag('직접 등록','ok'):src.via==='share'?tag(esc(planOS(src.from))+' 운영안 공동 사용'):src.via==='base'?tag('기본안 적용'):tag('차시표 없음','warn');
   const shareFrom=ops.concat([]).filter(x=>x!==o&&planOwn(p.key,x));
-  const mine=x=>x===MY_ORG?' <span class="chip" style="padding:0 6px;font-size:11px;margin-left:2px">소속</span>':'';
+  const mine=x=>x===MY_ORG?' <span class="chip" style="padding:0 6px;font-size:12px;margin-left:2px">소속</span>':'';
   const devOps=S.rows.some(r=>r.prog===p.key&&r.status!=='cancel'&&orgOfRow(r)===p.org);
   const tabs=ops.length?`<div class="row" style="gap:10px;align-items:center;flex-wrap:wrap;margin-top:2px"><b class="small">운영 대학별 차시표</b><div class="seg" role="tablist">${[p.org].concat(ops).map(x=>`<button type="button" class="${x===o?'on':''}" data-act="plantab" data-o="${esc(x)}">${x===p.org?`기본안 (${esc(planOS(x))} 개발)`:esc(planOS(x))+' 운영안'}${mine(x)}</button>`).join('')}</div></div>
     <div class="small muted">${base?'개발 대학 작성 차시표. 운영 대학이 별도로 등록하지 않으면 기본안 적용.':o===MY_ORG&&S.adminOrg?'소속 대학 운영 학급에 적용하는 차시표. 기본안 적용, 직접 등록, 타 대학 운영안 공동 사용 중 선택.':`${esc(planOS(o))} 운영 학급에 적용하는 차시표. ${esc(planOS(o))}만 수정 가능.`}</div>`:'';
