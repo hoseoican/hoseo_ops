@@ -2149,6 +2149,11 @@ body.jgmode main#app{max-width:none;padding:0}
 .upw li .go{grid-column:2;justify-self:start;font-size:12.5px}
 .upw-f{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px 14px;border-top:1px solid var(--line)}
 @media (max-width:640px){.upw{right:12px;left:12px;width:auto}}
+/* 11.444 「새로 바뀐 점」: 머리 · 「확인했습니다」 줄은 늘 보이고 가운데 목록만 넘김. PC 는 화면을 1.1배로 키우므로 높이를 그만큼 나눔(예전에는 아래가 화면 밖으로 나가 단추가 안 보임) */
+.upw{overflow:hidden;max-height:calc(100dvh - var(--hdrH,80px) - 32px)}
+.upw-h,.upw-f{flex:none}
+.upw ul{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+@media (min-width:900px){.upw{max-height:calc(100dvh / 1.1 - var(--hdrH,80px) - 32px)}}
 @media (prefers-reduced-motion:reduce){.upw{animation:none}}
 .snv-upd{margin-top:16px;display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;background:transparent;font:inherit;font-size:13px;color:var(--muted);cursor:pointer;text-align:left}
 .snv-upd i{width:8px;height:8px;border-radius:50%;background:#c43a32;flex:none}.snv-upd b{color:var(--fg);font-weight:600}
