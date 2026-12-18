@@ -6,7 +6,10 @@ const ivJudgeKey = () => 'anc_ivjudge_'+(S.adminOrg||'hq');
 const ivJudge = () => { let v=''; try{ v=localStorage.getItem(ivJudgeKey())||''; }catch(_){} return v||(S.adminMe&&S.adminMe.name)||S.adminName||'관리자'; };
 const ivJudgePos = () => { let v=''; try{ v=localStorage.getItem(ivJudgeKey()+'_pos')||''; }catch(_){} return v||(S.adminMe&&S.adminMe.pos)||''; };
 const ivJudgeSet = (n,p) => { try{ if(n!=null) localStorage.setItem(ivJudgeKey(),n); if(p!=null) localStorage.setItem(ivJudgeKey()+'_pos',p); }catch(_){} };
-const ivJLab = x => `${x.by||x.judge||''}${x.pos?` (${x.pos})`:''}`;
+/* 강사 기록의 면접 점수 한 줄: 심사위원은 judge 칸만(by는 입력한 사람 · 「입력」 칸에 따로 표시). 11.459: 예전엔 by를 먼저 써서 엑셀 등록자가 심사위원으로 보였음 */
+/* 면접 신청 기록의 심사표 점수(a.scores): 심사위원이 직접 저장해 by가 심사위원 */
+const ivAppJLab = x => `${x.by||x.judge||''}${x.pos?` (${x.pos})`:''}`;
+const ivJLab = x => `${x.judge||'-'}${x.judge&&x.pos?` (${x.pos})`:''}`;
 const ivCanScore = r => !!r&&(S.adminOrg?r.org===S.adminOrg:r.org===MY_ORG);
 const ivAppAvg = a => { const L=Object.values(a.scores||{}).map(x=>+x.total||0); return L.length?{avg:Math.round(L.reduce((p,q)=>p+q,0)/L.length*10)/10,n:L.length}:null; };
 const ivFormMax = f => ((f&&f.items)||[]).reduce((n,it)=>n+Math.max(0,...(it.lv||[]).map(l=>+l[0]||0)),0)||100;
@@ -24,7 +27,7 @@ function ivSheetHtml(D,inline){ const F=ivForms().find(f=>f.id===D.fid)||ivFormO
   let who='', others='';
   if(D.mode==='app'&&S.ui.role==='judge'){ const a=ivFind(D.aid)||{}; who=`<b>${esc(a.name||'')}</b> <span class="small muted">${esc(ivSlotLab(a.slot))}</span>`; }
   else if(D.mode==='app'){ const a=ivFind(D.aid)||{}, v=ivAppAvg(a), O=Object.values(a.scores||{}); who=`<b>${esc(a.name||'')}</b> <span class="small muted">${esc(ivSlotLab(a.slot))}</span>`;
-    others=`<div class="ivjr">${inline?'':`<label class="f" style="max-width:160px">심사위원 이름<input data-ivsc="judge" value="${esc(D.judge||'')}" placeholder="이름"></label><label class="f" style="max-width:140px">직위<input data-ivsc="pos" value="${esc(D.pos||'')}" placeholder="예: 연구교수"></label>`}<div class="small">${O.length?`입력한 심사위원 ${O.length}명: ${O.map(x=>`<span class="ivjs ${x.by===D.judge?'b':''}">${esc(ivJLab(x))} ${esc(x.total)}점<button class="ivjx" data-act="ivscdel" data-v="${esc(x.by)}" title="${esc(x.by)} 점수 지우기" aria-label="${esc(x.by)} 점수 지우기">지우기</button></span>`).join(' ')} → <b>평균 ${v.avg}점</b>`:'아직 입력한 심사위원이 없습니다'} <button class="lnk" data-act="ivscre">새로 고침</button></div></div>${inline?'':`<div class="small muted">면접관이 각자 자기 기기에서 같은 신청자의 심사표를 열고 자기 이름으로 저장하면, 점수는 심사위원별로 따로 쌓이고 평균이 면접 점수가 됩니다.</div>`}`; }
+    others=`<div class="ivjr">${inline?'':`<label class="f" style="max-width:160px">심사위원 이름<input data-ivsc="judge" value="${esc(D.judge||'')}" placeholder="이름"></label><label class="f" style="max-width:140px">직위<input data-ivsc="pos" value="${esc(D.pos||'')}" placeholder="예: 연구교수"></label>`}<div class="small">${O.length?`입력한 심사위원 ${O.length}명: ${O.map(x=>`<span class="ivjs ${x.by===D.judge?'b':''}">${esc(ivAppJLab(x))} ${esc(x.total)}점<button class="ivjx" data-act="ivscdel" data-v="${esc(x.by)}" title="${esc(x.by)} 점수 지우기" aria-label="${esc(x.by)} 점수 지우기">지우기</button></span>`).join(' ')} → <b>평균 ${v.avg}점</b>`:'아직 입력한 심사위원이 없습니다'} <button class="lnk" data-act="ivscre">새로 고침</button></div></div>${inline?'':`<div class="small muted">면접관이 각자 자기 기기에서 같은 신청자의 심사표를 열고 자기 이름으로 저장하면, 점수는 심사위원별로 따로 쌓이고 평균이 면접 점수가 됩니다.</div>`}`; }
   else { const t=S.instructors.find(x=>x.id===D.tid)||{}; who=`<b>${esc(t.name||'')}</b> <span class="small muted">기존 강사 면접 점수 직접 입력</span>`; }
   /* 11.408 심사표 모양: 점수 칸을 모든 문항에서 같은 열에(10 · 7 · 5 · 3 · 1), 고른 칸은 채움, 질문 예시는 접음, 이름 · 진행 · 합계 · 저장은 위에 고정 */
   const IT=F.items||[], sig=x=>(x.lv||[]).map(l=>l[0]).join(','), same=IT.length&&IT.every(x=>sig(x)===sig(IT[0])), nc=Math.max(1,...IT.map(x=>(x.lv||[]).length)), U=S.ui, qa=!!U.ivQAll;
