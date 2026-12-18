@@ -51,27 +51,40 @@ function dEdBand(r){ if(!dEdOk(r)) return ''; const sc=r.sc, L=r.adminEdits||[],
    <div class="dg2-er"><div class="dg2-last">${a?`<div class="dg2-lm small muted"><span>최근 협의 수정 ${esc(a.at)}</span><span class="${a.seen?'':'dg2-un'}">${a.seen?'학교 확인함':'학교 확인 전'}</span>${L.length>1?`<button class="lnk dg2-hl" data-act="dhist">이력 ${L.length}건 보기</button>`:''}</div><ul class="dg2-cl">${a.changes.slice(0,3).map(c=>`<li>${esc(c)}</li>`).join('')}${a.changes.length>3?`<li class="muted">외 ${a.changes.length-3}건</li>`:''}</ul>`:'<span class="small muted">협의 후 수정한 내용이 없습니다.</span>'}</div>
     ${ed?'':`<div class="dg2-eb"><button class="btn sm pri" data-act="ed-start" data-id="${r.id}">직접 수정</button>${sc.at?`<button class="btn sm" data-act="reopen-ask" data-id="${r.id}" ${r.reopen?'disabled':''}>학교에 수정 요청</button>`:''}</div>`}</div>
    ${S.ui.reopenAsk===r.id?`<div class="stack" style="gap:6px"><textarea id="reopen-why" aria-label="학교에 보낼 수정 요청 내용" placeholder="학교에 보낼 수정 요청 내용 (예: 태블릿 수량을 다시 확인해 주세요)"></textarea><div class="row"><button class="btn sm pri" data-act="reopen-ok" data-id="${r.id}">수정 요청 보내기</button><button class="btn sm" data-act="reopen-no">취소</button></div></div>`:''}</div>`; }
+/* 협의 내용으로 수정 칸(11.453): 일정 → 인원 · 장소 → 강사 요청 → 협의 기록 순으로 묶고, 저장 전에 바뀌는 항목과 총차시를 바로 보여 줌 */
+function edDiff(r,e){ const sc=r.sc, L=[], same=(a,b)=>String(a??'')===String(b??'');
+  if(!same(r.start,e.start)) L.push('시작일'); if(!same(r.end,e.end)) L.push('종료일');
+  if(daysTxt(r.days)!==daysTxt([...e.days].sort())) L.push('요일'); if(!same(r.ts==null?'':hm(r.ts),e.ts)||!same(r.te==null?'':hm(r.te),e.te)) L.push('시간');
+  if(!same(sc.room||r.room,e.room)) L.push('교실'); if(!same(sc.count,e.count)) L.push('인원'); if(!same(sc.multi,e.multi)) L.push('다문화 인원');
+  if(!same(sc.spYn||'',e.spYn)||!same(sc.sp??'',e.sp)) L.push('특수학생'); if(['exp','assist','same'].some(k=>!!sc.req[k]!==!!e.req[k])||!same(sc.reqEtc,e.reqEtc)) L.push('강사 요청');
+  return L; }
+function edSumHtml(r,e){ const L=edDiff(r,e), t={...r,start:e.start,end:e.end,days:[...e.days],daysList:null,sc:{...r.sc,off:(r.sc.off||[]).filter(d=>d>=r.start&&d<=r.end)}};
+  const n=e.start&&e.end&&e.days.length?classDays0(t).length:0, now=classDays(r).length*r.perDay, tot=n*r.perDay;
+  return `<span class="ed-si"><span class="ed-sk">바뀌는 항목</span> ${L.length?`<b>${L.join(', ')}</b>`:'<span class="muted">아직 없음</span>'}</span><span class="ed-si"><span class="ed-sk">총차시</span> <b>수업일 ${n}일 × ${r.perDay}차시 = ${tot}차시</b>${tot!==now?` <span class="muted">(지금 ${now}차시)</span>`:''}</span>`; }
+function edSumUpd(){ const e=S.ui.edit, r=e&&S.rows.find(x=>x.id===e.id), el=document.getElementById('ed-sum'); if(r&&el) el.innerHTML=edSumHtml(r,e); }
 function dEdForm(r){ if(!dEdOk(r)||!S.ui.edit||S.ui.edit.id!==r.id) return ''; const e=S.ui.edit;
-  return `<section class="edbox stack dv-edf" style="gap:10px" aria-labelledby="dv-edh"><div class="dv-sh"><h3 id="dv-edh">협의 내용으로 수정</h3><span class="small muted">저장하면 학교 화면에 수정 내역이 표시됩니다.</span></div>
-<div class="fgrid">
-      <label class="f">교실명/위치<input id="ed-room" data-ed="room" value="${esc(e.room)}"></label>
-      <label class="f">인원 (예상 · 확정)<input id="ed-count" data-ed="count" type="number" min="0" value="${esc(e.count)}"></label>
-      <label class="f">다문화 인원<input id="ed-multi" data-ed="multi" type="number" min="0" value="${esc(e.multi)}"></label>
-      <label class="f">특수학생 여부<select id="ed-spYn" data-ed="spYn"><option value="">미입력</option><option value="no" ${e.spYn==='no'?'selected':''}>없음</option><option value="yes" ${e.spYn==='yes'?'selected':''}>있음</option></select></label>
-      <label class="f">특수학생 인원<input id="ed-sp" data-ed="sp" type="number" min="0" value="${esc(e.sp??'')}"></label>
-      <label class="f">시작일<input id="ed-start" data-ed="start" type="date" value="${e.start}"></label>
-      <label class="f">종료일<input id="ed-end" data-ed="end" type="date" value="${e.end}"></label>
-      <label class="f">시작 시간<input id="ed-ts" data-ed="ts" type="time" value="${e.ts}"></label>
-      <label class="f">종료 시간<input id="ed-te" data-ed="te" type="time" value="${e.te}"></label></div>
-     <div class="dows">${[1,2,3,4,5].map(d=>`<label><input type="checkbox" id="ed-d${d}" data-edday="${d}" ${e.days.includes(d)?'checked':''}>${DOWS[d]}</label>`).join('')}</div>
-     <div class="row small">${[['exp','경력 강사'],['assist','보조강사'],['same','모든 요일 같은 강사']].map(([k,t])=>`<label class="row" style="gap:4px"><input type="checkbox" id="ed-q${k}" data-edreq="${k}" ${e.req[k]?'checked':''}>${t}</label>`).join('')}</div>
-     <input id="ed-etc" data-ed="reqEtc" value="${esc(e.reqEtc)}" placeholder="그 밖의 요청" aria-label="그 밖의 요청">
-     <div class="fgrid"><label class="f">협의 일자 *<input id="ed-cdate" data-ed="cdate" type="date" value="${esc(e.cdate)}"></label>
-      <label class="f">통화한 사람 (학교 측) *<input id="ed-cwho" data-ed="cwho" value="${esc(e.cwho)}" placeholder="예: 김OO 교사"></label>
-      <label class="f">협의 방법<select id="ed-cway" data-ed="cway">${['전화','카카오톡','이메일','방문'].map(w=>`<option ${e.cway===w?'selected':''}>${w}</option>`).join('')}</select></label>
-      <label class="f">호서대 담당자<input id="ed-cours" data-ed="cours" value="${esc(e.cours)}" placeholder="예: 박OO"></label></div>
-     <label class="f">학교와 협의한 내용 (필수, 학교 화면에 함께 표시)<input id="ed-why" data-ed="why" value="${esc(e.why)}" placeholder="예: 확정 인원 18명으로 변경 확인"></label>
-     <div class="row"><button class="btn sm pri" data-act="ed-save" data-id="${r.id}">수정 저장</button><button class="btn sm" data-act="ed-cancel">취소</button></div></section>`; }
+  return `<section class="edbox stack dv-edf" aria-labelledby="dv-edh"><div class="dv-sh"><h3 id="dv-edh">협의 내용으로 수정</h3><span class="small muted">저장하면 학교 화면에 수정 내역이 표시됩니다.</span></div>
+   <fieldset class="edg"><legend>일정</legend>
+    <div class="edg-g"><label class="f">시작일<input id="ed-start" data-ed="start" type="date" value="${e.start}"></label><label class="f">종료일<input id="ed-end" data-ed="end" type="date" value="${e.end}"></label>
+     <label class="f">시작 시간<input id="ed-ts" data-ed="ts" type="time" value="${e.ts}"></label><label class="f">종료 시간<input id="ed-te" data-ed="te" type="time" value="${e.te}"></label></div>
+    <div class="dows" role="group" aria-label="수업 요일">${[1,2,3,4,5].map(d=>`<label><input type="checkbox" id="ed-d${d}" data-edday="${d}" ${e.days.includes(d)?'checked':''}>${DOWS[d]}</label>`).join('')}</div></fieldset>
+   <fieldset class="edg"><legend>인원 · 장소</legend>
+    <div class="edg-g edg-5"><label class="f">교실명/위치<input id="ed-room" data-ed="room" value="${esc(e.room)}"></label><label class="f">인원 (예상 · 확정)<input id="ed-count" data-ed="count" type="number" min="0" inputmode="numeric" value="${esc(e.count)}"></label>
+     <label class="f">다문화 인원<input id="ed-multi" data-ed="multi" type="number" min="0" inputmode="numeric" value="${esc(e.multi)}"></label>
+     <label class="f">특수학생 여부<select id="ed-spYn" data-ed="spYn"><option value="">미입력</option><option value="no" ${e.spYn==='no'?'selected':''}>없음</option><option value="yes" ${e.spYn==='yes'?'selected':''}>있음</option></select></label>
+     <label class="f">특수학생 인원<input id="ed-sp" data-ed="sp" type="number" min="0" inputmode="numeric" value="${esc(e.sp??'')}"></label></div></fieldset>
+   <fieldset class="edg"><legend>강사 요청</legend>
+    <div class="row small">${[['exp','경력 강사'],['assist','보조강사'],['same','모든 요일 같은 강사']].map(([k,t])=>`<label class="row" style="gap:4px"><input type="checkbox" id="ed-q${k}" data-edreq="${k}" ${e.req[k]?'checked':''}>${t}</label>`).join('')}</div>
+    <input id="ed-etc" data-ed="reqEtc" value="${esc(e.reqEtc)}" placeholder="그 밖의 요청" aria-label="그 밖의 요청"></fieldset>
+   <fieldset class="edg edg-rec"><legend>협의 기록 <span class="small muted">* 필수 · 학교 화면에 함께 표시</span></legend>
+    <div class="edg-g"><label class="f">협의 일자 *<input id="ed-cdate" data-ed="cdate" type="date" value="${esc(e.cdate)}" required></label>
+     <label class="f">협의 방법<select id="ed-cway" data-ed="cway">${['전화','카카오톡','이메일','방문'].map(w=>`<option ${e.cway===w?'selected':''}>${w}</option>`).join('')}</select></label>
+     <label class="f">통화한 사람 (학교 측) *<input id="ed-cwho" data-ed="cwho" value="${esc(e.cwho)}" placeholder="예: 김OO 교사" required></label>
+     <label class="f">호서대 담당자<input id="ed-cours" data-ed="cours" value="${esc(e.cours)}" placeholder="예: 박OO"></label></div>
+    <label class="f">협의한 내용 *<input id="ed-why" data-ed="why" value="${esc(e.why)}" placeholder="예: 종료일 2월 3일로 연장, 총 8차시" required></label></fieldset>
+   <div class="ed-sum" id="ed-sum" role="status" aria-live="polite">${edSumHtml(r,e)}</div>
+   ${S.ui.edCx?`<div class="notice bad" role="alertdialog" aria-label="수정 취소 확인"><b>고친 내용을 버릴까요?</b> 저장하지 않은 내용은 사라집니다.<div class="row" style="margin-top:8px"><button class="btn sm danger" data-act="ed-cancel" data-id="${r.id}" data-force="1">버리고 닫기</button><button class="btn sm" data-act="ed-cxno">계속 수정</button></div></div>`
+    :`<div class="row"><button class="btn sm pri" data-act="ed-save" data-id="${r.id}">수정 저장</button><button class="btn sm" data-act="ed-cancel" data-id="${r.id}">취소</button></div>`}</section>`; }
 function dEdHist(r){ const L=r.adminEdits||[]; if(!L.length) return '';
   return `<div class="dv-sec" id="dv-hist"><div class="dv-sh"><h3 id="dv-histh" tabindex="-1">협의 후 수정 이력</h3><span class="small muted">${L.length}건 · 최근 순</span></div>
    <ol class="dv-hist">${L.slice().reverse().map(a=>`<li><div class="dv-hc">${esc(a.changes.join(', '))}</div><div class="small muted">${a.cdate?esc(ainfo(a))+' · ':''}${esc(a.why)}</div><div class="small muted">기록 ${esc(a.at)} · ${a.seen?'학교 확인함':'학교 확인 전'}</div></li>`).join('')}</ol></div>`; }

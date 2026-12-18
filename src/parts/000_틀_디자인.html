@@ -2257,6 +2257,22 @@ body.jgmode main#app{max-width:none;padding:0}
 .dv-sh .lnk{font-size:12.5px;font-weight:500;color:var(--muted)}.dv-sh .lnk:hover{color:var(--fg)}
 .review .dv-sh h3{font-size:15px}
 @media (max-width:560px){.dv-h{flex-direction:column-reverse;gap:8px}.dv-ha{width:100%;justify-content:flex-start}.dv-ha .stpill,.dv-ha>span:first-child{margin-right:auto}}
+/* 11.453 협의 내용으로 수정 칸: 묶음(일정 · 인원 · 장소 · 강사 요청 · 협의 기록) + 바뀌는 항목 요약 */
+.dv-edf{gap:14px}
+.edg{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;min-width:0}
+.edg+.edg{border-top:1px solid var(--line);padding-top:12px}
+.edg>legend{padding:0;margin-bottom:8px;font-size:13.5px;font-weight:700;color:var(--fg);float:left;width:100%}
+.edg>legend+*{clear:both}
+.edg-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px;align-items:start}.edg-5{grid-template-columns:minmax(0,1.4fr) repeat(4,minmax(0,1fr))}
+.edg-g .f>input,.edg-g .f>select{height:40px}
+.edg>legend .muted{font-weight:400;margin-left:4px}
+.edg-g .f>input,.edg-g .f>select{width:100%;box-sizing:border-box}
+.edg-rec{background:var(--sunk);border-radius:10px;padding:12px!important;border-top:0!important}
+.edg-rec+.ed-sum,.edg+.ed-sum{margin-top:2px}
+.ed-sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:13.5px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-variant-numeric:tabular-nums}
+.ed-sum{column-gap:20px}.ed-si{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;min-width:0}
+.ed-sk{font-size:12.5px;color:var(--muted)}
+@media (max-width:760px){.edg-g,.edg-5{grid-template-columns:repeat(2,minmax(0,1fr))}.edg-5>.f:first-child{grid-column:1/-1}}
 /* 11.451 협의 후 수정 띠(한눈에 보기 아래) · 이력 · 학급 설정 접기 */
 .dg2-ed{border-top:1px solid var(--line);padding:10px 14px;display:flex;flex-direction:column;gap:8px}
 .dg2-req{background:#FFF7E8;border:1px solid #F0DDB8;border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.55;overflow-wrap:anywhere}.dg2-req b{color:#7A4A00;font-weight:600;margin-right:4px}

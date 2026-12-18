@@ -369,8 +369,9 @@ document.addEventListener('click',async e=>{
       S.ui.justSubmitted=S.ui.school; try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(_){}
       toast(bl?`제출했습니다. ${bl}학급은 고르신 대체 프로그램으로 호서대가 확인 후 바꿔 드립니다`:'제출했습니다'); break; }
 
-    case 'ed-start': S.ui.edit={id:r.id,room:r.sc.room||r.room,count:r.sc.count,multi:r.sc.multi,low:r.sc.low,spYn:r.sc.spYn||'',sp:r.sc.sp??'',start:r.start,end:r.end,ts:r.ts==null?'':hm(r.ts),te:r.te==null?'':hm(r.te),days:[...r.days],req:{...r.sc.req},reqEtc:r.sc.reqEtc,why:'',cdate:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),cwho:(S.contacts[r.school]||{}).name||'',cway:'전화',cours:S.ui.lastOurs||''}; S.ui.reopenAsk=''; break;
-    case 'ed-cancel': S.ui.edit=null; break;
+    case 'ed-start': S.ui.edit={id:r.id,room:r.sc.room||r.room,count:r.sc.count,multi:r.sc.multi,low:r.sc.low,spYn:r.sc.spYn||'',sp:r.sc.sp??'',start:r.start,end:r.end,ts:r.ts==null?'':hm(r.ts),te:r.te==null?'':hm(r.te),days:[...r.days],req:{...r.sc.req},reqEtc:r.sc.reqEtc,why:'',cdate:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),cwho:(S.contacts[r.school]||{}).name||'',cway:'전화',cours:S.ui.lastOurs||''}; S.ui.reopenAsk=''; S.ui.edCx=false; break;
+    case 'ed-cancel': { const e=S.ui.edit; if(e&&!el.dataset.force&&r&&edDiff(r,e).length){ S.ui.edCx=true; break; } S.ui.edit=null; S.ui.edCx=false; break; }
+    case 'ed-cxno': S.ui.edCx=false; break;
     case 'oredit': S.ui.orEdit=!S.ui.orEdit; break;
     case 'ororg': S.ui.orOrg=S.ui.orOrg!=null?null:''; break;
     case 'ororgclose': S.ui.orOrg=null; break;
@@ -811,7 +812,7 @@ document.addEventListener('input',e=>{
   if(t.dataset.rm){ const m=resultMailTpl(); m[t.dataset.rm]=t.value; S.resultMail=m; const sch=(resultSchools().ready[0]||{}).school||(myRows()[0]||{}).school; if(sch){ const pv=resultMailOf(sch), a=document.getElementById('rm-pv-s'), b=document.getElementById('rm-pv-b'); if(a) a.textContent=pv.subject; if(b) b.textContent=pv.body; } save(); return; }
   if(t.dataset.jm){ if(t.dataset.jm==='sms') S.joinSms=t.value; else { const m=joinMailTpl(); m[t.dataset.jm]=t.value; S.joinMail=m; } const d=joinReqs().find(q=>q.status==='approved')||{school:'천안○○초등학교',name:'홍길동',email:'name@example.com',phone:'',link:(S.webAppUrl||'https://script.google.com/macros/s/(웹앱 주소)/exec')+'?s=(학교별 링크)'}, pv=joinMailOf(d), a=document.getElementById('jm-pv-s'), b=document.getElementById('jm-pv-b'); if(a) a.textContent=pv.subject; if(b) b.textContent=pv.body; const sm=joinSmsOf(d), c2=document.getElementById('jm-pv-m'), c3=document.getElementById('jm-sms-n'); if(c2) c2.textContent=sm; if(c3) c3.textContent=`${smsBytes(sm)}바이트 · ${smsKind(smsBytes(sm))}`; save(); return; }
   if(t.id==='tl-name'){ S.ui.tlName=t.value; return; } if(t.id==='tl-phone'){ S.ui.tlPhone=t.value; return; }
-  if(t.dataset.ed&&S.ui.edit){ S.ui.edit[t.dataset.ed]=t.value; return; }
+  if(t.dataset.ed&&S.ui.edit){ S.ui.edit[t.dataset.ed]=t.value; edSumUpd(); return; }
   if(t.dataset.r&&t.dataset.top){ R(t.dataset.r).label=t.value; save(); return; }
 });
 document.addEventListener('focusin',e=>{ const t=e.target; if(t&&t.dataset&&t.dataset.jm) S.ui.jFocus=t.dataset.jm; if(t&&t.dataset&&t.dataset.rm) S.ui.rFocus=t.dataset.rm; });
@@ -968,9 +969,9 @@ document.addEventListener('change',e=>{
   else if(t.dataset.ne!=null){ const x=R(u.drawer), o=decodeURIComponent(t.dataset.ne), v=t.value.trim(), ed=noteEd(x);
     if(!v){ if(!ed.hidden.includes(o)) ed.hidden.push(o); delete ed.replace[o]; } else if(v===o) delete ed.replace[o]; else ed.replace[o]=v; }
   else if(t.dataset.na!=null){ const x=R(u.drawer), ed=noteEd(x); if(ed.added[+t.dataset.na]) ed.added[+t.dataset.na].text=t.value; return; }
-  else if(t.dataset.ed&&S.ui.edit){ S.ui.edit[t.dataset.ed]=t.value; return; }
-  else if(t.dataset.edday&&S.ui.edit){ const d=+t.dataset.edday, e=S.ui.edit; e.days=t.checked?[...new Set([...e.days,d])]:e.days.filter(x=>x!==d); return; }
-  else if(t.dataset.edreq&&S.ui.edit){ S.ui.edit.req[t.dataset.edreq]=t.checked; return; }
+  else if(t.dataset.ed&&S.ui.edit){ S.ui.edit[t.dataset.ed]=t.value; edSumUpd(); return; }
+  else if(t.dataset.edday&&S.ui.edit){ const d=+t.dataset.edday, e=S.ui.edit; e.days=t.checked?[...new Set([...e.days,d])]:e.days.filter(x=>x!==d); edSumUpd(); return; }
+  else if(t.dataset.edreq&&S.ui.edit){ S.ui.edit.req[t.dataset.edreq]=t.checked; edSumUpd(); return; }
   else if(t.id==='pickSchool'){ u.school=t.value; u.ask=''; u.justSubmitted=''; u.offAsk=null; }
   else if(t.id==='pickTeacher') u.teacher=t.value;
   else if(t.id==='xextra') u.extra=t.checked;
