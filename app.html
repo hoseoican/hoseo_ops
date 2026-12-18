@@ -2263,6 +2263,9 @@ body.jgmode main#app{max-width:none;padding:0}
 .dv-sh .lnk{font-size:12.5px;font-weight:500;color:var(--muted)}.dv-sh .lnk:hover{color:var(--fg)}
 .review .dv-sh h3{font-size:15px}
 @media (max-width:560px){.dv-h{flex-direction:column-reverse;gap:8px}.dv-ha{width:100%;justify-content:flex-start}.dv-ha .stpill,.dv-ha>span:first-child{margin-right:auto}}
+/* 11.461 심사위원 링크: 합격 기준 안내 */
+.jg-pass{font-size:13px;color:var(--fg);background:var(--sunk);border-left:3px solid var(--accent);border-radius:6px;padding:4px 10px;white-space:nowrap}.jg-pass b{font-weight:700}
+.sx-tot .sx-pass{display:block;font-size:12px;font-weight:600;color:var(--muted);text-align:right;line-height:1.2}
 /* 11.457 면접 점수 엑셀: 신규 등록 · 합격 기준 */
 .lv-new{color:#5B3FA8;font-weight:600}
 .ivpass{background:var(--sunk);border-left:3px solid var(--accent);border-radius:6px;padding:8px 10px;line-height:1.55}
@@ -4229,7 +4232,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.460';
+const LIB_VER = '11.461';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -13548,7 +13551,7 @@ function ivSheetHtml(D,inline){ const F=ivForms().find(f=>f.id===D.fid)||ivFormO
   const item=(x,i)=>{ const todo=D.items[i]===''||D.items[i]==null; return `<div class="sx-it${todo?' todo':''}" id="sx-it${i}"><div class="sx-l"><b id="sx-l${i}">${esc(x.no||'')} ${esc(x.t||'')}</b>${x.d?`<small>${esc(x.d)}</small>`:''}${(x.qs||[]).length?`<details class="sx-q" ${qa?'open':''}><summary>질문 예시 ${x.qs.length}개</summary><p>${x.qs.map(esc).join('<br>')}</p></details>`:''}</div>
     <div class="sx-cs" role="radiogroup" aria-labelledby="sx-l${i}" style="${cols}">${(x.lv||[]).map(l=>cell(l,i)).join('')}</div></div>`; };
   return `<div class="sx">
-   <div class="sx-head"><div class="sx-who">${who}</div><div class="sx-prog"><div class="sx-bar" aria-hidden="true"><i style="width:${IT.length?Math.round(done/IT.length*100):0}%"></i></div>${done}/${IT.length} 문항</div><div class="sx-tot" aria-live="polite">${tot}<small> / ${max}</small></div><button class="btn pri" type="button" data-act="ivscsave">저장</button>${inline?'':'<button class="btn" type="button" data-act="ivscx">닫기</button>'}</div>
+   <div class="sx-head"><div class="sx-who">${who}</div><div class="sx-prog"><div class="sx-bar" aria-hidden="true"><i style="width:${IT.length?Math.round(done/IT.length*100):0}%"></i></div>${done}/${IT.length} 문항</div><div class="sx-tot" aria-live="polite">${tot}<small> / ${max}</small>${S.ui.role==='judge'?`<span class="sx-pass">합격 기준 평균 ${IV_PASS}점</span>`:''}</div><button class="btn pri" type="button" data-act="ivscsave">저장</button>${inline?'':'<button class="btn" type="button" data-act="ivscx">닫기</button>'}</div>
    ${others}
    ${D.mode==='manual'?`<div class="ivgrid"><label class="f">면접일<input type="date" data-ivsc="date" value="${esc(D.date||'')}"></label><label class="f">면접 기관${S.adminOrg?`<input value="${esc(D.org)}" disabled>`:`<select data-ivsc="org">${activeOrgs().map(o=>`<option ${o===D.org?'selected':''}>${esc(o)}</option>`).join('')}</select>`}</label><label class="f">심사위원<input data-ivsc="judge" value="${esc(D.judge||'')}"></label><label class="f">직위<input data-ivsc="pos" value="${esc(D.pos||'')}" placeholder="예: 연구교수"></label>${ivForms().length>1?`<label class="f">심사표 양식<select data-ivsc="fid">${ivForms().map(f=>`<option value="${esc(f.id)}" ${f.id===F.id?'selected':''}>${esc(f.name)}</option>`).join('')}</select></label>`:''}</div>`:''}
    <div class="sx-tools">${left?`<button type="button" class="lnk" data-act="ivsctodo">아직 안 고른 문항으로 (${left}개)</button>`:'<span class="small lv-ok">모든 문항을 골랐습니다</span>'}${IT.some(x=>(x.qs||[]).length)?`<label class="sx-sw"><input type="checkbox" data-ivqall="1" ${qa?'checked':''}> 질문 예시 모두 펼치기</label>`:''}</div>
@@ -13910,12 +13913,13 @@ function jgCvPane(a){ const c=JG.cvs[a.id], meta=`${a.tid?'기존 강사':'신�
     :c.err?`<div class="jgs-empty" role="alert">이력서를 불러오지 못했습니다 · ${esc(c.err)} <button class="btn sm" type="button" data-act="jgcvre" data-v="${esc(a.id)}">다시 불러오기</button></div>`
     :ivqCvHtml({name:a.name,phone:c.phone||'',email:c.email||'',at:c.at||'',cv:c.cv},true,c.photo||'',c.sign||'');   /* 11.448: 연락처 · 이메일 · 상세 주소 · 사진 · 서명까지 모두(사전 서류 충실도 심사용, 서버 2026.12.18-1부터 보냄) */
   return `<section class="jgs-pane jgs-cv" aria-labelledby="jgs-cvt"><div class="jgs-ph"><div><h2 id="jgs-cvt">${esc(a.name)} 이력서</h2><span class="small muted">${meta}</span></div><nav class="jgs-jump" aria-label="이력서 바로 가기"></nav></div><div class="jgs-body" id="jgs-cvb" tabindex="0">${body}</div></section>`; }
-function jgMain(){ const s=jgSess(), d=JG.data||{}, r=d.round||{}, D=jgDays(), dd=S.ui.ivJD, L=jgList(), a=S.ui.ivSc&&ivFind(S.ui.ivSc.aid), mine=L.filter(x=>(x.scores||{})[s.name]).length, st=x=>({sent:'응답 대기',noshow:'불참'})[x.status]||'', tab=S.ui.jgTab||'sheet';
+function jgMain(){ const s=jgSess(), d=JG.data||{}, r=d.round||{}, D=jgDays(), dd=S.ui.ivJD, L=jgList(), a=S.ui.ivSc&&ivFind(S.ui.ivSc.aid), mine=L.filter(x=>(x.scores||{})[s.name]).length, st=x=>({sent:'참석 회신 대기',noshow:'불참'})[x.status]||'', tab=S.ui.jgTab||'sheet';
   if(a&&a.hasCv&&!JG.cvs[a.id]) setTimeout(()=>jgCvLoad(a.id),0);
   return `<header class="jg-top"><span class="jg-brand">${esc(orgShort(r.org||MY_ORG))} 앵커늘봄</span><span class="jg-rd">${esc(r.title||'')} · 강사 면접 평가</span>
    <div class="jg-me"><span>심사위원 <b>${esc(s.name)}</b>${s.pos?` · ${esc(s.pos)}`:''}</span><button class="btn sm" type="button" data-act="jgre" ${JG.busy?'disabled':''}>${JG.busy?'불러오는 중…':'새로 고침'}</button><button class="btn sm" type="button" data-act="jgout">나가기</button></div></header>
   <div class="jgs-bar"><h1 class="sr-only">강사 면접 평가</h1>${D.length>1?`<div class="jgs-days">${D.map(x=>`<button class="ivdc ${x===dd?'on':''}" type="button" data-act="jgd" data-v="${esc(x)}" aria-pressed="${x===dd}"><b>${esc(ivDayLab(x).replace(/\(.\)/,''))}</b><i>${DOWS[dowOf(x)]}${x===grToday()?' · 오늘':''}</i></button>`).join('')}</div>`:''}
    <span class="jgs-cnt"><b>${esc(dd?ivDayLab(dd):'')}</b> 면접자 ${L.length}명 · 내 입력 <b>${mine}</b>/${L.length}</span>
+   <span class="jg-pass" title="심사위원 점수의 평균으로 합격 여부를 판정합니다">합격 기준 <b>심사위원 평균 ${IV_PASS}점 이상</b></span>
    ${L.length?`<div class="jgs-list" aria-label="면접자">${L.map(x=>{ const m=(x.scores||{})[s.name], on=!!(a&&x.id===a.id); return `<button class="jgs-p ${on?'on':''}" type="button" data-act="jga" data-v="${esc(x.id)}" aria-current="${on}"><span class="t">${esc(x.slot.slice(11))}</span><b>${esc(x.name)}</b>${st(x)?`<span class="small muted">${st(x)}</span>`:''}<span class="ivp ${m?'ok':'g'}">${m?esc(String(m.total))+'점':'미입력'}</span></button>`; }).join('')}</div>`:''}</div>
   ${!L.length?'<div class="jg-wrap"><div class="panel muted">이 날 평가할 면접자가 없습니다. 면접자가 일정 확인을 마치면 여기 나옵니다.</div></div>'
    :a?`<div class="jgs-seg" role="group" aria-label="보기"><button type="button" data-act="jgtab" data-v="cv" aria-pressed="${tab==='cv'}">이력서</button><button type="button" data-act="jgtab" data-v="sheet" aria-pressed="${tab==='sheet'}">심사표</button></div>
@@ -16364,7 +16368,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.460';
+const APP_VER = '11.461';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
