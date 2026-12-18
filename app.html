@@ -4186,7 +4186,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.448';
+const LIB_VER = '11.449';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -9941,8 +9941,11 @@ const RQ = {busy:null, prev:'', img:{}, more:30};
 const RQ_KIND = [['bug','오류 · 고장'],['imp','불편 · 개선'],['new','새 기능'],['txt','문구 · 표시']];
 const RQ_PRI = [['block','업무가 막힘'],['hard','불편함'],['nice','있으면 좋음']];
 const RQ_ST = {new:'접수',ing:'검토 중',plan:'반영 예정',done:'반영 완료',hold:'보류'};
-const rqMenus = () => (ROUTES.admin||[]).filter(x=>x[0]!=='inq').map(x=>[x[0],String(x[1]).replace(/^\d+\s*/,'')]).concat([['inq','문의 · 요청'],['etc','기타 · 전체']]);
-const rqMenuL = k => (rqMenus().find(x=>x[0]===k)||['','기타'])[1];
+/* 화면 고르기(11.449): 메뉴 이름에 번호 · 태그가 섞여 있어(<span class="tno">) 글자만 꺼냄. 왼쪽 메뉴 묶음 순서, 없어진 메뉴(MENU_GONE)는 고르기에서 뺌.
+   예전 요청에 남은 메뉴 키(접속 승인 등)는 이름만 그대로 보여 줌 */
+const rqRouteL = k => String(((ROUTES.admin||[]).find(x=>x[0]===k)||[])[1]||'').replace(/<[^>]+>/g,'').replace(/^\d+\s*/,'').trim();
+const rqMenus = () => NAV_GROUPS.flatMap(g=>g[1]).filter(k=>k!=='inq'&&!MENU_GONE.includes(k)).map(k=>[k,rqRouteL(k)||k]).concat([['inq','문의 · 요청'],['etc','기타 · 전체']]);
+const rqMenuL = k => (rqMenus().find(x=>x[0]===k)||[])[1] || rqRouteL(k) || '기타';
 const rqLab = (L,k) => (L.find(x=>x[0]===k)||['',''])[1];
 const rqMaster = () => S.rqMe ? !!S.rqMe.master : S.isMaster!==false&&!S.adminOrg;
 const rqMine = q => !!(S.rqMe&&q.byId&&q.byId===S.rqMe.id);
@@ -16268,7 +16271,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.448';
+const APP_VER = '11.449';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;

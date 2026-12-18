@@ -8,8 +8,11 @@ const RQ = {busy:null, prev:'', img:{}, more:30};
 const RQ_KIND = [['bug','오류 · 고장'],['imp','불편 · 개선'],['new','새 기능'],['txt','문구 · 표시']];
 const RQ_PRI = [['block','업무가 막힘'],['hard','불편함'],['nice','있으면 좋음']];
 const RQ_ST = {new:'접수',ing:'검토 중',plan:'반영 예정',done:'반영 완료',hold:'보류'};
-const rqMenus = () => (ROUTES.admin||[]).filter(x=>x[0]!=='inq').map(x=>[x[0],String(x[1]).replace(/^\d+\s*/,'')]).concat([['inq','문의 · 요청'],['etc','기타 · 전체']]);
-const rqMenuL = k => (rqMenus().find(x=>x[0]===k)||['','기타'])[1];
+/* 화면 고르기(11.449): 메뉴 이름에 번호 · 태그가 섞여 있어(<span class="tno">) 글자만 꺼냄. 왼쪽 메뉴 묶음 순서, 없어진 메뉴(MENU_GONE)는 고르기에서 뺌.
+   예전 요청에 남은 메뉴 키(접속 승인 등)는 이름만 그대로 보여 줌 */
+const rqRouteL = k => String(((ROUTES.admin||[]).find(x=>x[0]===k)||[])[1]||'').replace(/<[^>]+>/g,'').replace(/^\d+\s*/,'').trim();
+const rqMenus = () => NAV_GROUPS.flatMap(g=>g[1]).filter(k=>k!=='inq'&&!MENU_GONE.includes(k)).map(k=>[k,rqRouteL(k)||k]).concat([['inq','문의 · 요청'],['etc','기타 · 전체']]);
+const rqMenuL = k => (rqMenus().find(x=>x[0]===k)||[])[1] || rqRouteL(k) || '기타';
 const rqLab = (L,k) => (L.find(x=>x[0]===k)||['',''])[1];
 const rqMaster = () => S.rqMe ? !!S.rqMe.master : S.isMaster!==false&&!S.adminOrg;
 const rqMine = q => !!(S.rqMe&&q.byId&&q.byId===S.rqMe.id);
