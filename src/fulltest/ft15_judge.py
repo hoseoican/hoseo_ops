@@ -24,7 +24,7 @@ async def main():
           L.filter(a=>a.kind==='app'&&a.slot&&a.mode!=='local').slice(0,3).forEach(a=>{ a.status='ok'; a.slot=d+' '+['10:00','10:15','10:30'][i++]; });
           const a0=L.find(a=>a.kind==='app'&&a.status==='ok'); a0.scores={'관리자 심사':{by:'관리자 심사',items:[10],total:10,at:'x'}}; window.__SRV.__set(L); }""")
         adm = await admin_page(ctx, log); await adm.wait_for_timeout(600)
-        await adm.evaluate("()=>{ S.ui.ivTab='judge'; render(); }"); await adm.wait_for_timeout(400)
+        await adm.evaluate("()=>{ S.ui.ivTab='judge'; S.ui.ivJdSub='link'; render(); }"); await adm.wait_for_timeout(400)   # 11.447: 평가 · 결과 › 심사위원 링크
         await adm.click('[data-act=jlmake]'); await adm.wait_for_timeout(800)
         r = await adm.evaluate("()=>{ const r=window.__SRV.__get().find(o=>o.kind==='round'); return r.jl||null; }")
         check('관리자: 링크 만들기 → 서버 회차에 링크 · 6자리 코드', r and len(r.get('code', '')) == 6 and len(r.get('t', '')) >= 8, r and r.get('code'))
@@ -74,7 +74,9 @@ async def main():
         check('다시 열면 바로 평가 화면', '면접자 3명' in await jg.inner_text('#app'))
         # 관리자 화면에 그 점수
         await adm.evaluate("()=>ivLoad(true)"); await adm.wait_for_timeout(600); await adm.evaluate("()=>render()"); await adm.wait_for_timeout(300)
+        await adm.evaluate("()=>{ S.ui.ivJdSub='res'; render(); }"); await adm.wait_for_timeout(300)
         check('관리자: 링크로 평가한 심사위원 표시', '김심사' in await adm.inner_text('.rs'))
+        await adm.evaluate("()=>{ S.ui.ivJdSub='link'; render(); }"); await adm.wait_for_timeout(300)
         # 코드 바꾸면 기존 심사위원 막힘
         await adm.click('[data-act=jlcode]'); await adm.wait_for_timeout(800)
         await jg.click('[data-act=jgre]'); await jg.wait_for_timeout(900)
