@@ -91,7 +91,7 @@ function jgCvPane(a){ const c=JG.cvs[a.id], meta=`${a.tid?'기존 강사':'신�
   const body=!a.hasCv?'<div class="jgs-empty">이력서가 아직 없습니다.</div>'
     :!c||c.busy?'<div class="jgs-empty" role="status"><span class="spin" aria-hidden="true"></span> 이력서를 불러오는 중…</div>'
     :c.err?`<div class="jgs-empty" role="alert">이력서를 불러오지 못했습니다 · ${esc(c.err)} <button class="btn sm" type="button" data-act="jgcvre" data-v="${esc(a.id)}">다시 불러오기</button></div>`
-    :ivqCvHtml({name:a.name,phone:'',email:'',cv:c.cv},true,'','');   /* 11.446: 이력서 소제목은 h3(class ivqcv-h) */
+    :ivqCvHtml({name:a.name,phone:c.phone||'',email:c.email||'',at:c.at||'',cv:c.cv},true,c.photo||'',c.sign||'');   /* 11.448: 연락처 · 이메일 · 상세 주소 · 사진 · 서명까지 모두(사전 서류 충실도 심사용, 서버 2026.12.18-1부터 보냄) */
   return `<section class="jgs-pane jgs-cv" aria-labelledby="jgs-cvt"><div class="jgs-ph"><div><h2 id="jgs-cvt">${esc(a.name)} 이력서</h2><span class="small muted">${meta}</span></div><nav class="jgs-jump" aria-label="이력서 바로 가기"></nav></div><div class="jgs-body" id="jgs-cvb" tabindex="0">${body}</div></section>`; }
 function jgMain(){ const s=jgSess(), d=JG.data||{}, r=d.round||{}, D=jgDays(), dd=S.ui.ivJD, L=jgList(), a=S.ui.ivSc&&ivFind(S.ui.ivSc.aid), mine=L.filter(x=>(x.scores||{})[s.name]).length, st=x=>({sent:'응답 대기',noshow:'불참'})[x.status]||'', tab=S.ui.jgTab||'sheet';
   if(a&&a.hasCv&&!JG.cvs[a.id]) setTimeout(()=>jgCvLoad(a.id),0);
