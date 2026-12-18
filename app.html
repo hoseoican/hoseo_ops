@@ -1028,6 +1028,7 @@ button.isq{border:0;background:none;font:inherit;padding:0;cursor:pointer}button
 .iprof .iprof-in{position:sticky;left:12px;width:calc(100cqw - 26px);max-width:calc(100cqw - 26px);box-sizing:border-box}
 .iprof .iprof-in .tw{max-width:100%;overflow-x:auto}
 .iprof .iprof-in input[type=date]{min-width:0}
+.iprof .iprof-in .seg2{max-width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}.iprof .iprof-in .seg2 button{white-space:nowrap;flex:none}   /* 11.458 좁은 화면: 탭 줄 한 줄 · 옆으로 넘김 */
 .tcmp th.best{background:#e8f3ec}.tcmp table th[scope=row]{color:var(--fg);font-weight:700;white-space:nowrap}.tcmp tr.best>*{background:color-mix(in srgb,#e8f3ec 70%,var(--surface))}.tcmp td{vertical-align:middle}.tcmp .cmpt{table-layout:auto;width:100%}.tcmp .cmpt th,.tcmp .cmpt td{padding:8px 10px;font-size:13px;white-space:nowrap;width:auto;min-width:0}
 .cmpk input{vertical-align:middle}
 @media (prefers-color-scheme:dark){.tg-S{background:#163a24;color:#9fdcb3;border-color:#2b5a3b}.tg-A{background:#16294a;color:#a9c4ef;border-color:#2c4775}.tg-B{background:#2e2c1e;color:#d8d2a8;border-color:#4a4630}.tg-C{background:#3d2a12;color:#f0c58e;border-color:#5e431f}.tg-D{background:#431a1b;color:#f2b0b2;border-color:#6a2c2e}.tcmp th.best{background:#163a24}}
@@ -4228,7 +4229,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.457';
+const LIB_VER = '11.458';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -6556,8 +6557,9 @@ function scoreCard(t,s,Z){ const G=Object.entries(Z.grade).sort((a,b)=>b[1]-a[1]
     ${low.length?`<div class="sc-low"><span>점수가 낮은 항목</span>${low.map(x=>`<em>${x}</em>`).join('')}</div>`:''}
    </div><ul class="sc-list">${I.map(li).join('')}</ul></div>`; }
 function instProfRow(t){ const s=tScoreOf(t), Z=tsSet(), u=S.ui, tab=u.iProfTab||'sum';
-  const tabs=[['sum','점수 내역'],['train',`연수 이력 ${(t.trainings||[]).length}`],['issue',`민원 ${tIssues(t).length}`],['eval',`운영 평가 ${(t.evals||[]).length}`],['place',`배치 실적 ${tPlaceN(t)}`],['iv',`면접 ${(t.ivScores||[]).length}`]];
-  const body=tab==='sum'?scoreCard(t,s,Z)
+  const tabs=[['sum','점수 내역'],['cv','이력서'],['train',`연수 이력 ${(t.trainings||[]).length}`],['issue',`민원 ${tIssues(t).length}`],['eval',`운영 평가 ${(t.evals||[]).length}`],['place',`배치 실적 ${tPlaceN(t)}`],['iv',`면접 ${(t.ivScores||[]).length}`]];
+  /* 11.458 이력서: 세 사업이 같이 쓰는 강사 명단에서 배치 전에도 이력서를 봄(강사 기록의 이력서 → 없으면 강사서류 학력 · 경력) */
+  const body=tab==='cv'?ivInstCvBox(t):tab==='sum'?scoreCard(t,s,Z)
    :tab==='iv'?`<div class="tw"><table class="noenh"><thead><tr><th>면접일</th><th>기관</th><th>심사위원</th><th>합계</th><th>의견</th><th>입력</th><th></th></tr></thead><tbody>${(t.ivScores||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(x=>`<tr><td class="mono">${esc(x.date||'')}</td><td>${esc(orgShort(x.org||''))}</td><td>${esc(ivJLab(x))}</td><td class="mono" title="${esc((x.items||[]).join(' · '))}"><b>${esc(x.total)}</b></td><td class="small">${esc(x.memo||'')}</td><td class="small muted">${({iv:'면접 심사표',import:'엑셀 등록',manual:'직접 입력'})[x.src]||''} ${esc(x.by||'')}</td><td>${!S.adminOrg||x.org===S.adminOrg?`<button class="btn sm" data-act="ivsdel" data-t="${t.id}" data-v="${esc(x.id)}">삭제</button>`:''}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">면접 점수가 없습니다</td></tr>'}</tbody></table></div><div class="row"><button class="btn sm" data-act="ivsman" data-t="${t.id}">면접 점수 입력</button></div>`
    :tab==='train'?`${t.trainSum?`<div class="small muted">연수 사이트 누적(이전 연도 포함, 참고용): 전체 ${t.trainSum.hours}시간 · ${t.trainSum.count}회 참여 · 최근 ${esc(t.trainSum.last||'')} <span>(${esc(t.trainSum.file||'')})</span></div>`:''}<div class="tw"><table><thead><tr><th>이수일</th><th>연수명</th><th>과정</th><th>차시</th><th>인정</th><th></th></tr></thead><tbody>${(t.trainings||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(x=>{ const C=Z.train, ok=trainCourseOk(x,C)&&(!C.from||x.date>=C.from)&&(!C.to||x.date<=C.to); return `<tr><td class="mono">${esc(x.date||'')}</td><td>${esc(x.name||'')}</td><td>${esc(x.course||'')}</td><td class="mono">${esc(x.hours)}</td><td>${ok?'<span class="lv-ok">인정</span>':'<span class="muted">기간·과정 외</span>'}</td><td><button class="btn sm" data-act="trdel" data-t="${t.id}" data-v="${x.id}">삭제</button></td></tr>`; }).join('')||'<tr><td colspan="6" class="muted">연수 이력이 없습니다</td></tr>'}</tbody></table></div>
      <div class="row" style="gap:6px;flex-wrap:wrap"><input type="date" id="tr-date" aria-label="이수일"><input id="tr-name" placeholder="연수명" style="flex:1;min-width:160px"><select id="tr-course"><option>공통</option><option>선택</option><option>기타</option></select><input id="tr-hours" type="number" min="0" step="0.5" placeholder="차시" style="width:80px"><button class="btn sm pri" data-act="tradd" data-t="${t.id}">연수 추가</button></div>`
@@ -16357,7 +16359,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.457';
+const APP_VER = '11.458';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
