@@ -296,7 +296,7 @@ function tLoginRead(){ const v=id=>((document.getElementById(id)||{}).value||'')
   if(!name||digits(phone).length<9) return {err:'이름과 연락처를 입력해 주세요'};
   if(!/^\d{6,12}$/.test(pin)) return {err:'비밀번호는 숫자 6~12자리로 입력해 주세요'};
   return {name,phone,pin}; }
-function tGuard(){ if(S.ui.tDenied) return teacherDenied(); if(S.ui.tSignup&&tRoleA()&&!S.ui.tAuth) return asstSignupForm(); const t=S.instructors.find(x=>x.id===S.ui.tAuth); if(!t) return teacherGate(); S.ui.teacher=t.id;
+function tGuard(){ if(S.ui.tDenied) return teacherDenied(); if(S.ui.tSignup&&tRoleA()&&!S.ui.tAuth) return asstSignupForm(); const t=S.instructors.find(x=>x.id===S.ui.tAuth); if(!t&&S.ui.tBoot) return `<div class="panel tboot" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span> 불러오는 중…</div>`; if(!t) return teacherGate(); S.ui.teacher=t.id;
   const nd=tNeed(t); if(nd.manual||nd.email||nd.fields||nd.kind||nd.years||nd.car) return teacherInfoForm(t,nd); return ''; }
 /* 사전 등록 명단에 이메일·분야가 빠진 강사: 처음 한 번 채우면 강사 명단(DB)에 바로 저장 */
 function teacherInfoForm(t,nd){

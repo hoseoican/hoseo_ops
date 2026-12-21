@@ -37,7 +37,6 @@ const ADM_INIT_PW = '12301230';
 /* 문의 안내의 사업 소개 기본값 (운영 화면 「운영 담당자」에서 사업마다 고칠 수 있음: ops.bizDesc · bizSolo · bizHost) */
 const BIZ_INTRO = {anchor:{desc:'충남 1권역(천안·아산) 초등방과후 프로그램 운영 사업',solo:'',host:'충청남도청 앵커센터'},vac:{desc:'충남의 방학 전용 프로그램 운영 사업',solo:'호서대 단독',host:'한국과학창의재단'},rural:{desc:'충남·충북·대전·세종 소외지역 중심 방과후 프로그램 운영 사업',solo:'호서대 단독',host:'한국과학창의재단'}};
 const bizIntro = (k,o) => { const d=BIZ_INTRO[k]||{}, v=(x,y)=>String(x==null?'':x).trim()||y||''; o=o||{}; return {desc:v(o.bizDesc,d.desc),solo:v(o.bizSolo,d.solo),host:v(o.bizHost,d.host)}; };
-const bizIntroHtml = (k,o) => { const b=bizIntro(k,o); if(!b.desc&&!b.solo&&!b.host) return ''; return `<div class="hb-desc">${b.desc?`<span>${esc(b.desc)}</span>`:''}${b.solo?`<span class="hb-pl">${esc(b.solo)}</span>`:''}${b.host?`<span class="hb-pl">주관 ${esc(b.host)}</span>`:''}</div>`; };
 const BIZ_DEF = [{k:'anchor',name:'앵커늘봄',center:'앵커늘봄총괄센터',title:'충남 1권역 앵커늘봄'},{k:'vac',name:'초등방과후(방학집중형)',center:'AI·SW교육센터',title:'초등방과후(방학집중형)'},{k:'rural',name:'초등방과후(소외지역형)',center:'AI·SW교육센터',title:'초등방과후(소외지역형)',sm:'sem'}];
 const bizListC = () => { const L=(S&&S.bizList&&S.bizList.length)?S.bizList:BIZ_DEF; return L.concat(BIZ_DEF.filter(d=>!L.some(b=>b.k===d.k))).map(b=>({...(BIZ_DEF.find(d=>d.k===b.k)||{}),...b})); };
 /* 시기 방식: all = 1학기·여름방학·2학기·겨울방학(앵커늘봄) / vac = 방학(+학기 함께, 방학집중형) / sem = 1학기·2학기만(소외지역형) */
@@ -318,26 +317,28 @@ const hubArea = h => { const sd=String((h&&h.sido)||''), sg=String((h&&h.sigungu
 /* 사업별 운영 담당자 연락처(강사 화면) — 서버 bizInfo[].ops */
 const bizContactTable = () => { const L=(S.bizInfo||[]).filter(b=>b.ops&&(b.ops.name||b.ops.phone)); if(!L.length) return '';
   return `<table class="orgct"><tbody>${L.map(b=>`<tr><th scope="row">${esc(b.name)}${b.center?` <span class="muted">(${esc(bizCtr(b.center))})</span>`:''}</th><td>${esc(b.ops.name||'')}</td><td class="mono">${esc(b.ops.phone||'')}</td><td>${b.ops.chat?`<a href="${esc(b.ops.chat)}" target="_blank" rel="noopener">오픈채팅</a>`:''}</td></tr>`).join('')}</tbody></table>`; };
-/* 문의 안내: 사업별로 묶음. 앵커늘봄 = 총괄센터 담당자 + 매칭·수업은 학급 운영 대학(호서대·상명대·유원대·단국대·연암대), 그 밖의 사업 = 그 사업 담당자 */
-const tHelpOps = o => o&&(o.name||o.phone)?`<b>${esc(o.name||'')}</b>${o.pos?` ${esc(o.pos)}`:''}${o.phone?` · <span class="mono">${esc(o.phone)}</span>`:''}${o.chat?` · <a href="${esc(o.chat)}" target="_blank" rel="noopener">오픈채팅</a>`:''}`:'<span class="muted">담당자 정보 준비 중</span>';
-/* 로그인한 강사의 앵커늘봄 수업(배정 · 신청)을 운영하는 대학: 문의 안내에 이 대학들만 */
-const tHelpOrgs = () => { const id=S.ui.tAuth; if(!id) return []; return [...new Set(S.rows.filter(r=>rowBiz(r)==='anchor'&&r.status!=='cancel'&&(r.inst===id||r.asst===id||(r.apps||[]).some(a=>a.tid===id)||(r.aApps||[]).some(a=>a.tid===id))).map(orgOfRow))].filter(o=>ORG_CONTACTS[o]); };
+/* 문의 안내(11.480): 강사 포털 · 강사 로그인 · 기관 담당자 화면 공통.
+   사업 머리(이름 · 센터 | 설명 · 주관 · 단독 칩) → 문의처(앵커늘봄은 운영 대학별 담당자, 그 밖의 사업은 사업 담당자). 넓으면 앵커늘봄 왼쪽 · 그 밖 오른쪽
+   inst: 기관 담당자 화면 = 이 기관 수업의 사업(과 운영 대학)만 · orgs: 그 기관 수업을 맡은 대학 */
 const tHelp = (compact,inst,orgs) => { if(!(S.bizInfo||[]).length&&!S._bizAsk&&typeof google!=='undefined'&&google.script&&google.script.run){ S._bizAsk=1; google.script.run.withSuccessHandler(L=>{ if(L&&L.length){ S.bizInfo=L; render(); } }).withFailureHandler(()=>{}).bizContacts(); }
-  if(!(S.bizInfo||[]).length&&S.ui.role==='teacher') return `<div class="helpbox small${compact?' compact':''}"><b>문의 안내</b><span class="muted">담당자 정보를 불러오는 중입니다…</span></div>`;
-  const L=(S.bizInfo||[]).length?S.bizInfo:[{k:curBiz(),name:bizOf(curBiz()).name||'앵커늘봄',center:bizOf(curBiz()).center||'',ops:S.ops}], cur=(S.ui.role==='teacher'||inst)?curBiz():'';
-  let sorted=L.slice().sort((a,b)=>(b.k===cur)-(a.k===cur));
-  /* 학교·기관 담당자 화면: 이 기관 수업을 관리하는 사업(과 운영 대학)만 */
-  if(inst){ const only=sorted.filter(b=>b.k===curBiz()); if(only.length) sorted=only; }
-  /* 사업 공지 주소(?b=사업)로 들어온 강사 로그인 화면: 그 사업 문의처만 */
-  if(S.ui.role==='teacher'&&!S.ui.tAuth&&cur!=='anchor'){ const only=sorted.filter(b=>b.k===cur); if(only.length) sorted=only; }
-  const og=inst&&orgs&&orgs.filter(o=>ORG_CONTACTS[o]).length?orgs.filter(o=>ORG_CONTACTS[o]):null;
-  return `<div class="helpbox small${compact?' compact':''}"><b>문의 안내</b>
-  <span class="muted">${inst?'이 기관 수업을 관리하는 담당자입니다. 아래 담당자에게 문의해 주세요.':'사업마다 문의처가 다릅니다. 내 수업이 속한 사업의 담당자에게 문의해 주세요. 수업이 어느 사업인지는 수업 신청 화면의 사업 표시에서 확인할 수 있습니다.'}</span>
-  <div class="hb-grid">${sorted.map((b,i)=>`<section class="hb-card hb-c${bzIdx(b.k)}"><div class="hb-head"><span class="hb-tag">사업</span><b>${esc(b.name)}</b><span class="hb-ctr">${esc(bizCtr(b.center))}</span></div>${bizIntroHtml(b.k,b.ops)}<div class="hb-body">
-    ${b.k==='anchor'&&inst&&og&&!og.includes('호서대학교')?`<div class="hb-row"><span class="hb-l">문의처</span><span><b>이 기관 수업을 맡은 운영 대학 담당자</b> <span class="muted">(프로그램·수업 정보, 강사 배치, 수업 운영, 화면 이용)</span></span></div>${orgContactTable(og)}`
-    :b.k==='anchor'?`<div class="hb-row"><span class="hb-l">문의처</span><span><b>해당 수업의 운영 대학 담당자</b> <span class="muted">${inst?'(프로그램·학급 정보, 강사 배치, 수업 운영)':'(프로그램·학급 정보, 강사 선발·등록, 배치, 수업 운영 · 강사 선발·등록은 면접을 본 대학)'}</span></span></div>
-     ${(()=>{ const my=!inst&&S.ui.role==='teacher'&&S.ui.tAuth?tHelpOrgs():[]; return og?orgContactTable(og):my.length?orgContactTable(my):''; })()||(compact?`<details class="orgct-d"><summary>운영 대학별 문의처 (호서대 · 상명대 · 유원대 · 단국대 · 연암대)</summary>${orgContactTable()}</details>`:orgContactTable())}`
-    :`<div class="hb-row"><span class="hb-l">사업 관련 문의</span><span>${tHelpOps(b.ops)} <span class="muted">(${esc(b.name)} 운영·매칭·수업)</span></span></div>`}</div></section>`).join('')}</div></div>`; };
+  if(!(S.bizInfo||[]).length&&S.ui.role==='teacher') return `<section class="hp"><div class="hp-hd"><h2>문의 안내</h2><p>담당자 정보를 불러오는 중입니다…</p></div></section>`;
+  const L0=(S.bizInfo||[]).length?S.bizInfo:[{k:curBiz(),name:bizOf(curBiz()).name||'앵커늘봄',center:bizOf(curBiz()).center||'',ops:S.ops}], cur=(S.ui.role==='teacher'||inst)?curBiz():'';
+  let L=L0.slice();
+  if(inst){ const only=L.filter(b=>b.k===curBiz()); if(only.length) L=only; }   /* 기관 담당자: 이 기관 수업을 관리하는 사업만 */
+  if(S.ui.role==='teacher'&&!S.ui.tAuth&&cur&&cur!=='anchor'){ const only=L.filter(b=>b.k===cur); if(only.length) L=only; }   /* 사업 공지 주소(?b=사업)로 들어온 로그인 화면: 그 사업만 */
+  const og=inst&&orgs&&orgs.filter(o=>ORG_CONTACTS[o]).length?orgs.filter(o=>ORG_CONTACTS[o]):null, many=L.length>1;
+  const ln=(u,pp,ph,chat)=>`<li><span class="hpu">${esc(u)}</span><span class="hpp">${pp||'<span class="muted">대표</span> '}${ph?`<em>${esc(ph)}</em>`:''}</span>${chat?`<a href="${esc(chat)}" target="_blank" rel="noopener">오픈채팅</a>`:'<span></span>'}</li>`;
+  const who=a=>`<b>${esc(a.name||'')}</b>${a.pos?`<i>${esc(a.pos)}</i>`:''}`;
+  const card=b=>{ const I=bizIntro(b.k,b.ops), anc=b.k==='anchor', ctr=bizCtr(b.center||bizOf(b.k).center);
+    const rows=anc?Object.entries(ORG_CONTACTS).filter(([o])=>!og||og.includes(o)).map(([o,c])=>{ const P=orgPeople(o); return P.length?P.map(a=>ln(orgShort(o),who(a),a.phone,c.chat)).join(''):ln(orgShort(o),'',c.phone,c.chat); }).join('')
+      :b.ops&&(b.ops.name||b.ops.phone)?ln(orgShort(MY_ORG),b.ops.name?who(b.ops):'',b.ops.phone,b.ops.chat):'<li><span class="muted">담당자 정보 준비 중</span></li>';
+    const pl=[I.solo,I.host?'주관 '+I.host:''].filter(Boolean).map(x=>`<span class="hpc-pl">${esc(x)}</span>`).join(' ');
+    return `<section class="hpc ${bzCls(b.k)}" aria-labelledby="hpc-${esc(b.k)}"><div class="hpc-h"><div class="hpc-n"><b id="hpc-${esc(b.k)}">${esc(bzShort(b.name))}</b>${ctr?`<span class="hpc-c">${esc(ctr)}</span>`:''}</div>${I.desc||pl?`<p class="hpc-d">${I.desc?esc(I.desc)+' ':''}${pl}</p>`:''}</div>
+     <div class="hpc-b"><p class="hpc-l">문의처${anc?`<span>${inst?(og&&!og.includes(MY_ORG)?'이 기관 수업을 맡은 운영 대학 담당자':'이 기관 수업을 운영하는 대학 담당자'):'수업을 운영하는 대학 담당자 · 강사 선발 · 등록은 면접을 본 대학'}</span>`:''}</p><ul class="hpl">${rows}</ul></div></section>`; };
+  const A=L.find(b=>b.k==='anchor'), O=L.filter(b=>b!==A);
+  const lead=inst?'이 기관 수업을 관리하는 담당자입니다. 아래 담당자에게 문의해 주시기 바랍니다.':many?'사업마다 문의처가 다릅니다. 수업이 속한 사업은 수업 신청의 사업 탭이나 내 수업의 사업 표시에서 확인하실 수 있습니다.':'수업을 운영하는 대학 담당자에게 문의해 주시기 바랍니다.';
+  return `<section class="hp${compact?' compact':''}" aria-labelledby="hp-h"><div class="hp-hd"><h2 id="hp-h">문의 안내</h2><p>${lead}</p></div>
+   <div class="hp-g${A&&O.length?'':' one'}">${A?card(A):''}${O.length?`<div class="hp-r">${O.map(card).join('')}</div>`:''}</div></section>`; };
 /* 강사 화면의 학교 연락 칸: 학교가 강사 제공에 동의하면 학교 담당자, 아니면 호서대 운영 담당자 */
 function teacherContact(r){
   const c=S.contacts[r.school]||{};

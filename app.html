@@ -468,7 +468,6 @@ tr.tj.inbun td:first-child{box-shadow:inset 4px 0 0 var(--prop-fg)}
 tr.iedit>td{background:var(--sunk);padding:12px!important}
 .orgct{border-collapse:collapse;margin-top:6px;font-size:12.5px;width:auto}.orgct th,.orgct td{border:1px solid var(--line);padding:4px 10px;text-align:left;white-space:nowrap}.orgct th{font-weight:700;background:var(--sunk)}
 .orgct-d>summary{cursor:pointer;color:var(--accent-ink);margin-top:2px}
-.helpbox{border:1px solid var(--line);border-left:4px solid var(--info);background:var(--surface);border-radius:var(--r);padding:10px 12px;display:flex;flex-direction:column;gap:3px;color:var(--fg)}.helpbox>b{color:var(--info)}.helpbox.compact{background:var(--sunk)}
 .manbox{border-color:var(--chalk)}.manbox .conds-h{background:var(--wait-bg);color:var(--wait-fg)}
 .j2-go{white-space:nowrap}
 tr.usib td{background:color-mix(in srgb,var(--rec-bg) 35%,var(--surface))}
@@ -1031,18 +1030,6 @@ button.isq{border:0;background:none;font:inherit;padding:0;cursor:pointer}button
 .settabs button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 .settabs button:hover:not(.on){border-color:var(--accent)}
 
-.hb-grid{display:grid;gap:10px;margin-top:6px}
-.hb-card{border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden;border-left:5px solid var(--hbc)}
-.hb-c0{--hbc:#89171A}.hb-c1{--hbc:#1f6fb2}.hb-c2{--hbc:#256b42}.hb-c3{--hbc:#8a5a12}
-.hb-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:color-mix(in srgb,var(--hbc) 9%,var(--surface));border-bottom:1px solid var(--line)}
-.hb-desc{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:0 12px 8px;font-size:12.5px;line-height:1.6;background:color-mix(in srgb,var(--hbc) 9%,var(--surface));border-bottom:1px solid var(--line);margin-top:-1px}
-.hb-pl{font-size:12px;font-weight:600;color:var(--hbc);background:var(--surface);border:1px solid color-mix(in srgb,var(--hbc) 35%,transparent);border-radius:999px;padding:0 8px;white-space:nowrap}
-.hb-head:has(+.hb-desc){border-bottom:0}
-.hb-head b{font-size:14px;color:var(--hbc)}.hb-tag{font-size:12px;font-weight:700;color:#fff;background:var(--hbc);border-radius:4px;padding:1px 6px}.hb-ctr{color:var(--muted);font-size:12px}
-.hb-body{padding:8px 12px;display:flex;flex-direction:column;gap:6px}
-.hb-row{display:flex;gap:10px;align-items:baseline}.hb-l{flex:0 0 84px;font-weight:700;color:var(--muted)}
-@media (max-width:560px){.hb-row{flex-direction:column;gap:2px}.hb-l{flex:none}}
-@media (prefers-color-scheme:dark){.hb-c0{--hbc:#e58a8c}.hb-c1{--hbc:#7fb6e6}.hb-c2{--hbc:#86cfa3}.hb-c3{--hbc:#e2b56b}}
 
 .agate{display:grid;grid-template-columns:1.1fr 1fr;gap:12px}
 @media (max-width:640px){.agate{grid-template-columns:1fr}}
@@ -1393,7 +1380,6 @@ tr:first-child>td{border-top:0}
  .tlog-wrap{max-width:1040px;display:grid;grid-template-columns:420px minmax(0,1fr);gap:24px;align-items:start}
  .tlog-qd{display:none}
  .tlog-side{display:block;position:sticky;top:12px}
- .tlog-side .helpbox{margin:0}
 }
 .tlog{align-items:stretch;gap:10px;padding:26px 24px 20px;border-radius:16px}
 .tlog .logo-h{align-self:center}.tlog h2{text-align:center;margin:0 0 2px;font-size:21px}
@@ -2412,7 +2398,6 @@ details[open]>summary:not(.btn):not([style*="list-style"])::before{transform:rot
 .ops3 .ops-r2>*{min-width:0}
 .ops3 .ops-pv{margin:0}.ops3 .ops-pv,.ops3 .ops-pv *{min-width:0;overflow-wrap:anywhere}
 .ops3 .ops-pv figcaption{font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px}
-.ops3 .ops-pv .hb-card{max-width:none}
 .ops3 .ops-pvc{padding:8px 14px 12px;border-top:1px dashed var(--line);font-size:13px}
 .ops3 .nw{white-space:nowrap}
 .ops3 .oi-card.m{border:1px solid var(--line);border-radius:12px;padding:12px 14px 14px}
@@ -2893,19 +2878,19 @@ body:has(.ta-sh){overflow:hidden}
 @media (prefers-reduced-motion:reduce){.pinbox{animation:none}.pinbox-b .btn:active{transform:none}}
 
 /* 11.479 강사 포털 문의 안내: 사업 머리(색 바탕) | 문의처(흰 바탕). PC는 앵커늘봄 왼쪽 · 그 밖의 사업 오른쪽 쌓기 */
-.hp{background:var(--surface);border:1px solid var(--line);border-radius:var(--r,14px);padding:14px 16px}
+.hp{background:var(--surface);border:1px solid var(--line);border-radius:var(--r,14px);padding:14px 16px;container-type:inline-size;text-align:left}
 .hp-hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:12px}.hp-hd h2{font-size:16px;margin:0}.hp-hd p{margin:0;font-size:13px;color:var(--muted)}
-.hp-g{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px;align-items:start}.hp-g.one{grid-template-columns:minmax(0,1fr)}.hp-r{display:flex;flex-direction:column;gap:10px;min-width:0}
+.hp-g{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start}@container (min-width:760px){.hp-g:not(.one){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}.hp-r{display:flex;flex-direction:column;gap:10px;min-width:0}
 .hpc{border:1px solid color-mix(in srgb,var(--bzc) 30%,var(--line));border-radius:10px;overflow:hidden;min-width:0}
 .hpc-h{background:color-mix(in srgb,var(--bzc) 7%,var(--surface));padding:9px 12px 10px;border-bottom:1px solid color-mix(in srgb,var(--bzc) 18%,var(--line))}
 .hpc-n{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.hpc-n b{font-size:15px;color:var(--bzc)}
 .hpc-pl{font-size:11.5px;border:1px solid color-mix(in srgb,var(--bzc) 40%,transparent);color:var(--bzc);border-radius:999px;padding:0 8px;line-height:20px;background:var(--surface)}
-.hpc-d{margin:4px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
+.hpc-d{margin:4px 0 0;font-size:12.5px;color:var(--muted);line-height:1.9}.hpc-d .hpc-pl{display:inline-block;line-height:18px}.hpc-c{font-size:12.5px;color:var(--muted)}
 .hpc-b{padding:8px 12px 6px}.hpc-l{font-size:12px;font-weight:700;margin:0 0 2px;display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}.hpc-l span{font-weight:400;color:var(--muted)}
 .hpl{list-style:none;margin:0;padding:0}.hpl li{display:grid;grid-template-columns:3.6em minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:6px 0;border-top:1px solid var(--sunk);font-size:13.5px}.hpl li:first-child{border-top:0}
-.hpu{color:var(--muted);font-size:12.5px}.hpp{overflow-wrap:anywhere}.hpp i{font-style:normal;color:var(--muted);font-size:12.5px;margin:0 6px 0 3px}.hpp em{font-style:normal;font-variant-numeric:tabular-nums}.hpl a{font-size:12.5px;white-space:nowrap}
-@media (max-width:900px){.hp-g{grid-template-columns:minmax(0,1fr)}}
+.hpu{color:var(--muted);font-size:12.5px}.hpp{overflow-wrap:anywhere}.hpp i{font-style:normal;color:var(--muted);font-size:12.5px;margin:0 6px 0 3px}.hpp em{font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}.hpl a{font-size:12.5px;white-space:nowrap}
 .tmf-c .tbz-d,.th-c .tbz-d,.tmi-m .tbz-d{display:inline-block;margin-right:6px;vertical-align:1px}
+.tboot{display:flex;align-items:center;justify-content:center;gap:10px;min-height:160px;color:var(--muted);font-size:15px}
 </style>
 
 <style>
@@ -3613,7 +3598,6 @@ const ADM_INIT_PW = '12301230';
 /* 문의 안내의 사업 소개 기본값 (운영 화면 「운영 담당자」에서 사업마다 고칠 수 있음: ops.bizDesc · bizSolo · bizHost) */
 const BIZ_INTRO = {anchor:{desc:'충남 1권역(천안·아산) 초등방과후 프로그램 운영 사업',solo:'',host:'충청남도청 앵커센터'},vac:{desc:'충남의 방학 전용 프로그램 운영 사업',solo:'호서대 단독',host:'한국과학창의재단'},rural:{desc:'충남·충북·대전·세종 소외지역 중심 방과후 프로그램 운영 사업',solo:'호서대 단독',host:'한국과학창의재단'}};
 const bizIntro = (k,o) => { const d=BIZ_INTRO[k]||{}, v=(x,y)=>String(x==null?'':x).trim()||y||''; o=o||{}; return {desc:v(o.bizDesc,d.desc),solo:v(o.bizSolo,d.solo),host:v(o.bizHost,d.host)}; };
-const bizIntroHtml = (k,o) => { const b=bizIntro(k,o); if(!b.desc&&!b.solo&&!b.host) return ''; return `<div class="hb-desc">${b.desc?`<span>${esc(b.desc)}</span>`:''}${b.solo?`<span class="hb-pl">${esc(b.solo)}</span>`:''}${b.host?`<span class="hb-pl">주관 ${esc(b.host)}</span>`:''}</div>`; };
 const BIZ_DEF = [{k:'anchor',name:'앵커늘봄',center:'앵커늘봄총괄센터',title:'충남 1권역 앵커늘봄'},{k:'vac',name:'초등방과후(방학집중형)',center:'AI·SW교육센터',title:'초등방과후(방학집중형)'},{k:'rural',name:'초등방과후(소외지역형)',center:'AI·SW교육센터',title:'초등방과후(소외지역형)',sm:'sem'}];
 const bizListC = () => { const L=(S&&S.bizList&&S.bizList.length)?S.bizList:BIZ_DEF; return L.concat(BIZ_DEF.filter(d=>!L.some(b=>b.k===d.k))).map(b=>({...(BIZ_DEF.find(d=>d.k===b.k)||{}),...b})); };
 /* 시기 방식: all = 1학기·여름방학·2학기·겨울방학(앵커늘봄) / vac = 방학(+학기 함께, 방학집중형) / sem = 1학기·2학기만(소외지역형) */
@@ -3894,26 +3878,28 @@ const hubArea = h => { const sd=String((h&&h.sido)||''), sg=String((h&&h.sigungu
 /* 사업별 운영 담당자 연락처(강사 화면) — 서버 bizInfo[].ops */
 const bizContactTable = () => { const L=(S.bizInfo||[]).filter(b=>b.ops&&(b.ops.name||b.ops.phone)); if(!L.length) return '';
   return `<table class="orgct"><tbody>${L.map(b=>`<tr><th scope="row">${esc(b.name)}${b.center?` <span class="muted">(${esc(bizCtr(b.center))})</span>`:''}</th><td>${esc(b.ops.name||'')}</td><td class="mono">${esc(b.ops.phone||'')}</td><td>${b.ops.chat?`<a href="${esc(b.ops.chat)}" target="_blank" rel="noopener">오픈채팅</a>`:''}</td></tr>`).join('')}</tbody></table>`; };
-/* 문의 안내: 사업별로 묶음. 앵커늘봄 = 총괄센터 담당자 + 매칭·수업은 학급 운영 대학(호서대·상명대·유원대·단국대·연암대), 그 밖의 사업 = 그 사업 담당자 */
-const tHelpOps = o => o&&(o.name||o.phone)?`<b>${esc(o.name||'')}</b>${o.pos?` ${esc(o.pos)}`:''}${o.phone?` · <span class="mono">${esc(o.phone)}</span>`:''}${o.chat?` · <a href="${esc(o.chat)}" target="_blank" rel="noopener">오픈채팅</a>`:''}`:'<span class="muted">담당자 정보 준비 중</span>';
-/* 로그인한 강사의 앵커늘봄 수업(배정 · 신청)을 운영하는 대학: 문의 안내에 이 대학들만 */
-const tHelpOrgs = () => { const id=S.ui.tAuth; if(!id) return []; return [...new Set(S.rows.filter(r=>rowBiz(r)==='anchor'&&r.status!=='cancel'&&(r.inst===id||r.asst===id||(r.apps||[]).some(a=>a.tid===id)||(r.aApps||[]).some(a=>a.tid===id))).map(orgOfRow))].filter(o=>ORG_CONTACTS[o]); };
+/* 문의 안내(11.480): 강사 포털 · 강사 로그인 · 기관 담당자 화면 공통.
+   사업 머리(이름 · 센터 | 설명 · 주관 · 단독 칩) → 문의처(앵커늘봄은 운영 대학별 담당자, 그 밖의 사업은 사업 담당자). 넓으면 앵커늘봄 왼쪽 · 그 밖 오른쪽
+   inst: 기관 담당자 화면 = 이 기관 수업의 사업(과 운영 대학)만 · orgs: 그 기관 수업을 맡은 대학 */
 const tHelp = (compact,inst,orgs) => { if(!(S.bizInfo||[]).length&&!S._bizAsk&&typeof google!=='undefined'&&google.script&&google.script.run){ S._bizAsk=1; google.script.run.withSuccessHandler(L=>{ if(L&&L.length){ S.bizInfo=L; render(); } }).withFailureHandler(()=>{}).bizContacts(); }
-  if(!(S.bizInfo||[]).length&&S.ui.role==='teacher') return `<div class="helpbox small${compact?' compact':''}"><b>문의 안내</b><span class="muted">담당자 정보를 불러오는 중입니다…</span></div>`;
-  const L=(S.bizInfo||[]).length?S.bizInfo:[{k:curBiz(),name:bizOf(curBiz()).name||'앵커늘봄',center:bizOf(curBiz()).center||'',ops:S.ops}], cur=(S.ui.role==='teacher'||inst)?curBiz():'';
-  let sorted=L.slice().sort((a,b)=>(b.k===cur)-(a.k===cur));
-  /* 학교·기관 담당자 화면: 이 기관 수업을 관리하는 사업(과 운영 대학)만 */
-  if(inst){ const only=sorted.filter(b=>b.k===curBiz()); if(only.length) sorted=only; }
-  /* 사업 공지 주소(?b=사업)로 들어온 강사 로그인 화면: 그 사업 문의처만 */
-  if(S.ui.role==='teacher'&&!S.ui.tAuth&&cur!=='anchor'){ const only=sorted.filter(b=>b.k===cur); if(only.length) sorted=only; }
-  const og=inst&&orgs&&orgs.filter(o=>ORG_CONTACTS[o]).length?orgs.filter(o=>ORG_CONTACTS[o]):null;
-  return `<div class="helpbox small${compact?' compact':''}"><b>문의 안내</b>
-  <span class="muted">${inst?'이 기관 수업을 관리하는 담당자입니다. 아래 담당자에게 문의해 주세요.':'사업마다 문의처가 다릅니다. 내 수업이 속한 사업의 담당자에게 문의해 주세요. 수업이 어느 사업인지는 수업 신청 화면의 사업 표시에서 확인할 수 있습니다.'}</span>
-  <div class="hb-grid">${sorted.map((b,i)=>`<section class="hb-card hb-c${bzIdx(b.k)}"><div class="hb-head"><span class="hb-tag">사업</span><b>${esc(b.name)}</b><span class="hb-ctr">${esc(bizCtr(b.center))}</span></div>${bizIntroHtml(b.k,b.ops)}<div class="hb-body">
-    ${b.k==='anchor'&&inst&&og&&!og.includes('호서대학교')?`<div class="hb-row"><span class="hb-l">문의처</span><span><b>이 기관 수업을 맡은 운영 대학 담당자</b> <span class="muted">(프로그램·수업 정보, 강사 배치, 수업 운영, 화면 이용)</span></span></div>${orgContactTable(og)}`
-    :b.k==='anchor'?`<div class="hb-row"><span class="hb-l">문의처</span><span><b>해당 수업의 운영 대학 담당자</b> <span class="muted">${inst?'(프로그램·학급 정보, 강사 배치, 수업 운영)':'(프로그램·학급 정보, 강사 선발·등록, 배치, 수업 운영 · 강사 선발·등록은 면접을 본 대학)'}</span></span></div>
-     ${(()=>{ const my=!inst&&S.ui.role==='teacher'&&S.ui.tAuth?tHelpOrgs():[]; return og?orgContactTable(og):my.length?orgContactTable(my):''; })()||(compact?`<details class="orgct-d"><summary>운영 대학별 문의처 (호서대 · 상명대 · 유원대 · 단국대 · 연암대)</summary>${orgContactTable()}</details>`:orgContactTable())}`
-    :`<div class="hb-row"><span class="hb-l">사업 관련 문의</span><span>${tHelpOps(b.ops)} <span class="muted">(${esc(b.name)} 운영·매칭·수업)</span></span></div>`}</div></section>`).join('')}</div></div>`; };
+  if(!(S.bizInfo||[]).length&&S.ui.role==='teacher') return `<section class="hp"><div class="hp-hd"><h2>문의 안내</h2><p>담당자 정보를 불러오는 중입니다…</p></div></section>`;
+  const L0=(S.bizInfo||[]).length?S.bizInfo:[{k:curBiz(),name:bizOf(curBiz()).name||'앵커늘봄',center:bizOf(curBiz()).center||'',ops:S.ops}], cur=(S.ui.role==='teacher'||inst)?curBiz():'';
+  let L=L0.slice();
+  if(inst){ const only=L.filter(b=>b.k===curBiz()); if(only.length) L=only; }   /* 기관 담당자: 이 기관 수업을 관리하는 사업만 */
+  if(S.ui.role==='teacher'&&!S.ui.tAuth&&cur&&cur!=='anchor'){ const only=L.filter(b=>b.k===cur); if(only.length) L=only; }   /* 사업 공지 주소(?b=사업)로 들어온 로그인 화면: 그 사업만 */
+  const og=inst&&orgs&&orgs.filter(o=>ORG_CONTACTS[o]).length?orgs.filter(o=>ORG_CONTACTS[o]):null, many=L.length>1;
+  const ln=(u,pp,ph,chat)=>`<li><span class="hpu">${esc(u)}</span><span class="hpp">${pp||'<span class="muted">대표</span> '}${ph?`<em>${esc(ph)}</em>`:''}</span>${chat?`<a href="${esc(chat)}" target="_blank" rel="noopener">오픈채팅</a>`:'<span></span>'}</li>`;
+  const who=a=>`<b>${esc(a.name||'')}</b>${a.pos?`<i>${esc(a.pos)}</i>`:''}`;
+  const card=b=>{ const I=bizIntro(b.k,b.ops), anc=b.k==='anchor', ctr=bizCtr(b.center||bizOf(b.k).center);
+    const rows=anc?Object.entries(ORG_CONTACTS).filter(([o])=>!og||og.includes(o)).map(([o,c])=>{ const P=orgPeople(o); return P.length?P.map(a=>ln(orgShort(o),who(a),a.phone,c.chat)).join(''):ln(orgShort(o),'',c.phone,c.chat); }).join('')
+      :b.ops&&(b.ops.name||b.ops.phone)?ln(orgShort(MY_ORG),b.ops.name?who(b.ops):'',b.ops.phone,b.ops.chat):'<li><span class="muted">담당자 정보 준비 중</span></li>';
+    const pl=[I.solo,I.host?'주관 '+I.host:''].filter(Boolean).map(x=>`<span class="hpc-pl">${esc(x)}</span>`).join(' ');
+    return `<section class="hpc ${bzCls(b.k)}" aria-labelledby="hpc-${esc(b.k)}"><div class="hpc-h"><div class="hpc-n"><b id="hpc-${esc(b.k)}">${esc(bzShort(b.name))}</b>${ctr?`<span class="hpc-c">${esc(ctr)}</span>`:''}</div>${I.desc||pl?`<p class="hpc-d">${I.desc?esc(I.desc)+' ':''}${pl}</p>`:''}</div>
+     <div class="hpc-b"><p class="hpc-l">문의처${anc?`<span>${inst?(og&&!og.includes(MY_ORG)?'이 기관 수업을 맡은 운영 대학 담당자':'이 기관 수업을 운영하는 대학 담당자'):'수업을 운영하는 대학 담당자 · 강사 선발 · 등록은 면접을 본 대학'}</span>`:''}</p><ul class="hpl">${rows}</ul></div></section>`; };
+  const A=L.find(b=>b.k==='anchor'), O=L.filter(b=>b!==A);
+  const lead=inst?'이 기관 수업을 관리하는 담당자입니다. 아래 담당자에게 문의해 주시기 바랍니다.':many?'사업마다 문의처가 다릅니다. 수업이 속한 사업은 수업 신청의 사업 탭이나 내 수업의 사업 표시에서 확인하실 수 있습니다.':'수업을 운영하는 대학 담당자에게 문의해 주시기 바랍니다.';
+  return `<section class="hp${compact?' compact':''}" aria-labelledby="hp-h"><div class="hp-hd"><h2 id="hp-h">문의 안내</h2><p>${lead}</p></div>
+   <div class="hp-g${A&&O.length?'':' one'}">${A?card(A):''}${O.length?`<div class="hp-r">${O.map(card).join('')}</div>`:''}</div></section>`; };
 /* 강사 화면의 학교 연락 칸: 학교가 강사 제공에 동의하면 학교 담당자, 아니면 호서대 운영 담당자 */
 function teacherContact(r){
   const c=S.contacts[r.school]||{};
@@ -4377,7 +4363,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.479';
+const LIB_VER = '11.480';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -6542,19 +6528,7 @@ function tNtMark(ids){ if(!ids.length) return; try{ const s=tNtSeen(); ids.forEa
 /* ───────── 강사 포털 내 정보 · 서류 / 공지사항 (11.476) ─────────
    내 정보 · 서류: 머리 한 줄(이름 · 강사 유형) → [내 정보 | 서류 · 면접 · 연수] 두 칸 → 연수 이수 → 제출 서류 · 비용 안내(tDocsNotice, 접힘) → 문의 한 줄
    공지사항: 머리 한 줄(n건 · 새 공지 n) → 공지 목록(펼침, 새 공지 · 중요는 펼친 채) → 자료(매뉴얼 · 프로그램 소개) → 문의 한 줄 */
-/* 문의 안내(11.479): 사업 머리(이름 · 주관 · 단독 칩 + 사업 설명) | 문의처(기준 + 담당자 줄: 대학 · 이름 직위 · 전화 · 오픈채팅).
-   앵커늘봄은 운영 대학 전체(한 사람에게 문의가 몰리지 않게), 그 밖의 사업은 사업 담당자. 홈 · 공지사항 · 내 정보 · 서류가 같이 씀 */
-function tAsk(){ const L=(S.bizInfo||[]).length?S.bizInfo:[{k:curBiz(),name:bizOf(curBiz()).name||'앵커늘봄',ops:S.ops}], many=L.length>1;
-  const ln=(u,pp,ph,chat)=>`<li><span class="hpu">${esc(u)}</span><span class="hpp">${pp||`<span class="muted">대표</span> `}${ph?`<em>${esc(ph)}</em>`:''}</span>${chat?`<a href="${esc(chat)}" target="_blank" rel="noopener">오픈채팅</a>`:'<span></span>'}</li>`;
-  const who=a=>`<b>${esc(a.name||'')}</b>${a.pos?`<i>${esc(a.pos)}</i>`:''}`;
-  const card=b=>{ const I=bizIntro(b.k,b.ops), anc=b.k==='anchor';
-    const rows=anc?Object.entries(ORG_CONTACTS).map(([o,c])=>{ const P=orgPeople(o); return P.length?P.map(a=>ln(orgShort(o),who(a),a.phone,c.chat)).join(''):ln(orgShort(o),'',c.phone,c.chat); }).join('')
-      :b.ops&&(b.ops.name||b.ops.phone)?ln(orgShort(MY_ORG),b.ops.name?who(b.ops):'',b.ops.phone,b.ops.chat):`<li><span class="muted">담당자 정보 준비 중</span></li>`;
-    return `<section class="hpc ${bzCls(b.k)}" aria-labelledby="hpc-${esc(b.k)}"><div class="hpc-h"><div class="hpc-n"><b id="hpc-${esc(b.k)}">${esc(bzShort(b.name))}</b>${I.solo?`<span class="hpc-pl">${esc(I.solo)}</span>`:''}${I.host?`<span class="hpc-pl">주관 ${esc(I.host)}</span>`:''}</div>${I.desc?`<p class="hpc-d">${esc(I.desc)}</p>`:''}</div>
-     <div class="hpc-b"><p class="hpc-l">문의처<span>${anc?'수업을 운영하는 대학 담당자 · 강사 선발 · 등록은 면접을 본 대학':'운영 · 매칭 · 수업'}</span></p><ul class="hpl">${rows}</ul></div></section>`; };
-  const A=L.find(b=>b.k==='anchor'), O=L.filter(b=>b!==A);
-  return `<section class="hp" aria-labelledby="hp-h"><div class="hp-hd"><h2 id="hp-h">문의 안내</h2><p>${many?'사업마다 문의처가 다릅니다. 수업이 속한 사업은 수업 신청의 사업 탭이나 내 수업의 사업 표시에서 확인하실 수 있습니다.':'수업을 운영하는 대학 담당자에게 문의해 주시기 바랍니다.'}</p></div>
-   <div class="hp-g${A&&O.length?'':' one'}">${A?card(A):''}${O.length?`<div class="hp-r">${O.map(card).join('')}</div>`:''}</div></section>`; }
+const tAsk = () => tHelp(false);   /* 문의 안내는 050 tHelp 하나로 (강사 포털 · 로그인 · 기관 담당자 공통, 11.480) */
 
 function viewTInfo(){ const g=tGuard(); if(g) return g; const t=tMe(), A=tRoleA();
   const fl=(t.fields||[]).slice().sort(fieldCmp).join(', '), pn=(t.progs||[]).map(k=>(prog(k)||{}).name).filter(Boolean).join(', ');
@@ -7168,7 +7142,7 @@ function tLoginRead(){ const v=id=>((document.getElementById(id)||{}).value||'')
   if(!name||digits(phone).length<9) return {err:'이름과 연락처를 입력해 주세요'};
   if(!/^\d{6,12}$/.test(pin)) return {err:'비밀번호는 숫자 6~12자리로 입력해 주세요'};
   return {name,phone,pin}; }
-function tGuard(){ if(S.ui.tDenied) return teacherDenied(); if(S.ui.tSignup&&tRoleA()&&!S.ui.tAuth) return asstSignupForm(); const t=S.instructors.find(x=>x.id===S.ui.tAuth); if(!t) return teacherGate(); S.ui.teacher=t.id;
+function tGuard(){ if(S.ui.tDenied) return teacherDenied(); if(S.ui.tSignup&&tRoleA()&&!S.ui.tAuth) return asstSignupForm(); const t=S.instructors.find(x=>x.id===S.ui.tAuth); if(!t&&S.ui.tBoot) return `<div class="panel tboot" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span> 불러오는 중…</div>`; if(!t) return teacherGate(); S.ui.teacher=t.id;
   const nd=tNeed(t); if(nd.manual||nd.email||nd.fields||nd.kind||nd.years||nd.car) return teacherInfoForm(t,nd); return ''; }
 /* 사전 등록 명단에 이메일·분야가 빠진 강사: 처음 한 번 채우면 강사 명단(DB)에 바로 저장 */
 function teacherInfoForm(t,nd){
@@ -8189,8 +8163,10 @@ function opsWhoSec(){ const AL=(S.admins||[]).filter(a=>!a.org&&a.biz===curBiz()
 /* ── 2. 문의 안내 문구 ── */
 function opsPv(k,o){ const nm=k===curBiz()?bizName():(ST_BIZ[k]||(opsBizRow(k)||{}).name||k);
   const w=k===curBiz()?{name:opsVal('who','name'),pos:opsVal('who','pos'),title:opsVal('who','title'),phone:opsVal('who','phone')}:o;
-  return `<figure class="ops-pv" id="opv-${k}"><figcaption>강사 · 기관 화면 미리 보기</figcaption><div class="hb-card hb-c${bzIdx(k)}"><div class="hb-head"><span class="hb-tag">사업</span><b>${esc(nm)}</b></div>${bizIntroHtml(k,{bizDesc:opsVal('bi-'+k,'bizDesc'),bizSolo:opsVal('bi-'+k,'bizSolo'),bizHost:opsVal('bi-'+k,'bizHost')})}
-   ${w.name?`<div class="ops-pvc"><span class="muted">문의</span> <b>${esc(w.name)}</b>${w.pos?' '+esc(w.pos):''}${w.title?` <span class="muted">(${esc(w.title)})</span>`:''}${w.phone?` · <span class="nw">${esc(w.phone)}</span>`:''}</div>`:'<div class="ops-pvc muted">문의 담당자를 아직 넣지 않았습니다</div>'}</div></figure>`; }
+  const I=bizIntro(k,{bizDesc:opsVal('bi-'+k,'bizDesc'),bizSolo:opsVal('bi-'+k,'bizSolo'),bizHost:opsVal('bi-'+k,'bizHost')}), ctr=bizCtr(bizOf(k).center);
+  const pl=[I.solo,I.host?'주관 '+I.host:''].filter(Boolean).map(x=>`<span class="hpc-pl">${esc(x)}</span>`).join(' ');   /* 11.480 강사 · 기관 화면 문의 안내(050 tHelp)와 같은 모양 */
+  return `<figure class="ops-pv" id="opv-${k}"><figcaption>강사 · 기관 화면 미리 보기</figcaption><section class="hpc ${bzCls(k)}"><div class="hpc-h"><div class="hpc-n"><b>${esc(bzShort(nm))}</b>${ctr?`<span class="hpc-c">${esc(ctr)}</span>`:''}</div>${I.desc||pl?`<p class="hpc-d">${I.desc?esc(I.desc)+' ':''}${pl}</p>`:''}</div>
+   <div class="hpc-b"><p class="hpc-l">문의처</p><ul class="hpl">${w.name||w.phone?`<li><span class="hpu">${esc(orgShort(MY_ORG))}</span><span class="hpp"><b>${esc(w.name||'')}</b>${w.pos?`<i>${esc(w.pos)}</i>`:''}${w.phone?`<em>${esc(w.phone)}</em>`:''}</span><span></span></li>`:'<li><span class="muted">문의 담당자를 아직 넣지 않았습니다</span></li>'}</ul></div></section></figure>`; }
 function opsIntroCard(k,master){ const o=opsCurV('bi-'+k), d=BIZ_INTRO[k]||{}, key='bi-'+k, nm=k===curBiz()?bizName():(ST_BIZ[k]||(opsBizRow(k)||{}).name||k);
   const fld=(f,lab,ph)=>`<label class="f">${lab}<input id="${key}-${f}" name="${key}-${f}" data-opsd="${key}" data-f="${f}" autocomplete="off" value="${esc(opsVal(key,f))}" placeholder="${esc(ph)}"></label>`;
   return `<div class="oi-card${master?' m':''}">${master?`<div class="oi-hd"><b>${esc(nm)}</b>${k===curBiz()?'<span class="oi-cur">지금 보는 사업</span>':''}<span class="oi-by">${o.introAt?`마지막 수정 ${esc(o.introBy||'')} · ${esc(opsAtShort(o.introAt))}`:'기본 문구'}</span></div>`:''}
@@ -10560,7 +10536,7 @@ function msAct(a,el){ const U=S.ui, st=U.msTab||'fix';
     case 'schgo': { const id=el.dataset.id; S.ui.schTab='cls'; (S.ui.schOpen=S.ui.schOpen||{})[id]=true; render(); setTimeout(()=>{ const b=document.querySelector(`[data-act="schrow"][data-id="${id}"]`); if(b) b.scrollIntoView({behavior:'smooth',block:'start'}); },60); return false; }
     case 'todogo': { const g0=el.dataset.go, tb=S.ui.schTabsOn&&!S.ui.schFull?schTabOf(g0):''; if(tb&&S.ui.schTab!==tb){ S.ui.schTab=tb; if(g0==='#cpanel'){ S.ui.orgOpen=true; S.ui.cEdit=true; } render(); setTimeout(()=>{ const x=document.querySelector(g0); if(!x) return; const d=x.closest('details')||(x.tagName==='DETAILS'?x:null); if(d) d.open=true; x.scrollIntoView({behavior:'smooth',block:'center'}); },60); return false; } }
     { const g=el.dataset.go, t=g&&document.querySelector(g); if(!t&&g==='#cpanel'){ S.ui.orgOpen=true; S.ui.cEdit=true; render(); setTimeout(()=>{ const x=document.querySelector('#cpanel'); if(x) x.scrollIntoView({behavior:'smooth',block:'start'}); },50); return false; } if(!t){ toast('해당 칸을 찾지 못했습니다'); return false; } const d=t.closest('details')||(t.tagName==='DETAILS'?t:null); if(d) d.open=true; if(g==='#cpanel'&&S.ui.cEdit===false){ S.ui.cEdit=true; render(); setTimeout(()=>{ const x=document.querySelector('#cpanel'); if(x) x.scrollIntoView({behavior:'smooth',block:'start'}); },50); return false; } t.scrollIntoView({behavior:'smooth',block:'center'}); t.classList.add('flash'); setTimeout(()=>t.classList.remove('flash'),1600); return false; }
-    case 'msask': { const b=document.querySelector('.helpbox'); if(b) b.scrollIntoView({behavior:'smooth',block:'start'}); return false; }
+    case 'msask': { const b=document.querySelector('.hp'); if(b) b.scrollIntoView({behavior:'smooth',block:'start'}); return false; }
     case 'msack': { const s0=el.dataset.v, sch=S.ui.school||(S.rows[0]||{}).school, c=S.contacts[sch]||{}, m=(c.ms||{})[s0]; if(!m) return false; c.msAck={...(c.msAck||{}),[s0]:{at:now(),sig:m.sig}}; toast('확인했습니다'); return true; }
     case 'msreedit': if(U.msReEdit===el.dataset.v){ U.msReEdit=''; U.msReDraft=null; } else { U.msReEdit=el.dataset.v; U.msReDraft={sms:msReTpl('sms'),subj:msReTpl('subj'),mail:msReTpl('mail')}; } return true;
     case 'msrecancel': U.msReEdit=''; U.msReDraft=null; toast('재안내 문구 수정을 취소했습니다'); return true;
@@ -16676,7 +16652,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.479';
+const APP_VER = '11.480';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -17026,7 +17002,8 @@ function tUse(p) {
 function teacherBoot() {
   S = { ...defaultSettings(), rows: [], contacts: {}, instructors: [], ui: { role: 'teacher', view: new URLSearchParams(location.search).get('v') === 'iv' ? 'tiv' : 'thome', tBiz: BIZ || undefined } };
   let saved = ''; try { saved = sessionStorage.getItem(TK_SS) || ''; } catch (e) {}
-  if (saved) run('teacherRefresh', saved).then(p => { TK = saved; tUse(p); render(); }).catch(() => { try { sessionStorage.removeItem(TK_SS); } catch (e) {} render(); });
+  /* 11.480 새로고침: 저장된 로그인을 확인하는 동안 로그인 화면 대신 「불러오는 중」 (문의처가 먼저 와서 다시 그려져도 로그인 화면이 깜빡이지 않게) */
+  if (saved) { S.ui.tBoot = true; run('teacherRefresh', saved).then(p => { TK = saved; tUse(p); S.ui.tBoot = false; render(); }).catch(() => { S.ui.tBoot = false; try { sessionStorage.removeItem(TK_SS); } catch (e) {} render(); }); }
   else render();
   run('bizContacts').then(L => { if (!(S.bizInfo && S.bizInfo.length)) { S.bizInfo = L; render(); } }).catch(() => {});
 }

@@ -1,19 +1,7 @@
 /* ───────── 강사 포털 내 정보 · 서류 / 공지사항 (11.476) ─────────
    내 정보 · 서류: 머리 한 줄(이름 · 강사 유형) → [내 정보 | 서류 · 면접 · 연수] 두 칸 → 연수 이수 → 제출 서류 · 비용 안내(tDocsNotice, 접힘) → 문의 한 줄
    공지사항: 머리 한 줄(n건 · 새 공지 n) → 공지 목록(펼침, 새 공지 · 중요는 펼친 채) → 자료(매뉴얼 · 프로그램 소개) → 문의 한 줄 */
-/* 문의 안내(11.479): 사업 머리(이름 · 주관 · 단독 칩 + 사업 설명) | 문의처(기준 + 담당자 줄: 대학 · 이름 직위 · 전화 · 오픈채팅).
-   앵커늘봄은 운영 대학 전체(한 사람에게 문의가 몰리지 않게), 그 밖의 사업은 사업 담당자. 홈 · 공지사항 · 내 정보 · 서류가 같이 씀 */
-function tAsk(){ const L=(S.bizInfo||[]).length?S.bizInfo:[{k:curBiz(),name:bizOf(curBiz()).name||'앵커늘봄',ops:S.ops}], many=L.length>1;
-  const ln=(u,pp,ph,chat)=>`<li><span class="hpu">${esc(u)}</span><span class="hpp">${pp||`<span class="muted">대표</span> `}${ph?`<em>${esc(ph)}</em>`:''}</span>${chat?`<a href="${esc(chat)}" target="_blank" rel="noopener">오픈채팅</a>`:'<span></span>'}</li>`;
-  const who=a=>`<b>${esc(a.name||'')}</b>${a.pos?`<i>${esc(a.pos)}</i>`:''}`;
-  const card=b=>{ const I=bizIntro(b.k,b.ops), anc=b.k==='anchor';
-    const rows=anc?Object.entries(ORG_CONTACTS).map(([o,c])=>{ const P=orgPeople(o); return P.length?P.map(a=>ln(orgShort(o),who(a),a.phone,c.chat)).join(''):ln(orgShort(o),'',c.phone,c.chat); }).join('')
-      :b.ops&&(b.ops.name||b.ops.phone)?ln(orgShort(MY_ORG),b.ops.name?who(b.ops):'',b.ops.phone,b.ops.chat):`<li><span class="muted">담당자 정보 준비 중</span></li>`;
-    return `<section class="hpc ${bzCls(b.k)}" aria-labelledby="hpc-${esc(b.k)}"><div class="hpc-h"><div class="hpc-n"><b id="hpc-${esc(b.k)}">${esc(bzShort(b.name))}</b>${I.solo?`<span class="hpc-pl">${esc(I.solo)}</span>`:''}${I.host?`<span class="hpc-pl">주관 ${esc(I.host)}</span>`:''}</div>${I.desc?`<p class="hpc-d">${esc(I.desc)}</p>`:''}</div>
-     <div class="hpc-b"><p class="hpc-l">문의처<span>${anc?'수업을 운영하는 대학 담당자 · 강사 선발 · 등록은 면접을 본 대학':'운영 · 매칭 · 수업'}</span></p><ul class="hpl">${rows}</ul></div></section>`; };
-  const A=L.find(b=>b.k==='anchor'), O=L.filter(b=>b!==A);
-  return `<section class="hp" aria-labelledby="hp-h"><div class="hp-hd"><h2 id="hp-h">문의 안내</h2><p>${many?'사업마다 문의처가 다릅니다. 수업이 속한 사업은 수업 신청의 사업 탭이나 내 수업의 사업 표시에서 확인하실 수 있습니다.':'수업을 운영하는 대학 담당자에게 문의해 주시기 바랍니다.'}</p></div>
-   <div class="hp-g${A&&O.length?'':' one'}">${A?card(A):''}${O.length?`<div class="hp-r">${O.map(card).join('')}</div>`:''}</div></section>`; }
+const tAsk = () => tHelp(false);   /* 문의 안내는 050 tHelp 하나로 (강사 포털 · 로그인 · 기관 담당자 공통, 11.480) */
 
 function viewTInfo(){ const g=tGuard(); if(g) return g; const t=tMe(), A=tRoleA();
   const fl=(t.fields||[]).slice().sort(fieldCmp).join(', '), pn=(t.progs||[]).map(k=>(prog(k)||{}).name).filter(Boolean).join(', ');
