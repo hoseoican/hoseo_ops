@@ -10,11 +10,11 @@ const tOffN = t => tLive().filter(r=>fi(r)===t.id&&r.status!=='cancel').flatMap(
 const tAckN = t => tAckRows(t).filter(r=>!tAckV(r,t)).length;
 const tIvSent = () => ((S.iv&&S.iv.apps)||[]).filter(a=>a.status==='sent');
 
-/* 머리: 계정 줄(위쪽 띠 오른쪽) + 사업 선택(메뉴 바로 위). 로그인 전 · 정보 보완 화면에서는 사업 선택을 숨김 */
-function tTopPaint(){ const me=document.getElementById('tMe'), bz=document.getElementById('tBizBar'); if(!me&&!bz) return;
+/* 머리: 계정 줄(위쪽 띠 오른쪽). 사업 선택은 수업 신청 화면 안의 탭(tBizTabs)으로 옮김 (11.474) */
+function tTopPaint(){ const me=document.getElementById('tMe'); if(!me) return;
   const t=tMe(), ok=!!t&&!tGuard();
   if(me) me.innerHTML=t?tMeHtml(t):'';
-  if(bz){ const h=ok?tBizTabs(t):''; bz.innerHTML=h?`<div class="wrap">${h}</div>`:''; bz.hidden=!h; } }
+}
 function tMeHtml(t){
   const tags=[t.example?'<span class="ex">예시 강사</span>':'',t.isNew&&!t.reviewed?'<span class="pill st-wait">신규 등록 · 이력 검토 중</span>':'',S.iv&&S.iv.hasScore?`<span class="ivp ok tivdone">${S.iv.skip?'면접 면제':'면접 완료'}</span>`:''].filter(Boolean).join(' ');
   return `<span class="tme-av" aria-hidden="true">${esc(String(t.name||'').slice(0,1))}</span><span class="tme-n"><b>${esc(t.name)} 강사님</b>${tags?' '+tags:''}</span>

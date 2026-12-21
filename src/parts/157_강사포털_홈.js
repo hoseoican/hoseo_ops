@@ -47,7 +47,7 @@ function viewTHome(){ const g=tGuard(); if(g) return g; const t=tMe(), A=tRoleA(
   const kpi=(v,lab,num,unit,sub,warn)=>`<button type="button" class="th-k${warn?' warn':''}" data-act="sbnav" data-v="${v}"><span class="th-k-l">${lab}</span><span class="th-k-v"><b>${num}</b>${unit}</span><span class="th-k-s" title="${esc(sub)}">${esc(sub)}</span></button>`;
   const nx=M.up.find(e=>!e.off), dd=d=>`${d.slice(5,7)}.${d.slice(8,10)}`;
   const applied=A?tLive().filter(r=>(r.aApps||[]).some(a=>a.tid===t.id)&&fa(r)!==t.id):tLive().filter(r=>r.apps.some(a=>a.tid===t.id)&&fi(r)!==t.id);
-  const wait=applied.filter(r=>A?r.aOpen:(!fi(r)&&r.status==='recruit')).length, open=A?tLive().filter(r=>r.aOpen&&fa(r)!==t.id).length:(typeof tJobs==='function'?tJobs(t).length:0);
+  const wait=applied.filter(r=>A?r.aOpen:(!fi(r)&&r.status==='recruit')).length, open=A?tLive().filter(r=>r.aOpen&&fa(r)!==t.id).length:tJobs(t,true).length;
   const todo=tHomeTodo(t,M), TM=5, tl=U.thAll?todo:todo.slice(0,TM), more=todo.length-tl.length;
   const up=M.up.slice(0,4), N=tNoticeItems(t).filter(x=>!x.act), nw=new Set(tNtNew(t).map(x=>x.id));
   const emp=(h,b)=>`<div class="th-emp"><b>${h}</b>${b||''}</div>`;

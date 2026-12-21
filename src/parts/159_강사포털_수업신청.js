@@ -41,13 +41,14 @@ function viewTApply(){ const g=tGuard(); if(g) return g; if(tRoleA()) return vie
   const can=all.filter(j=>!j.ap&&!j.cl.length).length, mine=all.filter(j=>j.ap).length, sN=stars.filter(id=>all.some(j=>j.r.id===id)).length;
   const per=A.st==='open'?`신청 ${A.w&&A.w.to?md(A.w.to)+'까지':'기간 중'}`:A.st==='before'?'신청 전':A.st==='none'?'':'신청 마감';
   const sub=[per,`모집 중 ${all.length}개`,can!==all.length?`신청 가능 ${can}개`:'',mine?`신청함 ${mine}개`:''].filter(Boolean).join(' · ');
-  const banner=A.st==='open'||A.st==='none'?'':tApplyBanner(), pg=`stack ta ${tMulti()?bzCls(curBiz()):''}`;
-  if(!all.length) return `<div class="${pg}">${pageHead(season().name||'','수업 신청')}${banner}<div class="panel"><div class="th-emp"><b>지금 모집 중인 수업이 없습니다</b><span class="small muted">모집이 시작되면 공지사항과 문자로 안내해 드립니다.</span></div></div></div>`;
+  const banner=A.st==='open'||A.st==='none'?'':tApplyBanner(), pg=`stack ta ${tMulti()?bzCls(curBiz()):''}`, bz=tBizTabs(t), sea=tMulti()?(((S.bizInfo||[]).find(x=>x.k===curBiz())||{}).seasonName||''):'';
+  const top=s0=>bz?`${pageHead('','수업 신청')}${bz}<p class="tbz-s small muted">${[sea,s0].filter(Boolean).join(' · ')}</p>`:pageHead(s0,'수업 신청');
+  if(!all.length) return `<div class="${pg}">${top(per||season().name||'')}${banner}<div class="panel"><div class="th-emp"><b>지금 모집 중인 수업이 없습니다</b><span class="small muted">모집이 시작되면 공지사항과 문자로 안내해 드립니다.</span></div></div></div>`;
   const pills=act.length?`<div class="actf">${act.map(([k,v,l])=>`<button type="button" data-act="tfrm" data-k="${k}" data-v="${esc(v)}" aria-label="${esc(l)} 조건 빼기">${esc(l)}</button>`).join('')}<button type="button" class="lnk small" data-act="tfreset">모두 지우기</button></div>`:'';
   const head=`<div class="ta-rh"><b class="ta-cnt">수업 ${shown.length}개</b>${hiddenClash?`<span class="small muted">일정 겹침 ${hiddenClash}개 숨김</span>`:''}<span class="ta-ctl"><select id="tf-sort" aria-label="정렬">${TSORTS.map(([k,l])=>`<option value="${k}" ${f.sort===k?'selected':''}>${l}</option>`).join('')}</select><span class="seg" role="group" aria-label="보기 방식"><button type="button" data-act="tview" data-v="list" class="${f.view!=='tl'?'on':''}" aria-pressed="${f.view!=='tl'}">목록</button><button type="button" data-act="tview" data-v="tl" class="${f.view==='tl'?'on':''}" aria-pressed="${f.view==='tl'}">달력</button></span></span></div>`;
   const list=!shown.length?`<div class="th-emp"><b>조건에 맞는 수업이 없습니다</b>${act.length?'<button type="button" class="btn sm" data-act="tfreset">조건 모두 지우기</button>':''}${hiddenClash?`<span class="small muted">내 일정과 겹치는 ${hiddenClash}개는 숨겨져 있습니다</span>`:''}</div>`
     :f.view==='tl'?tTimeline(shown,t):`<ul class="ta-l">${shown.map(j=>taRow(j,stars)).join('')}</ul>`;
   const cbar=sN?`<div class="cbar"><span>관심 수업 <b>${sN}</b>개</span><button type="button" class="btn sm pri" data-act="tcompare">나란히 비교</button><button type="button" class="btn sm" data-act="tflag" data-k="starOnly" aria-pressed="${!!f.starOnly}">${f.starOnly?'모든 수업 보기':'관심 수업만 보기'}</button><button type="button" class="btn sm" data-act="tstarclear">비우기</button></div>`:'';
-  return `<div class="${pg}">${pageHead(sub,'수업 신청')}${banner}
+  return `<div class="${pg}">${top(sub)}${banner}
    <section class="panel ta-p" aria-label="수업 찾기 조건">${taFind(f,act)}${taOpt(f,all)}${pills}</section>
    <section class="panel ta-p" aria-labelledby="ta-h"><h2 id="ta-h" class="sr-only">수업 목록</h2>${head}${list}</section>${cbar}</div>`; }

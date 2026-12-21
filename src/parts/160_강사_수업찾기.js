@@ -20,14 +20,16 @@ function tJob(r,t){ const d=classDays(r);
 const tMulti = () => (S.bizInfo||[]).length>1;
 const tInBiz = r => !tMulti()||rowBiz(r)===curBiz();
 function tBizApply(){ const L=S.bizInfo||[]; if(!L.length) return; if(!L.some(x=>x.k===S.ui.tBiz)) S.ui.tBiz=L[0].k; const I=L.find(x=>x.k===S.ui.tBiz); S.applyWin=I.applyWin||{}; S.applyWinOrg=I.applyWinOrg||{}; S.asstWin=I.asstWin||{}; S.ops={...S.ops,...(I.ops||{})}; if(I.recruitLink) S.recruitLink=I.recruitLink; S.ctxSeason=I.season; }
-function tBizTabs(t){ const L=S.bizInfo||[]; if(L.length<2) return '';
+const bzShort = s => String(s||'').replace(/^초등방과후\s*[(（](.+)[)）]$/,'$1');
+/* 사업 탭(11.474): 밑줄 탭 + 사업 색 점 + 모집 수. 수업 신청 · 보조강사 모집 화면에만 나옴. 왼쪽 · 오른쪽 화살표로 옮김(450 keydown) */
+function tBizTabs(t){ const L=S.bizInfo||[]; if(L.length<2) return ''; const cur=curBiz();
   const n=k=>tLive().filter(r=>rowBiz(r)===k&&(tRoleA()?(asOk(r)&&r.aOpen&&fi(r)!==t.id):r.status==='recruit')).length;
-  return `<div class="tbiz" role="tablist" aria-label="사업">${L.map(x=>`<button role="tab" aria-selected="${x.k===curBiz()}" class="${bzCls(x.k)} ${x.k===curBiz()?'on':''}" data-act="tbiz" data-v="${esc(x.k)}"><b>${esc(x.name)}</b><span>${esc(x.seasonName||'')} · 모집 ${n(x.k)}개</span></button>`).join('')}</div>`; }
+  return `<div class="tbz" role="tablist" aria-label="사업">${L.map(x=>{ const on=x.k===cur, c=n(x.k); return `<button type="button" role="tab" aria-selected="${on}" tabindex="${on?0:-1}" class="tbz-t ${bzCls(x.k)}${on?' on':''}" data-act="tbiz" data-v="${esc(x.k)}" title="${esc(x.name)}${x.seasonName?' · '+esc(x.seasonName):''}"><i class="tbz-d" aria-hidden="true"></i><span class="tbz-n">${esc(bzShort(x.name))}</span><span class="tbz-c">${c}<span class="sr-only">개 모집 중</span></span></button>`; }).join('')}</div>`; }
 /* 사업별 색: 앵커늘봄 버건디, 그 밖의 사업은 목록 순서대로 파랑·초록·갈색 (강사 화면 탭·칩·목록 줄·문의 안내 공통) */
 const bzIdx = k => { if(!k||k==='anchor') return 0; const L=(S.bizInfo&&S.bizInfo.length?S.bizInfo:bizListC()).map(b=>b.k).filter(x=>x!=='anchor'); const i=L.indexOf(k); return Math.min((i<0?0:i)+1,3); };
 const bzCls = k => 'bz'+bzIdx(k);
 const tBizChip = r => tMulti()?`<span class="chip bzchip ${bzCls(rowBiz(r))}">${esc(r.bizName||bizOf(rowBiz(r)).name)}</span> `:'';
-function tJobs(t){ return tLive().filter(r=>tInBiz(r)&&r.status==='recruit'&&!(applyState(r).w.onlyOpen&&r.inst&&!r.apps.some(a=>a.tid===t.id))).map(r=>tJob(r,t)); }
+function tJobs(t,anyBiz){ return tLive().filter(r=>(anyBiz||tInBiz(r))&&r.status==='recruit'&&!(applyState(r).w.onlyOpen&&r.inst&&!r.apps.some(a=>a.tid===t.id))).map(r=>tJob(r,t)); }
 function tMatch(j,f){ const r=j.r;
   if(f.orgs.length&&!f.orgs.includes(orgOfRow(r))) return false;
   if(f.q){ const s=[r.school,prog(r.prog).name,r.region,clsName(r),r.grade,orgOfRow(r),orgShort(orgOfRow(r))].join(' ').toLowerCase(); if(!f.q.toLowerCase().split(/\s+/).filter(Boolean).every(w=>s.includes(w))) return false; }
