@@ -36,17 +36,12 @@ async def main():
         rows = await adm.evaluate("()=>[...document.querySelectorAll('table tbody tr')].map(t=>t.innerText.replace(/\\s+/g,' ')).filter(t=>t.includes('010-'))")
         check('표에 「회차」 칸 · 세 사람(면접 일시 순)', hd[1].startswith('회차') and len(rows) == 3 and rows[0].strip().startswith('상시') and rows[2].strip().startswith('공통연수'), [hd, [r[:30] for r in rows]])
         chips = await adm.evaluate("()=>[...document.querySelectorAll('.ivtool .ivp')].map(b=>b.innerText.trim())")
-        check('칩: 전체 회차 신청자 3 · 상시 2 · 공통연수 1', '전체 회차 신청자 3' in chips and '상시 2' in chips and '공통연수 1' in chips, chips)
+        check('칩: 전체 회차 신청자 3 · 회차별 단추 없음(11.468, 위 회차 선택과 겹침)', '전체 회차 신청자 3' in chips and not any(x.startswith('상시') or x.startswith('공통연수') for x in chips), chips)
         brk = await adm.evaluate("()=>[...document.querySelectorAll('.ivbrk')].map(b=>b.innerText)")
         check('③ 일정 확인 아래 회차별 숫자', any('상시 2' in x and '공통연수 1' in x for x in brk), brk)
         tpl = await adm.evaluate("()=>document.querySelector('[data-act=ivtpl]').disabled")
         check('전체 회차에서는 「문구 수정」 막힘(회차마다 문구)', tpl)
         await adm.screenshot(path=SHOTS + '/f9_all.png', full_page=False)
-
-        await adm.evaluate("()=>{ const b=[...document.querySelectorAll('[data-act=ivallr]')].find(x=>x.innerText.startsWith('공통연수')); b.click(); }"); await adm.wait_for_timeout(300)
-        rows = await adm.evaluate("()=>[...document.querySelectorAll('table tbody tr')].map(t=>t.innerText).filter(t=>t.includes('010-')).length")
-        check('「공통연수」 칩으로 좁히기', rows == 1, rows)
-        await adm.evaluate("()=>{ const b=[...document.querySelectorAll('[data-act=ivallr]')].find(x=>x.innerText.startsWith('공통연수')); b.click(); }"); await adm.wait_for_timeout(300)
 
         # 모두 선택 → 일정 확인 처리: 두 회차 모두
         await adm.click('[data-act="ivselall"]'); await adm.wait_for_timeout(200)
@@ -62,7 +57,7 @@ async def main():
         await adm.evaluate("(X)=>{ S.ui.ivSel={}; ivPut({...ivFind(X.b),status:'cancel'}); S.ui.ivF=''; render(); }", X); await adm.wait_for_timeout(600)
         rows = await adm.evaluate("()=>[...document.querySelectorAll('table tbody tr')].map(t=>t.innerText).filter(t=>t.includes('010-')).length")
         chips = await adm.evaluate("()=>[...document.querySelectorAll('.ivtool .ivp')].map(b=>b.innerText.trim())")
-        check('취소한 사람은 전체 목록에서 빠짐 · 칩 숫자도', rows == 2 and '전체 회차 신청자 2' in chips and '상시 1' in chips and any(c.startswith('취소 · 불참 1') for c in chips), [rows, chips])
+        check('취소한 사람은 전체 목록에서 빠짐 · 칩 숫자도', rows == 2 and '전체 회차 신청자 2' in chips and any(c.startswith('취소 · 불참 1') for c in chips), [rows, chips])
         # 닫힌 회차도 함께 보기
         await adm.click('[data-act="ivallclosed"]'); await adm.wait_for_timeout(300)
         o0 = await adm.evaluate("()=>document.getElementById('iv-rid').options[0].text")

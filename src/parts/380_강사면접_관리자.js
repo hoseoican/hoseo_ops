@@ -276,7 +276,7 @@ function ivListBase(){ const U=S.ui, R=ivRounds();
   if(U.ivRid===undefined&&ivAllRounds().length>1) U.ivRid=IV_ALL;
   if(U.ivRid===IV_ALL&&R.length){ const RR=ivAllRounds(), ids=new Set(RR.map(x=>x.id)); return {r:null,all:ivAll('app').filter(a=>ids.has(a.rid)).sort(ivSortF),rounds:RR,on:true}; }
   const r=R.find(x=>x.id===U.ivRid)||R[0]||null; return {r,all:r?ivAppsOf(r.id).sort(ivSortF):[],rounds:r?[r]:[],on:false}; }
-function ivListL(B){ const U=S.ui, f=IV_F.find(x=>x[0]===(U.ivF||''))||IV_F[0], q=String(U.ivQ||'').trim(), rr=B.on&&U.ivAllR&&B.rounds.some(x=>x.id===U.ivAllR)?U.ivAllR:'';
+function ivListL(B){ const U=S.ui, f=IV_F.find(x=>x[0]===(U.ivF||''))||IV_F[0], q=String(U.ivQ||'').trim(), rr='';   /* 11.468: 회차별 단추(공통연수 · 상시 등)는 위 「면접 회차」 선택과 겹쳐 없앰 */
   const L0=B.all.filter(f[2]).filter(a=>!rr||a.rid===rr).filter(a=>!q||[a.name,a.phone,a.region,a.field].join(' ').includes(q)), C=ivrCols(L0);
   CF_REG.ivr={rows:L0,cols:C,sort:(k,d)=>{ U.ivSo={k,d}; }};   /* 머리글 거르기 · 정렬: 선택 · 문자 · 초기화도 이 목록을 씀(보이는 줄 = 처리할 줄) */
   return ivSortBy(cfApply('ivr',L0,C),U.ivSo,IVR_SORT); }
@@ -314,7 +314,7 @@ function ivFlowBar(all,cur,extra,hasR,B){ const n=k=>ivFlowN(k,all), on=!!(B&&B.
     return `<button class="stg-b ${cur===k?'on':''} ${now?'now':''}" ${k==='done'?'data-act="ivtab" data-v="judge"':`data-act="ivf" data-v="${cur===k?'':k}" aria-pressed="${cur===k}"`} ${off?'disabled':''} title="${esc(d+(off?' · 면접 회차를 열면 보입니다':''))}"><span class="stg-who w-${who}">${IV_WHO[who]} 처리</span><span class="stg-t"><span class="stg-d" aria-hidden="true">${i+1}</span><span class="stg-tt">${esc(t.replace(/^\S+\s/,''))}</span></span><span class="stg-n">${off?'-':c}<small>명</small></span><span class="stg-s ${sc}">${esc(sl)}</span>${brk(k)}</button>`; });
   let at=0; const bar=stgWrap(G.map(([l,k])=>({l,items:btn.slice(at,at+=k)})),'role="group" aria-label="면접 진행 단계"').replace('class="stg"','class="stg ivstg"');
   return `${bar}
-   <div class="btool ivtool">${hasR?`<button class="ivp all ${cur===''?'on':''}" data-act="ivf" data-v="" aria-pressed="${cur===''}" title="취소 · 불참은 빼고 셉니다">${on?'전체 회차 신청자':'이 회차 신청자 전체'} ${n('')}</button>`:''}${on&&B.rounds.length>1?B.rounds.map(x=>{ const c=all.filter(a=>a.rid===x.id&&!IV_OUT.includes(a.status)).length; return c?`<button class="ivp ${U.ivAllR===x.id?'on':''}" data-act="ivallr" data-v="${esc(x.id)}" aria-pressed="${U.ivAllR===x.id}" title="${esc(x.title||'')}">${esc(ivRShort(x))} ${c}</button>`:''; }).join(''):''}${side}${extra||''}<span class="small muted ivtool-n">①② 단계: 전체 회차 공통 · ③~⑥ 단계: ${on?'전체 회차 합계':'선택한 회차 기준'}</span></div>`; }
+   <div class="btool ivtool">${hasR?`<button class="ivp all ${cur===''?'on':''}" data-act="ivf" data-v="" aria-pressed="${cur===''}" title="취소 · 불참은 빼고 셉니다">${on?'전체 회차 신청자':'이 회차 신청자 전체'} ${n('')}</button>`:''}${side}${extra||''}<span class="small muted ivtool-n">①② 단계: 전체 회차 공통 · ③~⑥ 단계: ${on?'전체 회차 합계':'선택한 회차 기준'}</span></div>`; }
 /* 11.435 신청자 표: 이름 칸은 이름 · 신규/기존 / 휴대폰 · 주의 사항 두 줄. 이력서 상태는 「안내 · 확인」 칸에서 다음 할 일과 함께 */
 const ivResChipOf = a => { if(ivqIsPool(a)) return ''; const p=ivqCvRec(a); if(!p) return a.tid||a.status==='cancel'?'':'<span class="ivp bad" title="신규 강사 등록(이력서) 없이 면접 시간만 신청했습니다">이력서 미제출</span>'; const b=ivqBucket(p); return b==='done'||(!b&&p.chk)?'':ivqResChip(p); };
 const ivRowWarns = a => { const W=[], D=ivDupOf(a); if(!['pass','hold','fail','cancel'].includes(a.status)&&ivqIvDone(a)&&!/면접 완료 기록/.test(ivResChipOf(a))) W.push(['면접 완료 기록','강사 명단에 면접 점수가 이미 있습니다. 면접을 다시 보지 않아도 되는지 확인해 주세요']);
@@ -504,7 +504,6 @@ function ivAct(a,el){ const U=S.ui;
     case 'ivsmsx': { const {r,L}=ivPick(); if(!L.length){ ivNoSel('안내 문자','면접 시간을 고른 신청자를'); return; } ivSmsXlsx(L,r).then(ok=>{ if(ok){ ivSendMark(L.map(x=>x.id)); render(); } }); return false; }
     case 'ivcvreq': case 'ivcvreq1': { const L=a==='ivcvreq1'?[ivFind(el.dataset.v)].filter(Boolean):ivSelL(); ivCvReqSend(L.filter(ivCvNeed)); return true; }
     case 'ivsms': { const {L}=ivPick(); if(!L.length){ ivNoSel('안내 문자','면접 시간을 고른 신청자를'); return; } smsBrSend(L.map(x=>({key:'ivsms:'+x.id,name:x.name,phone:mobileOf(x.phone),title:'강사 면접 안내',body:ivSmsText(x,ivFind(x.rid))})),'강사 면접 안내'); return false; }
-    case 'ivallr': U.ivAllR=U.ivAllR===el.dataset.v?'':el.dataset.v; U.ivSel={}; return true;
     case 'ivallclosed': U.ivAllClosed=!U.ivAllClosed; U.ivSel={}; return true;
   }
   return null; }
@@ -516,7 +515,7 @@ document.addEventListener('change',e=>{ const t=e.target, U=S&&S.ui; if(!t||!U||
   if(t.dataset.ivff&&U.ivFEdit){ U.ivFEdit[t.dataset.ivff]=t.value; return; }
   if(t.dataset.ivfi!=null&&U.ivFEdit){ const it=U.ivFEdit.items[+t.dataset.ivfi], k=t.dataset.k; if(!it) return; it[k]=k==='lv'?ivLvRead(t.value):k==='qs'?t.value.split('\n').map(s=>s.trim()).filter(Boolean):t.value; if(k==='lv') render(); return; }
   if(t.dataset.ivven){ const c=ivDB().list.find(o=>o.kind==='cfg')||{kind:'cfg',id:'ivcfg',org:MY_ORG}; const v=t.value.trim()||IV_VENUE_DEF[t.dataset.ivven]; ivPut({...c,venues:{...(c.venues||{}),[t.dataset.ivven]:v}},`지역 연수 면접 장소를 「${v}」로 바꿨습니다`); render(); return; }
-  if(t.id==='iv-rid'){ U.ivRid=t.value; U.ivSel={}; U.ivAllR=''; U.ivSlotEd=''; U.ivROpen=''; render(); return; }
+  if(t.id==='iv-rid'){ U.ivRid=t.value; U.ivSel={}; U.ivSlotEd=''; U.ivROpen=''; render(); return; }
   if(t.id==='iv-q'){ U.ivQ=t.value; render(); return; }
   if(t.dataset.ivst){ const x=ivFind(t.dataset.ivst); if(!x) return; if(!ivSetStatus(x,t.value)){ t.value=x.status; return; } render(); return; }
 });
