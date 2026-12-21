@@ -3,7 +3,6 @@
    메뉴 4개: 수업 신청 · 면접 · 공지사항 · 마이페이지 (보조강사는 면접 없음)
    맨 위 머리: 계정(이름 · 새로 고침 · 로그아웃) + 사업 선택
    수업 신청 첫머리 「지금 할 일」 = 강사가 처리할 일만, 안내 글은 공지사항, 내 신청 · 일정 · 정보 · 서류는 마이페이지 */
-const T_MY_SUBS = [['sched','내 신청 · 일정'],['info','내 정보 · 서류']];
 const tMe = () => S.ui.role==='teacher'&&S.ui.tAuth?S.instructors.find(x=>x.id===S.ui.tAuth)||null:null;
 /* 메뉴 · 칸이 바뀐 첫 그림에만 내용이 떠오름 (자동 새로 고침 · 저장 뒤 다시 그릴 때는 움직이지 않음) */
 function tSwap(k){ const was=S.ui.tSwapK; S.ui.tSwapK=k; return was&&was!==k?' tin':''; }
@@ -68,10 +67,6 @@ function viewTeacherNotice(){ const g=tGuard(); if(g) return g; const t=tMe(), L
    ${tDocsNotice(tRoleA())}
    ${tHelp(true)}</div>`; }
 
-/* 마이페이지: 「내 신청 · 일정」 · 「내 정보 · 서류」 두 칸 */
-const tMySub = () => T_MY_SUBS.some(([k])=>k===S.ui.tMy)?S.ui.tMy:'sched';
-function tMyTabs(t){ const cur=tMySub(), n=tAckN(t)+tOffN(t);
-  return `<h2 class="tsr">마이페이지</h2><div class="tmyt" role="group" aria-label="마이페이지 칸">${T_MY_SUBS.map(([k,l])=>`<button aria-pressed="${cur===k}" class="${cur===k?'on':''}" data-act="tmysub" data-v="${k}">${l}${k==='sched'&&n?` <span class="tmyt-n">${n}<span class="tsr">건 처리 필요</span></span>`:''}</button>`).join('')}</div>`; }
 function tMyInfo(t){ const A=tRoleA(), I=S.iv, kv=(k,v)=>`<dt>${k}</dt><dd>${v||'<span class="muted">-</span>'}</dd>`;
   const fl=(t.fields||[]).slice().sort(fieldCmp).join(', '), pn=(t.progs||[]).map(k=>(prog(k)||{}).name).filter(Boolean).join(', ');
   const info=`<section class="panel tmyc" aria-labelledby="tmy-i"><h3 id="tmy-i">내 정보</h3><dl class="tmydl">
