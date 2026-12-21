@@ -170,7 +170,7 @@ document.addEventListener('click',async e=>{
     case 'bfclr': { const k=el.dataset.k; if(k==='org') S.ui.orgs=[]; else if(k==='prog') S.ui.bprog=''; else if(k==='region') S.ui.region=''; else if(k==='prob') S.ui.probOnly=false; else if(k==='st') S.ui.st=''; break; }
     case 'bfclrall': S.ui.q=''; (S.ui.cf||{}).board={}; S.ui.cfOrgBT=true; break;
     case 'cfopen': cfPop(el.dataset.t,el.dataset.k,el); return;
-    case 'cfclr': { const [t,k]=String(el.dataset.k).split('|'); delete cfGet(t)[k]; if(k==='org'){ if(t==='match') S.ui.cfOrgMT=true; if(t==='board') S.ui.cfOrgBT=true; } break; }
+    case 'cfclr': { const [t,k]=String(el.dataset.k).split('|'); delete cfGet(t)[k]; if(k==='org'){ if(t==='match') S.ui.cfOrgMT=true; if(t==='board') S.ui.cfOrgBT=true; if(t==='as') S.ui.cfOrgAS=true; } break; }
     case 'cfquick': cfQuick(el.dataset.v); break;
     case 'mshowwait': { const R=CF_REG.match; if(R){ const c=R.cols.find(x=>x.k==='status'); cfGet('match').status=[...new Set(cfApply('match',R.rows,R.cols,'status').map(mStat))]; } break; }
     case 'borg': { const v=el.dataset.v; if(v==='*') S.ui.orgs=[]; else { const a=Array.isArray(S.ui.orgs)?S.ui.orgs.slice():[MY_ORG], i=a.indexOf(v); if(i>=0) a.splice(i,1); else a.push(v); S.ui.orgs=a; } S.ui.bprog=''; break; }

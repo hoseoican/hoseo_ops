@@ -2902,6 +2902,11 @@ body:has(.ta-sh){overflow:hidden}
 .ivqsj-n{margin-left:auto;font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--crit,#b3261e);font-weight:700}.ivqsj-n.ok{color:#1f6b3a}
 .ivqsj .ivqc.on{background:var(--surface);color:var(--accent);border-color:var(--accent);font-weight:700}
 @keyframes ivqsjin{from{opacity:0;transform:translateY(-4px)}}@media (prefers-reduced-motion:reduce){.ivqsj{animation:none}}
+
+/* 11.485 보조강사 표: 주강사 표와 같은 틀 · 머리글 필터 */
+.asleg{display:inline-flex;align-items:center;gap:8px}.asleg .aschip{pointer-events:none;font-size:12px;padding:2px 9px;min-height:0}.astbl td:nth-child(3){min-width:150px}
+.ascf{font:inherit;font-size:12.5px;font-weight:700;border:0;border-radius:999px;padding:4px 10px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent);cursor:pointer}
+.astbl th{white-space:nowrap}.asnm{display:inline-block;margin-top:4px;color:var(--accent);text-decoration:underline;font-weight:400}
 </style>
 
 <style>
@@ -4375,7 +4380,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.484';
+const LIB_VER = '11.485';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -4925,7 +4930,7 @@ function asList(){ const u=S.ui, f=u.asF||'', q=String(u.asQ||'').trim().toLower
   const ok={'':()=>true,req:r=>r.sc.req.assist,none:r=>asState(r)==='none',open:r=>!!r.aOpen,app:r=>asApps(r).some(a=>!asCx(r,a.tid))&&!r.asst,pend:r=>asState(r)==='pend',fin:r=>asState(r)==='fin'}[f]||(()=>true);
   return asRows().filter(r=>ok(r)&&(!q||[r.school,clsName(r),prog(r.prog).name,instName(r.inst),instName(r.asst)].join(' ').toLowerCase().includes(q))); }
 function asDayRow(r){ const c=classDays(r), on=new Set(aDaysOf(r));
-  return `<tr class="asday"><td></td><td colspan="6"><div class="stack" style="gap:6px"><div class="small"><b>보조강사 참여일</b> </div>
+  return `<tr class="asday"><td></td><td colspan="9"><div class="stack" style="gap:6px"><div class="small"><b>보조강사 참여일</b> </div>
    <div class="row" style="gap:4px;flex-wrap:wrap">${c.map((d,i)=>`<button class="fchip ${on.has(d)?'on':''}" data-act="asdtog" data-id="${r.id}" data-d="${d}" title="${i+1}회차">${md(d)}(${DOWS[dowOf(d)]})</button>`).join('')}</div>
    <div class="row" style="gap:6px"><button class="btn sm" data-act="asdall" data-id="${r.id}">수업일 전체로</button><button class="btn sm pri" data-act="asdays" data-id="${r.id}">완료</button><span class="small">${on.size}/${c.length}회${r.asst&&!r.asstPend?' · <span class="lv-warn">이미 확정된 보조강사에게도 바로 바뀐 날짜가 보입니다. 필요하면 안내 문자를 다시 보내 주세요</span>':''}</span></div></div></td></tr>`; }
 /* 보조강사 신청자 목록: 주강사 「강사별 신청 현황」처럼 강사마다 신청한 학급을 모아 보고 바로 가배치 */
@@ -4944,12 +4949,18 @@ function asByTeacher(list){ const u=S.ui, q=String(u.asQ||'').trim();
      <td class="nowrap"><b>${x.apps.filter(({r})=>!asCx(r,x.tid)).length}</b> 신청 · <b class="${x.asg.length?'lv-ok':''}">${x.asg.length}</b> 배정${x.apps.some(({r})=>asCx(r,x.tid))?`<div class="small lv-crit">배치 취소 ${x.apps.filter(({r})=>asCx(r,x.tid)).length}</div>`:''}${x.asg.some(r=>r.asstPend)?`<div class="small lv-warn">가배치 ${x.asg.filter(r=>r.asstPend).length}</div>`:''}</td>
      <td><div class="row" style="gap:4px;flex-wrap:wrap">${x.apps.slice().sort((a,b)=>String(a.r.start).localeCompare(String(b.r.start))||(a.r.ts-b.r.ts)).map(({r,a})=>chip(r,x.tid,a)).join('')}${x.asg.filter(r=>!x.apps.some(y=>y.r.id===r.id)).map(r=>chip(r,x.tid,null,' (미신청)')).join('')}</div></td></tr>`; }).join(''):`<tr><td colspan="3" class="muted small">${list.some(r=>r.aOpen)?'아직 신청한 강사가 없습니다.':'모집 공개한 학급이 없습니다. 「학급별 신청 · 배치」에서 학급을 골라 모집을 공개해 주세요.'}</td></tr>`}
    </tbody></table></div>`; }
+/* 11.485 보조강사 표 머리글 필터 칸(주강사 표 matchCols와 같은 방식) */
+const asCols = () => [cfOrgCol(),{k:'school',l:'학급',v:r=>r.school},{k:'apps',l:'신청 강사',v:r=>{ const n=asApps(r).filter(a=>!asCx(r,a.tid)).length; return n?n+'명':'신청 없음'; },num:true},{k:'inst',l:'주강사 · 보조',v:r=>[r.inst?instName(r.inst):'미정'].concat(r.asst?[instName(r.asst)]:['보조 없음'])},{k:'status',l:'상태',v:r=>(r.sc.req.assist&&asState(r)==='none'?['학교 요청']:[]).concat([AS_ST[asState(r)][0]]),ord:()=>['학교 요청',...Object.values(AS_ST).map(x=>x[0])]},{k:'prog',l:'프로그램',v:r=>(prog(r.prog)||{}).name},{k:'time',l:'요일 · 시간',v:cfTime}];
+/* 고른 학급으로 하는 일(모집 공개 · 배치 안 함 · 확정): 표 위 한 줄 (주강사 화면처럼 단추를 위에) */
+function asActBar(o,view,sel,pend){ return `<div class="row" style="gap:6px;flex-wrap:wrap"><span class="small">선택 <b>${sel.length}</b>학급</span>${sel.length?'<button class="btn sm pri" data-act="asrec">선택 학급 보조강사 모집 공개</button><button class="btn sm" data-act="asno" title="보조강사를 두지 않기로 한 학급을 이 목록에서 뺍니다">선택 학급 보조 배치 안 함</button>':`<button class="btn sm pri" data-act="aspickcls">모집 공개할 학급 고르기</button><span class="small muted">${view==='teacher'?'「학급별 모집 · 배치」에서 학급 왼쪽 칸을 체크한 뒤 공개합니다':'아래 표에서 학급 왼쪽 칸을 체크하세요'}</span>`}<button class="btn sm" data-act="asclose" ${sel.some(r=>r.aOpen)?'':'disabled'}>선택 학급 모집 닫기</button>${sel.length?'<button class="btn sm" data-act="asselclr">선택 해제</button>':''}
+    <span style="flex:1"></span>${asNoRows().length?`<button class="lnk small" data-act="asnolist">배치 안 함 ${asNoRows().length}학급 ${S.ui.asNoOpen?'접기':'보기'}</button>`:''}${o.embed?'':`<button class="btn sm pri" data-act="asfin" ${pend.length?'':'disabled'}>보조강사 확정 (강사 공개) ${pend.length}학급</button>`}</div>`; }
 function asPanel(o){
   o=o||{}; const u=S.ui, all=asRows(), f=o.f!=null?o.f:(u.asF||''), sl=u.asSel||{}, view=o.view||u.asView||'class';
-  const asF0=u.asF; if(o.f!=null) u.asF=o.f; const L=asList(); u.asF=asF0;
+  const asF0=u.asF; if(o.f!=null) u.asF=o.f; const L0=asList(); u.asF=asF0;
+  /* 11.485 주강사 표와 같은 머리글 필터(표 이름 'as'). 처음 열 때는 호서대 수업만(다른 대학 수업도 있을 때) · 「운영 대학」 머리글에서 풀기 */
+  const AC=asCols(); if(!u.cfOrgAS&&!S.adminOrg&&cfGet('as').org===undefined&&L0.some(r=>orgOfRow(r)!==MY_ORG)) cfGet('as').org=[orgShort(MY_ORG)];
+  CF_REG.as={rows:L0,cols:AC}; const L=cfApply('as',L0,AC);
   const sel=all.filter(r=>sl[r.id]), pend=all.filter(r=>asState(r)==='pend');
-  const n=k=>k===''?all.length:all.filter({req:r=>r.sc.req.assist,none:r=>asState(r)==='none',open:r=>!!r.aOpen,app:r=>asApps(r).some(a=>!asCx(r,a.tid))&&!r.asst,pend:r=>asState(r)==='pend',fin:r=>asState(r)==='fin'}[k]).length;
-  const chip=(k,l)=>`<button class="fchip ${f===k?'on':''}" data-act="asf" data-v="${k}">${l} <em>${n(k)}</em></button>`;
   const appsH=r=>{ const A=asApps(r), B=r.status==='final'?asSibApps(r):[]; if(!A.length&&!B.length) return r.aOpen?'<span class="small muted">아직 신청 없음</span>':'';
     const sibH=B.map(a=>{ const on=r.asst===a.tid, hard=!on&&(a.tid===r.inst||conflictsFor(a.tid,r,true).some(x=>x.hard));
       return `<button class="aschip sib ${on?'on':''} ${hard?'bad':''}" data-act="${on?'asunpick':'aspick'}" data-id="${r.id}" data-t="${a.tid}" title="${esc(['같은 시간 '+clsName(a.from)+' ('+prog(a.from.prog).name+') 신청자',hard?'같은 시간 다른 수업 배정':''].filter(Boolean).join(' · '))}">${esc(instName(a.tid)||'(명단에 없음)')} <span class="sibf">${esc(clsName(a.from))} 신청</span>${hard?' · 겹침':''}${on?' '+ico('check'):''}</button>`; }).join('');
@@ -4959,14 +4970,14 @@ function asPanel(o){
   return `<div class="${o.embed?'stack inner':'panel stack'}" style="gap:10px;${o.embed?'':'border-color:var(--accent)'}">
    ${o.embed?'':'<div class="row between"><h3>보조강사 배치</h3><button class="btn sm" data-act="asopen">닫기</button></div>'}
    <div class="small" ${o.embed?'hidden':''}>학급 선택 → 모집 공개 → 신청 강사 이름 눌러 가배치 → 보조강사 확정 ${qt(['배치 확정 학급만 모집할 수 있음','가배치는 운영기관만 보임','확정하면 강사 화면에 공개','학교 화면에는 학교 공개를 마친 학급에만 보임','참여일을 줄이면 강사 화면·문자에 그 날짜만 나감'])}</div>
-   <div class="row" style="gap:6px;flex-wrap:wrap">${o.f!=null?'':`${chip('','전체')}${chip('req','학교 요청')}${chip('none','모집 전')}${chip('open','모집 중')}${chip('app','신청 있음 · 미배치')}${chip('pend','가배치')}${chip('fin','확정')}`}<input id="as-q" type="search" placeholder="학교 · 프로그램 · 강사 검색" value="${esc(u.asQ||'')}" style="flex:1 1 180px" aria-label="보조강사 배치 학급 검색"></div>
-   <div class="row" style="gap:8px"><div class="seg2" role="tablist">${[['class','보조 모집 · 배치 (학급별)'],['teacher','보조 신청자 (강사별)']].map(([k,l])=>`<button class="${view===k?'on':''}" data-act="asview" data-v="${k}" role="tab" aria-selected="${view===k}">${l}</button>`).join('')}</div>${view==='teacher'?'<span class="small muted">학급 이름을 누르면 보조강사로 가배치 · 다시 누르면 해제</span>':''}</div>
-   ${view==='teacher'?asByTeacher(L):`<div class="tw" style="max-height:480px;overflow:auto"><table><thead><tr><th style="width:32px"><input type="checkbox" data-asall ${L.length&&L.every(r=>sl[r.id])?'checked':''} aria-label="보이는 학급 모두 선택"></th><th>순</th><th>운영 대학</th><th>학교 · 학급</th><th>프로그램</th><th>요일 · 시간 · 기간</th><th>주강사</th><th>보조강사</th><th>신청 강사 <span class="muted small" style="font-weight:400">이름을 누르면 가배치</span></th></tr></thead><tbody>
-    ${L.length?L.map((r,i)=>{ const [stl,stc]=AS_ST[asState(r)]; return `<tr><td><input type="checkbox" data-assel="${r.id}" ${sl[r.id]?'checked':''} aria-label="선택"></td><td class="mono muted">${i+1}</td><td class="nowrap">${tOrgTag(r)}</td><td class="nowrap"><b>${esc(shortSch(r.school))}</b> · ${esc(clsName(r))}${r.sc.req.assist?' <span class="chip warn">학교 요청</span>':''}</td><td class="small">${esc(prog(r.prog).name)}</td><td class="small nowrap">${daysTxt(r.days)} <span class="mono">${hm(r.ts)}~${hm(r.te)}</span><div class="muted">${md(r.start)}~${md(r.end)} · ${classDays(r).length}회</div><button class="lnk small ${aDaysPart(r)?'lv-warn':''}" data-act="asdays" data-id="${r.id}" style="font-weight:${aDaysPart(r)?700:400}">보조 참여일 ${aDaysOf(r).length}/${classDays(r).length}회 ${ico('chev',(u.asDay===r.id)?'up':'')}</button></td><td class="small nowrap">${esc(instName(r.inst))}</td><td class="small nowrap ${stc}"><b>${stl}</b>${r.asst?`<div>${esc(instName(r.asst))}</div>`:''}${r.aOpen&&asApps(r).length?`<div class="muted">신청 ${asApps(r).length}명</div>`:''}</td><td><div class="row" style="gap:4px;flex-wrap:wrap">${appsH(r)}<button type="button" class="lnk small" data-act="mopen" data-id="${r.id}" title="신청하지 않은 강사도 강사 명단 전체에서 찾아 보조강사로 넣습니다">명단에서 지정</button></div></td></tr>${u.asDay===r.id?asDayRow(r):''}${S.ui.asCmp===r.id?(()=>{ const h=tCompareHtml2(r, asCmpIds(r), 'asst'); return h?`<tr class="cmprow"><td colspan="9" style="padding:6px 8px 12px;background:var(--sunk)">${h}</td></tr>`:''; })():''}`; }).join(''):'<tr><td colspan="9" class="muted small">조건에 맞는 학급이 없습니다.</td></tr>'}
+   ${asActBar(o,view,sel,pend)}
+   <div class="row" style="gap:8px;flex-wrap:wrap"><div class="seg2" role="tablist">${[['class','학급별 모집 · 배치'],['teacher','강사별 신청 현황']].map(([k,l])=>`<button class="${view===k?'on':''}" data-act="asview" data-v="${k}" role="tab" aria-selected="${view===k}">${l}</button>`).join('')}</div>${view==='teacher'?'<span class="small muted">학급 이름을 누르면 보조강사로 가배치 · 다시 누르면 해제</span>':'<span class="asleg"><span class="aschip on">'+ico('check')+' 가배치 · 확정</span><span class="small muted">신청 강사 이름을 누르면 가배치</span></span>'}</div>
+   <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><input id="as-q" class="fq" type="search" placeholder="학교 · 학급 · 프로그램 · 강사 찾기…" value="${esc(u.asQ||'')}" style="flex:0 1 380px" aria-label="보조강사 학급 찾기">${view==='teacher'?'':`${cfItems('as',AC).map(([l,v,a2,k])=>`<button type="button" class="ascf" data-act="${a2}" data-k="${esc(k)}" aria-label="${esc(l)}: ${esc(v)} 조건 빼기">${esc(l)}: ${esc(v)} <span aria-hidden="true">✕</span></button>`).join('')}<span class="small" style="margin-left:auto"><b>${L.length}</b>학급${L.length!==L0.length?` <span class="muted">· 전체 ${L0.length}</span>`:''}</span>`}</div>
+   ${view==='teacher'?asByTeacher(L):`<div class="tw" style="max-height:480px;overflow:auto"><table class="astbl"><thead><tr><th style="width:32px"><input type="checkbox" data-asall ${L.length&&L.every(r=>sl[r.id])?'checked':''} aria-label="보이는 학급 모두 선택"></th><th>순</th>${['school','apps','inst','status','prog','time'].map(k=>{ const c=AC.find(x=>x.k===k); return `<th class="${cfOn('as',k)?'cfth-on':''}">${k==='apps'?'신청 강사 <span class="muted small" style="font-weight:400">눌러서 가배치</span>':esc(c.l)}${cfBtn('as',c)}</th>`; }).join('')}<th>보조 참여일</th><th class="${cfOn('as','org')?'cfth-on':''}">운영 대학${cfBtn('as',AC.find(x=>x.k==='org'))}</th></tr></thead><tbody>
+    ${L.length?L.map((r,i)=>{ const [stl,stc]=AS_ST[asState(r)]; return `<tr><td><input type="checkbox" data-assel="${r.id}" ${sl[r.id]?'checked':''} aria-label="선택"></td><td class="mono muted">${i+1}</td><td><b>${esc(shortSch(r.school))}</b> · ${esc(clsName(r))}${r.sc.req.assist?' <span class="chip warn">학교 요청</span>':''}</td><td><div class="row" style="gap:4px;flex-wrap:wrap">${appsH(r)}</div><button type="button" class="lnk small asnm" data-act="mopen" data-id="${r.id}" title="신청하지 않은 강사도 강사 명단 전체에서 찾아 보조강사로 넣습니다">명단에서 지정</button></td><td class="small nowrap">${esc(instName(r.inst)||'미정')}<div class="muted">${r.asst?esc(instName(r.asst))+(r.asstPend?' (가배치)':''):'보조 없음'}</div></td><td class="small nowrap ${stc}"><b>${stl}</b>${r.aOpen&&asApps(r).length?`<div class="muted">신청 ${asApps(r).length}명</div>`:''}</td><td class="small">${esc(prog(r.prog).name)}</td><td class="small nowrap">${daysTxt(r.days)} <span class="mono">${hm(r.ts)}~${hm(r.te)}</span><div class="muted">${md(r.start)}~${md(r.end)} · ${classDays(r).length}회</div></td><td class="small nowrap"><button class="lnk small ${aDaysPart(r)?'lv-warn':''}" data-act="asdays" data-id="${r.id}" style="font-weight:${aDaysPart(r)?700:400}">보조 참여일 ${aDaysOf(r).length}/${classDays(r).length}회 ${ico('chev',(u.asDay===r.id)?'up':'')}</button></td><td class="nowrap">${tOrgTag(r)}</td></tr>${u.asDay===r.id?asDayRow(r):''}${S.ui.asCmp===r.id?(()=>{ const h=tCompareHtml2(r, asCmpIds(r), 'asst'); return h?`<tr class="cmprow"><td colspan="10" style="padding:6px 8px 12px;background:var(--sunk)">${h}</td></tr>`:''; })():''}`; }).join(''):`<tr><td colspan="10" class="muted small">조건에 맞는 학급이 없습니다.${L0.length?' 위 조건을 지우면 다시 보입니다.':''}</td></tr>`}
    </tbody></table></div>`}
    ${view==='teacher'?(()=>{ const cr=S.ui.asCmp&&all.find(x=>x.id===S.ui.asCmp); return cr?tCompareHtml2(cr, asCmpIds(cr), 'asst'):''; })():''}
-   <div class="row" style="gap:6px;flex-wrap:wrap"><span class="small">선택 <b>${sel.length}</b>학급</span>${sel.length?'<button class="btn sm pri" data-act="asrec">선택 학급 보조강사 모집 공개</button><button class="btn sm" data-act="asno" title="보조강사를 두지 않기로 한 학급을 이 목록에서 뺍니다">선택 학급 보조 배치 안 함</button>':`<button class="btn sm pri" data-act="aspickcls">모집 공개할 학급 고르기</button><span class="small muted">${view==='teacher'?'「보조 모집 · 배치 (학급별)」에서 학급 왼쪽 칸을 체크한 뒤 공개합니다':'아래 표에서 학급 왼쪽 칸을 체크하세요'}</span>`}<button class="btn sm" data-act="asclose" ${sel.some(r=>r.aOpen)?'':'disabled'}>선택 학급 모집 닫기</button>${sel.length?'<button class="btn sm" data-act="asselclr">선택 해제</button>':''}
-    <span style="flex:1"></span>${asNoRows().length?`<button class="lnk small" data-act="asnolist">배치 안 함 ${asNoRows().length}학급 ${S.ui.asNoOpen?'접기':'보기'}</button>`:''}${o.embed?'':`<button class="btn sm pri" data-act="asfin" ${pend.length?'':'disabled'}>보조강사 확정 (강사 공개) ${pend.length}학급</button>`}</div>
+
    ${S.ui.asNoOpen&&asNoRows().length?`<div class="tw"><table class="small"><thead><tr><th>배치 안 함 학급</th><th>프로그램</th><th>요일 · 시간</th><th>뺀 날</th><th></th></tr></thead><tbody>${asNoRows().map(r=>`<tr><td class="nowrap"><b>${esc(shortSch(r.school))}</b> · ${esc(clsName(r))}${r.sc.req.assist?' <span class="chip warn sm">학교 요청</span>':''}</td><td>${esc(prog(r.prog).name)}</td><td class="nowrap">${daysTxt(r.days)} ${hm(r.ts)}~${hm(r.te)}</td><td class="nowrap muted">${esc(String(r.asNo.at||'').split(' ')[0])}</td><td style="text-align:right"><button class="btn sm" data-act="asnoback" data-id="${r.id}">다시 배치 대상으로</button></td></tr>`).join('')}</tbody></table></div>`:''}
    ${o.embed?'<div hidden>':'<div class="row" style="gap:6px;flex-wrap:wrap">'}${nsBtn('asst')}${(()=>{ const n=instSmsList('asst').length; return `<button class="btn sm" data-act="asstsms" ${n?'':'disabled'} title="확정된 보조강사에게 보낼 문자 내용을 강사별로 정리한 엑셀">보조강사 안내 문자 엑셀 (${n}명)</button>${smsBrBtn('smsinst',n,`보조강사 문자 보내기 (${n}명)`,'data-k="asst"')}<button class="btn sm" data-act="smstpl" data-k="asst">보조강사 문자 문구 수정</button>`; })()}${qt(['확정된 보조강사만 들어감','메일·문자는 자동으로 나가지 않음'])}</div>
   </div>`;
@@ -5026,7 +5037,7 @@ function cfPop(t,k,anchor){ const R=CF_REG[t]; if(!R) return; const c=R.cols.fin
   box.addEventListener('change',e=>{ if(e.target.closest('.cfpop-all')){ const v=e.target.checked; cks().forEach(x=>{ x.checked=v; }); } syncAll(); });
   box.addEventListener('click',e=>{ const s=e.target.closest('[data-s]'), x=e.target.closest('[data-x]');
     if(s){ R.sort(k,s.dataset.s); close(); render(); return; }
-    if(!x) return; const F=cfGet(t); if(k==='org'){ if(t==='match') S.ui.cfOrgMT=true; if(t==='board') S.ui.cfOrgBT=true; }
+    if(!x) return; const F=cfGet(t); if(k==='org'){ if(t==='match') S.ui.cfOrgMT=true; if(t==='board') S.ui.cfOrgBT=true; if(t==='as') S.ui.cfOrgAS=true; }
     if(x.dataset.x==='clr'){ delete F[k]; close(); render(); return; }
     const pick=[...box.querySelectorAll('.cfpop-l label')].filter(l=>l.querySelector('input').checked).map(l=>l.dataset.v);
     if(!pick.length){ toast('값을 하나 이상 골라 주세요'); return; }
@@ -5627,7 +5638,7 @@ function viewMatch(){
       o.body=`<div class="ssub">${[['placed',`배치 안내 ${instSmsList().length}명`],['none',`미배치 안내 ${nsList('main').filter(x=>!x.wait).length}명`],...(S.adminOrg?[]:[['gjoin',`단톡방 입장 안내 ${gjN}명`]])].map(([k,l])=>`<button class="${tk===k?'on':''}" data-act="tstab" data-v="${k}">${l}</button>`).join('')}</div>`+(tk==='none'?nsPanel('main',true):tk==='gjoin'&&!S.adminOrg?gjBody():instSmsBody('main')); }
   } else {
     const AP=(f,view)=>asPanel({embed:true,f,view});
-    if(cur==='all'){ o.title='보조강사 전체'; o.desc='배치 확정된 학급 중 보조강사를 두는 학급을 관리합니다. 필요한 학급만 골라 모집합니다.'; o.body=AP(null,null); }
+    if(cur==='all'){ o.title='전체 학급'; o.desc='배치 확정된 학급 중 보조강사를 두는 학급입니다. 위에서 단계를 고르면 그 단계에서 할 일만 남습니다.'; o.body=asgPanel()+AP(null,null); }   /* 11.485 주강사 「전체 학급」과 같은 틀 */
     else if(cur==='open'){ o.desc='보조강사를 둘 학급을 골라 모집을 엽니다. 학교가 요청한 학급이 먼저 보입니다.'; o.body=gcPanel('asst')+AP('none','class'); }
     else if(cur==='assign'){ o.desc='신청한 강사 이름을 누르면 가배치됩니다.'; o.body=aApp?AP('app',null):done(); }
     else if(cur==='confirm'){ o.desc='확정하면 강사 화면에 보조강사 배치가 공개됩니다.'; o.acts=btn('asfin',`${aPend}학급 보조강사 확정`,true,!aPend); o.body=aPend?AP('pend','class'):done(); }
@@ -15522,7 +15533,7 @@ document.addEventListener('click',async e=>{
     case 'bfclr': { const k=el.dataset.k; if(k==='org') S.ui.orgs=[]; else if(k==='prog') S.ui.bprog=''; else if(k==='region') S.ui.region=''; else if(k==='prob') S.ui.probOnly=false; else if(k==='st') S.ui.st=''; break; }
     case 'bfclrall': S.ui.q=''; (S.ui.cf||{}).board={}; S.ui.cfOrgBT=true; break;
     case 'cfopen': cfPop(el.dataset.t,el.dataset.k,el); return;
-    case 'cfclr': { const [t,k]=String(el.dataset.k).split('|'); delete cfGet(t)[k]; if(k==='org'){ if(t==='match') S.ui.cfOrgMT=true; if(t==='board') S.ui.cfOrgBT=true; } break; }
+    case 'cfclr': { const [t,k]=String(el.dataset.k).split('|'); delete cfGet(t)[k]; if(k==='org'){ if(t==='match') S.ui.cfOrgMT=true; if(t==='board') S.ui.cfOrgBT=true; if(t==='as') S.ui.cfOrgAS=true; } break; }
     case 'cfquick': cfQuick(el.dataset.v); break;
     case 'mshowwait': { const R=CF_REG.match; if(R){ const c=R.cols.find(x=>x.k==='status'); cfGet('match').status=[...new Set(cfApply('match',R.rows,R.cols,'status').map(mStat))]; } break; }
     case 'borg': { const v=el.dataset.v; if(v==='*') S.ui.orgs=[]; else { const a=Array.isArray(S.ui.orgs)?S.ui.orgs.slice():[MY_ORG], i=a.indexOf(v); if(i>=0) a.splice(i,1); else a.push(v); S.ui.orgs=a; } S.ui.bprog=''; break; }
@@ -16699,7 +16710,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.484';
+const APP_VER = '11.485';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;

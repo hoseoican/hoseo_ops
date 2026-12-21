@@ -239,7 +239,7 @@ function viewMatch(){
       o.body=`<div class="ssub">${[['placed',`배치 안내 ${instSmsList().length}명`],['none',`미배치 안내 ${nsList('main').filter(x=>!x.wait).length}명`],...(S.adminOrg?[]:[['gjoin',`단톡방 입장 안내 ${gjN}명`]])].map(([k,l])=>`<button class="${tk===k?'on':''}" data-act="tstab" data-v="${k}">${l}</button>`).join('')}</div>`+(tk==='none'?nsPanel('main',true):tk==='gjoin'&&!S.adminOrg?gjBody():instSmsBody('main')); }
   } else {
     const AP=(f,view)=>asPanel({embed:true,f,view});
-    if(cur==='all'){ o.title='보조강사 전체'; o.desc='배치 확정된 학급 중 보조강사를 두는 학급을 관리합니다. 필요한 학급만 골라 모집합니다.'; o.body=AP(null,null); }
+    if(cur==='all'){ o.title='전체 학급'; o.desc='배치 확정된 학급 중 보조강사를 두는 학급입니다. 위에서 단계를 고르면 그 단계에서 할 일만 남습니다.'; o.body=asgPanel()+AP(null,null); }   /* 11.485 주강사 「전체 학급」과 같은 틀 */
     else if(cur==='open'){ o.desc='보조강사를 둘 학급을 골라 모집을 엽니다. 학교가 요청한 학급이 먼저 보입니다.'; o.body=gcPanel('asst')+AP('none','class'); }
     else if(cur==='assign'){ o.desc='신청한 강사 이름을 누르면 가배치됩니다.'; o.body=aApp?AP('app',null):done(); }
     else if(cur==='confirm'){ o.desc='확정하면 강사 화면에 보조강사 배치가 공개됩니다.'; o.acts=btn('asfin',`${aPend}학급 보조강사 확정`,true,!aPend); o.body=aPend?AP('pend','class'):done(); }
