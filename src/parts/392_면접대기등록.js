@@ -482,21 +482,22 @@ const ivqResChip = p => { const b=ivqBucket(p); return b==='kept'?'<span class="
 /* 이력서가 있는 신청은 등록 확인을 마쳐야 「일정 확인」. 이력서가 없는 신청(기존 강사 · 예전 신청서)은 막지 않고 표시만 */
 const ivqResOk = a => { if(ivqIsPool(a)) return true; const p=ivqCvRec(a); return !p||!ivqLive(p)||!!p.chk; };
 /* 단계별 목록에 드는지: all 진행 중인 등록자 전체 · time 확인을 마쳤고 아직 시간을 안 고른 사람 · 그 밖은 상태(new · sup · cancel) */
-const ivqStOk = (a,k) => k==='all'?(ivqLive(a)&&!ivqHold(a))||ivqBucket(a)==='kept':k==='time'?ivqIsPool(a)&&ivqBucket(a)==='done'&&!ivqRoundsOf(a).length:k==='done'?['done','kept'].includes(ivqBucket(a)):ivqBucket(a)===k;
+/* pool 면접 대기: 이력서를 내고 아직 면접 시간을 고르지 않은 사람(등록 확인 전 · 보완 요청 중 · 확인 완료, 다른 대학 결과 대기 · 면접 완료 기록 제외) */
+const ivqStOk = (a,k) => k==='pool'?ivqIsPool(a)&&ivqLive(a)&&!ivqHold(a):k==='all'?(ivqLive(a)&&!ivqHold(a))||ivqBucket(a)==='kept':k==='time'?ivqIsPool(a)&&ivqBucket(a)==='done'&&!ivqRoundsOf(a).length:k==='done'?['done','kept'].includes(ivqBucket(a)):ivqBucket(a)===k;
 /* 회차 신청자 줄의 이력서 상태 */
 /* 신청자 목록 위 처리 줄: 아무도 안 고르면 안내만, 고르면 그 단계에서 할 일만(① 등록 확인 · 보완 요청 중 → 보완 요청 안내 문자 · ② 면접 신청 안내 문자) */
 function ivqActBar(st,P,r,R){ const U=S.ui, n=P.length, PN=P.filter(a=>!a.chk), J=k=>P.filter(a=>ivqSmsJob(a,k,r).job).length;
   const tpl=`<button class="lnk small" data-act="ivqtpl">${U.ivqTplOn?'문구 설정 닫기':'문자 문구 설정'}</button>`;
   if(!n) return `<div class="ivqtip"><span>신청자를 선택하면 등록 확인 · 문자 발송 · 삭제를 한 번에 처리할 수 있습니다.</span>${tpl}</div>`;
   const sms=k=>{ const j=J(k), lab=IVQ_SK[k][0]; return `${smsBrBtn('ivqsms',j,`${lab} 문자${j!==n?` (${j}명)`:''}`,`data-k="${k}"`)}<button class="btn sm" data-act="ivqsmsx" data-k="${k}" ${j?'':'disabled'} title="${lab} 문자 엑셀">엑셀</button>`; };
-  const chk=['new','sup','all'].includes(st), sup=['sup','all'].includes(st), iv=['time','all'].includes(st);
+  const chk=['new','sup','all','pool'].includes(st), sup=['sup','all','pool'].includes(st), iv=['time','all','pool'].includes(st);
   return `<div class="ivqselbar" role="toolbar" aria-label="고른 사람 처리"><b>${n}명 선택</b>
    ${chk?`<button class="btn sm pri" data-act="ivqchkall" ${PN.length?'':'disabled'}>등록 확인${PN.length!==n?` (${PN.length}명)`:''}</button>`:''}
    ${sup?`<span class="ivqselg">${sms('sup')}</span>`:''}
    ${iv?`<span class="ivqselg">${sms('iv')}<select id="ivq-rid" aria-label="안내할 면접 회차">${R.length?R.map(x=>`<option value="${esc(x.id)}" ${r&&x.id===r.id?'selected':''}>${esc(x.title||'(제목 없음)')} · ${esc(ivState(x)[0])} · 빈칸 ${ivRFreeAdm(x)}</option>`).join(''):'<option value="">회차가 없습니다</option>'}</select>${r&&!ivRFreeAdm(r)?'<span class="ivqselw" role="status">빈칸 없음</span>':''}</span>`:''}
    ${P.some(ivqIsReset)?`<span class="ivqselg">${sms('rs')}</span>`:''}
    <span class="ivqselsp"></span>${tpl}<button class="btn sm danger-o" data-act="ivqdelsel">선택 삭제 (${n}명)</button><button class="lnk small" data-act="ivqselx">선택 풀기</button></div>`; }
-function ivqView(stForce){ const U=S.ui, Q=U.ivqf||{}, q=String(U.ivqQ||'').trim(), all=ivRegAll(), st=stForce||(['new','sup','done','all','cancel','other','ivdone'].includes(Q.st)?Q.st:(all.some(a=>ivqBucket(a)==='new')?'new':'all'));
+function ivqView(stForce){ const U=S.ui, Q=U.ivqf||{}, q=String(U.ivqQ||'').trim(), all=ivRegAll(), st=stForce||(['new','sup','done','all','cancel','other','ivdone','pool'].includes(Q.st)?Q.st:(all.some(a=>ivqBucket(a)==='new')?'new':'all'));
   const stOk=ivqStOk;
   /* 분야 · 역할 · 대학 · 거주 · 출강 지역은 머리글 거르기로(11.382, 예전 드롭다운 5개를 합침). 정렬 S.ui.ivqSo, 없으면 등록일 최근순 */
   const L0=all.filter(a=>stOk(a,st)).filter(a=>{ const c=a.cv||{}; return !q||[a.name,a.phone,a.region,a.field,c.aff,c.job].join(' ').includes(q); })
