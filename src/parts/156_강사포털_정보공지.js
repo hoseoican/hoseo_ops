@@ -23,7 +23,9 @@ function viewTNotice(){ const g=tGuard(); if(g) return g; const t=tMe(), L=tNoti
   /* 처음 연 그림에서는 새 공지에 점을 보이고, 다음부터는 읽은 것으로 */
   if(nw.size){ S.ui.tNtNow=[...nw]; tNtMark([...nw]); } const dot=new Set(S.ui.tNtNow||[]);
   const res=L.filter(x=>x.act), ntc=L.filter(x=>!x.act);
-  const item=x=>{ const open=dot.has(x.id)||x.c==='crit'; return `<li><details class="tn-i"${open?' open':''}><summary><span class="ttag ${x.c}">${x.tag}</span><span class="tn-t">${esc(x.title)}</span>${dot.has(x.id)?'<span class="th-new" aria-hidden="true"></span><span class="sr-only">새 공지</span>':''}<span class="tn-x" aria-hidden="true">${ico('chev')}</span></summary><p class="tn-b">${x.body}</p></details></li>`; };
+  const fo=S.ui.tnFocus; S.ui.tnFocus='';   /* 홈에서 누른 공지(11.486): 펼치고 그 자리로 */
+  if(fo) setTimeout(()=>{ const e=document.getElementById('tn-'+fo); if(e){ e.scrollIntoView({block:'center'}); const sm=e.querySelector('summary'); if(sm) sm.focus({preventScroll:true}); e.classList.add('tn-hi'); } },0);
+  const item=x=>{ const open=dot.has(x.id)||x.c==='crit'||fo===x.id; return `<li><details class="tn-i" id="tn-${esc(x.id)}"${open?' open':''}><summary><span class="ttag ${x.c}">${x.tag}</span><span class="tn-t">${esc(x.title)}</span>${dot.has(x.id)?'<span class="th-new" aria-hidden="true"></span><span class="sr-only">새 공지</span>':''}<span class="tn-x" aria-hidden="true">${ico('chev')}</span></summary><p class="tn-b">${x.body}</p></details></li>`; };
   const rs=res.map(x=>`<li class="tn-r"><span class="tn-rm"><b>${esc(x.title)}</b><span class="small muted">${x.body}</span></span><span class="tn-ra">${x.act}</span></li>`).join('');
   return `<div class="stack tm">${pageHead(`${ntc.length}건${dot.size?` · 새 공지 ${dot.size}`:''}`,'공지사항')}
    <section class="panel tm-p" aria-labelledby="tn-h1"><h2 id="tn-h1" class="sr-only">공지 목록</h2>${ntc.length?`<ul class="tn-l">${ntc.map(item).join('')}</ul>`:'<div class="th-emp"><b>공지사항이 없습니다</b></div>'}</section>

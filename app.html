@@ -2907,6 +2907,13 @@ body:has(.ta-sh){overflow:hidden}
 .asleg{display:inline-flex;align-items:center;gap:8px}.asleg .aschip{pointer-events:none;font-size:12px;padding:2px 9px;min-height:0}.astbl td:nth-child(3){min-width:150px}
 .ascf{font:inherit;font-size:12.5px;font-weight:700;border:0;border-radius:999px;padding:4px 10px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent);cursor:pointer}
 .astbl th{white-space:nowrap}.asnm{display:inline-block;margin-top:4px;color:var(--accent);text-decoration:underline;font-weight:400}
+
+/* 11.486 홈 공지 제목 → 그 공지로 */
+.th-nt-a{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:8px;transition:background-color 150ms ease}
+.th-nt-a .th-nt-t{flex:1;min-width:0}.th-nt-go{color:var(--muted);font-size:18px;line-height:1}
+@media (hover:hover) and (pointer:fine){.th-nt-a:hover{background:var(--sunk)}.th-nt-a:hover .th-nt-x{text-decoration:underline}}
+.th-nt-a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.th-nt li{padding:2px 0}
+.tn-i.tn-hi{animation:tnhi 1.6s ease}@keyframes tnhi{0%,40%{background:color-mix(in srgb,var(--accent) 10%,transparent)}100%{background:transparent}}@media (prefers-reduced-motion:reduce){.tn-i.tn-hi{animation:none}}
 </style>
 
 <style>
@@ -4380,7 +4387,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.485';
+const LIB_VER = '11.486';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -6573,7 +6580,9 @@ function viewTNotice(){ const g=tGuard(); if(g) return g; const t=tMe(), L=tNoti
   /* 처음 연 그림에서는 새 공지에 점을 보이고, 다음부터는 읽은 것으로 */
   if(nw.size){ S.ui.tNtNow=[...nw]; tNtMark([...nw]); } const dot=new Set(S.ui.tNtNow||[]);
   const res=L.filter(x=>x.act), ntc=L.filter(x=>!x.act);
-  const item=x=>{ const open=dot.has(x.id)||x.c==='crit'; return `<li><details class="tn-i"${open?' open':''}><summary><span class="ttag ${x.c}">${x.tag}</span><span class="tn-t">${esc(x.title)}</span>${dot.has(x.id)?'<span class="th-new" aria-hidden="true"></span><span class="sr-only">새 공지</span>':''}<span class="tn-x" aria-hidden="true">${ico('chev')}</span></summary><p class="tn-b">${x.body}</p></details></li>`; };
+  const fo=S.ui.tnFocus; S.ui.tnFocus='';   /* 홈에서 누른 공지(11.486): 펼치고 그 자리로 */
+  if(fo) setTimeout(()=>{ const e=document.getElementById('tn-'+fo); if(e){ e.scrollIntoView({block:'center'}); const sm=e.querySelector('summary'); if(sm) sm.focus({preventScroll:true}); e.classList.add('tn-hi'); } },0);
+  const item=x=>{ const open=dot.has(x.id)||x.c==='crit'||fo===x.id; return `<li><details class="tn-i" id="tn-${esc(x.id)}"${open?' open':''}><summary><span class="ttag ${x.c}">${x.tag}</span><span class="tn-t">${esc(x.title)}</span>${dot.has(x.id)?'<span class="th-new" aria-hidden="true"></span><span class="sr-only">새 공지</span>':''}<span class="tn-x" aria-hidden="true">${ico('chev')}</span></summary><p class="tn-b">${x.body}</p></details></li>`; };
   const rs=res.map(x=>`<li class="tn-r"><span class="tn-rm"><b>${esc(x.title)}</b><span class="small muted">${x.body}</span></span><span class="tn-ra">${x.act}</span></li>`).join('');
   return `<div class="stack tm">${pageHead(`${ntc.length}건${dot.size?` · 새 공지 ${dot.size}`:''}`,'공지사항')}
    <section class="panel tm-p" aria-labelledby="tn-h1"><h2 id="tn-h1" class="sr-only">공지 목록</h2>${ntc.length?`<ul class="tn-l">${ntc.map(item).join('')}</ul>`:'<div class="th-emp"><b>공지사항이 없습니다</b></div>'}</section>
@@ -6646,7 +6655,7 @@ function viewTHome(){ const g=tGuard(); if(g) return g; const t=tMe(), A=tRoleA(
     <section class="panel th-p" aria-labelledby="th-up"><div class="th-sh"><h2 id="th-up">다가오는 수업</h2>${up.length?go('tmine','전체 일정'):''}</div>
      ${up.length?`<ul class="th-up">${up.map(e=>`<li${e.off?' class="off"':''}><span class="th-d"><b>${dd(e.d)}</b><small>${DOWS[dowOf(e.d)]}</small></span><span class="th-c"><b>${tBizDot(e.r)}${M.nm(e.r)}${e.off?' 휴강':''}</b><span class="small${e.off?'':' muted'}">${e.off?`${esc(e.off.why||'학교 사정')} · 수업 없음`:`${hm(e.r.ts)}~${hm(e.r.te)}`}</span></span>${e.off?'':`<span class="th-cn small muted">${e.n}/${e.N}회차</span>`}</li>`).join('')}</ul>`:emp('예정된 수업이 없습니다')}</section>
     <section class="panel th-p" aria-labelledby="th-nt"><div class="th-sh"><h2 id="th-nt">공지사항</h2>${N.length?go('tnotice','전체 보기'):''}</div>
-     ${N.length?`<ul class="th-nt">${N.slice(0,4).map(x=>`<li><span class="ttag ${x.c}">${x.tag}</span><span class="th-nt-t"><span class="th-nt-x" title="${esc(x.title)}">${esc(x.title)}</span>${nw.has(x.id)?'<span class="th-new" aria-hidden="true"></span><span class="sr-only">새 공지</span>':''}</span></li>`).join('')}</ul>`:emp('공지사항이 없습니다')}
+     ${N.length?`<ul class="th-nt">${N.slice(0,4).map(x=>`<li><button type="button" class="th-nt-a" data-act="tntgo" data-v="${esc(x.id)}"><span class="ttag ${x.c}">${x.tag}</span><span class="th-nt-t"><span class="th-nt-x" title="${esc(x.title)}">${esc(x.title)}</span>${nw.has(x.id)?'<span class="th-new" aria-hidden="true"></span><span class="sr-only">새 공지</span>':''}</span><span class="th-nt-go" aria-hidden="true">›</span></button></li>`).join('')}</ul>`:emp('공지사항이 없습니다')}
 </section></div>
    ${tAsk()}</div>`; }
 /* ───────── 강사 포털 내 수업 (11.472) ─────────
@@ -15935,6 +15944,7 @@ document.addEventListener('click',async e=>{
     case 'tmtodoall': S.ui.tmTodoAll=!S.ui.tmTodoAll; break;
     case 'tmchipall': S.ui.tmChipAll=!S.ui.tmChipAll; break;
     case 'ivpreed': S.ui.ivPreEd=!S.ui.ivPreEd; break;
+    case 'tntgo': S.ui.tnFocus=el.dataset.v||''; goView('tnotice'); break;   /* 홈 공지 제목 → 공지사항에서 그 공지 펼침 */
     case 'trefresh': toast('최신 내용입니다'); break;
     case 'apply': { if(!canApplyNow(r)){ toast('지금은 강사 신청 기간이 아닙니다'); render(); return; } if(![...document.querySelectorAll('.aachk')].every(x=>x.checked)){ toast('신청 확인 문항에 모두 체크해 주세요'); return; } const bI=new Set(bunRows(r).map(x=>x.id)), cl=bunRows(r).flatMap(x=>teacherClash(S.ui.teacher,x).filter(o=>!bI.has(o.x.id))); if(cl.length){ toast(`${shortSch(cl[0].x.school)} ${clsName(cl[0].x)} 수업과 ${md(cl[0].days[0])} 등 ${cl[0].days.length}일 시간이 겹쳐 신청할 수 없습니다`); render(); return; }
       if(r.apps.some(a=>a.tid===S.ui.teacher)) return; if(tTravelAsk(el,r.id,false)) return; if(!tDocAt()){ tDocAsk(el); return; } const note=(document.getElementById('an-'+r.id)||{}).value||''; const bg=bunRows(r); bg.forEach(x=>{ if(!x.apps.some(a=>a.tid===S.ui.teacher)) x.apps.push({tid:S.ui.teacher,at:now(),dc:tDocAt(),note:note.trim(),allDays:true,round:(S.applyWin||{}).round||'',bundle:bg.length>1?r.bundle.id:''}); }); toast(bg.length>1?`묶음 ${bg.length}개 수업을 함께 신청했습니다`:'수업을 신청했습니다'); break; }
@@ -16710,7 +16720,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.485';
+const APP_VER = '11.486';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
