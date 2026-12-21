@@ -437,7 +437,7 @@ function ivqSmsJob(a,k,r){ const ph=mobileOf(a.phone); if(!ivqLive(a)) return {w
   if(k==='kept') return {why:'「기존 점수로 등록 완료」 창에서 보냅니다'};
   if(k==='rs'){ if(!ivqIsReset(a)) return {why:'일정을 초기화한 사람에게만 보냅니다'}; return {job:{key:'ivqrs:'+a.id+':'+(a.reset.at||''),name:a.name,phone:ph,title:'강사 면접 시간 다시 선택 안내',body:ivqRsText(a)}}; }
   if(k==='sup'){ if(ivqSupSt(a)!=='req') return {why:'보완 요청 중인 사람에게만 보냅니다'}; return {job:{key:'ivqsup:'+a.id,name:a.name,phone:ph,title:'신규 강사 등록 보완 요청',body:ivqSupText(a)}}; }
-  if(!ivqIsPool(a)) return {why:'이미 면접 시간을 골랐습니다'}; if(!r) return {why:'안내할 면접 회차를 먼저 열어 주세요'}; return {job:{key:'ivqsms:'+a.id,name:a.name,phone:ph,title:'강사 면접 안내',body:ivqSmsText(a,r)}}; }
+  if(!ivqIsPool(a)) return {why:'이미 면접 시간을 골랐습니다'}; if(!r) return {why:'안내할 면접 회차를 먼저 열어 주세요'}; if(!ivRFreeAdm(r)) return {why:'안내할 회차에 남은 빈칸이 없습니다. 면접 일정을 먼저 추가해 주세요'}; return {job:{key:'ivqsms:'+a.id,name:a.name,phone:ph,title:'강사 면접 안내',body:ivqSmsText(a,r)}}; }
 /* 아래 둘은 ivPatch 에 넘길 「고칠 칸」: 안내 문자 보낸 표시 · 보완 요청 닫기(등록 확인 · 요청 취소 때 지금 요청을 기록 supHist 로 옮김) */
 const ivqSmsMarkSet = (a,k,r) => { const iso=new Date().toISOString(); if(k==='rs') return {reset:{...(a.reset||{}),sent:iso}}; return k==='sup'?{ssent:iso,sn:(+a.sn||0)+1}:{psent:iso,pn:(+a.pn||0)+1,prid:(r&&r.id)||null}; };
 const ivqSupCloseSet = (x,how) => x.sup?{sup:null,supHist:[...(x.supHist||[]),{...x.sup,end:how||'확인'}].slice(-5)}:{};
@@ -493,7 +493,7 @@ function ivqActBar(st,P,r,R){ const U=S.ui, n=P.length, PN=P.filter(a=>!a.chk), 
   return `<div class="ivqselbar" role="toolbar" aria-label="고른 사람 처리"><b>${n}명 선택</b>
    ${chk?`<button class="btn sm pri" data-act="ivqchkall" ${PN.length?'':'disabled'}>등록 확인${PN.length!==n?` (${PN.length}명)`:''}</button>`:''}
    ${sup?`<span class="ivqselg">${sms('sup')}</span>`:''}
-   ${iv?`<span class="ivqselg">${sms('iv')}<select id="ivq-rid" aria-label="안내할 면접 회차">${R.length?R.map(x=>`<option value="${esc(x.id)}" ${r&&x.id===r.id?'selected':''}>${esc(x.title||'(제목 없음)')} · ${esc(ivState(x)[0])}</option>`).join(''):'<option value="">회차가 없습니다</option>'}</select></span>`:''}
+   ${iv?`<span class="ivqselg">${sms('iv')}<select id="ivq-rid" aria-label="안내할 면접 회차">${R.length?R.map(x=>`<option value="${esc(x.id)}" ${r&&x.id===r.id?'selected':''}>${esc(x.title||'(제목 없음)')} · ${esc(ivState(x)[0])} · 빈칸 ${ivRFreeAdm(x)}</option>`).join(''):'<option value="">회차가 없습니다</option>'}</select>${r&&!ivRFreeAdm(r)?'<span class="ivqselw" role="status">빈칸 없음</span>':''}</span>`:''}
    ${P.some(ivqIsReset)?`<span class="ivqselg">${sms('rs')}</span>`:''}
    <span class="ivqselsp"></span>${tpl}<button class="btn sm danger-o" data-act="ivqdelsel">선택 삭제 (${n}명)</button><button class="lnk small" data-act="ivqselx">선택 풀기</button></div>`; }
 function ivqView(stForce){ const U=S.ui, Q=U.ivqf||{}, q=String(U.ivqQ||'').trim(), all=ivRegAll(), st=stForce||(['new','sup','done','all','cancel','other','ivdone'].includes(Q.st)?Q.st:(all.some(a=>ivqBucket(a)==='new')?'new':'all'));
