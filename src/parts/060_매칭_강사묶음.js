@@ -4,17 +4,18 @@ function sibRows(r){ if(!r||r.ts==null) return []; const d=new Set(classDays(r))
 let _clc=null, _clt=0; const classLettersC = () => { if(!_clc||Date.now()-_clt>500){ _clc=classLetters(); _clt=Date.now(); } return _clc; };
 const sibLetter = x => { const L=classLettersC()[x.id]; return L?`${L}반`:clsName(x); };
 function sibApps(r){ const m=new Map(); sibRows(r).forEach(x=>x.apps.forEach(a=>{ if(!r.apps.some(b=>b.tid===a.tid)&&!m.has(a.tid)) m.set(a.tid,x); })); return m; }
-function candidates(row){
+/* all: 이름으로 찾을 때(11.482) — 분야와 상관없이 강사 명단 전체를 후보로 */
+function candidates(row,all){
   const SIB=sibApps(row);
   const req=row.sc.req;
-  return S.instructors.filter(t=>tFits(t,row)||row.apps.some(a=>a.tid===t.id)||SIB.has(t.id)).map(t=>{
+  return S.instructors.filter(t=>all||tFits(t,row)||row.apps.some(a=>a.tid===t.id)||SIB.has(t.id)).map(t=>{
     const why=[]; let sc=0; const app=row.apps.find(a=>a.tid===t.id), inField=tFits(t,row);
     const sib=!app&&SIB.has(t.id)?SIB.get(t.id):null;
     if(app){ sc+=3; why.push(app.round?`${app.round} 신청`:'수업 신청함'); }
     if(sib){ sc+=2; why.push(`같은 시간 ${sibLetter(sib)} 신청 (분반 이동 가능)`); }
     if(row.wish&&row.wish.tid===t.id){ sc+=5; why.push(`${orgShort(row.wish.by||orgOfRow(row))} 희망`); }
     if((row.extPriv||[]).some(x=>(x.names||[]).includes(t.name))){ sc+=2; why.push('대학 메모에 이름 언급'); }
-    if(inField){ sc+=1; why.push('분야 일치'); } else why.push('등록 분야 외');
+    if(inField){ sc+=1; why.push('분야 일치'); } else why.push('분야 다름');
     const atSchool=S.rows.some(x=>x!==row&&x.school===row.school&&x.inst===t.id);
     if(atSchool){ sc+=req.same?4:2; why.push(req.same?'동일 강사 요청 충족':'같은 학교 담당 중'); }
     if(t.region===row.region){ sc+=2; why.push(`${t.region} 지역`); }
