@@ -15,7 +15,13 @@ const NAV_IC={
  docs:'<path d="M5 2.5h7l4 4V17a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 5 17z"/><path d="M12 2.5v4h4M8 11h5M8 14h5"/>',
  stats:'<path d="M3 17h14M6 14V9M10 14V5M14 14v-3"/>',
  export:'<path d="M10 3v10M6 9l4 4 4-4M4 17h12"/>',
- cons:'<rect x="4" y="3.5" width="12" height="14" rx="1.5"/><path d="M8 3.5V2.5h4v1M7.5 10.5l2 2 3.5-4"/>' };
+ cons:'<rect x="4" y="3.5" width="12" height="14" rx="1.5"/><path d="M8 3.5V2.5h4v1M7.5 10.5l2 2 3.5-4"/>',
+ thome:'<path d="M3 9.5 10 4l7 5.5V16a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1z"/>',
+ teacher:'<circle cx="9" cy="9" r="5"/><path d="m13 13 4 4"/>',
+ tmine:'<rect x="3" y="4" width="14" height="13" rx="2"/><path d="M3 8h14M7 2.5v3M13 2.5v3"/>',
+ tinfo:'<circle cx="10" cy="7" r="3"/><path d="M4 17a6 6 0 0 1 12 0"/>',
+ tiv:'<circle cx="8" cy="7" r="3"/><path d="M2.5 17a5.5 5.5 0 0 1 11 0"/><path d="m13 9 1.8 1.8L18 7.5"/>',
+ tnotice:'<path d="M4 8v4h3l5 4V4L7 8z"/><path d="M15 8a3 3 0 0 1 0 4"/>' };
 const navIc = k => `<svg class="snv-ic" viewBox="0 0 20 20" aria-hidden="true" focusable="false">${NAV_IC[k]||'<circle cx="10" cy="10" r="2.2"/>'}</svg>`;
 const NAV_N_LABEL={board:'접속 승인 대기 {n}곳',inq:'새 문의 {n}건',iv:'확인할 면접 신청 {n}건'};
 const SB_MQ='(max-width:1099px)';
@@ -54,13 +60,32 @@ document.addEventListener('keydown',e=>{ if(!SB_OPEN) return;
 document.addEventListener('click',e=>{ if(SB_OPEN&&e.target.closest&&e.target.closest('.snv-x')) sbSet(false); });
 /* 로그아웃 · 세션 만료 때 메뉴를 비움 */
 function sideNavOff(){ sbSet(false,true); document.body.classList.remove('sbon'); const n=document.getElementById('sideNav'); if(n) n.innerHTML=''; }
-function sideNavPaint(cur){ if(!S||!S.ui||S.ui.role!=='admin'){ if(document.body.classList.contains('sbon')) sideNavOff(); return; }
+/* 강사 왼쪽 메뉴(11.471): 관리자와 같은 틀 · 홈 / 수업 / 제출 / 안내. 로그인 · 정보 보완(tGuard) 화면에서는 안 그림 */
+const T_NAV_G=[['',['thome']],['수업',['teacher','tmine']],['제출',['tinfo']],['안내',['tiv','tnotice']]];
+const tNavOn = () => !!(S&&S.ui&&S.ui.role==='teacher'&&S.ui.tAuth&&!S.ui.tDenied&&typeof tGuard==='function'&&!tGuard());
+function sideNavPaint(cur){ const isT=tNavOn(); if(!S||!S.ui||(S.ui.role!=='admin'&&!isT)){ if(document.body.classList.contains('sbon')) sideNavOff(); document.body.classList.remove('tnav'); return; }
   if(!sideShell()) return;
-  const nav=document.getElementById('sideNav'), R=routesOf('admin'), lab=Object.fromEntries(R.map(([k,t])=>[k,t.replace(/<[^>]+>/g,'').replace(/^\d+/,'').trim()]));
-  const inG=new Set(NAV_GROUPS.flatMap(g=>g[1])), G=NAV_GROUPS.map(([g,ks])=>[g,ks.filter(k=>lab[k])]).concat([['기타',R.map(x=>x[0]).filter(k=>!inG.has(k))]]).filter(g=>g[1].length);
-  const it=k=>{ const n=+tabN(k)||0, L=NAV_N_LABEL[k];
+  const nav=document.getElementById('sideNav'), R=isT?routesOf('teacher'):routesOf('admin'), lab=Object.fromEntries(R.map(([k,t])=>[k,t.replace(/<[^>]+>/g,'').replace(/^\d+/,'').trim()]));
+  const NG=isT?T_NAV_G:NAV_GROUPS, inG=new Set(NG.flatMap(g=>g[1])), G=NG.map(([g,ks])=>[g,ks.filter(k=>lab[k])]).concat([['기타',R.map(x=>x[0]).filter(k=>!inG.has(k))]]).filter(g=>g[1].length);
+  const it=k=>{ const n=isT?tNavN(k):(+tabN(k)||0), L=NAV_N_LABEL[k];
     return `<button type="button" class="snv-i${k===cur?' on':''}" data-act="sbnav" data-v="${k}"${k===cur?' aria-current="page"':''}>${navIc(k)}<span class="snv-t">${esc(lab[k])}</span>${n?`<span class="snv-n" aria-hidden="true">${n}</span><span class="sr-only">, ${esc(L?L.replace('{n}',n):n+'건')}</span>`:''}</button>`; };
   const fv=document.activeElement&&nav.contains(document.activeElement)&&document.activeElement.dataset?document.activeElement.dataset.v:'';
-  nav.innerHTML=`<div class="snv-head"><b id="snvT">관리 메뉴</b><button type="button" class="btn sm snv-x">닫기</button></div><nav aria-label="관리 메뉴">${G.map(([g,ks],i)=>`<div class="snv-g" role="group" aria-labelledby="snvg${i}"><div class="snv-l" id="snvg${i}">${esc(g)}</div>${ks.map(it).join('')}</div>`).join('')}</nav>${updNavHtml()}`;
+  const MT=isT?(tRoleA()?'보조강사 메뉴':'강사 메뉴'):'관리 메뉴';
+  nav.innerHTML=`<div class="snv-head"><b id="snvT">${MT}</b><button type="button" class="btn sm snv-x">닫기</button></div><nav aria-label="${MT}">${G.map(([g,ks],i)=>`<div class="snv-g" role="group" aria-labelledby="snvg${i}">${g?`<div class="snv-l" id="snvg${i}">${esc(g)}</div>`:`<span class="sr-only" id="snvg${i}">시작</span>`}${ks.map(it).join('')}</div>`).join('')}</nav>${isT?tAcctHtml():updNavHtml()}`;
+  if(isT) tBotPaint(cur,lab); else document.body.classList.remove('tnav');
   if(fv){ const f=nav.querySelector(`[data-v="${fv}"]`); if(f) f.focus({preventScroll:true}); }
   document.body.classList.add('sbon'); updBoot(); }
+
+/* 강사 휴대폰(11.471): 머리는 한 줄(로고 · 강사 포털), 아래 고정 탭 5개(전체 메뉴 · 홈 · 수업 신청 · 내 수업 · 공지). 이름 · 새로 고침 · 로그아웃은 메뉴 맨 아래 */
+const T_BOT=[['thome','홈'],['teacher','수업 신청'],['tmine','내 수업'],['tnotice','공지']];
+function tAcctHtml(){ const t=typeof tMe==='function'?tMe():null; if(!t) return '';
+  return `<div class="snv-acct"><span class="snv-who"><span class="tme-av" aria-hidden="true">${esc(String(t.name||'').slice(0,1))}</span><b>${esc(t.name)} 강사님</b></span><div class="snv-acb"><button type="button" class="btn sm" data-act="trefresh">새로 고침</button><button type="button" class="btn sm" data-act="tlogout">로그아웃</button></div></div>`; }
+function tBotPaint(cur,lab){ document.body.classList.add('tnav');
+  const lg=document.querySelector('header.top .logo-h'), bt=tRoleA()?'보조강사 포털':'강사 포털', ob=document.querySelector('.tbrand');
+  if(ob) ob.textContent=bt; else if(lg) lg.insertAdjacentHTML('afterend',`<b class="tbrand">${bt}</b>`);
+  let bar=document.getElementById('tBot'); if(!bar){ bar=document.createElement('nav'); bar.id='tBot'; bar.className='tbot'; bar.setAttribute('aria-label','강사 주요 메뉴'); document.body.appendChild(bar);
+    bar.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('#tBotMore')) sbSet(true); }); }
+  const L=T_BOT.filter(([k])=>lab[k]).map(([k,l])=>[k,k==='teacher'?(lab[k]===`보조강사 모집`?'보조강사 모집':l):l]);
+  const it=([k,l])=>{ const n=tNavN(k); return `<button type="button" class="tbot-i${k===cur?' on':''}" data-act="sbnav" data-v="${k}"${k===cur?' aria-current="page"':''}><span class="tbot-ic">${navIc(k)}${n?`<span class="tbot-n" aria-hidden="true">${n}</span>`:''}</span><span>${esc(l)}</span>${n?`<span class="sr-only">, 처리할 일 ${n}건</span>`:''}</button>`; };
+  const inBot=new Set(L.map(x=>x[0])), more=!inBot.has(cur), mn=Object.keys(lab).filter(k=>!inBot.has(k)).reduce((s,k)=>s+tNavN(k),0);
+  bar.innerHTML=`<button type="button" class="tbot-i${more?' on':''}" id="tBotMore" aria-controls="sideNav" aria-expanded="${!!SB_OPEN}"><span class="tbot-ic">${SB_ICON.replace('width="16" height="16"','width="20" height="20"')}${mn?`<span class="tbot-n" aria-hidden="true">${mn}</span>`:''}</span><span>전체 메뉴</span>${mn?`<span class="sr-only">, 처리할 일 ${mn}건</span>`:''}</button>`+L.map(it).join(''); }

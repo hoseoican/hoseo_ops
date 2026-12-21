@@ -562,8 +562,9 @@ document.addEventListener('click',async e=>{
     case 'tdocclose': S.ui.tdocOpen=false; break;
     case 'tdetail': if(S.ui.tDetail!==el.dataset.id){ S.ui.tcxOpen=''; S.ui.unapAsk=''; } S.ui.tDetail=el.dataset.id; S.ui.tCompare=false; break;
     case 'tcompare': S.ui.tCompare=true; S.ui.tDetail=''; break;
-    case 'tgo': S.ui.tDetail=''; S.ui.tCompare=false; if(el.dataset.sub) S.ui.tMy=el.dataset.sub; goView(el.dataset.v); window.scrollTo({top:0}); break;
-    case 'tmysub': S.ui.tMy=el.dataset.v; break;
+    case 'tgo': S.ui.tDetail=''; S.ui.tCompare=false; if(el.dataset.sub) S.ui.tMy=el.dataset.sub; goView(el.dataset.v==='tmine'&&el.dataset.sub==='info'?'tinfo':el.dataset.v); window.scrollTo({top:0}); break;
+    case 'tmysub': S.ui.tMy=el.dataset.v; goView(el.dataset.v==='info'?'tinfo':'tmine'); break;   /* 11.471 내 수업 · 내 정보 · 서류는 메뉴가 따로 */
+    case 'thall': S.ui.thAll=!S.ui.thAll; break;
     case 'trefresh': toast('최신 내용입니다'); break;
     case 'apply': { if(!canApplyNow(r)){ toast('지금은 강사 신청 기간이 아닙니다'); render(); return; } if(![...document.querySelectorAll('.aachk')].every(x=>x.checked)){ toast('신청 확인 문항에 모두 체크해 주세요'); return; } const bI=new Set(bunRows(r).map(x=>x.id)), cl=bunRows(r).flatMap(x=>teacherClash(S.ui.teacher,x).filter(o=>!bI.has(o.x.id))); if(cl.length){ toast(`${shortSch(cl[0].x.school)} ${clsName(cl[0].x)} 수업과 ${md(cl[0].days[0])} 등 ${cl[0].days.length}일 시간이 겹쳐 신청할 수 없습니다`); render(); return; }
       if(r.apps.some(a=>a.tid===S.ui.teacher)) return; if(tTravelAsk(el,r.id,false)) return; if(!tDocAt()){ tDocAsk(el); return; } const note=(document.getElementById('an-'+r.id)||{}).value||''; const bg=bunRows(r); bg.forEach(x=>{ if(!x.apps.some(a=>a.tid===S.ui.teacher)) x.apps.push({tid:S.ui.teacher,at:now(),dc:tDocAt(),note:note.trim(),allDays:true,round:(S.applyWin||{}).round||'',bundle:bg.length>1?r.bundle.id:''}); }); toast(bg.length>1?`묶음 ${bg.length}개 수업을 함께 신청했습니다`:'수업을 신청했습니다'); break; }
