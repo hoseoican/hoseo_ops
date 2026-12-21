@@ -465,7 +465,11 @@ document.addEventListener('click',async e=>{
     case 'tfmine': tF().mine=el.dataset.v; break;
     case 'tfneed': tF().need=el.dataset.v; break;
     case 'tflag': { const f=tF(); f[el.dataset.k]=!f[el.dataset.k]; break; }
-    case 'tfopen': { const f=tF(); f.open=!f.open; break; }
+    case 'tfopen': { const f=tF(), shp=document.querySelector('.ta-sh');   /* 11.475 휴대폰 조건 창: 닫을 때 0.2초 내려간 뒤 그리고, 포커스는 「조건」 단추로 */
+      if(f.open&&shp){ const done=()=>{ f.open=false; render(); const b=document.querySelector('.ta-more'); if(b) b.focus(); }; if(matchMedia('(prefers-reduced-motion:reduce)').matches) done(); else { shp.classList.add('out'); setTimeout(done,200); } return; }
+      f.open=!f.open; if(f.open) S.ui.taShIn=true; if(f.open) setTimeout(()=>{ const x=document.querySelector('.ta-shx'); if(x) x.focus(); },0); break; }
+    case 'tapgall': S.ui.taPgAll=!S.ui.taPgAll; break;
+    case 'talmore': { const n0=S.ui.taN||TA_STEP; S.ui.taN=n0+TA_STEP; setTimeout(()=>{ const r=document.querySelectorAll('.ta-l > .ta-r')[n0]; const b=r&&r.querySelector('[data-act=tdetail]'); if(b) b.focus({preventScroll:true}); },0); break; }
     case 'tview': tF().view=el.dataset.v; break;
     case 'tstar': tStarToggle(el.dataset.id); break;
     case 'tstarclear': if(!confirm('관심 수업을 모두 비울까요?')) return; tStars().splice(0); try{ localStorage.setItem('anc_star_'+S.ui.teacher,'[]'); }catch(_){} S.ui.tCompare=false; break;
@@ -1013,7 +1017,10 @@ function subNavPush(next){ try{ const h=curHash(), cur={csTab:S.ui.csTab||'',set
 window.addEventListener('popstate',e=>{ const st=e.state; if(!st||!st.sub||st.h!==curHash()) return; if(st.view&&st.view!==route()) goView(st.view); if(st.csTab!=null) S.ui.csTab=st.csTab||S.ui.csTab; if(st.setTab) S.ui.setTab=st.setTab; render(); window.scrollTo({top:0}); });
 /* 강사 로그인 비밀번호 오류 안내(11.419): 다시 입력하기 시작하면 지움 */
 document.addEventListener('input',e=>{ if(!S.ui.tlErr||!e.target||!/^tl-(name|phone|pin)$/.test(e.target.id)) return; S.ui.tlErr=null; const x=document.getElementById('tl-err'); if(x) x.remove(); const p=document.getElementById('tl-pin'); if(p){ p.removeAttribute('aria-invalid'); p.removeAttribute('aria-describedby'); } });
-document.addEventListener('keydown',e=>{ if(e.target&&e.target.classList&&e.target.classList.contains('tbz-t')&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){ const L=[...document.querySelectorAll('.tbz-t')], i=L.indexOf(e.target), k=e.key, n=k==='Home'?0:k==='End'?L.length-1:(i+(k==='ArrowRight'?1:-1)+L.length)%L.length; e.preventDefault(); const v=L[n].dataset.v; L[n].click(); setTimeout(()=>{ const b=document.querySelector(`.tbz-t[data-v="${v}"]`); if(b) b.focus(); },0); return; }
+document.addEventListener('keydown',e=>{ const tsh=document.querySelector('.ta-sh .ta-shp');   /* 11.475 휴대폰 조건 창: Esc로 닫기 · Tab은 창 안에서만 */
+  if(tsh&&e.key==='Escape'){ e.preventDefault(); const x=tsh.querySelector('.ta-shx'); if(x) x.click(); return; }
+  if(tsh&&e.key==='Tab'){ const L=[...tsh.querySelectorAll('button:not([disabled]),input')].filter(x=>x.offsetParent); if(L.length){ const a=L[0], z=L[L.length-1]; if(!tsh.contains(document.activeElement)){ e.preventDefault(); a.focus(); } else if(e.shiftKey&&document.activeElement===a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey&&document.activeElement===z){ e.preventDefault(); a.focus(); } } }
+  if(e.target&&e.target.classList&&e.target.classList.contains('tbz-t')&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){ const L=[...document.querySelectorAll('.tbz-t')], i=L.indexOf(e.target), k=e.key, n=k==='Home'?0:k==='End'?L.length-1:(i+(k==='ArrowRight'?1:-1)+L.length)%L.length; e.preventDefault(); const v=L[n].dataset.v; L[n].click(); setTimeout(()=>{ const b=document.querySelector(`.tbz-t[data-v="${v}"]`); if(b) b.focus(); },0); return; }
   if(e.key==='Enter'&&e.target&&/^tl-(name|phone|pin|pin2)$/.test(e.target.id)&&!e.isComposing){ e.preventDefault(); const b=document.querySelector(e.target.id==='tl-pin2'?'[data-act=tpinset]':'[data-act=tlogin]'); if(b) b.click(); return; }
   if(e.key==='Escape'&&document.querySelector('.ov')){ if(S.ui.drawer&&dDirty()&&!confirm('고치던 내용이 저장되지 않았습니다. 창을 닫을까요?')) return; S.ui.dMore=''; S.ui.rLayer=null; S.ui.jLayer=null; S.ui.drawer=''; S.ui.tDetail=''; S.ui.tCompare=false; document.getElementById('layer').innerHTML=''; save(); } });
 
