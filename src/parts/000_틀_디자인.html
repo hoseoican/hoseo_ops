@@ -1113,7 +1113,7 @@ tr.sel td{background:color-mix(in srgb,var(--fin-bg) 50%,transparent)}
 tr.kit-off td{opacity:.5}
 .kses{border:1px dashed var(--line);border-radius:10px;padding:8px 10px}
 /* 사업별 색 (강사 화면) */
-.bz0{--bzc:#89171A}.bz1{--bzc:#1f6fb2}.bz2{--bzc:#276b43}.bz3{--bzc:#8a5a12}
+.bz0{--bzc:#89171A}.bz1{--bzc:#1b62a0}.bz2{--bzc:#276b43}.bz3{--bzc:#8a5a12}
 @media (prefers-color-scheme:dark){.bz0{--bzc:#e58a8c}.bz1{--bzc:#7fb6e6}.bz2{--bzc:#86cfa3}.bz3{--bzc:#e2b56b}}
 .chip.bzchip{background:color-mix(in srgb,var(--bzc) 12%,var(--surface));color:var(--bzc);border:1px solid color-mix(in srgb,var(--bzc) 35%,transparent);font-weight:700}
 tr.bzrow>td:first-child{box-shadow:inset 4px 0 0 var(--bzc)}
@@ -2887,6 +2887,21 @@ body:has(.ta-sh){overflow:hidden}
 @keyframes pinin{from{opacity:0;transform:translateY(-4px)}}
 [data-login].pinask label:has(#tl-pin),[data-login].pinask [data-act=tlogin],[data-login].pinask [data-act=tpinreq],[data-login].pinask .tlog-l{display:none}
 @media (prefers-reduced-motion:reduce){.pinbox{animation:none}.pinbox-b .btn:active{transform:none}}
+
+/* 11.479 강사 포털 문의 안내: 사업 머리(색 바탕) | 문의처(흰 바탕). PC는 앵커늘봄 왼쪽 · 그 밖의 사업 오른쪽 쌓기 */
+.hp{background:var(--surface);border:1px solid var(--line);border-radius:var(--r,14px);padding:14px 16px}
+.hp-hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:12px}.hp-hd h2{font-size:16px;margin:0}.hp-hd p{margin:0;font-size:13px;color:var(--muted)}
+.hp-g{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px;align-items:start}.hp-g.one{grid-template-columns:minmax(0,1fr)}.hp-r{display:flex;flex-direction:column;gap:10px;min-width:0}
+.hpc{border:1px solid color-mix(in srgb,var(--bzc) 30%,var(--line));border-radius:10px;overflow:hidden;min-width:0}
+.hpc-h{background:color-mix(in srgb,var(--bzc) 7%,var(--surface));padding:9px 12px 10px;border-bottom:1px solid color-mix(in srgb,var(--bzc) 18%,var(--line))}
+.hpc-n{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.hpc-n b{font-size:15px;color:var(--bzc)}
+.hpc-pl{font-size:11.5px;border:1px solid color-mix(in srgb,var(--bzc) 40%,transparent);color:var(--bzc);border-radius:999px;padding:0 8px;line-height:20px;background:var(--surface)}
+.hpc-d{margin:4px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
+.hpc-b{padding:8px 12px 6px}.hpc-l{font-size:12px;font-weight:700;margin:0 0 2px;display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}.hpc-l span{font-weight:400;color:var(--muted)}
+.hpl{list-style:none;margin:0;padding:0}.hpl li{display:grid;grid-template-columns:3.6em minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:6px 0;border-top:1px solid var(--sunk);font-size:13.5px}.hpl li:first-child{border-top:0}
+.hpu{color:var(--muted);font-size:12.5px}.hpp{overflow-wrap:anywhere}.hpp i{font-style:normal;color:var(--muted);font-size:12.5px;margin:0 6px 0 3px}.hpp em{font-style:normal;font-variant-numeric:tabular-nums}.hpl a{font-size:12.5px;white-space:nowrap}
+@media (max-width:900px){.hp-g{grid-template-columns:minmax(0,1fr)}}
+.tmf-c .tbz-d,.th-c .tbz-d,.tmi-m .tbz-d{display:inline-block;margin-right:6px;vertical-align:1px}
 </style>
 
 <header class="top">

@@ -210,7 +210,7 @@ function teacherLayer(){
       <div><button class="btn pri" data-act="apply" data-id="${r.id}" disabled>${bcl.length?'일정이 겹쳐 신청할 수 없습니다':bn?`묶음 ${bg.length}개 수업 일괄 신청`:'수업 신청'}</button> ${bcl.length?'':''}</div>
       </div>`;
   return `<div class="ov" data-act="close"><div class="drawer" role="dialog" aria-label="수업 상세"><div class="stack">
-   <div class="row between" style="align-items:flex-start"><div style="min-width:0;flex:1 1 260px"><div class="small">${tOrgTag(r)} <span class="muted">운영 대학 · ${esc(r.region)}</span> ${r.status==='recruit'?appBadge(j.apps):''}</div><h2>${esc(r.school)}</h2><div class="small"><b>${esc(p.name)}</b>${newTag(p)}${p.field?` <span class="muted">· ${esc(p.field)}</span>`:''}</div></div>
+   <div class="row between" style="align-items:flex-start"><div style="min-width:0;flex:1 1 260px"><div class="small">${tBizChip(r)}${tOrgTag(r)} <span class="muted">운영 대학 · ${esc(r.region)}</span> ${r.status==='recruit'?appBadge(j.apps):''}</div><h2>${esc(r.school)}</h2><div class="small"><b>${esc(p.name)}</b>${newTag(p)}${p.field?` <span class="muted">· ${esc(p.field)}</span>`:''}</div></div>
     <div class="row" style="justify-content:flex-end;margin-left:auto">${fi(r)===t.id||fa(r)===t.id||r.status!=='recruit'?'':`<button class="btn sm" data-act="tstar" data-id="${r.id}" aria-pressed="${on}">${on?'관심 수업 해제':'관심 수업에 담기'}</button>`}<button class="btn" data-act="close">닫기</button></div></div>
    ${bn?`<div class="notice bunn stack" style="gap:6px"><b>한 강사 묶음 수업입니다 · ${bg.length}개 수업을 한 강사가 모두 맡습니다</b><div class="small">${esc(r.bundle.why||'학교 요청: 한 강사가 모두 진행')}. 신청하면 아래 ${bg.length}개 수업이 <b>함께 신청</b>되고, 배치도 함께 됩니다. 한 수업만 따로 신청할 수는 없습니다.</div>
      ${bunCompareHtml(bg,true)}

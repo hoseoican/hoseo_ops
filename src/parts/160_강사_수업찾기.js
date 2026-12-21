@@ -28,7 +28,9 @@ function tBizTabs(t){ const L=S.bizInfo||[]; if(L.length<2) return ''; const cur
 /* 사업별 색: 앵커늘봄 버건디, 그 밖의 사업은 목록 순서대로 파랑·초록·갈색 (강사 화면 탭·칩·목록 줄·문의 안내 공통) */
 const bzIdx = k => { if(!k||k==='anchor') return 0; const L=(S.bizInfo&&S.bizInfo.length?S.bizInfo:bizListC()).map(b=>b.k).filter(x=>x!=='anchor'); const i=L.indexOf(k); return Math.min((i<0?0:i)+1,3); };
 const bzCls = k => 'bz'+bzIdx(k);
-const tBizChip = r => tMulti()?`<span class="chip bzchip ${bzCls(rowBiz(r))}">${esc(r.bizName||bizOf(rowBiz(r)).name)}</span> `:'';
+const tBizChip = r => tMulti()?`<span class="chip bzchip ${bzCls(rowBiz(r))}">${esc(bzShort(r.bizName||bizOf(rowBiz(r)).name))}</span> `:'';
+/* 사업 색 점(11.479): 사업이 둘 이상인 강사만. 화면 읽기에는 사업 이름 */
+const tBizDot = r => tMulti()?`<i class="tbz-d ${bzCls(rowBiz(r))}" aria-hidden="true"></i><span class="sr-only">${esc(bzShort(r.bizName||bizOf(rowBiz(r)).name))} </span>`:'';
 function tJobs(t,anyBiz){ return tLive().filter(r=>(anyBiz||tInBiz(r))&&r.status==='recruit'&&!(applyState(r).w.onlyOpen&&r.inst&&!r.apps.some(a=>a.tid===t.id))).map(r=>tJob(r,t)); }
 function tMatch(j,f){ const r=j.r;
   if(f.orgs.length&&!f.orgs.includes(orgOfRow(r))) return false;
