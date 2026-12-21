@@ -19,6 +19,14 @@ const IV_LIVE = ['applied','sent','ok','chg','wait'];
 /* 면접은 한 회차만: 진행 중인 회차 신청이 있으면 신청할 수 있는 회차 없음(서버 2026.12.11-2도 막음) */
 const ivTBooked = () => ivTApps().find(x=>x.rid&&IV_LIVE.includes(x.status));
 const ivTFreeRounds = () => ivTBooked()?[]:ivTRounds().filter(r=>r.applyOpen!==false&&!ivTApps().some(a=>a.rid===r.id&&a.status!=='cancel'));
+/* 남은 빈칸 수(ivSlotPick과 같은 기준): 지금 이후 · 신청 마감 전 날짜 · 막은 칸과 신청된 칸 제외 */
+const ivRFreeN = r => { const tk=new Set(r.taken||[]), nk=ivNowKey(), off=r.off||{}; return ivSlots(r).filter(x=>ivCutOpen(r,x.d)).reduce((n,x)=>n+x.list.filter(s=>s.key>nk&&!off[s.key]&&!tk.has(s.key)).length,0); };
+const ivTSlotRounds = () => ivTFreeRounds().filter(r=>ivRFreeN(r)>0);
+/* 신청 기간 중인 회차는 있으나 빈칸이 모두 찬 상태 */
+const ivTAllFull = () => ivTFreeRounds().length>0&&!ivTSlotRounds().length;
+const IV_FULL_H = '지금 면접 시간이 모두 찼습니다.';
+const IV_FULL_D = '추가 면접 일정이 열리면 등록하신 휴대폰으로 안내 문자를 보내 드립니다. 다시 등록하거나 따로 문의하지 않으셔도 됩니다.';
+const ivFullBox = () => `<div class="ivqlock wait"><b>${IV_FULL_H}</b><span>${IV_FULL_D}</span></div>`;
 const IV_ONE_TXT = '면접은 한 회차만 신청할 수 있습니다. 회차를 바꾸려면 면접 신청 카드에서 지금 신청을 취소한 뒤 다시 신청해 주세요.';
 const ivTOneNote = () => { const b=ivTBooked(); return b&&ivTRounds().some(x=>x.applyOpen!==false&&x.id!==b.rid)?`<div class="ivqlock wait"><b>다른 회차 면접은 신청할 수 없습니다</b><span>${IV_ONE_TXT}</span></div>`:''; };
 /* 「접수 완료」 화면에 띄워 둔 신청(P.done)을 서버가 돌려준 최신 것으로 바꿈: 그 화면에서 시간을 고르거나 취소한 뒤 예전 내용이 남지 않게 */
@@ -89,6 +97,7 @@ function ivTForm(){ const P=ivpS(), ivOpenR=x=>x.applyOpen!==false; if(ivTOn()&&
     const noCv=on.every(a=>a.status!=='pool'&&a.hasCv===false);
     if(noCv){ const f=ivqF(), C=(S.ivMine&&S.ivMine.cred)||{}; if(C.name&&C.phone) Object.assign(f,{name:C.name,phone:C.phone,idLock:true}); }   /* 신청한 면접과 같은 이름 · 휴대폰이어야 이력서가 그 신청에 연결됨 → 고정 */
     return noCv?`<div class="ivqlock"><b>강사 정보(이력서)가 아직 등록되지 않았습니다.</b><span>면접 전에 아래 강사 정보를 입력해 제출해 주세요. 신청한 면접 시간은 그대로 유지됩니다.</span></div>${ivPoolForm()}`:ivTOneNote(); }
+  if(ivTAllFull()&&!ivTOneNote()) return `<div class="panel">${ivFullBox()}</div>`;
   if(!R.length) return ivTOneNote()||(ivTRounds().filter(ivOpenR).length||ivTApps().some(a=>a.status==='pool'||IV_LIVE.includes(a.status))?'':`<div class="panel muted">지금 신청할 수 있는 면접 회차가 없습니다. 면접 일정이 열리면 이 화면에서 신청할 수 있습니다.</div>`);
   const r=R.find(x=>x.id===P.rid)||R[0], need=ivNeedMode(r,f.region), mode=need?(P.mode||''):'slot';
   const fld=(k,l,x)=>`<label class="f">${l}<input data-ivp="${k}" value="${esc(f[k]??'')}" ${x||''}></label>`;
@@ -120,10 +129,12 @@ const ivMeBar = () => { const C=(S.ivMine||{}).cred; if(!C) return '';
   return `<section class="ivme" aria-labelledby="ivmeT"><div><div class="ivme-n" id="ivmeT">${esc(C.name)} 님<span class="tag">신규 강사 등록 상태</span></div><div class="ivme-d">아직 선발 강사 명단에 오르기 전이라 등록 내용과 면접 일정을 이 화면에서 확인합니다. 선발되면 같은 이름 · 연락처 · 비밀번호로 로그인했을 때 수업 신청 화면이 열립니다.</div></div><button class="btn" data-act="ivmeout">로그아웃</button></section>`; };
 const ivLoginHint = () => `<div class="panel ivlook2"><span>이미 등록했다면 강사 로그인에 이름 · 휴대폰 · 등록 때 정한 비밀번호를 넣어 들어가세요.</span><button class="btn sm" data-act="ivback">강사 로그인 화면으로</button></div>`;
 /* 신규 강사 등록 화면 머리: 선발 절차 3단계 + 지금 면접 회차 상황 */
-function ivNewHead(){ const P=ivpS(), ld=!(S.ivPub||{}).loaded, R=ld?[]:ivTRounds().filter(r=>r.applyOpen!==false), cur=P.done||((S.ivMine||{}).apps||[]).length?2:1;
-  const ST=[['신규 강사 등록 신청','강사 정보 입력'],['면접 시간 선택 · 면접',R.length?'제출 뒤 바로<br>면접 시간 선택':'면접 회차 개설 시<br>문자로 안내'],['강사 등록 완료','로그인 후<br>수업 배치 신청']];
+function ivNewHead(){ const P=ivpS(), ld=!(S.ivPub||{}).loaded, R0=ld?[]:ivTRounds().filter(r=>r.applyOpen!==false), R=R0.filter(r=>ivRFreeN(r)>0), full=!!R0.length&&!R.length, cur=P.done||((S.ivMine||{}).apps||[]).length?2:1;
+  const ST=[['신규 강사 등록 신청','강사 정보 입력'],['면접 시간 선택 · 면접',R.length?'제출 뒤 바로<br>면접 시간 선택':full?'추가 일정 개설 시<br>문자로 안내':'면접 회차 개설 시<br>문자로 안내'],['강사 등록 완료','로그인 후<br>수업 배치 신청']];
   const steps=`<ol class="ivst">${ST.map((x,i)=>`<li class="${i+1===cur?'on':i+1<cur?'ok':''}"><span class="n">${i+1<cur?ico('check'):i+1}</span><b>${x[0]}</b><span class="d">${x[1]}</span>${i+1===cur?'<span class="now">지금 단계</span>':''}</li>`).join('')}</ol>`;
   const st=ld?'':R.length?`<div class="ivstat open"><b>지금 면접 신청을 받고 있습니다.</b><span>${R.map(r=>`${esc(r.title||'')}${r.to?` (신청 ~${esc(md(r.to))})`:''}`).join(' · ')}</span><span class="muted">아래 강사 정보를 모두 입력해 제출하면, 바로 면접 시간을 고를 수 있습니다. 면접 때 입력한 정보를 보고 진행합니다.</span></div>`
+   :full&&cur===2?''
+   :full?`<div class="ivstat"><b>${IV_FULL_H}</b><span>${R0.map(r=>esc(r.title||'')).join(' · ')} 면접 시간이 모두 신청되었습니다.</span><span class="muted">강사 정보를 먼저 등록해 두시면, 추가 면접 일정이 열릴 때 입력하신 휴대폰으로 안내 문자를 보내 드립니다.</span></div>`
    :`<div class="ivstat"><b>지금은 개설된 면접 회차가 없습니다.</b><span class="muted">강사 정보를 먼저 입력해 두시면, 면접 회차가 열릴 때 입력하신 연락처로 면접 안내 문자를 보내 드립니다.</span></div>`;
   return `<div class="panel stack ivnh">${S.ivMine?'':`<div><button class="lnk" data-act="ivback">${ico('back')} 강사 로그인 화면으로</button></div>`}<div><h2>신규 강사 등록</h2><div class="muted small" style="margin-top:4px">강사 명단에 없는 분이 강사로 선발되기까지의 절차입니다.</div></div>${steps}${st}</div>`; }
 function viewTeacherIv(){ const t=S.ui.tAuth?S.instructors.find(x=>x.id===S.ui.tAuth):null, P=ivpS();

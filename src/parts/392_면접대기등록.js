@@ -59,7 +59,7 @@ const ivqRowN = (g,f) => { if(g==='career') return 3; const L=f[g]||[], last=L.r
 function ivqRowsHtml(g,f){ const C=IVQ_ROWS[g], L=f[g]||[{},{},{}], n=ivqRowN(g,f), cr=g==='career', off=ivqNoOn(f,g);
   const del=!cr&&n>1;   /* 학력 · 자격증: 2줄 이상이면 줄마다 빼기(경력은 3칸 필수라 없음) */
   if(off) return `<table class="ivqt off"><thead><tr>${C.map(([k,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody><tr><td colspan="${C.length}" class="ivqna">해당 없음</td></tr></tbody></table>`;
-  return `<table class="ivqt"><thead><tr>${cr?'<th class="ivqrl"></th>':''}${C.map(([k,l])=>`<th>${l}</th>`).join('')}${del?'<th class="ivqdelh"></th>':''}</tr></thead><tbody>${[0,1,2].slice(0,n).map(i=>`<tr>${cr?`<td class="ivqrl">${IVQ_CAREER_TIP[i].replace(' 이력','')}</td>`:''}${C.map(([k,l,ph])=>`<td><input class="${ivqRd(g).trim()}" data-ivqr="${g}|${i}|${k}" value="${esc((L[i]||{})[k]||'')}" placeholder="${i===0?esc(ph):' '}" aria-label="${cr?IVQ_CAREER_TIP[i]+' ':''}${l}${cr?'':' '+(i+1)}"></td>`).join('')}${del?`<td class="ivqdel"><button type="button" class="ivqdelb" data-act="ivqrowdel" data-g="${g}" data-i="${i}" title="이 줄 빼기" aria-label="${({edu:'학력',cert:'자격증'})[g]} ${i+1}번째 줄 빼기">×</button></td>`:''}</tr>`).join('')}</tbody></table>${n<3?`<button type="button" class="lnk small ivqadd" data-act="ivqrow" data-g="${g}">+ ${({edu:'학력',career:'경력',cert:'자격증'})[g]} 추가 (최대 3)</button>`:''}`; }
+  return `<table class="ivqt"><thead><tr>${cr?'<th class="ivqrl"><span class="tsr">구분</span></th>':''}${C.map(([k,l])=>`<th>${l}</th>`).join('')}${del?'<th class="ivqdelh"></th>':''}</tr></thead><tbody>${[0,1,2].slice(0,n).map(i=>`<tr>${cr?`<td class="ivqrl">${IVQ_CAREER_TIP[i].replace(' 이력','')}</td>`:''}${C.map(([k,l,ph])=>`<td><input class="${ivqRd(g).trim()}" data-ivqr="${g}|${i}|${k}" value="${esc((L[i]||{})[k]||'')}" placeholder="${i===0?esc(ph):' '}" aria-label="${cr?IVQ_CAREER_TIP[i]+' ':''}${l}${cr?'':' '+(i+1)}"></td>`).join('')}${del?`<td class="ivqdel"><button type="button" class="ivqdelb" data-act="ivqrowdel" data-g="${g}" data-i="${i}" title="이 줄 빼기" aria-label="${({edu:'학력',cert:'자격증'})[g]} ${i+1}번째 줄 빼기">×</button></td>`:''}</tr>`).join('')}</tbody></table>${n<3?`<button type="button" class="lnk small ivqadd" data-act="ivqrow" data-g="${g}">+ ${({edu:'학력',career:'경력',cert:'자격증'})[g]} 추가 (최대 3)</button>`:''}`; }
 /* 채워야 하는 칸 목록 [{s 묶음 번호, k 화면 칸(data-need), l 이름}] — 왼쪽 목차 체크 · 빈 칸 빨간 표시 · 제출 막기에 같이 씀.
    모든 칸이 필수이고 없는 것은 「해당 없음」에 체크. 선택 칸은 「추가 분야」 · 「그 밖에 운영할 수 있는 과목」뿐 */
 const IVQ_SECS = ['인적사항','희망 분야 · 출강','학력 · 자격','경력','자기소개','비밀번호 · 동의'];
@@ -284,14 +284,14 @@ function ivqInfo(edit){ const f=ivqF(), rows=g=>(f[g]||[]).map(r=>r||{}).filter(
     Object.assign(info,{name:ivqNm(f.name),phone:f.phone,agree:true,pin:IVQPIN.a}); }
   return {info}; }
 /* 지금 이 사람이 새로 신청할 수 있는 회차(신청 받는 중 + 아직 신청하지 않은 회차) */
-const ivqOpenRounds = () => ivTFreeRounds();
+const ivqOpenRounds = () => ivTSlotRounds();
 /* 제출 뒤 팝업: 이후 절차 */
 function ivqDoneModal(){ if(!ivpS().qdone) return ''; const has=ivqOpenRounds().length>0, booked=ivTApps().some(x=>x.rid&&IV_LIVE.includes(x.status));
-  const st=[['접수 완료','제출한 이력서와 정보가 담당자에게 전달되었습니다.'],['면접 안내',has?'지금 열린 면접이 있습니다. 「이 정보로 면접 신청」을 눌러 시간을 고르세요.':booked?'이미 신청해 둔 면접 시간 그대로 진행됩니다.':'면접 일정이 열리면 문자로 안내해 드립니다.'],['면접 신청','안내를 받으면 강사 로그인에 이름 · 휴대폰 · 비밀번호를 넣고 들어와 면접 시간을 고릅니다. 등록 내용은 담당자가 등록 확인을 하기 전까지만 고칠 수 있습니다.'],['선발 · 강사 등록','면접에서 선발되면 강사 명단에 등록되어 수업 배치 신청을 할 수 있습니다.']];
+  const st=[['접수 완료','제출한 이력서와 정보가 담당자에게 전달되었습니다.'],['면접 안내',has?'지금 열린 면접이 있습니다. 「이 정보로 면접 신청」을 눌러 시간을 고르세요.':booked?'이미 신청해 둔 면접 시간 그대로 진행됩니다.':ivTAllFull()?'추가 면접 일정이 열리면 문자로 안내해 드립니다.':'면접 일정이 열리면 문자로 안내해 드립니다.'],['면접 신청','안내를 받으면 강사 로그인에 이름 · 휴대폰 · 비밀번호를 넣고 들어와 면접 시간을 고릅니다. 등록 내용은 담당자가 등록 확인을 하기 전까지만 고칠 수 있습니다.'],['선발 · 강사 등록','면접에서 선발되면 강사 명단에 등록되어 수업 배치 신청을 할 수 있습니다.']];
   return `<div class="ov ivqov" data-act="ivqdonex"><div class="ivqdm" role="dialog" aria-modal="true" aria-label="제출 완료"><div class="ivqdm-h"><span class="ivnew-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><b>제출되었습니다</b><div class="small muted">앞으로 이렇게 진행됩니다</div></div></div>
    <ol class="ivqdm-s">${st.map(([t,d],i)=>`<li class="${i===0?'on':''}"><span>${i+1}</span><div><b>${t}</b><div class="small muted">${d}</div></div></li>`).join('')}</ol>
    <div class="small muted">등록 내용은 담당자가 등록 확인을 하기 전까지 강사 로그인 뒤 고칠 수 있습니다.</div>
-   ${has?`<div class="ivstat open" style="margin:0"><b>지금 면접 신청을 받고 있습니다.</b><span>방금 입력한 정보로 바로 면접 시간을 고를 수 있습니다.</span></div>`:''}
+   ${has?`<div class="ivstat open" style="margin:0"><b>지금 면접 신청을 받고 있습니다.</b><span>방금 입력한 정보로 바로 면접 시간을 고를 수 있습니다.</span></div>`:!booked&&ivTAllFull()?ivFullBox():''}
    <div class="row" style="justify-content:flex-end;gap:6px">${has?`<button class="btn" data-act="ivqdonex">나중에</button><button class="btn pri" data-act="ivqdonego">면접 시간 고르기 →</button>`:'<button class="btn pri" data-act="ivqdonex">확인</button>'}</div></div></div>`; }
 /* ---------- 다른 대학 면접 여부: 등록 양식 · 신청 확인 · 로그인한 강사 공통 ---------- */
 const IVQ_OYEARS = ['2025','2026'];
@@ -326,7 +326,9 @@ function ivPoolCard(a){ const tm=ivqTM(), U=S.ui, R=ivqOpenRounds(), booked=ivTA
   else if(!bare&&!tm&&(a.other===null||U.ivoEdit===a.id)) todo=ivqOtherAsk(a.id);
   else if(supReq) todo=ivqSupBanner(a.sup,a.id);
   else if(R.length&&!tm) todo=`<div class="ivc3-q">면접 시간을 골라 신청해 주세요</div><div class="ivc3-btns"><button class="btn pri" data-act="ivqapp" data-v="${esc(a.id)}">면접 시간 고르기</button></div>`;
+  else if(tm&&!R.length&&!booked&&ivTAllFull()) todo=ivFullBox();
   else if(tm) todo=`<div class="ivc3-m">${R.length?'아래 「면접 신청」에서 면접 시간을 고르세요. 이 이력서가 그 신청에 함께 들어갑니다.':'면접 일정이 열리면 이 화면에서 면접을 신청할 수 있습니다.'}</div>`;
+  else if(!booked&&ivTAllFull()) todo=ivFullBox();
   else todo=`<div class="ivc3-m">${booked?'신청한 면접은 아래 카드에서 확인할 수 있습니다.':'할 일 없음 · 면접 일정이 열리면 문자로 안내해 드립니다.'}</div>`;
   const other=bare||tm||a.other===null||U.ivoEdit===a.id?'':ivqOtherBox(a);
   const canEdit=!bare&&!a.chk&&!supReq;
