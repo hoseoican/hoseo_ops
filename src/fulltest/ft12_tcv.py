@@ -31,6 +31,10 @@ async def main():
         # 2) 강사 화면: 미리 채운 양식
         await tp.evaluate("""(t)=>{ S.instructors=[t]; S.iv=window.__SRV.__tpart(t); S.ui={role:'teacher',view:'tiv',tAuth:t.id,teacher:t.id}; render(); }""", T1)
         await tp.wait_for_timeout(300)
+        s1 = await tp.evaluate("()=>(document.querySelector('.tiv-st li.on')||{}).innerText||''")
+        check('강사 화면(11.481 단계형): 처음엔 ① 다른 대학 면접 여부', '다른 대학' in s1, s1[:30])
+        await tp.evaluate("""(t)=>{ localStorage.setItem('ivosaid:'+t.id,'1'); render(); }""", T1)   # 「없습니다」로 답한 뒤
+        await tp.wait_for_timeout(300)
         v = await tp.evaluate("""()=>({h:(document.querySelector('.ivq h3')||{}).textContent||'', pin:!!document.getElementById('ivq-pin'), oiv:!!document.querySelector('[data-need="oiv"]'), btn:(document.querySelector('[data-act="ivqtsend"]')||{}).textContent||'',
           birth:(document.querySelector('[data-ivq="birth"]')||{}).value||'', edu:[...document.querySelectorAll('[data-ivqr^="edu|0"]')].map(x=>x.value).join('/'), name:[...document.querySelectorAll('.ivq input[disabled]')].map(x=>x.value).join('/'), pre:S.iv&&S.iv.pre?1:0})""")
         check('강사 화면: 「강사 이력서 작성」 양식', '강사 이력서 작성' in v['h'] and v['btn'], v)
@@ -43,8 +47,8 @@ async def main():
         await tp.click('[data-act="ivqtsend"]'); await tp.wait_for_timeout(400)
         d = await db(tp); pool = [a for a in d if a.get('kind') == 'app' and a.get('tid') == 't91']
         check('제출 → 면접 대기 기록(tid · cv · pool)', len(pool) == 1 and pool[0].get('cv') and pool[0]['status'] == 'pool', [(a['status'], a.get('mode')) for a in pool])
-        v2 = await tp.evaluate("()=>({card:[...document.querySelectorAll('.ivtc, .ivc3')].map(x=>x.innerText.replace(/\\s+/g,' ').slice(0,60)), form:!!document.querySelector('[data-act=\"ivqtsend\"]'), apply:!!document.querySelector('.ivform h3')&&document.querySelector('.ivform h3').textContent})")
-        check('제출 뒤: 「강사 이력서」 카드 + 면접 신청 양식', any('강사 이력서' in c for c in v2['card']) and not v2['form'] and v2['apply'] == '면접 신청', v2)
+        v2 = await tp.evaluate("()=>({card:[...document.querySelectorAll('.tiv-cv')].map(x=>x.innerText.replace(/\\s+/g,' ').slice(0,60)), form:!!document.querySelector('[data-act=\"ivqtsend\"]'), apply:!!document.querySelector('.ivform'), step:(document.querySelector('.tiv-st li.on')||{}).innerText||''})")
+        check('제출 뒤(11.481): 「제출한 이력서」 한 줄 + ③ 면접 시간 신청 양식', any('제출한 이력서' in c for c in v2['card']) and not v2['form'] and v2['apply'] and '면접 시간' in v2['step'], v2)
         # 4) 회차 신청 → 같은 기록이 회차 신청으로
         pid = pool[0]['id']
         r = await tp.evaluate("""(X)=>{ try{ window.__SRV.teacherIvApply('tk',{rid:'ivr-t1',region:'충청남도 천안시',field:'체육',mode:'slot',slot:X.day+' 10:00'}); return 'ok'; }catch(e){ return e.message; } }""", dict(day=day(7)))

@@ -358,7 +358,7 @@ function ivqAct(a,el){ const U=S.ui, P=ivpS(), f=()=>ivqF();
       if(o.has==='yes'&&!o.year){ toast('면접을 본 해를 골라 주세요'); return; }
       const x=o.has==='yes'?{has:true,orgs:o.orgs,year:o.year}:{has:false};
       if(id==='t'){ if(typeof window.ivTCall!=='function'||U.ivoBusy) return; U.ivoBusy=true; render();
-        window.ivTCall('teacherIvOther',x).then(()=>{ U.ivoBusy=false; U.ivoEdit=''; U.ivoF=null; render(); }, ()=>{ U.ivoBusy=false; render(); }); return; }
+        window.ivTCall('teacherIvOther',x).then(()=>{ if(!x.has){ try{ localStorage.setItem('ivosaid:'+(S.ui.tAuth||''),'1'); }catch(e){} } U.ivoBusy=false; U.ivoEdit=''; U.ivoF=null; render(); }, ()=>{ U.ivoBusy=false; render(); }); return; }
       ivqPoolAct(id,'other',{otherIv:x},x.has?'답을 저장했습니다. 면접을 본 대학 담당자에게 면접 결과 등록을 요청해 주세요':'답을 저장했습니다'); return; }
     case 'ivqocancel': { if(!confirm('타대학 면접 결과 등록 요청을 취소할까요? 그 대학 화면에서도 빠집니다.')) return; if(typeof window.ivTCall!=='function') return; U.ivoBusy=true; render();
       window.ivTCall('teacherIvOther',{has:false}).then(()=>{ U.ivoBusy=false; render(); }, ()=>{ U.ivoBusy=false; render(); }); return; }
