@@ -48,8 +48,8 @@ function tNoticeItems(t){ const A=tRoleA(), L=[], ks=renameKeysFor();
   (S.programs||[]).filter(p=>p.renamedFrom&&ks.has(p.key)).forEach(p=>L.push({id:'rn:'+p.key+':'+p.name,tag:'변경',c:'info',nw:1,title:'프로그램 이름 변경',
     body:`「${esc(p.renamedFrom)}」 프로그램 이름이 「<b>${esc(p.name)}</b>」(으)로 바뀌었습니다. 수업 내용과 일정, 신청 · 배정 내역은 그대로입니다.`}));
   L.push({id:'cx',tag:'중요',c:'crit',nw:1,title:'배치 확정 뒤 취소 안내',body:'주강사 · 보조강사 모두 배치 확정 이후 개인 사정으로 배치를 취소하면 향후 강사 배치에 영향이 있을 수 있습니다. 신청 전에 수업 일정을 꼭 확인해 주세요.'});
-  L.push(A?{id:'how',tag:'안내',c:'',title:'보조강사 신청 방법',body:'주강사가 정해진 수업의 보조강사를 모집합니다. 신청하면 운영기관이 검토해 배치하고, 확정되면 마이페이지 「내 신청 · 일정」에 보입니다.'}
-    :{id:'how',tag:'안내',c:'',title:'수업 신청 방법',body:'「자세히 · 신청」을 눌러 수업일을 확인하고 확인 문항에 체크한 뒤 「신청」을 누릅니다. 학교 이름을 눌러도 수업 정보가 열립니다. 수업일에 모두 참여할 수 있어야 신청할 수 있고, 결과는 마이페이지 「내 신청 · 일정」에서 확인합니다.'});
+  L.push(A?{id:'how',tag:'안내',c:'',title:'보조강사 신청 방법',body:'주강사가 정해진 수업의 보조강사를 모집합니다. 신청하면 운영기관이 검토해 배치하고, 확정되면 「내 수업」에 보입니다.'}
+    :{id:'how',tag:'안내',c:'',title:'수업 신청 방법',body:'「자세히 · 신청」을 눌러 수업일을 확인하고 확인 문항에 체크한 뒤 「신청」을 누릅니다. 학교 이름을 눌러도 수업 정보가 열립니다. 수업일에 모두 참여할 수 있어야 신청할 수 있고, 결과는 「내 수업」에서 확인합니다.'});
   const M=manualLinks(); if(M) L.push({id:'man',tag:'안내',c:'',title:'강사 사용 매뉴얼',body:'신청 일정, 확인 문항, 배치 확정 뒤 취소 기준이 담겨 있습니다.',
     act:`<a class="btn sm" href="${esc(M.view)}" target="_blank" rel="noopener">매뉴얼 보기 ${PROG_EXT}</a>${M.dl?`<a class="btn sm" href="${esc(M.dl)}" target="_blank" rel="noopener">내려받기</a>`:''}`});
   L.push({id:'prog',tag:'안내',c:'',title:'프로그램 소개',body:`어떤 프로그램이 있는지 프로그램 소개 페이지에서 볼 수 있습니다. ${esc(PROG_NOTE)}`,act:`<a class="btn sm" href="${PROG_LINK}" target="_blank" rel="noopener">프로그램 둘러보기 ${PROG_EXT}</a>`});
@@ -58,26 +58,3 @@ const tNtKey = () => 'tnseen:'+(S.ui.tAuth||'');
 function tNtSeen(){ try{ return new Set(JSON.parse(localStorage.getItem(tNtKey())||'[]')); }catch(e){ return new Set(); } }
 const tNtNew = t => { const s=tNtSeen(); return tNoticeItems(t).filter(x=>x.nw&&!s.has(x.id)); };
 function tNtMark(ids){ if(!ids.length) return; try{ const s=tNtSeen(); ids.forEach(i=>s.add(i)); localStorage.setItem(tNtKey(),JSON.stringify([...s].slice(-200))); }catch(e){} }
-function viewTeacherNotice(){ const g=tGuard(); if(g) return g; const t=tMe(), L=tNoticeItems(t), nw=new Set(tNtNew(t).map(x=>x.id));
-  /* 처음 연 그림에서는 새 공지에 점을 보이고, 다음부터는 읽은 것으로 */
-  if(nw.size){ S.ui.tNtNow=[...nw]; tNtMark([...nw]); } const dot=new Set(S.ui.tNtNow||[]);
-  return `<div class="stack tpage${tSwap('tnotice')}">
-   <h2 class="tsr">공지사항</h2><section class="panel tnl" aria-label="공지사항">${L.map(x=>`<article class="tnl-r"><span class="tnl-dot${dot.has(x.id)?' on':''}" aria-hidden="true"></span><div class="tnl-m">
-     <div class="tnl-h"><span class="ttag ${x.c}">${x.tag}</span><h3>${esc(x.title)}</h3>${dot.has(x.id)?'<span class="tsr">새 공지</span>':''}</div><p>${x.body}</p>${x.act?`<div class="tnl-a">${x.act}</div>`:''}</div></article>`).join('')}</section>
-   ${tDocsNotice(tRoleA())}
-   ${tHelp(true)}</div>`; }
-
-function tMyInfo(t){ const A=tRoleA(), I=S.iv, kv=(k,v)=>`<dt>${k}</dt><dd>${v||'<span class="muted">-</span>'}</dd>`;
-  const fl=(t.fields||[]).slice().sort(fieldCmp).join(', '), pn=(t.progs||[]).map(k=>(prog(k)||{}).name).filter(Boolean).join(', ');
-  const info=`<section class="panel tmyc" aria-labelledby="tmy-i"><h3 id="tmy-i">내 정보</h3><dl class="tmydl">
-    ${kv('이름',esc(t.name))}${kv('연락처',esc(fmtPhone(t.phone||'')))}${kv('이메일',esc(t.email||''))}${kv('지역',esc(t.region||''))}
-    ${A?kv('차량 운용',t.car==='yes'?'가능':t.car==='no'?'어려움':''):kv('강사 유형',esc(tKind(t)))+kv('분야',esc(fl))+(pn?kv('담당 프로그램',esc(pn)):'')}
-    ${kv('교육 경력',t.years!=null&&t.years!==''?esc(t.years)+'년':'')}</dl>
-    <p class="small muted">바뀐 내용이 있으면 운영 담당자에게 알려 주세요.</p></section>`;
-  const row=(h,d,b)=>`<div class="tmyr"><div><b>${h}</b><span>${d}</span></div>${b||''}</div>`;
-  const docs=`<section class="panel tmyc" aria-labelledby="tmy-d"><h3 id="tmy-d">서류 · 면접</h3>
-    ${window.ON_PAGES&&window.DOCS_API?row('서류 제출','센터에서 서류 제출을 요청했을 때 강사 서류를 내고 보완합니다.','<button class="btn sm pri" data-act="tdocs">서류 제출</button>'):''}
-    ${row('제출 서류 · 비용 안내','배정되면 내야 하는 서류와 본인 부담 비용','<button class="btn sm" data-act="tgo" data-v="tnotice">공지사항에서 보기</button>')}
-    ${A?'':row('면접 기록',I&&I.hasScore?(I.skip?'면접 면제':'면접 완료'):'기록 없음',I&&I.hasScore?'':'<button class="btn sm" data-act="tgo" data-v="tiv">면접 메뉴로</button>')}</section>`;
-  const tr=tTrainBanner(t)+tTrxBox(t);
-  return `<div class="tmyg">${info}${docs}</div>${tr?`<section class="stack tmytr" aria-label="연수 이수">${tr}</section>`:''}`; }

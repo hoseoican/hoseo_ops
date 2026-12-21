@@ -1477,10 +1477,6 @@ td.ivrname{cursor:pointer}td.ivrname:hover{background:var(--tint,#fbf3f3)}
 .tdo-n{min-width:20px;height:20px;border-radius:10px;padding:0 6px;display:inline-grid;place-items:center;font-size:12px;background:#6e5010;color:#fff}
 .tdo-r{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #f4ecd8;flex-wrap:wrap}
 .tdo-r p{flex:1 1 300px;margin:0;min-width:0;overflow-wrap:anywhere}.tdo-b{display:flex;gap:6px;flex-wrap:wrap}
-.tnl{padding:4px 18px}.tnl-r{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--line)}.tnl-r:first-child{border-top:0}
-.tnl-dot{width:8px;height:8px;border-radius:50%;margin-top:8px;flex:none;border:1px solid var(--line)}.tnl-dot.on{background:var(--focus);border-color:var(--focus)}
-.tnl-m{flex:1;min-width:0}.tnl-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tnl-h h3{font-size:15px;margin:0}
-.tnl-m p{margin:4px 0 0;color:color-mix(in srgb,var(--fg) 82%,var(--muted));overflow-wrap:anywhere}.tnl-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .tsr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* 손가락으로 누르는 화면에서만 누름 영역 키우기(11.428). 마우스 화면은 그대로 */
 @media (pointer:coarse){.tme .btn{min-height:44px}.tme-b{min-width:44px}
@@ -1492,11 +1488,6 @@ td.ivrname{cursor:pointer}td.ivrname:hover{background:var(--tint,#fbf3f3)}
   .lnk,.thsort,a.small,a[href^="tel:"]{padding:8px 4px;margin:-8px -4px}
 }
 .tmy-note{margin:0}
-.tmyg{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;align-items:start}
-.tmyc h3{font-size:16px;margin:0 0 8px}
-.tmydl{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px 12px;margin:0}.tmydl dt{color:var(--muted)}.tmydl dd{margin:0;overflow-wrap:anywhere}
-.tmyr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}.tmyr:first-of-type{border-top:0}
-.tmyr>div{flex:1 1 200px;display:flex;flex-direction:column;gap:2px;min-width:0}.tmyr>div span{font-size:13px;color:var(--muted)}
 .tivh h2{margin:0}.tivh p{margin:4px 0 0}
 
 /* ───── 단톡방 입장 안내 (11.370) ───── */
@@ -2885,6 +2876,7 @@ body.biz-wait #app{cursor:progress}
 body:has(.ta-sh){overflow:hidden}
 @media (max-width:620px){.ta-vw{display:none}}
 @media (prefers-reduced-motion:reduce){.ta-shp,.ta-dim{transition:opacity 200ms ease}@starting-style{.ta-sh.in .ta-shp{transform:none;opacity:0}}.ta-sh.out .ta-shp{transform:none;opacity:0}.ta-shf .btn:active,.ta-shb .fchip:active{transform:none}}
+.tdo .btn:active,.tflow button:active{transform:scale(.97)}   /* 11.474에서 사업 단추 규칙과 함께 지워졌던 눌림 반응 되살림 */
 </style>
 
 <header class="top">
