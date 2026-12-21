@@ -66,4 +66,5 @@ function viewTHome(){ const g=tGuard(); if(g) return g; const t=tMe(), A=tRoleA(
      ${up.length?`<ul class="th-up">${up.map(e=>`<li${e.off?' class="off"':''}><span class="th-d"><b>${dd(e.d)}</b><small>${DOWS[dowOf(e.d)]}</small></span><span class="th-c"><b>${M.nm(e.r)}${e.off?' 휴강':''}</b><span class="small${e.off?'':' muted'}">${e.off?`${esc(e.off.why||'학교 사정')} · 수업 없음`:`${hm(e.r.ts)}~${hm(e.r.te)}`}</span></span>${e.off?'':`<span class="th-cn small muted">${e.n}/${e.N}회차</span>`}</li>`).join('')}</ul>`:emp('예정된 수업이 없습니다')}</section>
     <section class="panel th-p" aria-labelledby="th-nt"><div class="th-sh"><h2 id="th-nt">공지사항</h2>${N.length?go('tnotice','전체 보기'):''}</div>
      ${N.length?`<ul class="th-nt">${N.slice(0,4).map(x=>`<li><span class="ttag ${x.c}">${x.tag}</span><span class="th-nt-t"><span class="th-nt-x" title="${esc(x.title)}">${esc(x.title)}</span>${nw.has(x.id)?'<span class="th-new" aria-hidden="true"></span><span class="sr-only">새 공지</span>':''}</span></li>`).join('')}</ul>`:emp('공지사항이 없습니다')}
-     <p class="th-q small muted">문의. <b>${esc(orgShort(MY_ORG))} 운영 담당자</b> ${orgContactHtml(MY_ORG)}</p></section></div></div>`; }
+</section></div>
+   <section class="th-help" aria-label="문의 안내">${tHelp(false,false,null,true)}</section></div>`; }

@@ -1,7 +1,7 @@
 /* ───────── 강사 포털 내 정보 · 서류 / 공지사항 (11.476) ─────────
    내 정보 · 서류: 머리 한 줄(이름 · 강사 유형) → [내 정보 | 서류 · 면접 · 연수] 두 칸 → 연수 이수 → 제출 서류 · 비용 안내(tDocsNotice, 접힘) → 문의 한 줄
    공지사항: 머리 한 줄(n건 · 새 공지 n) → 공지 목록(펼침, 새 공지 · 중요는 펼친 채) → 자료(매뉴얼 · 프로그램 소개) → 문의 한 줄 */
-const tAsk = () => `<p class="small muted tm-ask">문의. <b>${esc(orgShort(MY_ORG))} 운영 담당자</b> ${orgContactHtml(MY_ORG)}</p>`;
+const tAsk = () => `<section aria-label="문의 안내">${tHelp(false,false,null,true)}</section>`;   /* 사업 · 운영 대학별 문의처 전체 (한 사람에게 문의가 몰리지 않게) */
 
 function viewTInfo(){ const g=tGuard(); if(g) return g; const t=tMe(), A=tRoleA();
   const fl=(t.fields||[]).slice().sort(fieldCmp).join(', '), pn=(t.progs||[]).map(k=>(prog(k)||{}).name).filter(Boolean).join(', ');
