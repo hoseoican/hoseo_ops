@@ -468,7 +468,7 @@ document.addEventListener('click',async e=>{
     case 'tfopen': { const f=tF(); f.open=!f.open; break; }
     case 'tview': tF().view=el.dataset.v; break;
     case 'tstar': tStarToggle(el.dataset.id); break;
-    case 'tstarclear': tStars().splice(0); try{ localStorage.setItem('anc_star_'+S.ui.teacher,'[]'); }catch(_){} S.ui.tCompare=false; break;
+    case 'tstarclear': if(!confirm('관심 수업을 모두 비울까요?')) return; tStars().splice(0); try{ localStorage.setItem('anc_star_'+S.ui.teacher,'[]'); }catch(_){} S.ui.tCompare=false; break;
     case 'ttip': toast(`${el.dataset.who} · ${el.dataset.tip}`); return;
     case 'ieopen': S.ui.iEdit=S.ui.iEdit===el.dataset.t?'':el.dataset.t; S.ui.iDelAsk=''; break;
     case 'iecancel': S.ui.iEdit=''; S.ui.iDelAsk=''; break;

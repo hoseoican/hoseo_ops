@@ -124,58 +124,6 @@ function tAsstPanel(t){
    <div class="small muted">주강사가 정해진 수업의 보조강사 모집 ${qt(['신청하면 운영기관이 검토해 배치','확정되면 「내 신청 · 일정」에 보임'])}</div>
    <div class="tw"><table><thead><tr><th>학교 · 학급</th><th>프로그램</th><th>일정</th><th></th></tr></thead><tbody>${L.map(r=>{ const p=prog(r.prog), ap=(r.aApps||[]).some(a=>a.tid===t.id); return `<tr class="${ap?'applied':''}"><td>${tOrgTag(r)} <button class="lnk" data-act="tdetail" data-id="${r.id}">${esc(shortSch(r.school))}</button> <span class="muted small">${esc(rowGrade(r)||'')} ${esc(clsName(r))}</span></td><td class="small">${esc(p.name)}<div class="muted">${esc(p.field||'')}</div></td><td class="small nowrap">${daysTxt(r.days)} <span class="mono">${hm(r.ts)}~${hm(r.te)}</span><div class="muted">${asRng(r)} · ${aDaysOf(r).length}회</div></td><td>${tAsstBox(r,t,true)}</td></tr>`; }).join('')}</tbody></table></div></div>`;
 }
-function viewTeacher(){
-  const g=tGuard(); if(g) return g;
-  if(tRoleA()) return viewTeacherAsst();
-  const t=S.instructors.find(x=>x.id===S.ui.tAuth), f=tF(), all=tJobs(t), stars=tStars();
-  const shown=tSort(all.filter(j=>tMatch(j,f)),f.sort);
-  const hiddenClash=f.hideClash?all.filter(j=>j.cl.length&&!j.ap&&tMatch(j,{...f,hideClash:false})).length:0;
-  const applied=tLive().filter(r=>r.apps.some(a=>a.tid===t.id)), assigned=tLive().filter(r=>(fi(r)===t.id||fa(r)===t.id)&&r.status!=='cancel');
-  const waiting=applied.filter(r=>!fi(r)&&r.status==='recruit').length, can=all.filter(j=>!j.ap&&!j.cl.length).length;
-  const act=tActive(f), rg=tRange(all.map(j=>j.r));
-  const cnt=(k,v)=>all.filter(j=>tMatch(j,{...f,[k]:[v]})).length;
-  const chips=(k,vals)=>vals.map(([v,l])=>{ const on=f[k].includes(v), n=cnt(k,v); return `<button class="fchip ${on?'on':''}" data-act="tf" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}" ${!on&&!n?'disabled':''}>${esc(l)} <em>${n}</em></button>`; }).join('');
-  const regions=[...new Set(all.map(j=>rgKey(j.r)||'__none'))].sort((a,b)=>(a==='__none')-(b==='__none')||a.localeCompare(b,'ko'));
-  const orgs=[...new Set(all.map(j=>orgOfRow(j.r)))].sort((a,b)=>tOrgIdx(a)-tOrgIdx(b));
-  const sN=stars.filter(id=>all.some(j=>j.r.id===id)).length;
-  const flow=`<ol class="tflow" aria-label="신청 진행 단계">
-    <li class="on"><div><b><span class="tno">1</span>수업 선택 · 신청</b><span>${canApplyNow()?`지금 신청할 수 있는 수업 ${can}개${all.length!==can?` · 모집 중 ${all.length}개`:''}`:`${applyState().st==='before'?'신청 기간 전':'신청 마감'} · 모집 수업 ${all.length}개`}</span></div></li>
-    <li><button data-act="tgo" data-v="tmine" data-sub="sched"><b><span class="tno">2</span>결과 기다리는 중</b><span>${waiting}개 · 마이페이지에서 보기 ›</span></button></li>
-    <li><button data-act="tgo" data-v="tmine" data-sub="sched"><b><span class="tno">3</span>배정 확정 · 수업 일정</b><span>${assigned.length}개 · 마이페이지에서 보기 ›</span></button></li></ol>`;
-  const pg=`stack tpage ${tMulti()?bzCls(curBiz()):''}${tSwap('teacher')}`;
-  if(!all.length) return `<div class="${pg}">${tTodo(t)}${flow}${tApplyBanner()}
-   <div class="panel stack"><b>지금 모집 중인 수업이 없습니다.</b>${applied.length||assigned.length?'<div><button class="btn sm" data-act="tgo" data-v="tmine" data-sub="sched">내 신청 · 일정 보기</button></div>':''}</div></div>`;
-  return `<div class="${pg}">
-   ${tTodo(t)}
-   ${flow}
-   ${tApplyBanner()}
-   <div class="panel tbar2" aria-label="수업 찾기 조건">
-    <div class="tb-search"><input id="tq" type="search" value="${esc(f.q)}" placeholder="학교 이름, 프로그램, 지역, 운영 대학 검색" autocomplete="off" aria-label="검색">${act.length?`<button class="btn sm" data-act="tfreset" title="보는 조건(필터)만 지웁니다">필터 해제 (${act.length})</button>`:''}</div>
-    ${(()=>{ const b2=all.filter(j=>tMatch(j,{...f,need:''}));
-      return `<div class="tb-row"><span class="tb-l">신청 현황</span><div class="fchips seg">${[['','전체',b2.length],...APP_LV.map(([l],i)=>[String(i),l,b2.filter(j=>j.apps===i).length])].map(([v,l,n])=>`<button class="fchip needc nv${v} ${(f.need||'')===v?'on':''}" data-act="tfneed" data-v="${v}" aria-pressed="${(f.need||'')===v}">${v?'<i></i>':''}${l} <em>${n}</em></button>`).join('')}<span class="tb-hint">미신청 · 보통(1~5명) · 과밀(6명 이상)</span></div></div>`; })()}
-    ${orgs.length>1?`<div class="tb-row"><span class="tb-l">운영 대학</span><div class="fchips">${orgs.map(o=>{ const on=f.orgs.includes(o), n=cnt('orgs',o); return `<button class="fchip org og${tOrgIdx(o)} ${on?'on':''}" data-act="tf" data-k="orgs" data-v="${esc(o)}" aria-pressed="${on}" ${!on&&!n?'disabled':''}><i class="odot"></i>${esc(orgShort(o))} <em>${n}</em></button>`; }).join('')}<span class="tb-hint">수업을 운영하는 대학</span></div></div>`:''}
-    ${regions.length>1?`<div class="tb-row"><span class="tb-l">지역</span><div class="fchips">${chips('regions',regions.map(v=>[v,v==='__none'?'지역 미상':v]))}</div></div>`:''}
-    <div class="tb-row"><span class="tb-l">요일</span><div class="fchips" title="고른 요일에만 수업이 있는 학급을 보여 줍니다">${[1,2,3,4,5].map(d=>{const on=f.dows.includes(d);return `<button class="fchip day ${on?'on':''}" data-act="tf" data-k="dows" data-v="${d}" aria-pressed="${on}">${DOWS[d]}</button>`;}).join('')}<span class="tb-hint">고른 요일에만 수업이 있는 학급</span></div></div>
-    <div class="tb-row"><span class="tb-l">분야</span><div class="fchips">${chips('fields',[...new Set(all.map(j=>prog(j.r.prog).field||'기타'))].sort(fieldCmp).map(v=>[v,v]))}</div></div>
-    <div class="tb-row"><span class="tb-l">프로그램</span><div class="fchips">${chips('progs',[...new Set(all.map(j=>j.r.prog))].filter(k=>prog(k)).sort((a,b)=>prog(a).name.localeCompare(prog(b).name,'ko')).map(k=>[k,prog(k).name]))}</div></div>
-    ${f.open?`
-     <div class="tb-row"><span class="tb-l">시작 시각</span><div class="fchips">${chips('bands',TBANDS.map(b=>[b[0],b[1]]))}</div></div>
-     <div class="tb-row"><span class="tb-l">가능 기간</span><div class="fdates"><label class="f">이날부터<input type="date" id="tf-from" value="${esc(f.from)}"></label><label class="f">이날까지<input type="date" id="tf-to" value="${esc(f.to)}"></label><span class="tb-hint">수업 기간 전체가 이 안에 드는 학급</span></div></div>
-     <div class="tb-row"><span class="tb-l">그 밖에</span><div class="fchips"><label class="row small" style="gap:6px"><input type="checkbox" data-tflag="hideClash" ${f.hideClash?'checked':''}> 내 일정과 겹치는 수업 숨기기</label><label class="row small" style="gap:6px"><input type="checkbox" data-tflag="starOnly" ${f.starOnly?'checked':''}> 관심 수업만</label></div></div>`:''}
-    <div class="tb-foot"><button class="btn sm" data-act="tfopen" aria-expanded="${!!f.open}">${f.open?'세부 조건 접기 '+ico('chev','up'):'세부 조건 (시작 시각 · 기간) '+ico('chev')}</button><span class="tb-hint">분야와 상관없이 모든 프로그램에 신청할 수 있습니다.</span></div>
-   </div>
-    <section class="tres" aria-label="수업 목록">
-     <div class="tres-h"><span class="cnt">수업 ${shown.length}개</span><span class="muted small">전체 ${all.length}개 중${hiddenClash?` · 일정 겹침 ${hiddenClash}개 숨김`:''}</span>
-      <span class="tres-ctl"><select id="tf-sort" aria-label="정렬">${TSORTS.map(([k,l])=>`<option value="${k}" ${f.sort===k?'selected':''}>${l}</option>`).join('')}</select>
-       <span class="seg" role="group" aria-label="보기 방식"><button data-act="tview" data-v="list" class="${f.view!=='tl'?'on':''}" aria-pressed="${f.view!=='tl'}">목록</button><button data-act="tview" data-v="tl" class="${f.view==='tl'?'on':''}" aria-pressed="${f.view==='tl'}">수업일 달력</button></span></span></div>
-     ${act.length?`<div class="actf">${act.map(([k,v,l])=>`<button data-act="tfrm" data-k="${k}" data-v="${esc(v)}" aria-label="${esc(l)} 조건 제외">${esc(l)}</button>`).join('')}</div>`:''}
-     ${!shown.length?`<div class="panel stack"><span class="muted">조건에 맞는 수업이 없습니다.</span>${act.length?'<div><button class="btn sm" data-act="tfreset" title="보는 조건(필터)만 지웁니다">필터 해제</button></div>':''}${hiddenClash?'':''}</div>`
-       :f.view==='tl'?tTimeline(shown,t):tList(shown,rg,f)}
-     ${sN?`<div class="cbar"><span>관심 수업 <b>${sN}</b>개</span><button class="btn sm pri" data-act="tcompare">나란히 비교하기</button><button class="btn sm" data-act="tflag" data-k="starOnly">${f.starOnly?'모든 수업 보기':'관심 수업만 보기'}</button><button class="btn sm" data-act="tstarclear">비우기</button></div>`
-       :all.length?'':''}
-    </section>
-  </div>`;
-}
 /* 같은 학교에 같은 프로그램 학급이 여럿이면 학급 이름을 함께 보여 줍니다 */
 const tDup = rs => { const c={}; rs.forEach(r=>{ const k=r.school+'|'+r.prog; c[k]=(c[k]||0)+1; }); return r=>c[r.school+'|'+r.prog]>1; };
 const tTag = r => r.label || r.sc.room || r.room || '';
@@ -186,43 +134,6 @@ function tOrgIdx(o){ const s=String(o||''); const m=ORG_COLOR.find(([re])=>re.te
 const uTag = (o,label) => o?`<span class="orgtag og${tOrgIdx(o)}" title="${esc(o)}">${esc(label||orgShort(o))}</span>`:'<span class="muted">-</span>';
 const uDot = o => `<i class="odot og${tOrgIdx(o)}" aria-hidden="true"></i>`;
 const tOrgTag = r => { const o=orgOfRow(r); return `<span class="orgtag og${tOrgIdx(o)}" title="운영 대학">${esc(orgShort(o))}</span>`; };
-function tList(js,rg,f){
-  const groups=new Map(); js.forEach(j=>{ const k=j.r.school+'|'+orgOfRow(j.r); if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(j); });
-  const dd=d=>d?`${md(d)}(${DOWS[dowOf(d)]})`:'-';
-  const CL=classLetters(), multi=new Set(Object.entries(CL).filter(([,v])=>v!=='A').map(([id])=>{ const x=S.rows.find(y=>y.id===id); return x?x.school+'|'+x.prog:''; })), letter=r=>multi.has(r.school+'|'+r.prog)?(CL[r.id]||''):'';
-  const row=j=>{ const r=j.r, p=prog(r.prog), on=tStars().includes(r.id);
-    const st=j.ap?'<span class="chip app">신청함</span>':!canApplyNow(r)?`<span class="muted small">${applyState(r).st==='before'?'신청 전':'신청 마감'}</span>`:j.cl.length?'<span class="chip x">일정 겹침</span>':'<span class="muted small">신청 가능</span>';
-    const rq=[...j.req,...tEtc(r)], rqh=rq.length?`<span class="tj-reql">학교 요청</span> ${rq.map(esc).join(' · ')}`:'';
-    const inb=r.bundle&&bunRows(r).length>1;
-    return `<tr class="tj ${inb?'inbun':''} ${j.ap?'applied':''} ${j.cl.length&&!j.ap?'clash':''}" data-act="tdetail" data-id="${r.id}">
-     <td class="tj-star"><button class="star ${on?'on':''}" data-act="tstar" data-id="${r.id}" aria-pressed="${on}" aria-label="관심 수업" title="관심 수업">${on?'담음':'담기'}</button></td>
-     <td class="tj-cls"><b>${esc(rowGrade(r)||'-')}</b> <span class="muted small">${esc(r.sc.count||r.expected||'-')}명</span>${letter(r)?` <span class="chip" title="같은 시간에 같은 프로그램이 함께 운영되는 반 구분">${letter(r)}반</span>`:''}</td>
-     <td class="tj-prog"><button class="lnk" data-act="tdetail" data-id="${r.id}" ${progCard(p)&&(progCard(p).acts||[]).length?`title="${esc(progCard(p).acts.join(' / '))}"`:''}>${esc(p.name)}</button>${newTag(p)}</td>
-     <td class="tj-f" data-l="분야">${esc(p.field||'-')}</td>
-     <td class="mono nowrap" data-l="시작일">${dd(r.start)}</td>
-     <td class="mono nowrap" data-l="종료일">${dd(r.end)}</td>
-     <td class="nowrap" data-l="요일">${daysTxt(r.days)}</td>
-     <td class="mono nowrap" data-l="시간">${hm(r.ts)}~${hm(r.te)}</td>
-     <td class="mono nowrap" data-l="수업 횟수">${j.n}회 · ${j.n*r.perDay}차시</td>
-     <td class="tj-n" data-l="신청 현황">${appBadge(j.apps)}</td>
-     <td class="tj-st">${st}</td>
-     <td class="tj-go">${inb?'<span class="small bun-note">묶음 수업</span>':`<button class="btn sm j2-go" data-act="tdetail" data-id="${r.id}">${canApplyNow()?'자세히 · 신청 ›':'자세히 ›'}</button>`}</td>${rqh?`<td class="tj-reqm small">${rqh}</td>`:''}</tr>${rqh?`<tr class="tjr ${j.cl.length&&!j.ap?'clash':''}" data-act="tdetail" data-id="${r.id}"><td></td><td colspan="10" class="small">${rqh}</td></tr>`:''}`; };
-  let out='';
-  const bunHead=(bj)=>{ const r=bj[0].r, n=bj.reduce((a,x)=>a+x.n,0), h=bj.reduce((a,x)=>a+x.n*x.r.perDay,0), ap=bj.every(x=>x.ap);
-    return `<tr class="tj-bun" data-act="tdetail" data-id="${r.id}"><td colspan="12"><div class="bun-h"><span class="bun-badge">한 강사 묶음${r.bundle.name?' '+esc(r.bundle.name):''}</span><b>${bj.length}개 수업을 한 강사가 모두 맡습니다</b><span class="small">${esc(r.bundle.why||'학교 요청')} · 묶음 전체 ${n}회 · ${h}차시 · 한 번에 함께 신청</span><span class="bun-act">${ap?'<span class="chip app">묶음 신청함</span>':''}<button class="btn sm ${ap?'':'pri'}" data-act="tdetail" data-id="${r.id}">${canApplyNow()&&!ap?`묶음 ${bj.length}개 함께 신청 ›`:'묶음 자세히 ›'}</button></span></div></td></tr>`; };
-  groups.forEach((list)=>{ const r0=list[0].r; out+=`<tr class="tj-sch"><td colspan="12">${tOrgTag(r0)} ${isOut(r0)?'<span class="chip">학교밖</span> ':''}<b>${esc(r0.school)}</b> <span class="muted small">${esc(rgKey(r0)||r0.region||'')} · 모집 ${list.length}개</span></td></tr>`;
-    const done=new Set(); list.forEach(j=>{ if(done.has(j.r.id)) return; const g=j.r.bundle&&bunRows(j.r).length>1?list.filter(x=>x.r.bundle&&x.r.bundle.id===j.r.bundle.id):null;
-      if(g&&g.length>1){ g.forEach(x=>done.add(x.r.id)); out+=bunHead(g)+g.map(row).join('')+'<tr class="tj-bunend"><td colspan="12"></td></tr>'; } else { done.add(j.r.id); out+=row(j); } }); });
-  return `<div class="tw tjt"><table><thead><tr><th></th><th>대상</th><th>수업(프로그램)</th><th>분야</th><th>시작일</th><th>종료일</th><th>요일</th><th>시간</th><th>수업 횟수</th><th>신청 현황</th><th>상태</th><th></th></tr></thead><tbody>${out}</tbody></table></div>`;
-}
-function tRow(j,dup){ const r=j.r, on=tStars().includes(r.id), tag=dup&&dup(r)?tTag(r):'';
-  const st=j.ap?'<span class="chip app">신청함</span>':j.cl.length?'<span class="chip x">일정 겹침</span>':'';
-  return `<div class="jr2 ${j.ap?'applied':''} ${j.cl.length&&!j.ap?'clash':''}" data-act="tdetail" data-id="${r.id}">
-    <button class="star ${on?'on':''}" data-act="tstar" data-id="${r.id}" aria-pressed="${on}" aria-label="관심 수업" title="관심 수업">${on?'담음':'담기'}</button>
-    <div class="j2-main">${tOrgTag(r)} <button class="lnk" data-act="tdetail" data-id="${r.id}">${esc(shortSch(r.school))}</button>${rgKey(r)?` <span class="chip">${esc(rgKey(r))}</span>`:''}${tag?` <span class="j2-tag">${esc(tag)}</span>`:''}<div class="j2-prog">${esc(prog(r.prog).name)}</div></div>
-    <div class="j2-st">${st}</div>
-    <button class="btn sm j2-go" data-act="tdetail" data-id="${r.id}">자세히 · 신청 ›</button></div>`;
-}
 /* 수업일 달력: 칸에 마우스를 올리면 날짜와 회차를 바로 보여 줍니다 */
 (()=>{ let tip=null; const hide=()=>{ if(tip){ tip.remove(); tip=null; } };
   document.addEventListener('mouseover',e=>{ const c=e.target&&e.target.closest?e.target.closest('.c2 td.on[data-tip]'):null;
