@@ -495,7 +495,7 @@ const ivqResOk = a => { if(ivqIsPool(a)) return true; const p=ivqCvRec(a); retur
 /* 단계별 목록에 드는지: all 진행 중인 등록자 전체 · time 확인을 마쳤고 아직 시간을 안 고른 사람 · 그 밖은 상태(new · sup · cancel) */
 /* pool 면접 대기: 이력서만 내고 면접 시간을 한 번도 고르지 않은 사람(등록 확인 전 · 확인 완료).
    빠지는 사람: 보완 요청 중(「보완 요청 중」에서 봄) · 다른 기록으로 회차 신청이 있는 사람 · 일정 초기화로 재선택 대기 · 다른 대학 결과 대기 · 면접 완료 기록 */
-const ivqStOk = (a,k) => k==='pool'?ivqIsPool(a)&&ivqLive(a)&&!ivqHold(a)&&ivqBucket(a)!=='sup'&&!ivqIsReset(a)&&!ivqRoundsOf(a).length:k==='all'?(ivqLive(a)&&!ivqHold(a))||ivqBucket(a)==='kept':k==='time'?ivqIsPool(a)&&ivqBucket(a)==='done'&&!ivqRoundsOf(a).length:k==='done'?['done','kept'].includes(ivqBucket(a)):ivqBucket(a)===k;
+const ivqStOk = (a,k) => k==='pool'?ivqIsPool(a)&&ivqLive(a)&&!ivqHold(a)&&ivqBucket(a)!=='sup'&&!ivqIsReset(a)&&!ivqRoundsOf(a).length:k==='all'?(ivqLive(a)&&!ivqHold(a))||ivqBucket(a)==='kept':k==='time'?ivqIsPool(a)&&ivqBucket(a)==='done'&&!ivqRoundsOf(a).length:k==='done'?['done','kept'].includes(ivqBucket(a)):k==='ivdone'?['ivdone','kept'].includes(ivqBucket(a)):ivqBucket(a)===k;
 /* 회차 신청자 줄의 이력서 상태 */
 /* 신청자 목록 위 처리 줄: 아무도 안 고르면 안내만, 고르면 그 단계에서 할 일만(① 등록 확인 · 보완 요청 중 → 보완 요청 안내 문자 · ② 면접 신청 안내 문자) */
 function ivqActBar(st,P,r,R){ const U=S.ui, n=P.length, PN=P.filter(a=>!a.chk), J=k=>P.filter(a=>ivqSmsJob(a,k,r).job).length;
@@ -583,7 +583,7 @@ function ivqAdmAct(a,el){ const U=S.ui;
     case 'ivqsel': U.ivqSel={...(U.ivqSel||{}),[el.dataset.v]:el.checked}; return true;
     case 'ivqselall': { const on=el.checked, M={}; if(on) [...document.querySelectorAll('[data-act="ivqsel"]')].forEach(x=>{ M[x.dataset.v]=true; }); U.ivqSel=M; return true; }
     case 'ivqopen': U.ivqOpen=U.ivqOpen===el.dataset.v?'':el.dataset.v; return true;
-    case 'ivqgo': { const x=ivFind(el.dataset.v); if(!x) return false; U.ivF=({new:'p1',sup:'psup',cancel:'pcancel'})[ivqBucket(x)]||(ivqStOk(x,'time')?'p2':'pall'); U.ivqf={}; U.ivqQ=''; U.ivqSel={}; U.ivqOpen=x.id; 
+    case 'ivqgo': { const x=ivFind(el.dataset.v); if(!x) return false; U.ivF=({new:'p1',sup:'psup',cancel:'pcancel',ivdone:'pdone',kept:'pdone',other:'pother'})[ivqBucket(x)]||(ivqStOk(x,'time')?'p2':ivqStOk(x,'pool')?'ppool':'pall'); U.ivqf={}; U.ivqQ=''; U.ivqSel={}; U.ivqOpen=x.id; 
       setTimeout(()=>{ const t=document.querySelector(`[data-ivqrow="${CSS.escape(x.id)}"]`); if(t) t.scrollIntoView({block:'center',behavior:'smooth'}); },60); return true; }
     case 'ivqprint': { const v=el.dataset.v, x=v.startsWith('inst:')?ivInstCvApp((S.instructors||[]).find(t=>'inst:'+t.id===v)):ivFind(v); if(!x) return; const pk=x.pid||x.id; if(IVQ_PH[pk]===null){ toast('사진을 불러오는 중입니다. 잠시 뒤 다시 눌러 주세요'); return; } ivqPrint(x); return false; }
     case 'ivqcx': case 'ivqre': { const x=ivFind(el.dataset.v), cx=a==='ivqcx'; if(!x) return; if(!confirm(cx?`${x.name}님의 신규 강사 등록을 취소할까요?`:`${x.name}님의 신규 강사 등록을 되살릴까요?`)) return false;
