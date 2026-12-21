@@ -2,7 +2,15 @@
 /* 강사 로그인 비밀번호 칸: 브라우저가 관리자 계정을 채우지 못하게 글자 칸에 점으로 가림 (지원 안 하는 브라우저는 비밀번호 칸) */
 const PIN_MASK = typeof CSS!=='undefined'&&!!CSS.supports&&CSS.supports('-webkit-text-security','disc');
 /* 비밀번호 초기화 요청을 보낸 뒤 로그인 화면에 남기는 안내 */
-const tPinReqNote = () => { const q=S.ui.tPinReqOk; if(!q) return ''; return `<div class="notice stack" style="gap:4px"><b>${q.already?'이미 비밀번호 초기화 요청이 접수되어 있습니다':'비밀번호 초기화 요청을 접수했습니다'}</b><span class="small">관리자가 확인하고 초기화하면, 같은 이름·연락처로 다시 로그인해 앞으로 쓸 새 비밀번호를 정해 주세요. 업무 시간(평일 9시~18시) 외에는 초기화 승인이 늦어질 수 있습니다.</span></div>`; };
+const tPinReqNote = () => { const k=S.ui.tPinAsk, q=S.ui.tPinReqOk;   /* 11.478 「비밀번호를 잊었어요」 → 안내 · 확인 → 보내기 */
+  if(k&&k.err) return `<div class="pinbox err" id="pin-err" role="alert"><b>이름과 연락처를 먼저 입력해 주세요</b><p>초기화 요청은 이름 · 연락처로 강사를 찾아 보냅니다. 두 칸을 채운 뒤 다시 눌러 주세요.</p><div class="pinbox-b"><button type="button" class="btn" data-act="tpinreqx">닫기</button></div></div>`;
+  if(k) return `<div class="pinbox" role="region" aria-labelledby="pin-h"><b id="pin-h">비밀번호 초기화를 요청할까요?</b><div class="pinbox-w"><span>이름</span>${esc(k.name)}<span>연락처</span>${esc(k.phone)}</div><p>요청하면 운영 담당자가 확인하고 비밀번호를 초기화합니다. 초기화되면 같은 이름 · 연락처로 로그인해 새 비밀번호를 정합니다. 평일 9시~18시 외에는 처리가 늦어질 수 있습니다.</p><div class="pinbox-b"><button type="button" class="btn" data-act="tpinreqx"${k.busy?' disabled':''}>취소</button><button type="button" class="btn pri pinbox-go" data-act="tpinreqgo"${k.busy?' aria-busy="true"':''}>${k.busy?'<span class="spin" aria-hidden="true"></span>요청 보내는 중…':'초기화 요청 보내기'}</button></div></div>`;
+  if(!q) return ''; return `<div class="notice stack" role="status" style="gap:4px"><b>${q.already?'이미 비밀번호 초기화 요청이 접수되어 있습니다':'비밀번호 초기화 요청을 접수했습니다'}</b><span class="small">운영 담당자가 초기화하면, 같은 이름 · 연락처로 다시 로그인해 앞으로 쓸 새 비밀번호를 정해 주세요. 평일 9시~18시 외에는 처리가 늦어질 수 있습니다.</span></div>`; };
+/* 「비밀번호를 잊었어요」: 이름 · 연락처를 확인하고 안내 상자를 엶 (보내기는 tpinreqgo) */
+function tPinAskOpen(){ const n=((document.getElementById('tl-name')||{}).value||'').trim(), ph=((document.getElementById('tl-phone')||{}).value||'').trim();
+  S.ui.tlName=n; S.ui.tlPhone=ph; S.ui.tPinReqOk=null;
+  if(!n||ph.replace(/\D/g,'').length<9){ S.ui.tPinAsk={err:true}; render(); setTimeout(()=>{ const x=document.getElementById(!n?'tl-name':'tl-phone'); if(x) x.focus(); },0); return; }
+  S.ui.tPinAsk={name:n,phone:ph}; render(); setTimeout(()=>{ const b=document.querySelector('.pinbox-go'); if(b) b.focus(); },0); }
 /* 운영 프로그램 소개 페이지 안내 (강사 포털 · 모든 사업 같은 링크) */
 const PROG_LINK = 'https:'+'/'+'/nb.hoseo.ac.kr/main/menu?gc=1115GEBD';
 const PROG_NOTE = '방학집중형 · 소외지역형 프로그램도 추가로 올릴 예정입니다.';
@@ -25,16 +33,16 @@ function teacherGate(){
      <section class="ag-card ag-new"><div class="ag-badge">처음 오셨나요?</div><h3>보조강사 가입이 먼저 필요합니다</h3>
       <ul class="small"><li>이 페이지에 <b>처음</b> 들어오셨다면 가입부터 해 주세요</li><li>주강사 선발 명단에 없어도 가입할 수 있습니다</li><li>가입하면 바로 보조강사 수업에 신청할 수 있습니다</li></ul>
       <button class="btn pri ag-go" data-act="tsignup">처음이에요 · 보조강사 가입하기 →</button></section>
-     <section class="ag-card ag-old" data-login><div class="ag-badge alt">가입한 적이 있나요?</div><h3>로그인</h3><div class="small muted">보조강사로 가입했거나 <b>주강사 명단</b>에 있는 분</div>
-      <label class="f">이름<input id="tl-name" value="${esc(S.ui.tlName||'')}" autocomplete="name"></label><label class="f">휴대폰번호<input id="tl-phone" name="tl-tel" value="${esc(S.ui.tlPhone||'')}" placeholder="010-0000-0000" inputmode="tel" autocomplete="tel"></label>
+     <section class="ag-card ag-old${S.ui.tPinAsk?' pinask':''}" data-login><div class="ag-badge alt">가입한 적이 있나요?</div><h3>로그인</h3><div class="small muted">보조강사로 가입했거나 <b>주강사 명단</b>에 있는 분</div>
+      <label class="f">이름<input id="tl-name" value="${esc(S.ui.tlName||'')}" autocomplete="name"${S.ui.tPinAsk&&S.ui.tPinAsk.err&&!S.ui.tlName?' aria-invalid="true" aria-describedby="pin-err"':''}></label><label class="f">휴대폰번호<input id="tl-phone" name="tl-tel" value="${esc(S.ui.tlPhone||'')}" placeholder="010-0000-0000" inputmode="tel" autocomplete="tel"${S.ui.tPinAsk&&S.ui.tPinAsk.err?' aria-invalid="true" aria-describedby="pin-err"':''}></label>
       <label class="f">비밀번호<input id="tl-pin" name="tl-code" type="${PIN_MASK?'text':'password'}" class="pinmask" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore maxlength="12" placeholder="숫자 6자리 이상"></label>
       ${tPinReqNote()}<div class="row" style="gap:6px"><button class="btn" data-act="tlogin">로그인</button><button class="btn" data-act="tpinreq">비밀번호 초기화 요청</button></div><div class="small muted">명단에 없는 정보면 가입 화면으로 넘어갑니다. 비밀번호를 잊었으면 이름·휴대폰번호를 입력하고 「비밀번호 초기화 요청」을 눌러 주세요. 업무 시간(평일 9시~18시) 외에는 초기화 승인이 늦어질 수 있습니다.</div></section>
     </div>
     ${tHelp(false)}</div></div>`;
   return `<div class="tlog-wrap"><div class="stack tlog-main">
    <div class="notice">강사가 처음 들어오면 보이는 화면입니다. 시연용: 강사 명단에 있는 예시 강사 ${demo.map(t=>`<button class="btn sm" data-act="tfill" data-n="${esc(t.name)}" data-p="${esc(t.phone)}" data-pin="123456">${esc(t.name)} ${esc(t.phone)}</button>`).join(' ')} (비밀번호 123456)를 눌러 채우거나, 명단에 없는 이름으로 입력해 보세요(신청 불가 안내가 나옵니다).${(()=>{const x=S.instructors.find(t=>t.id==='t-info');return x?`<div style="margin-top:8px"><b>이메일·분야가 빠진 강사 예시:</b> <button class="btn sm" data-act="tfill" data-n="${esc(x.name)}" data-p="${esc(x.phone)}">${esc(x.name)} ${esc(x.phone)}</button>${x.email||x.progs.length?' <button class="btn sm" data-act="tinfo-reset">이 예시 강사 정보 다시 비우기</button>':''} </div>`:'';})()}</div>
-   <div class="panel tlog" data-login><h2>강사 로그인</h2>
-    <div class="tlog-f"><label class="f">이름<input id="tl-name" value="${esc(S.ui.tlName||'')}" autocomplete="name"></label><label class="f">연락처<input id="tl-phone" name="tl-tel" value="${esc(S.ui.tlPhone||'')}" placeholder="010-0000-0000" inputmode="tel" autocomplete="tel"></label>
+   <div class="panel tlog${S.ui.tPinAsk?' pinask':''}" data-login><h2>강사 로그인</h2>
+    <div class="tlog-f"><label class="f">이름<input id="tl-name" value="${esc(S.ui.tlName||'')}" autocomplete="name"${S.ui.tPinAsk&&S.ui.tPinAsk.err&&!S.ui.tlName?' aria-invalid="true" aria-describedby="pin-err"':''}></label><label class="f">연락처<input id="tl-phone" name="tl-tel" value="${esc(S.ui.tlPhone||'')}" placeholder="010-0000-0000" inputmode="tel" autocomplete="tel"${S.ui.tPinAsk&&S.ui.tPinAsk.err?' aria-invalid="true" aria-describedby="pin-err"':''}></label>
      <label class="f">비밀번호<input id="tl-pin" name="tl-code" type="${PIN_MASK?'text':'password'}" class="pinmask" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore maxlength="12" placeholder="숫자 6~12자리" value="${esc(S.ui.tlPin||'')}"${S.ui.tlErr?' aria-invalid="true" aria-describedby="tl-err"':''}></label></div>
     ${tRegErr()}${tPinReqNote()}<button class="btn pri tlog-go" data-act="tlogin">로그인</button>
     <div class="tlog-l"><details class="tlog-help"><summary>처음 로그인 안내</summary><div class="small muted">처음 로그인한다면 앞으로 쓸 비밀번호(숫자 6~12자리)를 정해 입력하세요. 다음부터 같은 번호로 로그인합니다. 신규 강사 등록(이력서)을 하고 선발된 강사는 그때 정한 비밀번호로 로그인합니다. 비밀번호를 잊었다면 이름 · 연락처를 넣고 「비밀번호를 잊었어요」를 누르세요. 관리자가 초기화하면 같은 이름 · 연락처로 다시 로그인해 새 비밀번호를 정합니다. 업무 시간(평일 9시~18시) 외에는 초기화가 늦어질 수 있습니다.</div></details><button class="lnk" data-act="tpinreq">비밀번호를 잊었어요</button></div></div>

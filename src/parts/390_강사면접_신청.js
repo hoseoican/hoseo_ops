@@ -170,8 +170,8 @@ function ivMineAct(id,act,note,slot){ const C=(S.ivMine||{}).cred; if(!C) return
 function ivTAct(a,el){ const U=S.ui, P=ivpS();
   switch(a){
     case 'ivgo': { const g=U.tDenied; if(g){ P.f={...P.f,name:g.name,phone:g.phone}; U.tDenied=null; } P.done=null; goView('tiv'); return true; }
-    case 'ivback': goView('teacher'); return true;
-    case 'ivmeout': { S.ivMine=null; P.done=null; P.qedit=null; U.tlErr=null; U.tlPin=''; goView('teacher'); toast('로그아웃했습니다'); return true; }
+    case 'ivback': goView('thome'); return true;
+    case 'ivmeout': { S.ivMine=null; P.done=null; P.qedit=null; U.tlErr=null; U.tlPin=''; goView('thome'); toast('로그아웃했습니다'); return true; }
     case 'ivday1': { U[el.dataset.k]=el.dataset.v; const act=String(el.dataset.k).split('_').pop(), d=el.dataset.v;   /* 면접은 하루 · 한 칸만: 다른 날을 누르면 고른 시간을 지움 */
       const G={ivpslot:[()=>P.slot,v=>{ P.slot=v; }],ivqslot:[()=>U.ivqSlot,v=>{ U.ivqSlot=v; }],ivcslot:[()=>U.ivChgSlot,v=>{ U.ivChgSlot=v; }],ivslotpk:[()=>U.ivSlotNew,v=>{ U.ivSlotNew=v; }]}[act];
       if(G&&G[0]()&&String(G[0]()).split(' ')[0]!==d) G[1](''); return true; }

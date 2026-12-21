@@ -22,7 +22,7 @@ function tApplyBanner0(){ const {st,w}=applyState(), rd=esc(w.round||'');
   if(st==='none') return '';
   if(st==='open') return `<div class="awb open"><b>${rd?rd+' ':''}배치 신청 기간</b> <span>${awRange(w)}</span>${w.to?` <em>${awLeft(w.to)}</em>`:''}<div class="small">기간 안에만 신청·신청 취소를 할 수 있습니다.</div></div>`;
   if(st==='before') return `<div class="awb"><b>${rd?rd+' ':''}배치 신청은 ${awTxt(w.from)}부터 받습니다.</b><div class="small">신청 기간: ${awRange(w)} · 지금은 수업 정보만 볼 수 있습니다.</div></div>`;
-  return `<div class="awb closed"><b>${rd?rd+' ':''}배치 신청이 마감되었습니다.</b> <span class="small">(${awRange(w)})</span><div class="small">지금은 신청·신청 취소를 할 수 없고, 신청 내역은 「내 신청 · 일정」에서 확인할 수 있습니다. 다음 차수 신청이 열리면 다시 안내드립니다.</div></div>`; }
+  return `<div class="awb closed"><b>${rd?rd+' ':''}배치 신청이 마감되었습니다.</b> <span class="small">(${awRange(w)})</span><div class="small">지금은 신청·신청 취소를 할 수 없고, 신청 내역은 「내 수업」에서 확인할 수 있습니다. 다음 차수 신청이 열리면 다시 안내드립니다.</div></div>`; }
 /* 강사 배치 겹침 점검: 모든 대학 학급의 배치 확정 · 가배치 · 타대학 희망을 강사별로 모아 같은 날 같은 시간 겹침을 찾음 */
 function placeClashes(){ const by=new Map(), add=(tid,r,k)=>{ if(!tid) return; if(!by.has(tid)) by.set(tid,[]); by.get(tid).push({r,k}); };
   S.rows.forEach(r=>{ if(r.status==='cancel'||r.ts==null) return; if(r.inst) add(r.inst,r,r.status==='final'?'확정':'가배치'); if(r.wish&&r.wish.tid&&r.status!=='final'&&r.wish.tid!==r.inst) add(r.wish.tid,r,`${orgShort(r.wish.by||orgOfRow(r))} 희망`); });

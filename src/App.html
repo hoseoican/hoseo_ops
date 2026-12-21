@@ -366,7 +366,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.477';
+const APP_VER = '11.478';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -707,14 +707,14 @@ function tUse(p) {
   /* 같은 강사면 찾기 조건 · 보기 방식 · 열린 상세 화면을 그대로 둡니다 */
   const keep = (typeof S !== 'undefined' && S && S.ui && S.ui.tAuth === p.me.id) ? S.ui : {};
   S = { ...base(p.settings), rows: p.rows || [], contacts: p.contacts || {}, instructors: p.instructors || [], ctxSeason: p.ctxSeason || '', bizInfo: p.bizInfo || [], orgCt: p.orgCt || {},
-    ui: { ...keep, role: 'teacher', view: keep.view || 'teacher', tAuth: p.me.id, teacher: p.me.id } };
+    ui: { ...keep, role: 'teacher', view: keep.view || 'thome', tAuth: p.me.id, teacher: p.me.id } };
   S.iv = p.iv || null;
   S.trx = p.trx || [];
   /* 공지 주소(?b=사업)로 들어오면 그 사업 탭으로 바로 */
   if (!S.ui.tBiz && BIZ && (S.bizInfo || []).some(b => b.k === BIZ)) S.ui.tBiz = BIZ;
 }
 function teacherBoot() {
-  S = { ...defaultSettings(), rows: [], contacts: {}, instructors: [], ui: { role: 'teacher', view: new URLSearchParams(location.search).get('v') === 'iv' ? 'tiv' : 'teacher', tBiz: BIZ || undefined } };
+  S = { ...defaultSettings(), rows: [], contacts: {}, instructors: [], ui: { role: 'teacher', view: new URLSearchParams(location.search).get('v') === 'iv' ? 'tiv' : 'thome', tBiz: BIZ || undefined } };
   let saved = ''; try { saved = sessionStorage.getItem(TK_SS) || ''; } catch (e) {}
   if (saved) run('teacherRefresh', saved).then(p => { TK = saved; tUse(p); render(); }).catch(() => { try { sessionStorage.removeItem(TK_SS); } catch (e) {} render(); });
   else render();
@@ -723,7 +723,7 @@ function teacherBoot() {
 function teacherOut(msg) {
   TK = ''; try { sessionStorage.removeItem(TK_SS); } catch (e) {}
   const keepName = S.ui && S.ui.tlName, keepPhone = S.ui && S.ui.tlPhone;
-  S.ui = { role: 'teacher', view: 'teacher', tlName: keepName, tlPhone: keepPhone, tBiz: BIZ || undefined }; S.rows = []; S.instructors = []; render(); if (msg) toast(msg);
+  S.ui = { role: 'teacher', view: 'thome', tlName: keepName, tlPhone: keepPhone, tBiz: BIZ || undefined }; S.rows = []; S.instructors = []; render(); if (msg) toast(msg);
 }
 window.trxTCall = (fn, ...args) => run(fn, TK, ...args).then(p => { tUse(p); render(); return p; }).catch(e => { const m = errMsg(e); if (/만료/.test(m)) teacherOut(m); throw new Error(m); });
 window.ivTCall = (fn, ...args) => teacherCall(run(fn, TK, ...args), fn === 'teacherIvApply' ? '면접 신청이 접수되었습니다' : fn === 'teacherIvCv' ? '강사 이력서를 저장했습니다' : '처리했습니다');
@@ -880,12 +880,12 @@ document.addEventListener('click', e => {
       stop(); const g = tLoginRead(); if (g.err) { toast(g.err); return; }
       teacherLoginGo(g.name, g.phone, g.pin); return;
     }
-    if (a === 'tpinreq') {
-      stop(); const n = ((document.getElementById('tl-name') || {}).value || '').trim(), ph = ((document.getElementById('tl-phone') || {}).value || '').trim();
-      if (!n || ph.replace(/\D/g, '').length < 9) { toast('이름과 연락처를 먼저 입력해 주세요'); return; }
-      S.ui.tlName = n; S.ui.tlPhone = ph; el.disabled = true;
-      run('teacherPinReq', n, ph).then(r => { S.ui.tPinReqOk = { already: !!(r && r.already) }; render(); toast(r && r.already ? '이미 초기화 요청이 접수되어 있습니다' : '비밀번호 초기화 요청을 접수했습니다'); })
-        .catch(err => { el.disabled = false; toast(errMsg(err)); });
+    if (a === 'tpinreq') { stop(); tPinAskOpen(); return; }
+    if (a === 'tpinreqx') { stop(); S.ui.tPinAsk = null; render(); setTimeout(() => { const b = document.querySelector('[data-act=tpinreq]'); if (b) b.focus(); }, 0); return; }
+    if (a === 'tpinreqgo') {
+      stop(); const k = S.ui.tPinAsk; if (!k || k.busy) return; k.busy = true; render();
+      run('teacherPinReq', k.name, k.phone).then(r => { S.ui.tPinAsk = null; S.ui.tPinReqOk = { already: !!(r && r.already) }; render(); toast(r && r.already ? '이미 초기화 요청이 접수되어 있습니다' : '비밀번호 초기화 요청을 접수했습니다'); })
+        .catch(err => { k.busy = false; render(); toast(errMsg(err)); });
       return;
     }
     if (a === 'tpinset') {

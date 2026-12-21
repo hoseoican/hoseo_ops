@@ -636,7 +636,9 @@ document.addEventListener('click',async e=>{
       S.instructors.push(n); S.ui.tSignup=null; S.ui.tAuth=n.id; S.ui.teacher=n.id; toast(`${n.name} 님, 보조강사로 가입되었습니다`); break; }
     case 'pinreqfold': S.ui.pinReqOpen=S.ui.pinReqOpen===false; break;
     case 'pinreqok': case 'pinreqno': { const id=el.dataset.t, t=S.instructors.find(x=>x.id===id); S.pinReqs=(S.pinReqs||[]).filter(q=>q.id!==id); if(a==='pinreqok'&&t){ delete t.pin; t.hasPin=false; } toast(a==='pinreqok'?`${t?t.name:''} 강사 비밀번호를 초기화했습니다`:'초기화 요청을 반려했습니다'); break; }
-    case 'tpinreq': { const n=((document.getElementById('tl-name')||{}).value||'').trim(), ph=((document.getElementById('tl-phone')||{}).value||'').trim(); if(!n||ph.replace(/\D/g,'').length<9){ toast('이름과 연락처를 먼저 입력해 주세요'); return; } S.ui.tlName=n; S.ui.tlPhone=ph; S.ui.tPinReqOk={already:false}; break; }
+    case 'tpinreq': tPinAskOpen(); return;
+    case 'tpinreqx': S.ui.tPinAsk=null; setTimeout(()=>{ const b=document.querySelector('[data-act=tpinreq]'); if(b) b.focus(); },0); break;
+    case 'tpinreqgo': { const k=S.ui.tPinAsk; if(!k||k.busy) return; k.busy=true; render(); setTimeout(()=>{ S.ui.tPinAsk=null; S.ui.tPinReqOk={already:false}; render(); toast('비밀번호 초기화 요청을 접수했습니다'); },600); return; }
     case 'tlogin': { const g=tLoginRead(); if(g.err){ toast(g.err); return; }
       const hit=S.instructors.find(t=>digits(t.phone)===digits(g.phone));
       if(hit&&nname(hit.name)!==nname(g.name)){ toast('연락처는 명단에 있지만 이름이 다릅니다. 다시 확인해 주세요'); return; }

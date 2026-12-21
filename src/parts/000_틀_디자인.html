@@ -2877,6 +2877,16 @@ body:has(.ta-sh){overflow:hidden}
 @media (max-width:620px){.ta-vw{display:none}}
 @media (prefers-reduced-motion:reduce){.ta-shp,.ta-dim{transition:opacity 200ms ease}@starting-style{.ta-sh.in .ta-shp{transform:none;opacity:0}}.ta-sh.out .ta-shp{transform:none;opacity:0}.ta-shf .btn:active,.ta-shb .fchip:active{transform:none}}
 .tdo .btn:active,.tflow button:active{transform:scale(.97)}   /* 11.474에서 사업 단추 규칙과 함께 지워졌던 눌림 반응 되살림 */
+
+/* 11.478 비밀번호 초기화 요청: 안내 · 확인 상자. 상자가 열린 동안 비밀번호 칸 · 로그인 단추는 숨김 */
+.pinbox{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-left:3px solid var(--accent);background:var(--surface);padding:14px;margin:4px 0 8px;animation:pinin 180ms cubic-bezier(.23,1,.32,1)}
+.pinbox b{font-size:15px}.pinbox p{margin:0;font-size:13.5px;line-height:1.6;color:color-mix(in srgb,var(--fg) 80%,var(--muted))}
+.pinbox-w{display:flex;flex-wrap:wrap;gap:4px 10px;background:var(--sunk);padding:8px 10px;font-size:14px;overflow-wrap:anywhere}.pinbox-w span{color:var(--muted)}
+.pinbox-b{display:flex;gap:8px}.pinbox-b .btn{min-height:44px;transition:transform 140ms cubic-bezier(.23,1,.32,1)}.pinbox-b .btn:active{transform:scale(.97)}.pinbox-go{flex:1;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.pinbox.err{border-left-color:var(--crit,#b3261e)}.pinbox-go[aria-busy=true]{opacity:1;background:var(--accent);border-color:var(--accent);color:#fff;cursor:progress}[data-login] input[aria-invalid=true]{border-color:var(--crit,#b3261e)}.pinbox.err b{color:var(--crit,#b3261e)}
+@keyframes pinin{from{opacity:0;transform:translateY(-4px)}}
+[data-login].pinask label:has(#tl-pin),[data-login].pinask [data-act=tlogin],[data-login].pinask [data-act=tpinreq],[data-login].pinask .tlog-l{display:none}
+@media (prefers-reduced-motion:reduce){.pinbox{animation:none}.pinbox-b .btn:active{transform:none}}
 </style>
 
 <header class="top">
