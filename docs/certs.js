@@ -75,7 +75,7 @@
       { name: '문서번호', find: function (p) { return p.text.indexOf('문서번호') === 0; }, text: '문서번호 ' + d.docNo },
       { name: '성명', find: cellp(0, 0, 2), text: d.name }, { name: '생년월일', find: cellp(0, 0, 4), text: d.birth },
       { name: '주소', find: cellp(0, 1, 2), text: d.address },
-      { name: '구분', find: cellp(0, 2, 0), text: d.kind + '사항' },
+      { name: '구분', find: cellp(0, 2, 0), text: d.gubun || (d.kind + '사항') },
       { name: '사업명1', find: cellp(0, 2, 2, 0), text: d.project1 }, { name: '사업명2', find: cellp(0, 2, 2, 1), text: d.project2 },
       { name: '근무기간', find: cellp(0, 3, 2), text: d.period },
       { name: '발급일', find: function (p) { return !p.cell && /^\d{4}년 \d+월 \d+일$/.test(p.text); }, text: d.issueDate },
@@ -83,6 +83,8 @@
       { name: '문의', find: cellp(1, 1, 0, 2), text: '(문의. ' + d.staffTel + ')' },
       { name: '센터장직함', find: cellp(2, 0, 0, 1), text: d.headTitle }, { name: '센터장', find: cellp(2, 0, 0, 2), text: d.headName + ' (인)' }
     ];
+    /* 직접 입력: 실적 표 머리 칸 5개 (d.heads) */
+    if (d.heads) d.heads.forEach(function (h, j) { if (String(h || '').trim()) e.push({ name: '실적 머리' + (j + 1), find: cellp(0, 4, 1 + j), text: String(h).trim() }); });
     var rows = d.rows.map(function (r) { return [r.place, r.program, r.target, r.role, r.hours]; });
     if (rows.length > 5) throw new Error('한 장에는 실적을 5줄까지 넣을 수 있습니다.');
     if (rows.length < 5) rows.push(['이하 여백']);
@@ -113,8 +115,52 @@
     return new Uint8Array(deps.CFB.write(cfb, { type: 'array' }));
   }
 
+  /* ---------- 다른 양식: 한글 파일 안의 {이름}을 찾아 바꾼다 ---------- */
+  var KEY_RE = /\{([^{}\r\n]{1,30})\}/g;
+  function isZip(u) { return u && u[0] === 0x50 && u[1] === 0x4b; }
+  function sections(deps, cfb) {
+    var out = [];
+    for (var i = 0; i < 64; i++) { var e = deps.CFB.find(cfb, '/BodyText/Section' + i); if (!e) break; out.push(e); }
+    return out;
+  }
+  function openSec(deps, e) { var raw = new Uint8Array(e.content); try { return { recs: parseRecords(deps.pako.inflateRaw(raw)), z: true }; } catch (x) { return { recs: parseRecords(raw), z: false }; } }
+  function readTpl(deps, bytes) {
+    if (isZip(bytes)) throw new Error('한글 .hwpx 파일입니다. 한글에서 「다른 이름으로 저장 → 한글 문서(*.hwp)」로 저장해 올려 주세요.');
+    var cfb; try { cfb = deps.CFB.read(bytes, { type: 'array' }); } catch (e) { throw new Error('한글(.hwp) 파일을 읽지 못했습니다.'); }
+    var hd = deps.CFB.find(cfb, '/FileHeader'); if (!hd) throw new Error('한글(.hwp) 파일이 아닙니다.');
+    var fl = u32(new Uint8Array(hd.content), 36); if (fl & 2) throw new Error('암호가 걸린 한글 파일은 쓸 수 없습니다.');
+    var S = sections(deps, cfb); if (!S.length) throw new Error('한글 파일에서 본문을 찾지 못했습니다.');
+    return { cfb: cfb, secs: S.map(function (e) { var o = openSec(deps, e); o.e = e; return o; }) };
+  }
+  /* 양식 안 이름 목록: keys(바꿀 수 있는 이름), bad(그림 · 표 같은 개체와 한 문단에 있어 바꿀 수 없는 이름) */
+  function scanTpl(deps, bytes) {
+    var t = readTpl(deps, bytes), keys = [], bad = [];
+    t.secs.forEach(function (s) { indexParagraphs(s.recs).forEach(function (p) { var m; KEY_RE.lastIndex = 0; while ((m = KEY_RE.exec(p.text))) { var k = m[1].trim(), L = p.hasCtrl ? bad : keys; if (L.indexOf(k) < 0) L.push(k); } }); });
+    return { keys: keys, bad: bad.filter(function (k) { return keys.indexOf(k) < 0; }) };
+  }
+  /* values: {이름: 글자}. 없는 이름은 빈칸으로 */
+  function fillTpl(deps, bytes, values, dropLineSeg) {
+    var t = readTpl(deps, bytes);
+    t.secs.forEach(function (s) {
+      var ops = [], hit = 0;
+      indexParagraphs(s.recs).forEach(function (p) {
+        KEY_RE.lastIndex = 0; if (!KEY_RE.test(p.text) || p.hasCtrl) return;
+        var txt = p.text.replace(KEY_RE, function (_, k) { var v = values[k.trim()]; return v == null ? '' : String(v); });
+        ops = ops.concat(setText(s.recs, p, txt, dropLineSeg || txt.indexOf('\n') >= 0)); hit++;
+      });
+      if (!hit) return;
+      ops.sort(function (a, b) { return b.at - a.at || (a.del ? -1 : 1); });
+      ops.forEach(function (o) { if (o.del) s.recs.splice(o.at, 1); else s.recs.splice(o.at, 0, o.ins); });
+      var body = buildRecords(s.recs), packed = s.z ? deps.pako.deflateRaw(body) : body;
+      s.e.content = packed; s.e.size = packed.length;
+    });
+    var prv = deps.CFB.find(t.cfb, '/PrvText');
+    if (prv) { var all = []; t.secs.forEach(function (s) { indexParagraphs(s.recs).forEach(function (p) { if (p.text) all.push(p.text); }); }); var txt = all.join('\r\n'), pb = new Uint8Array(txt.length * 2); for (var k = 0; k < txt.length; k++) w16(pb, k * 2, txt.charCodeAt(k)); prv.content = pb; prv.size = pb.length; }
+    return new Uint8Array(deps.CFB.write(t.cfb, { type: 'array' }));
+  }
+
   function b64ToBytes(b64) { var s = atob(b64), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
 
-  var api = { certEdits: certEdits, fillHwp: fillHwp, b64ToBytes: b64ToBytes, indexParagraphs: indexParagraphs, parseRecords: parseRecords };
+  var api = { certEdits: certEdits, fillHwp: fillHwp, scanTpl: scanTpl, fillTpl: fillTpl, b64ToBytes: b64ToBytes, indexParagraphs: indexParagraphs, parseRecords: parseRecords };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Certs = api;
 })(typeof self !== 'undefined' ? self : this);
