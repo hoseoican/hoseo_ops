@@ -864,6 +864,34 @@ if(EMBED) document.documentElement.classList.add('embed');
 #ctRows th input{width:100%;text-align:center;font-weight:700;border:1px solid #c9a9ab;border-radius:4px;padding:3px 6px;background:#fff}
 .tpls{display:flex;flex-direction:column;gap:8px}.tpl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;border:1px solid #e2dcdc;border-radius:10px;padding:10px 12px;align-items:center;background:#fff}.tpl b{font-size:14px;overflow-wrap:anywhere}.tpl .hint{grid-column:1}.tpl-b{grid-row:1/span 2;grid-column:2;display:flex;gap:6px}.tpl-k{grid-column:1/-1;display:flex;gap:5px;flex-wrap:wrap}.tpl-k code{font-family:inherit;font-size:12px;background:#efe9e9;border-radius:5px;padding:2px 7px}.tpl-k code.nw{background:#fff1d6;color:#6e4a00}.tpl-k code.bd{background:#fbe3e3;color:#8f1a28}
 @media (prefers-reduced-motion:reduce){.ctshape button{transition:none}.ctshape button:active{transform:none}}
+.ctctx{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}.ctctx .certseg{display:inline-flex;gap:2px;background:#efe9e9;border-radius:8px;padding:2px}.ctctx .certseg button{border-radius:6px}.ctctx .ctorg{flex:1;margin:0!important;min-width:0}
+.ctmodec{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 12px}.ctmodec .ctmh{margin:0;font-size:14px;font-weight:700}
+.ctmodes{display:flex;gap:8px;flex-wrap:wrap}.ctmodes button{font:inherit;text-align:left;border:1px solid #e2dcdc;border-radius:10px;padding:8px 16px;background:#fff;cursor:pointer;display:flex;flex-direction:column;gap:1px;min-width:130px;transition:transform .12s cubic-bezier(.23,1,.32,1),background-color .15s ease}.ctmodes b{font-size:14px;color:#4a4444}.ctmodes small{font-size:11.5px;color:#6c6464}
+.ctmodes button[aria-checked="true"]{border:2px solid #7a1519;padding:7px 15px;background:#fbf3f3}.ctmodes button[aria-checked="true"] b,.ctmodes button[aria-checked="true"] small{color:#7a1519}.ctmodes button:active{transform:scale(.97)}.ctmodes button:focus-visible{outline:2px solid #7a1519;outline-offset:2px}
+.tplcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0 10px}
+.tplc{position:relative;border:1px solid #e2dcdc;border-radius:10px;padding:8px;background:#fff;display:flex;flex-direction:column;gap:6px;min-width:0}.tplc.on{border:2px solid #7a1519;padding:7px;background:#fbf3f3}
+.tplc .pick{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-width:0}.tplc .pick:focus-visible{outline:2px solid #7a1519;outline-offset:2px;border-radius:6px}
+.tplc .th{aspect-ratio:724/1024;max-height:150px;border:1px solid #eee;border-radius:6px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#6c6464;font-size:12px;text-align:center}.tplc .th img{height:100%;width:auto;object-fit:contain}
+.tplc b{font-size:13.5px;overflow-wrap:anywhere}.tplc .meta{display:flex;align-items:center;gap:6px;font-size:12px;color:#6c6464}.tplc .meta span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tplc .meta button{margin-left:auto;flex:none}
+.tplc .more{position:absolute;top:12px;right:12px;width:32px;height:32px;border:1px solid #e2dcdc;background:#fff;color:#4a4444;border-radius:8px;font:inherit;font-weight:800;font-size:15px;line-height:1;cursor:pointer;padding:0;box-shadow:0 1px 3px rgba(0,0,0,.08)}.tplc .more:focus-visible{outline:2px solid #7a1519;outline-offset:2px}
+.tplmenu{position:absolute;top:48px;right:12px;z-index:5;background:#fff;border:1px solid #e2dcdc;border-radius:10px;box-shadow:0 8px 24px rgba(40,20,20,.14);padding:4px;min-width:160px;display:flex;flex-direction:column}.tplmenu button{all:unset;cursor:pointer;padding:9px 12px;border-radius:7px;font-size:13.5px}.tplmenu button:hover,.tplmenu button:focus-visible{background:#f6f1f1}.tplmenu .dl{color:#a01c22}.tplmenu hr{border:0;border-top:1px solid #e2dcdc;margin:4px 0}
+.tplask{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;background:#fff;border:1.5px solid #e0b8b8;border-radius:10px;padding:10px;font-size:13px;box-shadow:0 8px 20px rgba(40,20,20,.12)}.tplask b{display:block;margin-bottom:4px}.tplask .row{margin-top:8px;gap:6px}
+.tag{font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 7px;background:#efe9e9;color:#4a4444;white-space:nowrap}.tag.g{background:#e3f1e7;color:#1f5e34}.tag.y{background:#fff1d6;color:#6e4a00}
+.tpldrop{border:1.5px dashed #d2b9bb;border-radius:10px;padding:10px 12px;font-size:13px;color:#4a4444;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.tpldrop.over{background:#fbf3f3;border-color:#7a1519}.linkb{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:2px}.linkb:focus-visible{outline:2px solid #7a1519}
+.pres{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.pres .pi{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;border:1px solid #e2dcdc;border-radius:10px;padding:9px 12px;transition:transform .12s cubic-bezier(.23,1,.32,1)}.pres .pi b{font-size:14px;overflow-wrap:anywhere}.pres .pi small{grid-column:1;color:#6c6464;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pres .pi .tag{grid-row:1/span 2;grid-column:2;align-self:center}
+.pres .pi.on{border:2px solid #7a1519;padding:8px 11px;background:#fbf3f3}.pres .pi:active{transform:scale(.98)}.pres .pi:focus-visible{outline:2px solid #7a1519;outline-offset:2px}
+.pres .nores{border:1px solid #e2dcdc;border-radius:10px;padding:12px;font-size:13px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.pmanual{width:100%;border:1.5px dashed #d2b9bb;background:#fff;border-radius:10px;padding:10px;font:inherit;font-weight:700;color:#5a1013;cursor:pointer}.pmanual:focus-visible{outline:2px solid #7a1519;outline-offset:2px}
+.ctadv{margin-top:12px;border-top:1px solid #e2dcdc;padding-top:10px}.ctadv summary{font-size:12.5px;font-weight:700;color:#6c6464;cursor:pointer}
+.tplmod{position:fixed;inset:0;z-index:60;background:rgba(30,20,20,.45);display:flex;align-items:center;justify-content:center;padding:16px;overscroll-behavior:contain}
+.tplbox{background:#fff;border-radius:14px;padding:18px;display:grid;grid-template-columns:auto minmax(260px,320px);gap:18px;max-height:92vh;max-width:min(980px,100%);overflow:auto}
+.tplbox .big{max-height:76vh;max-width:52vw;border:1px solid #ddd;border-radius:6px;display:flex;align-items:center;justify-content:center;background:#fff;min-width:240px;min-height:200px;color:#6c6464;font-size:13px}.tplbox .big img{max-height:76vh;max-width:100%}
+.tplbox h4{margin:0;font-size:16px}.tplbox .keys{display:flex;flex-wrap:wrap;gap:5px}.tplbox .keys code{font-family:inherit;font-size:12px;background:#efe9e9;border-radius:5px;padding:2px 7px}.tplbox .keys code.nw{background:#fff1d6;color:#6e4a00}.tplbox .keys code.bd{background:#fbe3e3;color:#8f1a28}
+.tplbox .side{display:flex;flex-direction:column;gap:10px;min-width:0}.tplbox .opt{display:flex;gap:8px;align-items:flex-start;border:1px solid #e2dcdc;border-radius:10px;padding:10px;cursor:pointer}.tplbox .opt:has(input:checked){border:2px solid #7a1519;padding:9px;background:#fbf3f3}.tplbox .opt input{accent-color:#7a1519;margin-top:3px}.tplbox .opt small{display:block;color:#6c6464;font-size:12px}
+.tplbox .acts{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+@media (max-width:720px){.tplbox{grid-template-columns:1fr}.tplbox .big{max-width:100%}.tplbox .big img{max-height:50vh}.ctmodes{display:grid;grid-template-columns:repeat(3,1fr);width:100%}.ctmodes button{min-width:0;padding:8px 6px;text-align:center}.ctmodes button[aria-checked="true"]{padding:7px 5px}}
+@media (prefers-reduced-motion:reduce){.ctmodes button,.pres .pi{transition:none}.ctmodes button:active,.pres .pi:active{transform:none}}
 </style>
 <script>window.addEventListener("load",function(){ document.documentElement.classList.add("dready"); });</script>
 </head>
@@ -1105,39 +1133,52 @@ if(EMBED) document.documentElement.classList.add('embed');
 
   <!-- ⑤ 증명서: 경력·출강증명서 발급 -->
   <section data-sec="cert" hidden>
-    <div class="certseg" style="display:flex;gap:6px;margin:0 0 12px"><button type="button" class="save sm" data-certgo="cert">증명서 발급</button><button type="button" class="ghost sm" data-certgo="certlog">발급대장</button></div>
-    <div class="ctorg" id="ctOrgBar"></div>
+    <div class="ctctx"><div class="certseg"><button type="button" class="save sm" data-certgo="cert" aria-current="page">증명서 발급</button><button type="button" class="ghost sm" data-certgo="certlog">발급대장</button></div><div class="ctorg" id="ctOrgBar"></div></div>
     <div class="ctneed" id="ctNeed" hidden></div>
+    <div class="card ctmodec" role="group" aria-labelledby="ctModeH"><h2 id="ctModeH" class="ctmh">어떤 서류를 발급하나요?</h2>
+      <div class="ctmodes" role="radiogroup" aria-labelledby="ctModeH"><button type="button" role="radio" data-ctmode="class" aria-checked="true"><b>수업</b><small>출강 · 경력증명서</small></button><button type="button" role="radio" data-ctmode="dev" aria-checked="false"><b>프로그램 개발</b><small>개발 경력증명서</small></button><button type="button" role="radio" data-ctmode="tpl" aria-checked="false"><b>다른 양식</b><small>올려 둔 한글 양식</small></button></div></div>
     <div class="outgrid certgrid">
       <div class="card">
+       <div id="ctLeftClass">
         <h3>강사·수업 선택 <small id="ctBasis"></small>
           <span class="hint tip" tabindex="0"><i class="ti">i</i><span class="tipbody">운영현황(쓰는 시트, 기본 「호서대」)에서 강사가 <b>강사명</b> 또는 <b>보조강사</b> 칸에 들어간 수업을 보여 줍니다. 「새로나 보조」는 대상이 아닙니다.<br>고른 수업으로 실적(근무 장소·프로그램명·교육 대상·직급·시수)과 근무기간을 채웁니다. 모두 종료된 수업이면 경력증명서, 진행 중인 수업이 있으면 출강증명서로 정합니다.<br><b>확인 필요</b>: 운영현황 이름 칸에 메모(교체·일부 기간 등)가 섞인 수업입니다. 시수와 기간을 확인해 주세요.</span></span></h3>
         <input type="search" id="ctQ" placeholder="강사 이름 찾기" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" style="width:100%">
         <div class="fchips" id="ctPeople" style="margin:10px 0 0"></div>
         <div id="ctTel" class="hint" hidden style="margin-top:8px"></div>
         <div id="ctClasses"></div>
+       </div>
+       <div id="ctLeftPick" hidden>
+        <div id="ctTplPick" hidden><h3>양식 고르기 <small id="ctTplCount"></small></h3><div class="tplcards" id="ctTplCards"></div>
+          <div class="tpldrop" id="ctTplDrop"><span>필요한 양식이 없으면 <b>한글(.hwp) 파일을 끌어다 놓거나</b></span> <button type="button" class="sm" id="ctTplUp">새 양식 올리기</button><div class="hint">바꿀 자리에 {성명}처럼 중괄호로 이름을 적어 저장한 파일 · <button type="button" class="linkb" id="ctTplKeys">이름 목록 복사</button></div><input type="file" id="ctTplFile" accept=".hwp" hidden></div>
+          <div class="hint" id="ctTplInfo" aria-live="polite"></div></div>
+        <h3 style="margin-top:14px">사람 선택 <small>강사 명단 + 운영현황 강사</small></h3>
+        <input type="search" id="ctPQ" placeholder="이름 찾기" autocomplete="off" aria-label="사람 이름 찾기" style="width:100%">
+        <div class="pres" id="ctPRes"></div>
+        <button type="button" class="pmanual" id="ctManual">+ 명단에 없는 사람 직접 입력</button>
+       </div>
       </div>
       <div class="card">
         <h3>증명서 내용</h3>
         <div class="grid g4 ctform">
-          <label class="fld"><span>종류</span><select id="ctKind"></select></label>
+          <label class="fld" id="ctKindBox"><span>종류</span><select id="ctKind"><option value="경력">경력증명서</option><option value="출강">출강증명서</option></select></label>
           <label class="fld"><span>발급일</span><input type="date" id="ctDate"></label>
           <label class="fld"><span>담당자</span><select id="ctStaff"></select></label>
           <label class="fld"><span>문서번호 <em id="ctNoHint"></em></span><input type="text" id="ctNo" autocomplete="off"></label>
           <label class="fld"><span>성명</span><input type="text" id="ctName" autocomplete="off"></label>
           <label class="fld"><span>생년월일 <em id="ctBirthHint"></em></span><input type="text" id="ctBirth" autocomplete="off" placeholder="1982. 3. 14."></label>
           <label class="fld span2"><span>날인대장 비고</span><input type="text" id="ctNote" autocomplete="off"></label>
-          <div class="span4 ctsub" id="ctCustom" hidden><div class="ctsub-t">직접 입력 <span>표 모양과 칸 위치는 고른 양식 그대로이고, 글자만 바뀝니다</span></div>
-            <div class="grid g4"><label class="fld"><span>양식</span><select id="ctBase"><option value="경력">경력증명서 양식</option><option value="출강">출강증명서 양식</option></select></label>
-            <label class="fld"><span>구분 (왼쪽 칸)</span><input type="text" id="ctGubun" autocomplete="off" placeholder="개발사항"></label>
-            <label class="fld"><span>사업명 첫째 줄</span><input type="text" id="ctP1" autocomplete="off"></label>
-            <label class="fld"><span>사업명 둘째 줄</span><input type="text" id="ctP2" autocomplete="off"></label></div></div>
           <div class="span4 ctsub" id="ctTplBox" hidden><div class="ctsub-t">이 양식의 칸 <span id="ctTplNote">양식에 적힌 이름대로 생긴 칸입니다</span></div><div class="grid g4" id="ctTplFields"></div></div>
           <label class="fld span4"><span>주소 <em id="ctAddrHint"></em></span><input type="text" id="ctAddr" autocomplete="off"></label>
-          <label class="fld span4"><span>근무기간</span><input type="text" id="ctPeriod" autocomplete="off" placeholder="2026. 7. 24.~2026. 8. 14."></label>
+          <label class="fld span4"><span id="ctPeriodL">근무기간</span><input type="text" id="ctPeriod" autocomplete="off" placeholder="2026. 7. 24.~2026. 8. 14."></label>
         </div>
-        <div class="fld" id="ctRowsBox" style="margin-top:12px"><div class="ctshape-r"><span>실적</span><div class="ctshape" id="ctShape" role="group" aria-label="실적 표 모양"><button type="button" data-shape="class" aria-pressed="true">수업</button><button type="button" data-shape="dev" aria-pressed="false">프로그램 개발</button><button type="button" data-shape="free" aria-pressed="false">열 이름 직접</button></div><em class="hint" id="ctShapeHint">표 모양은 「직접 입력」일 때 바꿀 수 있습니다</em></div>
+        <div class="fld" id="ctRowsBox" style="margin-top:12px"><div class="ctshape-r"><span id="ctRowsL">실적</span><em class="hint">한 장에 5줄까지</em></div>
           <table class="cv" id="ctRows"><thead><tr><th style="width:21%"></th><th style="width:37%"></th><th style="width:15%"></th><th style="width:15%"></th><th style="width:12%"></th></tr></thead><tbody></tbody></table></div>
+        <details class="ctadv" id="ctAdv" hidden><summary>세부 설정 (필요할 때만) · 사업명 · 구분 · 열 이름</summary>
+          <div class="grid g4" style="margin-top:10px"><label class="fld"><span>양식</span><select id="ctBase"><option value="경력">경력증명서 양식</option><option value="출강">출강증명서 양식</option></select></label>
+          <label class="fld"><span>구분 (왼쪽 칸)</span><input type="text" id="ctGubun" autocomplete="off"></label>
+          <label class="fld"><span>사업명 첫째 줄</span><input type="text" id="ctP1" autocomplete="off"></label>
+          <label class="fld"><span>사업명 둘째 줄</span><input type="text" id="ctP2" autocomplete="off"></label></div>
+          <div class="ctshape-r" style="margin-top:8px"><span>실적 표 열 이름</span><div class="ctshape" id="ctShape" role="group" aria-label="실적 표 열 이름"><button type="button" data-shape="dev" aria-pressed="true">프로그램 개발</button><button type="button" data-shape="class" aria-pressed="false">수업</button><button type="button" data-shape="free" aria-pressed="false">직접 적기</button></div></div></details>
         <div class="ctwarn" id="ctWarn" hidden></div>
         <div class="row" style="margin:14px 0 0;gap:8px">
           <button type="button" class="save" id="ctMake">증명서 생성·다운로드</button>
@@ -1163,13 +1204,11 @@ if(EMBED) document.documentElement.classList.add('embed');
         <label class="fld"><span>긴 글 줄바꿈 <span class="hint tip" tabindex="0"><i class="ti">i</i><span class="tipbody">「다시 계산」은 한글이 파일을 열 때 줄 배치를 새로 계산합니다(기본). 긴 주소·프로그램명이 겹쳐 보이면 「양식 유지」로 바꿔 보세요.</span></span></span><select id="cs-lineseg"><option value="1">한글이 열 때 다시 계산</option><option value="0">양식 줄 배치 유지</option></select></label>
         <label class="fld" id="cs-seqBox"><span>다음 순번</span><input type="number" id="cs-nextSeq" min="1"></label>
       </div>
-      <div class="fld" style="margin-bottom:12px"><span>다른 양식 <span class="hint tip" tabindex="0"><i class="ti">i</i><span class="tipbody">한글에서 바꿀 자리에 {성명}처럼 중괄호로 이름을 적어 .hwp로 저장한 뒤 올립니다. 미리 준비된 이름(성명 · 생년월일 · 주소 · 근무기간 · 발급일 · 문서번호 · 담당자 · 문의 · 소속 · 센터장 · 센터장직함 · 사업명1 · 사업명2)은 자동으로 채워지고, 그 밖의 이름은 발급할 때 칸이 새로 생깁니다. 이름은 한 번에 이어서 적어 주세요.</span></span></span>
-        <div id="csTpls" class="tpls"></div>
-        <div class="row" style="margin:8px 0 0;gap:8px;flex-wrap:wrap"><input type="text" id="csTplName" placeholder="양식 이름 (예: 프로그램 개발 확인서)" autocomplete="off" style="flex:1 1 220px"><button type="button" class="sm" id="csTplAdd">양식 추가 (.hwp)</button><button type="button" class="ghost sm" id="csTplKeys">이름 목록 복사</button><input type="file" id="csTplFile" accept=".hwp" hidden><span class="hint" id="csTplInfo" aria-live="polite"></span></div></div>
       <div class="fld"><span>담당자 목록</span>
         <table class="cv" id="csStaff"><thead><tr><th>이름</th><th>직위</th><th>문의 전화</th><th style="width:60px"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">관리</span></th></tr></thead><tbody></tbody></table></div>
       <div class="row" style="margin:10px 0 0;gap:8px"><button type="button" class="ghost sm" id="csAddStaff">담당자 추가</button><button type="button" class="sm" id="csSave">설정 저장</button><span class="hint" id="csInfo"></span></div>
     </details>
+    <div class="tplmod" id="ctTplMod" hidden><div class="tplbox" role="dialog" aria-modal="true" aria-labelledby="ctTplModH" id="ctTplBox2"></div></div>
   </section>
 
   <!-- ⑤ 증명서: 발급 내역 -->
@@ -5289,7 +5328,7 @@ function applyCertCfg(c, fromServer){
   if(!certBase.staff || !certBase.staff.length) certBase.staff = DEFAULT_CERT.staff.slice();
   if(fromServer) kvPut('certCfg', certBase);
   certActive();
-  if($('ctStaff')) { renderCertStaff(); renderCertSet(); ctKindRender(); }
+  if($('ctStaff')) { renderCertStaff(); renderCertSet(); ctModeRender(); }
 }
 function ledgerSeq(){ if(!gasInfo) return 0; return docBiz === 'anchor' ? (+gasInfo.lastSeq || 0) : (+((gasInfo.aisw || {}).lastSeq) || 0); }
 function ledgerSetSeq(n){ if(!gasInfo) return; if(docBiz === 'anchor') gasInfo.lastSeq = n; else gasInfo.aisw = Object.assign({}, gasInfo.aisw || {}, { lastSeq: n }); }
@@ -5328,7 +5367,7 @@ function ctStaffObj(){ if(!isHQ()) return { name: meInfo.name||sy.me||'', title:
 function ctIssuer(){ var st=ctStaffObj(); return st && st.name ? [isHQ() ? '호서대' : meOrg(), st.name, st.title].filter(Boolean).join(' ') : ''; }
 function renderCertOrg(){ var el=$('ctOrgBar'); if(!el) return; var o=ctOrg();
   el.innerHTML='<span class="hint">운영 대학</span>'+(isHQ() ? '<select id="ctOrgSel" aria-label="운영 대학">'+ORG_DEFS.map(function(d){ return '<option'+(d[0]===o?' selected':'')+'>'+esc(d[0])+'</option>'; }).join('')+'</select>' : '<b>'+orgDot(o)+' '+esc(o)+'</b>')
-    +'<span class="hint">사업</span><b>'+esc(bizDef(docBiz).name)+'</b><span style="flex:1"></span><span class="hint">발급자</span><b>'+esc(ctIssuer()||'담당자를 골라 주세요')+'</b><span class="hint">· 직인 '+esc([certCfg.headTitle, certCfg.headName].filter(Boolean).join(' ')||'증명서 설정의 센터장')+'</span>';
+    +'<span style="flex:1"></span><span class="hint">발급자</span><b>'+esc(ctIssuer()||'담당자를 골라 주세요')+'</b><span class="hint">· 직인 '+esc([certCfg.headTitle, certCfg.headName].filter(Boolean).join(' ')||'증명서 설정의 센터장')+'</span>';
   if($('ctOrgSel')) $('ctOrgSel').onchange=function(){ certOrg=this.value; try{ localStorage.setItem('certOrg', certOrg); }catch(e){} ct.name=''; ct.picked={}; $('ctQ').value=''; renderCert(); };
 }
 function renderCertStaff(){
@@ -5347,48 +5386,13 @@ function renderCertSet(){
   var nd = $('ctNeed'), bn = bizDef(docBiz).name;
   nd.hidden = certReady();
   nd.innerHTML = certReady() ? '' : '<b>'+esc(bn)+' 증명서 발급 정보가 아직 등록되지 않았습니다.</b><span>'+(certCanEdit() ? '아래 「증명서 설정」에서 사업명 · 담당자 소속 · 부서명 · 센터장(직인) · 담당자(문의 전화)를 등록하고 저장하면 발급할 수 있습니다.' : esc(bn)+' 관리자 계정으로 들어와 「증명서 설정」에서 발급 정보를 등록해야 발급할 수 있습니다.')+' 날인대장은 「AISW」 탭(AISW교육센터)에 기록됩니다.</span>';
-  renderCsStaff(certCfg.staff); renderCsTpls();
+  renderCsStaff(certCfg.staff);
 }
 /* 증명서 설정 › 다른 양식: 목록 · 추가 · 바꾸기 · 삭제. 파일은 이 브라우저 + (연동 시) 공유드라이브 「_증명서 양식」 폴더, 목록은 증명서 설정과 함께 저장 */
-function renderCsTpls(){ var L = certCfg.tpls || [];
-  $('csTpls').innerHTML = L.length ? L.map(function(t){ var own = (t.keys || []).filter(function(k){ return CT_BUILTIN.indexOf(k) < 0; });
-    return '<div class="tpl"><b>'+esc(t.name)+'</b><span class="hint">'+esc(t.file || '')+' · 칸 '+(t.keys || []).length+'개 · '+esc(String(t.at || '').slice(5, 10).replace('-', '/'))+' 추가'+(t.fid ? ' · 공용' : ' · 이 브라우저')+'</span>'
-      +'<div class="tpl-b"><button type="button" class="ghost sm" data-tplrep="'+esc(t.id)+'">바꾸기</button><button type="button" class="del sm" data-tpldel="'+esc(t.id)+'">삭제</button></div>'
-      +'<div class="tpl-k">'+(t.keys || []).map(function(k){ return '<code class="'+(own.indexOf(k) >= 0 ? 'nw' : '')+'">{'+esc(k)+'}</code>'; }).join('')+(t.bad || []).map(function(k){ return '<code class="bd" title="그림 · 표 같은 개체와 한 줄에 있어 바꿀 수 없습니다">{'+esc(k)+'} 바꿀 수 없음</code>'; }).join('')+'</div></div>'; }).join('')
-    : '<p class="hint" style="margin:0">아직 올린 양식이 없습니다.</p>'; }
 async function certCfgShare(){ var part = JSON.parse(JSON.stringify(certCfg));
   if(docBiz !== 'anchor'){ certBase.byBiz = certBase.byBiz || {}; certBase.byBiz[docBiz] = part; }
   kvPut('certCfg', certBase);
   if(gasOn()){ var shared = JSON.parse(JSON.stringify(part)); delete shared.nextSeq; if(docBiz === 'anchor') delete shared.byBiz; await gasCall('setcfg', { cfg: shared, biz: docBiz }); } }
-function bindCertTpl(){ var pend = null;
-  $('csTplAdd').addEventListener('click', function(){ pend = null; $('csTplFile').click(); });
-  $('csTpls').addEventListener('click', async function(e){ var r = e.target.closest('[data-tplrep]'), d = e.target.closest('[data-tpldel]');
-    if(r){ pend = r.dataset.tplrep; $('csTplFile').click(); return; }
-    if(d){ var t = (certCfg.tpls || []).filter(function(x){ return x.id === d.dataset.tpldel; })[0]; if(!t) return;
-      if(!confirm('「'+t.name+'」 양식을 삭제할까요?\n이 양식으로 발급한 기록(날인대장)은 그대로 남습니다.')) return;
-      certCfg.tpls = certCfg.tpls.filter(function(x){ return x !== t; }); delete TPLB[t.id];
-      $('csTplInfo').textContent = '저장 중…'; try{ await certCfgShare(); $('csTplInfo').textContent = ''; toast('「'+t.name+'」 양식을 삭제했습니다'); }catch(x){ $('csTplInfo').textContent = '이 브라우저에서만 삭제했습니다. 공용 저장 실패: '+(x.message||x); }
-      renderCsTpls(); ctKindRender(); } });
-  $('csTplKeys').addEventListener('click', function(){ var t = CT_BUILTIN.map(function(k){ return '{'+k+'}'; }).join(' '); try{ navigator.clipboard.writeText(t).then(function(){ toast('이름 목록을 복사했습니다'); }, function(){ $('csTplInfo').textContent = t; }); }catch(x){ $('csTplInfo').textContent = t; } });
-  $('csTplFile').addEventListener('change', async function(){ var f = this.files && this.files[0], info = $('csTplInfo'), btn = $('csTplAdd'); this.value = ''; if(!f) return;
-    if(!certCanEdit()){ toast('증명서 설정을 바꿀 수 있는 관리자만 양식을 올릴 수 있습니다'); return; }
-    var bytes = new Uint8Array(await f.arrayBuffer()), sc;
-    try{ sc = Certs.scanTpl({ CFB: CFB, pako: pako }, bytes); }catch(x){ info.textContent = x.message || String(x); return; }
-    if(!sc.keys.length){ info.textContent = '양식에서 {성명} 같은 이름을 찾지 못했습니다. 바꿀 자리에 중괄호로 이름을 적어 저장해 주세요.'+(sc.bad.length ? ' (그림 · 표와 한 줄에 있어 바꿀 수 없는 이름: '+sc.bad.join(', ')+')' : ''); return; }
-    var L = certCfg.tpls = certCfg.tpls || [], old = pend && L.filter(function(x){ return x.id === pend; })[0];
-    var nm = old ? old.name : ($('csTplName').value.trim() || f.name.replace(/\.hwp$/i, ''));
-    if(!old && L.some(function(x){ return x.name === nm; })){ info.textContent = '같은 이름의 양식이 이미 있습니다. 양식 이름을 바꾸거나 「바꾸기」를 눌러 주세요.'; return; }
-    var t = old || { id: 't'+Date.now().toString(36) }; Object.assign(t, { name: nm, file: f.name, keys: sc.keys, bad: sc.bad, at: new Date().toISOString().slice(0, 10) });
-    btn.disabled = true; btn.textContent = '올리는 중…'; info.textContent = '';
-    try{
-      await kvPut('certTpl:'+t.id, bytes); TPLB[t.id] = bytes;
-      if(gasOn()){ var r0 = await gasCall('fput', { name: t.id+'_'+f.name, dirName: '_증명서 양식', mime: 'application/x-hwp', b64: u8ToB64(bytes) }); t.fid = r0.fid; } else delete t.fid;
-      if(!old) L.push(t);
-      await certCfgShare(); $('csTplName').value = '';
-      info.textContent = sc.bad.length ? '그림 · 표와 한 줄에 있어 바꿀 수 없는 이름이 있습니다: '+sc.bad.join(', ') : '';
-      toast('「'+nm+'」 양식을 '+(old ? '바꿨습니다' : '추가했습니다')+(gasOn() ? '. 모든 담당자 화면에 적용됩니다' : ''));
-    }catch(x){ if(!old && L.indexOf(t) < 0) L.push(t); info.textContent = '이 브라우저에만 저장했습니다. 공용 저장 실패: '+(x.message||x); }
-    finally{ btn.disabled = false; btn.textContent = '양식 추가 (.hwp)'; pend = null; renderCsTpls(); ctKindRender(); } }); }
 /* 담당자 표만 다시 그림(위 칸에 적고 있던 값은 그대로) */
 function renderCsStaff(L){
   $('csStaff').tBodies[0].innerHTML = L.map(function(s, n){ return '<tr>'+['name','title','tel'].map(function(f){ return '<td><input type="text" data-sf="'+f+'" value="'+esc(s[f]||'')+'" aria-label="'+({name:'이름',title:'직위',tel:'문의 전화'})[f]+' '+(n+1)+'"></td>'; }).join('')+'<td style="text-align:center"><button type="button" class="del sm" data-sdel="'+n+'">삭제</button></td></tr>'; }).join('');
@@ -5459,40 +5463,137 @@ function ctFill(){
   ctRefreshNo();
 }
 function ctRead(){ return Array.prototype.map.call($('ctRows').tBodies[0].rows, function(tr){ var v = Array.prototype.map.call(tr.cells, function(td){ return td.firstChild.value.trim(); }); return v; }).filter(function(v){ return v.some(Boolean); }).map(function(v){ return { place: v[0], program: v[1], target: v[2], role: v[3], hours: v[4] }; }); }
-/* ---------- 직접 입력 · 다른 양식 (12/22) ----------
-   종류: 경력 · 출강(기본 양식) · 직접(기본 양식에 글자만 직접) · tpl:<id>(증명서 설정에 올린 한글 양식) */
+/* ---------- 어떤 서류를 발급하나요? (12/22) ----------
+   수업(경력 · 출강, 강사 · 수업 고르기) · 프로그램 개발(경력증명서 양식에 「개발사항」, 사람 고르기) · 다른 양식(올린 한글 양식, 사람 고르기)
+   양식: 공용(증명서 설정 tpls에 저장 · 파일은 이 브라우저 + 공유드라이브) 또는 이번만(화면에만) */
 var CT_SHAPES = { class: ['근무 장소','프로그램명','교육 대상','직급','시수'], dev: ['개발 기간','프로그램명','분야','역할','차시'] };
 var CT_BUILTIN = ['성명','생년월일','주소','근무기간','발급일','문서번호','담당자','문의','소속','센터장','센터장직함','사업명1','사업명2'];
-ct.shape = 'class'; ct.heads = CT_SHAPES.class.slice(); ct.tplVals = {}; var TPLB = {};
-function ctMode(){ var v = $('ctKind').value || ''; return v.indexOf('tpl:') === 0 ? 'tpl' : v === '직접' ? 'custom' : 'std'; }
-function ctTpl(){ var v = $('ctKind').value || ''; return v.indexOf('tpl:') === 0 ? (certCfg.tpls || []).filter(function(t){ return t.id === v.slice(4); })[0] || null : null; }
+ct.mode = 'class'; ct.shape = 'dev'; ct.heads = CT_SHAPES.dev.slice(); ct.tplVals = {}; ct.tplId = ''; ct.temp = []; ct.menu = ''; ct.askDel = ''; var TPLB = {}, TPLP = {};
+function ctMode(){ return ct.mode === 'tpl' ? 'tpl' : ct.mode === 'dev' ? 'custom' : 'std'; }
+function ctTplAll(){ return (certCfg.tpls || []).concat(ct.temp); }
+function ctTpl(){ return ct.mode === 'tpl' ? ctTplAll().filter(function(t){ return t.id === ct.tplId; })[0] || null : null; }
 function ctBaseKind(){ var m = ctMode(); return m === 'custom' ? $('ctBase').value : m === 'tpl' ? '출강' : ($('ctKind').value || '경력'); }
-function ctDocName(){ var m = ctMode(), t = ctTpl(); return m === 'tpl' && t ? t.name : ctBaseKind()+'증명서'; }
+function ctDocName(){ var t = ctTpl(); return ctMode() === 'tpl' && t ? t.name : ctBaseKind()+'증명서'; }
 function ctHeads(){ return ctMode() === 'custom' ? (ct.shape === 'free' ? ct.heads.slice() : CT_SHAPES[ct.shape].slice()) : CT_SHAPES.class.slice(); }
-function ctKindRender(){ var sel = $('ctKind'), cur = sel.value || '경력';
-  var o = [['경력','경력증명서'],['출강','출강증명서'],['직접','직접 입력']].concat((certCfg.tpls || []).map(function(t){ return ['tpl:'+t.id, t.name]; }));
-  sel.innerHTML = o.map(function(x){ return '<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>'; }).join('');
-  sel.value = o.some(function(x){ return x[0] === cur; }) ? cur : '경력'; ctModeRender(); }
+function ctCanManage(t){ return !!t && !t.temp && (certCanEdit() || (!!t.by && t.by === ctIssuer())); }
 function ctHeadRender(){ var H = ctHeads(), free = ctMode() === 'custom' && ct.shape === 'free', ths = $('ctRows').tHead.rows[0].cells;
   for(var j = 0; j < 5; j++) ths[j].innerHTML = free ? '<input type="text" data-hd="'+j+'" value="'+esc(ct.heads[j] || '')+'" aria-label="실적 '+(j+1)+'번째 열 이름" autocomplete="off">' : esc(H[j]);
   Array.prototype.forEach.call($('ctRows').tBodies[0].rows, function(tr, r){ for(var c = 0; c < 5; c++) tr.cells[c].firstChild.setAttribute('aria-label', (H[c] || (c+1)+'번째 칸')+' '+(r+1)); });
-  each('#ctShape button', function(b){ var on = b.dataset.shape === (ctMode() === 'custom' ? ct.shape : 'class'); b.setAttribute('aria-pressed', on); b.disabled = ctMode() !== 'custom'; });
-  $('ctShapeHint').hidden = ctMode() === 'custom'; }
+  each('#ctShape button', function(b){ b.setAttribute('aria-pressed', b.dataset.shape === ct.shape); }); }
 function ctModeRender(){ var m = ctMode(), t = ctTpl();
-  $('ctCustom').hidden = m !== 'custom'; $('ctTplBox').hidden = m !== 'tpl'; $('ctRowsBox').hidden = m === 'tpl';
+  each('[data-ctmode]', function(b){ b.setAttribute('aria-checked', b.dataset.ctmode === ct.mode); });
+  $('ctLeftClass').hidden = m !== 'std'; $('ctLeftPick').hidden = m === 'std'; $('ctTplPick').hidden = m !== 'tpl';
+  $('ctKindBox').hidden = m !== 'std'; $('ctAdv').hidden = m !== 'custom'; $('ctTplBox').hidden = m !== 'tpl'; $('ctRowsBox').hidden = m === 'tpl';
+  $('ctPeriodL').textContent = m === 'custom' ? '개발 기간 (근무기간)' : '근무기간'; $('ctRowsL').textContent = m === 'custom' ? '개발 실적' : '실적';
+  if(m === 'custom'){ if(!$('ctGubun').value) $('ctGubun').value = '개발사항'; if(!$('ctP1').value && !$('ctP2').value){ $('ctP1').value = certCfg.project1 || ''; $('ctP2').value = certCfg.project2 || ''; } }
+  if(m !== 'std' && !ct.noteEdited) $('ctNote').value = m === 'custom' ? (($('ctDate').value || today()).slice(0, 4)+' '+bizDef(docBiz).name+' 프로그램 개발') : (t ? t.name : '');
   [['ctBirth','생년월일'],['ctAddr','주소'],['ctPeriod','근무기간']].forEach(function(x){ $(x[0]).closest('label').hidden = m === 'tpl' && !!t && (t.keys || []).indexOf(x[1]) < 0; });
-  if(m === 'custom'){ if(!$('ctGubun').value) $('ctGubun').value = $('ctBase').value+'사항'; if(!$('ctP1').value && !$('ctP2').value){ $('ctP1').value = certCfg.project1 || ''; $('ctP2').value = certCfg.project2 || ''; } }
-  if(m === 'tpl' && t){ var own = (t.keys || []).filter(function(k){ return CT_BUILTIN.indexOf(k) < 0; });
-    $('ctTplNote').textContent = own.length ? '양식에 적힌 이름대로 생긴 칸입니다' : '이 양식은 위 칸(성명 · 생년월일 등)만 씁니다';
-    $('ctTplFields').innerHTML = own.map(function(k){ return '<label class="fld'+(k.length > 8 ? ' span2' : '')+'"><span>'+esc(k)+'</span><input type="text" data-tk="'+esc(k)+'" value="'+esc(ct.tplVals[k] || '')+'" autocomplete="off"></label>'; }).join('');
-    tplBytes(t).catch(function(e){ $('ctMakeInfo').textContent = e.message || String(e); }); }
+  var own = t ? (t.keys || []).filter(function(k){ return CT_BUILTIN.indexOf(k) < 0; }) : [];
+  $('ctTplNote').textContent = !t ? '왼쪽에서 양식을 골라 주세요' : own.length ? '양식에 적힌 이름대로 생긴 칸입니다' : '이 양식은 위 칸(성명 · 생년월일 등)만 씁니다';
+  $('ctTplFields').innerHTML = own.map(function(k){ return '<label class="fld'+(k.length > 8 ? ' span2' : '')+'"><span>'+esc(k)+'</span><input type="text" data-tk="'+esc(k)+'" value="'+esc(ct.tplVals[k] || '')+'" autocomplete="off"></label>'; }).join('');
+  if(m === 'tpl') renderTplCards(); if(m !== 'std') renderPRes();
   ctHeadRender(); ctRefreshNo(); }
-/* 양식 파일: 이 브라우저(kv) → 없으면 공유드라이브(fget)에서 받아 둠 */
+/* 양식 파일: 이 브라우저(kv) → 없으면 공유드라이브(fget) */
 async function tplBytes(t){ if(TPLB[t.id]) return TPLB[t.id];
   var b = await kvGet('certTpl:'+t.id);
   if(!b && t.fid && gasOn()){ var r = await gasCall('fget', { fid: t.fid }); b = b64ToU8(r.b64); kvPut('certTpl:'+t.id, b); }
-  if(!b) throw new Error('「'+t.name+'」 양식 파일이 이 브라우저에 없습니다. 증명서 설정에서 양식을 다시 올려 주세요.');
+  if(!b) throw new Error('「'+t.name+'」 양식 파일을 받지 못했습니다. 올린 사람에게 다시 올려 달라고 요청해 주세요.');
   TPLB[t.id] = b instanceof Uint8Array ? b : new Uint8Array(b); return TPLB[t.id]; }
+/* 한글이 저장할 때 넣어 둔 첫 쪽 그림(PrvImage) → 미리보기 주소. 없으면 '' */
+function tplPrvOf(bytes){ try{ var c = CFB.read(bytes, { type: 'array' }), e = CFB.find(c, '/PrvImage'); if(!e || !e.content || !e.content.length) return ''; var u = new Uint8Array(e.content), mt = u[0] === 0x89 ? 'image/png' : u[0] === 0x47 ? 'image/gif' : u[0] === 0xff ? 'image/jpeg' : 'image/bmp'; return URL.createObjectURL(new Blob([u], { type: mt })); }catch(x){ return ''; } }
+async function tplPrv(t){ if(TPLP[t.id] != null) return TPLP[t.id]; try{ TPLP[t.id] = tplPrvOf(await tplBytes(t)); }catch(x){ TPLP[t.id] = ''; } return TPLP[t.id]; }
+function tplThumb(t){ var u = TPLP[t.id]; return u ? '<img src="'+u+'" alt="'+esc(t.name)+' 첫 쪽 미리보기" width="106" height="150">' : (u === '' ? '미리보기 없음' : '불러오는 중…'); }
+function renderTplCards(){ var L = ctTplAll(), box = $('ctTplCards');
+  $('ctTplCount').textContent = bizDef(docBiz).name+' 공용 '+(certCfg.tpls || []).length+'개'+(ct.temp.length ? ' · 이번만 '+ct.temp.length+'개' : '');
+  box.innerHTML = L.length ? L.map(function(t){ var on = t.id === ct.tplId, mg = ctCanManage(t);
+    return '<div class="tplc'+(on ? ' on' : '')+'" data-tc="'+esc(t.id)+'"><button type="button" class="pick" data-tpl="'+esc(t.id)+'" aria-pressed="'+on+'"><span class="th" data-th="'+esc(t.id)+'">'+tplThumb(t)+'</span><b>'+esc(t.name)+'</b></button>'
+      +'<div class="meta"><span>'+(t.temp ? '이번만 · ' : esc(t.by || '')+(t.by ? ' · ' : ''))+esc(String(t.at || '').slice(5, 10).replace('-', '/'))+' · 칸 '+(t.keys || []).length+'개</span><button type="button" class="ghost sm" data-tplview="'+esc(t.id)+'">크게 보기</button></div>'
+      +(mg ? '<button type="button" class="more" data-tplmenu="'+esc(t.id)+'" aria-label="'+esc(t.name)+' 관리" aria-expanded="'+(ct.menu === t.id)+'">···</button>' : '')
+      +(mg && ct.menu === t.id ? '<div class="tplmenu" role="menu"><button type="button" role="menuitem" data-tplact="view" data-id="'+esc(t.id)+'">크게 보기</button><button type="button" role="menuitem" data-tplact="file" data-id="'+esc(t.id)+'">파일 바꾸기</button><button type="button" role="menuitem" data-tplact="rename" data-id="'+esc(t.id)+'">이름 바꾸기</button><hr><button type="button" role="menuitem" class="dl" data-tplact="del" data-id="'+esc(t.id)+'">삭제</button></div>' : '')
+      +(ct.askDel === t.id ? '<div class="tplask" role="alertdialog" aria-label="양식 삭제 확인"><b>「'+esc(t.name)+'」 양식을 삭제할까요?</b>담당자 모두의 목록에서 사라집니다. 이미 발급한 기록(날인대장)은 그대로 남습니다.<div class="row"><button type="button" class="del sm" data-tplact="delok" data-id="'+esc(t.id)+'">삭제</button><button type="button" class="ghost sm" data-tplact="delno" data-id="'+esc(t.id)+'">취소</button></div></div>' : '')+'</div>'; }).join('')
+    : '<p class="hint" style="grid-column:1/-1;margin:0">아직 올린 양식이 없습니다. 아래에서 한글(.hwp) 양식을 올려 주세요.</p>';
+  L.forEach(function(t){ if(TPLP[t.id] == null) tplPrv(t).then(function(){ var el = box.querySelector('[data-th="'+t.id+'"]'); if(el) el.innerHTML = tplThumb(t); }); }); }
+/* 사람 고르기: 강사 명단 + 운영현황 + 지난 발급(직접 입력한 사람) */
+function ctPeopleAll(){ var M = {}, add = function(n, src, sub){ n = String(n||'').trim(); if(!n) return; if(!M[n]) M[n] = { name: n, src: src, sub: sub }; };
+  (people || []).forEach(function(p){ if(p && p.name) add(p.name, '강사 명단', [p.address ? String(p.address).split(' ').slice(0, 2).join(' ') : '', p.kind || ''].filter(Boolean).join(' · ')); });
+  var cp = certPeople(); Object.keys(cp).forEach(function(n){ add(n, '운영현황', '운영현황 · '+ctOrg()+' 수업 '+cp[n].length+'개'); });
+  Object.keys(certSaved || {}).forEach(function(n){ add(n, '지난 발급', '지난 발급에서 기억한 정보'); });
+  return M; }
+function renderPRes(){ var q = ($('ctPQ').value || '').replace(/\s/g, ''), M = ctPeopleAll(), box = $('ctPRes'), nm = $('ctName').value.trim();
+  var L = q ? Object.keys(M).filter(function(n){ return n.replace(/\s/g, '').indexOf(q) >= 0; }) : certRecent.filter(function(n){ return M[n]; });
+  L.sort(function(a, b){ return (a === q ? -1 : 0) - (b === q ? -1 : 0) || a.localeCompare(b, 'ko'); });
+  box.innerHTML = (!q && L.length ? '<span class="hint">최근 발급</span>' : '')+L.slice(0, 8).map(function(n){ var x = M[n]; return '<button type="button" class="pi'+(nm === n && !ct.manual ? ' on' : '')+'" data-pp="'+esc(n)+'"'+(nm === n && !ct.manual ? ' aria-pressed="true"' : '')+'><b>'+esc(n)+'</b><small>'+esc(x.sub || '')+'</small><span class="tag'+(x.src === '강사 명단' ? ' g' : x.src === '지난 발급' ? ' y' : '')+'">'+esc(x.src)+'</span></button>'; }).join('')
+    + (q && !L.length ? '<div class="nores">「'+esc($('ctPQ').value.trim())+'」은(는) 강사 명단과 운영현황에 없습니다.<button type="button" class="sm" data-pman="'+esc($('ctPQ').value.trim())+'">「'+esc($('ctPQ').value.trim())+'」으로 직접 입력</button></div>' : '')
+    + (L.length > 8 ? '<span class="hint">'+(L.length - 8)+'명 더 있습니다. 이름을 더 적어 주세요.</span>' : ''); }
+function ctPickPerson(name, manual){ ct.manual = !!manual; ct.name = manual ? '' : name; $('ctName').value = name || '';
+  var rp = manual ? null : personBy(name), sv = certSaved[name] || {}, b = rp ? Forms.birthFromRrn(rp.rrn) : '', bh = b ? '주민번호에서' : '';
+  if(!b && sv.birth){ b = sv.birth; bh = '지난 발급에서'; } var ad = rp && rp.address || '', ah = ad ? '인적사항에서' : ''; if(!ad && sv.address){ ad = sv.address; ah = '지난 발급에서'; }
+  $('ctBirth').value = b; $('ctBirthHint').textContent = manual && !b ? '직접 입력' : bh; $('ctAddr').value = ad; $('ctAddrHint').textContent = manual && !ad ? '직접 입력' : ah;
+  renderPRes(); if(manual) setTimeout(function(){ (name ? $('ctBirth') : $('ctName')).focus(); }, 0); }
+/* 양식 창: new(새로 올리기) · file(파일 바꾸기) · rename(이름 바꾸기) · view(크게 보기) */
+var TM = null;
+function tplModal(o){ TM = o; var m = $('ctTplMod'), box = $('ctTplBox2'), t = o.t, sc = o.sc || (t ? { keys: t.keys || [], bad: t.bad || [] } : { keys: [], bad: [] }), url = o.url != null ? o.url : (t ? TPLP[t.id] : '');
+  var keys = '<div class="keys">'+sc.keys.map(function(k){ return '<code class="'+(CT_BUILTIN.indexOf(k) < 0 ? 'nw' : '')+'">{'+esc(k)+'}</code>'; }).join('')+sc.bad.map(function(k){ return '<code class="bd" title="그림 · 표 같은 개체와 한 줄에 있어 바꿀 수 없습니다">{'+esc(k)+'} 바꿀 수 없음</code>'; }).join('')+'</div>';
+  var title = { new: '새 양식 올리기', file: '「'+(t && t.name)+'」 파일 바꾸기', rename: '양식 이름 바꾸기', view: t ? t.name : '' }[o.mode];
+  box.innerHTML = '<div class="big">'+(url ? '<img src="'+url+'" alt="'+esc(title)+' 첫 쪽 미리보기">' : '이 파일에는 첫 쪽 미리보기 그림이 없습니다')+'</div><div class="side"><h4 id="ctTplModH">'+esc(title)+'</h4><p class="hint" style="margin:0">'+esc(o.file ? o.file.name+' · ' : '')+'첫 쪽 미리보기 · 한글에서 저장할 때 만들어진 그림입니다</p>'
+    +'<b style="font-size:13px">양식에 적힌 이름</b>'+keys+'<p class="hint" style="margin:0">노란 이름은 발급할 때 입력칸이 생깁니다</p>'
+    +(o.mode === 'new' ? '<b style="font-size:13px;margin-top:4px">이 양식을 어떻게 쓸까요?</b><label class="opt"><input type="radio" name="tmk" value="share" checked><span><b>공용 양식으로 등록</b><small>'+esc(bizDef(docBiz).name)+' 담당자 모두의 양식 목록에 보입니다</small></span></label><label class="opt"><input type="radio" name="tmk" value="once"><span><b>이번만 쓰기</b><small>목록에 남기지 않고, 이 화면을 닫으면 사라집니다</small></span></label>' : '')
+    +(o.mode === 'new' || o.mode === 'rename' ? '<label class="fld" id="tmNameBox"><span>양식 이름</span><input type="text" id="tmName" autocomplete="off" value="'+esc(o.mode === 'rename' ? t.name : o.file.name.replace(/\.hwp$/i, ''))+'"></label>' : '')
+    +'<p class="hint" id="tmInfo" aria-live="polite" style="margin:0;color:#a01c22"></p>'
+    +'<div class="acts"><button type="button" class="save" id="tmOk">'+({ new: '등록하고 이 양식으로 발급', file: '파일 바꾸기', rename: '이름 저장', view: '이 양식으로 발급' }[o.mode])+'</button><button type="button" class="ghost" id="tmNo">'+(o.mode === 'view' ? '닫기' : '취소')+'</button></div></div>';
+  m.hidden = false; setTimeout(function(){ ($('tmName') || $('tmOk')).focus(); }, 0); }
+function tplModalClose(){ $('ctTplMod').hidden = true; var back = TM && TM.t && document.querySelector('[data-tplview="'+TM.t.id+'"]'); TM = null; if(back) back.focus(); }
+async function tplModalOk(){ var o = TM; if(!o) return; var btn = $('tmOk'), info = $('tmInfo'), L = certCfg.tpls = certCfg.tpls || [];
+  if(o.mode === 'view'){ ct.tplId = o.t.id; ct.tplVals = {}; tplModalClose(); ctModeRender(); return; }
+  var once = o.mode === 'new' && (document.querySelector('[name=tmk]:checked') || {}).value === 'once', nm = $('tmName') ? $('tmName').value.trim() : '';
+  if((o.mode === 'new' || o.mode === 'rename') && !nm){ info.textContent = '양식 이름을 적어 주세요'; $('tmName').focus(); return; }
+  if((o.mode === 'new' && !once || o.mode === 'rename') && L.some(function(x){ return x.name === nm && x !== o.t; })){ info.textContent = '같은 이름의 공용 양식이 이미 있습니다. 다른 이름으로 적어 주세요'; $('tmName').focus(); return; }
+  var label = btn.textContent; btn.disabled = true; btn.textContent = once ? '여는 중…' : '저장 중…'; info.textContent = '';
+  try{
+    if(o.mode === 'new' && once){ var tt = { id: 'tmp'+Date.now().toString(36), temp: true, name: nm, file: o.file.name, keys: o.sc.keys, bad: o.sc.bad, at: today() }; TPLB[tt.id] = o.bytes; TPLP[tt.id] = o.url || ''; ct.temp.push(tt); ct.tplId = tt.id; ct.tplVals = {}; tplModalClose(); ctModeRender(); toast('「'+nm+'」 양식을 이번만 쓰도록 열었습니다'); return; }
+    var t = o.mode === 'new' ? { id: 't'+Date.now().toString(36), by: ctIssuer() || '' } : o.t;
+    if(o.mode !== 'rename'){ Object.assign(t, { file: o.file.name, keys: o.sc.keys, bad: o.sc.bad, at: today() }); await kvPut('certTpl:'+t.id, o.bytes); TPLB[t.id] = o.bytes; TPLP[t.id] = o.url || '';
+      if(gasOn()){ var r0 = await gasCall('fput', { name: t.id+'_'+o.file.name, dirName: '_증명서 양식', mime: 'application/x-hwp', b64: u8ToB64(o.bytes) }); t.fid = r0.fid; } }
+    if(o.mode !== 'file') t.name = nm;
+    if(o.mode === 'new') L.push(t);
+    var shareErr = ''; try{ await certCfgShare(); }catch(x){ shareErr = x.message || String(x); }
+    if(o.mode === 'new'){ ct.tplId = t.id; ct.tplVals = {}; }
+    tplModalClose(); ctModeRender();
+    toast(shareErr ? '이 브라우저에만 저장했습니다. 공용 저장 실패: '+shareErr : { new: '「'+t.name+'」 양식을 공용으로 등록했습니다', file: '「'+t.name+'」 양식 파일을 바꿨습니다', rename: '양식 이름을 「'+t.name+'」(으)로 바꿨습니다' }[o.mode]);
+  }catch(x){ info.textContent = '저장하지 못했습니다: '+(x.message||x); btn.disabled = false; btn.textContent = label; } }
+/* 파일을 받아 이름을 찾고 창을 연다 (새로 올리기 · 파일 바꾸기 공통) */
+async function tplTakeFile(f, t){ var info = $('ctTplInfo'); info.textContent = '';
+  if(!f) return; if(!/\.hwp$/i.test(f.name)){ info.textContent = /\.hwpx$/i.test(f.name) ? '한글 .hwpx 파일입니다. 한글에서 「다른 이름으로 저장 → 한글 문서(*.hwp)」로 저장해 올려 주세요.' : '한글(.hwp) 파일만 올릴 수 있습니다.'; return; }
+  var bytes = new Uint8Array(await f.arrayBuffer()), sc;
+  try{ sc = Certs.scanTpl({ CFB: CFB, pako: pako }, bytes); }catch(x){ info.textContent = x.message || String(x); return; }
+  if(!sc.keys.length){ info.textContent = '양식에서 {성명} 같은 이름을 찾지 못했습니다. 바꿀 자리에 중괄호로 이름을 적어 저장해 주세요.'+(sc.bad.length ? ' (그림 · 표와 한 줄에 있어 바꿀 수 없는 이름: '+sc.bad.join(', ')+')' : ''); return; }
+  tplModal({ mode: t ? 'file' : 'new', t: t || null, file: f, bytes: bytes, sc: sc, url: tplPrvOf(bytes) }); }
+function bindCtPick(){ var repT = null;
+  $('ctTplUp').addEventListener('click', function(){ repT = null; $('ctTplFile').click(); });
+  $('ctTplFile').addEventListener('change', function(){ var f = this.files && this.files[0]; this.value = ''; tplTakeFile(f, repT); repT = null; });
+  var dz = $('ctTplDrop'); ['dragenter','dragover'].forEach(function(ev){ dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.add('over'); }); });
+  ['dragleave','drop'].forEach(function(ev){ dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.remove('over'); }); });
+  dz.addEventListener('drop', function(e){ var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; tplTakeFile(f, null); });
+  $('ctTplKeys').addEventListener('click', function(){ var t = CT_BUILTIN.map(function(k){ return '{'+k+'}'; }).join(' '); try{ navigator.clipboard.writeText(t).then(function(){ toast('이름 목록을 복사했습니다'); }, function(){ $('ctTplInfo').textContent = t; }); }catch(x){ $('ctTplInfo').textContent = t; } });
+  $('ctTplCards').addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return;
+    if(b.dataset.tpl){ ct.tplId = b.dataset.tpl; ct.tplVals = {}; ct.menu = ''; ct.askDel = ''; ctModeRender(); return; }
+    var t = function(id){ return ctTplAll().filter(function(x){ return x.id === id; })[0]; };
+    if(b.dataset.tplview){ var tv = t(b.dataset.tplview); tplPrv(tv).then(function(){ tplModal({ mode: 'view', t: tv }); }); return; }
+    if(b.dataset.tplmenu){ ct.menu = ct.menu === b.dataset.tplmenu ? '' : b.dataset.tplmenu; ct.askDel = ''; renderTplCards(); var f = $('ctTplCards').querySelector('.tplmenu button'); if(f) f.focus(); return; }
+    var act = b.dataset.tplact, x = t(b.dataset.id); if(!act || !x) return; ct.menu = '';
+    if(act === 'view'){ tplPrv(x).then(function(){ tplModal({ mode: 'view', t: x }); }); renderTplCards(); return; }
+    if(act === 'file'){ repT = x; renderTplCards(); $('ctTplFile').click(); return; }
+    if(act === 'rename'){ renderTplCards(); tplModal({ mode: 'rename', t: x }); return; }
+    if(act === 'del'){ ct.askDel = x.id; renderTplCards(); return; }
+    if(act === 'delno'){ ct.askDel = ''; renderTplCards(); return; }
+    if(act === 'delok'){ ct.askDel = ''; certCfg.tpls = (certCfg.tpls || []).filter(function(y){ return y !== x; }); delete TPLB[x.id]; if(ct.tplId === x.id) ct.tplId = '';
+      b.disabled = true; b.textContent = '삭제 중…'; certCfgShare().then(function(){ toast('「'+x.name+'」 양식을 삭제했습니다'); }, function(er){ toast('이 브라우저에서만 삭제했습니다. 공용 저장 실패: '+(er.message||er)); }).then(ctModeRender); } });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ if(!$('ctTplMod').hidden){ e.stopPropagation(); tplModalClose(); } else if(ct.menu || ct.askDel){ ct.menu = ''; ct.askDel = ''; renderTplCards(); } } }, true);
+  $('ctTplMod').addEventListener('click', function(e){ if(e.target === this) tplModalClose(); if(e.target.id === 'tmNo') tplModalClose(); if(e.target.id === 'tmOk') tplModalOk(); });
+  each('[data-ctmode]', function(b){ b.addEventListener('click', function(){ ct.mode = b.dataset.ctmode; ct.noteEdited = false; if(ct.mode === 'class'){ ct.manual = false; } ctModeRender(); if(ct.mode === 'class') ctFill(); }); });
+  $('ctPQ').addEventListener('input', renderPRes);
+  $('ctPRes').addEventListener('click', function(e){ var b = e.target.closest('[data-pp],[data-pman]'); if(!b) return; if(b.dataset.pp) ctPickPerson(b.dataset.pp, false); else ctPickPerson(b.dataset.pman, true); });
+  $('ctManual').addEventListener('click', function(){ ctPickPerson($('ctPQ').value.trim(), true); }); }
 function ctData(docNo){
   var st = ctStaffObj(), m = ctMode();
   return { kind: ctBaseKind(), docName: ctDocName(), mode: m, tpl: ctTpl(), gubun: m === 'custom' ? ($('ctGubun').value.trim() || $('ctBase').value+'사항') : '', heads: m === 'custom' ? ctHeads() : null, docNo: docNo, name: $('ctName').value.trim(), birth: $('ctBirth').value.trim(), address: $('ctAddr').value.trim(), period: $('ctPeriod').value.trim(), rows: ctRead(),
@@ -5570,12 +5671,12 @@ function bindCert(){
   $('ctTel').addEventListener('click', function(e){ var b = e.target.closest('[data-ctt]'); if(b){ ct.tel = b.dataset.ctt; ct.picked = {}; renderCtClasses(); ctFill(); } });
   $('ctClasses').addEventListener('change', function(e){ var k = e.target.dataset.ctk; if(!k) return; if(e.target.checked) ct.picked[k] = 1; else delete ct.picked[k]; ctFill(); });
   $('ctClasses').addEventListener('click', function(e){ var b = e.target.closest('[data-cta]'); if(!b) return; ctItems().forEach(function(i){ if(i.row.src === b.dataset.cta) ct.picked[ctKey(i)] = 1; }); renderCtClasses(); ctFill(); });
-  $('ctKind').addEventListener('change', ctModeRender); $('ctDate').addEventListener('change', ctRefreshNo);
-  $('ctBase').addEventListener('change', function(){ var g = $('ctGubun'); if(!g.value || /^(경력|출강)사항$/.test(g.value)) g.value = $('ctBase').value+'사항'; ctRefreshNo(); });
-  $('ctShape').addEventListener('click', function(e){ var b = e.target.closest('[data-shape]'); if(!b || b.disabled) return; ct.shape = b.dataset.shape; if(ct.shape === 'free' && !ct.heads.some(Boolean)) ct.heads = CT_SHAPES.class.slice(); ctHeadRender(); });
+  $('ctKind').addEventListener('change', ctRefreshNo); $('ctDate').addEventListener('change', ctRefreshNo);
+  $('ctBase').addEventListener('change', ctRefreshNo);
+  $('ctShape').addEventListener('click', function(e){ var b = e.target.closest('[data-shape]'); if(!b) return; ct.shape = b.dataset.shape; if(ct.shape === 'free' && !ct.heads.some(Boolean)) ct.heads = CT_SHAPES.dev.slice(); ctHeadRender(); });
   $('ctRows').tHead.addEventListener('input', function(e){ var j = e.target.dataset.hd; if(j != null) ct.heads[+j] = e.target.value; });
   $('ctTplFields').addEventListener('input', function(e){ var k = e.target.dataset.tk; if(k) ct.tplVals[k] = e.target.value; });
-  bindCertTpl(); try{ ctKindRender(); }catch(e){ console.error(e); }
+  bindCtPick(); try{ ctModeRender(); }catch(e){ console.error(e); }
   $('ctNo').addEventListener('input', function(){ ct.noEdited = $('ctNo').value !== ctAutoNo(); });
   $('ctNote').addEventListener('input', function(){ ct.noteEdited = !!$('ctNote').value; });
   $('ctStaff').addEventListener('change', function(){ try{ localStorage.setItem('certStaff', $('ctStaff').value); }catch(e){} renderCertOrg(); });
