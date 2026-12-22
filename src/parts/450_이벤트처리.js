@@ -3,6 +3,7 @@ document.addEventListener('click',async e=>{
   /* 창 바깥(어두운 배경)을 눌렀을 때만 닫음: 창 안의 드롭다운 · 칸을 눌러도 닫히지 않게(모든 창 공통) */
   if(el.classList.contains('ov')&&e.target!==el) return;
   if(S.ui.role==='school'){ const q=inqAct(a,el); if(q===false) return; if(q===true){ render(); return; } }
+  if(S.ui.role==='school'||S.ui.preview){ const q=ocAct(a); if(q===false) return; if(q===true){ render(); return; } }
   if(S.ui.role==='admin'&&(a==='sbnav'||(a==='settab'&&el.dataset.v!==S.ui.setTab))&&!opsLeaveOk()) return;
   if(S.ui.role==='admin'){ const q=inqAdminAct(a,el); if(q===false) return; if(q===true){ render(); return; } }
   if(S.ui.role==='admin'){ const rq=rqAct(a,el); if(rq===false) return; if(rq===true){ render(); return; } }
@@ -196,7 +197,6 @@ document.addEventListener('click',async e=>{
     case 'remind': render(); document.getElementById('layer').innerHTML=remindHtml(); return;
     case 'copy': { const t=document.getElementById('rm-text'); try{ await navigator.clipboard.writeText(t.value); toast('문구를 복사했습니다'); }catch(_){ t.select(); toast('문구를 선택했습니다. 복사해서 쓰세요'); } return; }
     case 'cedit': S.ui.cEdit=true; break;
-    case 'cedit-done': S.ui.cEdit=false; break;
     case 'copylink': { const v=kakaoOf(S.ui.role==='school'?schIsOut():scopeOut()); try{ await navigator.clipboard.writeText(v); toast('링크를 복사했습니다'); }catch(_){ toast('링크를 길게 눌러 복사해 주세요'); } return; }
     case 'clean': freshState(); toast('처음 상태로 돌렸습니다'); break;
     case 'up-ok': { const p=S.ui.pending, O=!!p.out, reset=(document.getElementById('up-reset')||{}).checked!==false, other=S.rows.filter(r=>rowSeason(r)!==curSK()||rowBiz(r)!==curBiz()||(!p.mixed&&(O?!isOut(r):isOut(r))));

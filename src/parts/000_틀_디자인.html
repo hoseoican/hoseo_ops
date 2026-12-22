@@ -2987,6 +2987,34 @@ body.snav .tbot{grid-template-columns:repeat(4,1fr)}
 select.fneed,input.fneed{border-color:var(--crit,#b3261e)!important;background:#fff7f7}
 @media (min-width:861px){.sc-md.dopen .sc-l{display:block}}
 .ct{display:flex;gap:6px;min-width:0;align-items:baseline}.ct-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ct-t{flex:none;white-space:nowrap;color:var(--accent)}
+/* 기관 정보 카드 (11.491) */
+.oc-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+.oc-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.oc{display:flex;flex-direction:column;gap:12px;padding:16px 18px}
+.oc-h{display:flex;align-items:center;gap:10px}.oc-h h3{margin:0;font-size:16px}
+.oc-st{margin-left:auto;font-size:12.5px;font-weight:700;white-space:nowrap}.oc-h .btn{flex:none}
+.oc-kv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px 12px;margin:0;font-size:14px}.oc-kv dt{color:var(--muted)}.oc-kv dd{margin:0;overflow-wrap:anywhere}
+.oc-tags{display:flex;gap:6px;flex-wrap:wrap}.oc-tags span{font-size:12.5px;background:var(--sunk);border-radius:999px;padding:3px 10px;color:#4a4444}
+.oc-f{display:flex;flex-direction:column;gap:8px}.oc-l{font-size:13px;color:var(--muted);font-weight:600}.oc-req{font-style:normal;color:var(--crit,#b3261e);font-weight:700}
+.oc-sum{font-size:13px;color:#4a4444;background:var(--sunk);border-radius:10px;padding:8px 12px;line-height:1.55}
+.oc-more{display:inline}.oc-more summary{display:inline;cursor:pointer;color:var(--fg);text-decoration:underline;text-underline-offset:2px}.oc-more[open]{display:block;margin-top:8px}
+.oc-rad{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.oc-rad label{position:relative;display:block;cursor:pointer}
+.oc-rad input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.oc-rad span{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:var(--surface);transition:background-color .15s ease,border-color .15s ease,transform .12s ease}
+.oc-rad input:checked+span{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--surface));color:var(--accent);font-weight:700}
+.oc-rad input:focus-visible+span{outline:2px solid var(--focus);outline-offset:2px}.oc-rad label:active span{transform:scale(.98)}
+.oc-note{font-size:12.5px;color:var(--muted);margin:0;line-height:1.5}
+.oc-g{margin:0}
+.oc-act{display:flex;gap:8px;justify-content:flex-end}.oc-act .btn.pri[aria-busy="true"]{opacity:.85;cursor:progress}
+.oc-ck{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer;padding:8px 0}
+.oc-ck input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--accent)}
+.oc-ck small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.oc-ckl .oc-ck+.oc-ck{border-top:1px solid var(--line)}
+.oc-uni{font-size:13px;color:#4a4444;background:var(--sunk);border-radius:10px;padding:8px 12px}
+@media (max-width:900px){.oc-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.oc{padding:14px}.oc-kv{grid-template-columns:92px minmax(0,1fr)}.oc-act .btn.pri{flex:1;justify-content:center}}
+@media (prefers-reduced-motion:reduce){.oc-rad span{transition:none}.oc-rad label:active span{transform:none}}
 </style>
 
 <header class="top">

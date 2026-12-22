@@ -28,7 +28,7 @@ function schSteps(sch,live){ const D=schStepData(sch,live); if(!D.length) return
    <div class="sstp-m" aria-hidden="true"><div class="sstp-mt"><b>${D.indexOf(cur)+1}/${D.length} ${esc(cur.l)}</b><span class="${st(cur)==='now'?'lv-crit':''}">${esc(lab(cur))}</span></div><div class="sstp-bar"><i style="width:${Math.round(nd/D.length*100)}%"></i></div></div></section>`; }
 /* 기관 화면 틀 (11.489): 홈 · 학급 · 기관 정보 · 문의 · 요청. 처음 입력(open)과 제출 뒤 모두 같은 틀
    실제 기관 담당자는 왼쪽 메뉴(휴대폰은 아래 탭, 072 schNav), 관리자 미리보기는 화면 안 탭 */
-function viewSchoolDone(o){ const {sch,rs,c,cFilled,orgBlock,kakaoBlock,headBlock,open}=o, live=rs.filter(r=>r.status!=='cancel'), W=schIsOut()?'수업':'학급';
+function viewSchoolDone(o){ const {sch,rs,c,cFilled,headBlock,open}=o, live=rs.filter(r=>r.status!=='cancel'), W=schIsOut()?'수업':'학급';
   const orgs=[...new Set(rs.map(r=>orgFullName(orgOfRow(r))).filter(Boolean))];
   const just=S.ui.justSubmitted===sch, at=rs.filter(r=>r.sc&&r.sc.at).map(r=>r.sc.at).sort().pop()||'';
   const G=open?schGate(sch,rs):0;
@@ -43,7 +43,7 @@ function viewSchoolDone(o){ const {sch,rs,c,cFilled,orgBlock,kakaoBlock,headBloc
   const body=tab==='home'?`${just?`<div class="donebox"><span class="emb-w" role="img" aria-label="호서대학교"></span><div><b>${ico('check')} 확인 완료 제출이 접수되었습니다.</b><div class="sub">${esc(at)} 제출 · 운영 대학 담당자 화면에 바로 반영되었습니다.</div></div></div>`:''}${schHome(sch,rs,live,T,cur,open)}${tProgLine()}${help}`
     :tab==='cls'?(open?schOpenCls(sch,rs,G):`${fillPanel(rs)}${grPanel(rs)}${schCls(rs,false)}<div class="sdexp">${schExports(rs)}</div>${plSchPanel(sch,rs)}`)
     :tab==='inq'?`${inqPanel(sch,rs)}`
-    :`${orgBlock.replace('<span class="stepno">1</span>','')}${kakaoBlock}${open?stepLock(G===1,'담당자 정보를 모두 입력하면 운영 조건 · 비용 안내 확인이 열립니다.',costCard(rs,true,true)):costCard(rs,false)}${help}`;
+    :schOrgTab(sch,rs,open,G);
   const inTabs=!schNavOn()?`<nav class="schtabs" aria-label="기관 화면 메뉴">${TB.map(([k,l,n])=>`<button type="button" class="${k===tab?'on':''}" data-act="schtab" data-v="${k}"${k===tab?' aria-current="page"':''}>${esc(l)}${n?`<i class="bd">${n}</i>`:''}</button>`).join('')}</nav>`:'';
   return `<div class="stack schf">${headBlock}${S.ui.schFull?'<div class="small" style="text-align:right"><button class="lnk" data-act="schfull" data-v="0">간단히 보기</button></div>':''}
    <div class="schf-h"><h1>${esc(sch)}</h1><p class="muted">${esc(season().name)} 앵커늘봄 · 운영 대학 ${esc(orgs.join(' · ')||'호서대학교')} · ${live.length}${schIsOut()?'개 수업':'학급'}</p></div>
@@ -127,40 +127,10 @@ function viewSchool(){
   const props=rs.filter(r=>r.status==='proposed');
   /* 기관 주소: 모든 사업 · 모든 기관이 받음(이미 제출한 기관도 비어 있으면 다음 로그인 때). 운영 목록에 학교 주소가 있으면 미리 채움(addrFrom) */
   if(!c.addrDo){ const a0=(S.addr||{})[sch]||(rs.find(r=>r.addr)||{}).addr; if(a0){ const g0=addrGuess(a0); if(g0.addrDo&&g0.addrSi&&String(g0.addrRest||'').trim()){ Object.assign(c,{addrDo:g0.addrDo,addrSi:g0.addrSi,addrRest:g0.addrRest,addrFrom:'list'}); c.addr=addrJoin(c); } } }
-  const cAddr=addrOk(c);
   const cFilled=contactDone(c);
   const tagOf=s=>{const st=rows.filter(r=>r.school===s);return st.some(r=>r.status==='proposed')?' · 운영안 도착':st.some(r=>r.status==='blocked')?' · 조건 미충족':st.every(r=>r.status==='wait')?' · 확인 전':'';};
-  if(S.ui.cEditSch!==sch){ S.ui.cEditSch=sch; S.ui.cEdit=!cFilled; }
-  const orgBlock=`   ${cFilled&&!S.ui.cEdit?`<div class="panel stack" id="cpanel"><div class="row between" style="align-items:flex-start"><div><h3><span class="stepno">1</span>담당자 정보 <span class="lv-ok small" style="font-weight:600">입력 완료</span></h3>
-     ${needArea()?`<div class="small" style="margin-top:4px">지역 구분: <b>${esc(c.area||'')}</b></div>`:''}<div class="small" style="margin-top:4px">${schIsOut()?'기관':'학교'} 주소: <b>${esc(c.addr||addrJoin(c))}</b>${c.addrFrom==='list'?' <span class="muted">· 운영 목록 주소로 채움 · 다르면 「수정」</span>':''}</div><div class="small" style="margin-top:4px"><b>${esc(c.consent==='yes'?c.name:'학교 대표 연락처')}</b> · <span class="mono">${esc(cPhones(c))}</span> · ${esc(c.email)}</div>
-     <div class="muted small">개인정보 수집·이용 ${c.consent==='yes'?'동의':'미동의'} · 이미 등록된 정보입니다. 바뀐 내용이 있을 때만 「수정」을 눌러 주세요.</div></div>
-     <button class="btn sm" data-act="cedit">수정</button></div>
-    ${c.share&&c.consent==='yes'?`<div class="small">강사에게 연락처 제공: <b>${c.share==='yes'?'동의함':'동의하지 않음'}</b> <span class="muted">· 바꾸려면 「수정」</span></div>`:`${c.consent==='yes'?`<div class="conds"><div class="conds-h"><span>개인정보 제3자 제공 동의 (선택)</span>${c.share==='yes'?'<span class="lv-ok">동의함</span>':c.share==='no'?'<span class="muted">동의하지 않음</span>':''}</div>
-     <div style="padding:10px 12px"><dl class="kv small"><dt>제공받는 자</dt><dd>해당 학교(기관) 수업에 배정된 강사</dd><dt>제공 목적</dt><dd>수업 준비·운영 연락</dd><dt>제공 항목</dt><dd>담당자 이름, 내선번호, 휴대폰번호</dd><dt>보유·이용 기간</dt><dd>해당 차수 수업 종료 시까지</dd><dt>동의 거부 권리</dt><dd>동의하지 않아도 됩니다. 이 경우 강사는 이 수업의 운영 대학 담당자를 통해 연락합니다.</dd></dl>
-      <div class="yn" style="margin-top:8px"><label><input type="radio" name="c-share" id="c-share-y" data-c="share" value="yes" ${c.share==='yes'?'checked':''}>동의합니다</label><label><input type="radio" name="c-share" id="c-share-n" data-c="share" value="no" ${c.share==='no'?'checked':''}>동의하지 않습니다</label></div></div></div>`:''}`}
-   </div>`:`<div class="panel stack" id="cpanel"><div><h3 class="row between"><span><span class="stepno">1</span>담당자 정보</span>${cFilled?'<button class="btn sm" data-act="cedit-done">다 고쳤어요 · 접기</button>':''}</h3><div class="muted small" style="margin-top:2px">강사 배정과 일정 안내를 받을 분입니다. 개인정보 동의 후 <b>내선번호 · 휴대폰번호 · 이메일</b>을 적어 주세요. 담당자가 바뀌면 여기서 고쳐 주세요.</div></div>
-    <div class="conds"><div class="conds-h"><span>${schIsOut()?'기관':'학교'} 주소 (필수)</span>${cAddr?'<span class="lv-ok">입력됨</span>':'<span class="lv-warn">입력 필요</span>'}</div>
-     <div style="padding:10px 12px">${addrFields(c)}<div class="small muted" style="margin-top:6px">강사 배치 지역과 지역규모 판정에 씁니다.${c.addrFrom==='list'?' 운영 목록의 학교 주소로 미리 채웠습니다. 다르면 고쳐 주세요.':''}</div></div></div>
-    ${needArea()?`<div class="fgrid">${areaField('c',c,true)}</div>`:''}
-    <div class="conds"><div class="conds-h"><span>개인정보 수집·이용 동의 (필수)</span>${c.consent==='yes'?'<span class="lv-ok">동의함</span>':c.consent==='no'?'<span class="lv-warn">동의하지 않음</span>':'<span class="lv-warn">선택 필요</span>'}</div>
-     <div style="padding:10px 12px"><dl class="kv small">
-      <dt>수집 목적</dt><dd>${esc(ss.name)} 앵커늘봄 프로그램 운영 연락 (강사 배정·일정 안내, 운영 관련 이메일 발송, 긴급 시 전화 연락)</dd>
-      <dt>수집 항목</dt><dd>필수: 담당자 이름, 내선번호(업무 전화), 휴대폰번호, 이메일</dd>
-      <dt>보유·이용 기간</dt><dd>${esc(S.retention)} 파기 (담당자가 바뀌면 이전 담당자 정보는 바로 삭제)</dd>
-      <dt>동의 거부 권리</dt><dd>동의하지 않을 수 있습니다. 동의하지 않으면 담당자 이름 없이 학교 대표번호와 학교 대표 이메일로만 연락드리며, 개별 안내가 늦어질 수 있습니다.</dd></dl>
-      <div class="yn" style="margin-top:8px"><label><input type="radio" name="c-consent" id="c-consent-y" data-c="consent" value="yes" ${c.consent==='yes'?'checked':''}>동의합니다</label><label><input type="radio" name="c-consent" id="c-consent-n" data-c="consent" value="no" ${c.consent==='no'?'checked':''}>동의하지 않습니다</label></div></div></div>
-    ${c.consent==='yes'?`<div class="conds"><div class="conds-h"><span>개인정보 제3자 제공 동의 (선택)</span>${c.share==='yes'?'<span class="lv-ok">동의함</span>':c.share==='no'?'<span class="muted">동의하지 않음</span>':''}</div>
-     <div style="padding:10px 12px"><dl class="kv small"><dt>제공받는 자</dt><dd>해당 학교(기관) 수업에 배정된 강사</dd><dt>제공 목적</dt><dd>수업 준비·운영 연락</dd><dt>제공 항목</dt><dd>담당자 이름, 내선번호, 휴대폰번호</dd><dt>보유·이용 기간</dt><dd>해당 차수 수업 종료 시까지</dd><dt>동의 거부 권리</dt><dd>동의하지 않아도 됩니다. 이 경우 강사는 이 수업의 운영 대학 담당자를 통해 연락합니다.</dd></dl>
-      <div class="yn" style="margin-top:8px"><label><input type="radio" name="c-share" id="c-share-y" data-c="share" value="yes" ${c.share==='yes'?'checked':''}>동의합니다</label><label><input type="radio" name="c-share" id="c-share-n" data-c="share" value="no" ${c.share==='no'?'checked':''}>동의하지 않습니다</label></div></div></div>`:''}
-    ${c.consent==='yes'?`<div class="fgrid"><label class="f">담당자 이름 *<input id="c-name" data-c="name" value="${esc(c.name)}" autocomplete="off"></label><label class="f">내선번호 (업무 전화) *<input id="c-phone" data-c="phone" value="${esc(c.phone)}" placeholder="041-000-0000" inputmode="tel" autocomplete="off"></label><label class="f">휴대폰번호 *<input id="c-mobile" data-c="mobile" value="${esc(c.mobile||'')}" placeholder="010-0000-0000" inputmode="tel" autocomplete="off"></label><label class="f">이메일 *<input id="c-email" data-c="email" type="email" value="${esc(c.email)}" placeholder="name@school.kr" inputmode="email" autocomplete="off"></label></div>`
-     :c.consent==='no'?`<div class="fgrid"><label class="f">학교 대표번호 *<input id="c-phone" data-c="phone" value="${esc(c.phone)}" placeholder="041-000-0000" inputmode="tel" autocomplete="off"></label><label class="f">학교 대표 이메일 *<input id="c-email" data-c="email" type="email" value="${esc(c.email)}" inputmode="email" autocomplete="off"></label></div>`:''}
-   </div>`}
-   ${(()=>{ const c=contactOf(S.ui.school), W=schIsOut()?'기관(센터)':'학교', nf=c.nameFix&&c.nameFix!==S.ui.school; return `<div class="panel stack" style="gap:6px"><h3>${W} 이름</h3><input id="c-namefix" data-c="nameFix" value="${esc(c.nameFix||S.ui.school)}" ${open?'':'disabled'} aria-label="${W} 이름">${nf?`<div class="small muted">수정 요청: ${esc(S.ui.school)} → ${esc(c.nameFix)} · 운영기관 확인 후 반영됩니다</div>`:''}</div>`; })()}
-   ${schIsOut()?(()=>{ const c=contactOf(S.ui.school); return `<div class="panel stack" style="gap:6px"><h3>기관 주소 <span class="lv-crit small">*</span></h3>${addrFields(c,!open)}${c.addr&&!addrOk(c)?`<div class="small muted">예전에 입력한 주소: ${esc(c.addr)}</div>`:''}</div>`; })():''}`;
-  const kakaoBlock=`   ${fcSch().kakao?`<div class="panel stack"><div><h3>${esc(ss.name)} 단체 카톡방 입장 </h3>
-     <div class="small" style="margin-top:4px">운영 공지는 <b>단체 카톡방과 이메일</b>로 안내합니다. 꼭 입장해 주세요. ${qt(['일정 변경·강사 배정·서류 제출 공지가 카톡방으로 전달됨','개별 확인 내용은 담당자 이메일로','입장 후 「○○초 입장했습니다」라고 남기기'])}</div></div>
-     ${kakaoOf(schIsOut(),ss)?`<div class="row"><a class="btn pri" href="${esc(kakaoOf(schIsOut(),ss))}" target="_blank" rel="noopener">카톡방 입장하기</a><span class="mono small" style="word-break:break-all">${esc(kakaoOf(schIsOut(),ss))}</span><button class="btn sm" data-act="copylink">링크 복사</button></div>`:''}
-     <label class="row small"><input type="checkbox" id="c-kakao" data-c="kakao" ${c.kakao?'checked':''}> 단체 카톡방에 입장했습니다</label></div>`:''}`;
+  if(S.ui.cEditSch!==sch){ S.ui.cEditSch=sch; S.ui.cEdit=false; S.ui.oEdit=false; }
+  const orgBlock=`${ocPerson(c,ss)}${ocPlace(c,open)}`, kakaoBlock=ocKakao(c,ss);
   const headBlock=`${S.ui.preview?`<div class="notice bad" style="position:sticky;top:0;z-index:5"><b>관리자 미리보기</b> · ${esc(sch)} 담당자에게 보이는 화면입니다. 여기서 입력하거나 누른 내용은 저장·제출되지 않습니다.</div>`:''}${S.ui.role==='school'?instManBox():''}
    <div class="notice">학교 담당자가 문자로 받은 <b>확인 링크</b>로 들어왔을 때 보이는 화면입니다. 시연을 위해 학교를 고를 수 있게 했고, 실제로는 자기 학교만 보입니다.
      <div class="row" style="margin-top:8px"><select id="pickSchool" aria-label="학교 선택">${schools.map(s=>`<option ${s===sch?'selected':''} value="${esc(s)}">${esc(s)}${tagOf(s)}</option>`).join('')}</select></div></div>

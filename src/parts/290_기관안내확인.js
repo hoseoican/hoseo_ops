@@ -139,7 +139,6 @@ function msAct(a,el){ const U=S.ui, st=U.msTab||'fix';
     case 'msdocs': S.ui.view='docs'; if(typeof goView==='function') goView('docs'); return true;
     case 'schrow': { const id=el.dataset.id, r=S.rows.find(x=>x.id===id); if(!r) return false; const O=S.ui.schOpen=S.ui.schOpen||{}, cur=O[id]!=null?O[id]:schNeedOpen(r); O[id]=!cur; if(cur) setTimeout(()=>{ const b=document.querySelector(`[data-act="schrow"][data-id="${id}"]`); if(b) b.closest('tr').scrollIntoView({block:'center'}); },0); return true; }
     case 'costfold': S.ui.costOpen=false; setTimeout(()=>{ const d=document.getElementById('costcard'); if(d) d.scrollIntoView({block:'center'}); },0); return true;
-    case 'orginfo': S.ui.orgOpen=el.dataset.v==='1'; if(el.dataset.v!=='1'){ S.ui.cEdit=false; setTimeout(()=>{ const x=document.querySelector('.sdsum'); if(x) x.scrollIntoView({block:'center'}); },0); } return true;
     case 'schfull': S.ui.schFull=el.dataset.v==='1'; window.scrollTo(0,0); return true;
     case 'schtab': S.ui.schTab=el.dataset.v; if(typeof sbSet==='function') sbSet(false,true); window.scrollTo(0,0); return true;
     case 'schglall': S.ui.schGlAll=!S.ui.schGlAll; return true;
