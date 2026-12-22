@@ -18,7 +18,12 @@ const ivTApps = () => ivTOn()?(S.iv.apps||[]):((S.ivMine&&S.ivMine.apps)||[]);
 const IV_LIVE = ['applied','sent','ok','chg','wait'];
 /* 면접은 한 회차만: 진행 중인 회차 신청이 있으면 신청할 수 있는 회차 없음(서버 2026.12.11-2도 막음) */
 const ivTBooked = () => ivTApps().find(x=>x.rid&&IV_LIVE.includes(x.status));
-const ivTFreeRounds = () => ivTBooked()?[]:ivTRounds().filter(r=>r.applyOpen!==false&&!ivTApps().some(a=>a.rid===r.id&&a.status!=='cancel'));
+/* 면접 불합격 뒤 2년 재신청 불가(11.498 · 서버 2026.12.22-2). 기준일 = 그 면접일(없으면 신청한 날) */
+const IV_FAIL_YEARS = 2;
+const ivTFailUntil = () => { const t=grToday(); let best=''; ivTApps().forEach(a=>{ if(a.status!=='fail') return; let d=String(a.slot||'').slice(0,10); if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){ const m=String(a.at||'').match(/(\d{4})[.\-\/]\s*(\d{1,2})[.\-\/]\s*(\d{1,2})/); d=m?`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`:''; } if(!d) return; const u=(+d.slice(0,4)+IV_FAIL_YEARS)+d.slice(4); if(u>t&&u>best) best=u; }); return best; };
+const ivFailTxt = u => `이전 면접에서 선발되지 않은 기록이 있어 ${+u.slice(0,4)}. ${+u.slice(5,7)}. ${+u.slice(8,10)}.부터 다시 면접을 신청할 수 있습니다.`;
+const ivTFailNote = () => { const u=ivTFailUntil(); return u?`<div class="ivqlock wait" role="status"><b>지금은 면접을 신청할 수 없습니다</b><span>${esc(ivFailTxt(u))}</span></div>`:''; };
+const ivTFreeRounds = () => ivTBooked()||ivTFailUntil()?[]:ivTRounds().filter(r=>r.applyOpen!==false&&!ivTApps().some(a=>a.rid===r.id&&a.status!=='cancel'));
 /* 남은 빈칸 수(ivSlotPick과 같은 기준): 지금 이후 · 신청 마감 전 날짜 · 막은 칸과 신청된 칸 제외 */
 const ivRFreeN = r => { const tk=new Set(r.taken||[]), nk=ivNowKey(), off=r.off||{}; return ivSlots(r).filter(x=>ivCutOpen(r,x.d)).reduce((n,x)=>n+x.list.filter(s=>s.key>nk&&!off[s.key]&&!tk.has(s.key)).length,0); };
 const ivTSlotRounds = () => ivTFreeRounds().filter(r=>ivRFreeN(r)>0);
@@ -28,7 +33,7 @@ const IV_FULL_H = '지금 면접 시간이 모두 찼습니다.';
 const IV_FULL_D = '추가 면접 일정이 열리면 등록하신 휴대폰으로 안내 문자를 보내 드립니다. 다시 등록하거나 따로 문의하지 않으셔도 됩니다.';
 const ivFullBox = () => `<div class="ivqlock wait"><b>${IV_FULL_H}</b><span>${IV_FULL_D}</span></div>`;
 const IV_ONE_TXT = '면접은 한 회차만 신청할 수 있습니다. 회차를 바꾸려면 면접 신청 카드에서 지금 신청을 취소한 뒤 다시 신청해 주세요.';
-const ivTOneNote = () => { const b=ivTBooked(); return b&&ivTRounds().some(x=>x.applyOpen!==false&&x.id!==b.rid)?`<div class="ivqlock wait"><b>다른 회차 면접은 신청할 수 없습니다</b><span>${IV_ONE_TXT}</span></div>`:''; };
+const ivTOneNote = () => { const b=ivTBooked(), fn=ivTFailNote(); if(fn) return fn; return b&&ivTRounds().some(x=>x.applyOpen!==false&&x.id!==b.rid)?`<div class="ivqlock wait"><b>다른 회차 면접은 신청할 수 없습니다</b><span>${IV_ONE_TXT}</span></div>`:''; };
 /* 「접수 완료」 화면에 띄워 둔 신청(P.done)을 서버가 돌려준 최신 것으로 바꿈: 그 화면에서 시간을 고르거나 취소한 뒤 예전 내용이 남지 않게 */
 const ivDoneSync = () => { const P=ivpS(); if(P.done){ const n=ivTApps().find(x=>x.id===P.done.id); if(n) P.done=n; } };
 const IV_FIELDS = ['창의과학','문화예술','체육','교과교육','기후환경','학교적응정서','인문사회'];

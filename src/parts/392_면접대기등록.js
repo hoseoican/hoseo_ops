@@ -322,7 +322,8 @@ function ivPoolCard(a){ const tm=ivqTM(), U=S.ui, R=ivqOpenRounds(), booked=ivTA
   const kv=bare?[]:[['소속 · 분야',`${cv.univ?`<b>${esc(orgShort(cv.univ))}</b> · `:''}${esc([cv.main,...(cv.add||[])].filter(Boolean).join(' · '))}`],['거주 · 출강',`${esc([cv.rg1,cv.rg2].filter(Boolean).join(' '))} <span class="muted">· 출강 가능 ${esc((cv.area||[]).map(x=>x.split(' ').pop()).join(', '))}</span>`]];
   if(a.reset) kv.push(['면접 일시',`<span class="ivc3-no">취소됨</span> <span class="muted">담당자가 일정을 조정해 ${esc([a.reset.title,ivSlotLab(a.reset.slot)].filter(Boolean).join(' '))} 시간이 취소되었습니다</span>`]);
   let todo='';
-  if(ap&&r) todo=`<div class="ivc3-q">면접 날짜와 시간을 골라 주세요</div>${R.length>1?`<div class="ivrsel">${R.map(x=>`<button class="ivtc pick ${x.id===r.id?'on':''}" data-act="ivqrid" data-v="${esc(x.id)}"><b>${esc(x.title)}</b><span class="small muted">${esc(orgShort(x.org))} · ${esc(x.place||'')}</span></button>`).join('')}</div>`:`<div class="ivc3-m"><b>${esc(r.title)}</b> · ${esc(r.place||'')}</div>`}${ivSlotPick(r,U.ivqSlot||'','ivqslot')}
+  if(ivTFailUntil()) todo=ivTFailNote();
+  else if(ap&&r) todo=`<div class="ivc3-q">면접 날짜와 시간을 골라 주세요</div>${R.length>1?`<div class="ivrsel">${R.map(x=>`<button class="ivtc pick ${x.id===r.id?'on':''}" data-act="ivqrid" data-v="${esc(x.id)}"><b>${esc(x.title)}</b><span class="small muted">${esc(orgShort(x.org))} · ${esc(x.place||'')}</span></button>`).join('')}</div>`:`<div class="ivc3-m"><b>${esc(r.title)}</b> · ${esc(r.place||'')}</div>`}${ivSlotPick(r,U.ivqSlot||'','ivqslot')}
      <div class="ivc3-btns"><button class="btn pri" data-act="ivqgo" data-v="${esc(a.id)}" ${U.ivqSlot?'':'disabled'}>${U.ivqSlot?esc(ivSlotLab(U.ivqSlot))+' 면접 신청하기':'시간을 고르세요'}</button><button class="btn" data-act="ivqappx">돌아가기</button></div>`;
   else if(!bare&&!tm&&(a.other===null||U.ivoEdit===a.id)) todo=ivqOtherAsk(a.id);
   else if(supReq) todo=ivqSupBanner(a.sup,a.id);
