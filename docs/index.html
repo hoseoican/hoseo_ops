@@ -859,6 +859,8 @@ if(EMBED) document.documentElement.classList.add('embed');
   @media (prefers-reduced-motion: reduce) { html.embed #nav > label { transition: none; } }
   @media (max-width: 760px) { html.embed #pageHead .ph-l { display: block; } html.embed #pageHead { margin: 2px 0 0 !important; } html.embed #pageHead #btnBackup small { display: none; } }   /* 휴대폰: 위쪽 띠(mTop)를 숨기므로 제목은 남김 */
 </style>
+<style>html:not(.dready) #main>*{display:none!important}html:not(.dready) #main::before{content:"강사서류를 불러오는 중…";display:block;padding:64px 16px;text-align:center;color:#6c6464;font-size:15px}</style>
+<script>window.addEventListener("load",function(){ document.documentElement.classList.add("dready"); });</script>
 </head>
 <body>
 <div id="app">
@@ -5510,6 +5512,7 @@ var hp=(location.hash||'').slice(1); if(PAGES.indexOf(hp)>=0) startPage=hp;
 page=startPage;
 try{ history.replaceState({ page: startPage }, '', '#'+startPage); }catch(e){}
 go(startPage, true);
+document.documentElement.classList.add('dready');   /* 첫 화면이 정해진 뒤에 보이게 (불러오는 동안 다른 화면이 잠깐 보이던 문제) */
 window.addEventListener('popstate', function(e){
   // 열린 창(팝업)이 있으면 창만 닫는다
   var open=document.querySelectorAll('.modal.on, .pop.show');
