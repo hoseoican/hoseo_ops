@@ -5392,7 +5392,10 @@ function renderCertSet(){
 async function certCfgShare(){ var part = JSON.parse(JSON.stringify(certCfg));
   if(docBiz !== 'anchor'){ certBase.byBiz = certBase.byBiz || {}; certBase.byBiz[docBiz] = part; }
   kvPut('certCfg', certBase);
-  if(gasOn()){ var shared = JSON.parse(JSON.stringify(part)); delete shared.nextSeq; if(docBiz === 'anchor') delete shared.byBiz; await gasCall('setcfg', { cfg: shared, biz: docBiz }); } }
+  if(!gasOn()) return;
+  /* 앱스 스크립트 12.22-1부터: 양식 목록만 따로 저장(다른 담당자가 바꾼 증명서 설정을 덮지 않게). 예전 스크립트면 설정째 저장 */
+  try{ await gasCall('settpls', { tpls: part.tpls || [], biz: docBiz }); }
+  catch(e){ if(!e || e.code !== 'action') throw e; var shared = JSON.parse(JSON.stringify(part)); delete shared.nextSeq; if(docBiz === 'anchor') delete shared.byBiz; await gasCall('setcfg', { cfg: shared, biz: docBiz }); } }
 /* 담당자 표만 다시 그림(위 칸에 적고 있던 값은 그대로) */
 function renderCsStaff(L){
   $('csStaff').tBodies[0].innerHTML = L.map(function(s, n){ return '<tr>'+['name','title','tel'].map(function(f){ return '<td><input type="text" data-sf="'+f+'" value="'+esc(s[f]||'')+'" aria-label="'+({name:'이름',title:'직위',tel:'문의 전화'})[f]+' '+(n+1)+'"></td>'; }).join('')+'<td style="text-align:center"><button type="button" class="del sm" data-sdel="'+n+'">삭제</button></td></tr>'; }).join('');
@@ -5694,7 +5697,7 @@ function bindCert(){
     var part = JSON.parse(JSON.stringify(certCfg));
     if(docBiz !== 'anchor'){ certBase.byBiz = certBase.byBiz || {}; certBase.byBiz[docBiz] = part; }
     kvPut('certCfg', certBase); certActive(); renderCertStaff(); renderCertSet(); ctRefreshNo(); renderCertOrg();
-    if(gasOn()){ var shared = JSON.parse(JSON.stringify(part)); delete shared.nextSeq; if(docBiz === 'anchor') delete shared.byBiz;
+    if(gasOn()){ var shared = JSON.parse(JSON.stringify(part)); delete shared.nextSeq; delete shared.tpls; if(docBiz === 'anchor') delete shared.byBiz;
       btn.disabled = true; btn.textContent = '저장 중…'; info.textContent = '';
       try{ await gasCall('setcfg', { cfg: shared, biz: docBiz }); info.textContent = '저장했습니다. 모든 담당자 화면에 적용됩니다.'; toast('증명서 설정을 저장했습니다'); }catch(e){ info.textContent = '이 브라우저에만 저장했습니다. 공용 저장 실패: '+e.message; }
       finally{ btn.disabled = false; btn.textContent = '설정 저장'; } }
