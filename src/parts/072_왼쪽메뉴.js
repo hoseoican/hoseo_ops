@@ -62,8 +62,19 @@ document.addEventListener('click',e=>{ if(SB_OPEN&&e.target.closest&&e.target.cl
 function sideNavOff(){ sbSet(false,true); document.body.classList.remove('sbon'); const n=document.getElementById('sideNav'); if(n) n.innerHTML=''; }
 /* 강사 왼쪽 메뉴(11.471): 관리자와 같은 틀 · 홈 / 수업 / 제출 / 안내. 로그인 · 정보 보완(tGuard) 화면에서는 안 그림 */
 const T_NAV_G=[['',['thome']],['수업',['teacher','tmine']],['제출',['tinfo']],['안내',['tiv','tnotice']]];
+/* 기관 담당자 왼쪽 메뉴(11.489): 홈 · 학급 · 기관 정보 · 문의 · 요청. 140 viewSchoolDone이 S.ui.schNav를 채운 뒤 render 끝에서 그림 */
+const schNavOn = () => !!(S&&S.ui&&S.ui.role==='school'&&S.ui.school&&!S.ui.schFull&&S.ui.schNav);
+const SCH_IC={home:'thome',cls:'tmine',org:'tinfo',inq:'inq'};
+function schNavPaint(){ if(!schNavOn()){ if(S&&S.ui&&S.ui.role==='school'){ document.body.classList.remove('tnav','snav'); if(document.body.classList.contains('sbon')) sideNavOff(); const b=document.getElementById('tBot'); if(b) b.innerHTML=''; } return; }
+  if(!sideShell()) return; const N=S.ui.schNav, nav=document.getElementById('sideNav'), cur=N.tab;
+  const it=([k,l,n],cls)=>`<button type="button" class="${cls}${k===cur?' on':''}" data-act="schtab" data-v="${k}"${k===cur?' aria-current="page"':''}>${cls==='snv-i'?navIc(SCH_IC[k])+`<span class="snv-t">${esc(l)}</span>`:`<span class="tbot-ic">${navIc(SCH_IC[k])}${n?`<span class="tbot-n" aria-hidden="true">${n}</span>`:''}</span><span>${esc(l)}</span>`}${n&&cls==='snv-i'?`<span class="snv-n" aria-hidden="true">${n}</span>`:''}${n?`<span class="sr-only">, 처리할 일 ${n}건</span>`:''}</button>`;
+  nav.innerHTML=`<div class="snv-head"><b id="snvT">기관 메뉴</b><button type="button" class="btn sm snv-x">닫기</button></div><nav aria-label="기관 메뉴"><div class="snv-g">${N.items.map(x=>it(x,'snv-i')).join('')}</div></nav>`;
+  document.body.classList.add('sbon','tnav','snav');
+  const lg=document.querySelector('header.top .logo-h'), ob=document.querySelector('.tbrand'); if(ob) ob.textContent='기관 담당자'; else if(lg) lg.insertAdjacentHTML('afterend','<b class="tbrand">기관 담당자</b>');
+  let bar=document.getElementById('tBot'); if(!bar){ bar=document.createElement('nav'); bar.id='tBot'; bar.className='tbot'; document.body.appendChild(bar); }
+  bar.setAttribute('aria-label','기관 주요 메뉴'); bar.innerHTML=N.items.map(x=>it(x,'tbot-i')).join(''); }
 const tNavOn = () => !!(S&&S.ui&&S.ui.role==='teacher'&&S.ui.tAuth&&!S.ui.tDenied&&typeof tGuard==='function'&&!tGuard());
-function sideNavPaint(cur){ const isT=tNavOn(); if(!S||!S.ui||(S.ui.role!=='admin'&&!isT)){ if(document.body.classList.contains('sbon')) sideNavOff(); document.body.classList.remove('tnav'); return; }
+function sideNavPaint(cur){ const isT=tNavOn(); if(S&&S.ui&&S.ui.role==='school') return; if(!S||!S.ui||(S.ui.role!=='admin'&&!isT)){ if(document.body.classList.contains('sbon')) sideNavOff(); document.body.classList.remove('tnav','snav'); return; }
   if(!sideShell()) return;
   const nav=document.getElementById('sideNav'), R=isT?routesOf('teacher'):routesOf('admin'), lab=Object.fromEntries(R.map(([k,t])=>[k,t.replace(/<[^>]+>/g,'').replace(/^\d+/,'').trim()]));
   const NG=isT?T_NAV_G:NAV_GROUPS, inG=new Set(NG.flatMap(g=>g[1])), G=NG.map(([g,ks])=>[g,ks.filter(k=>lab[k])]).concat([['기타',R.map(x=>x[0]).filter(k=>!inG.has(k))]]).filter(g=>g[1].length);

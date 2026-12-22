@@ -48,6 +48,7 @@ function render(){ RENDER_EPOCH++; if(S&&S.ui&&S.ui.role==='admin'&&typeof mwLoa
   if(['school','join'].includes(S.ui.role)&&curBiz()!=='anchor') body=body.replace(/도교육청|교육청/g,'늘봄허브');
   const scSnap=scrollSnap(document.getElementById('app'));
   document.getElementById('app').innerHTML=(S.ui.role==='admin'&&cur!=='stats'&&cur!=='docs'?seasonBar(sc):(sc?scopeBar():''))+(S.ui.role==='admin'&&cur!=='docs'?adminQuickNav():'')+brUpdHtml()+pinReqHtml()+rn+body;
+  if(S.ui.role==='school'&&typeof schNavPaint==='function') schNavPaint();
   enhanceTables(cur); scrollBack(document.getElementById('app'),scSnap); renderLayer(); save();
 }
 /* 다시 그릴 때 목록 · 표 안쪽 스크롤 위치를 지킴 (자동 새로고침 · 저장 후에도 풀리지 않게)
@@ -124,7 +125,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.488';
+const LIB_VER = '11.489';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();

@@ -5,7 +5,8 @@ function schBadge(r){ if((r.adminEdits||[]).some(a=>!a.seen)) return ['수정 �
   if(schFin(r)) return ['배치 완료','lv-ok']; if(['fixed','recruit','final'].includes(r.status)) return ['강사 모집 중','lv-warn'];
   if(['confirmed','change'].includes(r.status)) return ['검토 중','muted']; return [stepOf(r)[1],'muted']; }
 const schNeedOpen = r => r.status==='proposed'||(r.adminEdits||[]).some(a=>!a.seen);
-function schSteps(sch,live,bare){ const N=live.length; if(!N) return '';
+/* 진행 단계 자료: [{l, done, a(확인 요청 'ask' · 확인 날짜), txt}] */
+function schStepData(sch,live){ const N=live.length; if(!N) return [];
   const ack=k=>{ const m=msOf(sch,k), a=msAckOf(sch,k); return !m?'':(a&&a.sig===m.sig)?`확인${sdMd(a.at)?' '+sdMd(a.at):'함'}`:'ask'; };
   const nSub=live.filter(r=>r.sc&&r.sc.at).length, at=live.map(r=>(r.sc||{}).at||'').filter(Boolean).sort().pop()||'';
   const nFix=live.filter(r=>MS_FIX.includes(r.status)).length, nPl=live.filter(r=>schFin(r)&&r.inst).length;
@@ -17,8 +18,14 @@ function schSteps(sch,live,bare){ const N=live.length; if(!N) return '';
     (()=>{ const nC=live.filter(cntDone).length, askd=!!msOf(sch,'cnt'); return {l:'확정 인원',done:nC===N,a:askd&&nC<N?'ask':'',txt:nC===N?'입력 완료':nC?`${nC}/${N}${schIsOut()?'개':'학급'}`:askd?'입력 필요':'운영 전 요청'}; })(),
     (()=>{ const ds=((S.contacts||{})[sch]||{}).docsSent, m=msOf(sch,'docs'), dt=(ds&&ds.date)||(m&&(m.date||m.sig))||''; return {l:'강사 서류',done:!!(ds||m),a:ack('docs'),txt:dt?`발송 ${sdMd(dt)||''}`.trim():(ds||m)?'발송 완료':'준비 중'}; })(),
     {l:'수업 진행',done:st0!=='9999'&&st0<=today,txt:st0==='9999'?'-':st0<=today?'진행 중':`${sdMd(st0)}~`}];
-  return `${bare?'':'<div class="panel stack" style="gap:8px"><h3>진행 단계</h3>'}<div class="sdsteps">${S5.map(x=>{ const cls=x.a==='ask'?'now':x.done?'done':/^\d+\/\d+(학급|개)$/.test(x.txt)?'part':'';
-    return `<div class="sds ${cls}"><span>${esc(x.l)}</span><b>${x.a==='ask'?(x.l==='확정 인원'?'입력해 주세요':'확인해 주세요'):esc(x.a&&x.done?x.a:x.txt)}</b></div>`; }).join('')}</div>${bare?'':'</div>'}`; }
+  return S5; }
+/* 진행 단계 (11.489): 동그라미 단계 막대. 휴대폰은 지금 단계 한 줄 + 진행 막대 */
+function schSteps(sch,live){ const D=schStepData(sch,live); if(!D.length) return '';
+  const st=x=>x.a==='ask'?'now':x.done?'done':'', lab=x=>x.a==='ask'?(x.l==='확정 인원'?'입력 필요':'확인 필요'):(x.a&&x.done?x.a:x.txt);
+  const ci=Math.max(0,D.findIndex(x=>x.a==='ask')>=0?D.findIndex(x=>x.a==='ask'):D.findIndex(x=>!x.done)), cur=D[ci<0?D.length-1:ci], nd=D.filter(x=>x.done).length;
+  return `<section class="panel sstp-w" aria-labelledby="sstp-h"><h2 id="sstp-h" class="sstp-h">진행 단계</h2>
+   <ol class="sstp">${D.map((x,i)=>`<li class="sstp-i ${st(x)}"${x===cur?' aria-current="step"':''}><span class="sstp-c" aria-hidden="true">${x.done&&x.a!=='ask'?ico('check'):i+1}</span><b>${esc(x.l)}</b><span class="sstp-t">${esc(lab(x))}</span></li>`).join('')}</ol>
+   <div class="sstp-m" aria-hidden="true"><div class="sstp-mt"><b>${D.indexOf(cur)+1}/${D.length} ${esc(cur.l)}</b><span class="${st(cur)==='now'?'lv-crit':''}">${esc(lab(cur))}</span></div><div class="sstp-bar"><i style="width:${Math.round(nd/D.length*100)}%"></i></div></div></section>`; }
 function schClassTable(live){ const O=S.ui.schOpen=S.ui.schOpen||{}, W=schIsOut()?'수업':'학급';
   const isOpen=r=>O[r.id]!=null?O[r.id]:schNeedOpen(r);
   const row=(r,i)=>{ const [bt,bc]=schBadge(r), op=isOpen(r);
@@ -35,38 +42,59 @@ function schClassTable(live){ const O=S.ui.schOpen=S.ui.schOpen||{}, W=schIsOut(
   return Object.entries(G).map(([k,L])=>{ const need=L.some(schNeedOpen), op=Gk[k]!=null?Gk[k]:need, done=L.filter(schFin).length;
     return `<details class="sdgrp" ${op?'open':''} data-grp="${esc(k)}"><summary><b>${esc(k)}</b> <span class="small muted">${L.length}${schIsOut()?'개':'학급'} · 배치 완료 ${done}</span>${need?' <span class="lv-crit small">확인 필요</span>':''}</summary>
      <div class="tw"><table class="sdtbl">${head}<tbody>${L.map(r=>row(r,live.indexOf(r))).join('')}</tbody></table></div></details>`; }).join(''); }
-function viewSchoolDone(o){ const {sch,rs,c,cFilled,orgBlock,kakaoBlock,headBlock}=o, live=rs.filter(r=>r.status!=='cancel'), W=schIsOut()?'수업':'학급';
-  const orgs=[...new Set(rs.map(r=>orgFullName(orgOfRow(r))).filter(Boolean))], o0=orgs[0]||'호서대학교', oc=ORG_CONTACTS[o0]||null;
+/* 기관 화면 틀 (11.489): 홈 · 학급 · 기관 정보 · 문의 · 요청. 처음 입력(open)과 제출 뒤 모두 같은 틀
+   실제 기관 담당자는 왼쪽 메뉴(휴대폰은 아래 탭, 072 schNav), 관리자 미리보기는 화면 안 탭 */
+function viewSchoolDone(o){ const {sch,rs,c,cFilled,orgBlock,kakaoBlock,headBlock,open}=o, live=rs.filter(r=>r.status!=='cancel'), W=schIsOut()?'수업':'학급';
+  const orgs=[...new Set(rs.map(r=>orgFullName(orgOfRow(r))).filter(Boolean))];
   const just=S.ui.justSubmitted===sch, at=rs.filter(r=>r.sc&&r.sc.at).map(r=>r.sc.at).sort().pop()||'';
-  const cur=msBanner(sch,rs,true), T=schTodoItems(sch,rs,c,cFilled).filter(t=>t[0]!=='#msban'&&!(t[0]==='#grpanel'&&cur.includes('data-go="#grpanel"'))), bl=live.filter(r=>r.status==='blocked').length;
+  const G=open?schGate(sch,rs):0;
+  const cur=msBanner(sch,rs,true), T=schTodoItems(sch,rs,c,cFilled).filter(t=>t[0]!=='#msban'&&!(t[0]==='#grpanel'&&cur.includes('data-go="#grpanel"')));
+  if(open&&!costOk(c)&&!T.some(t=>t[0]==='#costcard')) T.splice(cFilled?0:1,0,['#costcard','운영 조건 · 비용 안내 확인',`${schIsOut()?'기관':'학교'}에서 진행하실 일을 확인하고 체크해 주세요`]);
   const nTodo=T.length+(cur?1:0);
-  const now=`<div class="panel stack sdnow ${nTodo?'has':''}" style="gap:8px"><div class="row between" style="align-items:center"><h3>지금 할 일 ${nTodo?`<span class="lv-crit">${nTodo}</span>`:''}</h3>${nTodo?'<span class="small muted">항목을 누르면 그 칸으로 이동합니다</span>':''}</div>
-    ${cur}${T.length?`<div class="stack" style="gap:6px">${schTodoBtns(T,cur?1:0)}</div>`:''}
-    ${bl?`<div class="notice bad small" style="margin:0">운영 조건을 충족하지 못한 ${W}이 ${bl}개 있습니다. ${esc(rsOrgS(live))}가 확인한 뒤 연락드립니다.</div>`:''}
-    ${!nTodo?`<div class="small">지금 하실 일은 없습니다. ${schNextMsg(rs)}</div>`:''}</div>`;
-  const orgOpen=S.ui.orgOpen!=null?S.ui.orgOpen:(!cFilled||S.ui.cEdit);
-  const sumTxt=[c.consent==='yes'?`담당자 ${c.name||'-'}`:'대표 연락처',fmtPhone(c.mobile||c.phone||''),c.addr||addrJoin(c),fcSch().kakao?(c.kakao?'카톡방 입장함':'카톡방 입장 전'):''].filter(Boolean).join(' · ');
-  const org=orgOpen?`<div class="stack sdorg" id="sdorg" style="gap:10px"><div class="row between" style="align-items:center"><h3>기관 정보${cFilled?'':` <span class="lv-crit small">${esc((cMissing(c).join(' · ')||'정보'))} 입력 필요</span>`}</h3><button class="btn sm" data-act="orginfo" data-v="0">접기 ${ico('chev','up')}</button></div>${orgBlock}${kakaoBlock}<div class="sdfold"><button class="btn sm" data-act="orginfo" data-v="0">기관 정보 접기 ${ico('chev','up')}</button></div></div>`
-    :`<div class="panel sdsum"><span><b>기관 정보</b> <span class="small muted">${esc(sumTxt)}</span></span><button class="btn sm" data-act="orginfo" data-v="1">보기 · 수정</button></div>${fcSch().kakao&&!c.kakao?kakaoBlock:''}`;
-  /* 메뉴 탭: 홈 · 학급 · 문의 · 요청 · 기관 정보. 할 일이 있는 탭에 숫자 */
   const tabOfT=T.map(t=>schTabOf(t[0])), nT=k=>tabOfT.filter(x=>x===k).length;
   const iu=inqList(sch).filter(inqUnread).length, orgN=(cFilled?0:1)+(costOk(c)?0:1)+(fcSch().kakao&&!c.kakao?1:0);
-  const TB=[['home','홈',nTodo],['cls','학급',nT('cls')],['inq','문의 · 요청',iu],['org','기관 정보',orgN]];
-  const tab=TB.some(x=>x[0]===S.ui.schTab)?S.ui.schTab:'home'; S.ui.schTabsOn=true;
-  const glance=`<div class="panel stack" style="gap:6px"><div class="row between" style="align-items:center"><h3>학급 한눈에 <span class="small muted" style="font-weight:400">${live.length}개</span></h3><button class="btn sm" data-act="schtab" data-v="cls">자세히 보기 ›</button></div>
-    ${live.map(r=>{ const [bt,bc]=schBadge(r); return `<button type="button" class="sdgl" data-act="schgo" data-id="${r.id}"><span><b>${esc((prog(r.prog)||{}).name||'')}</b> <span class="small muted">${esc(clsName(r))} · ${esc(daysTxt(r.days||[]))} ${r.ts!=null?hm(r.ts):''}</span></span><span class="small ${bc}">${esc(bt)}</span><span class="muted">›</span></button>`; }).join('')}</div>`;
-  const body=tab==='home'?`${just?`<div class="donebox"><span class="emb-w" role="img" aria-label="호서대학교"></span><div><b>${ico('check')} 확인 완료 제출이 접수되었습니다.</b><div class="sub">${esc(at)} 제출 · 운영 대학 담당자 화면에 바로 반영되었습니다.</div></div></div>`:''}${now}${glance}`
-    :tab==='cls'?`${fillPanel(rs)}${grPanel(rs)}<div class="panel stack" style="gap:8px"><div class="row between" style="align-items:center"><h3>학급 목록 <span class="small muted" style="font-weight:400">${live.length}개</span></h3></div>${schClassTable(live)}<div class="sdexp">${schExports(rs)}</div></div>${plSchPanel(sch,rs)}`
+  const TB=[['home','홈',nTodo],['cls',W,nT('cls')],['org','기관 정보',orgN],['inq','문의 · 요청',iu]];
+  const tab=TB.some(x=>x[0]===S.ui.schTab)?S.ui.schTab:'home'; S.ui.schTabsOn=true; S.ui.schNav={tab,items:TB};
+  const help=S.ui.role==='school'?tHelp(false,true,[...new Set(rs.map(orgOfRow))]):'';
+  const body=tab==='home'?`${just?`<div class="donebox"><span class="emb-w" role="img" aria-label="호서대학교"></span><div><b>${ico('check')} 확인 완료 제출이 접수되었습니다.</b><div class="sub">${esc(at)} 제출 · 운영 대학 담당자 화면에 바로 반영되었습니다.</div></div></div>`:''}${schHome(sch,rs,live,T,cur,open)}${tProgLine()}${help}`
+    :tab==='cls'?(open?schOpenCls(sch,rs,G):`${fillPanel(rs)}${grPanel(rs)}<div class="panel stack" style="gap:8px"><div class="row between" style="align-items:center"><h3>${W} 목록 <span class="small muted" style="font-weight:400">${live.length}개</span></h3></div>${schClassTable(live)}<div class="sdexp">${schExports(rs)}</div></div>${plSchPanel(sch,rs)}`)
     :tab==='inq'?`${inqPanel(sch,rs)}`
-    :`${orgBlock.replace('<span class="stepno">1</span>','')}${kakaoBlock}${costCard(rs,false)}${S.ui.role==='school'?tHelp(false,true,[...new Set(rs.map(orgOfRow))]):''}`;
-  return `<div class="stack">${headBlock}${S.ui.schFull?'<div class="small" style="text-align:right"><button class="lnk" data-act="schfull" data-v="0">간단히 보기</button></div>':''}
-   <div class="panel stack" style="gap:10px"><div class="row between" style="align-items:flex-end"><div class="titled"><span class="emb" role="img" aria-label="호서대학교"></span><div><h2>${esc(sch)}</h2><div class="muted small">${esc(season().name)} 앵커늘봄 · 운영 대학 ${esc(orgs.join(' · ')||'호서대학교')} · ${live.length}${schIsOut()?'개 수업':'학급'}</div></div></div></div>
-    ${schSteps(sch,live,true)}</div>
-   ${tab==='home'?tProgLine():''}
-   <nav class="schtabs" role="tablist" aria-label="기관 화면 메뉴">${TB.map(([k,l,n])=>`<button type="button" role="tab" aria-selected="${k===tab}" class="${k===tab?'on':''}" data-act="schtab" data-v="${k}">${esc(l)}${n?`<i class="bd">${n}</i>`:''}</button>`).join('')}</nav>
+    :`${orgBlock.replace('<span class="stepno">1</span>','')}${kakaoBlock}${open?stepLock(G===1,'담당자 정보를 모두 입력하면 운영 조건 · 비용 안내 확인이 열립니다.',costCard(rs,true,true)):costCard(rs,false)}${help}`;
+  const inTabs=!schNavOn()?`<nav class="schtabs" aria-label="기관 화면 메뉴">${TB.map(([k,l,n])=>`<button type="button" class="${k===tab?'on':''}" data-act="schtab" data-v="${k}"${k===tab?' aria-current="page"':''}>${esc(l)}${n?`<i class="bd">${n}</i>`:''}</button>`).join('')}</nav>`:'';
+  return `<div class="stack schf">${headBlock}${S.ui.schFull?'<div class="small" style="text-align:right"><button class="lnk" data-act="schfull" data-v="0">간단히 보기</button></div>':''}
+   <div class="schf-h"><h1>${esc(sch)}</h1><p class="muted">${esc(season().name)} 앵커늘봄 · 운영 대학 ${esc(orgs.join(' · ')||'호서대학교')} · ${live.length}${schIsOut()?'개 수업':'학급'}</p></div>
+   ${inTabs}
+   ${tab==='home'?schSteps(sch,live):`<h2 class="sr-only">${esc((TB.find(x=>x[0]===tab)||[])[1]||'')}</h2>`}
    ${body}
    <div class="small muted" style="text-align:center"><button class="lnk" data-act="schfull" data-v="1">예전 화면(모든 칸 펼쳐 보기)</button></div>
   </div>`; }
+/* 홈: 지금 할 일(같은 종류는 한 줄) + 학급 한눈에(입력 · 확인할 학급 먼저, PC 6개 · 휴대폰 5개 + 더 보기) */
+function schHome(sch,rs,live,T,cur,open){ const W=schIsOut()?'수업':'학급', tg={cls:W,org:'기관 정보',inq:'문의 · 요청',home:'안내'};
+  const n=T.length+(cur?1:0), bl=live.filter(r=>r.status==='blocked').length;
+  const todo=`<section class="panel tdo sh-todo" aria-labelledby="shtd-h"><h2 id="shtd-h">지금 할 일 ${n?`<span class="tdo-n">${n}</span>`:''}</h2>
+    ${cur}${T.map(([go,l,d],i)=>`<div class="tdo-r"><p><span class="ttag ${schTabOf(go)==='cls'?'crit':'warn'}">${esc(tg[schTabOf(go)]||'안내')}</span><b>${esc(l)}</b><span class="small muted">${esc(d)}</span></p><div class="tdo-b"><button class="btn sm${i===0&&!cur?' pri':''}" data-act="todogo" data-go="${esc(go)}">바로 가기</button></div></div>`).join('')}
+    ${bl?`<div class="notice bad small" style="margin:0">운영 조건을 충족하지 못한 ${W}이 ${bl}개 있습니다. ${esc(rsOrgS(live))}가 확인한 뒤 연락드립니다.</div>`:''}
+    ${!n?`<p class="small" style="margin:0">지금 하실 일은 없습니다. ${schNextMsg(rs)}</p>`:''}</section>`;
+  const need=r=>{ const [,bc]=schBadge(r); return bc==='lv-crit'||r.status==='wait'||!!r.reopen; };
+  const L=live.slice().sort((a,b)=>(need(b)-need(a))||String(a.start||'').localeCompare(String(b.start||''))), all=!!S.ui.schGlAll, cap=6, more=L.length-cap;
+  const cnt={}; L.forEach(r=>{ const [bt,bc]=schBadge(r); const k=r.status==='wait'?'입력 필요':bt; cnt[k]=cnt[k]||[0,r.status==='wait'?'lv-warn':bc]; cnt[k][0]++; });
+  const glance=`<section class="panel sh-gl" aria-labelledby="shgl-h"><div class="row between" style="align-items:center"><h2 id="shgl-h">${W} 한눈에 <span class="small muted" style="font-weight:400">${L.length}개</span></h2><button class="btn sm" data-act="schtab" data-v="cls">${W} 전체</button></div>
+    ${L.length>2?`<div class="sh-ch">${Object.entries(cnt).map(([k,[v,c]])=>`<span class="${c}">${esc(k)} <b>${v}</b></span>`).join('')}</div>`:''}
+    <div class="sh-gll${all?' all':''}${L.length>2?' two':''}">${(all?L:L.slice(0,cap)).map(r=>{ const [bt,bc]=schBadge(r), w=r.status==='wait'; return `<button type="button" class="sdgl" data-act="schgo" data-id="${r.id}"><span><b>${esc(clsTitle(r))}</b><span class="small muted">${esc(daysTxt(r.days||[]))} ${r.ts!=null?hm(r.ts):''} · ${esc(sdMd(r.start))}~${esc(sdMd(r.end))}${schFin(r)&&r.inst?' · '+esc(instName(r.inst))+' 강사':''}</span></span><span class="small ${w?'lv-warn':bc}">${esc(w?'입력 필요':bt)}</span></button>`; }).join('')}</div>
+    ${more>0?`<button class="btn sh-more" data-act="schglall">${all?'접기':`${W} ${more}개 더 보기`}</button>`:''}${more===-1&&L.length===5?'':''}</section>`;
+  return `<div class="sh-grid${L.length<=2?' side':''}">${todo}${glance}</div>`; }
+/* 처음 입력 때 학급 탭: 빠진 정보 · 운영안 · 학급 카드 · 제출 (기관 정보를 먼저 마쳐야 열림) */
+function schOpenCls(sch,rs,G){ const W=schIsOut()?'수업':'학급', props=rs.filter(r=>r.status==='proposed'), FC=fcSch(), c=contactOf(sch), wr=rs.filter(r=>(r.status==='wait'||r.reopen)), bad=wr.filter(r=>ruleRow(r)&&!outCx(r)&&outBad(r));
+  const lockMsg=G===1?'기관 정보에서 담당자 정보와 운영 조건 · 비용 안내 확인을 마치면 입력이 열립니다.':'기관 정보의 운영 조건 · 비용 안내 항목에 모두 체크하면 입력이 열립니다.';
+  return `${fillPanel(rs)}${grPanel(rs)}
+   ${G&&G<3?`<div class="notice small row between" style="align-items:center;gap:8px"><b>${lockMsg}</b><button class="btn sm pri" data-act="schtab" data-v="org">기관 정보로 가기</button></div>`:''}
+   ${stepLock(G&&G<3,'',`<div class="stack" style="gap:12px">
+   ${props.length?`<div class="notice"><b>운영안이 도착했습니다.</b> ${W}별로 프로그램, 기간, 요일·시간, 인원을 보고 수락하거나 조정을 요청해 주세요. 수락하면 운영이 확정되고 강사 배치가 시작됩니다.</div>`:''}
+   ${rs.map((r,i)=>schoolCard(r,i+1,rs.length)).join('')}
+   <div class="panel stack"><div class="row between" style="align-items:center"><div><h3>${esc(FC.texts.submitTitle||'확인 완료 제출')}</h3>${FC.texts.submitHelp?`<div class="muted small" style="margin-top:2px">${esc(FC.texts.submitHelp)}</div>`:''}</div><button class="btn pri" data-act="submit">${esc(FC.texts.submitTitle||'확인 완료 제출')}</button></div>
+    ${bad.length&&FC.texts.warn?`<div class="notice bad small">${esc(FC.texts.warn).replace('{n}',bad.length).replace('{목록}',bad.map(x=>esc(clsName(x))).join(', '))}</div>`:''}
+    ${FC.texts.agree?`<label class="row small" style="gap:6px;align-items:flex-start"><input type="checkbox" data-c="orAgree" ${c.orAgree?'checked':''}> <span>${esc(FC.texts.agree)}</span></label>`:''}</div></div>`)}
+   ${plSchPanel(sch,rs)}`; }
 /* 할 일 항목이 있는 탭 */
 const schTabOf = g => ['#inqpanel'].includes(g)?'inq':['#cpanel','#costcard','#sdorg'].includes(g)?'org':g==='#msban'?'home':'cls';
 document.addEventListener('toggle',e=>{ const d=e.target; if(d&&d.classList&&d.classList.contains('sdgrp')){ (S.ui.schGrp=S.ui.schGrp||{})[d.dataset.grp]=d.open; } if(d&&d.id==='costcard') S.ui.costOpen=d.open; },true);
@@ -75,7 +103,7 @@ const contactDone = c => addrOk(c)&&(!needArea()||areaOk(c))&&(c.consent==='yes'
 /* 처음 입력 순서 잠금: ① 담당자 정보 → ② 운영 조건 · 비용 안내 확인 → ③ 학급별 운영 정보 → ④ 제출. 앞 단계를 마쳐야 다음 단계가 열림
    0 = 잠금 없음(처음 입력이 아님), 1 = ①부터, 2 = ②부터, 3 = 모두 열림 */
 function schGate(sch,rs){ if(S.ui.role!=='school'&&!S.ui.preview) return 0; const R=rs||S.rows.filter(r=>r.school===sch); if(!R.some(r=>r.status==='wait')) return 0; const c=contactOf(sch); return !contactDone(c)?1:!costOk(c)?2:3; }
-const stepLock = (on,msg,html) => on?`<div class="notice small" style="margin:0"><b>${msg}</b></div><div class="steplock" inert aria-disabled="true">${html}</div>`:html;
+const stepLock = (on,msg,html) => on?`${msg?`<div class="notice small" style="margin:0"><b>${msg}</b></div>`:''}<div class="steplock" inert aria-disabled="true">${html}</div>`:html;
 function viewSchool(){
   const rows=liveRows(), schools=[...new Set(rows.map(r=>r.school))].sort((a,b)=>a.localeCompare(b,'ko'));
   const sch=schools.includes(S.ui.school)?S.ui.school:(schools.find(s=>rows.some(r=>r.school===s&&r.status==='proposed'))||schools[0]);
@@ -122,7 +150,7 @@ function viewSchool(){
    <div class="notice">학교 담당자가 문자로 받은 <b>확인 링크</b>로 들어왔을 때 보이는 화면입니다. 시연을 위해 학교를 고를 수 있게 했고, 실제로는 자기 학교만 보입니다.
      <div class="row" style="margin-top:8px"><select id="pickSchool" aria-label="학교 선택">${schools.map(s=>`<option ${s===sch?'selected':''} value="${esc(s)}">${esc(s)}${tagOf(s)}</option>`).join('')}</select></div></div>
 `;
-  if(!open&&!S.ui.schFull) return viewSchoolDone({sch,rs,c,cFilled,ss,orgBlock,kakaoBlock,headBlock});
+  if(!S.ui.schFull) return viewSchoolDone({sch,rs,c,cFilled,ss,orgBlock,kakaoBlock,headBlock,open});
   return `<div class="stack">${headBlock}
    <div class="row between"><div class="titled"><span class="emb" role="img" aria-label="호서대학교"></span><div><h2>${esc(sch)}</h2><div class="muted small">${esc(season().name)} 앵커늘봄 · 운영기관 ${esc([...new Set(rs.map(r=>orgFullName(orgOfRow(r))).filter(Boolean))].join(' · ')||'호서대학교')} · ${rs.length}학급 (학급마다 따로 입력해 주세요)</div></div></div>
     <div class="row">${[...new Set(rs.map(r=>r.status))].map(stPill).join('')}</div></div>
