@@ -299,39 +299,42 @@ function tLoginRead(){ const v=id=>((document.getElementById(id)||{}).value||'')
 function tGuard(){ if(S.ui.tDenied) return teacherDenied(); if(S.ui.tSignup&&tRoleA()&&!S.ui.tAuth) return asstSignupForm(); const t=S.instructors.find(x=>x.id===S.ui.tAuth); if(!t&&S.ui.tBoot) return `<div class="panel tboot" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span> 불러오는 중…</div>`; if(!t) return teacherGate(); S.ui.teacher=t.id;
   const nd=tNeed(t); if(nd.manual||nd.email||nd.fields||nd.kind||nd.years||nd.car) return teacherInfoForm(t,nd); return ''; }
 /* 사전 등록 명단에 이메일·분야가 빠진 강사: 처음 한 번 채우면 강사 명단(DB)에 바로 저장 */
+/* 강사 첫 확인 화면 (11.495): 로그인 뒤 빠진 정보가 있으면 포털 메뉴 대신 이 화면 하나. 빠진 항목만 차례대로, 오류는 그 칸 아래에 */
 function teacherInfoForm(t,nd){
-  const g=S.ui.tInfo=S.ui.tInfo||{email:'',fields:[],agree:false,kind:'',years:''};
-  const miss=[nd.email?'이메일':'',nd.fields?'분야':'',nd.kind?'강사 유형':'',nd.years?'교육 경력':'',nd.car?'차량 운용 여부':''].filter(Boolean), onlyMan=nd.manual&&!miss.length;
-  return `<div class="stack" style="max-width:640px">
-   <div class="panel stack"><span class="logo-h" role="img" aria-label="호서대학교"></span>
-    <div><h2>${onlyMan?`${esc(t.name)} 강사님, 수업 신청 전에 매뉴얼을 확인해 주세요`:`${esc(t.name)} 강사님, 정보를 조금만 더 채워 주세요`}</h2><div class="muted small" style="margin-top:4px">${onlyMan?'아래 「강사 사용 매뉴얼」을 읽고 확인 문항에 체크하면 수업 신청 화면으로 넘어갑니다.':`충남 1권역 앵커늘봄 선발 강사 명단에서 확인되었습니다. 강사 배치에 참고할 <b>${miss.join(' · ')}</b> 정보를 입력해 주세요.`}</div></div>
-    ${nd.manual?`<div class="conds manbox"><div class="conds-h"><span>강사 사용 매뉴얼 (필수 확인)</span></div><div style="padding:10px 12px" class="stack small">
-      <div class="row" style="gap:8px">${(()=>{ const L=manualLinks(); return `<a class="btn sm pri" href="${esc(L.view)}" target="_blank" rel="noopener">매뉴얼 미리보기 ${ico('ext')}</a>${L.dl?`<a class="btn sm" href="${esc(L.dl)}" target="_blank" rel="noopener" download>매뉴얼 다운로드 ${ico('down')}</a>`:''}`; })()}</div>
-      <div>수업 신청 전에 「강사 사용 매뉴얼」을 꼭 읽어 주세요. 신청 일정, 확인 문항, 배치 확정 후 취소 기준 등 중요한 안내가 담겨 있습니다. 매뉴얼을 확인하지 않아 생긴 신청 누락이나 일정 착오는 운영기관에서 따로 조정해 드리기 어려운 점 양해 부탁드립니다.</div>
-      <label class="row" style="gap:8px;align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" id="tinfo-manual" ${g.manual?'checked':''} style="margin-top:3px"><span>강사 사용 매뉴얼을 다운로드 받아 확인했습니다.</span></label></div></div>`:''}
-    ${nd.kind?`<div class="stack" style="gap:6px"><div class="small"><b>강사 유형 *</b> <span class="muted">(현재 주된 활동 기준)</span></div><div class="stack" style="gap:6px">${T_KINDS.map(k=>`<label class="row small" style="gap:8px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;align-items:flex-start;flex-wrap:nowrap"><input type="radio" name="tinfo-kind" data-tinfok="${k}" ${g.kind===k?'checked':''} style="margin-top:2px"><span><b>${k}</b><span class="muted"> · ${T_KIND_DESC[k]}</span></span></label>`).join('')}</div>
-      <div class="small muted">사회·교육 활동 경력이 있으면서 대학에 재학 중이신 분은 「전문강사」를 골라 주세요.</div></div>`:''}
-    ${nd.years?`<label class="f" style="max-width:260px">교육 관련 경력 연수 *<span class="row" style="gap:6px"><input id="tinfo-years" type="number" min="0" max="60" step="1" inputmode="numeric" value="${esc(g.years)}" style="width:100px">년</span><span class="small muted">학교·기관 수업, 방과후·돌봄 강의 등 교육 관련 경력 (없으면 0)</span></label>`:''}
-    ${nd.car?`<div class="stack" style="gap:6px"><div class="small"><b>차량 운용 가능 여부 *</b> <span class="muted">(보조강사 배치 때 이동 거리 참고)</span></div><div class="yn"><label><input type="radio" name="tinfo-car" data-tinfocar="yes" ${g.car==='yes'?'checked':''}>차량 운용 가능</label><label><input type="radio" name="tinfo-car" data-tinfocar="no" ${g.car==='no'?'checked':''}>차량 없음</label></div></div>`:''}
-    ${nd.email?`<label class="f">이메일 *<input id="tinfo-email" type="email" inputmode="email" autocomplete="email" value="${esc(g.email)}" placeholder="name@example.com"></label>`:''}
-    ${nd.fields?`<div class="stack" style="gap:6px"><div class="small"><b>맡을 수 있는 분야 *</b> <span class="muted">(여러 개 고를 수 있습니다)</span></div>
-      <div class="stack" style="gap:6px">${INST_FIELDS.map(f=>`<label class="row small" style="gap:8px"><input type="checkbox" data-tinfof="${esc(f)}" ${g.fields.includes(f)?'checked':''}><b>${esc(f)}</b></label>`).join('')}</div>
-      </div>`:''}
-    ${nd.email?`<div class="conds"><div class="conds-h"><span>개인정보 수집·이용 동의 (필수)</span></div><div style="padding:10px 12px"><dl class="kv small">
-      <dt>수집 목적</dt><dd>수업 배치 결과·일정 안내 메일 발송</dd><dt>수집 항목</dt><dd>이메일</dd><dt>보유·이용 기간</dt><dd>강사 명단 등록 기간 동안 (삭제를 요청하면 바로 파기)</dd><dt>동의 거부 권리</dt><dd>거부할 수 있으나, 이 경우 수업 신청과 배치 안내가 어렵습니다.</dd></dl>
-      <label class="row small" style="margin-top:8px"><input type="checkbox" id="tinfo-agree" ${g.agree?'checked':''}> 동의합니다</label></div></div>`:''}
-    <div class="row"><button class="btn pri" data-act="tinfo-save">${onlyMan?'확인하고 수업 신청하기':'저장하고 수업 신청하기'}</button><button class="btn" data-act="tlogout">다른 강사로 확인</button></div>
-   </div></div>`;
+  const g=S.ui.tInfo=S.ui.tInfo||{email:'',fields:[],agree:false,kind:'',years:''}, E=S.ui.tInfoErr||{}, busy=!!S.ui.tInfoBusy;
+  const info=['kind','years','fields','email','car'].filter(k=>nd[k]), left=info.filter(k=>k==='kind'?!T_KINDS.includes(g.kind):k==='years'?!/^\d{1,2}$/.test(String(g.years)):k==='fields'?!(g.fields||[]).length:k==='email'?!(emailOk(g.email)&&g.agree):!(g.car==='yes'||g.car==='no')).length;
+  const err=k=>E.k===k?`<p class="tg-err" id="tge-${k}" role="alert">${esc(E.m)}</p>`:'', db=k=>E.k===k?` aria-describedby="tge-${k}" aria-invalid="true"`:'';
+  const steps=[nd.manual?['매뉴얼 확인',!!g.manual]:null,info.length?[`강사 정보${left?` · ${left}개 남음`:''}`,!left]:null,['시작',false]].filter(Boolean), cur=steps.findIndex(x=>!x[1]);
+  return `<section class="tg" aria-labelledby="tg-h">
+   <ol class="tg-st" aria-label="처음 한 번 확인 진행">${steps.map(([l,d],i)=>`<li class="${d?'dn':i===cur?'on':''}"${i===cur?' aria-current="step"':''}>${d?'<span class="sr-only">완료, </span>':''}${esc(l)}</li>`).join('')}</ol>
+   <div><h1 id="tg-h">${esc(t.name)} 강사님, 시작 전에 한 번만 확인해 주세요</h1><p class="tg-sub">선발 강사 명단에서 확인되었습니다. 아래 내용을 마치면 강사 포털 홈으로 이동하고, 다음부터는 이 화면이 나오지 않습니다.</p></div>
+   ${nd.manual?`<div class="tg-sec${E.k==='manual'?' bad':''}"><h2>강사 사용 매뉴얼 <i>필수</i></h2>
+     <div class="tg-row">${(()=>{ const L=manualLinks(); return `<a class="btn pri" href="${esc(L.view)}" target="_blank" rel="noopener">매뉴얼 보기 ${ico('ext')}</a>${L.dl?`<a class="btn" href="${esc(L.dl)}" target="_blank" rel="noopener" download>다운로드 ${ico('down')}</a>`:''}`; })()}</div>
+     <p class="tg-sub">신청 일정, 확인 문항, 배치 확정 후 취소 기준이 담겨 있습니다. 매뉴얼을 확인하지 않아 생긴 신청 누락이나 일정 착오는 운영기관에서 따로 조정해 드리기 어렵습니다.</p>
+     <label class="tg-ck"><input type="checkbox" id="tinfo-manual" ${g.manual?'checked':''}${db('manual')}><span>강사 사용 매뉴얼을 확인했습니다.</span></label>${err('manual')}</div>`:''}
+   ${info.length?`<div class="tg-sec${['kind','years','fields','email','agree','car'].includes(E.k)?' bad':''}"><h2>강사 정보 <i>필수</i></h2>
+    ${nd.kind?`<fieldset class="tg-f"${db('kind')}><legend>강사 유형 <span>(현재 주된 활동 기준)</span></legend><div class="tg-rad">${T_KINDS.map(k=>`<label><input type="radio" name="tinfo-kind" data-tinfok="${k}" ${g.kind===k?'checked':''}><span><b>${k}</b><small>${T_KIND_DESC[k]}</small></span></label>`).join('')}</div>
+      <p class="tg-sub">사회 · 교육 활동 경력이 있으면서 대학에 재학 중이신 분은 「전문강사」를 골라 주세요.</p>${err('kind')}</fieldset>`:''}
+    ${nd.years?`<label class="tg-f"><span class="tg-l">교육 관련 경력 연수</span><span class="tg-yr"><input id="tinfo-years" type="number" min="0" max="60" step="1" inputmode="numeric" value="${esc(g.years)}" placeholder="예: 3…"${E.k==='years'?' class="fneed"':''}${db('years')}> 년</span><span class="tg-sub">학교 · 기관 수업, 방과후 · 돌봄 강의 등 (없으면 0)</span>${err('years')}</label>`:''}
+    ${nd.fields?`<fieldset class="tg-f"${db('fields')}><legend>맡을 수 있는 분야 <span>(여러 개 고를 수 있습니다)</span></legend><div class="tg-chips">${INST_FIELDS.map(f=>`<label class="tg-chip"><input type="checkbox" data-tinfof="${esc(f)}" ${(g.fields||[]).includes(f)?'checked':''}><span>${esc(f)}</span></label>`).join('')}</div>${err('fields')}</fieldset>`:''}
+    ${nd.car?`<fieldset class="tg-f"${db('car')}><legend>차량 운용 가능 여부 <span>(보조강사 배치 때 이동 거리 참고)</span></legend><div class="tg-rad two"><label><input type="radio" name="tinfo-car" data-tinfocar="yes" ${g.car==='yes'?'checked':''}><span><b>차량 운용 가능</b></span></label><label><input type="radio" name="tinfo-car" data-tinfocar="no" ${g.car==='no'?'checked':''}><span><b>차량 없음</b></span></label></div>${err('car')}</fieldset>`:''}
+    ${nd.email?`<label class="tg-f"><span class="tg-l">이메일</span><input id="tinfo-email" type="email" inputmode="email" autocomplete="email" spellcheck="false" value="${esc(g.email)}" placeholder="name@example.com…"${E.k==='email'?' class="fneed"':''}${db('email')}>${err('email')}</label>
+     <div class="tg-ck tg-agree"><label><input type="checkbox" id="tinfo-agree" ${g.agree?'checked':''}${db('agree')}><span>개인정보(이메일) 수집 · 이용에 동의합니다</span></label>
+      <details><summary>자세히</summary><dl class="kv small"><dt>수집 목적</dt><dd>수업 배치 결과 · 일정 안내 메일 발송</dd><dt>수집 항목</dt><dd>이메일</dd><dt>보유 · 이용 기간</dt><dd>강사 명단 등록 기간 동안 (삭제를 요청하면 바로 파기)</dd><dt>동의 거부 권리</dt><dd>거부할 수 있으나, 이 경우 수업 신청과 배치 안내가 어렵습니다.</dd></dl></details></div>${err('agree')}`:''}
+   </div>`:''}
+   <div class="tg-ft"><button class="btn pri" data-act="tinfo-save"${busy?' aria-busy="true"':''}>${busy?'저장 중…':'저장하고 시작하기'}</button><button class="btn" data-act="tlogout">다른 강사로 확인</button></div>
+  </section>`;
 }
 function tInfoRead(){ const t=S.instructors.find(x=>x.id===S.ui.tAuth), nd=tNeed(t), g=S.ui.tInfo=S.ui.tInfo||{email:'',fields:[],agree:false,kind:'',years:''};
   const kk=document.querySelector('[data-tinfok]:checked'), yy=document.getElementById('tinfo-years'); if(kk) g.kind=kk.dataset.tinfok; if(yy) g.years=yy.value.trim();
   const em=document.getElementById('tinfo-email'), ag=document.getElementById('tinfo-agree');
   if(em) g.email=em.value.trim(); if(ag) g.agree=ag.checked; const mm=document.getElementById('tinfo-manual'); if(mm) g.manual=mm.checked; const cc=document.querySelector('[data-tinfocar]:checked'); if(cc) g.car=cc.dataset.tinfocar;
-  if(nd.manual&&!g.manual) return {err:'강사 사용 매뉴얼 확인 문항에 체크해 주세요'}; g.fields=[...document.querySelectorAll('[data-tinfof]:checked')].map(x=>x.dataset.tinfof);
-  if(nd.email&&!emailOk(g.email)) return {err:'이메일 주소를 확인해 주세요'};
-  if(nd.email&&!g.agree) return {err:'개인정보 수집·이용에 동의해 주세요'};
-  if(nd.fields&&!g.fields.length) return {err:'맡을 수 있는 분야를 하나 이상 골라 주세요'};
-  if(nd.kind&&!T_KINDS.includes(g.kind)) return {err:'강사 유형을 골라 주세요'};
-  if(nd.years&&!(/^\d{1,2}$/.test(g.years))) return {err:'교육 관련 경력 연수를 숫자로 입력해 주세요 (없으면 0)'};
-  if(nd.car&&g.car!=='yes'&&g.car!=='no') return {err:'차량 운용 가능 여부를 골라 주세요'};
+  const no=(k,m)=>{ S.ui.tInfoErr={k,m}; return {err:m,k}; }; S.ui.tInfoErr=null;
+  if(nd.manual&&!g.manual) return no('manual','강사 사용 매뉴얼 확인 문항에 체크해 주세요'); g.fields=[...document.querySelectorAll('[data-tinfof]:checked')].map(x=>x.dataset.tinfof);
+  if(nd.kind&&!T_KINDS.includes(g.kind)) return no('kind','강사 유형을 골라 주세요');
+  if(nd.years&&!(/^\d{1,2}$/.test(g.years))) return no('years','교육 관련 경력 연수를 숫자로 입력해 주세요 (없으면 0)');
+  if(nd.fields&&!g.fields.length) return no('fields','맡을 수 있는 분야를 하나 이상 골라 주세요');
+  if(nd.car&&g.car!=='yes'&&g.car!=='no') return no('car','차량 운용 가능 여부를 골라 주세요');
+  if(nd.email&&!emailOk(g.email)) return no('email','이메일 주소를 확인해 주세요 (예: name@example.com)');
+  if(nd.email&&!g.agree) return no('agree','개인정보 수집 · 이용에 동의해 주세요');
   return {t,nd,info:{manual:nd.manual?g.manual===true:false,email:nd.email?g.email:'',fields:nd.fields?g.fields:[],kind:nd.kind?g.kind:'',years:nd.years?+g.years:'',car:nd.car?g.car:''}}; }

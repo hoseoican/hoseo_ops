@@ -33,7 +33,9 @@ function render(){ RENDER_EPOCH++; if(S&&S.ui&&S.ui.role==='admin'&&typeof mwLoa
   { const rj=document.getElementById('role-join'); if(rj) rj.classList.toggle('on',S.ui.role==='join'); }
   { const ru=document.getElementById('role-univ'); if(ru) ru.classList.toggle('on',S.ui.role==='univ'); }
   /* 강사 페이지: 로그인 전에는 메뉴를 숨기고 로그인이 화면의 중심 */
-  if(S.ui.role==='teacher'&&(!S.ui.tAuth||tNavOn())) document.getElementById('tabs').innerHTML='';   /* 11.471 로그인한 강사는 왼쪽 메뉴 · 아래 탭 */
+  if(S.ui.role==='teacher') document.getElementById('tabs').innerHTML='';   /* 11.471 로그인한 강사는 왼쪽 메뉴 · 아래 탭, 11.495 첫 확인 화면 · 로그인 화면은 메뉴 줄 없이 */
+  { const nb=document.querySelector('header.top .navbar'); if(nb) nb.hidden=S.ui.role==='teacher'; }
+  { const g=S.ui.role==='teacher'&&!!S.ui.tAuth&&!tNavOn(); document.body.classList.toggle('tguard',g); if(g&&!document.querySelector('.tbrand')){ const lg=document.querySelector('header.top .logo-h'); if(lg) lg.insertAdjacentHTML('afterend','<b class="tbrand">강사 포털</b>'); } }
   tTopPaint(); admTopPaint(cur); a11yFix();
   const V={inq:viewInq,univ:viewUniv,join:viewJoin,joinadm:viewJoinAdmin,board:viewBoard,match:viewMatch,iv:viewIv,setup:viewSetup,export:viewExport,stats:viewStats,dev:viewDev,kit:viewKit,cons:viewCons,docs:()=>'',school:viewSchool,thome:viewTHome,teacher:viewTApply,tmine:viewTMine,tinfo:viewTInfo,tiv:viewTeacherIv,tnotice:viewTNotice};
   if(S.ui.role==='teacher') tBizApply();
@@ -125,7 +127,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.494';
+const LIB_VER = '11.495';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();

@@ -3051,6 +3051,42 @@ select.fneed,input.fneed{border-color:var(--crit,#b3261e)!important;background:#
 @media (max-width:860px){.iq-meta{padding:10px 14px 0}.iq-msgs{padding:12px 14px}.iq-rep{padding:10px 14px;bottom:calc(64px + env(safe-area-inset-bottom,0px))}.iq-m{max-width:88%}
  .iq-dt{grid-template-columns:1fr 1fr}.iq-dt .iq-dd{grid-column:1/-1}.iq-act .btn.pri{flex:1;justify-content:center}}
 @media (prefers-reduced-motion:reduce){.iq-chip{transition:none}.iq-chip:active{transform:none}}
+/* 강사 첫 확인 화면 (11.495) */
+.tg>*,.tg-sec>*{min-width:0;max-width:100%}
+.tg{white-space:normal;box-sizing:border-box;width:100%;max-width:640px;margin:12px auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.tg h1{font-size:21px;margin:0;line-height:1.35;overflow-wrap:anywhere}
+.tg-sub{color:var(--muted);margin:4px 0 0;font-size:13px;line-height:1.55}
+.tg-st{list-style:none;margin:0;padding:0;display:flex;gap:8px;width:100%;text-align:left}
+.tg-st li{flex:1;font-size:12.5px;font-weight:700;color:var(--muted);border-top:3px solid var(--line);padding-top:6px}
+.tg-st li.on{color:var(--accent);border-color:var(--accent)}.tg-st li.dn{color:#1f6b3a;border-color:#1f6b3a}
+.tg-sec{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px}.tg-sec.bad{border-color:#e7b4b4}
+.tg-sec h2{font-size:15px;margin:0;display:flex;gap:8px;align-items:center}.tg-sec h2 i{font-style:normal;font-size:12px;color:var(--crit,#b3261e)}
+.tg-row{display:flex;gap:8px;flex-wrap:wrap}
+.tg-ck{display:flex;flex-direction:column;gap:6px;background:var(--sunk);border-radius:10px;padding:10px 12px}
+.tg-ck>label,label.tg-ck{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:14px}
+label.tg-ck{flex-direction:row}
+.tg input[type=checkbox],.tg input[type=radio]{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--accent)}
+.tg .kv{grid-template-columns:auto minmax(0,1fr)}.tg .kv dd{white-space:normal;overflow-wrap:anywhere;min-width:0}.tg-ck,.tg-agree details{min-width:0;max-width:100%}.tg-ck label>span{word-break:keep-all}
+.tg-agree details summary{cursor:pointer;font-size:12.5px;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.tg-f{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;min-width:0}
+.tg-f legend,.tg-l{font-size:13px;font-weight:700;padding:0;margin-bottom:6px}.tg-f legend span{font-weight:400;color:var(--muted)}
+.tg-rad{display:flex;flex-direction:column;gap:6px}.tg-rad.two{display:grid;grid-template-columns:1fr 1fr}
+.tg-rad label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;transition:transform .12s cubic-bezier(.23,1,.32,1),background-color .15s ease}
+.tg-rad label:has(input:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
+.tg-rad label>span,.tg-ck label>span{min-width:0;flex:1;overflow-wrap:anywhere}
+.tg-rad small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.tg-rad label:active,.tg-chip:active{transform:scale(.98)}
+.tg-rad label:focus-within,.tg-chip:focus-within,.tg-ck label:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+.tg-yr{display:flex;align-items:center;gap:6px}.tg-yr input{width:110px}
+.tg-chips{display:flex;flex-wrap:wrap;gap:6px}
+.tg-chip{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13.5px;cursor:pointer;min-height:40px;transition:transform .12s cubic-bezier(.23,1,.32,1),background-color .15s ease}
+.tg-chip:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--surface));color:var(--accent);font-weight:700}
+.tg-chip input{width:18px!important;height:18px!important}
+.tg-err{color:var(--crit,#b3261e);font-size:12.5px;font-weight:700;margin:0}
+.tg-ft{display:flex;gap:8px;align-items:stretch}.tg-ft .btn.pri{flex:1;justify-content:center;min-height:48px;font-size:15px}.tg-ft .btn.pri[aria-busy="true"]{cursor:progress;opacity:.85}
+body.tguard header.top .brand,body.tguard header.top .hsep{display:none!important}body.tguard .tbrand{display:block;font-size:16px;margin-left:8px;color:var(--fg)}
+@media (max-width:640px){.tg{padding:16px;margin:4px auto}.tg h1{font-size:19px}.tg-ft{flex-direction:column}.tg-ft .btn{justify-content:center}}
+@media (prefers-reduced-motion:reduce){.tg-rad label,.tg-chip{transition:none}.tg-rad label:active,.tg-chip:active{transform:none}}
 </style>
 
 <style>
@@ -4449,7 +4485,9 @@ function render(){ RENDER_EPOCH++; if(S&&S.ui&&S.ui.role==='admin'&&typeof mwLoa
   { const rj=document.getElementById('role-join'); if(rj) rj.classList.toggle('on',S.ui.role==='join'); }
   { const ru=document.getElementById('role-univ'); if(ru) ru.classList.toggle('on',S.ui.role==='univ'); }
   /* 강사 페이지: 로그인 전에는 메뉴를 숨기고 로그인이 화면의 중심 */
-  if(S.ui.role==='teacher'&&(!S.ui.tAuth||tNavOn())) document.getElementById('tabs').innerHTML='';   /* 11.471 로그인한 강사는 왼쪽 메뉴 · 아래 탭 */
+  if(S.ui.role==='teacher') document.getElementById('tabs').innerHTML='';   /* 11.471 로그인한 강사는 왼쪽 메뉴 · 아래 탭, 11.495 첫 확인 화면 · 로그인 화면은 메뉴 줄 없이 */
+  { const nb=document.querySelector('header.top .navbar'); if(nb) nb.hidden=S.ui.role==='teacher'; }
+  { const g=S.ui.role==='teacher'&&!!S.ui.tAuth&&!tNavOn(); document.body.classList.toggle('tguard',g); if(g&&!document.querySelector('.tbrand')){ const lg=document.querySelector('header.top .logo-h'); if(lg) lg.insertAdjacentHTML('afterend','<b class="tbrand">강사 포털</b>'); } }
   tTopPaint(); admTopPaint(cur); a11yFix();
   const V={inq:viewInq,univ:viewUniv,join:viewJoin,joinadm:viewJoinAdmin,board:viewBoard,match:viewMatch,iv:viewIv,setup:viewSetup,export:viewExport,stats:viewStats,dev:viewDev,kit:viewKit,cons:viewCons,docs:()=>'',school:viewSchool,thome:viewTHome,teacher:viewTApply,tmine:viewTMine,tinfo:viewTInfo,tiv:viewTeacherIv,tnotice:viewTNotice};
   if(S.ui.role==='teacher') tBizApply();
@@ -4541,7 +4579,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.494';
+const LIB_VER = '11.495';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -7457,41 +7495,44 @@ function tLoginRead(){ const v=id=>((document.getElementById(id)||{}).value||'')
 function tGuard(){ if(S.ui.tDenied) return teacherDenied(); if(S.ui.tSignup&&tRoleA()&&!S.ui.tAuth) return asstSignupForm(); const t=S.instructors.find(x=>x.id===S.ui.tAuth); if(!t&&S.ui.tBoot) return `<div class="panel tboot" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span> 불러오는 중…</div>`; if(!t) return teacherGate(); S.ui.teacher=t.id;
   const nd=tNeed(t); if(nd.manual||nd.email||nd.fields||nd.kind||nd.years||nd.car) return teacherInfoForm(t,nd); return ''; }
 /* 사전 등록 명단에 이메일·분야가 빠진 강사: 처음 한 번 채우면 강사 명단(DB)에 바로 저장 */
+/* 강사 첫 확인 화면 (11.495): 로그인 뒤 빠진 정보가 있으면 포털 메뉴 대신 이 화면 하나. 빠진 항목만 차례대로, 오류는 그 칸 아래에 */
 function teacherInfoForm(t,nd){
-  const g=S.ui.tInfo=S.ui.tInfo||{email:'',fields:[],agree:false,kind:'',years:''};
-  const miss=[nd.email?'이메일':'',nd.fields?'분야':'',nd.kind?'강사 유형':'',nd.years?'교육 경력':'',nd.car?'차량 운용 여부':''].filter(Boolean), onlyMan=nd.manual&&!miss.length;
-  return `<div class="stack" style="max-width:640px">
-   <div class="panel stack"><span class="logo-h" role="img" aria-label="호서대학교"></span>
-    <div><h2>${onlyMan?`${esc(t.name)} 강사님, 수업 신청 전에 매뉴얼을 확인해 주세요`:`${esc(t.name)} 강사님, 정보를 조금만 더 채워 주세요`}</h2><div class="muted small" style="margin-top:4px">${onlyMan?'아래 「강사 사용 매뉴얼」을 읽고 확인 문항에 체크하면 수업 신청 화면으로 넘어갑니다.':`충남 1권역 앵커늘봄 선발 강사 명단에서 확인되었습니다. 강사 배치에 참고할 <b>${miss.join(' · ')}</b> 정보를 입력해 주세요.`}</div></div>
-    ${nd.manual?`<div class="conds manbox"><div class="conds-h"><span>강사 사용 매뉴얼 (필수 확인)</span></div><div style="padding:10px 12px" class="stack small">
-      <div class="row" style="gap:8px">${(()=>{ const L=manualLinks(); return `<a class="btn sm pri" href="${esc(L.view)}" target="_blank" rel="noopener">매뉴얼 미리보기 ${ico('ext')}</a>${L.dl?`<a class="btn sm" href="${esc(L.dl)}" target="_blank" rel="noopener" download>매뉴얼 다운로드 ${ico('down')}</a>`:''}`; })()}</div>
-      <div>수업 신청 전에 「강사 사용 매뉴얼」을 꼭 읽어 주세요. 신청 일정, 확인 문항, 배치 확정 후 취소 기준 등 중요한 안내가 담겨 있습니다. 매뉴얼을 확인하지 않아 생긴 신청 누락이나 일정 착오는 운영기관에서 따로 조정해 드리기 어려운 점 양해 부탁드립니다.</div>
-      <label class="row" style="gap:8px;align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" id="tinfo-manual" ${g.manual?'checked':''} style="margin-top:3px"><span>강사 사용 매뉴얼을 다운로드 받아 확인했습니다.</span></label></div></div>`:''}
-    ${nd.kind?`<div class="stack" style="gap:6px"><div class="small"><b>강사 유형 *</b> <span class="muted">(현재 주된 활동 기준)</span></div><div class="stack" style="gap:6px">${T_KINDS.map(k=>`<label class="row small" style="gap:8px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;align-items:flex-start;flex-wrap:nowrap"><input type="radio" name="tinfo-kind" data-tinfok="${k}" ${g.kind===k?'checked':''} style="margin-top:2px"><span><b>${k}</b><span class="muted"> · ${T_KIND_DESC[k]}</span></span></label>`).join('')}</div>
-      <div class="small muted">사회·교육 활동 경력이 있으면서 대학에 재학 중이신 분은 「전문강사」를 골라 주세요.</div></div>`:''}
-    ${nd.years?`<label class="f" style="max-width:260px">교육 관련 경력 연수 *<span class="row" style="gap:6px"><input id="tinfo-years" type="number" min="0" max="60" step="1" inputmode="numeric" value="${esc(g.years)}" style="width:100px">년</span><span class="small muted">학교·기관 수업, 방과후·돌봄 강의 등 교육 관련 경력 (없으면 0)</span></label>`:''}
-    ${nd.car?`<div class="stack" style="gap:6px"><div class="small"><b>차량 운용 가능 여부 *</b> <span class="muted">(보조강사 배치 때 이동 거리 참고)</span></div><div class="yn"><label><input type="radio" name="tinfo-car" data-tinfocar="yes" ${g.car==='yes'?'checked':''}>차량 운용 가능</label><label><input type="radio" name="tinfo-car" data-tinfocar="no" ${g.car==='no'?'checked':''}>차량 없음</label></div></div>`:''}
-    ${nd.email?`<label class="f">이메일 *<input id="tinfo-email" type="email" inputmode="email" autocomplete="email" value="${esc(g.email)}" placeholder="name@example.com"></label>`:''}
-    ${nd.fields?`<div class="stack" style="gap:6px"><div class="small"><b>맡을 수 있는 분야 *</b> <span class="muted">(여러 개 고를 수 있습니다)</span></div>
-      <div class="stack" style="gap:6px">${INST_FIELDS.map(f=>`<label class="row small" style="gap:8px"><input type="checkbox" data-tinfof="${esc(f)}" ${g.fields.includes(f)?'checked':''}><b>${esc(f)}</b></label>`).join('')}</div>
-      </div>`:''}
-    ${nd.email?`<div class="conds"><div class="conds-h"><span>개인정보 수집·이용 동의 (필수)</span></div><div style="padding:10px 12px"><dl class="kv small">
-      <dt>수집 목적</dt><dd>수업 배치 결과·일정 안내 메일 발송</dd><dt>수집 항목</dt><dd>이메일</dd><dt>보유·이용 기간</dt><dd>강사 명단 등록 기간 동안 (삭제를 요청하면 바로 파기)</dd><dt>동의 거부 권리</dt><dd>거부할 수 있으나, 이 경우 수업 신청과 배치 안내가 어렵습니다.</dd></dl>
-      <label class="row small" style="margin-top:8px"><input type="checkbox" id="tinfo-agree" ${g.agree?'checked':''}> 동의합니다</label></div></div>`:''}
-    <div class="row"><button class="btn pri" data-act="tinfo-save">${onlyMan?'확인하고 수업 신청하기':'저장하고 수업 신청하기'}</button><button class="btn" data-act="tlogout">다른 강사로 확인</button></div>
-   </div></div>`;
+  const g=S.ui.tInfo=S.ui.tInfo||{email:'',fields:[],agree:false,kind:'',years:''}, E=S.ui.tInfoErr||{}, busy=!!S.ui.tInfoBusy;
+  const info=['kind','years','fields','email','car'].filter(k=>nd[k]), left=info.filter(k=>k==='kind'?!T_KINDS.includes(g.kind):k==='years'?!/^\d{1,2}$/.test(String(g.years)):k==='fields'?!(g.fields||[]).length:k==='email'?!(emailOk(g.email)&&g.agree):!(g.car==='yes'||g.car==='no')).length;
+  const err=k=>E.k===k?`<p class="tg-err" id="tge-${k}" role="alert">${esc(E.m)}</p>`:'', db=k=>E.k===k?` aria-describedby="tge-${k}" aria-invalid="true"`:'';
+  const steps=[nd.manual?['매뉴얼 확인',!!g.manual]:null,info.length?[`강사 정보${left?` · ${left}개 남음`:''}`,!left]:null,['시작',false]].filter(Boolean), cur=steps.findIndex(x=>!x[1]);
+  return `<section class="tg" aria-labelledby="tg-h">
+   <ol class="tg-st" aria-label="처음 한 번 확인 진행">${steps.map(([l,d],i)=>`<li class="${d?'dn':i===cur?'on':''}"${i===cur?' aria-current="step"':''}>${d?'<span class="sr-only">완료, </span>':''}${esc(l)}</li>`).join('')}</ol>
+   <div><h1 id="tg-h">${esc(t.name)} 강사님, 시작 전에 한 번만 확인해 주세요</h1><p class="tg-sub">선발 강사 명단에서 확인되었습니다. 아래 내용을 마치면 강사 포털 홈으로 이동하고, 다음부터는 이 화면이 나오지 않습니다.</p></div>
+   ${nd.manual?`<div class="tg-sec${E.k==='manual'?' bad':''}"><h2>강사 사용 매뉴얼 <i>필수</i></h2>
+     <div class="tg-row">${(()=>{ const L=manualLinks(); return `<a class="btn pri" href="${esc(L.view)}" target="_blank" rel="noopener">매뉴얼 보기 ${ico('ext')}</a>${L.dl?`<a class="btn" href="${esc(L.dl)}" target="_blank" rel="noopener" download>다운로드 ${ico('down')}</a>`:''}`; })()}</div>
+     <p class="tg-sub">신청 일정, 확인 문항, 배치 확정 후 취소 기준이 담겨 있습니다. 매뉴얼을 확인하지 않아 생긴 신청 누락이나 일정 착오는 운영기관에서 따로 조정해 드리기 어렵습니다.</p>
+     <label class="tg-ck"><input type="checkbox" id="tinfo-manual" ${g.manual?'checked':''}${db('manual')}><span>강사 사용 매뉴얼을 확인했습니다.</span></label>${err('manual')}</div>`:''}
+   ${info.length?`<div class="tg-sec${['kind','years','fields','email','agree','car'].includes(E.k)?' bad':''}"><h2>강사 정보 <i>필수</i></h2>
+    ${nd.kind?`<fieldset class="tg-f"${db('kind')}><legend>강사 유형 <span>(현재 주된 활동 기준)</span></legend><div class="tg-rad">${T_KINDS.map(k=>`<label><input type="radio" name="tinfo-kind" data-tinfok="${k}" ${g.kind===k?'checked':''}><span><b>${k}</b><small>${T_KIND_DESC[k]}</small></span></label>`).join('')}</div>
+      <p class="tg-sub">사회 · 교육 활동 경력이 있으면서 대학에 재학 중이신 분은 「전문강사」를 골라 주세요.</p>${err('kind')}</fieldset>`:''}
+    ${nd.years?`<label class="tg-f"><span class="tg-l">교육 관련 경력 연수</span><span class="tg-yr"><input id="tinfo-years" type="number" min="0" max="60" step="1" inputmode="numeric" value="${esc(g.years)}" placeholder="예: 3…"${E.k==='years'?' class="fneed"':''}${db('years')}> 년</span><span class="tg-sub">학교 · 기관 수업, 방과후 · 돌봄 강의 등 (없으면 0)</span>${err('years')}</label>`:''}
+    ${nd.fields?`<fieldset class="tg-f"${db('fields')}><legend>맡을 수 있는 분야 <span>(여러 개 고를 수 있습니다)</span></legend><div class="tg-chips">${INST_FIELDS.map(f=>`<label class="tg-chip"><input type="checkbox" data-tinfof="${esc(f)}" ${(g.fields||[]).includes(f)?'checked':''}><span>${esc(f)}</span></label>`).join('')}</div>${err('fields')}</fieldset>`:''}
+    ${nd.car?`<fieldset class="tg-f"${db('car')}><legend>차량 운용 가능 여부 <span>(보조강사 배치 때 이동 거리 참고)</span></legend><div class="tg-rad two"><label><input type="radio" name="tinfo-car" data-tinfocar="yes" ${g.car==='yes'?'checked':''}><span><b>차량 운용 가능</b></span></label><label><input type="radio" name="tinfo-car" data-tinfocar="no" ${g.car==='no'?'checked':''}><span><b>차량 없음</b></span></label></div>${err('car')}</fieldset>`:''}
+    ${nd.email?`<label class="tg-f"><span class="tg-l">이메일</span><input id="tinfo-email" type="email" inputmode="email" autocomplete="email" spellcheck="false" value="${esc(g.email)}" placeholder="name@example.com…"${E.k==='email'?' class="fneed"':''}${db('email')}>${err('email')}</label>
+     <div class="tg-ck tg-agree"><label><input type="checkbox" id="tinfo-agree" ${g.agree?'checked':''}${db('agree')}><span>개인정보(이메일) 수집 · 이용에 동의합니다</span></label>
+      <details><summary>자세히</summary><dl class="kv small"><dt>수집 목적</dt><dd>수업 배치 결과 · 일정 안내 메일 발송</dd><dt>수집 항목</dt><dd>이메일</dd><dt>보유 · 이용 기간</dt><dd>강사 명단 등록 기간 동안 (삭제를 요청하면 바로 파기)</dd><dt>동의 거부 권리</dt><dd>거부할 수 있으나, 이 경우 수업 신청과 배치 안내가 어렵습니다.</dd></dl></details></div>${err('agree')}`:''}
+   </div>`:''}
+   <div class="tg-ft"><button class="btn pri" data-act="tinfo-save"${busy?' aria-busy="true"':''}>${busy?'저장 중…':'저장하고 시작하기'}</button><button class="btn" data-act="tlogout">다른 강사로 확인</button></div>
+  </section>`;
 }
 function tInfoRead(){ const t=S.instructors.find(x=>x.id===S.ui.tAuth), nd=tNeed(t), g=S.ui.tInfo=S.ui.tInfo||{email:'',fields:[],agree:false,kind:'',years:''};
   const kk=document.querySelector('[data-tinfok]:checked'), yy=document.getElementById('tinfo-years'); if(kk) g.kind=kk.dataset.tinfok; if(yy) g.years=yy.value.trim();
   const em=document.getElementById('tinfo-email'), ag=document.getElementById('tinfo-agree');
   if(em) g.email=em.value.trim(); if(ag) g.agree=ag.checked; const mm=document.getElementById('tinfo-manual'); if(mm) g.manual=mm.checked; const cc=document.querySelector('[data-tinfocar]:checked'); if(cc) g.car=cc.dataset.tinfocar;
-  if(nd.manual&&!g.manual) return {err:'강사 사용 매뉴얼 확인 문항에 체크해 주세요'}; g.fields=[...document.querySelectorAll('[data-tinfof]:checked')].map(x=>x.dataset.tinfof);
-  if(nd.email&&!emailOk(g.email)) return {err:'이메일 주소를 확인해 주세요'};
-  if(nd.email&&!g.agree) return {err:'개인정보 수집·이용에 동의해 주세요'};
-  if(nd.fields&&!g.fields.length) return {err:'맡을 수 있는 분야를 하나 이상 골라 주세요'};
-  if(nd.kind&&!T_KINDS.includes(g.kind)) return {err:'강사 유형을 골라 주세요'};
-  if(nd.years&&!(/^\d{1,2}$/.test(g.years))) return {err:'교육 관련 경력 연수를 숫자로 입력해 주세요 (없으면 0)'};
-  if(nd.car&&g.car!=='yes'&&g.car!=='no') return {err:'차량 운용 가능 여부를 골라 주세요'};
+  const no=(k,m)=>{ S.ui.tInfoErr={k,m}; return {err:m,k}; }; S.ui.tInfoErr=null;
+  if(nd.manual&&!g.manual) return no('manual','강사 사용 매뉴얼 확인 문항에 체크해 주세요'); g.fields=[...document.querySelectorAll('[data-tinfof]:checked')].map(x=>x.dataset.tinfof);
+  if(nd.kind&&!T_KINDS.includes(g.kind)) return no('kind','강사 유형을 골라 주세요');
+  if(nd.years&&!(/^\d{1,2}$/.test(g.years))) return no('years','교육 관련 경력 연수를 숫자로 입력해 주세요 (없으면 0)');
+  if(nd.fields&&!g.fields.length) return no('fields','맡을 수 있는 분야를 하나 이상 골라 주세요');
+  if(nd.car&&g.car!=='yes'&&g.car!=='no') return no('car','차량 운용 가능 여부를 골라 주세요');
+  if(nd.email&&!emailOk(g.email)) return no('email','이메일 주소를 확인해 주세요 (예: name@example.com)');
+  if(nd.email&&!g.agree) return no('agree','개인정보 수집 · 이용에 동의해 주세요');
   return {t,nd,info:{manual:nd.manual?g.manual===true:false,email:nd.email?g.email:'',fields:nd.fields?g.fields:[],kind:nd.kind?g.kind:'',years:nd.years?+g.years:'',car:nd.car?g.car:''}}; }
 /* ===== 외부 연수 이수증 =====
    기준정보 「강사 평가 · 연수」에서 인정 연수 유형(이름 · 과정 · 차시 상한 · 안내)을 정해 두면,
@@ -16220,10 +16261,12 @@ document.addEventListener('click',async e=>{
     case 'cmpclear': S.ui.cmpSel={}; break;
     case 'cmpapps': { S.ui.cmpSel={}; r.apps.forEach(a=>S.ui.cmpSel[a.tid]=true); if(r.inst) S.ui.cmpSel[r.inst]=true; break; }
     case 'isortk': { const k=el.dataset.v; if((S.ui.isort||'name')===k) S.ui.idir=S.ui.idir==='desc'?'asc':'desc'; else { S.ui.isort=k; S.ui.idir='asc'; } break; }
-    case 'tinfo-save': { const x=tInfoRead(); if(x.err){ toast(x.err); render(); return; }
-      if(x.nd.manual){ x.t.manualAt=now(); x.t.manualRev=(S.ops||{}).manualRev||''; } if(x.nd.kind) x.t.kind=x.info.kind; if(x.nd.years) x.t.years=x.info.years; if(x.nd.car) x.t.car=x.info.car;
-      if(x.nd.email) x.t.email=x.info.email; if(x.nd.fields){ x.t.fields=x.info.fields.slice(); x.t.progs=[...new Set(x.info.fields.flatMap(f=>progsOfField(f).map(p=>p.key)))]; x.t.fieldsSelf=true; x.t.fieldsReviewed=false; }
-      x.t.infoAt=now(); S.ui.tInfo=null; toast('강사 명단에 저장했습니다'); break; }
+    case 'tinfo-save': { const x=tInfoRead(); if(x.err){ render(); const f=document.querySelector('.tg [aria-invalid="true"]'); if(f) f.focus(); return; }
+      S.ui.tInfoBusy=true; render();
+      setTimeout(()=>{ if(x.nd.manual){ x.t.manualAt=now(); x.t.manualRev=(S.ops||{}).manualRev||''; } if(x.nd.kind) x.t.kind=x.info.kind; if(x.nd.years) x.t.years=x.info.years; if(x.nd.car) x.t.car=x.info.car;
+        if(x.nd.email) x.t.email=x.info.email; if(x.nd.fields){ x.t.fields=x.info.fields.slice(); x.t.progs=[...new Set(x.info.fields.flatMap(f=>progsOfField(f).map(p=>p.key)))]; x.t.fieldsSelf=true; x.t.fieldsReviewed=false; }
+        x.t.infoAt=now(); S.ui.tInfo=null; S.ui.tInfoBusy=false; render(); toast('강사 명단에 저장했습니다'); },350);
+      return; }
     case 'tinfo-reset': { const x=S.instructors.find(t=>t.id==='t-info'); if(x){ x.email=''; x.progs=[]; delete x.fieldsSelf; delete x.fieldsReviewed; S.rows.forEach(r=>{ r.apps=r.apps.filter(a=>a.tid!=='t-info'); }); } toast('예시 강사 정보를 비웠습니다'); break; }
     case 'tfreview': { const t=S.instructors.find(x=>x.id===el.dataset.t); if(t){ t.fieldsReviewed=true; toast(t.name+' 강사 분야를 확인했습니다'); } break; }
     case 'taask': S.ui.taAsk=el.dataset.id||''; break;
@@ -17026,7 +17069,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.494';
+const APP_VER = '11.495';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -17560,7 +17603,7 @@ document.addEventListener('click', e => {
       S.ui.tAckBusy = true; render(); run('teacherAck', TK, [ask.id], ask.v, note).then(p => { S.ui.tAckBusy = false; S.ui.tAckAsk = null; tUse(p); render(); toast(ask.v === 'ok' ? '배치 확정 처리가 완료되었습니다.' : '운영 대학에 알렸습니다. 곧 연락드리겠습니다.'); })
         .catch(e => { S.ui.tAckBusy = false; render(); const m = errMsg(e); if (/만료/.test(m)) teacherOut(m); else toast(m); }); return; }
     if (a === 'tcancel') { stop(); const why = ((document.getElementById('tcx-why-' + id) || {}).value || '').trim(); if (!why) { toast('취소 사유를 적어 주세요'); return; } if (!(document.getElementById('tcx-ok-' + id) || {}).checked) { toast('확인 문항에 체크해 주세요'); return; } S.ui.tDetail = ''; teacherCall(run('teacherCancelAssign', TK, id, why), '배정을 취소했습니다. 운영기관에 알림이 남았습니다'); return; }
-    if (a === 'tinfo-save') { stop(); const x = tInfoRead(); if (x.err) { toast(x.err); render(); return; } teacherCall(run('teacherComplete', TK, x.info, tRoleA() ? 'asst' : ''), '강사 명단에 저장했습니다'); return; }
+    if (a === 'tinfo-save') { stop(); const x = tInfoRead(); if (x.err) { render(); const f = document.querySelector('.tg [aria-invalid="true"]'); if (f) f.focus(); return; } S.ui.tInfoBusy = true; render(); teacherCall(run('teacherComplete', TK, x.info, tRoleA() ? 'asst' : ''), '강사 명단에 저장했습니다').then(() => { S.ui.tInfoBusy = false; render(); }); return; }
     if (a === 'tsignup-ok') {
       stop(); const x = asstSignupRead(); if (x.err) { toast(x.err); render(); return; }
       el.disabled = true;
