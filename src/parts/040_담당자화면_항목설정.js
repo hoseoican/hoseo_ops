@@ -174,5 +174,7 @@ function clsTags(){ if(_ctc&&_cte===RENDER_EPOCH) return _ctc; const out={}, grp
   _ctc=out; _cte=RENDER_EPOCH; Promise.resolve().then(()=>{ _ctc=null; }); return out; }
 const clsTag = r => (r&&clsTags()[r.id])||'';
 const clsName = r => [r.sc.room||r.room, clsTag(r)].filter(Boolean).join(' · ');
+/* 목록용: 프로그램 이름은 말줄임, 학급 구분은 늘 보이게 */
+const clsTitleH = r => { const t=clsTag(r); return `<span class="ct-n">${esc((prog(r.prog)||{}).name||'')}</span>${t?`<span class="ct-t">${esc(t)}</span>`:''}`; };
 const clsTitle = r => [((prog(r.prog)||{}).name||''), clsTag(r)].filter(Boolean).join(' ');
 

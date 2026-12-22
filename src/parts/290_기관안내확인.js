@@ -143,8 +143,12 @@ function msAct(a,el){ const U=S.ui, st=U.msTab||'fix';
     case 'schfull': S.ui.schFull=el.dataset.v==='1'; window.scrollTo(0,0); return true;
     case 'schtab': S.ui.schTab=el.dataset.v; if(typeof sbSet==='function') sbSet(false,true); window.scrollTo(0,0); return true;
     case 'schglall': S.ui.schGlAll=!S.ui.schGlAll; return true;
-    case 'schgo': { const id=el.dataset.id; S.ui.schTab='cls'; (S.ui.schOpen=S.ui.schOpen||{})[id]=true; render(); setTimeout(()=>{ const b=document.querySelector(`[data-act="schrow"][data-id="${id}"]`); if(b) b.scrollIntoView({behavior:'smooth',block:'start'}); },60); return false; }
-    case 'todogo': { const g0=el.dataset.go, tb=S.ui.schTabsOn&&!S.ui.schFull?schTabOf(g0):''; if(tb&&S.ui.schTab!==tb){ S.ui.schTab=tb; if(g0==='#cpanel'){ S.ui.orgOpen=true; S.ui.cEdit=true; } render(); setTimeout(()=>{ const x=document.querySelector(g0); if(!x) return; const d=x.closest('details')||(x.tagName==='DETAILS'?x:null); if(d) d.open=true; x.scrollIntoView({behavior:'smooth',block:'center'}); },60); return false; } }
+    case 'schgo': S.ui.schTab='cls'; S.ui.schSel=el.dataset.id; S.ui.schSelM=true; S.ui.scTab='info'; S.ui.scF='all'; window.scrollTo(0,0); return true;
+    case 'schsel': S.ui.schSel=el.dataset.id; S.ui.schSelM=true; S.ui.scTab='info'; setTimeout(()=>{ const h=document.getElementById('sc-dh'); if(h){ h.focus({preventScroll:true}); h.closest('.sc-d').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}); } },30); return true;
+    case 'schselx': S.ui.schSelM=false; setTimeout(()=>{ const b=document.querySelector(`.sc-i[data-id="${S.ui.schSel}"]`); if(b) b.focus(); },30); return true;
+    case 'sctab': S.ui.scTab=el.dataset.v; return true;
+    case 'scf': S.ui.scF=el.dataset.v; return true;
+    case 'todogo': { const g0=el.dataset.go, tb=S.ui.schTabsOn&&!S.ui.schFull?schTabOf(g0):''; if(tb==='cls'){ const pk=schPickFor(g0); if(pk){ S.ui.schSel=pk.id; S.ui.schSelM=true; S.ui.scTab='info'; S.ui.scF='all'; } } if(tb&&S.ui.schTab!==tb){ S.ui.schTab=tb; if(g0==='#cpanel'){ S.ui.orgOpen=true; S.ui.cEdit=true; } render(); setTimeout(()=>{ const x=document.querySelector(g0); if(!x) return; const d=x.closest('details')||(x.tagName==='DETAILS'?x:null); if(d) d.open=true; x.scrollIntoView({behavior:'smooth',block:'center'}); },60); return false; } }
     { const g=el.dataset.go, t=g&&document.querySelector(g); if(!t&&g==='#cpanel'){ S.ui.orgOpen=true; S.ui.cEdit=true; render(); setTimeout(()=>{ const x=document.querySelector('#cpanel'); if(x) x.scrollIntoView({behavior:'smooth',block:'start'}); },50); return false; } if(!t){ toast('해당 칸을 찾지 못했습니다'); return false; } const d=t.closest('details')||(t.tagName==='DETAILS'?t:null); if(d) d.open=true; if(g==='#cpanel'&&S.ui.cEdit===false){ S.ui.cEdit=true; render(); setTimeout(()=>{ const x=document.querySelector('#cpanel'); if(x) x.scrollIntoView({behavior:'smooth',block:'start'}); },50); return false; } t.scrollIntoView({behavior:'smooth',block:'center'}); t.classList.add('flash'); setTimeout(()=>t.classList.remove('flash'),1600); return false; }
     case 'msask': { const b=document.querySelector('.hp'); if(b) b.scrollIntoView({behavior:'smooth',block:'start'}); return false; }
     case 'msack': { const s0=el.dataset.v, sch=S.ui.school||(S.rows[0]||{}).school, c=S.contacts[sch]||{}, m=(c.ms||{})[s0]; if(!m) return false; c.msAck={...(c.msAck||{}),[s0]:{at:now(),sig:m.sig}}; toast('확인했습니다'); return true; }
@@ -169,11 +173,14 @@ function msStageBody(){ const tk=S.ui.msTab||'fix';
   return `<div class="ssub">${tabs}</div>${msPanel(tk)}`; }
 const msDueAll = () => MS_ST.reduce((n,[k])=>{ const c=msCounts(k); return n+c.due+c.chg; },0);
 /* 기관 화면: 맨 위 단계 표시 + 확인 요청 */
+/* 지금 할 일 → 학급 화면에서 먼저 열 학급 */
+function schPickFor(g){ const L=S.rows.filter(r=>r.school===S.ui.school&&r.status!=='cancel');
+  return g==='[data-act="accept"]'?L.find(r=>r.status==='proposed'):g==='.adminedit'?L.find(r=>(r.adminEdits||[]).some(a=>!a.seen)):g==='.reopenbox'?L.find(r=>r.reopen):g==='[data-act="submit"]'?L.find(r=>r.status==='wait'&&rowMiss(r).length)||L.find(r=>r.status==='wait'):null; }
 /* 기관 화면 맨 위: 아직 입력하지 않았거나 확인하지 않은 항목 모음. 누르면 그 칸으로 이동 */
 function schTodoItems(sch,rs,c,cFilled){ const live=rs.filter(r=>r.status!=='cancel'), W=schIsOut()?'수업':'학급', T=[];
   const ask=MS_ST.filter(([k])=>{ if(k==='cnt') return false; const m=msOf(sch,k), a=msAckOf(sch,k); return m&&!(a&&a.sig===m.sig); });
   if(ask.length) T.push(['#msban','운영 대학 안내 확인',`${ask.map(x=>x[1]).join(' · ')} 안내를 보고 「확인했습니다」를 눌러 주세요`]);
-  const reo=live.filter(r=>r.reopen).length; if(reo) T.push(['.card .notice.bad','수정 요청',`${W} ${reo}개 · 요청 내용을 보고 고친 뒤 다시 제출해 주세요`]);
+  const reo=live.filter(r=>r.reopen).length; if(reo) T.push(['.reopenbox','수정 요청',`${W} ${reo}개 · 요청 내용을 보고 고친 뒤 다시 제출해 주세요`]);
   const pro=live.filter(r=>r.status==='proposed').length; if(pro) T.push(['[data-act="accept"]','운영안 확인',`${W} ${pro}개 · 수락하거나 조정을 요청해 주세요`]);
   const ed=live.filter(r=>(r.adminEdits||[]).some(a=>!a.seen)).length; if(ed) T.push(['.adminedit','협의 후 수정 내용 확인',`${W} ${ed}개 · 바뀐 내용을 보고 「수정 내용 확인했습니다」를 눌러 주세요`]);
   const wt=live.filter(r=>r.status==='wait').length; if(wt) T.push(['[data-act="submit"]','제출하지 않은 '+W,`${wt}개 · 입력을 마치고 확인 완료 제출을 눌러 주세요`]);

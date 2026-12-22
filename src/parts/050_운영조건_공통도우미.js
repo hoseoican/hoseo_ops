@@ -161,7 +161,7 @@ function calHtml(r,mode){
         if(!sch.has(x)){ cells.push(`<span class="cd no">${day}</span>`); continue; }
         const isOff=off.has(x), lab=isOff?'<small>휴강</small>':`<small>${idx.get(x)}회차</small>`;
         const sel=S.ui.offAsk&&S.ui.offAsk.id===r.id&&S.ui.offAsk.d===x?' sel':'';
-        cells.push(mode?`<button class="cd ${isOff?'off':'on'}${sel}" data-act="${mode==='edit'?'toff':'offask'}" data-id="${r.id}" data-d="${x}" aria-pressed="${isOff}" aria-label="${md(x)} ${isOff?(mode==='edit'?'휴강, 눌러서 되돌리기':'휴강, 눌러서 휴강 취소 알리기'):(mode==='edit'?'수업, 눌러서 제외':'수업, 눌러서 휴강 알리기')}">${day}${lab}</button>`
+        cells.push(mode?`<button class="cd ${isOff?'off':'on'}${sel}" data-act="${mode==='edit'?'toff':'offask'}" data-id="${r.id}" data-d="${x}" aria-pressed="${isOff}" aria-label="${day} ${isOff?'휴강':idx.get(x)+'회차'} · ${md(x)} ${isOff?(mode==='edit'?'휴강, 눌러서 되돌리기':'휴강, 눌러서 휴강 취소 알리기'):(mode==='edit'?'수업, 눌러서 제외':'수업, 눌러서 휴강 알리기')}">${day} ${lab}</button>`
           :`<span class="cd ${isOff?'off':'on'}">${day}${lab}</span>`); }
       d=addDay(d,7); }
     return `<div class="cal-m"><div class="cal-mh">${+m.slice(5,7)}월</div><div class="cal-g">${['월','화','수','목','금'].map(w=>`<span class="cal-dw">${w}</span>`).join('')}${cells.join('')}</div></div>`;

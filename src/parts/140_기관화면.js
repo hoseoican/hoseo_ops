@@ -26,22 +26,6 @@ function schSteps(sch,live){ const D=schStepData(sch,live); if(!D.length) return
   return `<section class="panel sstp-w" aria-labelledby="sstp-h"><h2 id="sstp-h" class="sstp-h">진행 단계</h2>
    <ol class="sstp">${D.map((x,i)=>`<li class="sstp-i ${st(x)}"${x===cur?' aria-current="step"':''}><span class="sstp-c" aria-hidden="true">${x.done&&x.a!=='ask'?ico('check'):i+1}</span><b>${esc(x.l)}</b><span class="sstp-t">${esc(lab(x))}</span></li>`).join('')}</ol>
    <div class="sstp-m" aria-hidden="true"><div class="sstp-mt"><b>${D.indexOf(cur)+1}/${D.length} ${esc(cur.l)}</b><span class="${st(cur)==='now'?'lv-crit':''}">${esc(lab(cur))}</span></div><div class="sstp-bar"><i style="width:${Math.round(nd/D.length*100)}%"></i></div></div></section>`; }
-function schClassTable(live){ const O=S.ui.schOpen=S.ui.schOpen||{}, W=schIsOut()?'수업':'학급';
-  const isOpen=r=>O[r.id]!=null?O[r.id]:schNeedOpen(r);
-  const row=(r,i)=>{ const [bt,bc]=schBadge(r), op=isOpen(r);
-    const cn=r.sc&&r.sc.cntAt&&r.sc.count?`확정 ${esc(String(r.sc.count))}명`:r.expected?`예상 ${esc(String(r.expected))}명`:'';
-    return `<tr class="${schNeedOpen(r)?'need':''}"><td><b>${esc((prog(r.prog)||{}).name||'')}</b><div class="small muted">${esc(clsName(r))}${cn?` · ${cn}`:''}</div></td>
-     <td class="small nowrap">${esc(sdMd(r.start))}~${esc(sdMd(r.end))}<div class="muted">${esc(daysTxt(r.days||[]))} ${r.ts!=null?hm(r.ts)+'~'+hm(r.te):''}</div></td>
-     <td class="pinst small">${schFin(r)&&r.inst?`${schInstLine(r.inst,'강사')}${r.asst?schInstLine(r.asst,'보조'):''}`:'<span class="muted">배치 전</span>'}</td>
-     <td class="small nowrap"><span class="${bc}">${esc(bt)}</span></td>
-     <td class="nowrap"><button class="btn sm" data-act="schrow" data-id="${r.id}" aria-expanded="${op}">${op?'접기 '+ico('chev','up'):'자세히 '+ico('chev')}</button></td></tr>
-     ${op?`<tr class="sddet"><td colspan="5">${(()=>{ try{ return schoolCard(r,i+1,live.length); }catch(err){ try{ console.error(err); }catch(_){} return `<div class="notice bad small">자세한 내용을 불러오지 못했습니다 (${esc(String(err&&err.message||err))}). 「예전 화면(모든 칸 펼쳐 보기)」에서 확인해 주세요.</div>`; } })()}<div class="sdfold"><button class="btn sm" data-act="schrow" data-id="${r.id}" data-fold="1">${esc(clsName(r))} 접기 ${ico('chev','up')}</button></div></td></tr>`:''}`; };
-  const head=`<thead><tr><th>${W}</th><th>일정</th><th>강사</th><th>상태</th><th><span class="sr-only">관리</span></th></tr></thead>`;
-  if(live.length<=8) return `<div class="tw"><table class="sdtbl">${head}<tbody>${live.map(row).join('')}</tbody></table></div>`;
-  const G={}, Gk=S.ui.schGrp=S.ui.schGrp||{}; live.forEach(r=>{ const k=(prog(r.prog)||{}).name||'기타'; (G[k]=G[k]||[]).push(r); });
-  return Object.entries(G).map(([k,L])=>{ const need=L.some(schNeedOpen), op=Gk[k]!=null?Gk[k]:need, done=L.filter(schFin).length;
-    return `<details class="sdgrp" ${op?'open':''} data-grp="${esc(k)}"><summary><b>${esc(k)}</b> <span class="small muted">${L.length}${schIsOut()?'개':'학급'} · 배치 완료 ${done}</span>${need?' <span class="lv-crit small">확인 필요</span>':''}</summary>
-     <div class="tw"><table class="sdtbl">${head}<tbody>${L.map(r=>row(r,live.indexOf(r))).join('')}</tbody></table></div></details>`; }).join(''); }
 /* 기관 화면 틀 (11.489): 홈 · 학급 · 기관 정보 · 문의 · 요청. 처음 입력(open)과 제출 뒤 모두 같은 틀
    실제 기관 담당자는 왼쪽 메뉴(휴대폰은 아래 탭, 072 schNav), 관리자 미리보기는 화면 안 탭 */
 function viewSchoolDone(o){ const {sch,rs,c,cFilled,orgBlock,kakaoBlock,headBlock,open}=o, live=rs.filter(r=>r.status!=='cancel'), W=schIsOut()?'수업':'학급';
@@ -57,7 +41,7 @@ function viewSchoolDone(o){ const {sch,rs,c,cFilled,orgBlock,kakaoBlock,headBloc
   const tab=TB.some(x=>x[0]===S.ui.schTab)?S.ui.schTab:'home'; S.ui.schTabsOn=true; S.ui.schNav={tab,items:TB};
   const help=S.ui.role==='school'?tHelp(false,true,[...new Set(rs.map(orgOfRow))]):'';
   const body=tab==='home'?`${just?`<div class="donebox"><span class="emb-w" role="img" aria-label="호서대학교"></span><div><b>${ico('check')} 확인 완료 제출이 접수되었습니다.</b><div class="sub">${esc(at)} 제출 · 운영 대학 담당자 화면에 바로 반영되었습니다.</div></div></div>`:''}${schHome(sch,rs,live,T,cur,open)}${tProgLine()}${help}`
-    :tab==='cls'?(open?schOpenCls(sch,rs,G):`${fillPanel(rs)}${grPanel(rs)}<div class="panel stack" style="gap:8px"><div class="row between" style="align-items:center"><h3>${W} 목록 <span class="small muted" style="font-weight:400">${live.length}개</span></h3></div>${schClassTable(live)}<div class="sdexp">${schExports(rs)}</div></div>${plSchPanel(sch,rs)}`)
+    :tab==='cls'?(open?schOpenCls(sch,rs,G):`${fillPanel(rs)}${grPanel(rs)}${schCls(rs,false)}<div class="sdexp">${schExports(rs)}</div>${plSchPanel(sch,rs)}`)
     :tab==='inq'?`${inqPanel(sch,rs)}`
     :`${orgBlock.replace('<span class="stepno">1</span>','')}${kakaoBlock}${open?stepLock(G===1,'담당자 정보를 모두 입력하면 운영 조건 · 비용 안내 확인이 열립니다.',costCard(rs,true,true)):costCard(rs,false)}${help}`;
   const inTabs=!schNavOn()?`<nav class="schtabs" aria-label="기관 화면 메뉴">${TB.map(([k,l,n])=>`<button type="button" class="${k===tab?'on':''}" data-act="schtab" data-v="${k}"${k===tab?' aria-current="page"':''}>${esc(l)}${n?`<i class="bd">${n}</i>`:''}</button>`).join('')}</nav>`:'';
@@ -80,20 +64,51 @@ function schHome(sch,rs,live,T,cur,open){ const W=schIsOut()?'수업':'학급', 
   const cnt={}; L.forEach(r=>{ const [bt,bc]=schBadge(r); const k=r.status==='wait'?'입력 필요':bt; cnt[k]=cnt[k]||[0,r.status==='wait'?'lv-warn':bc]; cnt[k][0]++; });
   const glance=`<section class="panel sh-gl" aria-labelledby="shgl-h"><div class="row between" style="align-items:center"><h2 id="shgl-h">${W} 한눈에 <span class="small muted" style="font-weight:400">${L.length}개</span></h2><button class="btn sm" data-act="schtab" data-v="cls">${W} 전체</button></div>
     ${L.length>2?`<div class="sh-ch">${Object.entries(cnt).map(([k,[v,c]])=>`<span class="${c}">${esc(k)} <b>${v}</b></span>`).join('')}</div>`:''}
-    <div class="sh-gll${all?' all':''}${L.length>2?' two':''}">${(all?L:L.slice(0,cap)).map(r=>{ const [bt,bc]=schBadge(r), w=r.status==='wait'; return `<button type="button" class="sdgl" data-act="schgo" data-id="${r.id}"><span><b>${esc(clsTitle(r))}</b><span class="small muted">${esc(daysTxt(r.days||[]))} ${r.ts!=null?hm(r.ts):''} · ${esc(sdMd(r.start))}~${esc(sdMd(r.end))}${schFin(r)&&r.inst?' · '+esc(instName(r.inst))+' 강사':''}</span></span><span class="small ${w?'lv-warn':bc}">${esc(w?'입력 필요':bt)}</span></button>`; }).join('')}</div>
+    <div class="sh-gll${all?' all':''}${L.length>2?' two':''}">${(all?L:L.slice(0,cap)).map(r=>{ const [bt,bc]=schBadge(r), w=r.status==='wait'; return `<button type="button" class="sdgl" data-act="schgo" data-id="${r.id}"><span><b class="ct">${clsTitleH(r)}</b><span class="small muted">${esc(daysTxt(r.days||[]))} ${r.ts!=null?hm(r.ts):''} · ${esc(sdMd(r.start))}~${esc(sdMd(r.end))}${schFin(r)&&r.inst?' · '+esc(instName(r.inst))+' 강사':''}</span></span><span class="small ${w?'lv-warn':bc}">${esc(w?'입력 필요':bt)}</span></button>`; }).join('')}</div>
     ${more>0?`<button class="btn sh-more" data-act="schglall">${all?'접기':`${W} ${more}개 더 보기`}</button>`:''}${more===-1&&L.length===5?'':''}</section>`;
   return `<div class="sh-grid${L.length<=2?' side':''}">${todo}${glance}</div>`; }
+/* 학급 화면 (11.490): 왼쪽 목록 · 오른쪽 고른 학급(탭 4개). 휴대폰은 목록 → 학급 화면(‹ 학급 목록)
+   open = 처음 입력 · 수정 요청 중(아래 고정 줄에 남은 칸 · 다음 학급 · 확인 완료 제출) */
+const scNeed = r => r.status==='wait'||!!r.reopen||schNeedOpen(r)||r.status==='blocked';
+function rowMiss(r){ if(!(r.status==='wait'||r.reopen)) return []; const sc=r.sc||{}, F=fcOf(r), FF=F.fields, M=[], has=v=>!(v==null||String(v).trim()==='');
+  if(FF.grade&&FF.grade.on&&FF.grade.req&&!(ruleRow(r)&&outCx(r))&&gradeMiss(sc)) M.push(FF.grade.l||'학년');
+  if(FF.sp&&FF.sp.on&&FF.sp.req&&spMiss(sc)) M.push(FF.sp.l||'특수학생 여부');
+  [['room'],['count'],['multi'],['reqEtc'],['changeReq']].forEach(([k])=>{ const x=FF[k]; if(x&&x.on&&x.req&&!has(sc[k])) M.push(x.l); });
+  (F.custom||[]).forEach(c=>{ if(c.req&&!has((sc.cx||{})[c.id])) M.push(c.l); });
+  if(condState(r).unanswered) M.push('운영 조건');
+  return M; }
+function schCls(rs,open){ const U=S.ui, W=schIsOut()?'수업':'학급', live=rs.filter(r=>r.status!=='cancel'), FC=fcSch();
+  const L=live.slice().sort((a,b)=>(scNeed(b)-scNeed(a))||String(a.start||'').localeCompare(String(b.start||''))||(a.ts||0)-(b.ts||0));
+  const nNeed=L.filter(scNeed).length, f=['all','need','rest'].includes(U.scF)?U.scF:'all';
+  const LL=f==='need'?L.filter(scNeed):f==='rest'?L.filter(r=>!scNeed(r)):L;
+  const r=L.find(x=>x.id===U.schSel)||L.find(scNeed)||L[0]; if(!r) return `<div class="panel muted">${W}이 없습니다.</div>`; U.schSel=r.id;
+  const lab=x=>x.status==='wait'?['입력 필요','lv-warn']:schBadge(x), nL=open?['입력 필요','제출함']:['확인 필요','진행 중'];
+  const list=`<section class="panel sc-l" aria-label="${W} 목록"><div class="sc-f" role="group" aria-label="${W} 거르기">${[['all','전체',L.length],['need',nL[0],nNeed],['rest',nL[1],L.length-nNeed]].map(([k,l,n])=>`<button type="button" class="${f===k?'on':''}" data-act="scf" data-v="${k}" aria-pressed="${f===k}">${l} ${n}</button>`).join('')}</div>
+    <ul class="sc-ul">${LL.map(x=>{ const [bt,bc]=lab(x), on=x===r; return `<li><button type="button" class="sc-i${on?' on':''}" data-act="schsel" data-id="${x.id}"${on?' aria-current="true"':''}><b class="ct">${clsTitleH(x)}</b><span class="small muted">${esc(daysTxt(x.days||[]))} ${x.ts!=null?hm(x.ts):''} · ${esc(rowGrade(x)||'-')} · ${esc(sdMd(x.start))}~${esc(sdMd(x.end))}</span><span class="sc-st small ${bc}">${esc(bt)}</span></button></li>`; }).join('')||`<li class="small muted" style="padding:10px">해당하는 ${W}이 없습니다.</li>`}</ul></section>`;
+  const T=[['info','운영 정보'],['sched','<span class="sc-lg">수업 </span>일정 · 휴강'],['inst','배치 강사'],['log','요청 · 기록']], tb=T.some(x=>x[0]===U.scTab)?U.scTab:'info';
+  const M=rowMiss(r), i=L.indexOf(r), [bt,bc]=lab(r), p=prog(r.prog)||{};
+  const ref=`<div class="sc-ref"><b>${isOut(r)?'신청 내용':'교육청 신청 내용'}</b> · ${esc((prog(r.origProg)||p).name||'')} · ${esc(r.gradeSrc!=null?r.gradeSrc:r.grade)||'학년 없음'} · ${[ymd(r.src.start)+'~'+ymd(r.src.end),[r.src.days,r.src.time].filter(x=>String(x||'').trim()).join(' '),r.expected?'예상 '+r.expected+'명':'',r.room].filter(x=>String(x||'').trim()).map(esc).join(' · ')}${r.status==='wait'?' — 바뀐 것만 고쳐 주세요':''} <details class="sc-refd"><summary>자세히</summary>${scRef(r)}</details></div>`;
+  const pane=tb==='info'?`${scNotes(r)}${scMatch(r,true)}${ref}${scForm(r)}`
+    :tb==='sched'?scCal(r)
+    :tb==='inst'?(schFin(r)&&r.inst?`<div class="instband">${schInstLine(r.inst,'배치 강사')}${r.asst?schInstLine(r.asst,'보조강사'):''}</div>`:`<p class="muted" style="margin:0">아직 배치된 강사가 없습니다. 강사 배치가 끝나면 이곳에 이름과 연락처가 보입니다.</p>`)
+    :`${scReq(r)}${scChg(r)}${thread(r)}`;
+  const nextN=L.find((x,j)=>j>i&&scNeed(x))||L.find((x,j)=>j<i&&scNeed(x)), nWait=live.filter(x=>x.status==='wait'||x.reopen).length;
+  const c=contactOf(S.ui.school), bad=live.filter(x=>(x.status==='wait'||x.reopen)&&ruleRow(x)&&!outCx(x)&&outBad(x));
+  const foot=open&&nWait?`<div class="sc-foot">${bad.length&&FC.texts.warn?`<div class="notice bad small" style="margin:0;flex-basis:100%">${esc(FC.texts.warn).replace('{n}',bad.length).replace('{목록}',bad.map(x=>esc(clsName(x))).join(', '))}</div>`:''}
+    ${FC.texts.agree?`<label class="row small" style="gap:6px;align-items:flex-start;flex-basis:100%"><input type="checkbox" data-c="orAgree" ${c.orAgree?'checked':''}> <span>${esc(FC.texts.agree)}</span></label>`:''}
+    <span class="sc-ms small ${M.length?'lv-crit':'muted'}" aria-live="polite">${M.length?`입력할 칸: ${esc(M.join(' · '))}`:`제출 전 ${W} ${nWait}개`}</span>
+    ${nextN?`<button type="button" class="btn" data-act="schsel" data-id="${nextN.id}">다음 ${W} ›</button>`:''}<button class="btn pri" data-act="submit">${esc(FC.texts.submitTitle||'확인 완료 제출')}</button></div>`:'';
+  const det=`<section class="panel sc-d" aria-labelledby="sc-dh"><button type="button" class="sc-back" data-act="schselx">‹ ${W} 목록 <span class="muted">${i+1} / ${L.length}</span></button>
+    <div class="sc-dh"><div style="min-width:0"><h2 id="sc-dh" tabindex="-1">${esc(clsTitle(r))}</h2><p class="small muted">${esc(rowGrade(r)||'-')} · ${esc(String((r.sc||{}).count||r.expected||'-'))}명 · ${esc(daysTxt(r.days||[]))} ${r.ts!=null?hm(r.ts)+'~'+hm(r.te):''} · ${esc(sdMd(r.start))}~${esc(sdMd(r.end))}</p></div><span class="sc-pill ${M.length?'need':bc}">${M.length?`필수 ${M.length}칸 남음`:esc(bt)}</span></div>
+    <div class="sc-tabs" role="group" aria-label="${W} 정보 나누어 보기">${T.map(([k,l])=>`<button type="button" class="${k===tb?'on':''}" data-act="sctab" data-v="${k}"${k===tb?' aria-current="true"':''}>${l}</button>`).join('')}</div>
+    <div class="sc-p stack">${pane}</div>${foot}</section>`;
+  return `<div class="sc-md${U.schSelM?' dopen':''}">${list}${det}</div>`; }
 /* 처음 입력 때 학급 탭: 빠진 정보 · 운영안 · 학급 카드 · 제출 (기관 정보를 먼저 마쳐야 열림) */
-function schOpenCls(sch,rs,G){ const W=schIsOut()?'수업':'학급', props=rs.filter(r=>r.status==='proposed'), FC=fcSch(), c=contactOf(sch), wr=rs.filter(r=>(r.status==='wait'||r.reopen)), bad=wr.filter(r=>ruleRow(r)&&!outCx(r)&&outBad(r));
+function schOpenCls(sch,rs,G){
   const lockMsg=G===1?'기관 정보에서 담당자 정보와 운영 조건 · 비용 안내 확인을 마치면 입력이 열립니다.':'기관 정보의 운영 조건 · 비용 안내 항목에 모두 체크하면 입력이 열립니다.';
   return `${fillPanel(rs)}${grPanel(rs)}
    ${G&&G<3?`<div class="notice small row between" style="align-items:center;gap:8px"><b>${lockMsg}</b><button class="btn sm pri" data-act="schtab" data-v="org">기관 정보로 가기</button></div>`:''}
-   ${stepLock(G&&G<3,'',`<div class="stack" style="gap:12px">
-   ${props.length?`<div class="notice"><b>운영안이 도착했습니다.</b> ${W}별로 프로그램, 기간, 요일·시간, 인원을 보고 수락하거나 조정을 요청해 주세요. 수락하면 운영이 확정되고 강사 배치가 시작됩니다.</div>`:''}
-   ${rs.map((r,i)=>schoolCard(r,i+1,rs.length)).join('')}
-   <div class="panel stack"><div class="row between" style="align-items:center"><div><h3>${esc(FC.texts.submitTitle||'확인 완료 제출')}</h3>${FC.texts.submitHelp?`<div class="muted small" style="margin-top:2px">${esc(FC.texts.submitHelp)}</div>`:''}</div><button class="btn pri" data-act="submit">${esc(FC.texts.submitTitle||'확인 완료 제출')}</button></div>
-    ${bad.length&&FC.texts.warn?`<div class="notice bad small">${esc(FC.texts.warn).replace('{n}',bad.length).replace('{목록}',bad.map(x=>esc(clsName(x))).join(', '))}</div>`:''}
-    ${FC.texts.agree?`<label class="row small" style="gap:6px;align-items:flex-start"><input type="checkbox" data-c="orAgree" ${c.orAgree?'checked':''}> <span>${esc(FC.texts.agree)}</span></label>`:''}</div></div>`)}
+   ${stepLock(G&&G<3,'',schCls(rs,true))}
    ${plSchPanel(sch,rs)}`; }
 /* 할 일 항목이 있는 탭 */
 const schTabOf = g => ['#inqpanel'].includes(g)?'inq':['#cpanel','#costcard','#sdorg'].includes(g)?'org':g==='#msban'?'home':'cls';
@@ -281,15 +296,18 @@ function outRuleBlock(r,lock){ const R=outRules(r), L=outRuleList(r); if(!L.leng
    <ul class="orl">${L.map(x=>`<li class="${x.ok===true?'ok':x.ok===false?'no':'nil'}"><span class="orm" aria-hidden="true">${x.ok===true?ico('check'):x.ok===false?ico('x'):'?'}</span><div class="ort"><div>${esc(x.t)}</div>${x.auto?`<div class="small ${x.ok===false?'lv-crit':'muted'}">${esc(x.now)}${x.ok===false?' → '+esc(x.fix):''}</div>`:`<div class="row small" style="gap:12px;margin-top:3px">${[['yes','준비됨'],['no','준비할 수 없음']].map(([v,l])=>`<label class="row" style="gap:4px"><input type="radio" name="orc-${id}-${esc(x.k)}" data-orc="${esc(x.k)}" data-r="${id}" value="${v}" ${((r.sc.orc||{})[x.k])===v?'checked':''} ${lock?'disabled':''}>${l}</label>`).join('')}</div>`}</div></li>`).join('')}</ul>
    ${lock||!bad.some(x=>x.ok===false)&&!(condState(r).list.length&&condState(r).unmet)?'':`<div class="small lv-crit" style="margin-top:6px">조건을 맞출 수 없으면 이 수업은 운영할 수 없습니다. 일정·준비물을 맞추거나, 맞출 수 없으면 운영 취소로 제출해 주세요.</div>
     ${ask?`<div class="notice bad stack" style="margin-top:8px;gap:6px"><b>이 수업을 운영 취소로 제출할까요?</b><input id="ocxwhy-${id}" placeholder="취소 사유 (예: 수업용 모니터를 준비할 수 없음)" aria-label="취소 사유"><label class="row small" style="gap:6px"><input type="checkbox" id="ocxchk-${id}"> 운영 조건을 맞출 수 없어 이 수업의 운영을 취소합니다.</label><div class="row"><button class="btn sm danger" data-act="ocxok" data-id="${id}">운영 취소 처리</button><button class="btn sm" data-act="ocxno">돌아가기</button></div></div>`:`<button class="btn sm danger" data-act="ocxask" data-id="${id}" style="margin-top:6px">조건을 맞출 수 없음 · 운영 취소…</button>`}`}</div>`; }
-function schoolCard(r,idx,tot){
+/* 학급 카드 조각 (11.490): 예전 카드(schoolCard)와 새 학급 화면(schClsDetail)이 같은 조각을 씀 */
+function scCtx(r){
   const p=prog(r.prog), op=prog(r.origProg), sc=r.sc, lock=!(r.status==='wait'||r.reopen), all=allDays(r), hol=new Set(S.holidays), off=new Set(sc.off), n=classDays(r).length;
   const id=f=>`f-${r.id}-${f}`, tag=noteTags(r.note), cs=condState(r), F=fcOf(r);
-  return `<div class="card ${r.status==='blocked'?'blocked':''}"><div class="card-h"><span class="cls">학급 ${idx}/${tot}</span><h3>${esc(clsName(r))}</h3><span>${esc(p.name)}</span>${r.reopen?'<span class="pill st-change">호서대 수정 요청</span>':stPill(r.status)}</div>
-   ${schFin(r)&&r.inst?`<div class="instband">${schInstLine(r.inst,'배치 강사')}${r.asst?schInstLine(r.asst,'보조강사'):''}</div>`:''}
-   ${r.reopen?`<div class="notice bad" style="margin:12px 16px 0"><b>${esc(rOrgS(r))} 수정 요청</b> · ${esc(r.reopen.why)} <span class="muted small">${esc(r.reopen.at)}</span><div class="small" style="margin-top:4px">이 학급 입력이 다시 열렸습니다. 고친 뒤 아래 <b>확인 완료 제출</b>을 눌러 주세요.</div></div>`:''}
-   ${(r.adminEdits||[]).length?`<div class="adminedit" style="margin:12px 16px 0"><b>${esc(rOrgS(r))}가 협의 후 수정한 내용</b>${r.adminEdits.map(a=>`<div style="margin-top:4px">${esc(a.at)} · ${esc(a.changes.join(', '))}<div class="muted">${a.cdate?`협의: ${esc(ainfo(a))}<br>`:''}협의 내용: ${esc(a.why)}</div></div>`).join('')}${r.adminEdits.some(a=>!a.seen)?`<div style="margin-top:6px"><button class="btn sm pri" data-act="edseen" data-id="${r.id}">수정 내용 확인했습니다</button> </div>`:'<div class="lv-ok" style="margin-top:4px">확인 완료</div>'}</div>`:''}
-   <div class="card-b">
-    <div><div class="small muted" style="margin-bottom:8px">${isOut(r)?'신청 내용':'교육청 신청 내용'}</div>
+  return {p,op,sc,lock,all,hol,off,n,id,tag,cs,F}; }
+function scNotes(r){
+  const {p,op,sc,lock,all,hol,off,n,id,tag,cs,F}=scCtx(r);
+  return `${r.reopen?`<div class="notice bad reopenbox" style="margin:12px 16px 0"><b>${esc(rOrgS(r))} 수정 요청</b> · ${esc(r.reopen.why)} <span class="muted small">${esc(r.reopen.at)}</span><div class="small" style="margin-top:4px">이 학급 입력이 다시 열렸습니다. 고친 뒤 아래 <b>확인 완료 제출</b>을 눌러 주세요.</div></div>`:''}
+   ${(r.adminEdits||[]).length?`<div class="adminedit" style="margin:12px 16px 0"><b>${esc(rOrgS(r))}가 협의 후 수정한 내용</b>${r.adminEdits.map(a=>`<div style="margin-top:4px">${esc(a.at)} · ${esc(a.changes.join(', '))}<div class="muted">${a.cdate?`협의: ${esc(ainfo(a))}<br>`:''}협의 내용: ${esc(a.why)}</div></div>`).join('')}${r.adminEdits.some(a=>!a.seen)?`<div style="margin-top:6px"><button class="btn sm pri" data-act="edseen" data-id="${r.id}">수정 내용 확인했습니다</button> </div>`:'<div class="lv-ok" style="margin-top:4px">확인 완료</div>'}</div>`:''}`; }
+function scRef(r){
+  const {p,op,sc,lock,all,hol,off,n,id,tag,cs,F}=scCtx(r);
+  return `<div><div class="small muted" style="margin-bottom:8px">${isOut(r)?'신청 내용':'교육청 신청 내용'}</div>
      <dl class="kv"><dt>프로그램</dt><dd>${esc(op.name)}${r.prog!==r.origProg?`<div class="small lv-info">→ ${esc(p.name)} (${esc(r.changeReason)})</div>`:''}</dd>
       <dt>학년</dt><dd>${esc(r.gradeSrc!=null?r.gradeSrc:r.grade)||'<span class="muted">신청 내용에 없음</span>'}</dd>
       <dt>기간</dt><dd>${(()=>{const fs=r.fix.some(f=>f.lv==='info'&&f.t.startsWith('시작일')), fe=r.fix.some(f=>f.lv==='info'&&f.t.startsWith('종료일')), w=(v,bad)=>bad?`<span class="wrongval">${ymd(v)}</span>`:ymd(v);
@@ -297,18 +315,20 @@ function schoolCard(r,idx,tot){
           : `<span class="mono">${ymd(r.src.start)} ~ ${ymd(r.src.end)}</span>`;})()}</dd>
       <dt>요일 · 시간</dt><dd>${esc(r.src.days)} · <span class="mono">${esc(r.src.time)}</span></dd>
       <dt>차시</dt><dd>신청 총 ${r.total}차시</dd><dt>예상 인원</dt><dd>${r.expected}명</dd><dt>장소</dt><dd>${esc(r.room)}</dd>
-      ${r.note?`<dt>비고</dt><dd class="small">${esc(r.note)}</dd>`:''}</dl></div>
-    <div class="stack" style="gap:12px"><div class="small muted">이 학급 확인 · 보완 ${lock?'(제출 완료)':''}</div>${lock?'':`<div class="small condnote">현재 학급 정보는 <b>${isOut(r)?'신청해 주신 내용':'도교육청에 신청해 주신 내용'}</b>이 기본으로 입력되어 있습니다. <b>시작일 · 종료일 · 시간 · 요일</b>은 이 페이지에서 희망하시는 내용으로 수정하실 수 있습니다.</div>`}
+      ${r.note?`<dt>비고</dt><dd class="small">${esc(r.note)}</dd>`:''}</dl></div>`; }
+function scForm(r){
+  const {p,op,sc,lock,all,hol,off,n,id,tag,cs,F}=scCtx(r);
+  return `${lock?'':`<div class="small condnote">현재 학급 정보는 <b>${isOut(r)?'신청해 주신 내용':'도교육청에 신청해 주신 내용'}</b>이 기본으로 입력되어 있습니다. <b>시작일 · 종료일 · 시간 · 요일</b>은 이 페이지에서 희망하시는 내용으로 수정하실 수 있습니다.</div>`}
      ${ruleRow(r)?outRuleBlock(r,lock):''}${ruleRow(r)&&outCx(r)&&!lock?'':condBlock(r,lock,true,isOut(r))}
      ${(()=>{ const FF=F.fields, L=(k,txt)=>`${esc(FF[k].l)}${FF[k].req?' *':''}${FF[k].help?' '+qt([FF[k].help]):''}`; return `<div class="fgrid">
       
       ${FF.room.on?`<label class="f">${L('room')}<input id="${id('room')}" data-r="${r.id}" data-f="room" value="${esc(sc.room)}" placeholder="${esc(r.room)}" ${lock?'disabled':''}></label>`:''}
-      ${FF.grade&&FF.grade.on?`<label class="f">${L('grade')}<select id="${id('gk')}" data-r="${r.id}" data-g="gk" ${lock?'disabled':''}><option value="">골라 주세요</option>${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${String(sc.gk)===String(n)?'selected':''}>${n}학년</option>`).join('')}<option value="mix" ${sc.gk==='mix'?'selected':''}>혼합학년</option></select></label>
+      ${FF.grade&&FF.grade.on?`<label class="f fq">${L('grade')}<select id="${id('gk')}" class="${!lock&&FF.grade.req&&gradeMiss(sc)?'fneed':''}" data-r="${r.id}" data-g="gk" ${lock?'disabled':''}><option value="">골라 주세요</option>${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${String(sc.gk)===String(n)?'selected':''}>${n}학년</option>`).join('')}<option value="mix" ${sc.gk==='mix'?'selected':''}>혼합학년</option></select></label>
       ${sc.gk==='mix'?`<label class="f">혼합학년 범위${FF.grade.req?' *':''}<span class="row" style="gap:6px;align-items:center;flex-wrap:nowrap;white-space:nowrap"><input id="${id('ga')}" data-r="${r.id}" data-g="ga" type="text" inputmode="numeric" maxlength="1" autocomplete="off" min="1" max="5" step="1" value="${esc(sc.ga??'')}" placeholder="1" style="width:64px" aria-label="시작 학년" ${lock?'disabled':''}><span style="white-space:nowrap">학년 ~</span><input id="${id('gb')}" data-r="${r.id}" data-g="gb" type="text" inputmode="numeric" maxlength="1" autocomplete="off" min="2" max="6" step="1" value="${esc(sc.gb??'')}" placeholder="3" style="width:64px" aria-label="끝 학년" ${lock?'disabled':''}><span>학년</span></span>${sc.ga&&sc.gb&&gradeMiss(sc)?'<span class="small lv-warn">1~6 사이 숫자로, 앞 학년이 뒤 학년보다 작게 입력해 주세요</span>':''}</label>`:''}`:''}
       ${FF.count.on?`<label class="f">${L('count')}<input id="${id('count')}" data-r="${r.id}" data-f="count" type="number" min="0" value="${esc(sc.count)}" placeholder="${r.expected}" ${lock?'disabled':''}></label>
        <div id="cw-${r.id}" class="notice" style="grid-column:1/-1;margin:0;display:${+sc.count>CAP25?'':'none'}"><b>한 학급 적정 인원은 20명이며, 최대 25명까지 가능합니다.</b> 되도록 25명 이하로 맞춰 주세요. 부득이하게 꼭 25명을 넘어야 하면, 그 사유를 적어주시면 검토해보도록 하겠습니다.<textarea data-r="${r.id}" data-f="countWhy" rows="2" style="width:100%;margin-top:6px" placeholder="25명 초과 운영 사유" ${lock?'disabled':''}>${esc(sc.countWhy||'')}</textarea></div>`:''}
       ${FF.multi.on?`<label class="f">${L('multi')}<input id="${id('multi')}" data-r="${r.id}" data-f="multi" type="number" min="0" value="${esc(sc.multi)}" ${lock?'disabled':''}></label>`:''}
-      ${FF.sp.on?`<label class="f">${L('sp')}<select id="${id('spYn')}" data-r="${r.id}" data-f="spYn" ${lock?'disabled':''}><option value="">골라 주세요</option><option value="no" ${sc.spYn==='no'?'selected':''}>없음</option><option value="yes" ${sc.spYn==='yes'?'selected':''}>있음</option></select></label>
+      ${FF.sp.on?`<label class="f fq">${L('sp')}<select id="${id('spYn')}" class="${!lock&&FF.sp.req&&sc.spYn!=='yes'&&sc.spYn!=='no'?'fneed':''}" data-r="${r.id}" data-f="spYn" ${lock?'disabled':''}><option value="">골라 주세요</option><option value="no" ${sc.spYn==='no'?'selected':''}>없음</option><option value="yes" ${sc.spYn==='yes'?'selected':''}>있음</option></select></label>
       ${sc.spYn==='yes'?`<label class="f">특수학생 인원${FF.sp.req?' *':''}<input id="${id('sp')}" data-r="${r.id}" data-f="sp" type="number" min="1" value="${esc(sc.sp??'')}" ${lock?'disabled':''}></label>`:''}`:''}
       ${F.custom.map(c=>{ const v=((sc.cx||{})[c.id])??''; const lab=`${esc(c.l)}${c.req?' *':''}${c.help?' '+qt([c.help]):''}`;
         return c.type==='yn'?`<label class="f">${lab}<select data-r="${r.id}" data-cx="${esc(c.id)}" ${lock?'disabled':''}><option value="">골라 주세요</option><option value="yes" ${v==='yes'?'selected':''}>예</option><option value="no" ${v==='no'?'selected':''}>아니오</option></select></label>`
@@ -320,26 +340,47 @@ function schoolCard(r,idx,tot){
       <label class="f">시작 시간<input type="time" id="${id('ts')}" data-r="${r.id}" data-sch="ts" value="${r.ts==null?'':hm(r.ts)}" ${lock?'disabled':''}></label>
       <label class="f">종료 시간<input type="time" id="${id('te')}" data-r="${r.id}" data-sch="te" value="${r.te==null?'':hm(r.te)}" ${lock?'disabled':''}></label>
      </div>
-     <div><div class="small muted" style="margin-bottom:6px">운영 요일${(()=>{ const R0=outRules(r), wk=ruleRow(r)&&R0.on?+R0.perWeek||0:0; return wk===1?' <b>(주 1회 · 하루만 고를 수 있습니다)</b>':wk>1?` <b>(주 ${wk}회 · 요일 ${wk}개)</b>`:''; })()}</div><div class="dows">${(()=>{ const R0=outRules(r), al=isOut(r)&&R0.on?dowSort(R0.dows||[1,2,3,4,5]):[1,2,3,4,5]; return dowSort([...new Set([...al,...(r.days||[])])]); })().map(d=>`<label><input type="${outOne(r)?'radio':'checkbox'}" ${outOne(r)?`name="dow-${r.id}"`:''} id="${id('d'+d)}" data-r="${r.id}" data-dow="${d}" ${r.days.includes(d)?'checked':''} ${lock?'disabled':''}>${DOWS[d]}</label>`).join('')}</div></div>
-     ${(()=>{ const RO=F.reqOpts.filter(o=>o.on!==false); if(!RO.length&&!F.fields.reqEtc.on) return ''; return `<div><div class="small muted" style="margin-bottom:6px">요청사항${tag.length?` · 비고에서 읽은 내용: ${tag.map(t=>esc(t.t)).join(', ')}`:''}</div>
+     <div><div class="small muted" style="margin-bottom:6px">운영 요일${(()=>{ const R0=outRules(r), wk=ruleRow(r)&&R0.on?+R0.perWeek||0:0; return wk===1?' <b>(주 1회 · 하루만 고를 수 있습니다)</b>':wk>1?` <b>(주 ${wk}회 · 요일 ${wk}개)</b>`:''; })()}</div><div class="dows">${(()=>{ const R0=outRules(r), al=isOut(r)&&R0.on?dowSort(R0.dows||[1,2,3,4,5]):[1,2,3,4,5]; return dowSort([...new Set([...al,...(r.days||[])])]); })().map(d=>`<label><input type="${outOne(r)?'radio':'checkbox'}" ${outOne(r)?`name="dow-${r.id}"`:''} id="${id('d'+d)}" data-r="${r.id}" data-dow="${d}" ${r.days.includes(d)?'checked':''} ${lock?'disabled':''}>${DOWS[d]}</label>`).join('')}</div></div>`; }
+function scReq(r){
+  const {p,op,sc,lock,all,hol,off,n,id,tag,cs,F}=scCtx(r);
+  return `${(()=>{ const RO=F.reqOpts.filter(o=>o.on!==false); if(!RO.length&&!F.fields.reqEtc.on) return ''; return `<div><div class="small muted" style="margin-bottom:6px">요청사항${tag.length?` · 비고에서 읽은 내용: ${tag.map(t=>esc(t.t)).join(', ')}`:''}</div>
       ${RO.length?`<div class="row small" style="flex-wrap:wrap">${RO.map(o=>`<label class="row" style="gap:5px"><input type="checkbox" id="${id('q'+o.k)}" data-r="${r.id}" data-q="${esc(o.k)}" ${sc.req[o.k]?'checked':''} ${lock?'disabled':''}>${esc(o.l)}</label>`).join('')}</div>`:''}
       ${F.fields.reqEtc.on?`<input id="${id('etc')}" data-r="${r.id}" data-f="reqEtc" value="${esc(sc.reqEtc)}" placeholder="${esc(F.fields.reqEtc.l)} (예: 특수학생 2명)" style="width:100%;margin-top:8px" ${lock?'disabled':''} aria-label="${esc(F.fields.reqEtc.l)}">`:''}
-      ${RO.length?`<div class="small lv-warn" style="margin-top:6px">${esc(F.reqNote||`※ ${RO.map(o=>o.l).join(', ')} 요청은 강사 배치 때 우선 고려하지만, 강사 수급과 일정에 따라 반영되지 않을 수 있습니다.`)}</div>`:''}</div>`; })()}
-     ${(()=>{const mode=!lock?'edit':['confirmed','recruit','proposed','change','fixed','final'].includes(r.status)?'notify':false, ask=S.ui.offAsk&&S.ui.offAsk.id===r.id?S.ui.offAsk:null, askOff=ask&&r.sc.off.includes(ask.d);
+      ${RO.length?`<div class="small lv-warn" style="margin-top:6px">${esc(F.reqNote||`※ ${RO.map(o=>o.l).join(', ')} 요청은 강사 배치 때 우선 고려하지만, 강사 수급과 일정에 따라 반영되지 않을 수 있습니다.`)}</div>`:''}</div>`; })()}`; }
+function scCal(r){
+  const {p,op,sc,lock,all,hol,off,n,id,tag,cs,F}=scCtx(r);
+  return `${(()=>{const mode=!lock?'edit':['confirmed','recruit','proposed','change','fixed','final'].includes(r.status)?'notify':false, ask=S.ui.offAsk&&S.ui.offAsk.id===r.id?S.ui.offAsk:null, askOff=ask&&r.sc.off.includes(ask.d);
       return `<div><div class="small ${mode==='notify'?'':'muted'}" style="margin-bottom:6px">수업일 ${n}일 · ${mode==='edit'?'재량휴업일 등 수업이 없는 날을 눌러 빼 주세요 (다시 누르면 되돌아갑니다)':mode==='notify'?'<b>제출이 끝난 학급입니다.</b> 휴강이 생긴 날을 누르면 호서대 담당자와 배정 강사에게 휴강을 알릴 수 있습니다':'지금은 수업일을 바꿀 수 없습니다'}</div>
       ${calHtml(r,mode)}
       ${ask?`<div class="notice ${askOff?'':'bad'}" style="margin-top:8px"><b>${md(ask.d)}(${DOWS[dowOf(ask.d)]}) ${askOff?'휴강을 취소하고 수업으로 되돌릴까요?':'휴강으로 알릴까요?'}</b> ${askOff?'':'회차 번호가 다시 매겨지고, '}호서대 담당자${r.inst?`와 배정 강사(${esc(instName(r.inst))})`:''}에게 알림이 남습니다.
         ${askOff?'':`<input id="offwhy" placeholder="휴강 사유 (예: 학교 행사)" style="width:100%;margin-top:8px" aria-label="휴강 사유">`}
         <div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="offok" data-id="${r.id}">${askOff?'휴강 취소 알리기':'휴강 알리기'}</button><button class="btn sm" data-act="offno">취소</button></div></div>`:''}`;})()}
-      <div class="small lv-warn" style="margin-top:8px">※ ${offShareTxt(r)}</div></div>
-     ${F.fields.changeReq.on?`<label class="f">${esc(F.fields.changeReq.l)}${F.fields.changeReq.req?' *':''}<textarea id="${id('chg')}" data-r="${r.id}" data-f="changeReq" placeholder="위 항목으로 표현하기 어려운 변경 사항" ${lock?'disabled':''}>${esc(sc.changeReq)}</textarea></label>`:''}
-    </div></div>
-   ${r.status==='blocked'?`<div class="blockbox"><b class="lv-crit">운영 조건을 충족하지 못해 이 프로그램은 진행할 수 없습니다.</b> ${sc.altWish?`고르신 대체 프로그램 <b>${esc((prog(sc.altWish)||{}).name||'')}</b>(으)로 호서대가 확인 후 바꿔 드립니다.`:'호서대에서 대체 프로그램을 안내드립니다.'}${thread(r)}</div>`:''}
+      <div class="small lv-warn" style="margin-top:8px">※ ${offShareTxt(r)}</div></div>`; }
+function scChg(r){
+  const {p,op,sc,lock,all,hol,off,n,id,tag,cs,F}=scCtx(r);
+  return `${F.fields.changeReq.on?`<label class="f">${esc(F.fields.changeReq.l)}${F.fields.changeReq.req?' *':''}<textarea id="${id('chg')}" data-r="${r.id}" data-f="changeReq" placeholder="위 항목으로 표현하기 어려운 변경 사항" ${lock?'disabled':''}>${esc(sc.changeReq)}</textarea></label>`:''}`; }
+function scMatch(r,noThr){
+  const {p,op,sc,lock,all,hol,off,n,id,tag,cs,F}=scCtx(r);
+  return `${r.status==='blocked'?`<div class="blockbox"><b class="lv-crit">운영 조건을 충족하지 못해 이 프로그램은 진행할 수 없습니다.</b> ${sc.altWish?`고르신 대체 프로그램 <b>${esc((prog(sc.altWish)||{}).name||'')}</b>(으)로 호서대가 확인 후 바꿔 드립니다.`:'호서대에서 대체 프로그램을 안내드립니다.'}${thread(r)}</div>`:''}
    ${['proposed','change','fixed','recruit','final'].includes(r.status)&&!r.reopen?`<div class="match"><div class="row between"><div><b>확정 운영 내용</b> · ${esc(p.name)} · ${md(r.start)}~${md(r.end)} · ${daysTxt(r.days)} ${hm(r.ts)}~${hm(r.te)} · 수업 ${n}일 · ${esc(sc.count||r.expected)}명 · ${esc(sc.room||r.room)}</div>
      ${r.status==='proposed'?`<div class="row"><button class="btn pri sm" data-act="accept" data-id="${r.id}">수락 (운영 확정)</button><button class="btn sm" data-act="askchg" data-id="${r.id}">조정 요청</button></div>`:r.status==='change'?'<span class="pill st-change">조정 검토 중</span>':schFin(r)?'<span class="pill st-final">강사 배치 완료</span>':'<span class="pill st-fix">운영 확정 · 강사 배치 준비 중</span>'}</div>
      ${schFin(r)&&r.inst?``:''}
      ${S.ui.ask===r.id?`<div class="row" style="margin-top:8px"><input id="ask-${r.id}" placeholder="어떤 점을 바꾸고 싶은지 적어 주세요" style="flex:1 1 240px" aria-label="조정 요청 내용"><button class="btn sm pri" data-act="sendchg" data-id="${r.id}">보내기</button></div>`:''}
-     ${thread(r)}</div>`:''}
+     ${noThr?'':thread(r)}</div>`:''}`; }
+function schoolCard(r,idx,tot){
+  const {p,op,sc,lock,all,hol,off,n,id,tag,cs,F}=scCtx(r);
+  return `<div class="card ${r.status==='blocked'?'blocked':''}"><div class="card-h"><span class="cls">학급 ${idx}/${tot}</span><h3>${esc(clsName(r))}</h3><span>${esc(p.name)}</span>${r.reopen?'<span class="pill st-change">호서대 수정 요청</span>':stPill(r.status)}</div>
+   ${schFin(r)&&r.inst?`<div class="instband">${schInstLine(r.inst,'배치 강사')}${r.asst?schInstLine(r.asst,'보조강사'):''}</div>`:''}
+   ${scNotes(r)}
+   <div class="card-b">
+     ${scRef(r)}
+    <div class="stack" style="gap:12px"><div class="small muted">이 학급 확인 · 보완 ${lock?'(제출 완료)':''}</div>
+     ${scForm(r)}
+     ${scReq(r)}
+     ${scCal(r)}
+     ${scChg(r)}
+    </div></div>
+   ${scMatch(r)}
   </div>`;
 }
 

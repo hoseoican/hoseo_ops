@@ -2950,6 +2950,43 @@ body.snav .tbot{grid-template-columns:repeat(4,1fr)}
  .sh-gll:not(.all) .sdgl:nth-child(6){display:none}
  .schf-h h1{font-size:20px}
 }
+/* 기관 학급 화면 (11.490) */
+.sc-md{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
+.sc-l{padding:12px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;overscroll-behavior:contain}
+.sc-f{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.sc-f button{font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:5px 11px;background:var(--surface);color:var(--fg);cursor:pointer;min-height:32px;transition:transform .12s ease}
+.sc-f button.on{background:var(--fg);border-color:var(--fg);color:#fff}.sc-f button:active{transform:scale(.97)}
+.sc-ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.sc-i{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:10px;border-radius:10px;border:1px solid transparent;transition:background-color .15s ease}
+.sc-i b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sc-i .small{grid-column:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-i .sc-st{grid-row:1/span 2;grid-column:2;align-self:center;font-weight:700;white-space:nowrap}
+.sc-i.on{background:color-mix(in srgb,var(--accent) 9%,var(--surface));border-color:color-mix(in srgb,var(--accent) 25%,var(--surface));box-shadow:inset 3px 0 0 var(--accent)}
+@media (hover:hover) and (pointer:fine){.sc-i:not(.on):hover{background:var(--sunk)}}
+.sc-i:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.sc-d{padding:0;display:flex;flex-direction:column;min-width:0}
+.sc-back{display:none}
+.sc-dh{display:flex;gap:12px;align-items:flex-start;padding:16px 18px;border-bottom:1px solid var(--line)}
+.sc-dh h2{margin:0;font-size:18px;overflow-wrap:anywhere}.sc-dh h2:focus{outline:none}.sc-dh p{margin:3px 0 0}
+.sc-pill{margin-left:auto;font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--sunk);white-space:nowrap}.sc-pill.need{background:#fff1d6;color:#7a4f00}
+.sc-tabs{display:flex;gap:2px;padding:6px 14px 0;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.sc-tabs button{font:inherit;font-weight:600;color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:9px 12px;white-space:nowrap;cursor:pointer;min-height:40px}
+.sc-tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}.sc-tabs button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.sc-p{padding:14px 18px;gap:12px}
+.sc-p .notice,.sc-p .adminedit{margin:0!important}
+.sc-ref{background:var(--sunk);border-radius:10px;padding:8px 12px;font-size:12.5px;color:#4a4444;line-height:1.6}.sc-ref b{color:var(--fg)}
+.sc-refd{display:inline}.sc-refd summary{display:inline;cursor:pointer;color:var(--fg);text-decoration:underline;text-underline-offset:2px}.sc-refd[open]{display:block;margin-top:8px}
+.sc-foot{position:sticky;bottom:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 18px;border-top:1px solid var(--line);background:var(--surface);border-radius:0 0 14px 14px;z-index:2}
+.sc-ms{flex:1 1 200px;min-width:0;font-weight:700}
+@media (max-width:860px){.sc-md{grid-template-columns:minmax(0,1fr)}.sc-l{position:static;max-height:none}.sc-md:not(.dopen) .sc-d{display:none}.sc-md.dopen .sc-l{display:none}
+ .sc-back{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;width:100%;padding:12px 14px;font-weight:700;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px}
+ .sc-back:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+ .sc-dh{padding:14px}.sc-p{padding:12px 14px}.sc-foot{padding:10px 14px;bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+ .sc-foot .btn.pri{flex:1 1 auto;justify-content:center}
+ .sc-lg{display:none}.sc-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px 6px 0}.sc-tabs button{padding:9px 4px;font-size:13.5px}
+ .sc-p .fgrid .fq{order:-1}}
+select.fneed,input.fneed{border-color:var(--crit,#b3261e)!important;background:#fff7f7}
+@media (min-width:861px){.sc-md.dopen .sc-l{display:block}}
+.ct{display:flex;gap:6px;min-width:0;align-items:baseline}.ct-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ct-t{flex:none;white-space:nowrap;color:var(--accent)}
 </style>
 
 <header class="top">
