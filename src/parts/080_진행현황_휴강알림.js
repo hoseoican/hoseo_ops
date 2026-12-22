@@ -36,7 +36,7 @@ function schoolProgressHtml(){
      <button class="btn sm" data-act="spcopy" data-v="shown" ${list.length?'':'disabled'}>보이는 목록 복사</button></span>
    </div>
    <div class="small muted">엑셀에 붙여 넣으면 칸이 나뉩니다 ${qt(['열: 학교명 · 지역 · 학급 수 · 진행 단계 · 학급별 상태 · 담당자 · 연락처 · 이메일','「학교명만」: 학교 이름만 한 줄씩'])}</div>
-   <div class="tw"><table><thead><tr><th>학교</th><th>학급</th><th>진행 단계</th><th>학급별 상태</th><th>담당자</th><th>카톡방</th><th>배치 완료 메일</th><th></th></tr></thead><tbody>
+   <div class="tw"><table><thead><tr><th>학교</th><th>학급</th><th>진행 단계</th><th>학급별 상태</th><th>담당자</th><th>카톡방</th><th>배치 완료 메일</th><th><span class="sr-only">관리</span></th></tr></thead><tbody>
    ${list.map(x=>{ const st=SCH_STAGES[x.stage]||['-','wait'], tot=x.rows.length;
      return `<tr><td class="nowrap"><b>${esc(x.school)}</b><div class="small muted">${esc(x.region||'')}</div></td><td class="mono">${tot}</td>
       <td class="nowrap"><span class="pill st-${st[1]}">${st[0]}</span><div class="bar" style="margin-top:6px;height:6px;min-width:110px" aria-hidden="true">${SCH_STAGES.map((s,i)=>x.cnt[i]?`<span class="b-${s[1]}" style="width:${x.cnt[i]/tot*100}%"></span>`:'').join('')}</div></td>
@@ -61,7 +61,7 @@ function cxPanel(){
     <td class="small mono nowrap">${esc(String(x.at||'').slice(0,16))}${x.wasFinal?' <span class="chip x" title="배치 확정 뒤 취소">확정 후</span>':''}</td>
     <td class="nowrap">${esc(x.name)}</td><td class="small">${esc(x.why||'-')}</td><td class="small nowrap">${now(r)}</td>
     <td class="nowrap">${!r.inst&&r.status==='fixed'?`<button class="btn sm" data-act="reopenrec" data-id="${r.id}">강사 화면에 다시 공개</button> `:''}<button class="btn sm" data-act="msel2" data-id="${r.id}">강사 배치</button> ${x.seen?'':`<button class="btn sm pri" data-act="cxlseen" data-id="${r.id}">처리 완료</button>`}</td></tr>`;
-  const head='<thead><tr><th>운영 대학</th><th>학교 · 학급</th><th>취소 시각</th><th>취소한 강사</th><th>사유</th><th>지금 상태</th><th></th></tr></thead>';
+  const head='<thead><tr><th>운영 대학</th><th>학교 · 학급</th><th>취소 시각</th><th>취소한 강사</th><th>사유</th><th>지금 상태</th><th><span class="sr-only">관리</span></th></tr></thead>';
   return `<div class="panel stack offp" style="gap:8px"><div class="row between"><h3>강사 배정 취소 알림 ${open.length?`<span class="chip x">처리 전 ${open.length}건</span>`:'<span class="chip">모두 처리함</span>'}</h3></div>
    ${open.length?`<div class="tw"><table>${head}<tbody>${open.map(row).join('')}</tbody></table></div>`:''}
    ${all.length>open.length?`<details class="small" data-uiopen="cxAllOpen" ${S.ui.cxAllOpen?'open':''}><summary>처리한 취소 기록 ${all.length-open.length}건</summary><div class="tw" style="margin-top:6px"><table>${head}<tbody>${all.filter(o=>o.x.seen).map(row).join('')}</tbody></table></div></details>`:''}</div>`;
@@ -73,7 +73,7 @@ function offPanel(){
     <td class="small">${t?esc(t):'<span class="muted">강사 미배정</span>'}</td><td class="small">${esc(x.why||'-')}</td><td class="small mono nowrap">${esc(String(x.at||'').slice(0,16))}</td>
     <td class="small nowrap">${!r.inst?'<span class="muted">-</span>':x.tSeen?`<span class="lv-ok">확인 ${esc(String(x.tSeen).slice(0,16))}</span>`:'<span class="lv-warn">확인 전</span>'}</td>
     <td class="nowrap">${r.inst?`<button class="btn sm" data-act="copytext" data-t="${esc(offSms(r,x))}" title="강사에게 보낼 문자 내용을 복사">문자 복사</button> `:''}${x.aSeen?`<span class="small muted">처리 ${esc(String(x.aSeen).slice(0,16))}</span>`:`<button class="btn sm pri" data-act="offseen" data-id="${r.id}" data-d="${x.d}">처리 완료</button>`}</td></tr>`; };
-  const head='<thead><tr><th>운영 대학</th><th>학교 · 학급</th><th>휴강일</th><th>강사</th><th>사유</th><th>알린 시각</th><th>강사 확인</th><th></th></tr></thead>';
+  const head='<thead><tr><th>운영 대학</th><th>학교 · 학급</th><th>휴강일</th><th>강사</th><th>사유</th><th>알린 시각</th><th>강사 확인</th><th><span class="sr-only">관리</span></th></tr></thead>';
   return `<div class="panel stack offp" style="gap:8px"><div class="row between"><h3>학교 휴강 알림 ${open.length?`<span class="chip x">처리 전 ${open.length}건</span>`:'<span class="chip">모두 처리함</span>'}</h3></div>
    ${open.length?`<div class="tw"><table>${head}<tbody>${open.map(row).join('')}</tbody></table></div>`:''}
    ${all.length>open.length?`<details class="small" data-uiopen="offAllOpen" ${S.ui.offAllOpen?'open':''}><summary>처리한 휴강 기록 ${all.length-open.length}건</summary><div class="tw" style="margin-top:6px"><table>${head}<tbody>${all.filter(o=>o.x.aSeen).map(row).join('')}</tbody></table></div></details>`:''}</div>`;

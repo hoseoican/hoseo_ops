@@ -265,7 +265,7 @@ function bkpiCards(L){ const K=S.bizKpi||[]; if(!K.length) return ''; const F=v=
 function bkpiEditor(){ const D=S.ui.bkpiDraft||[], opt=(v,cur)=>`<option value="${v[0]}" ${cur===v[0]?'selected':''}>${esc(v[1])}</option>`;
   return `<div class="panel stack"><div class="row between" style="flex-wrap:wrap;gap:8px"><h3>${esc(bizName())} KPI 설정</h3><div class="row" style="gap:6px"><button class="btn sm" data-act="bkpicancel">취소</button><button class="btn sm pri" data-act="bkpisave">저장</button></div></div>
    <div class="small muted">사업마다 달성 기준에 맞게 항목을 정하세요. 「자동」은 이 화면 통계(위에서 고른 시기)로 실적을 세고, 「직접 입력」은 실적을 손으로 넣습니다.</div>
-   <div class="tw"><table class="noenh"><thead><tr><th>항목 이름</th><th>실적 계산</th><th>단위</th><th class="num">목표</th><th class="num">실적 (직접 입력)</th><th>비고</th><th></th></tr></thead><tbody>
+   <div class="tw"><table class="noenh"><thead><tr><th>항목 이름</th><th>실적 계산</th><th>단위</th><th class="num">목표</th><th class="num">실적 (직접 입력)</th><th>비고</th><th><span class="sr-only">관리</span></th></tr></thead><tbody>
    ${D.map((x,i)=>`<tr><td><input data-bk="${i}" data-f="n" value="${esc(x.n||'')}" placeholder="예: 참여 학생 수" style="width:100%;min-width:160px"></td>
      <td><select data-bk="${i}" data-f="m">${[['manual','직접 입력']].concat(BKPI_AUTO.map(a=>[a[0],'자동 · '+a[1]])).map(v=>opt(v,x.m||'manual')).join('')}</select></td>
      <td><input data-bk="${i}" data-f="u" value="${esc(x.u||'')}" placeholder="명" style="width:70px"></td>

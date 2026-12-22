@@ -71,7 +71,7 @@ function resultPanel(){
    <div class="row between"><div class="row" style="gap:6px;align-items:center"><h3>학교별 배치 완료 메일</h3>${qt(['모든 학급이 배치 완료된 학교','「미리 보기」로 내용·첨부 확인 후 보내기','첨부: 학교 운영현황(엑셀) + 프로그램 계획안'])}</div>
     <button class="btn sm" data-act="rmtpl">메일 문구 수정</button></div>
    ${noPlan.length?`<div class="notice">계획안 없는 프로그램: ${noPlan.map(esc).join(', ')} ${qt(['「기준정보 → 프로그램」에서 올리면 함께 첨부','없으면 엑셀만 첨부'])}</div>`:''}
-   ${ready.length?`<div class="tw"><table><thead><tr><th style="width:32px"><input type="checkbox" data-rmall ${ready.every(x=>rmSelected(x.school))?'checked':''} aria-label="모두 선택"></th><th>학교</th><th>수신자</th><th>첨부</th><th>보낸 기록</th><th></th></tr></thead><tbody>
+   ${ready.length?`<div class="tw"><table><thead><tr><th style="width:32px"><input type="checkbox" data-rmall ${ready.every(x=>rmSelected(x.school))?'checked':''} aria-label="모두 선택"></th><th>학교</th><th>수신자</th><th>첨부</th><th>보낸 기록</th><th><span class="sr-only">관리</span></th></tr></thead><tbody>
     ${ready.map(x=>{ const m=resultMailOf(x.school); return `<tr><td><input type="checkbox" data-rmsel="${esc(x.school)}" ${rmSelected(x.school)?'checked':''} ${m.to?'':'disabled'} aria-label="${esc(x.school)} 선택"></td>
      <td class="nowrap"><b>${esc(shortSch(x.school))}</b><div class="small muted">${x.rows.length}학급 · ${[...new Set(x.rows.map(r=>prog(r.prog).name))].map(esc).join(', ')}</div></td>
      <td class="small">${m.to?`${esc(m.name)}<div class="muted">${esc(m.to)}</div>`:'<span class="lv-crit">메일 주소 없음</span>'}</td>

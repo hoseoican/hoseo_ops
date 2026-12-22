@@ -46,7 +46,7 @@ function alarmPanel(o){
      <button class="btn sm" data-act="almark" ${sel.length?'':'disabled'}>알람 보냄으로 표시</button>
      <button class="btn sm" data-act="alcopy" ${list.length?'':'disabled'}>목록 복사</button>
      <button class="btn sm" data-act="almails" ${sel.some(x=>x.email)?'':'disabled'}>메일 주소 복사</button></span></div>
-   <div class="tw" style="max-height:440px;overflow:auto"><table class="noenh"><thead><tr><th><input type="checkbox" id="al-all" aria-label="전체 선택" ${list.length&&list.every(alSelOn)?'checked':''}></th><th>기관</th><th>진행 단계</th><th>제출</th><th>담당자 · 휴대폰</th><th>마지막 알람</th><th></th></tr></thead><tbody>
+   <div class="tw" style="max-height:440px;overflow:auto"><table class="noenh"><thead><tr><th><input type="checkbox" id="al-all" aria-label="전체 선택" ${list.length&&list.every(alSelOn)?'checked':''}></th><th>기관</th><th>진행 단계</th><th>제출</th><th>담당자 · 휴대폰</th><th>마지막 알람</th><th><span class="sr-only">관리</span></th></tr></thead><tbody>
    ${list.map(x=>`<tr><td><input type="checkbox" data-alsel="${esc(x.school)}" ${alSelOn(x)?'checked':''} aria-label="${esc(x.school)} 선택"></td>
      <td class="nowrap"><b>${esc(x.school)}</b><div class="small muted">${esc(x.region||'')}${x.out?' · 학교밖':''}</div></td>
      <td class="nowrap"><span class="pill ${AL_ST[x.st][1]}">${AL_ST[x.st][0]}</span>${x.rej?'<div class="small lv-warn">반려된 신청 있음</div>':''}</td>

@@ -29,7 +29,7 @@ function schClassTable(live){ const O=S.ui.schOpen=S.ui.schOpen||{}, W=schIsOut(
      <td class="small nowrap"><span class="${bc}">${esc(bt)}</span></td>
      <td class="nowrap"><button class="btn sm" data-act="schrow" data-id="${r.id}" aria-expanded="${op}">${op?'접기 '+ico('chev','up'):'자세히 '+ico('chev')}</button></td></tr>
      ${op?`<tr class="sddet"><td colspan="5">${(()=>{ try{ return schoolCard(r,i+1,live.length); }catch(err){ try{ console.error(err); }catch(_){} return `<div class="notice bad small">자세한 내용을 불러오지 못했습니다 (${esc(String(err&&err.message||err))}). 「예전 화면(모든 칸 펼쳐 보기)」에서 확인해 주세요.</div>`; } })()}<div class="sdfold"><button class="btn sm" data-act="schrow" data-id="${r.id}" data-fold="1">${esc(clsName(r))} 접기 ${ico('chev','up')}</button></div></td></tr>`:''}`; };
-  const head=`<thead><tr><th>${W}</th><th>일정</th><th>강사</th><th>상태</th><th></th></tr></thead>`;
+  const head=`<thead><tr><th>${W}</th><th>일정</th><th>강사</th><th>상태</th><th><span class="sr-only">관리</span></th></tr></thead>`;
   if(live.length<=8) return `<div class="tw"><table class="sdtbl">${head}<tbody>${live.map(row).join('')}</tbody></table></div>`;
   const G={}, Gk=S.ui.schGrp=S.ui.schGrp||{}; live.forEach(r=>{ const k=(prog(r.prog)||{}).name||'기타'; (G[k]=G[k]||[]).push(r); });
   return Object.entries(G).map(([k,L])=>{ const need=L.some(schNeedOpen), op=Gk[k]!=null?Gk[k]:need, done=L.filter(schFin).length;

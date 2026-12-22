@@ -135,7 +135,7 @@ function csMw(){ const D=mwDB(); if(!D.loaded){ mwLoad(); return '<div class="pa
     ${mwMine()?'':fSel('mw-o','운영 대학',f.o,ORGS.filter(o=>o!=='미지정').map(o=>[o,orgShort(o)||o,cnt('o',o,orgOf)]))}
     ${seas.length>1?fSel('mw-sea','시기',f.sea,seas.map(s=>[s,(all.find(x=>x.season===s)||{}).seasonName||s,cnt('sea',s,x=>x.season)])):''}</div>
    ${fActive(all.length,L.length,[f.k&&['대상',MW_KL(f.k),'mwfx','k'],f.s&&['상태',MW_SL(f.s),'mwfx','s'],f.l&&['정도',mwLvL(f.l),'mwfx','l'],f.o&&['운영 대학',orgShort(f.o)||f.o,'mwfx','o'],f.sea&&['시기',f.sea,'mwfx','sea'],q&&['검색',q,'mwfx','q']].filter(Boolean),'mwfx0','건')}
-   <div class="tw"><table><thead><tr><th>발생일</th><th>구분</th><th>대상</th><th>운영 대학</th><th>유형</th><th>정도</th><th>내용</th><th>상태</th><th>최근 조치</th><th></th></tr></thead><tbody>${L.map(row).join('')||'<tr><td colspan="10" class="muted">기록된 민원이 없습니다</td></tr>'}</tbody></table></div></div>`; }
+   <div class="tw"><table><thead><tr><th>발생일</th><th>구분</th><th>대상</th><th>운영 대학</th><th>유형</th><th>정도</th><th>내용</th><th>상태</th><th>최근 조치</th><th><span class="sr-only">관리</span></th></tr></thead><tbody>${L.map(row).join('')||'<tr><td colspan="10" class="muted">기록된 민원이 없습니다</td></tr>'}</tbody></table></div></div>`; }
 function mwDetail(x){ const ed=!x.legacy&&mwCanEdit(x);
   const info=[['접수 경로',x.src],['시기',x.seasonName],['관련 학급',(()=>{ const r=x.rowId&&S.rows.find(z=>z.id===x.rowId); return r?`${r.school} · ${clsName(r)} · ${(prog(r.prog)||{}).name||''}`:''; })()],['등록',[x.by,x.at].filter(Boolean).join(' ')]].filter(([,v])=>v);
   return `<div class="stack" style="gap:8px;padding:6px 4px">
