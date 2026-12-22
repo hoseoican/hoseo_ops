@@ -41,12 +41,12 @@ function viewSchoolDone(o){ const {sch,rs,c,cFilled,headBlock,open}=o, live=rs.f
   const tab=TB.some(x=>x[0]===S.ui.schTab)?S.ui.schTab:'home'; S.ui.schTabsOn=true; S.ui.schNav={tab,items:TB};
   const help=S.ui.role==='school'?tHelp(false,true,[...new Set(rs.map(orgOfRow))]):'';
   const body=tab==='home'?`${just?`<div class="donebox"><span class="emb-w" role="img" aria-label="호서대학교"></span><div><b>${ico('check')} 확인 완료 제출이 접수되었습니다.</b><div class="sub">${esc(at)} 제출 · 운영 대학 담당자 화면에 바로 반영되었습니다.</div></div></div>`:''}${schHome(sch,rs,live,T,cur,open)}${tProgLine()}${help}`
-    :tab==='cls'?(open?schOpenCls(sch,rs,G):`${fillPanel(rs)}${grPanel(rs)}${schCls(rs,false)}<div class="sdexp">${schExports(rs)}</div>${plSchPanel(sch,rs)}`)
+    :tab==='cls'?(open?schOpenCls(sch,rs,G):`${fillPanel(rs)}${schCls(rs,false)}`)
     :tab==='inq'?`${inqPanel(sch,rs)}`
     :schOrgTab(sch,rs,open,G);
   const inTabs=!schNavOn()?`<nav class="schtabs" aria-label="기관 화면 메뉴">${TB.map(([k,l,n])=>`<button type="button" class="${k===tab?'on':''}" data-act="schtab" data-v="${k}"${k===tab?' aria-current="page"':''}>${esc(l)}${n?`<i class="bd">${n}</i>`:''}</button>`).join('')}</nav>`:'';
   return `<div class="stack schf">${headBlock}${S.ui.schFull?'<div class="small" style="text-align:right"><button class="lnk" data-act="schfull" data-v="0">간단히 보기</button></div>':''}
-   <div class="schf-h"><h1>${esc(sch)}</h1><p class="muted">${esc(season().name)} 앵커늘봄 · 운영 대학 ${esc(orgs.join(' · ')||'호서대학교')} · ${live.length}${schIsOut()?'개 수업':'학급'}</p></div>
+   <div class="schf-h${tab==='cls'?' scv-top':''}"><div><h1>${esc(sch)}</h1><p class="muted">${esc(season().name)} 앵커늘봄 · 운영 대학 ${esc(orgs.join(' · ')||'호서대학교')} · ${live.length}${schIsOut()?'개 수업':'학급'}</p></div>${tab==='cls'&&!(open&&G&&G<3)?schBulk(rs):''}</div>
    ${inTabs}
    ${tab==='home'?schSteps(sch,live):`<h2 class="sr-only">${esc((TB.find(x=>x[0]===tab)||[])[1]||'')}</h2>`}
    ${body}
@@ -66,10 +66,12 @@ function schHome(sch,rs,live,T,cur,open){ const W=schIsOut()?'수업':'학급', 
     ${L.length>2?`<div class="sh-ch">${Object.entries(cnt).map(([k,[v,c]])=>`<span class="${c}">${esc(k)} <b>${v}</b></span>`).join('')}</div>`:''}
     <div class="sh-gll${all?' all':''}${L.length>2?' two':''}">${(all?L:L.slice(0,cap)).map(r=>{ const [bt,bc]=schBadge(r), w=r.status==='wait'; return `<button type="button" class="sdgl" data-act="schgo" data-id="${r.id}"><span><b class="ct">${clsTitleH(r)}</b><span class="small muted">${esc(daysTxt(r.days||[]))} ${r.ts!=null?hm(r.ts):''} · ${esc(sdMd(r.start))}~${esc(sdMd(r.end))}${schFin(r)&&r.inst?' · '+esc(instName(r.inst))+' 강사':''}</span></span><span class="small ${w?'lv-warn':bc}">${esc(w?'입력 필요':bt)}</span></button>`; }).join('')}</div>
     ${more>0?`<button class="btn sh-more" data-act="schglall">${all?'접기':`${W} ${more}개 더 보기`}</button>`:''}${more===-1&&L.length===5?'':''}</section>`;
-  return `<div class="sh-grid${L.length<=2?' side':''}">${todo}${glance}</div>`; }
+  const mu=instManualUrl(), ml=mu?manualLinks(mu,''):null, man=ml?`<a class="sh-man" href="${esc(ml.view)}" target="_blank" rel="noopener"><b>기관 담당자 사용 매뉴얼</b><span>${ico('ext')}<span class="sr-only">새 창에서 열림</span></span></a>`:'';
+  return `<div class="sh-grid${L.length<=2?' side':''}">${todo}${glance}</div>${man}`; }
 /* 학급 화면 (11.490): 왼쪽 목록 · 오른쪽 고른 학급(탭 4개). 휴대폰은 목록 → 학급 화면(‹ 학급 목록)
    open = 처음 입력 · 수정 요청 중(아래 고정 줄에 남은 칸 · 다음 학급 · 확인 완료 제출) */
-const scNeed = r => r.status==='wait'||!!r.reopen||schNeedOpen(r)||r.status==='blocked';
+const scGrNeed = r => cntAsked(r)&&grRows([r]).length>0&&!cntDone(r);
+const scNeed = r => r.status==='wait'||!!r.reopen||schNeedOpen(r)||r.status==='blocked'||scGrNeed(r);
 function rowMiss(r){ if(!(r.status==='wait'||r.reopen)) return []; const sc=r.sc||{}, F=fcOf(r), FF=F.fields, M=[], has=v=>!(v==null||String(v).trim()==='');
   if(FF.grade&&FF.grade.on&&FF.grade.req&&!(ruleRow(r)&&outCx(r))&&gradeMiss(sc)) M.push(FF.grade.l||'학년');
   if(FF.sp&&FF.sp.on&&FF.sp.req&&spMiss(sc)) M.push(FF.sp.l||'특수학생 여부');
@@ -77,18 +79,46 @@ function rowMiss(r){ if(!(r.status==='wait'||r.reopen)) return []; const sc=r.sc
   (F.custom||[]).forEach(c=>{ if(c.req&&!has((sc.cx||{})[c.id])) M.push(c.l); });
   if(condState(r).unanswered) M.push('운영 조건');
   return M; }
+/* 학급 탭 (11.497): 목록 → 학급명을 누르면 상세 화면(‹ 학급 목록으로 돌아옴). 휴대폰 · PC 같게
+   목록 줄: 분야 · 상태 · 기간 · 시간 · 인원 · 강사 + 그 학급 자료(확정 인원 입력 · 운영현황 · 수업 계획안)
+   open = 처음 입력 · 수정 요청 중(상세 아래 고정 줄에 남은 칸 · 다음 학급 · 확인 완료 제출) */
+const scFdI = r => { const f=String((prog(r.prog)||{}).field||''); const i=FIELD_ORD.findIndex(x=>f.startsWith(x)); return i<0?7:i; };
+const scFdChip = r => { const f=(prog(r.prog)||{}).field; return f?`<span class="scv-fd f${scFdI(r)}">${esc(f)}</span>`:''; };
+const scInstTxt = r => schFin(r)&&r.inst?`${instName(r.inst)||'배치'} 강사${r.asst?` · 보조 ${instName(r.asst)||''} 강사`:''}`:'강사 배치 전';
+const scCntTxt = r => cntDone(r)?`확정 ${r.sc.count}명`:`예상 ${(r.sc||{}).count||r.expected||'-'}명`;
+const plSeenOf = sch => { try{ return localStorage.getItem('plSeen:'+sch)||''; }catch(_){ return ''; } };
+const planNewR = r => !!(r.planPub&&String(r.planPub.at)>plSeenOf(r.school));
+const SCV_IC={cal:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="2"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/></svg>',clk:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>',ppl:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="6" cy="6" r="2.3"/><path d="M2 13c.4-2.2 2-3.4 4-3.4s3.6 1.2 4 3.4M10.5 4.2a2.2 2.2 0 0 1 0 4M12 9.8c1 .5 1.7 1.6 2 3.2"/></svg>',tch:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"/><path d="M3.5 13.5c.5-2.6 2.3-4 4.5-4s4 1.4 4.5 4"/></svg>',room:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 14V3.5h10V14M1.5 14h13M9.5 8.5v1"/></svg>'};
+function scMeta(r,full){ const n=full?scCtx(r).n:0, room=(r.sc||{}).room||r.room;
+  return `<span class="scv-meta"><span>${SCV_IC.cal}${esc(sdMd(r.start))}~${esc(sdMd(r.end))}${full&&n?` · 수업 ${n}일`:''}</span><span>${SCV_IC.clk}${esc(daysTxt(r.days||[]))} ${r.ts!=null?hm(r.ts)+'~'+hm(r.te):''}</span><span>${SCV_IC.ppl}${esc(rowGrade(r)||'학년 미정')} · ${esc(scCntTxt(r))}</span>${full&&room?`<span>${SCV_IC.room}${esc(room)}</span>`:''}<span>${SCV_IC.tch}${esc(scInstTxt(r))}</span></span>`; }
+/* 그 학급 자료 버튼: 할 일(확정 인원 입력)이 맨 앞 · 있는 자료만 */
+function scDocs(r,inDet){ const W=schIsOut()?'수업':'학급', B=[];
+  if(!inDet&&scGrNeed(r)) B.push(`<button type="button" class="scv-d pri" data-act="schgr" data-id="${r.id}">확정 인원 입력</button>`);
+  if(!inDet&&(r.status==='wait'||r.reopen)) B.push(`<button type="button" class="scv-d pri" data-act="schsel" data-id="${r.id}">${r.reopen?'수정하기':'입력하기'}</button>`);
+  if(schFin(r)) B.push(`<button type="button" class="scv-d" data-act="sopsx1" data-id="${r.id}"><span class="scv-ft x" aria-hidden="true">XLSX</span>운영현황<span class="sr-only"> 엑셀 받기 · ${esc(clsTitle(r))}</span></button>`);
+  if(r.planPub) B.push(`<button type="button" class="scv-d" data-act="plpubdl" data-id="${r.id}"><span class="scv-ft h" aria-hidden="true">HWP</span>수업 계획안<span class="sr-only"> 받기 · ${esc(clsTitle(r))}${planNewR(r)?', 새 계획안':''}</span>${planNewR(r)?'<i class="scv-nw" aria-hidden="true"></i>':''}</button>`);
+  return B.length?`<div class="scv-ds">${B.join('')}</div>`:''; }
+/* 확정 인원 요청 안내: 남은 학급이 있을 때만 */
+function scGrBar(L){ const A=L.filter(r=>grRows([r]).length), n=A.filter(r=>!cntDone(r)).length, W=schIsOut()?'수업':'학급'; if(!A.length||!n) return '';
+  const done=A.length-n, p=Math.round(done/A.length*100);
+  return `<div class="scv-req" role="status"><div class="scv-ring" style="--p:${p}" aria-hidden="true"><span>${done}/${A.length}</span></div><b>확정 인원 입력 요청 · ${n}${W} 남음</b><span class="scv-sub">운영 직전 최종 확정 인원을 입력해 주세요. 교구재 준비 수량에 그대로 반영됩니다.</span><button type="button" class="scv-go" data-act="schgr" data-id="${A.find(r=>!cntDone(r)).id}">남은 ${W} 입력하기</button></div>`; }
+function scStChip(r){ const [bt,bc]=r.status==='wait'?['입력 필요','lv-warn']:scGrNeed(r)&&!(r.reopen)?['인원 입력 전','lv-crit']:schBadge(r), t=/crit|warn|bad/.test(bc)?'need':/ok/.test(bc)?'ok':''; return `<span class="scv-st ${t}">${esc(bt)}</span>`; }
 function schCls(rs,open){ const U=S.ui, W=schIsOut()?'수업':'학급', live=rs.filter(r=>r.status!=='cancel'), FC=fcSch();
   const L=live.slice().sort((a,b)=>(scNeed(b)-scNeed(a))||String(a.start||'').localeCompare(String(b.start||''))||(a.ts||0)-(b.ts||0));
-  const nNeed=L.filter(scNeed).length, f=['all','need','rest'].includes(U.scF)?U.scF:'all';
+  if(!L.length) return `<div class="panel muted">${W}이 없습니다.</div>`;
+  const nNeed=L.filter(scNeed).length, f=['all','need','rest'].includes(U.scF)?U.scF:'all', nL=open?['입력 필요','제출함']:['확인 필요','진행 중'];
   const LL=f==='need'?L.filter(scNeed):f==='rest'?L.filter(r=>!scNeed(r)):L;
-  const r=L.find(x=>x.id===U.schSel)||L.find(scNeed)||L[0]; if(!r) return `<div class="panel muted">${W}이 없습니다.</div>`; U.schSel=r.id;
-  const lab=x=>x.status==='wait'?['입력 필요','lv-warn']:schBadge(x), nL=open?['입력 필요','제출함']:['확인 필요','진행 중'];
-  const list=`<section class="panel sc-l" aria-label="${W} 목록"><div class="sc-f" role="group" aria-label="${W} 거르기">${[['all','전체',L.length],['need',nL[0],nNeed],['rest',nL[1],L.length-nNeed]].map(([k,l,n])=>`<button type="button" class="${f===k?'on':''}" data-act="scf" data-v="${k}" aria-pressed="${f===k}">${l} ${n}</button>`).join('')}</div>
-    <ul class="sc-ul">${LL.map(x=>{ const [bt,bc]=lab(x), on=x===r; return `<li><button type="button" class="sc-i${on?' on':''}" data-act="schsel" data-id="${x.id}"${on?' aria-current="true"':''}><b class="ct">${clsTitleH(x)}</b><span class="small muted">${esc(daysTxt(x.days||[]))} ${x.ts!=null?hm(x.ts):''} · ${esc(rowGrade(x)||'-')} · ${esc(sdMd(x.start))}~${esc(sdMd(x.end))}</span><span class="sc-st small ${bc}">${esc(bt)}</span></button></li>`; }).join('')||`<li class="small muted" style="padding:10px">해당하는 ${W}이 없습니다.</li>`}</ul></section>`;
+  const r=U.schSelM?L.find(x=>x.id===U.schSel):null;
+  if(!r){ const row=x=>`<li class="scv-r${scNeed(x)?' need':''}"><button type="button" class="scv-n" data-act="schsel" data-id="${x.id}"><span class="scv-t"><b class="scv-nm">${clsTitleH(x)}</b>${scFdChip(x)}${scStChip(x)}</span>${scMeta(x,false)}</button>${scDocs(x,false)}</li>`;
+    return `${scGrBar(L)}<section class="scv-list" aria-labelledby="scv-lh"><h2 id="scv-lh" class="sr-only">${W} 목록</h2><div class="scv-tabs" role="group" aria-label="${W} 거르기">${[['all','전체',L.length],['need',nL[0],nNeed],['rest',nL[1],L.length-nNeed]].map(([k,l,n])=>`<button type="button" class="scv-tab${f===k?' on':''}${k==='need'&&n?' hot':''}" data-act="scf" data-v="${k}" aria-pressed="${f===k}">${l} <i>${n}</i></button>`).join('')}</div>
+      <ul class="scv-ul">${LL.map(row).join('')||`<li class="small muted" style="padding:18px 20px">해당하는 ${W}이 없습니다.</li>`}</ul></section>`; }
+  U.schSel=r.id;
   const T=[['info','운영 정보'],['sched','<span class="sc-lg">수업 </span>일정 · 휴강'],['inst','배치 강사'],['log','요청 · 기록']], tb=T.some(x=>x[0]===U.scTab)?U.scTab:'info';
-  const M=rowMiss(r), i=L.indexOf(r), [bt,bc]=lab(r), p=prog(r.prog)||{};
+  const M=rowMiss(r), i=L.indexOf(r), p=prog(r.prog)||{}, prv=L[i-1], nxt=L[i+1];
   const ref=`<div class="sc-ref"><b>${isOut(r)?'신청 내용':'교육청 신청 내용'}</b> · ${esc((prog(r.origProg)||p).name||'')} · ${esc(r.gradeSrc!=null?r.gradeSrc:r.grade)||'학년 없음'} · ${[ymd(r.src.start)+'~'+ymd(r.src.end),[r.src.days,r.src.time].filter(x=>String(x||'').trim()).join(' '),r.expected?'예상 '+r.expected+'명':'',r.room].filter(x=>String(x||'').trim()).map(esc).join(' · ')}${r.status==='wait'?' — 바뀐 것만 고쳐 주세요':''} <details class="sc-refd"><summary>자세히</summary>${scRef(r)}</details></div>`;
-  const pane=tb==='info'?`${scNotes(r)}${scMatch(r,true)}${ref}${scForm(r)}`
+  /* 「확정 운영 내용」은 머리로 합침. 수락 · 조정 요청 · 조건 미충족처럼 할 일이 있을 때만 상자를 띄움 */
+  const act=r.status==='blocked'||['proposed','change'].includes(r.status)||U.ask===r.id;
+  const pane=tb==='info'?`${scNotes(r)}${act?scMatch(r,true):''}${ref}${scForm(r)}`
     :tb==='sched'?scCal(r)
     :tb==='inst'?(schFin(r)&&r.inst?`<div class="instband">${schInstLine(r.inst,'배치 강사')}${r.asst?schInstLine(r.asst,'보조강사'):''}</div>`:`<p class="muted" style="margin:0">아직 배치된 강사가 없습니다. 강사 배치가 끝나면 이곳에 이름과 연락처가 보입니다.</p>`)
     :`${scReq(r)}${scChg(r)}${thread(r)}`;
@@ -98,18 +128,36 @@ function schCls(rs,open){ const U=S.ui, W=schIsOut()?'수업':'학급', live=rs.
     ${FC.texts.agree?`<label class="row small" style="gap:6px;align-items:flex-start;flex-basis:100%"><input type="checkbox" data-c="orAgree" ${c.orAgree?'checked':''}> <span>${esc(FC.texts.agree)}</span></label>`:''}
     <span class="sc-ms small ${M.length?'lv-crit':'muted'}" aria-live="polite">${M.length?`입력할 칸: ${esc(M.join(' · '))}`:`제출 전 ${W} ${nWait}개`}</span>
     ${nextN?`<button type="button" class="btn" data-act="schsel" data-id="${nextN.id}">다음 ${W} ›</button>`:''}<button class="btn pri" data-act="submit">${esc(FC.texts.submitTitle||'확인 완료 제출')}</button></div>`:'';
-  const det=`<section class="panel sc-d" aria-labelledby="sc-dh"><button type="button" class="sc-back" data-act="schselx">‹ ${W} 목록 <span class="muted">${i+1} / ${L.length}</span></button>
-    <div class="sc-dh"><div style="min-width:0"><h2 id="sc-dh" tabindex="-1">${esc(clsTitle(r))}</h2><p class="small muted">${esc(rowGrade(r)||'-')} · ${esc(String((r.sc||{}).count||r.expected||'-'))}명 · ${esc(daysTxt(r.days||[]))} ${r.ts!=null?hm(r.ts)+'~'+hm(r.te):''} · ${esc(sdMd(r.start))}~${esc(sdMd(r.end))}</p></div><span class="sc-pill ${M.length?'need':bc}">${M.length?`필수 ${M.length}칸 남음`:esc(bt)}</span></div>
-    <div class="sc-tabs" role="group" aria-label="${W} 정보 나누어 보기">${T.map(([k,l])=>`<button type="button" class="${k===tb?'on':''}" data-act="sctab" data-v="${k}"${k===tb?' aria-current="true"':''}>${l}</button>`).join('')}</div>
-    <div class="sc-p stack">${pane}</div>${foot}</section>`;
-  return `<div class="sc-md${U.schSelM?' dopen':''}">${list}${det}</div>`; }
+  const pill=M.length?`<span class="scv-st need">필수 ${M.length}칸 남음</span>`:scStChip(r);
+  return `<div class="scv-dv"><div class="scv-nav"><button type="button" class="scv-bk" data-act="schselx">‹ ${W} 목록 <i>${i+1} / ${L.length}</i></button><div class="scv-pg">${prv?`<button type="button" class="scv-nx" data-act="schsel" data-id="${prv.id}" aria-label="이전 ${W}: ${esc(clsTitle(prv))}">‹ <span>이전 ${W}</span></button>`:''}${nxt?`<button type="button" class="scv-nx" data-act="schsel" data-id="${nxt.id}" aria-label="다음 ${W}: ${esc(clsTitle(nxt))}"><span>다음 ${W}</span> ›</button>`:''}</div></div>
+    <header class="scv-h"><div style="min-width:0"><h2 id="sc-dh" tabindex="-1"><span class="scv-nm">${clsTitleH(r)}</span>${scFdChip(r)}${pill}</h2>${scMeta(r,true)}</div>${scDocs(r,true)}</header>
+    ${grRows([r]).length?grCard(r):''}
+    <section class="scv-b sc-d" aria-label="${W} 상세"><div class="sc-tabs" role="group" aria-label="${W} 정보 나누어 보기">${T.map(([k,l])=>`<button type="button" class="${k===tb?'on':''}" data-act="sctab" data-v="${k}"${k===tb?' aria-current="true"':''}>${l}</button>`).join('')}</div>
+    <div class="sc-p stack">${pane}</div>${foot}</section></div>`; }
+/* 자료 한꺼번에 받기 (11.497): 운영현황 전체 · 수업 계획안 전체(ZIP, 프로그램별 폴더 · 내용이 같으면 1개) · 새 계획안만 */
+function schBulk(rs){ const live=rs.filter(r=>r.status!=='cancel'), fin=live.filter(schFin), P=live.filter(r=>r.planPub), N=P.filter(planNewR), U=S.ui, kit=kitLink();
+  if(U.plZip) return `<span class="scv-busy" role="status"><span class="spin" aria-hidden="true"></span>계획안 ZIP 만드는 중… (${U.plZip.i}/${U.plZip.n})</span>`;
+  const it=[fin.length?`<button type="button" data-act="sopsx"><span class="scv-ft x" aria-hidden="true">XLSX</span>운영현황 전체<small>${fin.length===live.length?`모든 ${schIsOut()?'수업':'학급'}`:`강사 배치가 끝난 ${fin.length}${schIsOut()?'개 수업':'학급'}`} · 엑셀 1개</small></button>`:`<button type="button" data-act="sexport"><span class="scv-ft x" aria-hidden="true">XLSX</span>제출 내용 엑셀<small>엑셀 1개</small></button>`];
+  if(P.length) it.push(`<button type="button" data-act="plzip" data-v="all"><span class="scv-ft z" aria-hidden="true">ZIP</span>수업 계획안 전체 · ${P.length}개<small>프로그램별 폴더 · 내용이 같은 ${schIsOut()?'수업':'학급'}은 1개로</small></button>`);
+  if(N.length&&N.length<P.length) it.push(`<button type="button" data-act="plzip" data-v="new"><span class="scv-ft z" aria-hidden="true">ZIP</span>새로 올라온 계획안만 · ${N.length}개<small>아직 받지 않은 계획안</small></button>`);
+  if(kit) it.push(`<a href="${esc(kit)}" target="_blank" rel="noopener"><span class="scv-ft k" aria-hidden="true">LINK</span>교구재 목록 보기<small>새 창에서 열림</small></a>`);
+  return `<details class="scv-bulk"><summary>${ico('down')}자료 한꺼번에 받기${N.length?'<i class="scv-nw" aria-hidden="true"></i><span class="sr-only">, 새 계획안 있음</span>':''}</summary><div class="scv-menu">${it.join('')}</div></details>`; }
+/* 계획안 ZIP: 분야 순서 번호 폴더 · 같은 프로그램에서 내용이 같은 학급은 1개 파일 */
+function plZipPlan(rows){ const W=schIsOut()?'수업':'학급', by={}, out=[], cl=s=>String(s||'').replace(/[\\/:*?"<>|]/g,'_').trim();
+  rows.forEach(r=>{ const k=r.prog||'-'; (by[k]=by[k]||[]).push(r); });
+  Object.values(by).sort((a,b)=>scFdI(a[0])-scFdI(b[0])||String((prog(a[0].prog)||{}).name||'').localeCompare(String((prog(b[0].prog)||{}).name||''),'ko')).forEach(G=>{
+    const p=prog(G[0].prog)||{}, fd=String(p.field||'기타'), dir=`${scFdI(G[0])+1}. ${cl(fd)}_${cl(p.name||'프로그램')}/`, all=S.rows.filter(x=>x.school===G[0].school&&x.prog===G[0].prog&&x.status!=='cancel'&&x.planPub).length, grp={};
+    G.forEach(r=>{ const k=JSON.stringify(r.planPub.d||{}); (grp[k]=grp[k]||[]).push(r); });
+    Object.values(grp).forEach(X=>{ const tags=X.map(r=>clsTag(r)).filter(Boolean), nm=X.length===1?clsTitle(X[0]):X.length===all&&X.length===G.length?`${p.name} 공통 (${X.length}${W})`:tags.length===X.length&&tags.join(' · ').length<=30?`${p.name} ${tags.join(' · ')} 공통`:`${p.name} ${X.length}${W} 공통`;
+      out.push({name:dir+cl(nm)+'.hwp',r:X[0],rows:X}); }); });
+  const used={}; out.forEach(o=>{ if(used[o.name]) o.name=o.name.replace(/\.hwp$/,`_${++used[o.name]}.hwp`); else used[o.name]=1; });
+  return out; }
 /* 처음 입력 때 학급 탭: 빠진 정보 · 운영안 · 학급 카드 · 제출 (기관 정보를 먼저 마쳐야 열림) */
 function schOpenCls(sch,rs,G){
   const lockMsg=G===1?'기관 정보에서 담당자 정보와 운영 조건 · 비용 안내 확인을 마치면 입력이 열립니다.':'기관 정보의 운영 조건 · 비용 안내 항목에 모두 체크하면 입력이 열립니다.';
-  return `${fillPanel(rs)}${grPanel(rs)}
+  return `${fillPanel(rs)}
    ${G&&G<3?`<div class="notice small row between" style="align-items:center;gap:8px"><b>${lockMsg}</b><button class="btn sm pri" data-act="schtab" data-v="org">기관 정보로 가기</button></div>`:''}
-   ${stepLock(G&&G<3,'',schCls(rs,true))}
-   ${plSchPanel(sch,rs)}`; }
+   ${stepLock(G&&G<3,'',schCls(rs,true))}`; }
 /* 할 일 항목이 있는 탭 */
 const schTabOf = g => ['#inqpanel'].includes(g)?'inq':['#cpanel','#costcard','#sdorg'].includes(g)?'org':g==='#msban'?'home':'cls';
 document.addEventListener('toggle',e=>{ const d=e.target; if(d&&d.classList&&d.classList.contains('sdgrp')){ (S.ui.schGrp=S.ui.schGrp||{})[d.dataset.grp]=d.open; } if(d&&d.id==='costcard') S.ui.costOpen=d.open; },true);
@@ -131,7 +179,7 @@ function viewSchool(){
   const tagOf=s=>{const st=rows.filter(r=>r.school===s);return st.some(r=>r.status==='proposed')?' · 운영안 도착':st.some(r=>r.status==='blocked')?' · 조건 미충족':st.every(r=>r.status==='wait')?' · 확인 전':'';};
   if(S.ui.cEditSch!==sch){ S.ui.cEditSch=sch; S.ui.cEdit=false; S.ui.oEdit=false; }
   const orgBlock=`${ocPerson(c,ss)}${ocPlace(c,open)}`, kakaoBlock=ocKakao(c,ss);
-  const headBlock=`${S.ui.preview?`<div class="notice bad" style="position:sticky;top:0;z-index:5"><b>관리자 미리보기</b> · ${esc(sch)} 담당자에게 보이는 화면입니다. 여기서 입력하거나 누른 내용은 저장·제출되지 않습니다.</div>`:''}${S.ui.role==='school'?instManBox():''}
+  const headBlock=`${S.ui.preview?`<div class="notice bad" style="position:sticky;top:0;z-index:5"><b>관리자 미리보기</b> · ${esc(sch)} 담당자에게 보이는 화면입니다. 여기서 입력하거나 누른 내용은 저장·제출되지 않습니다.</div>`:''}${S.ui.role==='school'&&S.ui.schFull?instManBox():''}
    <div class="notice">학교 담당자가 문자로 받은 <b>확인 링크</b>로 들어왔을 때 보이는 화면입니다. 시연을 위해 학교를 고를 수 있게 했고, 실제로는 자기 학교만 보입니다.
      <div class="row" style="margin-top:8px"><select id="pickSchool" aria-label="학교 선택">${schools.map(s=>`<option ${s===sch?'selected':''} value="${esc(s)}">${esc(s)}${tagOf(s)}</option>`).join('')}</select></div></div>
 `;

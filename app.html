@@ -3087,6 +3087,80 @@ label.tg-ck{flex-direction:row}
 body.tguard header.top .brand,body.tguard header.top .hsep{display:none!important}body.tguard .tbrand{display:block;font-size:16px;margin-left:8px;color:var(--fg)}
 @media (max-width:640px){.tg{padding:16px;margin:4px auto}.tg h1{font-size:19px}.tg-ft{flex-direction:column}.tg-ft .btn{justify-content:center}}
 @media (prefers-reduced-motion:reduce){.tg-rad label,.tg-chip{transition:none}.tg-rad label:active,.tg-chip:active{transform:none}}
+/* 기관 학급 탭 목록 · 상세 (11.497) */
+.scv-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.scv-bulk{position:relative}
+.scv-bulk>summary{list-style:none;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-weight:600;font-size:13.5px;cursor:pointer;box-shadow:0 1px 0 rgba(60,20,20,.04);transition:transform 140ms cubic-bezier(.23,1,.32,1),border-color 150ms ease}
+.scv-bulk>summary::-webkit-details-marker{display:none}.scv-bulk>summary:active{transform:scale(.97)}
+.scv-bulk>summary:focus-visible,.scv-menu>*:focus-visible,.scv-n:focus-visible,.scv-d:focus-visible,.scv-tab:focus-visible,.scv-go:focus-visible,.scv-bk:focus-visible,.scv-nx:focus-visible,.sh-man:focus-visible,.snv-man:focus-visible{outline:2px solid var(--focus,var(--accent));outline-offset:2px}
+.scv-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:20;min-width:300px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px -12px rgba(60,20,20,.28);padding:6px;display:flex;flex-direction:column;transform-origin:top right;animation:scvIn 160ms cubic-bezier(.23,1,.32,1)}
+@keyframes scvIn{from{opacity:0;transform:scale(.97) translateY(-4px)}}
+.scv-menu>*{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;padding:9px 10px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13.5px;color:var(--fg)}
+.scv-menu>* small{grid-column:2;font-weight:400;font-size:12px;color:var(--muted)}.scv-menu .scv-ft{grid-row:1/3}
+@media (hover:hover) and (pointer:fine){.scv-menu>*:hover{background:var(--sunk,#f6f3f2)}.scv-r:hover{background:#fcfafa}.scv-r:hover .scv-nm{text-decoration-color:currentColor}.scv-d:hover{border-color:#d9c9c7;background:#fff}.scv-bulk>summary:hover{border-color:#d9c9c7}}
+.scv-busy{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted)}
+.scv-ft{display:inline-grid;place-items:center;font-size:9.5px;font-weight:800;letter-spacing:.02em;border-radius:4px;padding:2px 4px;line-height:1.1}
+.scv-ft.x{background:#e3f1e8;color:#17643a}.scv-ft.h{background:#e4ecf8;color:#24508f}.scv-ft.z{background:#f3e8f5;color:#6b2a7a}.scv-ft.k{background:#f1ede4;color:#5c4b1f}
+.scv-nw{display:inline-block;width:7px;height:7px;border-radius:50%;background:#d97706;font-style:normal}
+.scv-req{display:grid;grid-template-columns:auto 1fr auto;gap:4px 16px;align-items:center;background:#fffaf3;border:1px solid #f0dcc0;border-radius:14px;padding:14px 18px}
+.scv-req b{font-size:14.5px}.scv-sub{grid-column:2;color:#6b5a4c;font-size:12.5px}
+.scv-ring{grid-row:1/3;width:44px;height:44px;border-radius:50%;background:conic-gradient(var(--accent) calc(var(--p)*1%),#f1e3d2 0);display:grid;place-items:center}
+.scv-ring span{width:34px;height:34px;border-radius:50%;background:#fffaf3;display:grid;place-items:center;font-size:11.5px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.scv-go{grid-row:1/3;grid-column:3;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:13.5px;border-radius:10px;padding:9px 14px;min-height:38px;cursor:pointer;transition:transform 140ms cubic-bezier(.23,1,.32,1)}.scv-go:active{transform:scale(.97)}
+.scv-list{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 2px rgba(60,20,20,.04),0 8px 24px -16px rgba(60,20,20,.18);overflow:hidden}
+.scv-tabs{display:flex;gap:2px;padding:0 10px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.scv-tab{all:unset;box-sizing:border-box;cursor:pointer;padding:13px 10px 11px;min-height:44px;font-size:14px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;display:inline-flex;gap:6px;align-items:center}
+.scv-tab i{font-style:normal;font-size:12px;background:#f3eeec;color:#5d5353;border-radius:999px;padding:1px 7px;font-variant-numeric:tabular-nums}
+.scv-tab.on{color:var(--fg);border-bottom-color:var(--accent)}.scv-tab.on i{background:var(--accent);color:#fff}.scv-tab.hot:not(.on) i{background:#fbe3dc;color:#9b2c12}
+.scv-ul{list-style:none;margin:0;padding:0}
+.scv-r{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;align-items:center;padding:16px 20px 16px 24px;border-bottom:1px solid #f3eeec}
+.scv-r:last-child{border-bottom:0}.scv-r.need::before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:#c2410c}
+.scv-n{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-width:0;border-radius:6px}
+.scv-t{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;min-width:0}
+.scv-nm{font-size:16px;font-weight:700;letter-spacing:-.01em;color:var(--fg);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:text-decoration-color .15s;overflow-wrap:anywhere;min-width:0}
+.scv-nm .ct-t,.scv-nm .ct-n{white-space:normal}
+.scv-fd{font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap;background:#eef0f3;color:#43505f}
+.scv-fd.f0{background:#e8f0fb;color:#2b5a9e}.scv-fd.f1{background:#f8e9f1;color:#8a2b5c}.scv-fd.f2{background:#e7f5ec;color:#1f6b3e}.scv-fd.f3{background:#f3eee2;color:#6b5418}.scv-fd.f4{background:#e5f4f2;color:#1d625a}.scv-fd.f5{background:#f1ebf8;color:#5b3a8a}.scv-fd.f6{background:#f6ece6;color:#7a4022}
+.scv-st{font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap;background:#f1eeed;color:#5d5353}.scv-st.ok{background:#e9f5ee;color:#1f6b3e}.scv-st.need{background:#fdece6;color:#9b2c12}
+.scv-meta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:#665c5c;font-variant-numeric:tabular-nums}
+.scv-meta>span{display:inline-flex;align-items:center;gap:5px;min-width:0;overflow-wrap:anywhere}.scv-meta svg{width:14px;height:14px;color:#a39797;flex:none}
+.scv-ds{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:440px}
+.scv-d{display:inline-flex;align-items:center;gap:7px;min-height:34px;border:1px solid var(--line);background:#faf8f7;border-radius:9px;padding:0 11px;font:inherit;font-size:13px;font-weight:600;color:var(--fg);cursor:pointer;white-space:nowrap;transition:transform 140ms cubic-bezier(.23,1,.32,1),border-color 150ms ease,background-color 150ms ease}
+.scv-d:active{transform:scale(.97)}.scv-d:disabled{opacity:.6;cursor:progress}.scv-d.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.scv-dv{display:flex;flex-direction:column;gap:14px}
+.scv-nav{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.scv-bk{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:40px;font-size:14px;font-weight:600;color:#4d4444;padding:0 8px 0 2px;border-radius:8px}
+.scv-bk i{font-style:normal;color:#6f6565;font-weight:500;font-variant-numeric:tabular-nums}
+.scv-pg{display:flex;gap:6px}.scv-nx{display:inline-flex;align-items:center;gap:6px;min-height:36px;border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:0 12px;font:inherit;font-size:13px;font-weight:600;color:var(--fg);cursor:pointer;transition:transform 140ms cubic-bezier(.23,1,.32,1)}.scv-nx:active,.scv-bk:active{transform:scale(.97)}
+.scv-nx span{color:#5f5656;font-weight:500}
+.scv-h{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 24px;align-items:center;box-shadow:0 1px 2px rgba(60,20,20,.04),0 8px 24px -16px rgba(60,20,20,.18)}
+.scv-h h2{margin:0 0 8px;display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap}.scv-h h2:focus{outline:none}.scv-h h2:focus-visible{outline:2px solid var(--focus,var(--accent));outline-offset:4px;border-radius:4px}
+.scv-h .scv-nm{font-size:22px;letter-spacing:-.02em;text-decoration:none}
+.scv-b{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.grx{background:#fffaf3;border:1px solid #f0dcc0;border-radius:16px;padding:16px 20px;display:flex;flex-direction:column;gap:10px}
+.grx.done{background:#f6fbf7;border-color:#cfe6d6}
+.grx-h{display:flex;justify-content:space-between;align-items:center;gap:6px 10px;flex-wrap:wrap}.grx-h h3{margin:0;font-size:16px;display:flex;gap:8px;align-items:center}
+.grx-st{font-size:12px;font-weight:700;color:#9b2c12;background:#fdece6;border-radius:999px;padding:2px 9px}.grx-st.ok{color:#1f6b3e;background:#e3f2e8}
+.grx-d{margin:0;color:#6b5a4c}
+.grx-g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.grx-g label{display:flex;flex-direction:column;gap:4px;text-align:center}.grx-g label.lo{color:#A32D2D}.grx-g input{width:100%;text-align:center}
+.grx-sum{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap}.grx-sum b{font-size:15px;font-variant-numeric:tabular-nums}
+.sh-man{display:none}
+.snv-man{display:flex;align-items:center;gap:6px;margin:14px 10px 0;padding:10px 6px 0;border-top:1px solid var(--line);font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+@media (pointer:coarse){.scv-d,.scv-nx{min-height:40px}}
+@media (max-width:760px){
+ .sh-man{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);text-decoration:none;min-height:44px}
+ .scv-menu{right:auto;left:0;min-width:0;width:min(320px,calc(100vw - 32px))}
+ .scv-req{grid-template-columns:auto 1fr;padding:14px 16px}.scv-go{grid-row:auto;grid-column:1/-1;width:100%}
+ .scv-r{grid-template-columns:1fr;padding:14px 16px 14px 18px}.scv-ds{justify-content:flex-start;max-width:none}
+ .scv-h{grid-template-columns:1fr;padding:16px}.scv-h .scv-nm{font-size:20px}
+ .scv-nx span{display:none}.grx{padding:14px 16px}.grx-g{gap:4px}
+}
+@media (prefers-reduced-motion:reduce){.scv-d,.scv-nx,.scv-bk,.scv-go,.scv-bulk>summary{transition:none}.scv-menu{animation:none}}
+.iq-cnt{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:10px 0 0;padding:12px 14px;border:1px solid #f0dcc0;background:#fffaf3;border-radius:12px}
+.iq-cnt-v{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-variant-numeric:tabular-nums;margin-top:2px}.iq-cnt-v span{color:var(--muted);text-decoration:line-through}.iq-cnt-v b:last-child{font-size:15px}
+.scv-bulk>summary{color:var(--fg)}.scv-bulk>summary::before,.scv-bulk>summary::after{content:none!important;display:none!important}
+.scv-nm .ct-t{margin-left:.3em}
+.scv-menu .scv-ft{min-width:36px}
 </style>
 
 <style>
@@ -4579,7 +4653,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.496';
+const LIB_VER = '11.497';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -4692,7 +4766,8 @@ const SCH_IC={home:'thome',cls:'tmine',org:'tinfo',inq:'inq'};
 function schNavPaint(){ if(!schNavOn()){ if(S&&S.ui&&S.ui.role==='school'){ document.body.classList.remove('tnav','snav'); if(document.body.classList.contains('sbon')) sideNavOff(); const b=document.getElementById('tBot'); if(b) b.innerHTML=''; } return; }
   if(!sideShell()) return; const N=S.ui.schNav, nav=document.getElementById('sideNav'), cur=N.tab;
   const it=([k,l,n],cls)=>`<button type="button" class="${cls}${k===cur?' on':''}" data-act="schtab" data-v="${k}"${k===cur?' aria-current="page"':''}>${cls==='snv-i'?navIc(SCH_IC[k])+`<span class="snv-t">${esc(l)}</span>`:`<span class="tbot-ic">${navIc(SCH_IC[k])}${n?`<span class="tbot-n" aria-hidden="true">${n}</span>`:''}</span><span>${esc(l)}</span>`}${n&&cls==='snv-i'?`<span class="snv-n" aria-hidden="true">${n}</span>`:''}${n?`<span class="sr-only">, 처리할 일 ${n}건</span>`:''}</button>`;
-  nav.innerHTML=`<div class="snv-head"><b id="snvT">기관 메뉴</b><button type="button" class="btn sm snv-x">닫기</button></div><nav aria-label="기관 메뉴"><div class="snv-g">${N.items.map(x=>it(x,'snv-i')).join('')}</div></nav>`;
+  const mu=typeof instManualUrl==='function'?instManualUrl():'', man=mu?`<a class="snv-man" href="${esc((manualLinks(mu,'')||{}).view||mu)}" target="_blank" rel="noopener">기관 담당자 사용 매뉴얼 ${ico('ext')}<span class="sr-only">(새 창)</span></a>`:'';
+  nav.innerHTML=`<div class="snv-head"><b id="snvT">기관 메뉴</b><button type="button" class="btn sm snv-x">닫기</button></div><nav aria-label="기관 메뉴"><div class="snv-g">${N.items.map(x=>it(x,'snv-i')).join('')}</div>${man}</nav>`;
   document.body.classList.add('sbon','tnav','snav');
   const lg=document.querySelector('header.top .logo-h'), ob=document.querySelector('.tbrand'); if(ob) ob.textContent='기관 담당자'; else if(lg) lg.insertAdjacentHTML('afterend','<b class="tbrand">기관 담당자</b>');
   let bar=document.getElementById('tBot'); if(!bar){ bar=document.createElement('nav'); bar.id='tBot'; bar.className='tbot'; document.body.appendChild(bar); }
@@ -5776,13 +5851,23 @@ const cntDone = r => !!(r.sc&&(r.sc.cntAt||r.sc.grAt));
 /* 확정 인원 입력 칸: 모든 사업 같게 — 관리자가 그 기관에 「확정 인원」 요청을 보냈을 때만 열림(날짜로 자동으로 열리지 않음) */
 const grRows = rs => rs.filter(r=>['confirmed','proposed','fixed','recruit','final'].includes(r.status)&&r.start&&cntAsked(r));
 const grStat = gr => { if(gr&&gr.t!=null&&gr.t!=='') return {lo:0,all:+gr.t||0,pct:0,bad:false}; const g=bizRule().grade||{lo:[1,2],max:50}; let lo=0, all=0; for(let i=1;i<=6;i++){ const n=+((gr||{})[i])||0; all+=n; if(g.lo.includes(i)) lo+=n; } const pct=all?Math.round(lo/all*1000)/10:0; return {lo,all,pct,bad:!!all&&pct>=g.max}; };
-function grPanel(rs){ const L=grRows(rs); if(!L.length) return ''; const g0=bizRule().grade, g=g0||{lo:[],max:101}, D=S.ui.grDraft=S.ui.grDraft||{}, n0=L.filter(r=>!cntDone(r)).length;
-  return `<div class="panel stack" id="grpanel" style="gap:10px;border-color:#EFD9A8"><div><h3>확정 인원 입력 ${n0?`<span class="lv-crit small">${n0}개 입력 전</span>`:'<span class="lv-ok small">모두 입력함</span>'}</h3><div class="small muted">운영 직전에 확정된 학생 수를 학년별로 숫자만 입력해 주세요(이름은 받지 않습니다). 인원 증빙에 씁니다.${g0?` 1~2학년이 ${g0.max}% 이상이면 운영할 수 없습니다(운영하면 환수 대상).`:''}</div></div><div class="notice" style="margin:0"><b>확정 인원은 교구재 준비 수량에 그대로 반영됩니다.</b> 예상 인원이 아니라 <b>최종 확정된 인원</b>으로 입력해 주세요.</div>
-   ${L.map(r=>{ const cur=D[r.id]||r.sc.gr||{}, st=grStat(cur), dd=grDays(grToday(),r.start);
-     return `<div class="gr-card ${cntDone(r)?'done':''}"><div class="row between" style="gap:8px;flex-wrap:wrap"><b class="gr-name">${esc((prog(r.prog)||{}).name||'')} <span class="muted" style="font-weight:400">· ${esc(clsName(r))}${r.expected?` · 예상 ${esc(String(r.expected))}명`:''}</span></b><span class="small ${cntDone(r)?'muted':'lv-warn'}">${md(r.start)} 수업 개시 · ${dd>0?'D-'+dd:dd===0?'오늘':'시작함'}${cntDone(r)?` · ${esc(sdMd(r.sc.cntAt||r.sc.grAt))} 입력함`:' · 입력 전'}</span></div>
-      ${isOut(r)?`<div class="row" style="gap:8px;align-items:center;margin:8px 0"><label class="small">확정 인원(총원)<input data-grr="${r.id}" data-gi="t" type="text" inputmode="numeric" maxlength="3" autocomplete="off" value="${esc(cur.t??(r.sc.cntAt?r.sc.count:''))}" style="width:90px;text-align:center;margin-left:6px"></label><span class="small muted">명 · 학년: ${esc(rowGrade(r)||'-')}</span></div>`:`<div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:8px 0">${[1,2,3,4,5,6].map(i=>`<label class="small" style="text-align:center;${g.lo.includes(i)?'color:#A32D2D':''}">${i}학년<input data-grr="${r.id}" data-gi="${i}" type="text" inputmode="numeric" maxlength="3" autocomplete="off" value="${esc(cur[i]??'')}" style="width:100%;text-align:center"></label>`).join('')}</div>`}
-      <div id="grw-${r.id}" class="notice small" style="margin:0 0 8px;display:${st.all>CAP25?'':'none'}"><b>한 학급 적정 인원은 20명이며, 최대 25명까지 가능합니다.</b> 되도록 25명 이하로 맞춰 주세요. 부득이하게 꼭 25명을 넘어야 하면, 그 사유를 적어주시면 검토해보도록 하겠습니다.<textarea id="grwhy-${r.id}" rows="2" style="width:100%;margin-top:6px" placeholder="25명 초과 운영 사유">${esc(r.sc.cntWhy||r.sc.countWhy||'')}</textarea></div>
-      <div class="row between gr-foot" id="grf-${r.id}">${grFoot(r,st)}</div></div>`; }).join('')}</div>`; }
+/* 확정 인원 (11.497): 학급 하나씩 grCard. 기관이 한 번 저장하면 잠김 → 바꿀 때는 문의 · 요청 「인원 변경」(운영 대학이 반영). 잘못 넣은 것은 관리자 「확정 인원 입력 되돌리기」 */
+const grLocked = r => cntDone(r)&&(S.ui.role==='school'||!!S.ui.preview);
+const grTxt = r => { const g=(r.sc||{}).gr||{}, n=String((r.sc||{}).count??''); if(!n) return ''; if(g.t!=null||isOut(r)) return `${n}명`; const p=[1,2,3,4,5,6].filter(i=>+g[i]).map(i=>`${i}학년 ${g[i]}`); return `${n}명${p.length?` (${p.join(' · ')})`:''}`; };
+function grCard(r){ const g0=bizRule().grade, g=g0||{lo:[],max:101}, D=S.ui.grDraft=S.ui.grDraft||{}, cur=D[r.id]||r.sc.gr||{}, st=grStat(cur), dd=grDays(grToday(),r.start), done=cntDone(r);
+  const when=`${md(r.start)} 수업 개시 · ${dd>0?'D-'+dd:dd===0?'오늘':'시작함'}`;
+  if(grLocked(r)) return `<section class="grx done" id="gr-${r.id}" aria-labelledby="grh-${r.id}"><div class="grx-h"><h3 id="grh-${r.id}">확정 인원 <span class="grx-st ok">입력함</span></h3><span class="small muted">${esc(sdMd(r.sc.cntAt||r.sc.grAt))} 입력 · ${esc(when)}</span></div>
+    <div class="grx-sum"><b>${esc(grTxt(r))}</b><button type="button" class="btn sm" data-act="cntask" data-id="${r.id}">인원 변경 요청</button></div>
+    <p class="small muted" style="margin:0">입력한 인원은 바로 고칠 수 없습니다. 바뀌면 「인원 변경 요청」으로 알려 주시면 운영 대학이 반영합니다.</p></section>`;
+  return `<section class="grx${done?' done':''}" id="gr-${r.id}" aria-labelledby="grh-${r.id}"><div class="grx-h"><h3 id="grh-${r.id}">확정 인원 입력 <span class="grx-st${done?' ok':''}">${done?'입력함':'입력 전'}</span></h3><span class="small muted">${esc(when)}</span></div>
+    <p class="small grx-d">운영 직전 최종 확정된 학생 수를 ${isOut(r)?'숫자로':'학년별 숫자로'} 입력해 주세요(이름은 받지 않습니다). <b>교구재 준비 수량에 그대로 반영됩니다.</b>${g0?` 1~2학년이 ${g0.max}% 이상이면 운영할 수 없습니다(운영하면 환수 대상).`:''}</p>
+    ${isOut(r)?`<div class="row" style="gap:8px;align-items:center"><label class="small">확정 인원(총원)<input data-grr="${r.id}" data-gi="t" type="text" inputmode="numeric" maxlength="3" autocomplete="off" value="${esc(cur.t??(r.sc.cntAt?r.sc.count:''))}" style="width:90px;text-align:center;margin-left:6px"></label><span class="small muted">명 · 학년: ${esc(rowGrade(r)||'-')}</span></div>`:`<div class="grx-g">${[1,2,3,4,5,6].map(i=>`<label class="small${g.lo.includes(i)?' lo':''}">${i}학년<input data-grr="${r.id}" data-gi="${i}" type="text" inputmode="numeric" maxlength="3" autocomplete="off" value="${esc(cur[i]??'')}"></label>`).join('')}</div>`}
+    <div id="grw-${r.id}" class="notice small" style="margin:0;display:${st.all>CAP25?'':'none'}"><b>한 학급 적정 인원은 20명이며, 최대 25명까지 가능합니다.</b> 되도록 25명 이하로 맞춰 주세요. 부득이하게 꼭 25명을 넘어야 하면, 그 사유를 적어주시면 검토해보도록 하겠습니다.<textarea id="grwhy-${r.id}" rows="2" style="width:100%;margin-top:6px" placeholder="25명 초과 운영 사유" aria-label="25명 초과 운영 사유">${esc(r.sc.cntWhy||r.sc.countWhy||'')}</textarea></div>
+    <div class="row between gr-foot" id="grf-${r.id}">${grFoot(r,st)}</div></section>`; }
+/* 예전 화면(모든 칸 펼쳐 보기)용: 요청받은 학급을 모두 */
+function grPanel(rs){ const L=grRows(rs); if(!L.length) return ''; const n0=L.filter(r=>!cntDone(r)).length;
+  return `<div class="panel stack" id="grpanel" style="gap:10px;border-color:#EFD9A8"><h3>확정 인원 입력 ${n0?`<span class="lv-crit small">${n0}개 입력 전</span>`:'<span class="lv-ok small">모두 입력함</span>'}</h3>
+   ${L.map(r=>`<div><b class="small">${esc(clsTitle(r))}</b>${grCard(r)}</div>`).join('')}</div>`; }
 const grSum = st => !st.all?'<span class="muted">학년별 인원을 입력해 주세요</span>':bizRule().grade?`전체 <b>${st.all}명</b> · 1~2학년 ${st.lo}명 = <b>${st.pct}%</b> ${st.bad?'<span class="lv-crit">· 운영 불가 기준</span>':'<span class="lv-ok">· 조건 충족</span>'}`:`확정 인원 전체 <b>${st.all}명</b>`;
 const CAP25 = 25;
 /* 저장 상태(11.431): 입력 전 → 저장 중 → 저장됨(단추 없음) → 칸을 고치면 「바뀐 인원 저장」. 같은 숫자는 다시 저장하지 않음 */
@@ -6216,12 +6301,12 @@ function viewSchoolDone(o){ const {sch,rs,c,cFilled,headBlock,open}=o, live=rs.f
   const tab=TB.some(x=>x[0]===S.ui.schTab)?S.ui.schTab:'home'; S.ui.schTabsOn=true; S.ui.schNav={tab,items:TB};
   const help=S.ui.role==='school'?tHelp(false,true,[...new Set(rs.map(orgOfRow))]):'';
   const body=tab==='home'?`${just?`<div class="donebox"><span class="emb-w" role="img" aria-label="호서대학교"></span><div><b>${ico('check')} 확인 완료 제출이 접수되었습니다.</b><div class="sub">${esc(at)} 제출 · 운영 대학 담당자 화면에 바로 반영되었습니다.</div></div></div>`:''}${schHome(sch,rs,live,T,cur,open)}${tProgLine()}${help}`
-    :tab==='cls'?(open?schOpenCls(sch,rs,G):`${fillPanel(rs)}${grPanel(rs)}${schCls(rs,false)}<div class="sdexp">${schExports(rs)}</div>${plSchPanel(sch,rs)}`)
+    :tab==='cls'?(open?schOpenCls(sch,rs,G):`${fillPanel(rs)}${schCls(rs,false)}`)
     :tab==='inq'?`${inqPanel(sch,rs)}`
     :schOrgTab(sch,rs,open,G);
   const inTabs=!schNavOn()?`<nav class="schtabs" aria-label="기관 화면 메뉴">${TB.map(([k,l,n])=>`<button type="button" class="${k===tab?'on':''}" data-act="schtab" data-v="${k}"${k===tab?' aria-current="page"':''}>${esc(l)}${n?`<i class="bd">${n}</i>`:''}</button>`).join('')}</nav>`:'';
   return `<div class="stack schf">${headBlock}${S.ui.schFull?'<div class="small" style="text-align:right"><button class="lnk" data-act="schfull" data-v="0">간단히 보기</button></div>':''}
-   <div class="schf-h"><h1>${esc(sch)}</h1><p class="muted">${esc(season().name)} 앵커늘봄 · 운영 대학 ${esc(orgs.join(' · ')||'호서대학교')} · ${live.length}${schIsOut()?'개 수업':'학급'}</p></div>
+   <div class="schf-h${tab==='cls'?' scv-top':''}"><div><h1>${esc(sch)}</h1><p class="muted">${esc(season().name)} 앵커늘봄 · 운영 대학 ${esc(orgs.join(' · ')||'호서대학교')} · ${live.length}${schIsOut()?'개 수업':'학급'}</p></div>${tab==='cls'&&!(open&&G&&G<3)?schBulk(rs):''}</div>
    ${inTabs}
    ${tab==='home'?schSteps(sch,live):`<h2 class="sr-only">${esc((TB.find(x=>x[0]===tab)||[])[1]||'')}</h2>`}
    ${body}
@@ -6241,10 +6326,12 @@ function schHome(sch,rs,live,T,cur,open){ const W=schIsOut()?'수업':'학급', 
     ${L.length>2?`<div class="sh-ch">${Object.entries(cnt).map(([k,[v,c]])=>`<span class="${c}">${esc(k)} <b>${v}</b></span>`).join('')}</div>`:''}
     <div class="sh-gll${all?' all':''}${L.length>2?' two':''}">${(all?L:L.slice(0,cap)).map(r=>{ const [bt,bc]=schBadge(r), w=r.status==='wait'; return `<button type="button" class="sdgl" data-act="schgo" data-id="${r.id}"><span><b class="ct">${clsTitleH(r)}</b><span class="small muted">${esc(daysTxt(r.days||[]))} ${r.ts!=null?hm(r.ts):''} · ${esc(sdMd(r.start))}~${esc(sdMd(r.end))}${schFin(r)&&r.inst?' · '+esc(instName(r.inst))+' 강사':''}</span></span><span class="small ${w?'lv-warn':bc}">${esc(w?'입력 필요':bt)}</span></button>`; }).join('')}</div>
     ${more>0?`<button class="btn sh-more" data-act="schglall">${all?'접기':`${W} ${more}개 더 보기`}</button>`:''}${more===-1&&L.length===5?'':''}</section>`;
-  return `<div class="sh-grid${L.length<=2?' side':''}">${todo}${glance}</div>`; }
+  const mu=instManualUrl(), ml=mu?manualLinks(mu,''):null, man=ml?`<a class="sh-man" href="${esc(ml.view)}" target="_blank" rel="noopener"><b>기관 담당자 사용 매뉴얼</b><span>${ico('ext')}<span class="sr-only">새 창에서 열림</span></span></a>`:'';
+  return `<div class="sh-grid${L.length<=2?' side':''}">${todo}${glance}</div>${man}`; }
 /* 학급 화면 (11.490): 왼쪽 목록 · 오른쪽 고른 학급(탭 4개). 휴대폰은 목록 → 학급 화면(‹ 학급 목록)
    open = 처음 입력 · 수정 요청 중(아래 고정 줄에 남은 칸 · 다음 학급 · 확인 완료 제출) */
-const scNeed = r => r.status==='wait'||!!r.reopen||schNeedOpen(r)||r.status==='blocked';
+const scGrNeed = r => cntAsked(r)&&grRows([r]).length>0&&!cntDone(r);
+const scNeed = r => r.status==='wait'||!!r.reopen||schNeedOpen(r)||r.status==='blocked'||scGrNeed(r);
 function rowMiss(r){ if(!(r.status==='wait'||r.reopen)) return []; const sc=r.sc||{}, F=fcOf(r), FF=F.fields, M=[], has=v=>!(v==null||String(v).trim()==='');
   if(FF.grade&&FF.grade.on&&FF.grade.req&&!(ruleRow(r)&&outCx(r))&&gradeMiss(sc)) M.push(FF.grade.l||'학년');
   if(FF.sp&&FF.sp.on&&FF.sp.req&&spMiss(sc)) M.push(FF.sp.l||'특수학생 여부');
@@ -6252,18 +6339,46 @@ function rowMiss(r){ if(!(r.status==='wait'||r.reopen)) return []; const sc=r.sc
   (F.custom||[]).forEach(c=>{ if(c.req&&!has((sc.cx||{})[c.id])) M.push(c.l); });
   if(condState(r).unanswered) M.push('운영 조건');
   return M; }
+/* 학급 탭 (11.497): 목록 → 학급명을 누르면 상세 화면(‹ 학급 목록으로 돌아옴). 휴대폰 · PC 같게
+   목록 줄: 분야 · 상태 · 기간 · 시간 · 인원 · 강사 + 그 학급 자료(확정 인원 입력 · 운영현황 · 수업 계획안)
+   open = 처음 입력 · 수정 요청 중(상세 아래 고정 줄에 남은 칸 · 다음 학급 · 확인 완료 제출) */
+const scFdI = r => { const f=String((prog(r.prog)||{}).field||''); const i=FIELD_ORD.findIndex(x=>f.startsWith(x)); return i<0?7:i; };
+const scFdChip = r => { const f=(prog(r.prog)||{}).field; return f?`<span class="scv-fd f${scFdI(r)}">${esc(f)}</span>`:''; };
+const scInstTxt = r => schFin(r)&&r.inst?`${instName(r.inst)||'배치'} 강사${r.asst?` · 보조 ${instName(r.asst)||''} 강사`:''}`:'강사 배치 전';
+const scCntTxt = r => cntDone(r)?`확정 ${r.sc.count}명`:`예상 ${(r.sc||{}).count||r.expected||'-'}명`;
+const plSeenOf = sch => { try{ return localStorage.getItem('plSeen:'+sch)||''; }catch(_){ return ''; } };
+const planNewR = r => !!(r.planPub&&String(r.planPub.at)>plSeenOf(r.school));
+const SCV_IC={cal:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="2"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/></svg>',clk:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>',ppl:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="6" cy="6" r="2.3"/><path d="M2 13c.4-2.2 2-3.4 4-3.4s3.6 1.2 4 3.4M10.5 4.2a2.2 2.2 0 0 1 0 4M12 9.8c1 .5 1.7 1.6 2 3.2"/></svg>',tch:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"/><path d="M3.5 13.5c.5-2.6 2.3-4 4.5-4s4 1.4 4.5 4"/></svg>',room:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 14V3.5h10V14M1.5 14h13M9.5 8.5v1"/></svg>'};
+function scMeta(r,full){ const n=full?scCtx(r).n:0, room=(r.sc||{}).room||r.room;
+  return `<span class="scv-meta"><span>${SCV_IC.cal}${esc(sdMd(r.start))}~${esc(sdMd(r.end))}${full&&n?` · 수업 ${n}일`:''}</span><span>${SCV_IC.clk}${esc(daysTxt(r.days||[]))} ${r.ts!=null?hm(r.ts)+'~'+hm(r.te):''}</span><span>${SCV_IC.ppl}${esc(rowGrade(r)||'학년 미정')} · ${esc(scCntTxt(r))}</span>${full&&room?`<span>${SCV_IC.room}${esc(room)}</span>`:''}<span>${SCV_IC.tch}${esc(scInstTxt(r))}</span></span>`; }
+/* 그 학급 자료 버튼: 할 일(확정 인원 입력)이 맨 앞 · 있는 자료만 */
+function scDocs(r,inDet){ const W=schIsOut()?'수업':'학급', B=[];
+  if(!inDet&&scGrNeed(r)) B.push(`<button type="button" class="scv-d pri" data-act="schgr" data-id="${r.id}">확정 인원 입력</button>`);
+  if(!inDet&&(r.status==='wait'||r.reopen)) B.push(`<button type="button" class="scv-d pri" data-act="schsel" data-id="${r.id}">${r.reopen?'수정하기':'입력하기'}</button>`);
+  if(schFin(r)) B.push(`<button type="button" class="scv-d" data-act="sopsx1" data-id="${r.id}"><span class="scv-ft x" aria-hidden="true">XLSX</span>운영현황<span class="sr-only"> 엑셀 받기 · ${esc(clsTitle(r))}</span></button>`);
+  if(r.planPub) B.push(`<button type="button" class="scv-d" data-act="plpubdl" data-id="${r.id}"><span class="scv-ft h" aria-hidden="true">HWP</span>수업 계획안<span class="sr-only"> 받기 · ${esc(clsTitle(r))}${planNewR(r)?', 새 계획안':''}</span>${planNewR(r)?'<i class="scv-nw" aria-hidden="true"></i>':''}</button>`);
+  return B.length?`<div class="scv-ds">${B.join('')}</div>`:''; }
+/* 확정 인원 요청 안내: 남은 학급이 있을 때만 */
+function scGrBar(L){ const A=L.filter(r=>grRows([r]).length), n=A.filter(r=>!cntDone(r)).length, W=schIsOut()?'수업':'학급'; if(!A.length||!n) return '';
+  const done=A.length-n, p=Math.round(done/A.length*100);
+  return `<div class="scv-req" role="status"><div class="scv-ring" style="--p:${p}" aria-hidden="true"><span>${done}/${A.length}</span></div><b>확정 인원 입력 요청 · ${n}${W} 남음</b><span class="scv-sub">운영 직전 최종 확정 인원을 입력해 주세요. 교구재 준비 수량에 그대로 반영됩니다.</span><button type="button" class="scv-go" data-act="schgr" data-id="${A.find(r=>!cntDone(r)).id}">남은 ${W} 입력하기</button></div>`; }
+function scStChip(r){ const [bt,bc]=r.status==='wait'?['입력 필요','lv-warn']:scGrNeed(r)&&!(r.reopen)?['인원 입력 전','lv-crit']:schBadge(r), t=/crit|warn|bad/.test(bc)?'need':/ok/.test(bc)?'ok':''; return `<span class="scv-st ${t}">${esc(bt)}</span>`; }
 function schCls(rs,open){ const U=S.ui, W=schIsOut()?'수업':'학급', live=rs.filter(r=>r.status!=='cancel'), FC=fcSch();
   const L=live.slice().sort((a,b)=>(scNeed(b)-scNeed(a))||String(a.start||'').localeCompare(String(b.start||''))||(a.ts||0)-(b.ts||0));
-  const nNeed=L.filter(scNeed).length, f=['all','need','rest'].includes(U.scF)?U.scF:'all';
+  if(!L.length) return `<div class="panel muted">${W}이 없습니다.</div>`;
+  const nNeed=L.filter(scNeed).length, f=['all','need','rest'].includes(U.scF)?U.scF:'all', nL=open?['입력 필요','제출함']:['확인 필요','진행 중'];
   const LL=f==='need'?L.filter(scNeed):f==='rest'?L.filter(r=>!scNeed(r)):L;
-  const r=L.find(x=>x.id===U.schSel)||L.find(scNeed)||L[0]; if(!r) return `<div class="panel muted">${W}이 없습니다.</div>`; U.schSel=r.id;
-  const lab=x=>x.status==='wait'?['입력 필요','lv-warn']:schBadge(x), nL=open?['입력 필요','제출함']:['확인 필요','진행 중'];
-  const list=`<section class="panel sc-l" aria-label="${W} 목록"><div class="sc-f" role="group" aria-label="${W} 거르기">${[['all','전체',L.length],['need',nL[0],nNeed],['rest',nL[1],L.length-nNeed]].map(([k,l,n])=>`<button type="button" class="${f===k?'on':''}" data-act="scf" data-v="${k}" aria-pressed="${f===k}">${l} ${n}</button>`).join('')}</div>
-    <ul class="sc-ul">${LL.map(x=>{ const [bt,bc]=lab(x), on=x===r; return `<li><button type="button" class="sc-i${on?' on':''}" data-act="schsel" data-id="${x.id}"${on?' aria-current="true"':''}><b class="ct">${clsTitleH(x)}</b><span class="small muted">${esc(daysTxt(x.days||[]))} ${x.ts!=null?hm(x.ts):''} · ${esc(rowGrade(x)||'-')} · ${esc(sdMd(x.start))}~${esc(sdMd(x.end))}</span><span class="sc-st small ${bc}">${esc(bt)}</span></button></li>`; }).join('')||`<li class="small muted" style="padding:10px">해당하는 ${W}이 없습니다.</li>`}</ul></section>`;
+  const r=U.schSelM?L.find(x=>x.id===U.schSel):null;
+  if(!r){ const row=x=>`<li class="scv-r${scNeed(x)?' need':''}"><button type="button" class="scv-n" data-act="schsel" data-id="${x.id}"><span class="scv-t"><b class="scv-nm">${clsTitleH(x)}</b>${scFdChip(x)}${scStChip(x)}</span>${scMeta(x,false)}</button>${scDocs(x,false)}</li>`;
+    return `${scGrBar(L)}<section class="scv-list" aria-labelledby="scv-lh"><h2 id="scv-lh" class="sr-only">${W} 목록</h2><div class="scv-tabs" role="group" aria-label="${W} 거르기">${[['all','전체',L.length],['need',nL[0],nNeed],['rest',nL[1],L.length-nNeed]].map(([k,l,n])=>`<button type="button" class="scv-tab${f===k?' on':''}${k==='need'&&n?' hot':''}" data-act="scf" data-v="${k}" aria-pressed="${f===k}">${l} <i>${n}</i></button>`).join('')}</div>
+      <ul class="scv-ul">${LL.map(row).join('')||`<li class="small muted" style="padding:18px 20px">해당하는 ${W}이 없습니다.</li>`}</ul></section>`; }
+  U.schSel=r.id;
   const T=[['info','운영 정보'],['sched','<span class="sc-lg">수업 </span>일정 · 휴강'],['inst','배치 강사'],['log','요청 · 기록']], tb=T.some(x=>x[0]===U.scTab)?U.scTab:'info';
-  const M=rowMiss(r), i=L.indexOf(r), [bt,bc]=lab(r), p=prog(r.prog)||{};
+  const M=rowMiss(r), i=L.indexOf(r), p=prog(r.prog)||{}, prv=L[i-1], nxt=L[i+1];
   const ref=`<div class="sc-ref"><b>${isOut(r)?'신청 내용':'교육청 신청 내용'}</b> · ${esc((prog(r.origProg)||p).name||'')} · ${esc(r.gradeSrc!=null?r.gradeSrc:r.grade)||'학년 없음'} · ${[ymd(r.src.start)+'~'+ymd(r.src.end),[r.src.days,r.src.time].filter(x=>String(x||'').trim()).join(' '),r.expected?'예상 '+r.expected+'명':'',r.room].filter(x=>String(x||'').trim()).map(esc).join(' · ')}${r.status==='wait'?' — 바뀐 것만 고쳐 주세요':''} <details class="sc-refd"><summary>자세히</summary>${scRef(r)}</details></div>`;
-  const pane=tb==='info'?`${scNotes(r)}${scMatch(r,true)}${ref}${scForm(r)}`
+  /* 「확정 운영 내용」은 머리로 합침. 수락 · 조정 요청 · 조건 미충족처럼 할 일이 있을 때만 상자를 띄움 */
+  const act=r.status==='blocked'||['proposed','change'].includes(r.status)||U.ask===r.id;
+  const pane=tb==='info'?`${scNotes(r)}${act?scMatch(r,true):''}${ref}${scForm(r)}`
     :tb==='sched'?scCal(r)
     :tb==='inst'?(schFin(r)&&r.inst?`<div class="instband">${schInstLine(r.inst,'배치 강사')}${r.asst?schInstLine(r.asst,'보조강사'):''}</div>`:`<p class="muted" style="margin:0">아직 배치된 강사가 없습니다. 강사 배치가 끝나면 이곳에 이름과 연락처가 보입니다.</p>`)
     :`${scReq(r)}${scChg(r)}${thread(r)}`;
@@ -6273,18 +6388,36 @@ function schCls(rs,open){ const U=S.ui, W=schIsOut()?'수업':'학급', live=rs.
     ${FC.texts.agree?`<label class="row small" style="gap:6px;align-items:flex-start;flex-basis:100%"><input type="checkbox" data-c="orAgree" ${c.orAgree?'checked':''}> <span>${esc(FC.texts.agree)}</span></label>`:''}
     <span class="sc-ms small ${M.length?'lv-crit':'muted'}" aria-live="polite">${M.length?`입력할 칸: ${esc(M.join(' · '))}`:`제출 전 ${W} ${nWait}개`}</span>
     ${nextN?`<button type="button" class="btn" data-act="schsel" data-id="${nextN.id}">다음 ${W} ›</button>`:''}<button class="btn pri" data-act="submit">${esc(FC.texts.submitTitle||'확인 완료 제출')}</button></div>`:'';
-  const det=`<section class="panel sc-d" aria-labelledby="sc-dh"><button type="button" class="sc-back" data-act="schselx">‹ ${W} 목록 <span class="muted">${i+1} / ${L.length}</span></button>
-    <div class="sc-dh"><div style="min-width:0"><h2 id="sc-dh" tabindex="-1">${esc(clsTitle(r))}</h2><p class="small muted">${esc(rowGrade(r)||'-')} · ${esc(String((r.sc||{}).count||r.expected||'-'))}명 · ${esc(daysTxt(r.days||[]))} ${r.ts!=null?hm(r.ts)+'~'+hm(r.te):''} · ${esc(sdMd(r.start))}~${esc(sdMd(r.end))}</p></div><span class="sc-pill ${M.length?'need':bc}">${M.length?`필수 ${M.length}칸 남음`:esc(bt)}</span></div>
-    <div class="sc-tabs" role="group" aria-label="${W} 정보 나누어 보기">${T.map(([k,l])=>`<button type="button" class="${k===tb?'on':''}" data-act="sctab" data-v="${k}"${k===tb?' aria-current="true"':''}>${l}</button>`).join('')}</div>
-    <div class="sc-p stack">${pane}</div>${foot}</section>`;
-  return `<div class="sc-md${U.schSelM?' dopen':''}">${list}${det}</div>`; }
+  const pill=M.length?`<span class="scv-st need">필수 ${M.length}칸 남음</span>`:scStChip(r);
+  return `<div class="scv-dv"><div class="scv-nav"><button type="button" class="scv-bk" data-act="schselx">‹ ${W} 목록 <i>${i+1} / ${L.length}</i></button><div class="scv-pg">${prv?`<button type="button" class="scv-nx" data-act="schsel" data-id="${prv.id}" aria-label="이전 ${W}: ${esc(clsTitle(prv))}">‹ <span>이전 ${W}</span></button>`:''}${nxt?`<button type="button" class="scv-nx" data-act="schsel" data-id="${nxt.id}" aria-label="다음 ${W}: ${esc(clsTitle(nxt))}"><span>다음 ${W}</span> ›</button>`:''}</div></div>
+    <header class="scv-h"><div style="min-width:0"><h2 id="sc-dh" tabindex="-1"><span class="scv-nm">${clsTitleH(r)}</span>${scFdChip(r)}${pill}</h2>${scMeta(r,true)}</div>${scDocs(r,true)}</header>
+    ${grRows([r]).length?grCard(r):''}
+    <section class="scv-b sc-d" aria-label="${W} 상세"><div class="sc-tabs" role="group" aria-label="${W} 정보 나누어 보기">${T.map(([k,l])=>`<button type="button" class="${k===tb?'on':''}" data-act="sctab" data-v="${k}"${k===tb?' aria-current="true"':''}>${l}</button>`).join('')}</div>
+    <div class="sc-p stack">${pane}</div>${foot}</section></div>`; }
+/* 자료 한꺼번에 받기 (11.497): 운영현황 전체 · 수업 계획안 전체(ZIP, 프로그램별 폴더 · 내용이 같으면 1개) · 새 계획안만 */
+function schBulk(rs){ const live=rs.filter(r=>r.status!=='cancel'), fin=live.filter(schFin), P=live.filter(r=>r.planPub), N=P.filter(planNewR), U=S.ui, kit=kitLink();
+  if(U.plZip) return `<span class="scv-busy" role="status"><span class="spin" aria-hidden="true"></span>계획안 ZIP 만드는 중… (${U.plZip.i}/${U.plZip.n})</span>`;
+  const it=[fin.length?`<button type="button" data-act="sopsx"><span class="scv-ft x" aria-hidden="true">XLSX</span>운영현황 전체<small>${fin.length===live.length?`모든 ${schIsOut()?'수업':'학급'}`:`강사 배치가 끝난 ${fin.length}${schIsOut()?'개 수업':'학급'}`} · 엑셀 1개</small></button>`:`<button type="button" data-act="sexport"><span class="scv-ft x" aria-hidden="true">XLSX</span>제출 내용 엑셀<small>엑셀 1개</small></button>`];
+  if(P.length) it.push(`<button type="button" data-act="plzip" data-v="all"><span class="scv-ft z" aria-hidden="true">ZIP</span>수업 계획안 전체 · ${P.length}개<small>프로그램별 폴더 · 내용이 같은 ${schIsOut()?'수업':'학급'}은 1개로</small></button>`);
+  if(N.length&&N.length<P.length) it.push(`<button type="button" data-act="plzip" data-v="new"><span class="scv-ft z" aria-hidden="true">ZIP</span>새로 올라온 계획안만 · ${N.length}개<small>아직 받지 않은 계획안</small></button>`);
+  if(kit) it.push(`<a href="${esc(kit)}" target="_blank" rel="noopener"><span class="scv-ft k" aria-hidden="true">LINK</span>교구재 목록 보기<small>새 창에서 열림</small></a>`);
+  return `<details class="scv-bulk"><summary>${ico('down')}자료 한꺼번에 받기${N.length?'<i class="scv-nw" aria-hidden="true"></i><span class="sr-only">, 새 계획안 있음</span>':''}</summary><div class="scv-menu">${it.join('')}</div></details>`; }
+/* 계획안 ZIP: 분야 순서 번호 폴더 · 같은 프로그램에서 내용이 같은 학급은 1개 파일 */
+function plZipPlan(rows){ const W=schIsOut()?'수업':'학급', by={}, out=[], cl=s=>String(s||'').replace(/[\\/:*?"<>|]/g,'_').trim();
+  rows.forEach(r=>{ const k=r.prog||'-'; (by[k]=by[k]||[]).push(r); });
+  Object.values(by).sort((a,b)=>scFdI(a[0])-scFdI(b[0])||String((prog(a[0].prog)||{}).name||'').localeCompare(String((prog(b[0].prog)||{}).name||''),'ko')).forEach(G=>{
+    const p=prog(G[0].prog)||{}, fd=String(p.field||'기타'), dir=`${scFdI(G[0])+1}. ${cl(fd)}_${cl(p.name||'프로그램')}/`, all=S.rows.filter(x=>x.school===G[0].school&&x.prog===G[0].prog&&x.status!=='cancel'&&x.planPub).length, grp={};
+    G.forEach(r=>{ const k=JSON.stringify(r.planPub.d||{}); (grp[k]=grp[k]||[]).push(r); });
+    Object.values(grp).forEach(X=>{ const tags=X.map(r=>clsTag(r)).filter(Boolean), nm=X.length===1?clsTitle(X[0]):X.length===all&&X.length===G.length?`${p.name} 공통 (${X.length}${W})`:tags.length===X.length&&tags.join(' · ').length<=30?`${p.name} ${tags.join(' · ')} 공통`:`${p.name} ${X.length}${W} 공통`;
+      out.push({name:dir+cl(nm)+'.hwp',r:X[0],rows:X}); }); });
+  const used={}; out.forEach(o=>{ if(used[o.name]) o.name=o.name.replace(/\.hwp$/,`_${++used[o.name]}.hwp`); else used[o.name]=1; });
+  return out; }
 /* 처음 입력 때 학급 탭: 빠진 정보 · 운영안 · 학급 카드 · 제출 (기관 정보를 먼저 마쳐야 열림) */
 function schOpenCls(sch,rs,G){
   const lockMsg=G===1?'기관 정보에서 담당자 정보와 운영 조건 · 비용 안내 확인을 마치면 입력이 열립니다.':'기관 정보의 운영 조건 · 비용 안내 항목에 모두 체크하면 입력이 열립니다.';
-  return `${fillPanel(rs)}${grPanel(rs)}
+  return `${fillPanel(rs)}
    ${G&&G<3?`<div class="notice small row between" style="align-items:center;gap:8px"><b>${lockMsg}</b><button class="btn sm pri" data-act="schtab" data-v="org">기관 정보로 가기</button></div>`:''}
-   ${stepLock(G&&G<3,'',schCls(rs,true))}
-   ${plSchPanel(sch,rs)}`; }
+   ${stepLock(G&&G<3,'',schCls(rs,true))}`; }
 /* 할 일 항목이 있는 탭 */
 const schTabOf = g => ['#inqpanel'].includes(g)?'inq':['#cpanel','#costcard','#sdorg'].includes(g)?'org':g==='#msban'?'home':'cls';
 document.addEventListener('toggle',e=>{ const d=e.target; if(d&&d.classList&&d.classList.contains('sdgrp')){ (S.ui.schGrp=S.ui.schGrp||{})[d.dataset.grp]=d.open; } if(d&&d.id==='costcard') S.ui.costOpen=d.open; },true);
@@ -6306,7 +6439,7 @@ function viewSchool(){
   const tagOf=s=>{const st=rows.filter(r=>r.school===s);return st.some(r=>r.status==='proposed')?' · 운영안 도착':st.some(r=>r.status==='blocked')?' · 조건 미충족':st.every(r=>r.status==='wait')?' · 확인 전':'';};
   if(S.ui.cEditSch!==sch){ S.ui.cEditSch=sch; S.ui.cEdit=false; S.ui.oEdit=false; }
   const orgBlock=`${ocPerson(c,ss)}${ocPlace(c,open)}`, kakaoBlock=ocKakao(c,ss);
-  const headBlock=`${S.ui.preview?`<div class="notice bad" style="position:sticky;top:0;z-index:5"><b>관리자 미리보기</b> · ${esc(sch)} 담당자에게 보이는 화면입니다. 여기서 입력하거나 누른 내용은 저장·제출되지 않습니다.</div>`:''}${S.ui.role==='school'?instManBox():''}
+  const headBlock=`${S.ui.preview?`<div class="notice bad" style="position:sticky;top:0;z-index:5"><b>관리자 미리보기</b> · ${esc(sch)} 담당자에게 보이는 화면입니다. 여기서 입력하거나 누른 내용은 저장·제출되지 않습니다.</div>`:''}${S.ui.role==='school'&&S.ui.schFull?instManBox():''}
 `;
   if(!S.ui.schFull) return viewSchoolDone({sch,rs,c,cFilled,ss,orgBlock,kakaoBlock,headBlock,open});
   return `<div class="stack">${headBlock}
@@ -10474,8 +10607,13 @@ function plSchPanel(sch,rs){ const L=rs.filter(r=>r.planPub&&r.status!=='cancel'
 /* ===== 문의 · 요청: 기관(학교 · 학교밖) ↔ 운영 대학 =====
    S.inqs = {기관: [{id, cat, rows, labels, text, coord, want, orgs, st(new 접수 | ing 확인 중 | done 답변 완료), at, by, upd, seenS, msgs:[{who: school|univ, org, name, text, at}]}]}
    서버 schoolInq(기관) · adminInq(대학). 일정 · 시간 변경을 운영 확정 전 학급에 보내면 그 학급은 「조정 검토 중」 (예전 「조정 요청」을 대신함) */
-const INQ_CATS=[['sched','일정 · 시간 변경'],['inst','강사'],['prog','수업 내용 · 교구재'],['admin','서류 · 행정'],['etc','기타']];
-const inqCat = k => (INQ_CATS.find(x=>x[0]===k)||INQ_CATS[4])[1];
+const INQ_CATS=[['sched','일정 · 시간 변경'],['cnt','인원 변경'],['inst','강사'],['prog','수업 내용 · 교구재'],['admin','서류 · 행정'],['etc','기타']];
+const inqCat = k => (INQ_CATS.find(x=>x[0]===k)||INQ_CATS.find(x=>x[0]==='etc'))[1];
+/* 인원 변경 (11.497): 확정 인원을 입력한 학급 하나 · 바꿀 인원(학년별 숫자, 학교밖은 총원). 운영 대학이 관리자 화면에서 「확정 인원에 반영」 */
+const inqCntRows = live => live.filter(r=>cntDone(r));
+const inqCntOf = r => { const g=(r&&r.sc&&r.sc.gr)||{}; if(isOut(r)||g.t!=null) return {t:String(g.t??r.sc.count??'')}; const o={}; for(let i=1;i<=6;i++) o[i]=String(g[i]??''); return o; };
+const inqCntSum = (c,r) => { if(!c) return 0; if(isOut(r)||c.t!=null) return +c.t||0; let n=0; for(let i=1;i<=6;i++) n+=+c[i]||0; return n; };
+const inqCntTxt = (c,r) => { const n=inqCntSum(c,r); if(isOut(r)||c.t!=null) return `${n}명`; const p=[1,2,3,4,5,6].filter(i=>+c[i]).map(i=>`${i}학년 ${+c[i]}`); return `${n}명${p.length?` (${p.join(' · ')})`:''}`; };
 const INQ_ST = {new:['접수','warn'],ing:['확인 중',''],done:['답변 완료','ok']};
 const inqStChip = q => { const s=INQ_ST[q.st]||INQ_ST.new; return `<span class="chip ${s[1]}" style="white-space:nowrap">${s[0]}</span>`; };
 const inqList = sch => ((S.inqs||{})[sch]||[]);
@@ -10501,14 +10639,20 @@ function inqForm(rs){ const U=S.ui, f=U.inqNew, W=schIsOut()?'수업':'학급', 
       <p class="iq-hint">운영 기간(${esc(md(one.start))}~${esc(md(one.end))}) 안에서 고를 수 있습니다 · 시간은 원래 수업 시간으로 채워 두었습니다</p>`:''}</div>`; };
   return `<div class="iq-form stack">
    <div class="iq-f"><span class="iq-l" id="iq-l1">유형</span><div class="iq-chips" role="group" aria-labelledby="iq-l1">${INQ_CATS.map(([k,l])=>chip(f.cat===k,'inqcat',k,l)).join('')}</div></div>
-   <div class="iq-f"><span class="iq-l" id="iq-l2">대상 ${W}</span><div class="iq-chips" role="group" aria-labelledby="iq-l2">${chip(!f.rows.length,'inqrow','','전체')}${live.map(r=>chip(f.rows.includes(r.id),'inqrow',r.id,esc(clsTitle(r)))).join('')}</div></div>
+   ${f.cat==='cnt'?(()=>{ const CR=inqCntRows(live), r=one&&cntDone(one)?one:null, c=f.cnt||{};
+     if(!CR.length) return `<p class="iq-hint">확정 인원을 입력한 ${W}이 아직 없습니다. 인원은 「${W}」 탭의 각 ${W}에서 먼저 입력해 주세요.</p>`;
+     return `<div class="iq-f"><span class="iq-l" id="iq-l2">대상 ${W} <span class="iq-hint">· 하나만 고를 수 있습니다</span></span><div class="iq-chips" role="group" aria-labelledby="iq-l2">${CR.map(x=>chip(f.rows.includes(x.id),'inqrow',x.id,esc(clsTitle(x)))).join('')}</div></div>
+      ${r?`<div class="iq-f"><span class="iq-l">지금 확정 인원</span><p style="margin:0"><b>${esc(inqCntTxt(inqCntOf(r),r))}</b> <span class="small muted">· ${esc(sdMd(r.sc.cntAt||r.sc.grAt))} 입력</span></p></div>
+       <div class="iq-f"><span class="iq-l" id="iq-l5">바꿀 인원</span>${isOut(r)||c.t!=null?`<label class="small">확정 인원(총원) <input data-inqcnt="t" type="text" inputmode="numeric" maxlength="3" autocomplete="off" value="${esc(c.t??'')}" style="width:90px;text-align:center"> 명</label>`:`<div class="grx-g" role="group" aria-labelledby="iq-l5">${[1,2,3,4,5,6].map(i=>`<label class="small">${i}학년<input data-inqcnt="${i}" type="text" inputmode="numeric" maxlength="3" autocomplete="off" value="${esc(c[i]??'')}"></label>`).join('')}</div>`}
+       <p class="iq-hint" id="iq-cntsum">바꾼 뒤 전체 ${inqCntSum(c,r)}명 · 운영 대학이 확인한 뒤 반영합니다</p></div>`:`<p class="iq-hint">인원을 바꿀 ${W}을 골라 주세요.</p>`}`; })()
+   :`<div class="iq-f"><span class="iq-l" id="iq-l2">대상 ${W}</span><div class="iq-chips" role="group" aria-labelledby="iq-l2">${chip(!f.rows.length,'inqrow','','전체')}${live.map(r=>chip(f.rows.includes(r.id),'inqrow',r.id,esc(clsTitle(r)))).join('')}</div></div>`}
    ${sched?`${hasInst?`<div class="iq-note${f.coord==='not'?' bad':''}">배치된 강사와 먼저 협의하신 뒤 요청하시면 더 빠르게 처리됩니다. 강사 연락처는 「${W} › 배치 강사」에서 확인하실 수 있습니다.</div>
       <div class="iq-f"><span class="iq-l" id="iq-l3">강사와 협의</span><div class="iq-two" role="group" aria-labelledby="iq-l3">${chip(f.coord==='done','inqcoord','done','협의 완료')}${chip(f.coord==='not','inqcoord','not','협의 전')}</div></div>`:''}
      ${one?`<div class="iq-f"><span class="iq-l" id="iq-l4">바꿀 수업일 <span class="iq-hint">· 여러 개 고를 수 있습니다</span></span><div class="iq-chips" role="group" aria-labelledby="iq-l4">${days.map(d=>chip(!!f.moves[d],'inqday',d,esc(inqDow(d)))).join('')}</div></div>${mv.map(box).join('')}`
        :`<p class="iq-hint">바꿀 수업일을 고르려면 대상 ${W}을 하나만 골라 주세요.</p>`}
      ${noInst?`<p class="iq-hint">강사 배치 전 ${W}은 운영 대학이 일정을 검토한 뒤 다시 안내드립니다.</p>`:''}
      ${pre?`<p class="iq-hint lv-warn">운영 확정 전 ${W}은 「조정 검토 중」으로 표시되고, 운영 대학이 검토 후 운영안을 다시 보내 드립니다.</p>`:''}`:''}
-   <label class="f">${sched?'내용 (사유 등)':'내용'}<textarea id="inq-text" rows="4" placeholder="${sched?'예: 학교 행사로 수업이 어렵습니다…':'문의하거나 요청할 내용을 적어 주세요…'}">${esc(f.text||'')}</textarea></label>
+   <label class="f">${sched||f.cat==='cnt'?'내용 (사유 등)':'내용'}<textarea id="inq-text" rows="4" placeholder="${sched?'예: 학교 행사로 수업이 어렵습니다…':f.cat==='cnt'?'예: 전학생 2명이 추가되었습니다…':'문의하거나 요청할 내용을 적어 주세요…'}">${esc(f.text||'')}</textarea></label>
    ${U.inqErr?`<div class="notice bad small" role="alert" style="margin:0">${esc(U.inqErr)}</div>`:''}
    <div class="iq-act"><button class="btn" data-act="inqx">닫기</button><button class="btn pri" data-act="inqsend"${U.inqBusy?' aria-busy="true"':''}>${U.inqBusy?'보내는 중…':'보내기'}</button></div></div>`; }
 function inqPanel(sch,rs){ const U=S.ui, L0=inqList(sch).slice().sort((a,b)=>String(b.upd||b.at).localeCompare(String(a.upd||a.at))), un=L0.filter(inqUnread).length;
@@ -10527,10 +10671,10 @@ function inqPanel(sch,rs){ const U=S.ui, L0=inqList(sch).slice().sort((a,b)=>Str
     :`<section class="panel sc-d"><div class="sc-p"><p class="muted" style="margin:0">운영 중 불편한 점이나 바라는 점, 일정 · 강사 · 수업 · 서류에 관한 문의를 남겨 주세요. 운영 대학이 확인 후 이 화면에서 답변드립니다.</p></div></section>`;
   return `<div class="stack" id="inqpanel" style="gap:12px"><div class="row between" style="align-items:center"><p class="small muted" style="margin:0">${L0.length}건${un?` · 새 답변 ${un}`:''}</p>${U.inqNew?'':'<button class="btn pri" data-act="inqnew">새 문의 · 요청</button>'}</div>
    <div class="sc-md iq-md${U.inqNew||U.inqOpenM?' dopen':''}">${list}${det}</div></div>`; }
-const inqKeep = () => { const f=S.ui.inqNew; if(!f) return; const t=document.getElementById('inq-text'); if(t) f.text=t.value; document.querySelectorAll('[data-mv]').forEach(i=>{ const x=(f.moves||{})[i.dataset.mv]; if(x) x[i.dataset.k]=i.value; }); };
+const inqKeep = () => { const f=S.ui.inqNew; if(!f) return; const t=document.getElementById('inq-text'); if(t) f.text=t.value; document.querySelectorAll('[data-inqcnt]').forEach(i=>{ f.cnt=f.cnt||{}; f.cnt[i.dataset.inqcnt]=String(i.value).replace(/\D/g,'').slice(0,3); }); document.querySelectorAll('[data-mv]').forEach(i=>{ const x=(f.moves||{})[i.dataset.mv]; if(x) x[i.dataset.k]=i.value; }); };
 /* 시연: 화면에만 (App.html이 서버 schoolInq로 바꿈) */
 function inqSchool(op,data){ const sch=S.ui.school, L=(S.inqs=S.inqs||{})[sch]=(S.inqs[sch]||[]), at=new Date().toISOString().replace('T',' ').slice(0,19), nm=(contactOf(sch)||{}).name||'담당자';
-  if(op==='new'){ L.push({id:'q'+Date.now().toString(36),cat:data.cat,rows:data.rows,labels:data.labels?[data.labels]:[],text:data.text,coord:data.coord||'',want:data.want||'',orgs:['호서대학교'],st:'new',at,by:nm,upd:at,seenS:at,msgs:[{who:'school',name:nm,text:data.text,at}]});
+  if(op==='new'){ L.push({id:'q'+Date.now().toString(36),cat:data.cat,rows:data.rows,labels:data.labels?[data.labels]:[],text:data.text,coord:data.coord||'',want:data.want||'',cnt:data.cat==='cnt'&&data.cnt?{id:data.rows[0],v:data.cnt,prev:inqCntOf(S.rows.find(x=>x.id===data.rows[0]))}:null,orgs:['호서대학교'],st:'new',at,by:nm,upd:at,seenS:at,msgs:[{who:'school',name:nm,text:data.text,at}]});
     if(data.cat==='sched') S.rows.filter(r=>r.school===sch&&r.status==='proposed'&&(!data.rows.length||data.rows.includes(r.id))).forEach(r=>{ r.status='change'; r.thread.push({who:'학교',text:'[문의 · 요청] '+data.text,at:now()}); }); }
   if(op==='reply'){ const q=L.find(x=>x.id===data.id); if(q){ q.msgs.push({who:'school',name:nm,text:data.text,at}); q.st='new'; q.upd=at; q.seenS=at; } }
   if(op==='seen') L.forEach(q=>{ if((data.ids||[]).includes(q.id)) q.seenS=at; });
@@ -10544,8 +10688,8 @@ function inqAct(a,el){ const U=S.ui;
     case 'iqback': U.inqOpenM=false; return true;
     case 'inqday': { inqKeep(); const f=U.inqNew, d=el.dataset.v; f.moves=f.moves||{}; if(f.moves[d]) delete f.moves[d]; else f.moves[d]={m:'move',to:'',ts:'',te:''}; return true; }
     case 'inqmvm': { inqKeep(); const [d,m]=el.dataset.v.split('|'), x=(U.inqNew.moves||{})[d]; if(x) x.m=m; return true; }
-    case 'inqcat': inqKeep(); U.inqNew.cat=el.dataset.v; return true;
-    case 'inqrow': { inqKeep(); const f=U.inqNew, v=el.dataset.v; f.moves={}; f.rows=!v?[]:f.rows.includes(v)?f.rows.filter(x=>x!==v):f.rows.concat([v]); return true; }
+    case 'inqcat': { inqKeep(); const f=U.inqNew; f.cat=el.dataset.v; if(f.cat==='cnt'){ const r=f.rows.length===1?S.rows.find(x=>x.id===f.rows[0]):null; f.rows=r&&cntDone(r)?[r.id]:[]; f.cnt=r&&cntDone(r)?inqCntOf(r):{}; } return true; }
+    case 'inqrow': { inqKeep(); const f=U.inqNew, v=el.dataset.v; f.moves={}; if(f.cat==='cnt'){ const r=S.rows.find(x=>x.id===v); f.rows=r?[v]:[]; f.cnt=r?inqCntOf(r):{}; return true; } f.rows=!v?[]:f.rows.includes(v)?f.rows.filter(x=>x!==v):f.rows.concat([v]); return true; }
     case 'inqcoord': inqKeep(); U.inqNew.coord=el.dataset.v; return true;
     case 'inqopen': { U.inqOpen=el.dataset.id; U.inqOpenM=true; U.inqNew=null; const q=inqList(U.school).find(x=>x.id===U.inqOpen); if(q&&inqUnread(q)){ q.seenS=new Date().toISOString().replace('T',' ').slice(0,19); inqSchool('seen',{ids:[q.id]}).catch(()=>{}); } return true; }
     case 'inqsend': { inqKeep(); const f=U.inqNew, live=S.rows.filter(r=>r.school===U.school&&r.status!=='cancel'), sel=f.rows.length?live.filter(r=>f.rows.includes(r.id)):live;
@@ -10553,15 +10697,17 @@ function inqAct(a,el){ const U=S.ui;
       if(f.cat==='sched'&&sel.some(r=>r.inst&&r.status==='final')&&!f.coord) return fail('강사와 협의했는지 골라 주세요.');
       if(f.cat==='sched'&&one&&f.coord==='done'&&!mv.length) return fail('바꿀 수업일을 골라 주세요.');
       if(f.cat==='sched'&&one) for(const d of mv){ const x=f.moves[d], ts=x.ts||hm(one.ts), te=x.te||hm(one.te); if(x.m==='off') continue; if(!x.to) return fail(`${inqDow(d)} 수업을 옮길 날짜를 골라 주세요.`); if((one.start&&x.to<one.start)||(one.end&&x.to>one.end)) return fail(`${inqDow(d)} 수업을 옮길 날짜는 운영 기간(${md(one.start)}~${md(one.end)}) 안에서 골라 주세요.`); if(te<=ts) return fail(`${inqDow(d)} 수업의 종료 시간이 시작 시간보다 늦어야 합니다.`); }
-      const text=String(f.text||'').trim()||(f.cat==='sched'&&mv.length?'일정 변경을 요청합니다.':''); if(!text){ const t=document.getElementById('inq-text'); if(t) t.focus(); return fail('내용을 적어 주세요.'); }
+      let cnt=null; if(f.cat==='cnt'){ if(!one||!cntDone(one)) return fail(`인원을 바꿀 ${schIsOut()?'수업':'학급'}을 골라 주세요.`); const c=f.cnt||{}, n=inqCntSum(c,one); if(!n) return fail('바꿀 인원을 숫자로 적어 주세요.'); if(n===inqCntSum(inqCntOf(one),one)&&JSON.stringify(c)===JSON.stringify(inqCntOf(one))) return fail('지금 확정 인원과 같습니다. 바꿀 인원을 적어 주세요.'); cnt=isOut(one)||c.t!=null?{t:String(n)}:Object.fromEntries([1,2,3,4,5,6].map(i=>[i,String(+c[i]||0)])); f.want=`${inqCntTxt(inqCntOf(one),one)} → ${inqCntTxt(cnt,one)}`; }
+      const text=String(f.text||'').trim()||(f.cat==='sched'&&mv.length?'일정 변경을 요청합니다.':f.cat==='cnt'?'확정 인원 변경을 요청합니다.':''); if(!text){ const t=document.getElementById('inq-text'); if(t) t.focus(); return fail('내용을 적어 주세요.'); }
       if(f.cat==='sched'&&one&&mv.length) f.want=inqWantTxt(f,one);
       const labels=f.rows.length?sel.map(clsTitle).join(', '):'';
       U.inqBusy=true; render();
-      inqSchool('new',{cat:f.cat,rows:f.rows,labels,text,coord:f.cat==='sched'?f.coord:'',want:String(f.want||'').trim()}).then(()=>{ S.ui.inqBusy=false; S.ui.inqNew=null; S.ui.inqOpenM=false; render(); toast('문의 · 요청을 보냈습니다. 운영 대학이 확인 후 이 화면에서 답변드립니다'); go(); }).catch(e=>{ S.ui.inqBusy=false; render(); toast(e.message||String(e)); });
+      inqSchool('new',{cat:f.cat,rows:f.rows,labels,text,coord:f.cat==='sched'?f.coord:'',want:String(f.want||'').trim(),cnt}).then(()=>{ S.ui.inqBusy=false; S.ui.inqNew=null; S.ui.inqOpenM=false; render(); toast('문의 · 요청을 보냈습니다. 운영 대학이 확인 후 이 화면에서 답변드립니다'); go(); }).catch(e=>{ S.ui.inqBusy=false; render(); toast(e.message||String(e)); });
       return false; }
     case 'inqre': { const id=el.dataset.id, t=document.getElementById('inq-re-'+id), v=String((t||{}).value||'').trim(); if(!v){ toast('추가로 문의할 내용을 적어 주세요'); if(t) t.focus(); return false; }
       U.inqBusy=id; render(); inqSchool('reply',{id,text:v}).then(()=>{ S.ui.inqBusy=false; S.ui.inqOpen=id; render(); toast('추가 문의를 보냈습니다'); }).catch(e=>{ S.ui.inqBusy=false; render(); toast(e.message||String(e)); }); return false; }
     case 'askchg': { const r=S.rows.find(x=>x.id===el.dataset.id); U.schTab='inq'; U.inqNew={cat:'sched',rows:r?[r.id]:[],coord:'',want:'',text:''}; render(); go(); return false; }
+    case 'cntask': { const r=S.rows.find(x=>x.id===el.dataset.id); U.schTab='inq'; U.inqErr=''; U.inqNew={cat:'cnt',rows:r?[r.id]:[],coord:'',want:'',text:'',moves:{},cnt:r?inqCntOf(r):{}}; render(); go(); return false; }
     case 'msask': U.schTab='inq'; U.inqNew=U.inqNew||{cat:'etc',rows:[],coord:'',want:'',text:''}; render(); go(); return false;
   }
 }
@@ -10577,7 +10723,10 @@ function inqAdminSend(sch,id,op,data){ const L=(S.inqs||{})[sch]||[], q=L.find(x
   const at=new Date().toISOString().replace('T',' ').slice(0,19);
   if(op==='reply'){ q.msgs.push({who:'univ',org:MY_ORG,name:S.adminName||'',text:data.text,at}); q.st=data.st==='done'?'done':'ing'; q.upd=at; }
   if(op==='st'){ q.st=data.st; q.upd=at; }
+  if(op==='cntok'){ const r=S.rows.find(x=>x.id===(q.cnt||{}).id); if(!r||!q.cnt||q.cnt.done) return Promise.reject(new Error('반영할 수 없는 요청입니다')); inqCntApply(r,q.cnt.v,at); q.cnt.done=at; q.cnt.by=S.adminName||''; q.msgs.push({who:'univ',org:MY_ORG,name:S.adminName||'',text:`확정 인원을 ${inqCntTxt(q.cnt.v,r)}으로 반영했습니다.`,at}); q.st='done'; q.upd=at; }
   return new Promise(ok=>setTimeout(()=>ok(true),300)); }
+/* 시연 · 서버 응답 공통: 학급 확정 인원 바꾸기 */
+function inqCntApply(r,v,at){ const n=inqCntSum(v,r), was=r.sc.count; if(r.sc.countSub==null) r.sc.countSub=String(r.sc.count??''); r.sc.gr=v.t!=null?{t:String(n)}:v; r.sc.grAt=at; r.sc.cntAt=at; r.sc.count=String(n); r.thread=r.thread||[]; r.thread.push({who:'운영',text:`인원 변경 반영(문의 · 요청): ${was}명 → ${n}명`,at}); }
 const inqAgo = v => { const t=Date.parse(String(v||'').replace(' ','T')+'+09:00'); if(!t) return ''; const m=Math.max(0,Math.round((Date.now()-t)/60000)); return m<60?`${m}분 전`:m<1440?`${Math.round(m/60)}시간 전`:`${Math.round(m/1440)}일 전`; };
 /* 문의 · 요청 위 탭: 기관 문의(이 파일) · 시스템 개선 요청(282) */
 const inqTopSeg = t => `<div class="seg rq-top" role="tablist" aria-label="문의 · 요청 종류">${[['org','기관 문의',inqNewN()],['req','시스템 개선 요청',typeof rqBadgeN==='function'?rqBadgeN():0]].map(([k,l,n])=>`<button type="button" role="tab" aria-selected="${t===k}" class="${t===k?'on':''}" data-act="inqtop" data-v="${k}">${l}${n?` <span class="rq-tb">${n}</span>`:''}</button>`).join('')}</div>`;
@@ -10594,6 +10743,9 @@ function viewInqOrg(seg){ const U=S.ui, A=inqAllAdmin(), cnt={new:0,ing:0,done:0
       return `<div style="border-top:1px solid var(--line);padding:11px 0"><button type="button" data-act="inqopen2" data-id="${q.id}" style="all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;width:100%">${q.st==='new'?`<span class="chip ${inqMine(q)?'bad':''}" style="white-space:nowrap">새 요청 · ${esc(inqAgo(q.upd||q.at))}</span>`:inqStChip(q)}<span style="flex:1;min-width:0"><span class="chip bzchip ${bzCls(curBiz())}" style="font-size:12px;padding:0 6px;margin-right:4px">${esc(bizShort(curBiz()))}</span>${(q.orgs||[]).map(o=>`<span class="orgtag og${tOrgIdx(orgByName(o)||o)}" style="margin-right:4px">${esc(orgShort(o)||o)}</span>`).join('')}<b>${esc(shortSch(sch))} · ${esc(inqCat(q.cat))}</b>${q.coord==='done'?' <span class="chip ok" style="font-size:12px;padding:0 6px">강사 협의 완료</span>':q.coord==='not'?' <span class="chip warn" style="font-size:12px;padding:0 6px">강사 협의 전</span>':''}${!S.adminOrg&&(q.orgs||[]).length&&!inqMine(q)?` <span class="small muted">${(q.orgs||[]).map(o=>esc(orgShort(o)||o)).join(' · ')} 답변</span>`:''}<span class="small muted" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc((q.labels&&q.labels[0])||'전체')} · ${esc(((q.msgs||[]).slice(-1)[0]||{}).text||q.text)}</span></span><span class="small muted">${op?'접기':'열기'}</span></button>
        ${op?`<div style="background:var(--sunk);border-radius:12px;padding:12px;margin-top:8px">
          <div class="small muted">${esc(sch)} · ${esc(q.by||'')}${c.mobile||c.phone?` · ${esc(fmtPhone(c.mobile||c.phone))}`:''}${q.want?` · <b class="lv-ok">변경 희망 ${esc(q.want)}</b>`:''}</div>
+         ${q.cat==='cnt'&&q.cnt?(()=>{ const r=S.rows.find(x=>x.id===q.cnt.id); if(!r) return '<div class="notice small" style="margin:10px 0 0">대상 학급을 찾지 못했습니다.</div>';
+           return `<div class="iq-cnt"><div><span class="small muted">${esc(clsTitle(r))} 확정 인원</span><div class="iq-cnt-v"><span>${esc(inqCntTxt(q.cnt.prev||inqCntOf(r),r))}</span><b aria-label="에서">→</b><b>${esc(inqCntTxt(q.cnt.v,r))}</b></div>${String(r.sc.count)!==String(inqCntSum(q.cnt.prev||{},r))&&!q.cnt.done?`<div class="small lv-warn">요청 뒤 확정 인원이 ${esc(r.sc.count)}명으로 바뀌었습니다. 확인 후 반영해 주세요.</div>`:''}</div>
+             ${q.cnt.done?`<span class="lv-ok small">반영함 · ${esc(inqAt(q.cnt.done))}</span>`:U.inqCntAsk===q.id?`<div class="row" style="gap:6px;align-items:center"><span class="small">확정 인원을 ${esc(inqCntSum(q.cnt.v,r))}명으로 바꿀까요?</span><button class="btn sm pri" data-act="inqcntok" data-s="${esc(sch)}" data-id="${q.id}"${U.inqBusy===q.id+'c'?' aria-busy="true" disabled':''}>${U.inqBusy===q.id+'c'?'반영하는 중…':'반영'}</button><button class="btn sm" data-act="inqcntno">취소</button></div>`:`<button class="btn sm pri" data-act="inqcntask" data-id="${q.id}">확정 인원에 반영</button>`}</div>`; })():''}
          ${inqMsgs(q,'univ')}
          <textarea id="inq-ans-${q.id}" rows="3" style="width:100%;margin-top:10px" placeholder="답변 입력"></textarea>
          <div class="row between" style="margin-top:8px;align-items:center;gap:8px">${!S.adminOrg&&mob?`<label class="row small" style="gap:6px"><input type="checkbox" id="inq-sms-${q.id}" checked> 담당자에게 문자로도 알림</label>`:'<span></span>'}
@@ -10607,6 +10759,9 @@ function inqAdminAct(a,el){ const U=S.ui;
     case 'inqopen2': U.inqOpenA=U.inqOpenA===el.dataset.id?'':el.dataset.id; U.inqDoneAsk=''; return true;
     case 'inqdoneask': U.inqDoneAsk=el.dataset.id; return true;
     case 'inqdoneno': U.inqDoneAsk=''; return true;
+    case 'inqcntask': U.inqCntAsk=el.dataset.id; return true;
+    case 'inqcntno': U.inqCntAsk=''; return true;
+    case 'inqcntok': { const sch=el.dataset.s, id=el.dataset.id; if(U.inqBusy) return false; U.inqBusy=id+'c'; render(); inqAdminSend(sch,id,'cntok',{}).then(()=>{ U.inqBusy=false; U.inqCntAsk=''; render(); toast('확정 인원을 반영하고 「답변 완료」로 표시했습니다'); }).catch(e=>{ U.inqBusy=false; render(); toast(e.message||String(e)); }); return false; }
     case 'inqdone': { const sch=el.dataset.s, id=el.dataset.id; U.inqBusy=id+'x'; render(); inqAdminSend(sch,id,'st',{st:'done'}).then(()=>{ U.inqBusy=false; U.inqDoneAsk=''; render(); toast('「답변 완료」로 바꿨습니다'); }).catch(e=>{ U.inqBusy=false; render(); toast(e.message||String(e)); }); return false; }
     case 'inqans': { const sch=el.dataset.s, id=el.dataset.id, st=el.dataset.st, t=document.getElementById('inq-ans-'+id), v=String((t||{}).value||'').trim(), sm=document.getElementById('inq-sms-'+id);
       if(!v){ toast('답변을 적어 주세요'); if(t) t.focus(); return false; }
@@ -10909,11 +11064,19 @@ function msAct(a,el){ const U=S.ui, st=U.msTab||'fix';
     case 'schrow': { const id=el.dataset.id, r=S.rows.find(x=>x.id===id); if(!r) return false; const O=S.ui.schOpen=S.ui.schOpen||{}, cur=O[id]!=null?O[id]:schNeedOpen(r); O[id]=!cur; if(cur) setTimeout(()=>{ const b=document.querySelector(`[data-act="schrow"][data-id="${id}"]`); if(b) b.closest('tr').scrollIntoView({block:'center'}); },0); return true; }
     case 'costfold': S.ui.costOpen=false; setTimeout(()=>{ const d=document.getElementById('costcard'); if(d) d.scrollIntoView({block:'center'}); },0); return true;
     case 'schfull': S.ui.schFull=el.dataset.v==='1'; window.scrollTo(0,0); return true;
-    case 'schtab': S.ui.schTab=el.dataset.v; if(typeof sbSet==='function') sbSet(false,true); window.scrollTo(0,0); return true;
+    case 'schtab': S.ui.schTab=el.dataset.v; S.ui.schSelM=false; if(typeof sbSet==='function') sbSet(false,true); window.scrollTo(0,0); return true;
     case 'schglall': S.ui.schGlAll=!S.ui.schGlAll; return true;
     case 'schgo': S.ui.schTab='cls'; S.ui.schSel=el.dataset.id; S.ui.schSelM=true; S.ui.scTab='info'; S.ui.scF='all'; window.scrollTo(0,0); return true;
-    case 'schsel': S.ui.schSel=el.dataset.id; S.ui.schSelM=true; S.ui.scTab='info'; setTimeout(()=>{ const h=document.getElementById('sc-dh'); if(h){ h.focus({preventScroll:true}); h.closest('.sc-d').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}); } },30); return true;
-    case 'schselx': S.ui.schSelM=false; setTimeout(()=>{ const b=document.querySelector(`.sc-i[data-id="${S.ui.schSel}"]`); if(b) b.focus(); },30); return true;
+    case 'schsel': { if(!S.ui.schSelM) S.ui.schListY=window.scrollY; S.ui.schSel=el.dataset.id; S.ui.schSelM=true; S.ui.scTab='info'; S.ui.ask=''; setTimeout(()=>{ const h=document.getElementById('sc-dh'), v=h&&h.closest('.scv-dv'); if(h){ h.focus({preventScroll:true}); const y=v.getBoundingClientRect().top+window.scrollY-12; if(window.scrollY>y) window.scrollTo(0,y); } },30); return true; }
+    case 'schgr': { if(!S.ui.schSelM) S.ui.schListY=window.scrollY; S.ui.schSel=el.dataset.id; S.ui.schSelM=true; S.ui.scTab='info'; setTimeout(()=>{ const g=document.getElementById('gr-'+el.dataset.id), i=g&&g.querySelector('input'); if(g){ g.scrollIntoView({block:'start',behavior:'auto'}); if(i) i.focus({preventScroll:true}); } },30); return true; }
+    case 'schselx': S.ui.schSelM=false; setTimeout(()=>{ window.scrollTo(0,S.ui.schListY||0); const b=document.querySelector(`.scv-n[data-id="${S.ui.schSel}"]`); if(b) b.focus({preventScroll:true}); },30); return true;
+    case 'plzip': { const sch=S.ui.school, mode=el.dataset.v, R0=liveRows().filter(r=>r.school===sch&&r.status!=='cancel'&&r.planPub), rows=mode==='new'?R0.filter(planNewR):R0; if(!rows.length||S.ui.plZip) return false;
+      const plan=plZipPlan(rows); S.ui.plZip={i:0,n:plan.length}; render();
+      (async()=>{ const E=await planEngine(), files=[]; for(const o of plan){ const u=await E.build(o.r.planPub.d); files.push({name:o.name,data:u}); S.ui.plZip.i++; const b=document.querySelector('.scv-busy'); if(b) b.lastChild.textContent=`계획안 ZIP 만드는 중… (${S.ui.plZip.i}/${S.ui.plZip.n})`; }
+        const blob=hxZip(files), at=R0.map(r=>String(r.planPub.at)).sort().pop();
+        await saveBinaryBuf(await blob.arrayBuffer(),`${shortSch(sch)}_${season().name}_수업계획안${mode==='new'?'_새로 올라온 것':''}.zip`.replace(/[\\/:*?"<>|]/g,'_'),`수업 계획안 ${rows.length}${schIsOut()?'개 수업':'학급'} · 파일 ${files.length}개를 ZIP으로 받았습니다`);
+        if(mode!=='new'||rows.length===R0.filter(planNewR).length){ try{ const s0=plSeenOf(sch), m=rows.map(r=>String(r.planPub.at)).sort().pop(); if(m>s0) localStorage.setItem('plSeen:'+sch,mode==='new'?m:at); }catch(_){} } })()
+       .catch(e=>toast(e.message||String(e))).finally(()=>{ S.ui.plZip=null; render(); }); return false; }
     case 'sctab': S.ui.scTab=el.dataset.v; return true;
     case 'scf': S.ui.scF=el.dataset.v; return true;
     case 'todogo': { const g0=el.dataset.go, tb=S.ui.schTabsOn&&!S.ui.schFull?schTabOf(g0):''; if(tb==='cls'){ const pk=schPickFor(g0); if(pk){ S.ui.schSel=pk.id; S.ui.schSelM=true; S.ui.scTab='info'; S.ui.scF='all'; } } if(tb&&S.ui.schTab!==tb){ S.ui.schTab=tb; if(g0==='#cpanel'){ S.ui.orgOpen=true; S.ui.cEdit=true; } render(); setTimeout(()=>{ const x=document.querySelector(g0); if(!x) return; const d=x.closest('details')||(x.tagName==='DETAILS'?x:null); if(d) d.open=true; x.scrollIntoView({behavior:'smooth',block:'center'}); },60); return false; } }
@@ -15724,6 +15887,7 @@ document.addEventListener('click',async e=>{
   const el=e.target.closest('[data-act]'); if(!el) return; const a=el.dataset.act, r=R(el.dataset.id);
   /* 창 바깥(어두운 배경)을 눌렀을 때만 닫음: 창 안의 드롭다운 · 칸을 눌러도 닫히지 않게(모든 창 공통) */
   if(el.classList.contains('ov')&&e.target!==el) return;
+  { const bk=el.closest('.scv-bulk'); if(bk&&el.tagName!=='SUMMARY') bk.open=false; }
   if(S.ui.role==='school'){ const q=inqAct(a,el); if(q===false) return; if(q===true){ render(); return; } }
   if(S.ui.role==='school'||S.ui.preview){ const q=ocAct(a); if(q===false) return; if(q===true){ render(); return; } }
   if(S.ui.role==='admin'&&(a==='sbnav'||(a==='settab'&&el.dataset.v!==S.ui.setTab))&&!opsLeaveOk()) return;
@@ -16060,7 +16224,8 @@ document.addEventListener('click',async e=>{
       if((S.ui.grBusy||{})[id]) return;
       if(cntDone(x)&&grNorm(gr)===grNorm(grSaved(x))&&(st.all<=CAP25||why===String(x.sc.cntWhy||''))){ if(S.ui.grDraft) delete S.ui.grDraft[id]; render(); toast('이미 저장된 인원과 같습니다'); return; }
       if(cntDone(x)&&!confirm(`${clsName(x)} 확정 인원을 ${x.sc.count}명에서 ${st.all}명으로 바꿀까요?`)) return;
-      S.ui.grBusy={...(S.ui.grBusy||{}),[id]:1}; render(); schoolRatioCall([OUT?{id,total:st.all,why}:{id,gr,why}]).then(()=>{ if(x.sc.countSub==null) x.sc.countSub=String(x.sc.count??''); if(st.all>CAP25) x.sc.cntWhy=why; else delete x.sc.cntWhy; x.sc.gr=gr; x.sc.grAt=now(); x.sc.cntAt=x.sc.grAt; x.sc.count=String(st.all); x.thread=x.thread||[]; x.thread.push({who:'학교',text:g0?`확정 인원 입력: 전체 ${st.all}명 · 1~2학년 ${st.lo}명 (${st.pct}%)${st.bad?' · 운영 불가 기준':''}`:`확정 인원 입력: 전체 ${st.all}명`,at:now()}); if(S.ui.grDraft) delete S.ui.grDraft[id]; toast(g0&&st.bad?'제출했습니다. 운영 기관 담당자가 확인 후 연락드립니다':'확정 인원을 저장했습니다'); }).catch(e=>toast(e&&e.message||String(e))).finally(()=>{ if(S.ui.grBusy) delete S.ui.grBusy[id]; render(); const ok=document.getElementById('grs-'+id); if(ok&&ok.getAttribute('role')==='status') ok.focus({preventScroll:true}); }); return; }
+      if(!cntDone(x)&&S.ui.role==='school'&&!confirm(`${clsTitle(x)} 확정 인원을 ${st.all}명으로 저장할까요?\n\n저장한 뒤에는 이 화면에서 바로 고칠 수 없습니다. 인원이 바뀌면 문의 · 요청의 「인원 변경」으로 요청해 주시기 바랍니다.`)) return;
+      S.ui.grBusy={...(S.ui.grBusy||{}),[id]:1}; render(); schoolRatioCall([OUT?{id,total:st.all,why}:{id,gr,why}]).then(()=>{ if(x.sc.countSub==null) x.sc.countSub=String(x.sc.count??''); if(st.all>CAP25) x.sc.cntWhy=why; else delete x.sc.cntWhy; x.sc.gr=gr; x.sc.grAt=now(); x.sc.cntAt=x.sc.grAt; x.sc.count=String(st.all); x.thread=x.thread||[]; x.thread.push({who:'학교',text:g0?`확정 인원 입력: 전체 ${st.all}명 · 1~2학년 ${st.lo}명 (${st.pct}%)${st.bad?' · 운영 불가 기준':''}`:`확정 인원 입력: 전체 ${st.all}명`,at:now()}); if(S.ui.grDraft) delete S.ui.grDraft[id]; toast(g0&&st.bad?'제출했습니다. 운영 기관 담당자가 확인 후 연락드립니다':'확정 인원을 저장했습니다'); }).catch(e=>toast(e&&e.message||String(e))).finally(()=>{ if(S.ui.grBusy) delete S.ui.grBusy[id]; render(); const ok=document.getElementById('grs-'+id)||document.getElementById('grh-'+id); if(ok){ if(!ok.hasAttribute('tabindex')) ok.setAttribute('tabindex','-1'); ok.focus({preventScroll:true}); } }); return; }
     case 'gfill': { const rsF=liveRows().filter(x=>x.school===S.ui.school), L=fillRows(rsF), F=S.ui.fill=S.ui.fill||{};
       /* 화면에 보이는 값을 그대로 씀(중간에 자료를 다시 받아 기억한 값이 비었어도) */
       document.querySelectorAll('#fillbox [data-gf][data-r]').forEach(i=>{ const d=F[i.dataset.r]=F[i.dataset.r]||{}; d[i.dataset.gf]=i.dataset.gf==='gk'?i.value:String(i.value).replace(/[^1-6]/g,'').slice(-1); });
@@ -16502,6 +16667,7 @@ document.addEventListener('click',async e=>{
     case 'opsx': opsSheetExport(null); return;
     case 'foundx': foundExport(null); return;
     case 'sexport': doSchoolExport(); return;
+    case 'sopsx1': { const x=R(el.dataset.id); if(!x||!schFin(x)) return; doTplExport(null,{rows:[x],school:true,tpl:SCH_TPL_B64,msgId:'smsg',filename:`${shortSch(x.school)} ${clsTitle(x)} 운영현황.xlsx`.replace(/[\\/:*?"<>|]/g,'_')}); return; }
     case 'sopsx': { const sch=S.ui.school, fin=liveRows().filter(r=>r.school===sch&&schFin(r)); doTplExport(null,{rows:fin,school:true,tpl:SCH_TPL_B64,msgId:'smsg',filename:`${shortSch(sch)} ${season().name} 앵커늘봄 운영현황.xlsx`}); return; }
     case 'xschool-go': S.ui.xscope='school'; S.ui.xschool=el.dataset.s; S.ui.drawer=''; S.ui.view='export'; break;
     default: { const kr=typeof kitClick==='function'?kitClick(a,el):null; if(kr===true) break; return; }
@@ -16526,6 +16692,7 @@ document.addEventListener('input',e=>{
   if(t.classList&&t.classList.contains('mstpl')){ S.ui.msDraft={...(S.ui.msDraft||{}),[t.dataset.k]:t.value}; return; }
   if(t.classList&&t.classList.contains('ackretpl')){ S.ui.ackReDraft=t.value; const k=S.ui.ackReEd==='asst'?'asst':'', L=ackNeed(k), x0=L[0]||instSmsList(k||undefined)[0], pre=t.closest('.panel')&&t.closest('.panel').querySelector('pre'); if(pre&&x0) pre.textContent=ackReText(x0,k,t.value); return; }
   if(t.id==='gcbody'){ S.ui.gcDraft={...(S.ui.gcDraft||{}),[t.dataset.k]:t.value}; return; }
+  if(t.dataset&&t.dataset.inqcnt!=null){ const v=String(t.value).replace(/\D/g,'').slice(0,3); if(t.value!==v) t.value=v; inqKeep(); const f=S.ui.inqNew, r=f&&S.rows.find(x=>x.id===f.rows[0]), h=document.getElementById('iq-cntsum'); if(h&&r) h.textContent=`바꾼 뒤 전체 ${inqCntSum(f.cnt||{},r)}명 · 운영 대학이 확인한 뒤 반영합니다`; return; }
   if(t.dataset&&t.dataset.grr){ const v=String(t.value).replace(/\D/g,'').slice(0,3); if(t.value!==v) t.value=v; const D=S.ui.grDraft=S.ui.grDraft||{}, x=R(t.dataset.grr); D[t.dataset.grr]={...((x&&x.sc.gr)||{}),...(D[t.dataset.grr]||{}),[t.dataset.gi]:v}; grUpd(t.dataset.grr); return; }
   if(t.id==='adj-why'&&S.ui.adj){ S.ui.adj.why=t.value; return; }
   if(t.id==='adj-q'&&S.ui.adj){ S.ui.adj.q=t.value; clearTimeout(window.__adjT); window.__adjT=setTimeout(()=>{ renderLayer(); const i=document.getElementById('adj-q'); if(i){ i.focus(); i.setSelectionRange(i.value.length,i.value.length); } },400); return; }
@@ -17069,7 +17236,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.496';
+const APP_VER = '11.497';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -17350,7 +17517,7 @@ function planUpload(i, file) {
 /* 시스템 개선 요청(282): 서버 2026.12.17-2 부터 */
 function opsIntroApi(fn, ...a) { return run(fn, ADMIN_KEY, ...a); }
 function rqApi(fn, ...a) { if (typeof srvAtLeast === 'function' && !srvAtLeast('2026.12.17-2')) return Promise.reject(new Error('서버를 새 판(2026.12.17-2)으로 배포한 뒤 쓸 수 있습니다')); return run(fn, ADMIN_KEY, ...a); }
-function inqAdminSend(sch, id, op, data) { return run('adminInq', ADMIN_KEY, sch, id, op, data).then(r => { S.inqs = S.inqs || {}; S.inqs[r.school] = r.inq || []; return true; }); }
+function inqAdminSend(sch, id, op, data) { return run('adminInq', ADMIN_KEY, sch, id, op, data).then(r => { S.inqs = S.inqs || {}; S.inqs[r.school] = r.inq || []; if (r.row) { const x = S.rows.find(y => y.id === r.row.id); if (x) { x.sc = r.row.sc || x.sc; x.thread = r.row.thread || x.thread; } } return true; }); }
 function planCfgPut(k, sc, comp) { return run('adminPlanCfg', ADMIN_KEY, k, sc, comp).then(r => { S.planCfg = (r && r.planCfg) || S.planCfg; return true; }); }
 function planPut(rec) { return run('adminPlanSave', ADMIN_KEY, rec).then(r => { S.plans = (r && r.plans) || S.plans; return true; }); }
 function planDrop(prog, org) { return run('adminPlanDel', ADMIN_KEY, prog, org).then(r => { S.plans = (r && r.plans) || S.plans; return true; }); }

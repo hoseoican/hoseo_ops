@@ -2,6 +2,7 @@ document.addEventListener('click',async e=>{
   const el=e.target.closest('[data-act]'); if(!el) return; const a=el.dataset.act, r=R(el.dataset.id);
   /* 창 바깥(어두운 배경)을 눌렀을 때만 닫음: 창 안의 드롭다운 · 칸을 눌러도 닫히지 않게(모든 창 공통) */
   if(el.classList.contains('ov')&&e.target!==el) return;
+  { const bk=el.closest('.scv-bulk'); if(bk&&el.tagName!=='SUMMARY') bk.open=false; }
   if(S.ui.role==='school'){ const q=inqAct(a,el); if(q===false) return; if(q===true){ render(); return; } }
   if(S.ui.role==='school'||S.ui.preview){ const q=ocAct(a); if(q===false) return; if(q===true){ render(); return; } }
   if(S.ui.role==='admin'&&(a==='sbnav'||(a==='settab'&&el.dataset.v!==S.ui.setTab))&&!opsLeaveOk()) return;
@@ -339,7 +340,8 @@ document.addEventListener('click',async e=>{
       if((S.ui.grBusy||{})[id]) return;
       if(cntDone(x)&&grNorm(gr)===grNorm(grSaved(x))&&(st.all<=CAP25||why===String(x.sc.cntWhy||''))){ if(S.ui.grDraft) delete S.ui.grDraft[id]; render(); toast('이미 저장된 인원과 같습니다'); return; }
       if(cntDone(x)&&!confirm(`${clsName(x)} 확정 인원을 ${x.sc.count}명에서 ${st.all}명으로 바꿀까요?`)) return;
-      S.ui.grBusy={...(S.ui.grBusy||{}),[id]:1}; render(); schoolRatioCall([OUT?{id,total:st.all,why}:{id,gr,why}]).then(()=>{ if(x.sc.countSub==null) x.sc.countSub=String(x.sc.count??''); if(st.all>CAP25) x.sc.cntWhy=why; else delete x.sc.cntWhy; x.sc.gr=gr; x.sc.grAt=now(); x.sc.cntAt=x.sc.grAt; x.sc.count=String(st.all); x.thread=x.thread||[]; x.thread.push({who:'학교',text:g0?`확정 인원 입력: 전체 ${st.all}명 · 1~2학년 ${st.lo}명 (${st.pct}%)${st.bad?' · 운영 불가 기준':''}`:`확정 인원 입력: 전체 ${st.all}명`,at:now()}); if(S.ui.grDraft) delete S.ui.grDraft[id]; toast(g0&&st.bad?'제출했습니다. 운영 기관 담당자가 확인 후 연락드립니다':'확정 인원을 저장했습니다'); }).catch(e=>toast(e&&e.message||String(e))).finally(()=>{ if(S.ui.grBusy) delete S.ui.grBusy[id]; render(); const ok=document.getElementById('grs-'+id); if(ok&&ok.getAttribute('role')==='status') ok.focus({preventScroll:true}); }); return; }
+      if(!cntDone(x)&&S.ui.role==='school'&&!confirm(`${clsTitle(x)} 확정 인원을 ${st.all}명으로 저장할까요?\n\n저장한 뒤에는 이 화면에서 바로 고칠 수 없습니다. 인원이 바뀌면 문의 · 요청의 「인원 변경」으로 요청해 주시기 바랍니다.`)) return;
+      S.ui.grBusy={...(S.ui.grBusy||{}),[id]:1}; render(); schoolRatioCall([OUT?{id,total:st.all,why}:{id,gr,why}]).then(()=>{ if(x.sc.countSub==null) x.sc.countSub=String(x.sc.count??''); if(st.all>CAP25) x.sc.cntWhy=why; else delete x.sc.cntWhy; x.sc.gr=gr; x.sc.grAt=now(); x.sc.cntAt=x.sc.grAt; x.sc.count=String(st.all); x.thread=x.thread||[]; x.thread.push({who:'학교',text:g0?`확정 인원 입력: 전체 ${st.all}명 · 1~2학년 ${st.lo}명 (${st.pct}%)${st.bad?' · 운영 불가 기준':''}`:`확정 인원 입력: 전체 ${st.all}명`,at:now()}); if(S.ui.grDraft) delete S.ui.grDraft[id]; toast(g0&&st.bad?'제출했습니다. 운영 기관 담당자가 확인 후 연락드립니다':'확정 인원을 저장했습니다'); }).catch(e=>toast(e&&e.message||String(e))).finally(()=>{ if(S.ui.grBusy) delete S.ui.grBusy[id]; render(); const ok=document.getElementById('grs-'+id)||document.getElementById('grh-'+id); if(ok){ if(!ok.hasAttribute('tabindex')) ok.setAttribute('tabindex','-1'); ok.focus({preventScroll:true}); } }); return; }
     case 'gfill': { const rsF=liveRows().filter(x=>x.school===S.ui.school), L=fillRows(rsF), F=S.ui.fill=S.ui.fill||{};
       /* 화면에 보이는 값을 그대로 씀(중간에 자료를 다시 받아 기억한 값이 비었어도) */
       document.querySelectorAll('#fillbox [data-gf][data-r]').forEach(i=>{ const d=F[i.dataset.r]=F[i.dataset.r]||{}; d[i.dataset.gf]=i.dataset.gf==='gk'?i.value:String(i.value).replace(/[^1-6]/g,'').slice(-1); });
@@ -781,6 +783,7 @@ document.addEventListener('click',async e=>{
     case 'opsx': opsSheetExport(null); return;
     case 'foundx': foundExport(null); return;
     case 'sexport': doSchoolExport(); return;
+    case 'sopsx1': { const x=R(el.dataset.id); if(!x||!schFin(x)) return; doTplExport(null,{rows:[x],school:true,tpl:SCH_TPL_B64,msgId:'smsg',filename:`${shortSch(x.school)} ${clsTitle(x)} 운영현황.xlsx`.replace(/[\\/:*?"<>|]/g,'_')}); return; }
     case 'sopsx': { const sch=S.ui.school, fin=liveRows().filter(r=>r.school===sch&&schFin(r)); doTplExport(null,{rows:fin,school:true,tpl:SCH_TPL_B64,msgId:'smsg',filename:`${shortSch(sch)} ${season().name} 앵커늘봄 운영현황.xlsx`}); return; }
     case 'xschool-go': S.ui.xscope='school'; S.ui.xschool=el.dataset.s; S.ui.drawer=''; location.hash='export'; break;
     default: { const kr=typeof kitClick==='function'?kitClick(a,el):null; if(kr===true) break; return; }
@@ -805,6 +808,7 @@ document.addEventListener('input',e=>{
   if(t.classList&&t.classList.contains('mstpl')){ S.ui.msDraft={...(S.ui.msDraft||{}),[t.dataset.k]:t.value}; return; }
   if(t.classList&&t.classList.contains('ackretpl')){ S.ui.ackReDraft=t.value; const k=S.ui.ackReEd==='asst'?'asst':'', L=ackNeed(k), x0=L[0]||instSmsList(k||undefined)[0], pre=t.closest('.panel')&&t.closest('.panel').querySelector('pre'); if(pre&&x0) pre.textContent=ackReText(x0,k,t.value); return; }
   if(t.id==='gcbody'){ S.ui.gcDraft={...(S.ui.gcDraft||{}),[t.dataset.k]:t.value}; return; }
+  if(t.dataset&&t.dataset.inqcnt!=null){ const v=String(t.value).replace(/\D/g,'').slice(0,3); if(t.value!==v) t.value=v; inqKeep(); const f=S.ui.inqNew, r=f&&S.rows.find(x=>x.id===f.rows[0]), h=document.getElementById('iq-cntsum'); if(h&&r) h.textContent=`바꾼 뒤 전체 ${inqCntSum(f.cnt||{},r)}명 · 운영 대학이 확인한 뒤 반영합니다`; return; }
   if(t.dataset&&t.dataset.grr){ const v=String(t.value).replace(/\D/g,'').slice(0,3); if(t.value!==v) t.value=v; const D=S.ui.grDraft=S.ui.grDraft||{}, x=R(t.dataset.grr); D[t.dataset.grr]={...((x&&x.sc.gr)||{}),...(D[t.dataset.grr]||{}),[t.dataset.gi]:v}; grUpd(t.dataset.grr); return; }
   if(t.id==='adj-why'&&S.ui.adj){ S.ui.adj.why=t.value; return; }
   if(t.id==='adj-q'&&S.ui.adj){ S.ui.adj.q=t.value; clearTimeout(window.__adjT); window.__adjT=setTimeout(()=>{ renderLayer(); const i=document.getElementById('adj-q'); if(i){ i.focus(); i.setSelectionRange(i.value.length,i.value.length); } },400); return; }

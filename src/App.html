@@ -366,7 +366,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.496';
+const APP_VER = '11.497';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -647,7 +647,7 @@ function planUpload(i, file) {
 /* 시스템 개선 요청(282): 서버 2026.12.17-2 부터 */
 function opsIntroApi(fn, ...a) { return run(fn, ADMIN_KEY, ...a); }
 function rqApi(fn, ...a) { if (typeof srvAtLeast === 'function' && !srvAtLeast('2026.12.17-2')) return Promise.reject(new Error('서버를 새 판(2026.12.17-2)으로 배포한 뒤 쓸 수 있습니다')); return run(fn, ADMIN_KEY, ...a); }
-function inqAdminSend(sch, id, op, data) { return run('adminInq', ADMIN_KEY, sch, id, op, data).then(r => { S.inqs = S.inqs || {}; S.inqs[r.school] = r.inq || []; return true; }); }
+function inqAdminSend(sch, id, op, data) { return run('adminInq', ADMIN_KEY, sch, id, op, data).then(r => { S.inqs = S.inqs || {}; S.inqs[r.school] = r.inq || []; if (r.row) { const x = S.rows.find(y => y.id === r.row.id); if (x) { x.sc = r.row.sc || x.sc; x.thread = r.row.thread || x.thread; } } return true; }); }
 function planCfgPut(k, sc, comp) { return run('adminPlanCfg', ADMIN_KEY, k, sc, comp).then(r => { S.planCfg = (r && r.planCfg) || S.planCfg; return true; }); }
 function planPut(rec) { return run('adminPlanSave', ADMIN_KEY, rec).then(r => { S.plans = (r && r.plans) || S.plans; return true; }); }
 function planDrop(prog, org) { return run('adminPlanDel', ADMIN_KEY, prog, org).then(r => { S.plans = (r && r.plans) || S.plans; return true; }); }

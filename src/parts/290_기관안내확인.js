@@ -140,11 +140,19 @@ function msAct(a,el){ const U=S.ui, st=U.msTab||'fix';
     case 'schrow': { const id=el.dataset.id, r=S.rows.find(x=>x.id===id); if(!r) return false; const O=S.ui.schOpen=S.ui.schOpen||{}, cur=O[id]!=null?O[id]:schNeedOpen(r); O[id]=!cur; if(cur) setTimeout(()=>{ const b=document.querySelector(`[data-act="schrow"][data-id="${id}"]`); if(b) b.closest('tr').scrollIntoView({block:'center'}); },0); return true; }
     case 'costfold': S.ui.costOpen=false; setTimeout(()=>{ const d=document.getElementById('costcard'); if(d) d.scrollIntoView({block:'center'}); },0); return true;
     case 'schfull': S.ui.schFull=el.dataset.v==='1'; window.scrollTo(0,0); return true;
-    case 'schtab': S.ui.schTab=el.dataset.v; if(typeof sbSet==='function') sbSet(false,true); window.scrollTo(0,0); return true;
+    case 'schtab': S.ui.schTab=el.dataset.v; S.ui.schSelM=false; if(typeof sbSet==='function') sbSet(false,true); window.scrollTo(0,0); return true;
     case 'schglall': S.ui.schGlAll=!S.ui.schGlAll; return true;
     case 'schgo': S.ui.schTab='cls'; S.ui.schSel=el.dataset.id; S.ui.schSelM=true; S.ui.scTab='info'; S.ui.scF='all'; window.scrollTo(0,0); return true;
-    case 'schsel': S.ui.schSel=el.dataset.id; S.ui.schSelM=true; S.ui.scTab='info'; setTimeout(()=>{ const h=document.getElementById('sc-dh'); if(h){ h.focus({preventScroll:true}); h.closest('.sc-d').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}); } },30); return true;
-    case 'schselx': S.ui.schSelM=false; setTimeout(()=>{ const b=document.querySelector(`.sc-i[data-id="${S.ui.schSel}"]`); if(b) b.focus(); },30); return true;
+    case 'schsel': { if(!S.ui.schSelM) S.ui.schListY=window.scrollY; S.ui.schSel=el.dataset.id; S.ui.schSelM=true; S.ui.scTab='info'; S.ui.ask=''; setTimeout(()=>{ const h=document.getElementById('sc-dh'), v=h&&h.closest('.scv-dv'); if(h){ h.focus({preventScroll:true}); const y=v.getBoundingClientRect().top+window.scrollY-12; if(window.scrollY>y) window.scrollTo(0,y); } },30); return true; }
+    case 'schgr': { if(!S.ui.schSelM) S.ui.schListY=window.scrollY; S.ui.schSel=el.dataset.id; S.ui.schSelM=true; S.ui.scTab='info'; setTimeout(()=>{ const g=document.getElementById('gr-'+el.dataset.id), i=g&&g.querySelector('input'); if(g){ g.scrollIntoView({block:'start',behavior:'auto'}); if(i) i.focus({preventScroll:true}); } },30); return true; }
+    case 'schselx': S.ui.schSelM=false; setTimeout(()=>{ window.scrollTo(0,S.ui.schListY||0); const b=document.querySelector(`.scv-n[data-id="${S.ui.schSel}"]`); if(b) b.focus({preventScroll:true}); },30); return true;
+    case 'plzip': { const sch=S.ui.school, mode=el.dataset.v, R0=liveRows().filter(r=>r.school===sch&&r.status!=='cancel'&&r.planPub), rows=mode==='new'?R0.filter(planNewR):R0; if(!rows.length||S.ui.plZip) return false;
+      const plan=plZipPlan(rows); S.ui.plZip={i:0,n:plan.length}; render();
+      (async()=>{ const E=await planEngine(), files=[]; for(const o of plan){ const u=await E.build(o.r.planPub.d); files.push({name:o.name,data:u}); S.ui.plZip.i++; const b=document.querySelector('.scv-busy'); if(b) b.lastChild.textContent=`계획안 ZIP 만드는 중… (${S.ui.plZip.i}/${S.ui.plZip.n})`; }
+        const blob=hxZip(files), at=R0.map(r=>String(r.planPub.at)).sort().pop();
+        await saveBinaryBuf(await blob.arrayBuffer(),`${shortSch(sch)}_${season().name}_수업계획안${mode==='new'?'_새로 올라온 것':''}.zip`.replace(/[\\/:*?"<>|]/g,'_'),`수업 계획안 ${rows.length}${schIsOut()?'개 수업':'학급'} · 파일 ${files.length}개를 ZIP으로 받았습니다`);
+        if(mode!=='new'||rows.length===R0.filter(planNewR).length){ try{ const s0=plSeenOf(sch), m=rows.map(r=>String(r.planPub.at)).sort().pop(); if(m>s0) localStorage.setItem('plSeen:'+sch,mode==='new'?m:at); }catch(_){} } })()
+       .catch(e=>toast(e.message||String(e))).finally(()=>{ S.ui.plZip=null; render(); }); return false; }
     case 'sctab': S.ui.scTab=el.dataset.v; return true;
     case 'scf': S.ui.scF=el.dataset.v; return true;
     case 'todogo': { const g0=el.dataset.go, tb=S.ui.schTabsOn&&!S.ui.schFull?schTabOf(g0):''; if(tb==='cls'){ const pk=schPickFor(g0); if(pk){ S.ui.schSel=pk.id; S.ui.schSelM=true; S.ui.scTab='info'; S.ui.scF='all'; } } if(tb&&S.ui.schTab!==tb){ S.ui.schTab=tb; if(g0==='#cpanel'){ S.ui.orgOpen=true; S.ui.cEdit=true; } render(); setTimeout(()=>{ const x=document.querySelector(g0); if(!x) return; const d=x.closest('details')||(x.tagName==='DETAILS'?x:null); if(d) d.open=true; x.scrollIntoView({behavior:'smooth',block:'center'}); },60); return false; } }
