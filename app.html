@@ -3019,6 +3019,38 @@ select.fneed,input.fneed{border-color:var(--crit,#b3261e)!important;background:#
 @media (max-width:900px){.oc-grid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){.oc{padding:14px}.oc-kv{grid-template-columns:92px minmax(0,1fr)}.oc-act .btn.pri{flex:1;justify-content:center}}
 @media (prefers-reduced-motion:reduce){.oc-rad span{transition:none}.oc-rad label:active span{transform:none}}
+/* 기관 문의 · 요청 (11.492) */
+.iq-i{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 8px;padding:10px;border-radius:10px;border:1px solid transparent;transition:background-color .15s ease}
+.iq-i .iq-st{grid-row:1/span 2;align-self:start;margin-top:1px}.iq-i b{grid-column:2;font-size:14px;display:flex;align-items:center;gap:6px;min-width:0}
+.iq-tm{grid-column:3;grid-row:1;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.iq-pv{grid-column:2/4;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iq-i.on{background:color-mix(in srgb,var(--accent) 9%,var(--surface));border-color:color-mix(in srgb,var(--accent) 25%,var(--surface));box-shadow:inset 3px 0 0 var(--accent)}
+@media (hover:hover) and (pointer:fine){.iq-i:not(.on):hover{background:var(--sunk)}}
+.iq-i:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.iq-dot{width:8px;height:8px;border-radius:50%;background:var(--crit,#b3261e);flex:none}
+.iq-st{font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap}.iq-st.new{background:#fff1d6;color:#6e4a00}.iq-st.ing{background:#e2ecf6;color:#1b4f86}.iq-st.ok{background:#dcefe1;color:#1f5e34}
+.sc-dh .iq-st{margin-left:auto}
+.iq-meta{display:flex;gap:6px;flex-wrap:wrap;padding:10px 18px 0}.iq-meta span{font-size:12.5px;background:var(--sunk);border-radius:999px;padding:3px 10px;color:#4a4444;overflow-wrap:anywhere}
+.iq-msgs{display:flex;flex-direction:column;gap:12px;padding:14px 18px;background:color-mix(in srgb,var(--sunk) 40%,var(--surface));flex:1}
+.iq-m{max-width:80%;display:flex;flex-direction:column;gap:3px}.iq-m.me{align-self:flex-end;align-items:flex-end}
+.iq-w{font-size:12px;color:var(--muted)}.iq-b{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.iq-m.me .iq-b{background:color-mix(in srgb,var(--accent) 8%,var(--surface));border-color:color-mix(in srgb,var(--accent) 22%,var(--surface))}
+.iq-rep{display:flex;gap:8px;align-items:flex-end;padding:12px 18px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--surface);border-radius:0 0 14px 14px}
+.iq-rep textarea{flex:1;min-width:0;min-height:44px;resize:vertical}
+.iq-form{gap:14px}.iq-f{display:flex;flex-direction:column;gap:6px}.iq-l{font-size:13px;color:var(--muted);font-weight:600}
+.iq-chips{display:flex;gap:6px;flex-wrap:wrap}.iq-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.iq-chip{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--surface);color:var(--fg);cursor:pointer;min-height:36px;transition:transform .12s ease,background-color .15s ease}
+.iq-two .iq-chip{border-radius:10px;min-height:44px;font-size:14px}
+.iq-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}.iq-two .iq-chip.on{background:color-mix(in srgb,var(--accent) 9%,var(--surface));color:var(--accent);font-weight:700}
+.iq-chip:active{transform:scale(.97)}.iq-chip:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.iq-note{font-size:12.5px;color:#4a4444;background:var(--sunk);border-radius:10px;padding:8px 12px;line-height:1.5}.iq-note.bad{background:#fbecec;color:#7d1a1a}
+.iq-hint{font-size:12.5px;color:var(--muted);margin:0;font-weight:400}
+.iq-mv{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.iq-dt{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:8px}.iq-dt input{width:100%;min-width:0}
+.iq-act{display:flex;gap:8px;justify-content:flex-end}.iq-act .btn.pri[aria-busy="true"],.iq-rep .btn[aria-busy="true"]{cursor:progress;opacity:.85}
+@media (max-width:860px){.iq-meta{padding:10px 14px 0}.iq-msgs{padding:12px 14px}.iq-rep{padding:10px 14px;bottom:calc(64px + env(safe-area-inset-bottom,0px))}.iq-m{max-width:88%}
+ .iq-dt{grid-template-columns:1fr 1fr}.iq-dt .iq-dd{grid-column:1/-1}.iq-act .btn.pri{flex:1;justify-content:center}}
+@media (prefers-reduced-motion:reduce){.iq-chip{transition:none}.iq-chip:active{transform:none}}
 </style>
 
 <style>
@@ -4509,7 +4541,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.491';
+const LIB_VER = '11.492';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -10408,36 +10440,53 @@ const inqStChip = q => { const s=INQ_ST[q.st]||INQ_ST.new; return `<span class="
 const inqList = sch => ((S.inqs||{})[sch]||[]);
 const inqLastU = q => (q.msgs||[]).filter(m=>m.who==='univ').pop()||null;
 const inqUnread = q => { const m=inqLastU(q); return !!(m&&String(m.at)>String(q.seenS||'')); };
-const inqRowLab = r => `${clsName(r)} · ${(prog(r.prog)||{}).name||''}`;
 const inqTitle = q => `${inqCat(q.cat)} · ${(q.labels&&q.labels[0])||'전체'}`;
 const inqAt = v => String(v||'').slice(5,16);
-function inqMsgs(q,me){ return `<div class="stack" style="gap:6px;margin-top:8px">${(q.msgs||[]).map(m=>{ const mine=m.who===me;
-  return `<div style="max-width:86%;${mine?'margin-left:auto;background:var(--sunk)':'background:var(--surface);border:1px solid var(--line)'};border-radius:12px;padding:8px 11px"><div style="white-space:pre-wrap;font-size:13.5px">${esc(m.text)}</div><div class="small muted" style="margin-top:3px">${m.who==='univ'?esc(orgShort(m.org)||m.org||'운영 대학')+(m.name?' '+esc(m.name):''):esc(m.name||'기관 담당자')} · ${esc(inqAt(m.at))}</div></div>`; }).join('')}</div>`; }
-/* ---- 기관 화면 ---- */
+function inqMsgs(q,me){ return `<div class="iq-msgs">${(q.msgs||[]).map(m=>{ const mine=m.who===me;
+  return `<div class="iq-m${mine?' me':''}"><span class="iq-w">${m.who==='univ'?esc(orgShort(m.org)||m.org||'운영 대학')+(m.name?' '+esc(m.name):''):esc(m.name||'기관 담당자')} · ${esc(inqAt(m.at))}</span><div class="iq-b">${esc(m.text)}</div></div>`; }).join('')}</div>`; }
+/* ---- 기관 화면 (11.492): 왼쪽 목록 · 오른쪽 고른 문의 또는 새 문의. 휴대폰은 목록 → 문의 화면 ---- */
+const IQ_F=[['all','전체',()=>true],['wait','답변 대기',q=>q.st!=='done'],['done','답변 완료',q=>q.st==='done']];
+const inqDow = d => `${md(d)}(${DOWS[dowOf(d)]})`;
+/* 일정 변경: 고른 수업일마다 {m: move | off, to, ts, te} → 「1/14(수) → 1/16(금) 13:00~14:20」 */
+function inqWantTxt(f,r){ return Object.keys(f.moves||{}).sort().map(d=>{ const x=f.moves[d]; return x.m==='off'?`${inqDow(d)} 휴강(보강 없음)`:`${inqDow(d)} → ${x.to?inqDow(x.to):'날짜 미정'} ${x.ts||hm(r.ts)}~${x.te||hm(r.te)}`; }).join(' / '); }
 function inqForm(rs){ const U=S.ui, f=U.inqNew, W=schIsOut()?'수업':'학급', live=rs.filter(r=>r.status!=='cancel'); if(!f) return '';
-  const sel=f.rows.length?live.filter(r=>f.rows.includes(r.id)):live, sched=f.cat==='sched';
+  const sel=f.rows.length?live.filter(r=>f.rows.includes(r.id)):live, sched=f.cat==='sched', one=f.rows.length===1?sel[0]:null;
   const hasInst=sel.some(r=>r.inst&&r.status==='final'), noInst=sel.some(r=>!(r.inst&&r.status==='final')), pre=sel.some(r=>r.status==='proposed');
-  const chip=(on,act,v,t)=>`<button type="button" class="chip ${on?'on':''}" style="cursor:pointer;${on?'background:var(--accent);color:var(--on-accent);border-color:transparent':''}" data-act="${act}" data-v="${esc(v)}">${t}</button>`;
-  return `<div class="stack" style="gap:10px;background:var(--sunk);border-radius:12px;padding:14px">
-   <div><div class="small muted" style="margin-bottom:6px">유형</div><div class="row" style="gap:6px">${INQ_CATS.map(([k,l])=>chip(f.cat===k,'inqcat',k,l)).join('')}</div></div>
-   <div><div class="small muted" style="margin-bottom:6px">대상 ${W}</div><div class="row" style="gap:6px">${chip(!f.rows.length,'inqrow','','전체')}${live.map(r=>chip(f.rows.includes(r.id),'inqrow',r.id,esc(inqRowLab(r)))).join('')}</div></div>
-   ${sched?`<div class="stack" style="gap:8px">
-     ${hasInst?`<div class="notice ${f.coord==='not'?'bad':''} small" style="margin:0">학교 사정으로 일정을 변경하는 경우, 배치된 강사와 먼저 협의한 뒤 요청해 주시면 신속하게 처리됩니다. 강사 연락처는 ${W} 정보에서 확인할 수 있습니다.</div>
-      <div class="row" style="gap:8px;align-items:center"><span class="small muted">강사와 협의</span>${chip(f.coord==='done','inqcoord','done','협의 완료')}${chip(f.coord==='not','inqcoord','not','협의 전')}</div>
-      ${f.coord==='done'?`<label class="f">변경할 날짜 · 시간<input id="inq-want" value="${esc(f.want||'')}" placeholder="예: 1월 13일(화) 14:00~15:20"></label>`:''}`:''}
-     ${noInst?`<div class="small muted">강사 배치 전 ${W}은 운영 대학이 일정을 검토한 뒤 다시 안내드립니다.</div>`:''}
-     ${pre?`<div class="small lv-warn">운영 확정 전 ${W}은 「조정 검토 중」으로 표시되고, 운영 대학이 검토 후 운영안을 다시 보내 드립니다.</div>`:''}</div>`:''}
-   <label class="f">내용<textarea id="inq-text" rows="4" placeholder="${sched?'예: 1월 13일 수업을 학교 행사로 오후 2시로 옮기고 싶습니다':'문의하거나 요청할 내용을 적어 주세요'}">${esc(f.text||'')}</textarea></label>
-   <div class="row" style="gap:6px;justify-content:flex-end"><button class="btn" data-act="inqx">닫기</button><button class="btn pri" data-act="inqsend" ${U.inqBusy?'disabled':''}>${U.inqBusy?'보내는 중…':'보내기'}</button></div></div>`; }
-function inqPanel(sch,rs){ const U=S.ui, L=inqList(sch).slice().sort((a,b)=>String(b.upd||b.at).localeCompare(String(a.upd||a.at))), un=L.filter(inqUnread).length;
-  return `<div class="panel stack" id="inqpanel" style="gap:10px"><div class="row between" style="align-items:center"><h3>문의 · 요청 ${un?`<span class="chip warn" style="font-size:12px">새 답변 ${un}</span>`:''}</h3>${U.inqNew?'':'<button class="btn sm pri" data-act="inqnew">새 문의 · 요청</button>'}</div>
-   ${inqForm(rs)}
-   ${L.length?`<div class="stack" style="gap:0">${L.map(q=>{ const op=U.inqOpen===q.id, lu=inqLastU(q);
-     return `<div style="border-top:1px solid var(--line);padding:10px 0"><button type="button" class="row" data-act="inqopen" data-id="${q.id}" style="all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;width:100%">${inqStChip(q)}<span style="flex:1;min-width:0"><b>${esc(inqTitle(q))}</b>${inqUnread(q)?' <span class="chip warn" style="font-size:12px;padding:0 6px">새 답변</span>':''}<span class="small muted" style="display:block">${esc(inqAt(q.at))} 접수${lu?` · ${esc(orgShort(lu.org)||'운영 대학')} 답변 ${esc(inqAt(lu.at))}`:''}</span></span><span class="small muted">${op?'접기':'보기'}</span></button>
-       ${op?`${q.coord==='done'?`<div class="small lv-ok" style="margin-top:6px">강사 협의 완료${q.want?` · 변경 희망 ${esc(q.want)}`:''}</div>`:''}${inqMsgs(q,'school')}
-        <div class="row" style="gap:6px;margin-top:8px;align-items:flex-end"><textarea id="inq-re-${q.id}" rows="2" style="flex:1 1 240px" placeholder="추가로 문의할 내용"></textarea><button class="btn sm" data-act="inqre" data-id="${q.id}" ${U.inqBusy?'disabled':''}>${U.inqBusy===q.id?'보내는 중…':'추가 문의 보내기'}</button></div>`:''}</div>`; }).join('')}</div>`
-    :U.inqNew?'':'<div class="small muted">운영 중 불편한 점이나 바라는 점, 일정 · 강사 · 수업 · 서류에 관한 문의를 남겨 주세요. 운영 대학이 확인 후 이 화면에서 답변드립니다.</div>'}</div>`; }
-const inqKeep = () => { const f=S.ui.inqNew; if(!f) return; const t=document.getElementById('inq-text'), w=document.getElementById('inq-want'); if(t) f.text=t.value; if(w) f.want=w.value; };
+  const chip=(on,act,v,t)=>`<button type="button" class="iq-chip${on?' on':''}" data-act="${act}" data-v="${esc(v)}" aria-pressed="${on}">${t}</button>`;
+  f.moves=f.moves||{};
+  const days=one?classDays(one):[], mv=Object.keys(f.moves).filter(d=>days.includes(d)).sort();
+  const box=d=>{ const x=f.moves[d]; return `<div class="iq-mv"><b>${esc(inqDow(d))} 수업을</b><div class="iq-chips">${chip(x.m!=='off','inqmvm',d+'|move','다른 날로 옮기기')}${chip(x.m==='off','inqmvm',d+'|off','휴강(보강 없음)')}</div>
+     ${x.m!=='off'?`<div class="iq-dt"><label class="f iq-dd">옮길 날짜<input type="date" data-mv="${d}" data-k="to" value="${esc(x.to||'')}" min="${esc(one.start||'')}" max="${esc(one.end||'')}"></label><label class="f">시작<input type="time" step="600" data-mv="${d}" data-k="ts" value="${esc(x.ts||hm(one.ts))}"></label><label class="f">종료<input type="time" step="600" data-mv="${d}" data-k="te" value="${esc(x.te||hm(one.te))}"></label></div>
+      <p class="iq-hint">운영 기간(${esc(md(one.start))}~${esc(md(one.end))}) 안에서 고를 수 있습니다 · 시간은 원래 수업 시간으로 채워 두었습니다</p>`:''}</div>`; };
+  return `<div class="iq-form stack">
+   <div class="iq-f"><span class="iq-l" id="iq-l1">유형</span><div class="iq-chips" role="group" aria-labelledby="iq-l1">${INQ_CATS.map(([k,l])=>chip(f.cat===k,'inqcat',k,l)).join('')}</div></div>
+   <div class="iq-f"><span class="iq-l" id="iq-l2">대상 ${W}</span><div class="iq-chips" role="group" aria-labelledby="iq-l2">${chip(!f.rows.length,'inqrow','','전체')}${live.map(r=>chip(f.rows.includes(r.id),'inqrow',r.id,esc(clsTitle(r)))).join('')}</div></div>
+   ${sched?`${hasInst?`<div class="iq-note${f.coord==='not'?' bad':''}">배치된 강사와 먼저 협의하신 뒤 요청하시면 더 빠르게 처리됩니다. 강사 연락처는 「${W} › 배치 강사」에서 확인하실 수 있습니다.</div>
+      <div class="iq-f"><span class="iq-l" id="iq-l3">강사와 협의</span><div class="iq-two" role="group" aria-labelledby="iq-l3">${chip(f.coord==='done','inqcoord','done','협의 완료')}${chip(f.coord==='not','inqcoord','not','협의 전')}</div></div>`:''}
+     ${one?`<div class="iq-f"><span class="iq-l" id="iq-l4">바꿀 수업일 <span class="iq-hint">· 여러 개 고를 수 있습니다</span></span><div class="iq-chips" role="group" aria-labelledby="iq-l4">${days.map(d=>chip(!!f.moves[d],'inqday',d,esc(inqDow(d)))).join('')}</div></div>${mv.map(box).join('')}`
+       :`<p class="iq-hint">바꿀 수업일을 고르려면 대상 ${W}을 하나만 골라 주세요.</p>`}
+     ${noInst?`<p class="iq-hint">강사 배치 전 ${W}은 운영 대학이 일정을 검토한 뒤 다시 안내드립니다.</p>`:''}
+     ${pre?`<p class="iq-hint lv-warn">운영 확정 전 ${W}은 「조정 검토 중」으로 표시되고, 운영 대학이 검토 후 운영안을 다시 보내 드립니다.</p>`:''}`:''}
+   <label class="f">${sched?'내용 (사유 등)':'내용'}<textarea id="inq-text" rows="4" placeholder="${sched?'예: 학교 행사로 수업이 어렵습니다…':'문의하거나 요청할 내용을 적어 주세요…'}">${esc(f.text||'')}</textarea></label>
+   ${U.inqErr?`<div class="notice bad small" role="alert" style="margin:0">${esc(U.inqErr)}</div>`:''}
+   <div class="iq-act"><button class="btn" data-act="inqx">닫기</button><button class="btn pri" data-act="inqsend"${U.inqBusy?' aria-busy="true"':''}>${U.inqBusy?'보내는 중…':'보내기'}</button></div></div>`; }
+function inqPanel(sch,rs){ const U=S.ui, L0=inqList(sch).slice().sort((a,b)=>String(b.upd||b.at).localeCompare(String(a.upd||a.at))), un=L0.filter(inqUnread).length;
+  const fk=IQ_F.some(x=>x[0]===U.iqF)?U.iqF:'all', L=L0.filter(IQ_F.find(x=>x[0]===fk)[2]);
+  const q=U.inqNew?null:(L0.find(x=>x.id===U.inqOpen)||L[0]||null); if(q&&!U.inqNew) U.inqOpen=q.id;
+  const st=x=>{ const s=INQ_ST[x.st]||INQ_ST.new; return `<span class="iq-st ${x.st==='done'?'ok':x.st==='ing'?'ing':'new'}">${x.st==='done'?'답변 완료':x.st==='ing'?'확인 중':'답변 대기'}</span>`; };
+  const list=`<section class="panel sc-l iq-l" aria-label="문의 목록"><div class="sc-f" role="group" aria-label="문의 거르기">${IQ_F.map(([k,l,fn])=>`<button type="button" class="${fk===k?'on':''}" data-act="iqf" data-v="${k}" aria-pressed="${fk===k}">${l} ${L0.filter(fn).length}</button>`).join('')}</div>
+    <ul class="sc-ul">${L.map(x=>{ const on=q&&x.id===q.id, first=(x.msgs&&x.msgs[0]&&x.msgs[0].text)||''; return `<li><button type="button" class="iq-i${on?' on':''}" data-act="inqopen" data-id="${x.id}"${on?' aria-current="true"':''}>${st(x)}<b>${esc(inqCat(x.cat))}${inqUnread(x)?'<i class="iq-dot" aria-hidden="true"></i><span class="sr-only">, 새 답변</span>':''}</b><span class="iq-tm">${esc(sdMd(x.upd||x.at))}</span><span class="iq-pv">${esc([(x.labels&&x.labels[0])||'',first].filter(Boolean).join(' · '))}</span></button></li>`; }).join('')||`<li class="small muted" style="padding:10px">${L0.length?'해당하는 문의가 없습니다.':'아직 남긴 문의가 없습니다. 일정 · 강사 · 수업 · 서류에 관한 문의를 「새 문의 · 요청」으로 남겨 주세요.'}</li>`}</ul></section>`;
+  const lu=q&&inqLastU(q);
+  const det=U.inqNew?`<section class="panel sc-d" aria-labelledby="iq-dh"><button type="button" class="sc-back" data-act="inqx">‹ 문의 · 요청</button><div class="sc-dh"><h2 id="iq-dh" tabindex="-1">새 문의 · 요청</h2></div><div class="sc-p">${inqForm(rs)}</div></section>`
+    :q?`<section class="panel sc-d" aria-labelledby="iq-dh"><button type="button" class="sc-back" data-act="iqback">‹ 문의 · 요청</button>
+      <div class="sc-dh"><div style="min-width:0"><h2 id="iq-dh" tabindex="-1">${esc(inqCat(q.cat))}</h2><p class="small muted">${esc(inqAt(q.at))} 접수${lu?` · ${esc(orgShort(lu.org)||'운영 대학')} 답변 ${esc(inqAt(lu.at))}`:''}</p></div>${st(q)}</div>
+      ${(q.labels&&q.labels[0])||q.coord||q.want?`<div class="iq-meta">${q.labels&&q.labels[0]?`<span>대상 · ${esc(q.labels[0])}</span>`:''}${q.coord==='done'?'<span>강사와 협의 완료</span>':q.coord==='not'?'<span>강사와 협의 전</span>':''}${q.want?`<span>변경 희망 · ${esc(q.want)}</span>`:''}</div>`:''}
+      ${inqMsgs(q,'school')}
+      <div class="iq-rep"><label class="sr-only" for="inq-re-${q.id}">추가 문의 내용</label><textarea id="inq-re-${q.id}" rows="2" placeholder="추가로 문의하실 내용을 적어 주세요…"></textarea><button class="btn pri" data-act="inqre" data-id="${q.id}"${U.inqBusy===q.id?' aria-busy="true"':''}>${U.inqBusy===q.id?'보내는 중…':'보내기'}</button></div></section>`
+    :`<section class="panel sc-d"><div class="sc-p"><p class="muted" style="margin:0">운영 중 불편한 점이나 바라는 점, 일정 · 강사 · 수업 · 서류에 관한 문의를 남겨 주세요. 운영 대학이 확인 후 이 화면에서 답변드립니다.</p></div></section>`;
+  return `<div class="stack" id="inqpanel" style="gap:12px"><div class="row between" style="align-items:center"><p class="small muted" style="margin:0">${L0.length}건${un?` · 새 답변 ${un}`:''}</p>${U.inqNew?'':'<button class="btn pri" data-act="inqnew">새 문의 · 요청</button>'}</div>
+   <div class="sc-md iq-md${U.inqNew||U.inqOpenM?' dopen':''}">${list}${det}</div></div>`; }
+const inqKeep = () => { const f=S.ui.inqNew; if(!f) return; const t=document.getElementById('inq-text'); if(t) f.text=t.value; document.querySelectorAll('[data-mv]').forEach(i=>{ const x=(f.moves||{})[i.dataset.mv]; if(x) x[i.dataset.k]=i.value; }); };
 /* 시연: 화면에만 (App.html이 서버 schoolInq로 바꿈) */
 function inqSchool(op,data){ const sch=S.ui.school, L=(S.inqs=S.inqs||{})[sch]=(S.inqs[sch]||[]), at=new Date().toISOString().replace('T',' ').slice(0,19), nm=(contactOf(sch)||{}).name||'담당자';
   if(op==='new'){ L.push({id:'q'+Date.now().toString(36),cat:data.cat,rows:data.rows,labels:data.labels?[data.labels]:[],text:data.text,coord:data.coord||'',want:data.want||'',orgs:['호서대학교'],st:'new',at,by:nm,upd:at,seenS:at,msgs:[{who:'school',name:nm,text:data.text,at}]});
@@ -10448,18 +10497,26 @@ function inqSchool(op,data){ const sch=S.ui.school, L=(S.inqs=S.inqs||{})[sch]=(
 function inqAct(a,el){ const U=S.ui;
   const go=()=>setTimeout(()=>{ const x=document.getElementById('inqpanel'); if(x) x.scrollIntoView({behavior:'smooth',block:'start'}); },60);
   switch(a){
-    case 'inqnew': U.inqNew={cat:'etc',rows:[],coord:'',want:'',text:''}; render(); go(); return false;
-    case 'inqx': U.inqNew=null; return true;
+    case 'inqnew': U.inqNew={cat:'etc',rows:[],coord:'',want:'',text:'',moves:{}}; U.inqErr=''; render(); go(); return false;
+    case 'inqx': U.inqNew=null; U.inqErr=''; return true;
+    case 'iqf': U.iqF=el.dataset.v; return true;
+    case 'iqback': U.inqOpenM=false; return true;
+    case 'inqday': { inqKeep(); const f=U.inqNew, d=el.dataset.v; f.moves=f.moves||{}; if(f.moves[d]) delete f.moves[d]; else f.moves[d]={m:'move',to:'',ts:'',te:''}; return true; }
+    case 'inqmvm': { inqKeep(); const [d,m]=el.dataset.v.split('|'), x=(U.inqNew.moves||{})[d]; if(x) x.m=m; return true; }
     case 'inqcat': inqKeep(); U.inqNew.cat=el.dataset.v; return true;
-    case 'inqrow': { inqKeep(); const f=U.inqNew, v=el.dataset.v; f.rows=!v?[]:f.rows.includes(v)?f.rows.filter(x=>x!==v):f.rows.concat([v]); return true; }
+    case 'inqrow': { inqKeep(); const f=U.inqNew, v=el.dataset.v; f.moves={}; f.rows=!v?[]:f.rows.includes(v)?f.rows.filter(x=>x!==v):f.rows.concat([v]); return true; }
     case 'inqcoord': inqKeep(); U.inqNew.coord=el.dataset.v; return true;
-    case 'inqopen': { U.inqOpen=U.inqOpen===el.dataset.id?'':el.dataset.id; const q=inqList(U.school).find(x=>x.id===U.inqOpen); if(q&&inqUnread(q)){ q.seenS=new Date().toISOString().replace('T',' ').slice(0,19); inqSchool('seen',{ids:[q.id]}).catch(()=>{}); } return true; }
+    case 'inqopen': { U.inqOpen=el.dataset.id; U.inqOpenM=true; U.inqNew=null; const q=inqList(U.school).find(x=>x.id===U.inqOpen); if(q&&inqUnread(q)){ q.seenS=new Date().toISOString().replace('T',' ').slice(0,19); inqSchool('seen',{ids:[q.id]}).catch(()=>{}); } return true; }
     case 'inqsend': { inqKeep(); const f=U.inqNew, live=S.rows.filter(r=>r.school===U.school&&r.status!=='cancel'), sel=f.rows.length?live.filter(r=>f.rows.includes(r.id)):live;
-      const text=String(f.text||'').trim(); if(!text){ toast('내용을 적어 주세요'); const t=document.getElementById('inq-text'); if(t) t.focus(); return false; }
-      if(f.cat==='sched'&&sel.some(r=>r.inst&&r.status==='final')){ if(!f.coord){ toast('강사와 협의했는지 골라 주세요'); return false; } if(f.coord==='done'&&!String(f.want||'').trim()){ toast('변경할 날짜 · 시간을 적어 주세요'); const w=document.getElementById('inq-want'); if(w) w.focus(); return false; } }
-      const labels=f.rows.length?sel.map(inqRowLab).join(', '):'';
+      const one=f.rows.length===1?sel[0]:null, mv=Object.keys(f.moves||{}), fail=m=>{ U.inqErr=m; render(); return false; }; U.inqErr='';
+      if(f.cat==='sched'&&sel.some(r=>r.inst&&r.status==='final')&&!f.coord) return fail('강사와 협의했는지 골라 주세요.');
+      if(f.cat==='sched'&&one&&f.coord==='done'&&!mv.length) return fail('바꿀 수업일을 골라 주세요.');
+      if(f.cat==='sched'&&one) for(const d of mv){ const x=f.moves[d], ts=x.ts||hm(one.ts), te=x.te||hm(one.te); if(x.m==='off') continue; if(!x.to) return fail(`${inqDow(d)} 수업을 옮길 날짜를 골라 주세요.`); if((one.start&&x.to<one.start)||(one.end&&x.to>one.end)) return fail(`${inqDow(d)} 수업을 옮길 날짜는 운영 기간(${md(one.start)}~${md(one.end)}) 안에서 골라 주세요.`); if(te<=ts) return fail(`${inqDow(d)} 수업의 종료 시간이 시작 시간보다 늦어야 합니다.`); }
+      const text=String(f.text||'').trim()||(f.cat==='sched'&&mv.length?'일정 변경을 요청합니다.':''); if(!text){ const t=document.getElementById('inq-text'); if(t) t.focus(); return fail('내용을 적어 주세요.'); }
+      if(f.cat==='sched'&&one&&mv.length) f.want=inqWantTxt(f,one);
+      const labels=f.rows.length?sel.map(clsTitle).join(', '):'';
       U.inqBusy=true; render();
-      inqSchool('new',{cat:f.cat,rows:f.rows,labels,text,coord:f.cat==='sched'?f.coord:'',want:f.coord==='done'?String(f.want||'').trim():''}).then(()=>{ S.ui.inqBusy=false; S.ui.inqNew=null; render(); toast('문의 · 요청을 보냈습니다. 운영 대학이 확인 후 이 화면에서 답변드립니다'); go(); }).catch(e=>{ S.ui.inqBusy=false; render(); toast(e.message||String(e)); });
+      inqSchool('new',{cat:f.cat,rows:f.rows,labels,text,coord:f.cat==='sched'?f.coord:'',want:String(f.want||'').trim()}).then(()=>{ S.ui.inqBusy=false; S.ui.inqNew=null; S.ui.inqOpenM=false; render(); toast('문의 · 요청을 보냈습니다. 운영 대학이 확인 후 이 화면에서 답변드립니다'); go(); }).catch(e=>{ S.ui.inqBusy=false; render(); toast(e.message||String(e)); });
       return false; }
     case 'inqre': { const id=el.dataset.id, t=document.getElementById('inq-re-'+id), v=String((t||{}).value||'').trim(); if(!v){ toast('추가로 문의할 내용을 적어 주세요'); if(t) t.focus(); return false; }
       U.inqBusy=id; render(); inqSchool('reply',{id,text:v}).then(()=>{ S.ui.inqBusy=false; S.ui.inqOpen=id; render(); toast('추가 문의를 보냈습니다'); }).catch(e=>{ S.ui.inqBusy=false; render(); toast(e.message||String(e)); }); return false; }
@@ -16969,7 +17026,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.491';
+const APP_VER = '11.492';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
