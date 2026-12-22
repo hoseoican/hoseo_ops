@@ -3254,7 +3254,7 @@ function mgCompute(p){
   return res; }
 const mgOf = p => p.mg||(p.mg=mgCompute(p));
 const mgHasOld = p => S.rows.some(r=>rowSeason(r)===curSK()&&rowBiz(r)===curBiz()&&(p.mixed||(p.out?isOut(r):!isOut(r)))&&r.src);
-const mgRowTxt = r => `${esc(r.school)} <span class="muted">· ${esc((prog(r.prog)||{}).name||r.src.prog||'')}${r.label?' · '+esc(r.label):''}</span>`;
+const mgRowTxt = r => `${esc(r.school)} <span class="muted">· ${esc((prog(r.prog)||{}).name||r.src.prog||'')}${clsTag(r)?' · '+esc(clsTag(r)):''}</span>`;
 const mgWhen = r => `${md(r.start)}~${md(r.end)} · ${daysTxt(r.days)} ${hm(r.ts)}~${hm(r.te)}`;
 /* ---------- 학급 직접 추가 (업로드 없이 한 학급씩 넣기: 추가는 기존 목록을 건드리지 않음) ---------- */
 /* 담당자가 요청한 학교·기관 이름 수정 */
@@ -3377,11 +3377,8 @@ function srcNotice(r){ let h='';
   if(r.srcGone&&r.status!=='cancel') h+=`<div class="notice bad small stack" style="gap:6px"><div><b>목록에서 빠짐</b> · ${esc(r.srcGone.at)} 올린 ${esc(r.srcGone.file||'')}에 이 학급이 없습니다.</div>
     <div class="row" style="gap:6px"><button class="btn sm danger" data-act="srcgonecx" data-id="${r.id}">운영 취소</button><button class="btn sm" data-act="srcgonekeep" data-id="${r.id}">계속 운영 (표시 삭제)</button></div></div>`;
   return h; }
-/* 같은 학교·같은 신청 프로그램 학급에 번호를 붙인다 */
-function relabel(rows){
-  const g={}; rows.forEach(r=>{ const k=r.school+'|'+r.origProg; (g[k]=g[k]||[]).push(r); });
-  Object.values(g).forEach(list=>{ if(list.length>1) list.forEach((r,i)=>{ if(!r.label) r.label=`${i+1}학급`; }); });
-}
+/* 학급 이름은 clsTag로 자동 표시 (예전 「n학급」 번호 붙이기는 멈춤) */
+function relabel(rows){ return rows; }
 function defaultSettings(){
   return {programs:defaultPrograms(),holidays:['2026-12-25','2027-01-01','2027-02-05','2027-02-08'],
     seasons:[{k:'2026-1',name:'2026 1학기',link:''},{k:'2026-s',name:'2026 여름방학',link:''},{k:'2026-2',name:'2026 2학기',link:''},{k:'2026-w',name:'2026 겨울방학',link:WINTER_LINK}],
@@ -3423,7 +3420,7 @@ const nameInScope = n => { if(noScope()) return true; const o=outNameSet().has(n
 const SCOPED_VIEWS = ['board','joinadm','match','export'];
 /* 학교밖 화면 용어: 「학교」를 「기관」으로(조사도 맞춤). 「초등학교」 같은 이름과 「학교밖」은 그대로 */
 /* ===== 담당자 화면 항목 설정 (학교 / 학교밖 따로, 설정 키 formCfg) ===== */
-const FORM_FIELDS=[['label','학급 이름'],['room','교실명/위치'],['grade','학년'],['count','예상 인원'],['multi','다문화 인원'],['sp','특수학생 여부'],['reqEtc','그 밖의 요청'],['changeReq','그 밖의 변경 요청']];
+const FORM_FIELDS=[['room','교실명/위치'],['grade','학년'],['count','예상 인원'],['multi','다문화 인원'],['sp','특수학생 여부'],['reqEtc','그 밖의 요청'],['changeReq','그 밖의 변경 요청']];
 const FORM_DEF={
   school:{fields:{sp:{req:true},grade:{req:true}},reqOpts:[{k:'exp',l:'경력 강사',on:true},{k:'assist',l:'보조강사',on:true},{k:'same',l:'모든 요일 같은 강사',on:true}],reqNote:'',custom:[],kakao:true,
     texts:{submitTitle:'확인 완료 제출',submitHelp:'담당자 정보 + 모든 학급 운영 조건 답변 후 제출',agree:'',warn:''}},
@@ -3580,7 +3577,25 @@ function classDays(r){
 }
 function allDays(r){ const out=[]; if(!r.start||!r.end||r.end<r.start) return out; for(let d=r.start,k=0;d<=r.end&&k<200;d=addDay(d,1),k++) if(r.days.includes(dowOf(d))) out.push(d); return out; }
 const instName = id => S.instructors.find(t=>t.id===id)?.name || '';
-const clsName = r => `${r.sc.room||r.room}${r.label?` · ${r.label}`:''}`;
+/* 학급 이름: 기관 · 운영 담당자가 적지 않고 자동으로 붙입니다 (clsTag)
+   같은 학교 · 같은 프로그램 학급이 여럿일 때만: 요일이 다르면 요일, 요일이 같고 시간이 다르면 시간,
+   같은 날 같은 시간에 동시에 진행되면 A · B · C (운영현황 「학급 구분」과 같은 기준) */
+let _ctc=null, _cte=-1;
+function clsTags(){ if(_ctc&&_cte===RENDER_EPOCH) return _ctc; const out={}, grp={};
+  S.rows.filter(r=>r.status!=='cancel').forEach(r=>{ const k=r.school+'|'+r.prog; (grp[k]=grp[k]||[]).push(r); });
+  Object.values(grp).forEach(rs=>{ if(rs.length<2) return;
+    const ds=new Map(rs.map(r=>[r.id,new Set(classDays(r))])), dk=r=>(r.days||[]).join(',');
+    const ov=(a,b)=>a.ts!=null&&b.ts!=null&&a.ts<b.te&&b.ts<a.te&&[...ds.get(a.id)].some(d=>ds.get(b.id).has(d));
+    const L={}; rs.forEach((r,i)=>{ const used=new Set(rs.slice(0,i).filter(x=>ov(x,r)).map(x=>L[x.id])); let c=0; while(used.has(String.fromCharCode(65+c))&&c<25) c++; L[r.id]=String.fromCharCode(65+c); });
+    const dayDiff=new Set(rs.map(dk)).size>1;
+    rs.forEach(r=>{ const same=rs.filter(x=>dk(x)===dk(r)), timeDiff=new Set(same.map(x=>x.ts)).size>1, both=rs.some(x=>x!==r&&ov(x,r));
+      out[r.id]=[dayDiff&&r.days&&r.days.length?(r.days.length===1?DOWS[r.days[0]]+'요일':daysTxt(r.days).replace(/, /g,' · ')):'', timeDiff&&r.ts!=null?hm(r.ts):'', both?L[r.id]:''].filter(Boolean).join(' '); });
+    const seen={}; rs.forEach(r=>{ (seen[out[r.id]]=seen[out[r.id]]||[]).push(r); });
+    Object.values(seen).forEach(g=>{ if(g.length>1) g.forEach(r=>{ out[r.id]=[out[r.id],r.start?md(r.start)+'~':''].filter(Boolean).join(' '); }); }); });
+  _ctc=out; _cte=RENDER_EPOCH; Promise.resolve().then(()=>{ _ctc=null; }); return out; }
+const clsTag = r => (r&&clsTags()[r.id])||'';
+const clsName = r => [r.sc.room||r.room, clsTag(r)].filter(Boolean).join(' · ');
+const clsTitle = r => [((prog(r.prog)||{}).name||''), clsTag(r)].filter(Boolean).join(' ');
 
 /* ---------- 운영 조건 ---------- */
 function needOf(r,c){ const n=Number(r.sc.count||r.expected)||0; return c.per!==''&&c.per!=null&&Number(c.per)>0 ? Math.ceil(n*Number(c.per)) : (Number(c.min)||0); }
@@ -4105,7 +4120,6 @@ function formSubmitErr(){ const rs=S.rows.filter(x=>x.school===S.ui.school&&(x.s
     if(FF.count.on&&FF.count.req&&(sc.count===''||sc.count==null)) return `${clsName(r)}: ${FF.count.l}을(를) 입력해 주세요`;
     if(FF.count.on&&+sc.count>CAP25&&!String(sc.countWhy||'').trim()) return `${clsName(r)}: ${FF.count.l}이 25명을 넘으면 사유를 적어 주세요`;
     if(FF.multi.on&&FF.multi.req&&(sc.multi===''||sc.multi==null)) return `${clsName(r)}: ${FF.multi.l}을(를) 입력해 주세요`;
-    if(FF.label.on&&FF.label.req&&!String(r.label||'').trim()) return `${clsName(r)}: ${FF.label.l}을(를) 입력해 주세요`;
     if(FF.reqEtc.on&&FF.reqEtc.req&&!String(sc.reqEtc||'').trim()) return `${clsName(r)}: ${FF.reqEtc.l}을(를) 입력해 주세요`;
     if(FF.changeReq.on&&FF.changeReq.req&&!String(sc.changeReq||'').trim()) return `${clsName(r)}: ${FF.changeReq.l}을(를) 입력해 주세요`;
     for(const c of FC.custom){ const v=(sc.cx||{})[c.id]; if(c.req&&(v==null||String(v).trim()==='')) return `${clsName(r)}: ${c.l}을(를) 입력해 주세요`; } }
@@ -4387,7 +4401,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.487';
+const LIB_VER = '11.488';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -6243,7 +6257,7 @@ function schoolCard(r,idx,tot){
     <div class="stack" style="gap:12px"><div class="small muted">이 학급 확인 · 보완 ${lock?'(제출 완료)':''}</div>${lock?'':`<div class="small condnote">현재 학급 정보는 <b>${isOut(r)?'신청해 주신 내용':'도교육청에 신청해 주신 내용'}</b>이 기본으로 입력되어 있습니다. <b>시작일 · 종료일 · 시간 · 요일</b>은 이 페이지에서 희망하시는 내용으로 수정하실 수 있습니다.</div>`}
      ${ruleRow(r)?outRuleBlock(r,lock):''}${ruleRow(r)&&outCx(r)&&!lock?'':condBlock(r,lock,true,isOut(r))}
      ${(()=>{ const FF=F.fields, L=(k,txt)=>`${esc(FF[k].l)}${FF[k].req?' *':''}${FF[k].help?' '+qt([FF[k].help]):''}`; return `<div class="fgrid">
-      ${FF.label.on?`<label class="f">${L('label')}<input id="${id('label')}" data-r="${r.id}" data-top="label" value="${esc(r.label)}" placeholder="예: 돌봄1반" ${lock?'disabled':''}></label>`:''}
+      
       ${FF.room.on?`<label class="f">${L('room')}<input id="${id('room')}" data-r="${r.id}" data-f="room" value="${esc(sc.room)}" placeholder="${esc(r.room)}" ${lock?'disabled':''}></label>`:''}
       ${FF.grade&&FF.grade.on?`<label class="f">${L('grade')}<select id="${id('gk')}" data-r="${r.id}" data-g="gk" ${lock?'disabled':''}><option value="">골라 주세요</option>${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${String(sc.gk)===String(n)?'selected':''}>${n}학년</option>`).join('')}<option value="mix" ${sc.gk==='mix'?'selected':''}>혼합학년</option></select></label>
       ${sc.gk==='mix'?`<label class="f">혼합학년 범위${FF.grade.req?' *':''}<span class="row" style="gap:6px;align-items:center;flex-wrap:nowrap;white-space:nowrap"><input id="${id('ga')}" data-r="${r.id}" data-g="ga" type="text" inputmode="numeric" maxlength="1" autocomplete="off" min="1" max="5" step="1" value="${esc(sc.ga??'')}" placeholder="1" style="width:64px" aria-label="시작 학년" ${lock?'disabled':''}><span style="white-space:nowrap">학년 ~</span><input id="${id('gb')}" data-r="${r.id}" data-g="gb" type="text" inputmode="numeric" maxlength="1" autocomplete="off" min="2" max="6" step="1" value="${esc(sc.gb??'')}" placeholder="3" style="width:64px" aria-label="끝 학년" ${lock?'disabled':''}><span>학년</span></span>${sc.ga&&sc.gb&&gradeMiss(sc)?'<span class="small lv-warn">1~6 사이 숫자로, 앞 학년이 뒤 학년보다 작게 입력해 주세요</span>':''}</label>`:''}`:''}
@@ -7674,9 +7688,9 @@ function tAsstPanel(t){
    <div class="small muted">주강사가 정해진 수업의 보조강사 모집 ${qt(['신청하면 운영기관이 검토해 배치','확정되면 「내 수업」에 보임'])}</div>
    <div class="tw"><table><thead><tr><th>학교 · 학급</th><th>프로그램</th><th>일정</th><th><span class="sr-only">관리</span></th></tr></thead><tbody>${L.map(r=>{ const p=prog(r.prog), ap=(r.aApps||[]).some(a=>a.tid===t.id); return `<tr class="${ap?'applied':''}"><td>${tOrgTag(r)} <button class="lnk" data-act="tdetail" data-id="${r.id}">${esc(shortSch(r.school))}</button> <span class="muted small">${esc(rowGrade(r)||'')} ${esc(clsName(r))}</span></td><td class="small">${esc(p.name)}<div class="muted">${esc(p.field||'')}</div></td><td class="small nowrap">${daysTxt(r.days)} <span class="mono">${hm(r.ts)}~${hm(r.te)}</span><div class="muted">${asRng(r)} · ${aDaysOf(r).length}회</div></td><td>${tAsstBox(r,t,true)}</td></tr>`; }).join('')}</tbody></table></div></div>`;
 }
-/* 같은 학교에 같은 프로그램 학급이 여럿이면 학급 이름을 함께 보여 줍니다 */
+/* 같은 학교에 같은 프로그램 학급이 여럿이면 자동 학급 구분을 함께 보여 줍니다 */
 const tDup = rs => { const c={}; rs.forEach(r=>{ const k=r.school+'|'+r.prog; c[k]=(c[k]||0)+1; }); return r=>c[r.school+'|'+r.prog]>1; };
-const tTag = r => r.label || r.sc.room || r.room || '';
+const tTag = r => clsTag(r) || r.sc.room || r.room || '';
 /* 운영 대학 표시: 대학마다 색을 정해 강사 화면 어디서나 같은 색으로 보입니다 */
 /* 대학 색: 어디서나 같은 대학은 같은 색 (호서 버건디 · 단국 파랑 · 상명 보라 · 연암 청록 · 유원 황토 · 그 밖 주황) */
 const ORG_COLOR=[[/호서/,0],[/단국/,1],[/상명/,2],[/연암/,3],[/유원/,4]];
@@ -9466,7 +9480,7 @@ function renderLayer0(){
   const P={
    info:`<div class="stack dv-pn">   ${srcNotice(r)}   ${r.splitFrom?`<div class="small muted">학급 나누기로 추가한 학급입니다${R(r.splitFrom)?` (원래 학급: ${esc(clsName(R(r.splitFrom)))})`:''}. 잘못 만들었으면 삭제할 수 있습니다.</div>`:''}${dCmp(r)}   <details><summary class="small">수업일 ${classDays(r).length}일 달력 보기</summary><div style="margin-top:8px">${calHtml(r,false)}</div></details>
    ${dEdHist(r)}
-   <details class="panel dv-cfg" data-uiopen="cfgOpen" ${S.ui.cfgOpen?'open':''}><summary class="small"><b>학급 설정</b> <span class="muted">· ${r.label?esc(r.label):'학급 이름 없음'} · 일별 ${r.perDay}차시${r.ext||S.adminOrg?'':` · 운영 ${esc(orgShort(orgOfRow(r))||'-')}`}</span></summary><div style="margin-top:10px">   <div class="fgrid"><label class="f">학급 이름<input id="d-label" value="${esc(r.label)}"></label><label class="f">일별 차시<input id="d-perday" type="number" min="1" value="${r.perDay}"></label>${r.ext||S.adminOrg?'':`<label class="f"><span class="f-l">운영 대학 ${qt(['이 학급을 실제로 운영하는 대학','목록 파일 「운영기관」 값이 기본','프로그램 담당 대학(개발 대학)과 다를 수 있음'])}</span><select id="d-org">${[...new Set([orgOfRow(r),...ORGS.filter(o=>o!=='미지정')])].map(o=>`<option value="${esc(o)}" ${o===orgOfRow(r)?'selected':''}>${esc(o)}${!r.org&&o===orgOfRow(r)?' (프로그램 담당 대학)':''}</option>`).join('')}</select></label>`}</div></div></details>
+   <details class="panel dv-cfg" data-uiopen="cfgOpen" ${S.ui.cfgOpen?'open':''}><summary class="small"><b>학급 설정</b> <span class="muted">· 일별 ${r.perDay}차시${r.ext||S.adminOrg?'':` · 운영 ${esc(orgShort(orgOfRow(r))||'-')}`}</span></summary><div style="margin-top:10px">   <div class="fgrid"><label class="f">일별 차시<input id="d-perday" type="number" min="1" value="${r.perDay}"></label>${r.ext||S.adminOrg?'':`<label class="f"><span class="f-l">운영 대학 ${qt(['이 학급을 실제로 운영하는 대학','목록 파일 「운영기관」 값이 기본','프로그램 담당 대학(개발 대학)과 다를 수 있음'])}</span><select id="d-org">${[...new Set([orgOfRow(r),...ORGS.filter(o=>o!=='미지정')])].map(o=>`<option value="${esc(o)}" ${o===orgOfRow(r)?'selected':''}>${esc(o)}${!r.org&&o===orgOfRow(r)?' (프로그램 담당 대학)':''}</option>`).join('')}</select></label>`}</div></div></details>
    ${r.status!=='blocked'&&r.status!=='cancel'?`<details class="panel" data-uiopen="chOpen" ${S.ui.chOpen?'open':''}><summary class="small"><b>프로그램 바꾸기</b> </summary>
      <div class="stack small" style="margin-top:8px;gap:8px">
       
@@ -9597,7 +9611,7 @@ function dGlance(r,band){ const sc=r.sc, c=S.contacts[r.school]||{}, n=classDays
    </div>${band||''}</section>`; }
 function dCmp(r){ const p=prog(r.prog)||{}, sc=r.sc, n=classDays(r).length, all=!!S.ui.dCmpAll;
   const L=[['학교명',r.srcSchool,r.school],['프로그램',r.src.prog,p.name],['시작일',ymd(r.src.start),ymd(r.start)],['종료일',ymd(r.src.end),ymd(r.end)],['요일',r.src.days,daysTxt(r.days)],['시간',r.src.time,`${hm(r.ts)}~${hm(r.te)}`],
-    ['총차시',r.total,`${n}일 × ${r.perDay} = ${n*r.perDay}`,r.total&&r.total!==n*r.perDay],['인원',r.expected,sc.count],['장소',r.room,sc.room],['학급 구분','',r.label]]
+    ['총차시',r.total,`${n}일 × ${r.perDay} = ${n*r.perDay}`,r.total&&r.total!==n*r.perDay],['인원',r.expected,sc.count],['장소',r.room,sc.room]]
     .map(([k,a,b,d])=>({k,a:a??'',b:b??'',d:d!=null?!!d:(String(a??'')!==''&&String(b??'')!==''&&String(a)!==String(b))}));
   const D=L.filter(x=>x.d), V=all?L:D;
   return `<div class="dv-sec"><div class="dv-sh"><h3>원본과 비교</h3><span class="small muted">${D.length?`다른 항목 ${D.length}`:'원본과 같음'}</span><button class="lnk small" data-act="dcmpall" aria-pressed="${all}">${all?'다른 항목만 보기':'전체 비교 보기'}</button></div>
@@ -15820,9 +15834,7 @@ document.addEventListener('click',async e=>{
       const why=r.status==='blocked'?'운영 조건 미충족으로 이 학급 운영을 취소했습니다.':'이 학급 운영을 취소했습니다.';
       r.status='cancel'; r.inst=''; r.asst=''; r.thread.push({who:actWho(r),text:why,at:now()}); S.ui.cancelAsk=''; toast(`${clsName(r)} 학급 운영을 취소했습니다`); break; }
     case 'split': { const i=S.rows.indexOf(r), copy=JSON.parse(JSON.stringify(r)); copy.id='r'+Date.now().toString(36); copy.inst=''; copy.asst=''; copy.apps=[]; copy.thread=[]; copy.splitFrom=r.id; copy.autoLabel=false; copy.srcIdx=srcIdx(r)+0.5;
-      if(!r.label){ r.label='1학급'; r.autoLabel=true; }
-      const sib=S.rows.filter(x=>x.school===r.school&&x.origProg===r.origProg).map(x=>x.label);
-      let k=2; const m=r.label.match(/\d+/); const mk=n=> m ? r.label.replace(/\d+/,String(n)) : `${r.label}-${n}`; if(m) k=+m[0]+1; while(sib.includes(mk(k))) k++; copy.label=mk(k);
+      copy.label='';
       if(copy.status!=='wait') copy.status = gate(copy)?'confirmed':copy.status; const last=Math.max(...S.rows.map((x,j)=>x.school===r.school&&x.origProg===r.origProg?j:-1)); S.rows.splice(Math.max(i,last)+1,0,copy); S.ui.drawer=copy.id; S.ui.delAsk=''; S.ui.undo=copy.id;
       toast(`${clsName(copy)} 학급을 따로 만들었습니다`); break; }
     case 'delsplit': S.ui.delAsk=r.id; S.ui.dMore=''; break;
@@ -16377,12 +16389,11 @@ document.addEventListener('change',e=>{
   else if(r&&t.dataset.g){ const k=t.dataset.g; r.sc[k]=k==='gk'?t.value:String(t.value).replace(/[^1-6]/g,'').slice(-1); if(k==='gk'&&t.value!=='mix'){ r.sc.ga=''; r.sc.gb=''; } gradeApply(r); }
   else if(r&&t.dataset.f){ r.sc[t.dataset.f]=t.value; }
   else if(r&&t.dataset.q){ r.sc.req[t.dataset.q]=t.checked; }
-  else if(r&&t.dataset.top){ r.label=t.value; }
   else if(t.dataset.p){ const p=S.programs[+t.dataset.p]; p[t.dataset.pf]=t.dataset.pf==='cap'?(t.value===''?'':+t.value):t.value; }
   else if(t.dataset.ce){ const p=curProg(), c=p&&p.conds.find(x=>x.id===t.dataset.ce); if(!c) return; c[t.dataset.cf]=t.type==='checkbox'?t.checked:t.value; afterCondChange(p); }
   else if(t.id&&t.id.startsWith('d-')&&!['d-newprog','d-newreason','d-msg'].includes(t.id)){ const x=R(u.drawer); if(!x) return;
     if(t.id==='d-status'){ if(t.value!=='cancel'&&t.value!==x.status&&!confirm(`상태를 「${ST[x.status][0]}」에서 「${ST[t.value][0]}」(으)로 직접 바꿀까요?\n단계 순서를 건너뛰어 바뀝니다.`)){ t.value=x.status; return; } S.ui.dMore=''; if(t.value==='cancel'&&x.status!=='cancel'){ S.ui.cancelAsk=x.id; toast('아래 확인 문항을 체크하고 「운영 취소 확정」을 눌러 주세요'); } else x.status=t.value; } else if(t.id==='d-perday') x.perDay=Math.max(1,+t.value||1);
-    else if(t.id==='d-org'){ x.org=t.value; toast(`운영 대학을 ${orgShort(t.value)}(으)로 바꿨습니다`); } else if(t.id==='d-label') x.label=t.value; else if(t.id==='d-memo') x.memo=t.value; }
+    else if(t.id==='d-org'){ x.org=t.value; toast(`운영 대학을 ${orgShort(t.value)}(으)로 바꿨습니다`); } else if(t.id==='d-memo') x.memo=t.value; }
   else return;
   render();
 });
@@ -16720,7 +16731,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.487';
+const APP_VER = '11.488';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;

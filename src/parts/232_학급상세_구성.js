@@ -35,7 +35,7 @@ function dGlance(r,band){ const sc=r.sc, c=S.contacts[r.school]||{}, n=classDays
    </div>${band||''}</section>`; }
 function dCmp(r){ const p=prog(r.prog)||{}, sc=r.sc, n=classDays(r).length, all=!!S.ui.dCmpAll;
   const L=[['학교명',r.srcSchool,r.school],['프로그램',r.src.prog,p.name],['시작일',ymd(r.src.start),ymd(r.start)],['종료일',ymd(r.src.end),ymd(r.end)],['요일',r.src.days,daysTxt(r.days)],['시간',r.src.time,`${hm(r.ts)}~${hm(r.te)}`],
-    ['총차시',r.total,`${n}일 × ${r.perDay} = ${n*r.perDay}`,r.total&&r.total!==n*r.perDay],['인원',r.expected,sc.count],['장소',r.room,sc.room],['학급 구분','',r.label]]
+    ['총차시',r.total,`${n}일 × ${r.perDay} = ${n*r.perDay}`,r.total&&r.total!==n*r.perDay],['인원',r.expected,sc.count],['장소',r.room,sc.room]]
     .map(([k,a,b,d])=>({k,a:a??'',b:b??'',d:d!=null?!!d:(String(a??'')!==''&&String(b??'')!==''&&String(a)!==String(b))}));
   const D=L.filter(x=>x.d), V=all?L:D;
   return `<div class="dv-sec"><div class="dv-sh"><h3>원본과 비교</h3><span class="small muted">${D.length?`다른 항목 ${D.length}`:'원본과 같음'}</span><button class="lnk small" data-act="dcmpall" aria-pressed="${all}">${all?'다른 항목만 보기':'전체 비교 보기'}</button></div>

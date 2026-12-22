@@ -521,7 +521,6 @@ function formSubmitErr(){ const rs=S.rows.filter(x=>x.school===S.ui.school&&(x.s
     if(FF.count.on&&FF.count.req&&(sc.count===''||sc.count==null)) return `${clsName(r)}: ${FF.count.l}을(를) 입력해 주세요`;
     if(FF.count.on&&+sc.count>CAP25&&!String(sc.countWhy||'').trim()) return `${clsName(r)}: ${FF.count.l}이 25명을 넘으면 사유를 적어 주세요`;
     if(FF.multi.on&&FF.multi.req&&(sc.multi===''||sc.multi==null)) return `${clsName(r)}: ${FF.multi.l}을(를) 입력해 주세요`;
-    if(FF.label.on&&FF.label.req&&!String(r.label||'').trim()) return `${clsName(r)}: ${FF.label.l}을(를) 입력해 주세요`;
     if(FF.reqEtc.on&&FF.reqEtc.req&&!String(sc.reqEtc||'').trim()) return `${clsName(r)}: ${FF.reqEtc.l}을(를) 입력해 주세요`;
     if(FF.changeReq.on&&FF.changeReq.req&&!String(sc.changeReq||'').trim()) return `${clsName(r)}: ${FF.changeReq.l}을(를) 입력해 주세요`;
     for(const c of FC.custom){ const v=(sc.cx||{})[c.id]; if(c.req&&(v==null||String(v).trim()==='')) return `${clsName(r)}: ${c.l}을(를) 입력해 주세요`; } }

@@ -449,9 +449,7 @@ document.addEventListener('click',async e=>{
       const why=r.status==='blocked'?'운영 조건 미충족으로 이 학급 운영을 취소했습니다.':'이 학급 운영을 취소했습니다.';
       r.status='cancel'; r.inst=''; r.asst=''; r.thread.push({who:actWho(r),text:why,at:now()}); S.ui.cancelAsk=''; toast(`${clsName(r)} 학급 운영을 취소했습니다`); break; }
     case 'split': { const i=S.rows.indexOf(r), copy=JSON.parse(JSON.stringify(r)); copy.id='r'+Date.now().toString(36); copy.inst=''; copy.asst=''; copy.apps=[]; copy.thread=[]; copy.splitFrom=r.id; copy.autoLabel=false; copy.srcIdx=srcIdx(r)+0.5;
-      if(!r.label){ r.label='1학급'; r.autoLabel=true; }
-      const sib=S.rows.filter(x=>x.school===r.school&&x.origProg===r.origProg).map(x=>x.label);
-      let k=2; const m=r.label.match(/\d+/); const mk=n=> m ? r.label.replace(/\d+/,String(n)) : `${r.label}-${n}`; if(m) k=+m[0]+1; while(sib.includes(mk(k))) k++; copy.label=mk(k);
+      copy.label='';
       if(copy.status!=='wait') copy.status = gate(copy)?'confirmed':copy.status; const last=Math.max(...S.rows.map((x,j)=>x.school===r.school&&x.origProg===r.origProg?j:-1)); S.rows.splice(Math.max(i,last)+1,0,copy); S.ui.drawer=copy.id; S.ui.delAsk=''; S.ui.undo=copy.id;
       toast(`${clsName(copy)} 학급을 따로 만들었습니다`); break; }
     case 'delsplit': S.ui.delAsk=r.id; S.ui.dMore=''; break;
@@ -1005,12 +1003,11 @@ document.addEventListener('change',e=>{
   else if(r&&t.dataset.g){ const k=t.dataset.g; r.sc[k]=k==='gk'?t.value:String(t.value).replace(/[^1-6]/g,'').slice(-1); if(k==='gk'&&t.value!=='mix'){ r.sc.ga=''; r.sc.gb=''; } gradeApply(r); }
   else if(r&&t.dataset.f){ r.sc[t.dataset.f]=t.value; }
   else if(r&&t.dataset.q){ r.sc.req[t.dataset.q]=t.checked; }
-  else if(r&&t.dataset.top){ r.label=t.value; }
   else if(t.dataset.p){ const p=S.programs[+t.dataset.p]; p[t.dataset.pf]=t.dataset.pf==='cap'?(t.value===''?'':+t.value):t.value; }
   else if(t.dataset.ce){ const p=curProg(), c=p&&p.conds.find(x=>x.id===t.dataset.ce); if(!c) return; c[t.dataset.cf]=t.type==='checkbox'?t.checked:t.value; afterCondChange(p); }
   else if(t.id&&t.id.startsWith('d-')&&!['d-newprog','d-newreason','d-msg'].includes(t.id)){ const x=R(u.drawer); if(!x) return;
     if(t.id==='d-status'){ if(t.value!=='cancel'&&t.value!==x.status&&!confirm(`상태를 「${ST[x.status][0]}」에서 「${ST[t.value][0]}」(으)로 직접 바꿀까요?\n단계 순서를 건너뛰어 바뀝니다.`)){ t.value=x.status; return; } S.ui.dMore=''; if(t.value==='cancel'&&x.status!=='cancel'){ S.ui.cancelAsk=x.id; toast('아래 확인 문항을 체크하고 「운영 취소 확정」을 눌러 주세요'); } else x.status=t.value; } else if(t.id==='d-perday') x.perDay=Math.max(1,+t.value||1);
-    else if(t.id==='d-org'){ x.org=t.value; toast(`운영 대학을 ${orgShort(t.value)}(으)로 바꿨습니다`); } else if(t.id==='d-label') x.label=t.value; else if(t.id==='d-memo') x.memo=t.value; }
+    else if(t.id==='d-org'){ x.org=t.value; toast(`운영 대학을 ${orgShort(t.value)}(으)로 바꿨습니다`); } else if(t.id==='d-memo') x.memo=t.value; }
   else return;
   render();
 });

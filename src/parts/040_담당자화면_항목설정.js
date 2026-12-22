@@ -1,5 +1,5 @@
 /* ===== 담당자 화면 항목 설정 (학교 / 학교밖 따로, 설정 키 formCfg) ===== */
-const FORM_FIELDS=[['label','학급 이름'],['room','교실명/위치'],['grade','학년'],['count','예상 인원'],['multi','다문화 인원'],['sp','특수학생 여부'],['reqEtc','그 밖의 요청'],['changeReq','그 밖의 변경 요청']];
+const FORM_FIELDS=[['room','교실명/위치'],['grade','학년'],['count','예상 인원'],['multi','다문화 인원'],['sp','특수학생 여부'],['reqEtc','그 밖의 요청'],['changeReq','그 밖의 변경 요청']];
 const FORM_DEF={
   school:{fields:{sp:{req:true},grade:{req:true}},reqOpts:[{k:'exp',l:'경력 강사',on:true},{k:'assist',l:'보조강사',on:true},{k:'same',l:'모든 요일 같은 강사',on:true}],reqNote:'',custom:[],kakao:true,
     texts:{submitTitle:'확인 완료 제출',submitHelp:'담당자 정보 + 모든 학급 운영 조건 답변 후 제출',agree:'',warn:''}},
@@ -156,5 +156,23 @@ function classDays(r){
 }
 function allDays(r){ const out=[]; if(!r.start||!r.end||r.end<r.start) return out; for(let d=r.start,k=0;d<=r.end&&k<200;d=addDay(d,1),k++) if(r.days.includes(dowOf(d))) out.push(d); return out; }
 const instName = id => S.instructors.find(t=>t.id===id)?.name || '';
-const clsName = r => `${r.sc.room||r.room}${r.label?` · ${r.label}`:''}`;
+/* 학급 이름: 기관 · 운영 담당자가 적지 않고 자동으로 붙입니다 (clsTag)
+   같은 학교 · 같은 프로그램 학급이 여럿일 때만: 요일이 다르면 요일, 요일이 같고 시간이 다르면 시간,
+   같은 날 같은 시간에 동시에 진행되면 A · B · C (운영현황 「학급 구분」과 같은 기준) */
+let _ctc=null, _cte=-1;
+function clsTags(){ if(_ctc&&_cte===RENDER_EPOCH) return _ctc; const out={}, grp={};
+  S.rows.filter(r=>r.status!=='cancel').forEach(r=>{ const k=r.school+'|'+r.prog; (grp[k]=grp[k]||[]).push(r); });
+  Object.values(grp).forEach(rs=>{ if(rs.length<2) return;
+    const ds=new Map(rs.map(r=>[r.id,new Set(classDays(r))])), dk=r=>(r.days||[]).join(',');
+    const ov=(a,b)=>a.ts!=null&&b.ts!=null&&a.ts<b.te&&b.ts<a.te&&[...ds.get(a.id)].some(d=>ds.get(b.id).has(d));
+    const L={}; rs.forEach((r,i)=>{ const used=new Set(rs.slice(0,i).filter(x=>ov(x,r)).map(x=>L[x.id])); let c=0; while(used.has(String.fromCharCode(65+c))&&c<25) c++; L[r.id]=String.fromCharCode(65+c); });
+    const dayDiff=new Set(rs.map(dk)).size>1;
+    rs.forEach(r=>{ const same=rs.filter(x=>dk(x)===dk(r)), timeDiff=new Set(same.map(x=>x.ts)).size>1, both=rs.some(x=>x!==r&&ov(x,r));
+      out[r.id]=[dayDiff&&r.days&&r.days.length?(r.days.length===1?DOWS[r.days[0]]+'요일':daysTxt(r.days).replace(/, /g,' · ')):'', timeDiff&&r.ts!=null?hm(r.ts):'', both?L[r.id]:''].filter(Boolean).join(' '); });
+    const seen={}; rs.forEach(r=>{ (seen[out[r.id]]=seen[out[r.id]]||[]).push(r); });
+    Object.values(seen).forEach(g=>{ if(g.length>1) g.forEach(r=>{ out[r.id]=[out[r.id],r.start?md(r.start)+'~':''].filter(Boolean).join(' '); }); }); });
+  _ctc=out; _cte=RENDER_EPOCH; Promise.resolve().then(()=>{ _ctc=null; }); return out; }
+const clsTag = r => (r&&clsTags()[r.id])||'';
+const clsName = r => [r.sc.room||r.room, clsTag(r)].filter(Boolean).join(' · ');
+const clsTitle = r => [((prog(r.prog)||{}).name||''), clsTag(r)].filter(Boolean).join(' ');
 

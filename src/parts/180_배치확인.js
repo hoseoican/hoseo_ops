@@ -124,9 +124,9 @@ function tAsstPanel(t){
    <div class="small muted">주강사가 정해진 수업의 보조강사 모집 ${qt(['신청하면 운영기관이 검토해 배치','확정되면 「내 수업」에 보임'])}</div>
    <div class="tw"><table><thead><tr><th>학교 · 학급</th><th>프로그램</th><th>일정</th><th><span class="sr-only">관리</span></th></tr></thead><tbody>${L.map(r=>{ const p=prog(r.prog), ap=(r.aApps||[]).some(a=>a.tid===t.id); return `<tr class="${ap?'applied':''}"><td>${tOrgTag(r)} <button class="lnk" data-act="tdetail" data-id="${r.id}">${esc(shortSch(r.school))}</button> <span class="muted small">${esc(rowGrade(r)||'')} ${esc(clsName(r))}</span></td><td class="small">${esc(p.name)}<div class="muted">${esc(p.field||'')}</div></td><td class="small nowrap">${daysTxt(r.days)} <span class="mono">${hm(r.ts)}~${hm(r.te)}</span><div class="muted">${asRng(r)} · ${aDaysOf(r).length}회</div></td><td>${tAsstBox(r,t,true)}</td></tr>`; }).join('')}</tbody></table></div></div>`;
 }
-/* 같은 학교에 같은 프로그램 학급이 여럿이면 학급 이름을 함께 보여 줍니다 */
+/* 같은 학교에 같은 프로그램 학급이 여럿이면 자동 학급 구분을 함께 보여 줍니다 */
 const tDup = rs => { const c={}; rs.forEach(r=>{ const k=r.school+'|'+r.prog; c[k]=(c[k]||0)+1; }); return r=>c[r.school+'|'+r.prog]>1; };
-const tTag = r => r.label || r.sc.room || r.room || '';
+const tTag = r => clsTag(r) || r.sc.room || r.room || '';
 /* 운영 대학 표시: 대학마다 색을 정해 강사 화면 어디서나 같은 색으로 보입니다 */
 /* 대학 색: 어디서나 같은 대학은 같은 색 (호서 버건디 · 단국 파랑 · 상명 보라 · 연암 청록 · 유원 황토 · 그 밖 주황) */
 const ORG_COLOR=[[/호서/,0],[/단국/,1],[/상명/,2],[/연암/,3],[/유원/,4]];

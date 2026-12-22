@@ -21,7 +21,7 @@ function mgCompute(p){
   return res; }
 const mgOf = p => p.mg||(p.mg=mgCompute(p));
 const mgHasOld = p => S.rows.some(r=>rowSeason(r)===curSK()&&rowBiz(r)===curBiz()&&(p.mixed||(p.out?isOut(r):!isOut(r)))&&r.src);
-const mgRowTxt = r => `${esc(r.school)} <span class="muted">· ${esc((prog(r.prog)||{}).name||r.src.prog||'')}${r.label?' · '+esc(r.label):''}</span>`;
+const mgRowTxt = r => `${esc(r.school)} <span class="muted">· ${esc((prog(r.prog)||{}).name||r.src.prog||'')}${clsTag(r)?' · '+esc(clsTag(r)):''}</span>`;
 const mgWhen = r => `${md(r.start)}~${md(r.end)} · ${daysTxt(r.days)} ${hm(r.ts)}~${hm(r.te)}`;
 /* ---------- 학급 직접 추가 (업로드 없이 한 학급씩 넣기: 추가는 기존 목록을 건드리지 않음) ---------- */
 /* 담당자가 요청한 학교·기관 이름 수정 */
@@ -144,11 +144,8 @@ function srcNotice(r){ let h='';
   if(r.srcGone&&r.status!=='cancel') h+=`<div class="notice bad small stack" style="gap:6px"><div><b>목록에서 빠짐</b> · ${esc(r.srcGone.at)} 올린 ${esc(r.srcGone.file||'')}에 이 학급이 없습니다.</div>
     <div class="row" style="gap:6px"><button class="btn sm danger" data-act="srcgonecx" data-id="${r.id}">운영 취소</button><button class="btn sm" data-act="srcgonekeep" data-id="${r.id}">계속 운영 (표시 삭제)</button></div></div>`;
   return h; }
-/* 같은 학교·같은 신청 프로그램 학급에 번호를 붙인다 */
-function relabel(rows){
-  const g={}; rows.forEach(r=>{ const k=r.school+'|'+r.origProg; (g[k]=g[k]||[]).push(r); });
-  Object.values(g).forEach(list=>{ if(list.length>1) list.forEach((r,i)=>{ if(!r.label) r.label=`${i+1}학급`; }); });
-}
+/* 학급 이름은 clsTag로 자동 표시 (예전 「n학급」 번호 붙이기는 멈춤) */
+function relabel(rows){ return rows; }
 function freshState(){
   S={programs:defaultPrograms(),instructors:defaultInstructors(),holidays:['2026-12-25','2027-01-01','2027-02-05','2027-02-08'],
      contacts:{},addr:{...SEED.schools},rows:[],file:'1권역 2026학년도 겨울방학 ANCHOR 돌봄교육 프로그램 확정 목록.xlsx',demo:false,
