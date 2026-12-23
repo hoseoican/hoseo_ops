@@ -23,7 +23,7 @@ const CDOCS=[['pre','사전 검사'],['post','사후 검사'],['sat','만족도 
 const rowVac = r => { const k=rowSeason(r), se=(S.seasons||[]).find(x=>x.k===k); return /방학|-w$|-s$/.test((se&&se.name)||k||''); };
 const cdNeed = r => rowVac(r)?['sat']:CDOCS.map(x=>x[0]);
 const cdDue = r => r.status==='final'&&!!r.inst&&!!r.end&&String(r.end)<=String(kstNow()).slice(0,10);
-const cdMiss = r => cdNeed(r).filter(k=>!(r.cdocs||{})[k]);
+const cdMiss = r => cdNeed(r).filter(k=>!(r.cdocs||{})[k]).concat(typeof cdrMissed==='function'&&cdrMissed(r)?['res']:[]);   /* res: 활동 결과표(필수 사업 · 기한 지남 · 내려받지 않음, 171) */
 function tDocMiss(t){ const P=tsSet().pen, cut=new Date(); cut.setFullYear(cut.getFullYear()-(+P.years||2)); const c0=cut.toISOString().slice(0,10); return (t.docMiss||[]).filter(x=>!x.end||String(x.end)>=c0).reduce((a,x)=>a+(x.miss||[]).length,0); }
 function tScoreOf(t,row){ const Z=tsSet(), W=Z.w, y=+t.years||0, ev=tEvalAvg(t), pl=tPlaceN(t), th=trainHours(t), dm=tDocMiss(t);
   const fieldOk=row?(t.progs||[]).includes(row.prog)||fieldsOf(t).includes((prog(row.prog)||{}).field):fieldsOf(t).length>0;
@@ -38,7 +38,7 @@ function tSyncHist(){ if(!S||!S.rows||!S.instructors) return; const T={}, DM=new
     (r.subLog||[]).forEach((x,i)=>{ const t=T[x.tid]; if(!t) return; const k=`sub:${r.id}:${x.d||i}`; t.issues=t.issues||[]; if(!t.issues.some(z=>z.k===k)) t.issues.push({k,id:'i'+Date.now().toString(36)+i,date:x.d||'',kind:'대체강사 진행',school:r.school,desc:`${x.why||''}`.trim(),auto:true,at:now(),by:'자동'}); });
     (r.instCancels||[]).filter(x=>x.by==='강사').forEach((x,i)=>{ const t=T[x.tid]; if(!t) return; const k=`cx:${r.id}:${x.at||i}`; t.issues=t.issues||[]; if(!t.issues.some(z=>z.k===k)) t.issues.push({k,id:'i'+Date.now().toString(36)+'c'+i,date:new Date().toISOString().slice(0,10),kind:'배정 후 취소',school:r.school,desc:x.why||'',auto:true,at:now(),by:'자동'}); });
     if(r.status==='final'&&!r.schPend) [['주강사',r.inst],['보조강사',r.asstPend?'':r.asst]].forEach(([role,tid])=>{ const t=T[tid]; if(!t) return; const k=`${rowSeason(r)}:${r.id}:${role}`; t.places=t.places||[]; if(!t.places.some(z=>z.k===k)) t.places.push({k,season:sn,biz:rowBiz(r),school:r.school,prog:P.name||'',role,at:now()}); });
-    { const k=`${rowSeason(r)}:${r.id}`, ms=cdDue(r)&&T[r.inst]?cdMiss(r):[], had=DM.get(k)||[];
+    if(!(typeof cdrUnknown==='function'&&cdrUnknown(r))) { const k=`${rowSeason(r)}:${r.id}`, ms=cdDue(r)&&T[r.inst]?cdMiss(r):[], had=DM.get(k)||[];
       had.forEach(t=>{ if(t.id!==r.inst||!ms.length){ t.docMiss=(t.docMiss||[]).filter(z=>z.k!==k); } });
       if(ms.length){ const t=T[r.inst], cur=(t.docMiss||[]).find(z=>z.k===k); if(!cur||cur.miss.join()!==ms.join()){ t.docMiss=(t.docMiss||[]).filter(z=>z.k!==k).concat([{k,season:sn,school:r.school,cls:clsName(r),end:r.end,miss:ms}]); } } } }); }
 /* 강사별 평가·이력 칸 (강사 명단에서 펼침) */

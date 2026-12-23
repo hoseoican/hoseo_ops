@@ -300,6 +300,7 @@ document.addEventListener('click',async e=>{
     case 'mtpick0': S.ui.mtPick=null; break;
     case 'cdf': S.ui.cdF=el.dataset.v; break;
     case 'cdtog': { const x=S.rows.find(y=>y.id===el.dataset.id); if(!x) return; x.cdocs={...(x.cdocs||{})}; if(el.checked) x.cdocs[el.dataset.k]=String(kstNow()).slice(0,10); else delete x.cdocs[el.dataset.k]; break; }
+    case 'cdrre': cdrLoad(true); render(); return;
     case 'cdall': { const x=S.rows.find(y=>y.id===el.dataset.id); if(!x) return; x.cdocs={...(x.cdocs||{})}; cdNeed(x).forEach(k=>{ if(!x.cdocs[k]) x.cdocs[k]=String(kstNow()).slice(0,10); }); toast(`${shortSch(x.school)} ${clsName(x)} 서류를 모두 제출로 체크했습니다`); break; }
     case 'ihload': { const tid=el.dataset.t, f=(document.getElementById('ih-from')||{}).value||'', to=(document.getElementById('ih-to')||{}).value||''; if(f&&to&&f>to){ toast('기간 시작일이 끝나는 날보다 늦습니다'); return; }
       S.ui.ihFrom=f; S.ui.ihTo=to; S.ui.ihBusy=true; render();

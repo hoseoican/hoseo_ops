@@ -3912,6 +3912,12 @@ body.dm-kb .dm-fab,body.dm-kb .dm-tip{display:none!important}
  .dmh-ql li{flex-direction:column}.dmh-s,.dmh-s input{width:100%}
 }
 @media (prefers-reduced-motion:reduce){.dmh-f{animation:none}}
+
+/* 수업 서류 › 활동 결과표 열 (11.534) */
+.cdr-sum{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:9px 12px;border-radius:8px;background:var(--surface-2,#f6f3f0);font-size:13.5px}
+.cdr-sum b{font-weight:700}
+.cdr-sum .lnk{margin-left:auto}
+.cdr-tag{display:inline-block;margin-left:5px;padding:0 6px;border-radius:5px;background:color-mix(in srgb,var(--muted) 14%,transparent);color:var(--muted);font-size:11.5px;font-weight:600;line-height:1.6;vertical-align:1px;white-space:nowrap}
 </style>
 
 <style>
@@ -5308,6 +5314,7 @@ let RENDER_EPOCH=0;
 /* 뒤에서 자료가 도착해 다시 그릴 때: 쓰던 입력칸 값은 그대로 (formKeep/formRestore는 App.html) */
 function bgRender(){ const k=typeof formKeep==='function'?formKeep():null; render(); if(k&&typeof formRestore==='function') formRestore(k); }
 function render(){ RENDER_EPOCH++; if(S&&S.ui&&S.ui.role==='admin'&&typeof mwLoad==='function') mwLoad();
+  if(S&&S.ui&&S.ui.role==='admin'&&typeof CDR!=='undefined'&&!CDR.at&&!CDR.busy&&cdrAny(S.rows)) cdrLoad();   /* 활동 결과표 현황은 처음 한 번 받아 둠(감점 계산용). 수업 서류 화면에서는 2분마다 새로 받음 */
   if(S&&S.ui&&S.ui.role!=='admin'&&typeof persist!=='undefined'){ try{ fixPhonesAll(); }catch(e){} }
   const cur=route();
   if(S.ui.role==='admin') try{ tSyncHist(); }catch(e){}
@@ -5413,7 +5420,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.533';
+const LIB_VER = '11.534';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -6541,13 +6548,15 @@ function ldHitBar(H){ const all=[]; H.forEach((L,tid)=>L.forEach(h=>all.push({ti
   return `<details class="instfold ldcl" data-uiopen="ldClOpen" ${S.ui.ldClOpen?'open':''}><summary><span class="ldcl-n">일정 겹침 ${all.length}건</span> <span class="small muted">강사 ${H.size}명 · 신청 중인 수업과 배치 완료 수업(다른 사업 포함, 주강사 · 보조강사 모두) 비교</span> <span class="instfold-t small"></span></summary>
    <div class="ldcl-list">${all.map(({tid,h})=>`<div class="ldcl-ln click" data-act="ldgo" data-t="${tid}"><b class="ldcl-t">${esc(T(tid))}</b><span class="chip">${h.c.role}</span><span>${ldNm(h.c.r)} <span class="mono small">${tm(h.c.r)}</span></span><span class="muted">↔</span><span class="chip bzchip ${bzCls(h.x.biz)}">${esc(h.x.r.masked?'다른 일정':bizShort(h.x.biz))}</span><span>${ldNm(h.x.r)}${h.x.role==='보조강사'?' <span class="chip">보조강사</span>':''} <span class="mono small">${tm(h.x.r)}</span></span><span class="ldcl-d">${h.n}일 · ${md(h.first)}부터</span></div>`).join('')}</div></details>`; }
 /* 수업 서류 체크: 배치 확정 학급 × 대상 서류(학기 중 4가지 · 방학 중 만족도) */
-function cdPanel(fin){ const u=S.ui, f=u.cdF||'due', q=String(u.cdQ||'').trim(), all=fin.filter(r=>r.inst);
+function cdPanel(fin){ const u=S.ui, f=u.cdF||'due', q=String(u.cdQ||'').trim(), all=fin.filter(r=>r.inst), RS=cdrAny(all);   /* RS: 활동 결과표 열(171) */
+  if(RS) cdrLoad();
   const L=all.filter(r=>f==='all'||(f==='due'?cdDue(r):f==='miss'?cdDue(r)&&cdMiss(r).length:!cdDue(r))).filter(r=>!q||[r.school,clsName(r),instName(r.inst),(prog(r.prog)||{}).name].join(' ').includes(q)).sort((a,b)=>String(a.end).localeCompare(String(b.end))||a.school.localeCompare(b.school,'ko'));
   const cnt=k=>all.filter(r=>k==='all'||(k==='due'?cdDue(r):k==='miss'?cdDue(r)&&cdMiss(r).length:!cdDue(r))).length;
   return `<div class="panel stack" style="gap:8px">
-   <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${[['due','수업 끝남'],['miss','미제출 있음'],['ing','진행 중 · 예정'],['all','전체']].map(([k,l])=>`<button class="fchip ${f===k?'on':''}" data-act="cdf" data-v="${k}">${l} <em>${cnt(k)}</em></button>`).join('')}<input id="cd-q" class="fq" style="max-width:240px" placeholder="학교·강사·프로그램 찾기" value="${esc(u.cdQ||'')}">${qt(['학기 중 학급: 사전 검사 · 사후 검사 · 만족도 검사 · 강사 CQI 보고서','방학 중 학급: 만족도 검사','수업이 끝난 학급만 미제출로 셈 (끝나기 전에는 감점 없음)','미제출 1건 = 강사 평가 서류 제출 −1점'])}</div>
-   ${L.length?`<div class="tw" style="max-height:560px;overflow:auto"><table class="noenh"><thead><tr><th>학교 · 학급</th><th>주강사</th><th>구분</th><th>수업 기간</th>${CDOCS.map(([,l])=>`<th class="nowrap">${l}</th>`).join('')}<th>제출</th></tr></thead><tbody>${L.map(r=>{ const need=cdNeed(r), D=r.cdocs||{}, got=need.filter(k=>D[k]).length, due=cdDue(r);
-     return `<tr><td><b>${esc(shortSch(r.school))}</b> ${esc(clsName(r))}<div class="small muted">${esc((prog(r.prog)||{}).name||'')}</div></td><td class="nowrap">${esc(instName(r.inst))}</td><td class="nowrap">${rowVac(r)?'방학 중':'학기 중'}</td><td class="nowrap mono small">${md(r.start)}~${md(r.end)}${due?'':'<div class="muted">진행 중</div>'}</td>${CDOCS.map(([k,l])=>need.includes(k)?`<td><label class="row" style="gap:4px;margin:0"><input type="checkbox" data-act="cdtog" data-id="${r.id}" data-k="${k}" ${D[k]?'checked':''} aria-label="${esc(l)} 제출">${D[k]?`<span class="small muted">${esc(md(D[k]))}</span>`:''}</label></td>`:'<td class="muted">-</td>').join('')}<td class="nowrap"><span class="${got===need.length?'lv-ok':due?'lv-crit':'muted'}">${got}/${need.length}</span>${got<need.length&&need.length>1?` <button class="lnk small" data-act="cdall" data-id="${r.id}">모두 제출</button>`:''}</td></tr>`; }).join('')}</tbody></table></div>`:'<div class="muted small">조건에 맞는 학급이 없습니다.</div>'}</div>`; }
+   <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${[['due','수업 끝남'],['miss','미제출 있음'],['ing','진행 중 · 예정'],['all','전체']].map(([k,l])=>`<button class="fchip ${f===k?'on':''}" data-act="cdf" data-v="${k}">${l} <em>${cnt(k)}</em></button>`).join('')}<input id="cd-q" class="fq" style="max-width:240px" placeholder="학교·강사·프로그램 찾기" value="${esc(u.cdQ||'')}">${qt(['학기 중 학급: 사전 검사 · 사후 검사 · 만족도 검사 · 강사 CQI 보고서','방학 중 학급: 만족도 검사','수업이 끝난 학급만 미제출로 셈 (끝나기 전에는 감점 없음)','활동 결과표: 강사가 내려받으면 저절로 제출 (필수 사업만 미제출로 셈)','미제출 1건 = 강사 평가 서류 제출 −1점'])}</div>
+   ${RS?cdrSum(all):''}
+   ${L.length?`<div class="tw" style="max-height:560px;overflow:auto"><table class="noenh"><thead><tr><th>학교 · 학급</th><th>주강사</th><th>구분</th><th>수업 기간</th>${CDOCS.map(([,l])=>`<th class="nowrap">${l}</th>`).join('')}${RS?'<th class="nowrap">활동 결과표</th>':''}<th>제출</th></tr></thead><tbody>${L.map(r=>{ const need=cdNeed(r), D=r.cdocs||{}, rq=RS&&raModeOf(rowBiz(r))==='req'&&cdrOn(r), rOk=rq&&cdrSt(r).k==='ok', tot=need.length+(rq?1:0), got=need.filter(k=>D[k]).length+(rOk?1:0), due=cdDue(r);   /* 필수 사업은 결과표도 제출 수에 셈 */
+     return `<tr><td><b>${esc(shortSch(r.school))}</b> ${esc(clsName(r))}<div class="small muted">${esc((prog(r.prog)||{}).name||'')}</div></td><td class="nowrap">${esc(instName(r.inst))}</td><td class="nowrap">${rowVac(r)?'방학 중':'학기 중'}</td><td class="nowrap mono small">${md(r.start)}~${md(r.end)}${due?'':'<div class="muted">진행 중</div>'}</td>${CDOCS.map(([k,l])=>need.includes(k)?`<td><label class="row" style="gap:4px;margin:0"><input type="checkbox" data-act="cdtog" data-id="${r.id}" data-k="${k}" ${D[k]?'checked':''} aria-label="${esc(l)} 제출">${D[k]?`<span class="small muted">${esc(md(D[k]))}</span>`:''}</label></td>`:'<td class="muted">-</td>').join('')}${RS?cdrCell(r):''}<td class="nowrap"><span class="${got===tot?'lv-ok':due?'lv-crit':'muted'}">${got}/${tot}</span>${need.filter(k=>!D[k]).length&&need.length>1?` <button class="lnk small" data-act="cdall" data-id="${r.id}">모두 제출</button>`:''}</td></tr>`; }).join('')}</tbody></table></div>`:'<div class="muted small">조건에 맞는 학급이 없습니다.</div>'}</div>`; }
 /* 강사 안내(배치 안내 문자) 받는 사람 목록 */
 function instSmsBody(kind){ const k=kind==='asst'?'asst':'main', kk=k==='asst'?'asst':undefined, L=instSmsList(kk), key=x=>`inst:${k}:${x.t.id}`, u=S.ui, f=((u.isF||{})[k])||'', q=String(u.isQ||'').replace(/\s/g,'');
   const st=x=>{ if(!isDone(kk,x)) return 'due'; const a=ackX(x).k; return a==='ok'?'ok':a==='no'?'no':'wait'; }, re=f==='wait'||f==='call';
@@ -10003,7 +10012,7 @@ const CDOCS=[['pre','사전 검사'],['post','사후 검사'],['sat','만족도 
 const rowVac = r => { const k=rowSeason(r), se=(S.seasons||[]).find(x=>x.k===k); return /방학|-w$|-s$/.test((se&&se.name)||k||''); };
 const cdNeed = r => rowVac(r)?['sat']:CDOCS.map(x=>x[0]);
 const cdDue = r => r.status==='final'&&!!r.inst&&!!r.end&&String(r.end)<=String(kstNow()).slice(0,10);
-const cdMiss = r => cdNeed(r).filter(k=>!(r.cdocs||{})[k]);
+const cdMiss = r => cdNeed(r).filter(k=>!(r.cdocs||{})[k]).concat(typeof cdrMissed==='function'&&cdrMissed(r)?['res']:[]);   /* res: 활동 결과표(필수 사업 · 기한 지남 · 내려받지 않음, 171) */
 function tDocMiss(t){ const P=tsSet().pen, cut=new Date(); cut.setFullYear(cut.getFullYear()-(+P.years||2)); const c0=cut.toISOString().slice(0,10); return (t.docMiss||[]).filter(x=>!x.end||String(x.end)>=c0).reduce((a,x)=>a+(x.miss||[]).length,0); }
 function tScoreOf(t,row){ const Z=tsSet(), W=Z.w, y=+t.years||0, ev=tEvalAvg(t), pl=tPlaceN(t), th=trainHours(t), dm=tDocMiss(t);
   const fieldOk=row?(t.progs||[]).includes(row.prog)||fieldsOf(t).includes((prog(row.prog)||{}).field):fieldsOf(t).length>0;
@@ -10018,7 +10027,7 @@ function tSyncHist(){ if(!S||!S.rows||!S.instructors) return; const T={}, DM=new
     (r.subLog||[]).forEach((x,i)=>{ const t=T[x.tid]; if(!t) return; const k=`sub:${r.id}:${x.d||i}`; t.issues=t.issues||[]; if(!t.issues.some(z=>z.k===k)) t.issues.push({k,id:'i'+Date.now().toString(36)+i,date:x.d||'',kind:'대체강사 진행',school:r.school,desc:`${x.why||''}`.trim(),auto:true,at:now(),by:'자동'}); });
     (r.instCancels||[]).filter(x=>x.by==='강사').forEach((x,i)=>{ const t=T[x.tid]; if(!t) return; const k=`cx:${r.id}:${x.at||i}`; t.issues=t.issues||[]; if(!t.issues.some(z=>z.k===k)) t.issues.push({k,id:'i'+Date.now().toString(36)+'c'+i,date:new Date().toISOString().slice(0,10),kind:'배정 후 취소',school:r.school,desc:x.why||'',auto:true,at:now(),by:'자동'}); });
     if(r.status==='final'&&!r.schPend) [['주강사',r.inst],['보조강사',r.asstPend?'':r.asst]].forEach(([role,tid])=>{ const t=T[tid]; if(!t) return; const k=`${rowSeason(r)}:${r.id}:${role}`; t.places=t.places||[]; if(!t.places.some(z=>z.k===k)) t.places.push({k,season:sn,biz:rowBiz(r),school:r.school,prog:P.name||'',role,at:now()}); });
-    { const k=`${rowSeason(r)}:${r.id}`, ms=cdDue(r)&&T[r.inst]?cdMiss(r):[], had=DM.get(k)||[];
+    if(!(typeof cdrUnknown==='function'&&cdrUnknown(r))) { const k=`${rowSeason(r)}:${r.id}`, ms=cdDue(r)&&T[r.inst]?cdMiss(r):[], had=DM.get(k)||[];
       had.forEach(t=>{ if(t.id!==r.inst||!ms.length){ t.docMiss=(t.docMiss||[]).filter(z=>z.k!==k); } });
       if(ms.length){ const t=T[r.inst], cur=(t.docMiss||[]).find(z=>z.k===k); if(!cur||cur.miss.join()!==ms.join()){ t.docMiss=(t.docMiss||[]).filter(z=>z.k!==k).concat([{k,season:sn,school:r.school,cls:clsName(r),end:r.end,miss:ms}]); } } } }); }
 /* 강사별 평가·이력 칸 (강사 명단에서 펼침) */
@@ -10319,6 +10328,46 @@ function tInfoRead(){ const t=S.instructors.find(x=>x.id===S.ui.tAuth), nd=tNeed
   if(nd.email&&!emailOk(g.email)) return no('email','이메일 주소를 확인해 주세요 (예: name@example.com)');
   if(nd.email&&!g.agree) return no('agree','개인정보 수집 · 이용에 동의해 주세요');
   return {t,nd,info:{manual:nd.manual?g.manual===true:false,email:nd.email?g.email:'',fields:nd.fields?g.fields:[],kind:nd.kind?g.kind:'',years:nd.years?+g.years:'',car:nd.car?g.car:''}}; }
+/* 수업 서류 › 활동 결과표 열 (11.534)
+   강사가 결과표를 내려받으면 저절로 제출로 봄(관리자 직접 처리 없음: 마지막 수업 때 못 나눠 주면 전달할 길이 없음).
+   운영 대학은 학급별 작성 인원 · 내려받은 날 · 학생 정보 삭제한 날만 봄(서버 adminResSum). 학생 이름 · 내용은 오지 않음.
+   필수(req) 사업만 기한이 지나면 미제출로 셈 · 선택(try)은 표시만 · 끔(off)은 대상 아님 */
+const CDR = {busy:false, at:0, err:''};
+function cdrApi(){ return cdrApiDemo(); }   /* App.html 에서 실제 서버 호출로 바꿈 */
+function cdrApiDemo(){ const m={}, now=raNowS();
+  (S.rows||[]).filter(cdrOn).forEach((r,i)=>{ const W=raWin(r); if(!W||now<W.open) return; const n=12+(i*5)%9, k=i%4;
+    if(now<=W.close){ m[r.id]={n,done:Math.floor(n*2/3),dl:{c:'',b:''},delAt:''}; return; }
+    m[r.id]=k===3?{n,done:Math.floor(n/2),dl:{c:'',b:''},delAt:''}:{n,done:k===2?n-3:n,dl:{c:k===2?'':W.last+' 14:10',b:''},delAt:k===0?addDay(W.last,1)+' 09:00':''}; });
+  return Promise.resolve({m,now}); }
+const cdrOn = r => !!(r&&r.inst&&r.status==='final') && raModeOf(rowBiz(r))!=='off';
+const cdrAny = L => (L||[]).some(cdrOn);
+function cdrLoad(force){ if(CDR.busy||(!force&&CDR.at&&Date.now()-CDR.at<120e3)) return;   /* 받았든 실패했든 2분 안에는 다시 부르지 않음(실패 때 되풀이 방지) */
+  CDR.busy=true; CDR.err='';
+  Promise.resolve().then(cdrApi).then(d=>{ S.resSum=(d&&d.m)||{}; CDR.at=Date.now(); }).catch(e=>{ CDR.err=errMsg(e); CDR.at=Date.now(); })
+    .finally(()=>{ CDR.busy=false; if(S.ui.role==='admin') render(); }); }
+/* 학급 하나의 상태: na 대상 아님 · unk 아직 모름 · ok 내려받음 · before 열리기 전 · ing 작성 기간 · miss 기한 지남 · nodate 수업일 없음 */
+function cdrSt(r){ if(!cdrOn(r)) return {k:'na'}; const mode=raModeOf(rowBiz(r));
+  if(!S.resSum) return {k:'unk',mode};
+  const m=S.resSum[r.id]||null, dl=m?[m.dl&&m.dl.c,m.dl&&m.dl.b].filter(Boolean).sort()[0]||'':'';
+  if(dl) return {k:'ok',mode,m,dl};
+  const W=raWin(r); if(!W) return {k:'nodate',mode,m};
+  return {k:W.st==='before'?'before':W.st==='closed'?'miss':'ing',mode,m,W}; }
+const cdrMissed = r => { const s=cdrSt(r); return s.k==='miss'&&s.mode==='req'; };
+const cdrUnknown = r => cdrOn(r)&&raModeOf(rowBiz(r))==='req'&&!S.resSum;   /* 현황을 못 받은 동안은 감점 기록을 건드리지 않음 */
+function cdrCell(r){ const s=cdrSt(r), tag=t=>`<span class="cdr-tag">${t}</span>`, sub=t=>t?`<div class="small muted">${t}</div>`:'', cnt=m=>m&&m.n?`${m.done}/${m.n}명 작성`:'';
+  switch(s.k){
+    case 'na': return '<td class="small muted">대상 아님</td>';
+    case 'unk': return `<td class="small muted">${CDR.err?'확인 못 함':'불러오는 중…'}</td>`;
+    case 'nodate': return '<td class="small muted">수업일 없음</td>';
+    case 'ok': return `<td><span class="lv-ok nowrap">✓ 내려받음 ${esc(md(s.dl.slice(0,10)))}</span>${tag(s.mode==='try'?'선택':'자동')}${sub([cnt(s.m),s.m.delAt?'학생 정보 삭제함 '+md(s.m.delAt.slice(0,10)):''].filter(Boolean).map(x=>`<span class="nowrap">${x}</span>`).join(' · '))}</td>`;
+    case 'before': return `<td><span class="muted">작성 전</span>${s.mode==='try'?tag('선택'):''}${sub(`${esc(md(s.W.open))}부터 열림`)}</td>`;
+    case 'ing': return `<td><span>${s.m&&s.m.n?'작성 중':'작성 전'}</span>${s.mode==='try'?tag('선택'):''}${sub([s.m&&s.m.n?`${s.m.done}/${s.m.n}명`:'',`${esc(md(s.W.last))} ${esc(s.W.close.slice(11))}까지`].filter(Boolean).map(x=>`<span class="nowrap">${x}</span>`).join(' · '))}</td>`;
+    default: return `<td>${s.mode==='req'?'<span class="lv-crit nowrap">! 미제출</span>':`<span class="muted">내려받지 않음</span>${tag('선택')}`}${sub([`${esc(md(s.W.last))} ${esc(s.W.close.slice(11))} 닫힘`,cnt(s.m)].filter(Boolean).map(x=>`<span class="nowrap">${x}</span>`).join(' · '))}</td>`; } }
+/* 표 위 요약: 대상 · 내려받음 · 작성 중 · 미제출 · 삭제함 (보고 있는 걸러 보기와 관계없이 전체 기준) */
+function cdrSum(all){ const L=all.filter(cdrOn); if(!L.length) return '';
+  if(!S.resSum) return `<div class="cdr-sum" role="status">${CDR.err?`<span class="lv-crit">활동 결과표 현황을 불러오지 못했습니다. ${esc(CDR.err)}</span><button class="btn sm" data-act="cdrre">다시 불러오기</button>`:'<span class="muted">활동 결과표 현황을 불러오는 중…</span>'}</div>`;
+  const S2=L.map(cdrSt), n=k=>S2.filter(s=>s.k===k).length, miss=S2.filter(s=>s.k==='miss'&&s.mode==='req').length, ing=S2.filter(s=>s.k==='ing'&&s.m&&s.m.n).length, del=S2.filter(s=>s.m&&s.m.delAt).length;
+  return `<div class="cdr-sum"><b>활동 결과표</b><span>대상 <b>${L.length}</b>학급</span><span class="lv-ok">✓ 내려받음 <b>${n('ok')}</b></span><span>작성 중 <b>${ing}</b></span>${miss?`<span class="lv-crit">! 미제출 <b>${miss}</b></span>`:'<span>미제출 <b>0</b></span>'}<span class="muted">학생 정보 삭제함 ${del}학급</span>${qt(['강사가 결과표를 내려받으면 저절로 제출로 표시됩니다.','필수 사업은 마지막 수업 시간이 지나도록 내려받지 않으면 미제출(−1점)입니다. 선택 사업은 표시만 합니다.','운영 대학은 작성 인원 · 내려받은 날 · 삭제한 날만 봅니다. 학생 이름과 내용은 볼 수 없습니다.'])}<button class="lnk small" data-act="cdrre"${CDR.busy?' aria-busy="true" disabled':''}>${CDR.busy?'불러오는 중…':'새로 고침'}</button></div>`; }
 /* ===== 외부 연수 이수증 =====
    기준정보 「강사 평가 · 연수」에서 인정 연수 유형(이름 · 과정 · 차시 상한 · 안내)을 정해 두면,
    강사가 유형을 고르고 연수명 · 이수일 · 차시 · 이수증(사진 · PDF)을 냄 → 운영 담당자가 이수증을 보고 승인(연수 이력에 들어감) 또는 사유를 골라 반려(강사가 고쳐서 다시 냄).
@@ -19163,6 +19212,7 @@ document.addEventListener('click',async e=>{
     case 'mtpick0': S.ui.mtPick=null; break;
     case 'cdf': S.ui.cdF=el.dataset.v; break;
     case 'cdtog': { const x=S.rows.find(y=>y.id===el.dataset.id); if(!x) return; x.cdocs={...(x.cdocs||{})}; if(el.checked) x.cdocs[el.dataset.k]=String(kstNow()).slice(0,10); else delete x.cdocs[el.dataset.k]; break; }
+    case 'cdrre': cdrLoad(true); render(); return;
     case 'cdall': { const x=S.rows.find(y=>y.id===el.dataset.id); if(!x) return; x.cdocs={...(x.cdocs||{})}; cdNeed(x).forEach(k=>{ if(!x.cdocs[k]) x.cdocs[k]=String(kstNow()).slice(0,10); }); toast(`${shortSch(x.school)} ${clsName(x)} 서류를 모두 제출로 체크했습니다`); break; }
     case 'ihload': { const tid=el.dataset.t, f=(document.getElementById('ih-from')||{}).value||'', to=(document.getElementById('ih-to')||{}).value||''; if(f&&to&&f>to){ toast('기간 시작일이 끝나는 날보다 늦습니다'); return; }
       S.ui.ihFrom=f; S.ui.ihTo=to; S.ui.ihBusy=true; render();
@@ -20220,7 +20270,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.533';
+const APP_VER = '11.534';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -20503,6 +20553,7 @@ function planUpload(i, file) {
 function opsIntroApi(fn, ...a) { return run(fn, ADMIN_KEY, ...a); }
 /* 도움이(157 · 283): 강사 화면은 로그인 전에도 부르는 helpQa · helpLog, 관리자는 adminHelp* (서버 2026.12.24-10 부터) */
 function dmApi(fn, ...a) { return run(fn, ...a); }
+function cdrApi() { if (typeof srvAtLeast === 'function' && !srvAtLeast('2026.12.24-12')) return Promise.reject(new Error('서버를 새 판(2026.12.24-12)으로 배포한 뒤 볼 수 있습니다.')); return run('adminResSum', ADMIN_KEY); }
 function dmAdmApi(fn, ...a) { if (typeof srvAtLeast === 'function' && !srvAtLeast('2026.12.24-10')) return Promise.reject(new Error('서버를 새 판(2026.12.24-10)으로 배포한 뒤 쓸 수 있습니다')); return run(fn, ADMIN_KEY, ...a); }
 function rqApi(fn, ...a) { if (typeof srvAtLeast === 'function' && !srvAtLeast('2026.12.17-2')) return Promise.reject(new Error('서버를 새 판(2026.12.17-2)으로 배포한 뒤 쓸 수 있습니다')); return run(fn, ADMIN_KEY, ...a); }
 function inqAdminSend(sch, id, op, data) { return run('adminInq', ADMIN_KEY, sch, id, op, data).then(r => { S.inqs = S.inqs || {}; S.inqs[r.school] = r.inq || []; if (r.row) { const x = S.rows.find(y => y.id === r.row.id); if (x) { x.sc = r.row.sc || x.sc; x.thread = r.row.thread || x.thread; } } return true; }); }
