@@ -1,8 +1,8 @@
-/* ───────── 수업 활동 결과 안내 (11.499) ─────────
-   강사 포털 「내 수업」에서 학급을 고르면 「수업 활동 결과 안내 만들기」. 화면은 내 수업 안에서 바뀜(주소 그대로).
+/* ───────── 활동 결과표 (11.499) ─────────
+   강사 포털 「내 수업」에서 학급을 고르면 「활동 결과표 만들기」. 화면은 내 수업 안에서 바뀜(주소 그대로).
    1 학생 명단(직접 입력 · 엑셀 · 한글) → 2 학생별 작성(성취 정도 3단계 · 강점 · 성장이 필요한 점 키워드 → 의견 자동 작성 · 고치기) → 3 내려받기(컬러 · 흑백 PDF, 내려받은 뒤 삭제 안내)
    학생 정보는 서버(teacherResGet · teacherResPut)에 암호화해 저장하고, 화면에서는 RA_D(메모리)에만 둠. 내 수업을 떠나면 지움.
-   사업별 사용 여부는 기준정보 › 사업별 운영 규칙(설정 resMode: 사업 → off · try · req). 안내문 머리 · 로고(RA_BIZ)는 2단계에서 설정으로 옮김 */
+   사업별 사용 여부는 기준정보 › 사업별 운영 규칙(설정 resMode: 사업 → off · try · req). 결과표 머리 · 로고(RA_BIZ)는 2단계에서 설정으로 옮김 */
 const RA_MODE = {anchor:'off', vac:'req', rural:'off'};   /* 처음 값. 기준정보 › 사업별 운영 규칙에서 바꾸면 설정 resMode 가 우선 */
 const RA_MODES = [['off','끔','강사 화면에 보이지 않습니다'],['try','선택(시범)','강사가 원하면 만들 수 있습니다 · 수업 서류 감점 없음'],['req','필수','마지막 수업일까지 만들어 배부해야 합니다']];
 const RA_BIZ = {
@@ -28,10 +28,10 @@ function raWin(r){ const D=classDays(r); if(!D.length) return null; const last=D
   return {open,last,close,st,left,first:D[0],n:D.length}; }
 function raEntry(r){ const mode=raMode(r); if(mode==='off') return ''; const W=raWin(r); if(!W) return '';
   const need=mode==='req'?' · 필수':'';
-  if(W.st==='before') return `<div class="ra-ent"><span class="small muted">수업 활동 결과 안내 · ${md(W.open)}부터 작성할 수 있습니다${need}</span></div>`;
-  if(W.st==='closed') return `<div class="ra-ent"><span class="small muted">수업 활동 결과 안내 작성 기간(마지막 수업 ${md(W.last)} ${hm(r.te)}까지)이 지났습니다</span><button type="button" class="btn sm" data-act="raopen" data-id="${r.id}">열기</button></div>`;
+  if(W.st==='before') return `<div class="ra-ent"><span class="small muted">활동 결과표 · ${md(W.open)}부터 작성할 수 있습니다${need}</span></div>`;
+  if(W.st==='closed') return `<div class="ra-ent"><span class="small muted">활동 결과표 작성 기간(마지막 수업 ${md(W.last)} ${hm(r.te)}까지)이 지났습니다</span><button type="button" class="btn sm" data-act="raopen" data-id="${r.id}">열기</button></div>`;
   const dd=W.left<=0?`오늘 ${hm(r.te)}까지`:`${md(W.last)} ${hm(r.te)}까지 · D-${W.left}`;
-  return `<div class="ra-ent on"><span><b>수업 활동 결과 안내</b><span class="small ${W.left<=3?'ra-red':'muted'}"> · ${dd}${need}</span></span><button type="button" class="btn sm pri" data-act="raopen" data-id="${r.id}">만들기</button></div>`; }
+  return `<div class="ra-ent on"><span><b>활동 결과표</b><span class="small ${W.left<=3?'ra-red':'muted'}"> · ${dd}${need}</span></span><button type="button" class="btn sm pri" data-act="raopen" data-id="${r.id}">만들기</button></div>`; }
 
 /* ── 키워드 · 활동 기본값 ── */
 function raLessons(r){ return ((r.planPub&&r.planPub.d&&r.planPub.d.lessons)||[]).map(L=>String(L.topic||'').replace(/\s+/g,' ').trim()).filter(Boolean); }
@@ -94,7 +94,7 @@ const RA_SH = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" strok
 function raHead(r,W){ const need=raMode(r)==='req'?' · 필수':'', D=RA_D&&RA_D.d||{};
   const dd=W.st==='closed'?`작성 기간 끝남 · ${md(W.last)} ${hm(r.te)}`:W.st==='before'?`${md(W.open)}부터 작성`:W.left<=0?`오늘 ${hm(r.te)}까지`:`마지막 수업 ${md(W.last)}(${DOWS[dowOf(W.last)]}) ${hm(r.te)}까지 · D-${W.left}`;
   const pg=D.purge||addDay(W.last,183);
-  return `<div class="ra-top"><div class="ra-h"><button type="button" class="ra-bk" data-act="raback">‹ 내 수업</button><h1 id="ra-h1" tabindex="-1">수업 활동 결과 안내</h1>
+  return `<div class="ra-top"><div class="ra-h"><button type="button" class="ra-bk" data-act="raback">‹ 내 수업</button><h1 id="ra-h1" tabindex="-1">활동 결과표</h1>
     <p>${esc(shortSch(r.school))} · ${esc(clsName(r))}${rowGrade(r)?` (${esc(rowGrade(r))})`:''} · ${esc(raPn(r))} · ${raYmd(W.first)}~${+W.last.slice(5,7)}. ${+W.last.slice(8,10)}. · ${W.n}회</p></div>
     <span class="ra-dl${W.st!=='open'||W.left<=3?' warn':''}">${dd}${need}</span></div>
   <div class="ra-safe">${RA_SH}<span>입력한 학생 정보는 암호화해 저장하며, 이 학급 담당 강사만 볼 수 있습니다. 직접 삭제하지 않으면 ${raYmd(pg)}에 자동 삭제됩니다.</span></div>`; }
@@ -142,7 +142,7 @@ function raStep2(r,ro){ const U=S.ui, L=RA_D.stu, i=Math.min(U.raCur||0,L.length
     return all.map(x=>`<button type="button" class="ra-kw${cls}" aria-pressed="${sel.includes(x)}" data-act="rakw" data-k="${k}" data-v="${esc(x)}"${ro?' disabled':''}>${esc(x)}</button>`).join('')+(ro?'':U.raAdd===k?`<span class="ra-add"><label class="sr-only" for="ra-addi">새 키워드</label><input id="ra-addi" name="kw" maxlength="${RA_KMAX}" autocomplete="off" placeholder="${RA_KMAX}자 이내…" data-ra="addi"><button type="button" class="btn sm pri" data-act="raaddok" data-k="${k}">추가</button><button type="button" class="btn sm" data-act="raadd" data-k="">취소</button></span>`:`<button type="button" class="ra-kw add" data-act="raadd" data-k="${k}">+ 직접 추가</button>`); };
   const cnt=k=>`<span>2~3개 · <b>${(o[k]||[]).length}</b>개 고름</span>`, last=i===L.length-1;
   const A=raActs(), actEd=U.raActEd;
-  const acts=`<details class="ra-acts"${actEd?' open':''}><summary>안내문에 들어갈 활동 <span class="small muted">${A.length?`${A.length}개 · 계획안에서 가져옴`:'아직 없음'}</span></summary>
+  const acts=`<details class="ra-acts"${actEd?' open':''}><summary>결과표에 들어갈 활동 <span class="small muted">${A.length?`${A.length}개 · 계획안에서 가져옴`:'아직 없음'}</span></summary>
     <div class="ra-actl">${[0,1,2,3,4,5].map(j=>{ const a=A[j]||{n:'',t:''}; return `<div><label class="sr-only" for="ra-an${j}">활동 ${j+1} 차시</label><input id="ra-an${j}" name="an${j}" value="${esc(a.n)}" maxlength="10" placeholder="차시" autocomplete="off" data-ra="act"${ro?' readonly':''}><label class="sr-only" for="ra-at${j}">활동 ${j+1} 이름</label><input id="ra-at${j}" name="at${j}" value="${esc(a.t)}" maxlength="24" placeholder="활동 이름…" autocomplete="off" data-ra="act"${ro?' readonly':''}></div>`; }).join('')}</div>
     ${ro?'':`<div class="ra-act">${raBtn('활동 저장','raactsave','')}</div>`}</details>`;
   const ed=`<section class="ra-pn ra-ed" aria-labelledby="ra-edh"><h2 id="ra-edh"><span>${i+1}. ${esc(o.nm)}</span>${o.ok?'<span class="ra-ok">작성 완료</span>':''}</h2>
@@ -162,7 +162,7 @@ function raStep2(r,ro){ const U=S.ui, L=RA_D.stu, i=Math.min(U.raCur||0,L.length
 function raStep3(r){ const U=S.ui, L=RA_D.stu, ok=L.filter(x=>x.ok).length, D=RA_D.d||{}, dl=D.dl||{}, busy=U.raBusy;
   const card=(k,t,s)=>{ const b=busy==='rapdf'+k; return `<div class="ra-pdf-c"><div class="ra-thumb ${k==='b'?'bw':''}" aria-hidden="true"><div>${raSheet(r,L.find(x=>x.ok)||L[0],k==='b')}</div></div><div class="t"><b>${t}</b><span class="small muted">${s}</span>${dl[k]?`<span class="small ra-okt">${esc(dl[k].slice(5).replace('-','/'))} 내려받음</span>`:''}
     <button type="button" class="btn${k==='c'?' pri':''}" data-act="rapdf" data-v="${k}"${busy?' disabled':''}${b?' aria-busy="true"':''}>${b?`<span class="ra-spn" aria-hidden="true"></span>${esc(U.raProg||'만드는 중…')}`:`${k==='c'?'컬러판':'흑백판'} 내려받기`}</button></div></div>`; };
-  const warn=ok<L.length?`<p class="ra-warn" role="note">작성을 마치지 않은 학생 ${L.length-ok}명은 안내문에서 빠집니다. 「학생별 작성」에서 마저 작성할 수 있습니다.</p>`:'';
+  const warn=ok<L.length?`<p class="ra-warn" role="note">작성을 마치지 않은 학생 ${L.length-ok}명은 결과표에서 빠집니다. 「학생별 작성」에서 마저 작성할 수 있습니다.</p>`:'';
   return `<section class="ra-card" aria-labelledby="ra-s3">${raSteps(3,L.length)}<h2 id="ra-s3" class="sr-only">내려받기</h2>${warn}<div class="ra-pdf">${card('c','컬러판 PDF',`학생 ${ok}명 · ${ok}쪽 · 인쇄할 때 「배경 그래픽」을 켜 주시기 바랍니다`)}${card('b','흑백판 PDF (잉크 절약)',`학생 ${ok}명 · ${ok}쪽 · 흑백 프린터용`)}</div>
     <div class="ra-foot"><span class="small muted">내려받은 파일을 열어 내용과 인쇄 상태를 확인한 뒤 학생 정보를 삭제해 주시기 바랍니다.</span><div class="ra-act"><button type="button" class="btn ra-dz" data-act="radel"${busy?' disabled':''}>학생 정보 모두 삭제</button></div></div></section>`; }
 
@@ -172,9 +172,9 @@ function raDialog(r){ const g=S.ui.raDlg; if(!g) return S.ui.raBig?raBigView(r):
     <p class="ra-wn">삭제하면 되살릴 수 없습니다. 지우지 않으면 ${raYmd((RA_D.d||{}).purge)}에 자동 삭제됩니다.</p>
     <div class="row2"><button type="button" class="btn" data-act="radlgx" data-ra-first>나중에 삭제</button><button type="button" class="btn ra-dz" data-act="radel">학생 정보 지금 삭제</button></div></div></div>`; }
 function raBigView(r){ const o=RA_D.stu[Math.min(S.ui.raCur||0,RA_D.stu.length-1)];
-  return `<div class="ra-dlg ra-bigw" data-x="rabigx"><div role="dialog" aria-modal="true" aria-label="안내문 미리보기" data-ra="dlg" class="ra-big"><div class="ra-bigh"><b>${esc(o?o.nm:'')} 안내문 미리보기</b><button type="button" class="btn sm" data-act="rabigx" data-ra-first>닫기</button></div><div class="ra-bigs"><div class="ra-bigin">${raSheet(r,o,false)}</div></div></div></div>`; }
+  return `<div class="ra-dlg ra-bigw" data-x="rabigx"><div role="dialog" aria-modal="true" aria-label="결과표 미리보기" data-ra="dlg" class="ra-big"><div class="ra-bigh"><b>${esc(o?o.nm:'')} 결과표 미리보기</b><button type="button" class="btn sm" data-act="rabigx" data-ra-first>닫기</button></div><div class="ra-bigs"><div class="ra-bigin">${raSheet(r,o,false)}</div></div></div></div>`; }
 
-/* ── 안내문 한 장 (컬러 · 흑백) ── */
+/* ── 결과표 한 장 (컬러 · 흑백) ── */
 const RA_STAMP = '<svg class="r-stamp" viewBox="0 0 40 40" width="38" height="38" role="img" aria-label="참 잘했어요"><g transform="rotate(-12 20 20)"><circle cx="20" cy="20" r="18" fill="#fff" stroke="#c9383f" stroke-width="1.8"/><circle cx="20" cy="20" r="14.6" fill="none" stroke="#e9a3a6" stroke-width=".9"/><text x="20" y="18" text-anchor="middle" font-size="8.2" font-weight="800" fill="#c9383f" font-family="Malgun Gothic,Apple SD Gothic Neo,Noto Sans KR,sans-serif">참 잘</text><text x="20" y="27.5" text-anchor="middle" font-size="8.2" font-weight="800" fill="#c9383f" font-family="Malgun Gothic,Apple SD Gothic Neo,Noto Sans KR,sans-serif">했어요</text></g></svg>';
 const RA_STAR = c => `<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M12 2.5l2.7 6 6.5.6-4.9 4.3 1.5 6.4L12 16.5 6.2 19.8l1.5-6.4L2.8 9.1l6.5-.6z" fill="${c}"/></svg>`;
 const RA_FC = {'창의과학':'#2f63a8','문화예술':'#a83c71','체육':'#2b7a4b','교과교육':'#9a6608','기후환경':'#2b7a6b','학교적응정서':'#6a48a8','인문사회':'#8c1d22'};
@@ -186,7 +186,7 @@ function raSheet(r,o,bw){ o=o||{nm:'',lv:[],s:[],g:[],op:''}; const B=RA_BIZ[row
   const top=`<div class="r-top"><div class="r-tl">${lg('hs','호서대학교','sq')}<div class="r-biz">${B.name.map(esc).join('<br>')}${B.tr?`<br><b>${esc(sea)}</b>`:''}</div></div>${B.tr?lg(B.tr,'충남 1권역 앵커늘봄학교','anl'):`<div class="r-biz"><b class="r-sz">${esc(sea)}</b></div>`}</div>`;
   const ft=`<div class="r-ft"><span>이 안내는 수업 시간에 관찰한 학생의 모습을 바탕으로 작성했으며,<br>학생의 성장을 돕기 위한 참고 자료로만 활용해 주시기 바랍니다.</span>${B.bl.length>1?`<div class="r-lgs">${B.bl.map(([k,a],j)=>(j?'<i></i>':'')+lg(k,a,'')).join('')}</div>`:lg(B.bl[0][0],B.bl[0][1],'kf')}</div>`;
   return `<div class="rap${bw?' bw':''}"><svg class="r-deco r-d1" width="70mm" height="45mm" viewBox="0 0 70 45" aria-hidden="true"><circle cx="52" cy="10" r="20" fill="#fff0d6"/><circle cx="30" cy="4" r="9" fill="#fde3e3"/></svg><svg class="r-deco r-d2" width="40mm" height="26mm" viewBox="0 0 40 26" aria-hidden="true"><circle cx="12" cy="22" r="12" fill="#e9f6ee"/><circle cx="30" cy="24" r="5" fill="#e7f0fb"/></svg>
-    ${top}<div class="r-title"><h1><span class="r-hl"></span>수업 활동 결과 안내</h1></div>
+    ${top}<div class="r-title"><h1><span class="r-hl"></span>활동 결과표</h1></div>
     <div class="r-card r-info"><div><small>학교</small><b>${esc(r.school)}</b></div><div><small>학급</small><b>${esc(clsName(r))}${rowGrade(r)?' · '+esc(rowGrade(r)):''}</b></div><div><small>지도 강사</small><b>${esc(tName)}</b></div>
       <div><small>프로그램</small><b>${esc(p.name||'')} ${p.field?`<span class="r-fd" style="color:${RA_FC[p.field]||'#6a5d5b'}">${esc(p.field)}</span>`:''}</b></div><div><small>교육 기간</small><b>${raYmd(W.first)}~${+String(W.last).slice(5,7)}. ${+String(W.last).slice(8,10)}.</b></div><div><small>수업 시간</small><b>${hrs?`총 ${hrs}차시`:`${W.n||''}회`}</b></div></div>
     <div class="r-name"><span class="r-hole"></span><span class="r-lab">이름</span><b>${esc(o.nm)}</b><span class="r-cls">${esc(clsName(r))}</span></div>
@@ -269,14 +269,14 @@ function raAct(a,el){ if(!/^ra/.test(a)) return; const U=S.ui, r=raRow();
       raSaveStu(i,()=>{ U.raBusy=''; U.raMiss=null; if(last){ U.raStep=3; } else U.raCur=i+1; render(); toast(`${o.nm} 학생 내용을 저장했습니다`); const h=document.getElementById(last?'ra-s3':'ra-edh'); if(h){ h.tabIndex=-1; h.focus({preventScroll:true}); } })
         .catch(e=>{ U.raBusy=''; render(); toast(e.message); }); return false; }
     case 'raactsave': { const A=[0,1,2,3,4,5].map(j=>({n:String((document.getElementById('ra-an'+j)||{}).value||'').trim().slice(0,10),t:String((document.getElementById('ra-at'+j)||{}).value||'').replace(/\s+/g,' ').trim().slice(0,24)})).filter(x=>x.t);
-      raCurSync(); RA_D.acts=A; U.raActEd=true; U.raBusy='raactsave'; render(); const K=raKw(); raPut('kw',{s:K.s,g:K.g,acts:A}).then(()=>{ U.raBusy=''; render(); toast('안내문에 들어갈 활동을 저장했습니다'); }).catch(e=>{ U.raBusy=''; render(); toast(e.message); }); return false; }
+      raCurSync(); RA_D.acts=A; U.raActEd=true; U.raBusy='raactsave'; render(); const K=raKw(); raPut('kw',{s:K.s,g:K.g,acts:A}).then(()=>{ U.raBusy=''; render(); toast('결과표에 들어갈 활동을 저장했습니다'); }).catch(e=>{ U.raBusy=''; render(); toast(e.message); }); return false; }
     case 'rabig': raCurSync(); U.raBig=true; render(); raFocusDlg(); return false;
     case 'rabigx': U.raBig=false; raUnDlg(); render(); { const b=document.querySelector('[data-act="rabig"]'); if(b) b.focus(); } return false;
     case 'radlgx': U.raDlg=null; raUnDlg(); render(); { const b=document.querySelector('[data-act="rapdf"]'); if(b) b.focus(); } return false;
     case 'rapdf': { const k=el.dataset.v==='b'?'b':'c', n=RA_D.stu.filter(x=>x.ok).length; if(!n){ toast('작성을 마친 학생이 없습니다'); return false; }
       if(n<RA_D.stu.length&&!confirm(`작성을 마치지 않은 학생 ${RA_D.stu.length-n}명은 빠집니다. 작성을 마친 ${n}명만 내려받을까요?`)) return false;
       U.raBusy='rapdf'+k; U.raProg='PDF 도구를 불러오는 중…'; render();
-      const fn=`${shortSch(r.school)}_${clsName(r)}_수업활동결과안내_${k==='b'?'흑백':'컬러'}.pdf`.replace(/[\\/:*?"<>|]/g,'_');
+      const fn=`${shortSch(r.school)}_${clsName(r)}_활동결과표_${k==='b'?'흑백':'컬러'}.pdf`.replace(/[\\/:*?"<>|]/g,'_');
       raPdf(r,k==='b',(a,b)=>{ U.raProg=`만드는 중 ${a}/${b}…`; const x=document.querySelector(`[data-act="rapdf"][data-v="${k}"]`); if(x) x.innerHTML=`<span class="ra-spn" aria-hidden="true"></span>${U.raProg}`; })
         .then(blob=>{ raSave(blob,fn); U.raBusy=''; U.raProg=''; U.raDlg={k,fn,n}; RA_D.d.dl={...(RA_D.d.dl||{}),[k]:raNowS()}; render(); raFocusDlg(); raPut('dl',k).catch(()=>{}); })
         .catch(e=>{ U.raBusy=''; U.raProg=''; render(); toast(e.message||'PDF를 만들지 못했습니다'); }); return false; }
@@ -314,14 +314,14 @@ document.addEventListener('keydown',e=>{ const t=e.target; if(!t.closest) return
 /* ── 기준정보 › 사업별 운영 규칙: 사업마다 끔 · 선택(시범) · 필수 (바꿀 때마다 한 번 더 확인 · 저장 중 표시) ── */
 function raModePanel(){ if(S.adminOrg) return ''; const L=bizListC(), busy=S.ui.raModeBusy||'';
   return `<div class="panel ra-mp"><h2>사업별 운영 규칙</h2>
-    <section class="ra-mps" aria-labelledby="ra-mph"><h3 id="ra-mph">수업 활동 결과 안내 <span class="small muted">강사가 마지막 수업일에 학생에게 나눠 주는 안내문</span></h3>
+    <section class="ra-mps" aria-labelledby="ra-mph"><h3 id="ra-mph">활동 결과표 <span class="small muted">강사가 마지막 수업일에 학생에게 나눠 주는 결과표</span></h3>
     <div class="ra-mpl">${L.map(b=>{ const m=raModeOf(b.k), sv=busy===b.k;
       return `<div class="ra-mpr"><span class="ra-mpn" id="ra-mp-${esc(b.k)}">${esc(b.name||b.k)}</span><div class="ra-seg" role="radiogroup" aria-labelledby="ra-mp-${esc(b.k)}">${RA_MODES.map(([v,t])=>`<button type="button" role="radio" aria-checked="${m===v}" tabindex="${m===v?0:-1}" class="ra-segb ${v}" data-act="ramode" data-k="${esc(b.k)}" data-v="${v}"${busy?' disabled':''}>${t}</button>`).join('')}</div>
         <span class="ra-mpd small${sv?'':' muted'}" aria-live="polite">${sv?'<span class="ra-spn" aria-hidden="true"></span>저장하는 중…':esc((RA_MODES.find(x=>x[0]===m)||RA_MODES[0])[2])}</span></div>`; }).join('')}</div>
     <p class="small muted ra-mpf">「끔」이면 강사 화면에 보이지 않고 저장도 받지 않습니다. 이미 저장된 학생 정보는 그대로 두며 정해진 날 자동 삭제됩니다.</p></section></div>`; }
 function raModeSet(k,v){ const cur=raModeOf(k); if(cur===v) return; const nm=(bizListC().find(b=>b.k===k)||{}).name||k, lab=x=>(RA_MODES.find(y=>y[0]===x)||[])[1];
   const warn=v==='req'?'\n필수로 바꾸면 마지막 수업일까지 만들지 않은 학급은 수업 서류 미제출로 표시됩니다.':v==='off'?'\n끄면 강사 화면에서 바로 사라지고, 쓰던 강사도 더 저장할 수 없습니다.':'';
-  if(!confirm(`${nm} 사업의 수업 활동 결과 안내를 「${lab(cur)}」에서 「${lab(v)}」(으)로 바꿀까요?${warn}`)) return;
+  if(!confirm(`${nm} 사업의 활동 결과표를 「${lab(cur)}」에서 「${lab(v)}」(으)로 바꿀까요?${warn}`)) return;
   S.resMode={...(S.resMode||{}),[k]:v}; S.ui.raModeBusy=k; render();
-  const done=()=>{ S.ui.raModeBusy=''; render(); toast(`${nm} · 수업 활동 결과 안내를 「${lab(v)}」(으)로 저장했습니다`); const b=document.querySelector(`.ra-segb[data-k="${k}"][data-v="${v}"]`); if(b) b.focus(); };
+  const done=()=>{ S.ui.raModeBusy=''; render(); toast(`${nm} · 활동 결과표를 「${lab(v)}」(으)로 저장했습니다`); const b=document.querySelector(`.ra-segb[data-k="${k}"][data-v="${v}"]`); if(b) b.focus(); };
   if(typeof saveNow==='function') saveNow().then(done,e=>{ S.ui.raModeBusy=''; render(); toast('저장하지 못했습니다 · '+(e&&e.message||e)); }); else { save(); setTimeout(done,600); } }
