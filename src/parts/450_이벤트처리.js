@@ -542,7 +542,7 @@ document.addEventListener('click',async e=>{
     case 'cmpclear': S.ui.cmpSel={}; break;
     case 'cmpapps': { S.ui.cmpSel={}; r.apps.forEach(a=>S.ui.cmpSel[a.tid]=true); if(r.inst) S.ui.cmpSel[r.inst]=true; break; }
     case 'isortk': { const k=el.dataset.v; if((S.ui.isort||'name')===k) S.ui.idir=S.ui.idir==='desc'?'asc':'desc'; else { S.ui.isort=k; S.ui.idir='asc'; } break; }
-    case 'tinfo-save': { const x=tInfoRead(); if(x.err){ render(); const f=document.querySelector('.tg [aria-invalid="true"]'); if(f) f.focus(); return; }
+    case 'tinfo-save': { const x=tInfoRead(); if(x.err){ render(); const f=document.querySelector('.tgf [aria-invalid="true"]'); if(f) f.focus(); return; }
       S.ui.tInfoBusy=true; render();
       setTimeout(()=>{ if(x.nd.manual){ x.t.manualAt=now(); x.t.manualRev=(S.ops||{}).manualRev||''; } if(x.nd.kind) x.t.kind=x.info.kind; if(x.nd.years) x.t.years=x.info.years; if(x.nd.car) x.t.car=x.info.car;
         if(x.nd.email) x.t.email=x.info.email; if(x.nd.fields){ x.t.fields=x.info.fields.slice(); x.t.progs=[...new Set(x.info.fields.flatMap(f=>progsOfField(f).map(p=>p.key)))]; x.t.fieldsSelf=true; x.t.fieldsReviewed=false; }

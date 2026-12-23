@@ -305,7 +305,7 @@ function teacherInfoForm(t,nd){
   const info=['kind','years','fields','email','car'].filter(k=>nd[k]), left=info.filter(k=>k==='kind'?!T_KINDS.includes(g.kind):k==='years'?!/^\d{1,2}$/.test(String(g.years)):k==='fields'?!(g.fields||[]).length:k==='email'?!(emailOk(g.email)&&g.agree):!(g.car==='yes'||g.car==='no')).length;
   const err=k=>E.k===k?`<p class="tg-err" id="tge-${k}" role="alert">${esc(E.m)}</p>`:'', db=k=>E.k===k?` aria-describedby="tge-${k}" aria-invalid="true"`:'';
   const steps=[nd.manual?['매뉴얼 확인',!!g.manual]:null,info.length?[`강사 정보${left?` · ${left}개 남음`:''}`,!left]:null,['시작',false]].filter(Boolean), cur=steps.findIndex(x=>!x[1]);
-  return `<section class="tg" aria-labelledby="tg-h">
+  return `<section class="tgf" aria-labelledby="tg-h">
    <ol class="tg-st" aria-label="처음 한 번 확인 진행">${steps.map(([l,d],i)=>`<li class="${d?'dn':i===cur?'on':''}"${i===cur?' aria-current="step"':''}>${d?'<span class="sr-only">완료, </span>':''}${esc(l)}</li>`).join('')}</ol>
    <div><h1 id="tg-h">${esc(t.name)} 강사님, 시작 전에 한 번만 확인해 주세요</h1><p class="tg-sub">선발 강사 명단에서 확인되었습니다. 아래 내용을 마치면 강사 포털 홈으로 이동하고, 다음부터는 이 화면이 나오지 않습니다.</p></div>
    ${nd.manual?`<div class="tg-sec${E.k==='manual'?' bad':''}"><h2>강사 사용 매뉴얼 <i>필수</i></h2>
