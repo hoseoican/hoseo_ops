@@ -8,7 +8,7 @@ const rsOrgS = rs => { const L=[...new Set((rs||[]).map(rOrgS))]; return L.lengt
 /* 같은 사람이 같은 내용을 잇달아 남긴 줄은 한 줄로(원래 기록은 그대로): 「같은 내용 n번 · 마지막 …」 */
 const threadGroup = L => L.reduce((o,m)=>{ const p=o[o.length-1]; if(p&&p.who===m.who&&p.text===m.text){ p.n++; p.last=m.at; } else o.push({...m,n:1,last:m.at}); return o; },[]);
 const thread = r => r.thread.length?`<div class="thread">${threadGroup(r.thread).map(m=>`<div class="msg"><b>${esc(m.who)}</b>${esc(m.text)} <span class="muted small">${m.n>1?`${esc(m.at)} · 같은 내용 ${m.n}번 · 마지막 ${esc(m.last)}`:esc(m.at)}</span></div>`).join('')}</div>`:'';
-const ROUTES = {admin:[['setup','<span class="tno">1</span>기준정보'],['dev','<span class="tno">2</span>프로그램 개발'],['board','<span class="tno">3</span>운영현황'],['joinadm','<span class="tno">4</span>접속 승인'],['iv','<span class="tno">5</span>강사 면접'],['match','<span class="tno">6</span>검토 · 매칭'],['docs','<span class="tno">7</span>강사서류'],['bp','<span class="tno">7</span>우수사례 공모'],['kit','<span class="tno">8</span>교구재'],['inq','<span class="tno">9</span>문의 · 요청'],['cons','<span class="tno">10</span>운영 점검'],['export','<span class="tno">11</span>현황 내려받기'],['stats','<span class="tno">12</span>운영 통계']],school:[['school','학교 확인']],univ:[['univ','희망 강사 선택']],teacher:[['thome','홈'],['teacher','수업 신청'],['tmine','내 수업'],['tinfo','내 정보 · 서류'],['tbp','우수사례 공모'],['tiv','면접'],['tnotice','공지사항']],join:[['join','접속 신청']],stats:[['stats','운영 통계']]};
+const ROUTES = {admin:[['setup','<span class="tno">1</span>기준정보'],['dev','<span class="tno">2</span>프로그램 개발'],['board','<span class="tno">3</span>운영현황'],['joinadm','<span class="tno">4</span>접속 승인'],['iv','<span class="tno">5</span>강사 면접'],['match','<span class="tno">6</span>검토 · 매칭'],['docs','<span class="tno">7</span>강사서류'],['bp','<span class="tno">7</span>공모전 관리'],['kit','<span class="tno">8</span>교구재'],['inq','<span class="tno">9</span>문의 · 요청'],['cons','<span class="tno">10</span>운영 점검'],['export','<span class="tno">11</span>현황 내려받기'],['stats','<span class="tno">12</span>운영 통계']],school:[['school','학교 확인']],univ:[['univ','희망 강사 선택']],teacher:[['thome','홈'],['teacher','수업 신청'],['tmine','내 수업'],['tinfo','내 정보 · 서류'],['tbp','우수사례 공모'],['tiv','면접'],['tnotice','공지사항']],join:[['join','접속 신청']],stats:[['stats','운영 통계']]};
 /* 보조강사 신청 페이지(?r=asst): 주강사 신청 페이지와 완전히 분리. 강사 DB에 없는 사람도 가입해 보조강사 신청 */
 const tRoleA = () => ((document.body&&document.body.dataset.trole)||new URLSearchParams(location.search).get('r')||'')==='asst';
 /* 타대학 관리자에게 보일 탭: 기본값 + 대학별 따로(S.orgTabs = {def:{탭:bool}, orgs:{대학:{탭:bool}}}). 서버도 같은 기준으로 자료를 보내지 않음 */
@@ -127,7 +127,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.508';
+const LIB_VER = '11.509';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();

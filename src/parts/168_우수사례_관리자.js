@@ -1,5 +1,5 @@
 /* ───────── 우수사례 공모 · 운영 화면 (11.502) ─────────
-   관리 메뉴 「강사 관리 › 우수사례 공모」(호서대 계정만). 위: 공모 일정 · 공모 설정 / 진행 단계 5개 / 접수 목록 + 오른쪽 서랍(포스터 · 요건 · 처리).
+   관리 메뉴 「강사 관리 › 공모전 관리」(호서대 계정만, 11.509 이름 변경 · 지금은 우수사례 공모 하나). 위: 공모 일정 · 공모 설정 / 진행 단계 5개 / 접수 목록 + 오른쪽 서랍(포스터 · 요건 · 처리).
    1단계(이번): 접수 · 요건 확인 · 보완 요청 · 공모 설정. 서면 심사 · 집계 · 선정 · 결과 안내 · 가산 기록은 다음 단계에서 이 화면에 이어 붙임.
    서버: adminBpLoad · adminBpImg · adminBpAct · adminBpCfg. 자료는 BP_A(메모리), 사진은 BP_IMG(사례별)에 둠 */
 let BP_A = null;
@@ -60,9 +60,9 @@ function bpDrawer(o){ if(!o) return ''; const U=S.ui, im=BP_IMG.get(o.id), d=o.d
    <div class="ba-pv"><div class="bp-pvw" aria-hidden="true">${im?bpPoster(bpAD(o),im,false):''}</div>${im?'':'<div class="bp-pvl"><span class="spin" aria-hidden="true"></span> 사진 불러오는 중…</div>'}</div>
    <ul class="ba-ck" aria-label="접수 요건">${ck.map(([t,y])=>`<li><b class="${y?'y':'n'}">${y?'충족':'부족'}</b>${t}</li>`).join('')}</ul>${act}</aside>`; }
 function viewBp(){ const U=S.ui;
-  if(S.adminOrg) return '<div class="stack"><div class="notice">우수사례 공모는 호서대 운영 담당자가 관리합니다.</div></div>';
+  if(S.adminOrg) return '<div class="stack"><div class="notice">공모전은 호서대 운영 담당자가 관리합니다.</div></div>';
   if(!BP_A){ if(!U.bpALoading&&!U.bpAErr) setTimeout(bpALoad,0);
-    return `<div class="stack ba"><div class="ba-top"><div><h1>우수사례 공모</h1></div></div>${U.bpAErr?`<div class="notice bad">${esc(U.bpAErr)} <button class="btn sm" data-act="bpareload">다시 불러오기</button></div>`:'<div class="notice"><span class="spin" aria-hidden="true"></span> 불러오는 중…</div>'}</div>`; }
+    return `<div class="stack ba"><div class="ba-top"><div><h1>공모전 관리</h1></div></div>${U.bpAErr?`<div class="notice bad">${esc(U.bpAErr)} <button class="btn sm" data-act="bpareload">다시 불러오기</button></div>`:'<div class="notice"><span class="spin" aria-hidden="true"></span> 불러오는 중…</div>'}</div>`; }
   const c=BP_A.cfg, L=BP_A.list||[], LR=L.filter(o=>!o.test), nT=L.length-LR.length, n=k=>LR.filter(o=>o.st===k).length, sub=LR.filter(o=>o.st!=='draft').length, st=U.bpSt||'all', fd=U.bpFd||'', R=bpAShown(), sel=L.find(o=>o.id===U.bpSel)||null;
   if(sel) bpAImg(sel.id);
   const winT={off:'접수 꺼짐',before:'접수 전',open:'접수 중',fix:'보완 접수 중',closed:'접수 마감'}[BP_A.win]||'';
@@ -77,7 +77,7 @@ function viewBp(){ const U=S.ui;
      <td><span class="ba-st ${o.st==='draft'?'drf':o.st}">${BP_ST[o.st]?BP_ST[o.st][0]:esc(o.st)}</span></td><td class="no">${o.st==='draft'?'<span class="muted">임시 저장</span>':bpAt(o.subAt)}</td></tr>`; }).join('');
   const big=U.bpBig&&BP_IMG.get(U.bpBig)?L.find(o=>o.id===U.bpBig):null;
   return `<div class="stack ba">
-  <div class="ba-top"><div><h1>우수사례 공모</h1><p>${esc(c.title)} · <b>${winT}</b> · 접수 ${bpDt(c.open)}${bpYoil(c.open)} ~ ${bpDue(c)} · 서면 심사 ${bpDt(c.jFrom)} ~ ${bpDt(c.jTo)} · 결과 안내 ${bpDt(c.notice)}${bpYoil(c.notice)}</p></div>
+  <div class="ba-top"><div><h1>공모전 관리</h1><p><b class="bp-cur">${esc(c.title)}</b> · <b>${winT}</b> · 접수 ${bpDt(c.open)}${bpYoil(c.open)} ~ ${bpDue(c)} · 서면 심사 ${bpDt(c.jFrom)} ~ ${bpDt(c.jTo)} · 결과 안내 ${bpDt(c.notice)}${bpYoil(c.notice)}</p></div>
    <div class="bf-row"><button type="button" class="btn" data-act="bpntc" aria-expanded="${!!U.bpNtc}">공지 문구</button><button type="button" class="btn" data-act="bpcfg" aria-expanded="${!!U.bpCfg}">공모 설정</button><button type="button" class="btn" data-act="bpareload" ${U.bpALoading?'disabled':''}>${U.bpALoading?'<span class="spin" aria-hidden="true"></span> 불러오는 중…':'새로 고침'}</button></div></div>
   ${bpCfgPanel()}${bpNoticeBox()}
   <ol class="ba-stg" aria-label="진행 단계">${stg.map(([i,t,nn,ss,k])=>{ const in_=`<span class="t"><i>${i}</i>${t}</span><span class="n">${nn}</span><span class="s">${ss}</span>`; return k?`<li class="${k===tab?'on':''}"><button type="button" class="bp-stgb" data-act="bpstg" data-v="${k}"${k===tab?' aria-current="step"':''}>${in_}</button></li>`:`<li class="off">${in_}</li>`; }).join('')}</ol>

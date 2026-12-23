@@ -4983,7 +4983,7 @@ const rsOrgS = rs => { const L=[...new Set((rs||[]).map(rOrgS))]; return L.lengt
 /* 같은 사람이 같은 내용을 잇달아 남긴 줄은 한 줄로(원래 기록은 그대로): 「같은 내용 n번 · 마지막 …」 */
 const threadGroup = L => L.reduce((o,m)=>{ const p=o[o.length-1]; if(p&&p.who===m.who&&p.text===m.text){ p.n++; p.last=m.at; } else o.push({...m,n:1,last:m.at}); return o; },[]);
 const thread = r => r.thread.length?`<div class="thread">${threadGroup(r.thread).map(m=>`<div class="msg"><b>${esc(m.who)}</b>${esc(m.text)} <span class="muted small">${m.n>1?`${esc(m.at)} · 같은 내용 ${m.n}번 · 마지막 ${esc(m.last)}`:esc(m.at)}</span></div>`).join('')}</div>`:'';
-const ROUTES = {admin:[['setup','<span class="tno">1</span>기준정보'],['dev','<span class="tno">2</span>프로그램 개발'],['board','<span class="tno">3</span>운영현황'],['joinadm','<span class="tno">4</span>접속 승인'],['iv','<span class="tno">5</span>강사 면접'],['match','<span class="tno">6</span>검토 · 매칭'],['docs','<span class="tno">7</span>강사서류'],['bp','<span class="tno">7</span>우수사례 공모'],['kit','<span class="tno">8</span>교구재'],['inq','<span class="tno">9</span>문의 · 요청'],['cons','<span class="tno">10</span>운영 점검'],['export','<span class="tno">11</span>현황 내려받기'],['stats','<span class="tno">12</span>운영 통계']],school:[['school','학교 확인']],univ:[['univ','희망 강사 선택']],teacher:[['thome','홈'],['teacher','수업 신청'],['tmine','내 수업'],['tinfo','내 정보 · 서류'],['tbp','우수사례 공모'],['tiv','면접'],['tnotice','공지사항']],join:[['join','접속 신청']],stats:[['stats','운영 통계']]};
+const ROUTES = {admin:[['setup','<span class="tno">1</span>기준정보'],['dev','<span class="tno">2</span>프로그램 개발'],['board','<span class="tno">3</span>운영현황'],['joinadm','<span class="tno">4</span>접속 승인'],['iv','<span class="tno">5</span>강사 면접'],['match','<span class="tno">6</span>검토 · 매칭'],['docs','<span class="tno">7</span>강사서류'],['bp','<span class="tno">7</span>공모전 관리'],['kit','<span class="tno">8</span>교구재'],['inq','<span class="tno">9</span>문의 · 요청'],['cons','<span class="tno">10</span>운영 점검'],['export','<span class="tno">11</span>현황 내려받기'],['stats','<span class="tno">12</span>운영 통계']],school:[['school','학교 확인']],univ:[['univ','희망 강사 선택']],teacher:[['thome','홈'],['teacher','수업 신청'],['tmine','내 수업'],['tinfo','내 정보 · 서류'],['tbp','우수사례 공모'],['tiv','면접'],['tnotice','공지사항']],join:[['join','접속 신청']],stats:[['stats','운영 통계']]};
 /* 보조강사 신청 페이지(?r=asst): 주강사 신청 페이지와 완전히 분리. 강사 DB에 없는 사람도 가입해 보조강사 신청 */
 const tRoleA = () => ((document.body&&document.body.dataset.trole)||new URLSearchParams(location.search).get('r')||'')==='asst';
 /* 타대학 관리자에게 보일 탭: 기본값 + 대학별 따로(S.orgTabs = {def:{탭:bool}, orgs:{대학:{탭:bool}}}). 서버도 같은 기준으로 자료를 보내지 않음 */
@@ -5101,7 +5101,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.508';
+const LIB_VER = '11.509';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -8314,7 +8314,7 @@ function bpTAct(a,el){ if(!BP_T&&a!=='bpreload') return null; const U=S.ui;
   }
   return null; }
 /* ───────── 우수사례 공모 · 운영 화면 (11.502) ─────────
-   관리 메뉴 「강사 관리 › 우수사례 공모」(호서대 계정만). 위: 공모 일정 · 공모 설정 / 진행 단계 5개 / 접수 목록 + 오른쪽 서랍(포스터 · 요건 · 처리).
+   관리 메뉴 「강사 관리 › 공모전 관리」(호서대 계정만, 11.509 이름 변경 · 지금은 우수사례 공모 하나). 위: 공모 일정 · 공모 설정 / 진행 단계 5개 / 접수 목록 + 오른쪽 서랍(포스터 · 요건 · 처리).
    1단계(이번): 접수 · 요건 확인 · 보완 요청 · 공모 설정. 서면 심사 · 집계 · 선정 · 결과 안내 · 가산 기록은 다음 단계에서 이 화면에 이어 붙임.
    서버: adminBpLoad · adminBpImg · adminBpAct · adminBpCfg. 자료는 BP_A(메모리), 사진은 BP_IMG(사례별)에 둠 */
 let BP_A = null;
@@ -8375,9 +8375,9 @@ function bpDrawer(o){ if(!o) return ''; const U=S.ui, im=BP_IMG.get(o.id), d=o.d
    <div class="ba-pv"><div class="bp-pvw" aria-hidden="true">${im?bpPoster(bpAD(o),im,false):''}</div>${im?'':'<div class="bp-pvl"><span class="spin" aria-hidden="true"></span> 사진 불러오는 중…</div>'}</div>
    <ul class="ba-ck" aria-label="접수 요건">${ck.map(([t,y])=>`<li><b class="${y?'y':'n'}">${y?'충족':'부족'}</b>${t}</li>`).join('')}</ul>${act}</aside>`; }
 function viewBp(){ const U=S.ui;
-  if(S.adminOrg) return '<div class="stack"><div class="notice">우수사례 공모는 호서대 운영 담당자가 관리합니다.</div></div>';
+  if(S.adminOrg) return '<div class="stack"><div class="notice">공모전은 호서대 운영 담당자가 관리합니다.</div></div>';
   if(!BP_A){ if(!U.bpALoading&&!U.bpAErr) setTimeout(bpALoad,0);
-    return `<div class="stack ba"><div class="ba-top"><div><h1>우수사례 공모</h1></div></div>${U.bpAErr?`<div class="notice bad">${esc(U.bpAErr)} <button class="btn sm" data-act="bpareload">다시 불러오기</button></div>`:'<div class="notice"><span class="spin" aria-hidden="true"></span> 불러오는 중…</div>'}</div>`; }
+    return `<div class="stack ba"><div class="ba-top"><div><h1>공모전 관리</h1></div></div>${U.bpAErr?`<div class="notice bad">${esc(U.bpAErr)} <button class="btn sm" data-act="bpareload">다시 불러오기</button></div>`:'<div class="notice"><span class="spin" aria-hidden="true"></span> 불러오는 중…</div>'}</div>`; }
   const c=BP_A.cfg, L=BP_A.list||[], LR=L.filter(o=>!o.test), nT=L.length-LR.length, n=k=>LR.filter(o=>o.st===k).length, sub=LR.filter(o=>o.st!=='draft').length, st=U.bpSt||'all', fd=U.bpFd||'', R=bpAShown(), sel=L.find(o=>o.id===U.bpSel)||null;
   if(sel) bpAImg(sel.id);
   const winT={off:'접수 꺼짐',before:'접수 전',open:'접수 중',fix:'보완 접수 중',closed:'접수 마감'}[BP_A.win]||'';
@@ -8392,7 +8392,7 @@ function viewBp(){ const U=S.ui;
      <td><span class="ba-st ${o.st==='draft'?'drf':o.st}">${BP_ST[o.st]?BP_ST[o.st][0]:esc(o.st)}</span></td><td class="no">${o.st==='draft'?'<span class="muted">임시 저장</span>':bpAt(o.subAt)}</td></tr>`; }).join('');
   const big=U.bpBig&&BP_IMG.get(U.bpBig)?L.find(o=>o.id===U.bpBig):null;
   return `<div class="stack ba">
-  <div class="ba-top"><div><h1>우수사례 공모</h1><p>${esc(c.title)} · <b>${winT}</b> · 접수 ${bpDt(c.open)}${bpYoil(c.open)} ~ ${bpDue(c)} · 서면 심사 ${bpDt(c.jFrom)} ~ ${bpDt(c.jTo)} · 결과 안내 ${bpDt(c.notice)}${bpYoil(c.notice)}</p></div>
+  <div class="ba-top"><div><h1>공모전 관리</h1><p><b class="bp-cur">${esc(c.title)}</b> · <b>${winT}</b> · 접수 ${bpDt(c.open)}${bpYoil(c.open)} ~ ${bpDue(c)} · 서면 심사 ${bpDt(c.jFrom)} ~ ${bpDt(c.jTo)} · 결과 안내 ${bpDt(c.notice)}${bpYoil(c.notice)}</p></div>
    <div class="bf-row"><button type="button" class="btn" data-act="bpntc" aria-expanded="${!!U.bpNtc}">공지 문구</button><button type="button" class="btn" data-act="bpcfg" aria-expanded="${!!U.bpCfg}">공모 설정</button><button type="button" class="btn" data-act="bpareload" ${U.bpALoading?'disabled':''}>${U.bpALoading?'<span class="spin" aria-hidden="true"></span> 불러오는 중…':'새로 고침'}</button></div></div>
   ${bpCfgPanel()}${bpNoticeBox()}
   <ol class="ba-stg" aria-label="진행 단계">${stg.map(([i,t,nn,ss,k])=>{ const in_=`<span class="t"><i>${i}</i>${t}</span><span class="n">${nn}</span><span class="s">${ss}</span>`; return k?`<li class="${k===tab?'on':''}"><button type="button" class="bp-stgb" data-act="bpstg" data-v="${k}"${k===tab?' aria-current="step"':''}>${in_}</button></li>`:`<li class="off">${in_}</li>`; }).join('')}</ol>
@@ -18637,7 +18637,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.508';
+const APP_VER = '11.509';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
