@@ -3560,6 +3560,29 @@ body.bjmode main#app{max-width:none;padding:0}
 .bp-jll{font-size:13px;font-weight:700;color:var(--mu)}.bp-jlv{font-size:13.5px;overflow-wrap:anywhere;min-width:0}.bp-code{font-size:22px;font-weight:800;letter-spacing:.18em;font-variant-numeric:tabular-nums}
 .bp-sp{flex:1}
 @media (max-width:520px){.bp-jlr{grid-template-columns:1fr auto}.bp-jll{grid-column:1/-1}}
+
+/* ===== 우수사례 집계 · 선정 (11.504): 화면 .sl-* · 인쇄 .bpx* ===== */
+.sl-jd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px 18px}
+.sl-jd>div{border:1px solid var(--ln);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px;min-width:0}.sl-jd b{font-variant-numeric:tabular-nums}
+.sl-ok{color:#1b5e37;font-weight:700;font-size:12.5px}.sl-wait{color:#8a4a06;font-weight:700;font-size:12.5px}
+.sl-g{display:inline-flex;font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}.sl-g.p{background:#8c1d22;color:#fff}.sl-g.u{background:#f8eeee;color:#7a1a1f}.sl-g.x{background:#f1eceb;color:#5a4f4f}.sl-g.n{color:#5f5555;background:#f6f3f2}
+.sl-t td.c,.sl-t th.c{text-align:right}.sl-t td.av{font-weight:800}.sl-t td.tt{max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sl-t tr.cut td{border-bottom:2px dashed #8c1d22}.sl-t .tie{display:block;font-size:11px;font-weight:600;color:#8a4a06}
+.sl-rp{list-style:none;margin:0;padding:10px 18px 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sl-rp li{border:1px solid var(--ln);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;font-size:13.5px;min-width:0}.sl-rp li.on{border:2px solid #8c1d22;background:#fdf7f7}
+.sl-rp .m{font-size:12.5px;color:var(--mu)}.sl-rp .r{font-size:12.5px;font-weight:700}.sl-rp li.on .r{color:#8c1d22}.sl-rp .ba-fd{align-self:flex-start}
+.sl-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 18px;border-top:1px solid var(--ln);background:#fbf9f8;font-size:13.5px}
+.sl-rule{margin:0;padding:12px 18px 14px;font-size:12.5px;color:var(--mu);line-height:1.7}
+@media (max-width:1024px){.sl-jd,.sl-rp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.sl-jd,.sl-rp{grid-template-columns:1fr}}
+.bpx{width:210mm;height:297mm;box-sizing:border-box;padding:14mm 13mm 12mm;background:#fff;color:#111;font-family:"Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif;display:flex;flex-direction:column;gap:4mm;position:relative;letter-spacing:normal}
+.bpx *{box-sizing:border-box;letter-spacing:normal}
+.bpx-h{border-left:2.4mm solid #24345c;padding-left:4mm}.bpx-h h1{margin:0;font-size:17pt;font-weight:800;color:#1f2a5c}.bpx-h span{font-size:9pt;color:#555}
+.bpx-t{width:100%;border-collapse:collapse;font-size:8.8pt;line-height:1.4}.bpx-t th,.bpx-t td{border:1px solid #888;padding:1.6mm 1.4mm;text-align:center;vertical-align:middle}
+.bpx-t th{background:#dfe6f3;font-weight:700}.bpx-t td.l{text-align:left}.bpx-i th{width:24mm}.bpx-memo{height:42mm;vertical-align:top!important;white-space:pre-wrap}
+.bpx-rule{font-size:8.6pt;line-height:1.55}.bpx-rule ul{margin:1mm 0 0;padding-left:5mm}
+.bpx-sign{margin-top:auto;display:flex;justify-content:space-between;font-size:10pt;padding-top:3mm}.bpx-sign i{display:inline-block;width:30mm}
+.bpx-pg{position:absolute;right:13mm;bottom:5mm;font-size:8pt;color:#555}
 </style>
 
 <header class="top">
