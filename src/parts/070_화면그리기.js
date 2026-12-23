@@ -69,7 +69,7 @@ function scrollBack(root,snap){ if(!root||!snap||!snap.length) return; try{ cons
 /* 운영 화면 표: 정렬(머리글 클릭) · 검색 · 4개 이상이면 접기/펼치기. 자체 정렬·필터가 있는 주 목록(학급 목록·매칭표·후보표)과 통계는 제외 */
 const TBL_ST = {};
 function enhanceTables(cur,root){
-  if(!root){ modalLift(); if(typeof dmPaint==='function') dmPaint(); }   /* 도움이(157): 강사 화면 오른쪽 아래 */
+  if(!root){ modalLift(); if(typeof dmPaint==='function') dmPaint(); if(typeof raFocusAfter==='function') raFocusAfter(); }   /* 도움이(157): 강사 화면 오른쪽 아래 */
   if(S.ui.role!=='admin'||cur==='stats') return;
   const app=root||document.getElementById('app'); if(!app) return; const inL=!!root;
   [...app.querySelectorAll('table')].forEach((tb,i)=>{
@@ -132,7 +132,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.534';
+const LIB_VER = '11.535';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();

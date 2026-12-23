@@ -32,6 +32,7 @@ function tTabN(k){ const t=tMe(); if(!t) return 0;
 /* 지금 할 일: [꼬리표, 색, 글, 단추] */
 function tTodoItems(t){ const L=[], A=tRoleA(), go=(v,sub,l,pri)=>`<button class="btn sm${pri?' pri':''}" data-act="tgo" data-v="${v}"${sub?` data-sub="${sub}"`:''}>${l}</button>`;
   const ack=tAckN(t); if(ack) L.push(['배치 확인','crit',`배정된 수업 ${ack}개의 일정을 확인하고 「배치 확인」을 눌러 주세요.`,go('tmine','sched','확인하러 가기',1)]);
+  const ra=typeof raTodoTop==='function'?raTodoTop(t):null; if(ra) L.push(ra);   /* 활동 결과표 마감 알림(172) */
   const off=tOffN(t); if(off) L.push(['휴강','crit',`학교 휴강 알림 ${off}건을 아직 확인하지 않으셨습니다.`,go('tmine','sched','확인하러 가기',1)]);
   if(!A){ tIvSent().forEach(a=>L.push(['면접','ok',`면접 일정이 확정되었습니다. ${esc(a.title||'')} · ${esc(ivSlotLab(a.slot))}${a.place?' · '+esc(a.place):''}. 참석 여부를 알려 주세요.`,
       `<button class="btn sm pri" data-act="ivaok" data-v="${esc(a.id)}">참석합니다</button>${String(a.slot||'').slice(0,10)>grToday()?'<button class="btn sm" data-act="ivgo">일정 변경 요청</button>':''}`]));

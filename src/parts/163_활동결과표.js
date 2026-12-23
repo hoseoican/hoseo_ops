@@ -78,6 +78,8 @@ function raStuMiss(o){ const m=[]; if(!((o.lv||[]).slice(0,RA_LV.length).filter(
 const raPn = r => (prog(r.prog)||{}).name||'';
 
 /* ── 서버 ── */
+/* 결과표 화면을 연 뒤 제목에 초점: 자료를 받아 다시 그려도 초점이 body로 빠지지 않게, 자료가 온 뒤 한 번 (11.535) */
+function raFocusAfter(){ const U=S.ui; if(!U.raFocus||!U.ra) return; const h=document.getElementById('ra-h1'); if(!h) return; if(RA_D&&RA_D.rid===U.ra||U.raErr) U.raFocus=0; h.focus({preventScroll:true}); }
 function raCall(fn,...a){ return run(fn,TK,...a).catch(e=>{ const m=errMsg(e); if(/만료/.test(m)) teacherOut(m); throw new Error(m); }); }
 function raLoad(rid,force){ if(RA_D&&RA_D.rid===rid&&!force) return Promise.resolve(RA_D);
   S.ui.raBusy='load'; return raCall('teacherResGet',rid).then(d=>{ RA_D={rid,d,stu:(d.stu||[]).map(o=>({...o,lv:(o.lv||[]).slice(),s:(o.s||[]).slice(),g:(o.g||[]).slice()})),kw:d.kw,acts:d.acts,dirty:new Set()};
@@ -257,7 +259,8 @@ function raAct(a,el){ if(!/^ra/.test(a)) return; const U=S.ui, r=raRow();
   if(a==='ratsadd'){ const L=(S.resTest||[]).filter(Boolean); if(L.length>=RA_TMAX||L.includes(el.dataset.v)) return false; const t=(S.instructors||[]).find(x=>x.id===el.dataset.v); raTestSet(L.concat(el.dataset.v),`${t?t.name:''} 강사를 시험 계정으로 넣었습니다`); return false; }
   if(a==='ratsdel'){ const t=(S.instructors||[]).find(x=>x.id===el.dataset.v), nm=t?t.name:''; if(!confirm(`${nm} 강사를 활동 결과표 시험 계정에서 뺄까요?\n강사 포털에서 시험 학급이 사라집니다. 넣어 둔 시험 기록은 14일 뒤 자동으로 지워집니다.`)) return false; raTestSet((S.resTest||[]).filter(x=>x!==el.dataset.v),`${nm} 강사를 시험 계정에서 뺐습니다`); return false; }
   switch(a){
-    case 'raopen': raClose(); U.ra=el.dataset.id; U.raStep=null; window.scrollTo({top:0}); setTimeout(()=>{ const h=document.getElementById('ra-h1'); if(h) h.focus({preventScroll:true}); },0); return true;
+    case 'ratodo': raClose(); U.ra=el.dataset.id; U.raStep=null; U.drawer=''; U.raFocus=1; if(route()!=='tmine') subNavPush({view:'tmine'}); goView('tmine'); window.scrollTo({top:0}); return true;   /* 할 일에서 바로 그 학급 결과표로 */
+    case 'raopen': raClose(); U.ra=el.dataset.id; U.raStep=null; U.raFocus=1; window.scrollTo({top:0}); return true;
     case 'raback': { if(RA_D&&RA_D.dirty.size&&!confirm('저장하지 않은 작성 내용이 있습니다. 저장하지 않고 내 수업으로 돌아갈까요?')) return false; const id=U.ra; raClose(); U.tmCls=id; render(); window.scrollTo({top:0}); return false; }
     case 'raretry': U.raErr=''; RA_D=null; return true;
     case 'ratdel': { if(U.raTBusy||!confirm('시험 학급에 넣은 학생 명단 · 작성 내용을 모두 지울까요?\n되돌릴 수 없습니다.')) return false; U.raTBusy=true; render();

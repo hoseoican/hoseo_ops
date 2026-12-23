@@ -5357,7 +5357,7 @@ function scrollBack(root,snap){ if(!root||!snap||!snap.length) return; try{ cons
 /* 운영 화면 표: 정렬(머리글 클릭) · 검색 · 4개 이상이면 접기/펼치기. 자체 정렬·필터가 있는 주 목록(학급 목록·매칭표·후보표)과 통계는 제외 */
 const TBL_ST = {};
 function enhanceTables(cur,root){
-  if(!root){ modalLift(); if(typeof dmPaint==='function') dmPaint(); }   /* 도움이(157): 강사 화면 오른쪽 아래 */
+  if(!root){ modalLift(); if(typeof dmPaint==='function') dmPaint(); if(typeof raFocusAfter==='function') raFocusAfter(); }   /* 도움이(157): 강사 화면 오른쪽 아래 */
   if(S.ui.role!=='admin'||cur==='stats') return;
   const app=root||document.getElementById('app'); if(!app) return; const inL=!!root;
   [...app.querySelectorAll('table')].forEach((tb,i)=>{
@@ -5420,7 +5420,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.534';
+const LIB_VER = '11.535';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -7775,6 +7775,7 @@ function tTabN(k){ const t=tMe(); if(!t) return 0;
 /* 지금 할 일: [꼬리표, 색, 글, 단추] */
 function tTodoItems(t){ const L=[], A=tRoleA(), go=(v,sub,l,pri)=>`<button class="btn sm${pri?' pri':''}" data-act="tgo" data-v="${v}"${sub?` data-sub="${sub}"`:''}>${l}</button>`;
   const ack=tAckN(t); if(ack) L.push(['배치 확인','crit',`배정된 수업 ${ack}개의 일정을 확인하고 「배치 확인」을 눌러 주세요.`,go('tmine','sched','확인하러 가기',1)]);
+  const ra=typeof raTodoTop==='function'?raTodoTop(t):null; if(ra) L.push(ra);   /* 활동 결과표 마감 알림(172) */
   const off=tOffN(t); if(off) L.push(['휴강','crit',`학교 휴강 알림 ${off}건을 아직 확인하지 않으셨습니다.`,go('tmine','sched','확인하러 가기',1)]);
   if(!A){ tIvSent().forEach(a=>L.push(['면접','ok',`면접 일정이 확정되었습니다. ${esc(a.title||'')} · ${esc(ivSlotLab(a.slot))}${a.place?' · '+esc(a.place):''}. 참석 여부를 알려 주세요.`,
       `<button class="btn sm pri" data-act="ivaok" data-v="${esc(a.id)}">참석합니다</button>${String(a.slot||'').slice(0,10)>grToday()?'<button class="btn sm" data-act="ivgo">일정 변경 요청</button>':''}`]));
@@ -7867,6 +7868,7 @@ function tNavN(k){ const t=tMe(); if(!t) return 0;
 /* 홈 할 일: [색, 종류, 무엇, 언제 · 설명, 갈 메뉴, 단추 글자] — 처리는 그 메뉴에서 */
 function tHomeTodo(t,M){ const L=[], A=tRoleA(), dl=d=>`${md(d)}(${DOWS[dowOf(d)]})`;
   if(M.ack.length){ const r=M.ack[0], f=M.myD(r).find(d=>d>=M.today)||r.start; L.push(['crit','배치 확인',M.ack.length>1?`${M.nm(r)} 외 ${M.ack.length-1}학급`:M.nm(r),`첫 수업 ${dl(f)}`,'tmine','배치 확인']); }
+  if(typeof raTodoHome==='function') L.push(...raTodoHome(M));   /* 활동 결과표 마감 알림(172) */
   M.off.forEach(({r,x})=>L.push(['warn','휴강',`${dl(x.d)} ${M.nm(r)}`,`${esc(x.why||'학교 사정')} · 이날 수업 없음`,'tmine','휴강 확인']));
   if(!A){ tIvSent().forEach(a=>L.push(['crit','면접',esc(a.title||'강사 면접'),`${esc(ivSlotLab(a.slot))} · 참석 여부를 알려 주세요`,'tiv','참석 회신']));
     if(typeof ivqTNeed==='function'&&ivqTNeed()&&ivTBooked()) L.push(['crit','면접','강사 이력서 작성','면접 전에 이력서를 내 주세요','tiv','이력서 작성']);
@@ -7885,7 +7887,7 @@ function tStatusRows(t){ const A=tRoleA(), I=S.iv, R=[];
   return R; }
 
 function viewTHome(){ const g=tGuard(); if(g) return g; const t=tMe(), A=tRoleA(), M=tMineData(t), U=S.ui;
-  const go=(v,l,pri)=>`<button type="button" class="btn sm${pri?' pri':''}" data-act="sbnav" data-v="${v}">${l}</button>`;
+  const go=(v,l,pri)=>/^ra:/.test(v)?`<button type="button" class="btn sm${pri?' pri':''}" data-act="ratodo" data-id="${esc(v.slice(3))}">${l}</button>`:`<button type="button" class="btn sm${pri?' pri':''}" data-act="sbnav" data-v="${v}">${l}</button>`;   /* ra:학급 → 그 학급 활동 결과표 */
   const kpi=(v,lab,num,unit,sub,warn)=>`<button type="button" class="th-k${warn?' warn':''}" data-act="sbnav" data-v="${v}"><span class="th-k-l">${lab}</span><span class="th-k-v"><b>${num}</b>${unit}</span><span class="th-k-s" title="${esc(sub)}">${esc(sub)}</span></button>`;
   const nx=M.up.find(e=>!e.off), dd=d=>`${d.slice(5,7)}.${d.slice(8,10)}`;
   const applied=A?tLive().filter(r=>(r.aApps||[]).some(a=>a.tid===t.id)&&fa(r)!==t.id):tLive().filter(r=>r.apps.some(a=>a.tid===t.id)&&fi(r)!==t.id);
@@ -8429,6 +8431,8 @@ function raStuMiss(o){ const m=[]; if(!((o.lv||[]).slice(0,RA_LV.length).filter(
 const raPn = r => (prog(r.prog)||{}).name||'';
 
 /* ── 서버 ── */
+/* 결과표 화면을 연 뒤 제목에 초점: 자료를 받아 다시 그려도 초점이 body로 빠지지 않게, 자료가 온 뒤 한 번 (11.535) */
+function raFocusAfter(){ const U=S.ui; if(!U.raFocus||!U.ra) return; const h=document.getElementById('ra-h1'); if(!h) return; if(RA_D&&RA_D.rid===U.ra||U.raErr) U.raFocus=0; h.focus({preventScroll:true}); }
 function raCall(fn,...a){ return run(fn,TK,...a).catch(e=>{ const m=errMsg(e); if(/만료/.test(m)) teacherOut(m); throw new Error(m); }); }
 function raLoad(rid,force){ if(RA_D&&RA_D.rid===rid&&!force) return Promise.resolve(RA_D);
   S.ui.raBusy='load'; return raCall('teacherResGet',rid).then(d=>{ RA_D={rid,d,stu:(d.stu||[]).map(o=>({...o,lv:(o.lv||[]).slice(),s:(o.s||[]).slice(),g:(o.g||[]).slice()})),kw:d.kw,acts:d.acts,dirty:new Set()};
@@ -8608,7 +8612,8 @@ function raAct(a,el){ if(!/^ra/.test(a)) return; const U=S.ui, r=raRow();
   if(a==='ratsadd'){ const L=(S.resTest||[]).filter(Boolean); if(L.length>=RA_TMAX||L.includes(el.dataset.v)) return false; const t=(S.instructors||[]).find(x=>x.id===el.dataset.v); raTestSet(L.concat(el.dataset.v),`${t?t.name:''} 강사를 시험 계정으로 넣었습니다`); return false; }
   if(a==='ratsdel'){ const t=(S.instructors||[]).find(x=>x.id===el.dataset.v), nm=t?t.name:''; if(!confirm(`${nm} 강사를 활동 결과표 시험 계정에서 뺄까요?\n강사 포털에서 시험 학급이 사라집니다. 넣어 둔 시험 기록은 14일 뒤 자동으로 지워집니다.`)) return false; raTestSet((S.resTest||[]).filter(x=>x!==el.dataset.v),`${nm} 강사를 시험 계정에서 뺐습니다`); return false; }
   switch(a){
-    case 'raopen': raClose(); U.ra=el.dataset.id; U.raStep=null; window.scrollTo({top:0}); setTimeout(()=>{ const h=document.getElementById('ra-h1'); if(h) h.focus({preventScroll:true}); },0); return true;
+    case 'ratodo': raClose(); U.ra=el.dataset.id; U.raStep=null; U.drawer=''; U.raFocus=1; if(route()!=='tmine') subNavPush({view:'tmine'}); goView('tmine'); window.scrollTo({top:0}); return true;   /* 할 일에서 바로 그 학급 결과표로 */
+    case 'raopen': raClose(); U.ra=el.dataset.id; U.raStep=null; U.raFocus=1; window.scrollTo({top:0}); return true;
     case 'raback': { if(RA_D&&RA_D.dirty.size&&!confirm('저장하지 않은 작성 내용이 있습니다. 저장하지 않고 내 수업으로 돌아갈까요?')) return false; const id=U.ra; raClose(); U.tmCls=id; render(); window.scrollTo({top:0}); return false; }
     case 'raretry': U.raErr=''; RA_D=null; return true;
     case 'ratdel': { if(U.raTBusy||!confirm('시험 학급에 넣은 학생 명단 · 작성 내용을 모두 지울까요?\n되돌릴 수 없습니다.')) return false; U.raTBusy=true; render();
@@ -10368,6 +10373,40 @@ function cdrSum(all){ const L=all.filter(cdrOn); if(!L.length) return '';
   if(!S.resSum) return `<div class="cdr-sum" role="status">${CDR.err?`<span class="lv-crit">활동 결과표 현황을 불러오지 못했습니다. ${esc(CDR.err)}</span><button class="btn sm" data-act="cdrre">다시 불러오기</button>`:'<span class="muted">활동 결과표 현황을 불러오는 중…</span>'}</div>`;
   const S2=L.map(cdrSt), n=k=>S2.filter(s=>s.k===k).length, miss=S2.filter(s=>s.k==='miss'&&s.mode==='req').length, ing=S2.filter(s=>s.k==='ing'&&s.m&&s.m.n).length, del=S2.filter(s=>s.m&&s.m.delAt).length;
   return `<div class="cdr-sum"><b>활동 결과표</b><span>대상 <b>${L.length}</b>학급</span><span class="lv-ok">✓ 내려받음 <b>${n('ok')}</b></span><span>작성 중 <b>${ing}</b></span>${miss?`<span class="lv-crit">! 미제출 <b>${miss}</b></span>`:'<span>미제출 <b>0</b></span>'}<span class="muted">학생 정보 삭제함 ${del}학급</span>${qt(['강사가 결과표를 내려받으면 저절로 제출로 표시됩니다.','필수 사업은 마지막 수업 시간이 지나도록 내려받지 않으면 미제출(−1점)입니다. 선택 사업은 표시만 합니다.','운영 대학은 작성 인원 · 내려받은 날 · 삭제한 날만 봅니다. 학생 이름과 내용은 볼 수 없습니다.'])}<button class="lnk small" data-act="cdrre"${CDR.busy?' aria-busy="true" disabled':''}>${CDR.busy?'불러오는 중…':'새로 고침'}</button></div>`; }
+/* 강사 포털 할 일 › 활동 결과표 알림 (11.535)
+   마감(마지막 수업일 수업 끝나는 시간) 7일 전부터 나옴. 필수: 3일 이내 붉게 · 선택: 감점이 없어 끝까지 주황.
+   주강사 · 보조강사 누구든 내려받으면 그 학급 알림은 사라짐(서버 teacherResSum: 작성 인원 · 내려받음 여부만).
+   홈 「할 일」은 마감이 가까운 3학급까지 + 「외 n학급」 한 줄, 수업 신청 「지금 할 일」은 가장 급한 학급 하나 + 「외 n학급」 */
+const RAT = {busy:false, at:0, key:''}, RAT_MAX = 3;
+function raTodoApi(ids){ return raCall('teacherResSum',ids); }
+/* 알림 대상: 결과표를 쓰는 사업 · 작성 기간 중 · 마감 7일 이내 (시험 학급 제외), 마감 빠른 순 */
+function raTodoAll(M){ return ((M&&M.mine)||[]).filter(r=>!r.test).map(r=>{ const mode=raMode(r); if(mode==='off') return null;
+  const W=raWin(r); return W&&W.st==='open'&&W.left<=7?{r,W,mode}:null; }).filter(Boolean).sort((a,b)=>a.W.close.localeCompare(b.W.close)); }
+function raTodoLoad(L){ const ids=L.map(x=>x.r.id), key=ids.join(',');
+  if(RAT.busy||(key===RAT.key&&Date.now()-RAT.at<120e3)) return;
+  RAT.busy=true;
+  Promise.resolve().then(()=>raTodoApi(ids)).then(d=>{ S.raTS=(d&&d.m)||{}; }).catch(()=>{ S.raTS=null; })   /* 못 받으면 모두 보여 줌(알림을 놓치는 것보다 나음) */
+    .finally(()=>{ RAT.busy=false; RAT.key=key; RAT.at=Date.now(); render(); }); }
+/* 내려받지 않은 학급만: [{r, W, mode, m(작성 인원 · 모르면 null), crit}] — 처음 받기 전에는 빈 목록(내려받은 학급이 잠깐 보였다 사라지지 않게) */
+function raTodo(M){ const L=raTodoAll(M); if(!L.length) return []; raTodoLoad(L);
+  if(RAT.key!==L.map(x=>x.r.id).join(',')) return [];
+  const T=S.raTS||null;
+  return L.filter(x=>!(T&&T[x.r.id]&&T[x.r.id].dl)).map(x=>({...x, m:T?T[x.r.id]||{n:0,done:0}:null, crit:x.mode==='req'&&x.W.left<=3}))
+    .sort((a,b)=>(b.crit-a.crit)||a.W.close.localeCompare(b.W.close)); }   /* 붉은(필수 · 3일 이내) 학급 먼저: 3학급 넘게 묶여도 급한 학급은 보이게 */
+const raTodoTag = x => x.crit?'! 활동 결과표':'활동 결과표';
+/* 마감 글: 홈은 [날짜, 남은 날] 따로(줄바꿈 단위), 문장 안(inl)은 「…까지(n일 남음)」 한 덩어리. 필수 · 3일 이내는 붉게 */
+function raTodoWhen(x,inl){ const W=x.W, tm=W.close.slice(11), nw=v=>`<span class="nowrap">${v}</span>`, d=`${nw(`${md(W.last)}(${DOWS[dowOf(W.last)]})`)} ${nw(`${tm}까지`)}`,
+    P=W.left<=0?[nw(`오늘 ${tm}까지`)]:inl?[`${d}(${W.left}일 남음)`]:[d,nw(`${W.left}일 남음`)];
+  return P.map(v=>x.crit?`<span class="ra-red">${v}</span>`:v); }
+const raTodoCnt = x => x.m?(x.m.n?`${x.m.done}/${x.m.n}명 작성`:'작성 전'):'';
+/* 홈 할 일 줄: [색, 꼬리표, 무엇, 언제 · 설명, 갈 곳(ra:학급 → 그 학급 결과표), 단추 글자] */
+function raTodoHome(M){ const L=raTodo(M), R=L.slice(0,RAT_MAX).map(x=>[x.crit?'crit':'warn',raTodoTag(x),M.nm(x.r),[...raTodoWhen(x),x.mode==='req'?'필수':'선택',raTodoCnt(x)].filter(Boolean).map(v=>/^<span/.test(v)?v:`<span class="nowrap">${v}</span>`).join(' · '),'ra:'+x.r.id,x.m&&x.m.n?'이어서 만들기':'만들기']);
+  if(L.length>RAT_MAX) R.push(['warn','활동 결과표',`외 ${L.length-RAT_MAX}학급`,'마감이 다가오는 학급이 더 있습니다','tmine','내 수업에서 보기']);
+  return R; }
+/* 수업 신청 「지금 할 일」 한 줄: [꼬리표, 색, 글, 단추] */
+function raTodoTop(t){ const L=raTodo(tMineData(t)); if(!L.length) return null; const x=L[0], M=tMineData(t);
+  return [raTodoTag(x),x.crit?'crit':'warn',`마지막 수업 때 나눠 줄 활동 결과표를 ${raTodoWhen(x,1)[0]} 내려받아 주세요. ${M.nm(x.r)}${L.length>1?` 외 ${L.length-1}학급`:''}`,
+    `<button type="button" class="btn sm${x.crit?' pri':''}" data-act="ratodo" data-id="${esc(x.r.id)}">만들러 가기</button>`]; }
 /* ===== 외부 연수 이수증 =====
    기준정보 「강사 평가 · 연수」에서 인정 연수 유형(이름 · 과정 · 차시 상한 · 안내)을 정해 두면,
    강사가 유형을 고르고 연수명 · 이수일 · 차시 · 이수증(사진 · PDF)을 냄 → 운영 담당자가 이수증을 보고 승인(연수 이력에 들어감) 또는 사유를 골라 반려(강사가 고쳐서 다시 냄).
@@ -20270,7 +20309,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.534';
+const APP_VER = '11.535';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;

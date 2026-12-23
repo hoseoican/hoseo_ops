@@ -25,6 +25,7 @@ function tNavN(k){ const t=tMe(); if(!t) return 0;
 /* 홈 할 일: [색, 종류, 무엇, 언제 · 설명, 갈 메뉴, 단추 글자] — 처리는 그 메뉴에서 */
 function tHomeTodo(t,M){ const L=[], A=tRoleA(), dl=d=>`${md(d)}(${DOWS[dowOf(d)]})`;
   if(M.ack.length){ const r=M.ack[0], f=M.myD(r).find(d=>d>=M.today)||r.start; L.push(['crit','배치 확인',M.ack.length>1?`${M.nm(r)} 외 ${M.ack.length-1}학급`:M.nm(r),`첫 수업 ${dl(f)}`,'tmine','배치 확인']); }
+  if(typeof raTodoHome==='function') L.push(...raTodoHome(M));   /* 활동 결과표 마감 알림(172) */
   M.off.forEach(({r,x})=>L.push(['warn','휴강',`${dl(x.d)} ${M.nm(r)}`,`${esc(x.why||'학교 사정')} · 이날 수업 없음`,'tmine','휴강 확인']));
   if(!A){ tIvSent().forEach(a=>L.push(['crit','면접',esc(a.title||'강사 면접'),`${esc(ivSlotLab(a.slot))} · 참석 여부를 알려 주세요`,'tiv','참석 회신']));
     if(typeof ivqTNeed==='function'&&ivqTNeed()&&ivTBooked()) L.push(['crit','면접','강사 이력서 작성','면접 전에 이력서를 내 주세요','tiv','이력서 작성']);
@@ -43,7 +44,7 @@ function tStatusRows(t){ const A=tRoleA(), I=S.iv, R=[];
   return R; }
 
 function viewTHome(){ const g=tGuard(); if(g) return g; const t=tMe(), A=tRoleA(), M=tMineData(t), U=S.ui;
-  const go=(v,l,pri)=>`<button type="button" class="btn sm${pri?' pri':''}" data-act="sbnav" data-v="${v}">${l}</button>`;
+  const go=(v,l,pri)=>/^ra:/.test(v)?`<button type="button" class="btn sm${pri?' pri':''}" data-act="ratodo" data-id="${esc(v.slice(3))}">${l}</button>`:`<button type="button" class="btn sm${pri?' pri':''}" data-act="sbnav" data-v="${v}">${l}</button>`;   /* ra:학급 → 그 학급 활동 결과표 */
   const kpi=(v,lab,num,unit,sub,warn)=>`<button type="button" class="th-k${warn?' warn':''}" data-act="sbnav" data-v="${v}"><span class="th-k-l">${lab}</span><span class="th-k-v"><b>${num}</b>${unit}</span><span class="th-k-s" title="${esc(sub)}">${esc(sub)}</span></button>`;
   const nx=M.up.find(e=>!e.off), dd=d=>`${d.slice(5,7)}.${d.slice(8,10)}`;
   const applied=A?tLive().filter(r=>(r.aApps||[]).some(a=>a.tid===t.id)&&fa(r)!==t.id):tLive().filter(r=>r.apps.some(a=>a.tid===t.id)&&fi(r)!==t.id);
