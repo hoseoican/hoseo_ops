@@ -112,7 +112,7 @@ function dmCtHtml(){ bizInfoAsk(); const L=(S.bizInfo||[]).length?S.bizInfo:[{k:
 /* 답 말풍선 */
 function dmAns(x){ const v=f=>typeof f==='function'?f():f, a=v(x.a), g0=v(x.go), go=Array.isArray(g0)?g0:null;   /* 강사 답: [이름, data-act, data-v] · 관리자 답: 「칸=값」 글자(dmAGo) */
   let h='';
-  const P=x.r?dmAPath(x):[]; if(P.length) h+=`<p class="dm-path" aria-label="메뉴 위치">${P.map((s,i)=>`<span>${esc(s)}</span>`).join('<i aria-hidden="true">›</i>')}</p>`;
+  const P=x.r?dmAPath(x):[]; if(P.length) h+=`<p class="dm-path"><span class="sr-only">메뉴 위치: </span>${P.map((s,i)=>`<b>${i?'<i aria-hidden="true">›</i> ':''}${esc(s)}</b>`).join('')}</p>`;
   if(x.x) h+=`<p class="dm-w">${esc(x.x)}</p>`;
   if(Array.isArray(a)) h+=`<ol class="dm-ol">${a.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`; else if(a) h+=String(a).split(/\n+/).filter(s=>s.trim()).map(s=>`<p>${esc(s)}</p>`).join('');
   if(x.n) h+=`<p class="dm-sm">${esc(x.n)}</p>`;
