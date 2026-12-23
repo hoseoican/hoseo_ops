@@ -8,6 +8,7 @@ document.addEventListener('click',async e=>{
   if(S.ui.role==='admin'&&(a==='sbnav'||(a==='settab'&&el.dataset.v!==S.ui.setTab))&&!opsLeaveOk()) return;
   if(S.ui.role==='admin'){ const q=inqAdminAct(a,el); if(q===false) return; if(q===true){ render(); return; } }
   if(S.ui.role==='admin'){ const rq=rqAct(a,el); if(rq===false) return; if(rq===true){ render(); return; } }
+  if(S.ui.role==='admin'&&/^dmh/.test(a)){ const dh=dmhAct(a,el); if(dh===false) return; if(dh===true){ render(); return; } }
   if(S.ui.role==='admin'){ const ap=apAct(a,el); if(ap===false) return; if(ap===true){ render(); return; } }
   if(S.ui.role==='admin'){ const rc=recAct(a,el); if(rc===false) return; if(rc===true){ render(); return; } }
   if(S.ui.role==='admin'){ const cc=cntAct(a,el); if(cc===false) return; if(cc===true){ render(); return; } }

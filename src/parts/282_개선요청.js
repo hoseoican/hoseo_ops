@@ -97,7 +97,7 @@ function viewReq(){ const U=S.ui, L0=S.rqs;
    </div>${rqForm()}`; }
 function rqAct(a,el){ const U=S.ui;
   switch(a){
-    case 'inqtop': U.inqTop=el.dataset.v; if(U.inqTop==='req') rqLoad(true); return true;
+    case 'inqtop': U.inqTop=el.dataset.v; if(U.inqTop==='req') rqLoad(true); if(U.inqTop==='help'&&typeof dmhLoad==='function') dmhLoad(true); return true;
     case 'rqf': U.rqF=el.dataset.v; U.rqOpen=''; RQ.more=30; return true;
     case 'rqmore': RQ.more+=30; return true;
     case 'rqopen': { U.rqOpen=U.rqOpen===el.dataset.id?'':el.dataset.id; const q=(S.rqs||[]).find(x=>x.id===U.rqOpen); if(q&&rqMaster()&&typeof updLoad==='function'&&!(UPD.list||[]).length) updLoad().then(()=>render()).catch(()=>{}); if(q){ rqSeenMark(q); (q.imgs||[]).filter(id=>!RQ.img[id]).forEach(id=>rqApi('adminReqImg',id).then(r=>{ RQ.img[id]=`data:${r.mime};base64,${r.b64}`; render(); }).catch(()=>{})); } return true; }

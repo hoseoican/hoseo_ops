@@ -122,11 +122,13 @@ function inqAdminSend(sch,id,op,data){ const L=(S.inqs||{})[sch]||[], q=L.find(x
 /* 시연 · 서버 응답 공통: 학급 확정 인원 바꾸기 */
 function inqCntApply(r,v,at){ const n=inqCntSum(v,r), was=r.sc.count; if(r.sc.countSub==null) r.sc.countSub=String(r.sc.count??''); r.sc.gr=v.t!=null?{t:String(n)}:v; r.sc.grAt=at; r.sc.cntAt=at; r.sc.count=String(n); r.thread=r.thread||[]; r.thread.push({who:'운영',text:`인원 변경 반영(문의 · 요청): ${was}명 → ${n}명`,at}); }
 const inqAgo = v => { const t=Date.parse(String(v||'').replace(' ','T')+'+09:00'); if(!t) return ''; const m=Math.max(0,Math.round((Date.now()-t)/60000)); return m<60?`${m}분 전`:m<1440?`${Math.round(m/60)}시간 전`:`${Math.round(m/1440)}일 전`; };
-/* 문의 · 요청 위 탭: 기관 문의(이 파일) · 시스템 개선 요청(282) */
-const inqTopSeg = t => `<div class="seg rq-top" role="tablist" aria-label="문의 · 요청 종류">${[['org','기관 문의',inqNewN()],['req','시스템 개선 요청',typeof rqBadgeN==='function'?rqBadgeN():0]].map(([k,l,n])=>`<button type="button" role="tab" aria-selected="${t===k}" class="${t===k?'on':''}" data-act="inqtop" data-v="${k}">${l}${n?` <span class="rq-tb">${n}</span>`:''}</button>`).join('')}</div>`;
+/* 문의 · 요청 위 탭: 기관 문의(이 파일) · 시스템 개선 요청(282) · 도움이 질문(283) */
+const inqTopSeg = t => `<div class="seg rq-top" role="tablist" aria-label="문의 · 요청 종류">${[['org','기관 문의',inqNewN()],['req','시스템 개선 요청',typeof rqBadgeN==='function'?rqBadgeN():0],['help','도움이 질문',typeof dmhBadgeN==='function'?dmhBadgeN():0]].map(([k,l,n])=>`<button type="button" role="tab" aria-selected="${t===k}" class="${t===k?'on':''}" data-act="inqtop" data-v="${k}">${l}${n?` <span class="rq-tb">${n}</span>`:''}</button>`).join('')}</div>`;
 function viewInq(){ const t=S.ui.inqTop||'org', seg=inqTopSeg(t);
   if(t==='req') return `<div class="stack">${pageHead('','문의 · 요청',qt(['운영 관리 화면을 쓰다가 불편한 점 · 오류 · 필요한 기능을 남기는 곳','사업 · 대학 관리자 누구나 쓰고, 모든 관리자가 함께 봄','상태 · 반영한 판은 총괄 관리자가 정함','반영되면 업데이트 이력에도 표시']))}${seg}
    <p class="small muted rq-intro">운영 관리 화면을 쓰다가 불편한 점 · 오류 · 필요한 기능을 남겨 주세요. 사업마다 관리자 누구나 남길 수 있고, 반영되면 업데이트 이력에도 표시됩니다.</p>${viewReq()}</div>`;
+  if(t==='help') return `<div class="stack">${pageHead('','문의 · 요청',qt(['강사 포털 도움이가 답을 찾지 못한 질문을 모으는 곳','「답 넣기」로 답을 적으면 그때부터 도움이가 그 답을 보여 줌','총괄 관리자는 모든 사업, 사업 관리자는 내 사업과 로그인 전 질문을 봄']))}${seg}
+   <p class="small muted rq-intro">강사가 도움이에 물었지만 답을 찾지 못한 질문입니다. 답을 넣으면 그때부터 도움이가 그 답을 보여 줍니다.</p>${viewHelp()}</div>`;
   return viewInqOrg(seg); }
 function viewInqOrg(seg){ const U=S.ui, A=inqAllAdmin(), cnt={new:0,ing:0,done:0}; A.forEach(x=>{ cnt[x.q.st]=(cnt[x.q.st]||0)+1; });
   const f=U.inqF||(cnt.new?'new':'all'), L=A.filter(x=>f==='all'||x.q.st===f).sort((a,b)=>(a.q.st==='new'?0:1)-(b.q.st==='new'?0:1)||String(b.q.upd||b.q.at).localeCompare(String(a.q.upd||a.q.at)));

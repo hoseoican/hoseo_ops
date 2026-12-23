@@ -79,14 +79,20 @@ const DM_QA = [
 /* 화면마다 먼저 보여 줄 질문 */
 const DM_CTX = {out:['pin','deny','name','reg','iv'],thome:['ack','how','res','ct'],teacher:['how','btn','miss','part'],tmine:['ack','sched','cx','sch','ra'],tinfo:['doc','me','trx','ct'],tnotice:['man','ct','res'],tiv:['iv','name','ct'],tbp:['bp','ct']};
 const DM_SCR = {thome:'홈',teacher:'수업 신청',tmine:'내 수업',tinfo:'내 정보 · 서류',tnotice:'공지사항',tiv:'면접',tbp:'공모전'};
+/* 관리자가 넣은 답(11.529 · 서버 helpQa · 283 에서 넣음): 기본 질문과 같은 모양으로 바꿔 함께 찾음. 사업을 정한 답은 그 사업 강사에게만 */
+const dmCv = o => ({id:'c:'+o.id,w:o.w||'in',q:o.q,k:o.k||[],a:o.a,ct:1,own:1,on:()=>!o.biz||!DM_IN()||curBiz()===o.biz});
+const dmQAll = () => DM_QA.concat((S.dmQaC||[]).map(dmCv));
 const dmOk = x => (x.w==='both'||x.w===(DM_IN()?'in':'out'))&&(!x.on||x.on());
-const dmQ = id => DM_QA.find(x=>x.id===id&&dmOk(x));
-const DM = {open:false,log:[],who:null,biz:''};
+const dmQ = id => dmQAll().find(x=>x.id===id&&dmOk(x));
+/* 서버로 보냄(기다리지 않음 · 실패해도 강사 화면은 그대로): 고른 질문은 횟수만, 답을 못 찾은 질문은 문장 · 화면 */
+const dmSend = d => { try{ dmApi('helpLog',d).catch(()=>{}); }catch(e){} };
+function dmQaLoad(){ if(DM.qaAsk) return; DM.qaAsk=1; dmApi('helpQa').then(L=>{ if(Array.isArray(L)) S.dmQaC=L; }).catch(()=>{ DM.qaAsk=0; }); }
+const DM = {open:false,log:[],who:null,biz:'',qaAsk:0};
 
 /* 낱말 찾기: 띄어쓰기 · 문장부호를 빼고 낱말(k)이 들어 있으면 점수 · 질문 글자도 함께 봄 */
 const dmNorm = s => String(s||'').toLowerCase().replace(/[\s.,!?~·「」『』'"()\-]/g,'');
 function dmFind(txt){ const t=dmNorm(txt); if(t.length<2) return [];
-  return DM_QA.filter(dmOk).map(x=>{ let sc=0; x.k.forEach(k=>{ if(t.includes(dmNorm(k))) sc+=dmNorm(k).length>2?3:2; }); if(dmNorm(x.q).includes(t)) sc+=4; return [x,sc]; })
+  return dmQAll().filter(dmOk).map(x=>{ let sc=0; x.k.forEach(k=>{ if(t.includes(dmNorm(k))) sc+=dmNorm(k).length>2?3:2; }); if(dmNorm(x.q).includes(t)) sc+=4; return [x,sc]; })
     .filter(([,sc])=>sc>0).sort((a,b)=>b[1]-a[1]).map(([x])=>x); }
 
 /* 문의처: 로그인 뒤는 지금 사업 · 로그인 전은 사업을 고르게 함(사업이 하나면 바로) */
@@ -101,7 +107,7 @@ function dmCtHtml(){ bizInfoAsk(); const L=(S.bizInfo||[]).length?S.bizInfo:[{k:
 function dmAns(x){ const v=f=>typeof f==='function'?f():f, a=v(x.a), go=v(x.go);
   let h='';
   if(x.x) h+=`<p class="dm-w">${esc(x.x)}</p>`;
-  if(Array.isArray(a)) h+=`<ol class="dm-ol">${a.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`; else if(a) h+=`<p>${esc(a)}</p>`;
+  if(Array.isArray(a)) h+=`<ol class="dm-ol">${a.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`; else if(a) h+=String(a).split(/\n+/).filter(s=>s.trim()).map(s=>`<p>${esc(s)}</p>`).join('');
   if(x.n) h+=`<p class="dm-sm">${esc(x.n)}</p>`;
   if(x.ct===2) h=dmCtHtml();
   if(go) h+=`<button type="button" class="dm-go" data-act="${go[1]}"${go[2]?` data-v="${go[2]}"`:''}>${esc(go[0])}</button>`;
@@ -145,7 +151,7 @@ function dmPaint(){ const on=!!(S&&S.ui&&S.ui.role==='teacher'); document.body.c
 const dmTipTxt = () => DM_IN()?'궁금한 게 있으면 저를 눌러 주세요':'로그인이 어려우세요? 저를 눌러 주세요';
 function dmOpen(on,quiet){ const E=dmEls(); if(on===DM.open) return; DM.open=on;
   E.f.setAttribute('aria-expanded',String(on));
-  if(on){ if(!DM.log.some(m=>m.me)) dmHello(); dmLogPaint();   /* 아직 묻지 않았으면 지금 화면에 맞춰 인사 */ E.p.hidden=false; E.d.hidden=!dmNarrow(); E.f.hidden=dmNarrow(); document.body.classList.toggle('dm-lock',dmNarrow());
+  if(on){ dmQaLoad(); if(!DM.log.some(m=>m.me)) dmHello(); dmLogPaint();   /* 아직 묻지 않았으면 지금 화면에 맞춰 인사 */ E.p.hidden=false; E.d.hidden=!dmNarrow(); E.f.hidden=dmNarrow(); document.body.classList.toggle('dm-lock',dmNarrow());
     requestAnimationFrame(()=>{ E.p.classList.add('on'); E.d.classList.add('on'); });
     setTimeout(()=>{ const q=document.getElementById('dmQ'); if(!dmNarrow()&&q) q.focus({preventScroll:true}); else E.p.focus({preventScroll:true});   /* 휴대폰은 자판이 바로 올라오지 않게 창에 초점 */ },30); }
   else { E.p.classList.remove('on'); E.d.classList.remove('on'); document.body.classList.remove('dm-lock'); E.p.style.transform='';
@@ -153,6 +159,7 @@ function dmOpen(on,quiet){ const E=dmEls(); if(on===DM.open) return; DM.open=on;
     if(!quiet&&!E.f.hidden) E.f.focus({preventScroll:true}); } }
 /* 묻고 답하기: 입력 중 표시를 잠깐 보인 뒤 답 */
 function dmAsk(txt,x){ const L=x?[x]:dmFind(txt), top=L[0];
+  dmSend(top?{pick:top.id}:{t:txt,scr:DM_IN()?route():'login',li:DM_IN()?1:0,biz:DM_IN()?curBiz():''});
   DM.log.push({me:1,t:x?x.q:txt},{dots:1}); dmLogPaint(2); const n0=DM.log.length-1;
   const wait=matchMedia('(prefers-reduced-motion:reduce)').matches?150:520;
   setTimeout(()=>{ DM.log=DM.log.filter(m=>!m.dots); const E=dmEls(); const d=E.log.querySelector('.dm-dots'); if(d) d.closest('.dm-r').remove();
@@ -164,6 +171,7 @@ function dmAsk(txt,x){ const L=x?[x]:dmFind(txt), top=L[0];
 /* 모든 질문(주제별) */
 function dmAll(){ const G=DM_IN()?[['수업 신청',['how','btn','miss','part','fld','res']],['내 수업',['ack','sched','cx','sch','off']],['제출 · 기록',['ra','rano','bp','doc','trx']],['계정 · 기타',['me','name','iv','man','odd','out','ct']]]
     :[['로그인',['pin','first','deny','name']],['등록 · 면접',['reg','asu','iv','oth']],['기타',['man','odd','ct']]];
+  const own=(S.dmQaC||[]).map(dmCv).filter(dmOk); if(own.length) G.push(['더 알아 두기',own]);
   DM.log.push({b:1,h:`<p>주제별로 모았어요.</p>${G.map(([g,ids])=>{ const c=dmChips(ids,g); return c?`<p class="dm-g">${esc(g)}</p>${c}`:''; }).join('')}`}); dmLogPaint(1); }
 
 function dmWire(){ const f=document.getElementById('dmFab'), p=document.getElementById('dmPanel'), d=document.getElementById('dmDim'), form=document.getElementById('dmForm');
@@ -183,3 +191,10 @@ function dmWire(){ const f=document.getElementById('dmFab'), p=document.getEleme
   hd.addEventListener('pointermove',e=>{ if(!drag) return; dy=Math.max(0,e.clientY-y0); p.style.transform=`translateY(${dy}px)`; });
   const end=()=>{ if(!drag) return; drag=false; p.classList.remove('drag'); const v=dy/Math.max(1,Date.now()-t0); if(dy>90||v>.5) dmOpen(false); else p.style.transform=''; };
   hd.addEventListener('pointerup',end); hd.addEventListener('pointercancel',end); }
+
+/* 시연 화면(서버 없음): 화면 안에서만 흉내. App.html 이 서버(helpQa · helpLog)로 바꿈 */
+function dmApi(fn,...a){ return dmApiDemo(fn,...a); }
+function dmApiDemo(fn,...a){ const D=S.dmDemo=S.dmDemo||{log:[],qa:[],pick:{}}, d=a[0]||{}, now=new Date(Date.now()+9*36e5).toISOString().replace('T',' ').slice(0,19);
+  if(fn==='helpQa') return Promise.resolve(D.qa.map(o=>({id:o.id,q:o.q,k:o.k,a:o.a,w:o.w,biz:o.biz})));
+  if(fn==='helpLog'){ if(d.pick) D.pick[d.pick]=(D.pick[d.pick]||0)+1; else { const k=dmNorm(d.t); if(k.length>=2){ const o=D.log.find(x=>x.k===k); if(o){ o.n++; o.last=now; if(o.st==='ok') o.st='new'; } else D.log.unshift({k,t:String(d.t).slice(0,80),scr:d.scr,li:!!d.li,biz:d.biz||'-',n:1,first:now,last:now,st:'new'}); } } return Promise.resolve(true); }
+  return Promise.reject(new Error('알 수 없는 요청')); }
