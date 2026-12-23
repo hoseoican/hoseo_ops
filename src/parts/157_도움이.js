@@ -160,7 +160,7 @@ function dmPaint(){ const on=!!(S&&S.ui&&(S.ui.role==='teacher'||S.ui.role==='ad
   const busy=dmBusy(); E.f.hidden=busy||DM.open&&dmNarrow(); if(busy&&DM.open) dmOpen(false,1);
   if(E.tip.textContent!==dmTipTxt()) E.tip.textContent=dmTipTxt(); }
 /* 말풍선: 저절로 뜨지 않고 PC에서 단추에 마우스를 올리거나 키보드로 고를 때만 (11.528 · CSS .dm-fab:hover + .dm-tip) */
-const dmTipTxt = () => dmAdm()?'어디서 하는지 모르겠으면 저를 눌러 주세요':DM_IN()?'궁금한 게 있으면 저를 눌러 주세요':'로그인이 어려우세요? 저를 눌러 주세요';
+const dmTipTxt = () => dmAdm()?'어떤 기능이 있는지 궁금하시면 저를 눌러 주세요':DM_IN()?'궁금한 게 있으면 저를 눌러 주세요':'로그인이 어려우세요? 저를 눌러 주세요';
 function dmOpen(on,quiet){ const E=dmEls(); if(on===DM.open) return; DM.open=on;
   E.f.setAttribute('aria-expanded',String(on));
   if(on){ dmQaLoad(); if(!DM.log.some(m=>m.me)) dmHello(); dmLogPaint();   /* 아직 묻지 않았으면 지금 화면에 맞춰 인사 */ E.p.hidden=false; E.d.hidden=!dmNarrow(); E.f.hidden=dmNarrow(); document.body.classList.toggle('dm-lock',dmNarrow());
