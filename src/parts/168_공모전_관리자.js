@@ -17,10 +17,13 @@ const ctHasField = () => (ctC().form||[]).some(f=>f.type==='field');
 /* 11.516 공모 목록: 관리자 화면이 뜬 뒤 미리 받아 두고(ctPrefetch), 메뉴를 열면 받아 둔 목록을 바로 보여 주면서 뒤에서 새로 받음 */
 let CT_L_AT = 0;
 function ctAList(quiet){ const U=S.ui; if(U.ctLLoading) return Promise.resolve(); U.ctLLoading=true; if(!quiet) U.ctLErr='';
-  return run('adminCtList',ADMIN_KEY).then(d=>{ CT_L=d.list||[]; CT_L_AT=Date.now(); U.ctLLoading=false; if(S.ui.view==='bp') bgRender(); }).catch(e=>{ U.ctLLoading=false; if(!quiet){ U.ctLErr=errMsg(e); render(); } }); }
-function ctPrefetch(){ if(S&&!S.adminOrg&&ADMIN_KEY&&!CT_L) ctAList(true); }
-const ctUse = d => { BP_A={cfg:d.c, c:d.c, win:d.win, list:d.list||[]}; };
-function bpALoad(){ const U=S.ui, cid=ctCid(); U.bpALoading=true; U.bpAErr='';
+  return run('adminCtList',ADMIN_KEY).then(d=>{ CT_L=d.list||[]; CT_L_AT=Date.now(); U.ctLLoading=false; try{ localStorage.setItem('anc_ctl',JSON.stringify(CT_L)); }catch(e){} if(S.ui.view==='bp') bgRender(); ctPreOpen(); }).catch(e=>{ U.ctLLoading=false; if(!quiet){ U.ctLErr=errMsg(e); render(); } }); }
+function ctPrefetch(){ if(!S||S.adminOrg||!ADMIN_KEY) return; if(!CT_L){ try{ const L=JSON.parse(localStorage.getItem('anc_ctl')||'null'); if(Array.isArray(L)) CT_L=L; }catch(e){} } ctAList(true); }
+/* 11.519 공모 열기: 받은 자료를 공모별로 들고 있다가(BP_PRE) 다시 열면 바로 보여 주고 뒤에서 새로 받음. 목록을 받으면 진행 중 · 최근 공모 2개를 미리 받아 둠 */
+const BP_PRE = {};
+function ctPreOpen(){ (CT_L||[]).filter(c=>c.on).concat(CT_L||[]).filter((c,i,a)=>a.indexOf(c)===i).slice(0,2).forEach(c=>{ if(BP_PRE[c.id]) return; BP_PRE[c.id]={at:0}; run('adminCtLoad',ADMIN_KEY,c.id).then(d=>{ BP_PRE[c.id]={d,at:Date.now()}; }).catch(()=>{ delete BP_PRE[c.id]; }); }); }
+const ctUse = d => { BP_A={cfg:d.c, c:d.c, win:d.win, list:d.list||[]}; if(d&&d.c) BP_PRE[d.c.id]={d,at:Date.now()}; };
+function bpALoad(){ const U=S.ui, cid=ctCid(), pre=BP_PRE[cid]; if(pre&&pre.d&&!BP_A){ ctUse(pre.d); if(Date.now()-pre.at<15000) return Promise.resolve(); U.bpALoading=true; run('adminCtLoad',ADMIN_KEY,cid).then(d=>{ U.bpALoading=false; if(ctCid()===cid&&!U.ctSet){ ctUse(d); bgRender(); } }).catch(()=>{ U.bpALoading=false; }); return Promise.resolve(); } U.bpALoading=true; U.bpAErr='';
   return run('adminCtLoad',ADMIN_KEY,cid).then(d=>{ if(ctCid()!==cid) return; ctUse(d); U.bpALoading=false; render(); }).catch(e=>{ U.bpALoading=false; U.bpAErr=errMsg(e); render(); }); }
 function bpAImg(id){ if(BP_IMG.has(id)) return; BP_IMG.set(id,null);
   run('adminCtImg',ADMIN_KEY,ctCid(),id).then(d=>{ BP_IMG.set(id,d||{}); if(S.ui.bpSel===id) bgRender(); }).catch(e=>{ BP_IMG.delete(id); toast('사진을 불러오지 못했습니다: '+errMsg(e)); }); }
@@ -73,6 +76,7 @@ function viewBp(){ const U=S.ui;
     if(!CT_L) return `<div class="stack ba"><div class="ba-top"><div><h1>공모전 관리</h1></div></div>${U.ctLErr?`<div class="notice bad">${esc(U.ctLErr)} <button class="btn sm" data-act="ctalist">다시 불러오기</button></div>`:'<div class="notice"><span class="spin" aria-hidden="true"></span> 불러오는 중…</div>'}</div>`;
     return ctListView(); }
   if(BP_A&&BP_A.c.id!==ctCid()) BP_A=null;
+  if(!BP_A&&BP_PRE[ctCid()]&&BP_PRE[ctCid()].d) bpALoad();
   if(!BP_A){ if(!U.bpALoading&&!U.bpAErr) setTimeout(bpALoad,0);
     return `<div class="stack ba"><div class="ba-top"><div><h1>공모전 관리</h1></div><button type="button" class="btn" data-act="ctaback">공모 목록</button></div>${U.bpAErr?`<div class="notice bad">${esc(U.bpAErr)} <button class="btn sm" data-act="bpareload">다시 불러오기</button></div>`:'<div class="notice"><span class="spin" aria-hidden="true"></span> 불러오는 중…</div>'}</div>`; }
   if(U.ctSet) return ctSetView();
