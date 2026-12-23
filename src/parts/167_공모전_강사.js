@@ -1,0 +1,196 @@
+/* ───────── 공모전 · 강사 화면 (11.510, 11.502 우수사례 공모에서 넓힘) ─────────
+   강사 포털 「제출 › 공모전」. 지금 보이는 공모(S.ct: 접수 켬 또는 시험 계정)가 하나면 바로 작성 화면, 여럿이면 공모 카드부터.
+   작성 화면은 공모 설정의 제출 양식(c.form)대로 그림. 학급을 고르면 auto 항목(prog · school · target · period)과 분야가 채워짐.
+   결과물이 포스터면 오른쪽에 포스터 미리보기, 요약표면 제출 요건 · 요약표 PDF. 한 사람이 여러 건(who.max)을 낼 수 있으면 「내 제출」에서 고름.
+   서버: teacherCtGet · teacherCtPut · teacherCtDel · teacherCtFile. 화면 자료는 CT_T(메모리)에만 둠 */
+let CT_T = null;   /* {tid, cid, srv:{c,cls,mine,img,me}, eid, rid, tf, d:{}, files:{항목id:[{src,data?,keep?,name}|null]}, dirty} */
+const BP_ST = {draft:['작성 중','drf'],sub:['제출','sub'],ok:['요건 확인','ok'],fix:['보완 요청','fix']};
+const ctList = () => (S&&Array.isArray(S.ct)?S.ct:[]);
+const bpTOk = () => !tRoleA()&&ctList().length>0;
+const bpDt = v => { const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{2}:\d{2}))?/); return m?`${+m[2]}. ${+m[3]}.${m[4]?' '+m[4]:''}`:''; };
+const bpYoil = v => { const d=new Date(String(v).slice(0,10)+'T00:00:00'); return isNaN(d)?'':'('+'일월화수목금토'[d.getDay()]+')'; };
+const bpDue = c => c&&c.due?`${bpDt(c.due).replace(/ \d{2}:\d{2}$/,'')}${bpYoil(c.due)} ${String(c.due).slice(11)}`:'';
+function ctCall(fn,...a){ return run(fn,TK,...a).catch(e=>{ const m=errMsg(e); if(/만료/.test(m)) teacherOut(m); throw new Error(m); }); }
+const ctF = id => ((CT_T&&CT_T.srv.c.form)||[]).find(f=>f.id===id)||null;
+function ctTMode(){ const c=CT_T.srv.c, m=ctMine(), w=c.win; if(c.result) return 'ro'; if(w==='open') return 'edit'; if(w==='fix'&&m&&m.st==='fix') return 'fix'; return 'ro'; }
+const ctMine = () => (CT_T.srv.mine||[]).find(o=>o.id===CT_T.eid)||null;
+const ctCls = () => { const c=(CT_T.srv.cls||[]).find(x=>x.rid===CT_T.rid)||null; return c&&c.rid==='TEST'?{...c,field:CT_T.tf||CT_FIELDS[0]}:c; };
+function ctBlankD(c){ const d={}; (c.form||[]).forEach(f=>{ if(f.type==='short') d[f.id]=(+f.n||1)>1?Array(+f.n).fill(''):''; else if(f.type==='table') d[f.id]=Array.from({length:+f.n||3},()=>Array((f.cols||[]).length||1).fill('')); else if(f.type==='multi') d[f.id]=[]; else if(f.type==='agree') d[f.id]=false; else if(f.type==='photo'||f.type==='file') d[f.id]={cap:Array(+f.max||1).fill('')}; else if(f.type!=='info') d[f.id]=''; }); return d; }
+/* 제출 요건(서버 ctEmpty_와 같은 규칙) */
+function ctEmpty(f,v){ const s=x=>String(x==null?'':x).trim();
+  if(f.type==='short') return (+f.n||1)>1?(v||[]).filter(s).length<(+f.n):!s(v);
+  if(['long','date','choice','field'].includes(f.type)) return !s(v);
+  if(f.type==='cls') return !CT_T.rid;
+  if(f.type==='multi') return !(v||[]).length;
+  if(f.type==='table'){ const R=v||[]; return !R.some(r=>r&&r.every(x=>s(x)))||R.some(r=>r&&r.some(x=>s(x))&&!r.every(x=>s(x))); }
+  if(f.type==='photo'||f.type==='file'){ const L=CT_T.files[f.id]||[], n=L.filter(Boolean).length; return n<Math.max(1,+f.min||1)||(f.type==='photo'&&+f.cap>0&&L.some((x,i)=>x&&!s(((v||{}).cap||[])[i]))); }
+  if(f.type==='agree') return !v;
+  return false; }
+function ctMissList(){ const c=CT_T.srv.c; return (c.form||[]).filter(f=>f.req&&f.type!=='info'&&ctEmpty(f,f.type==='field'?ctFieldVal():CT_T.d[f.id])); }
+const ctFieldVal = () => { const cl=ctCls(); const f=(CT_T.srv.c.form||[]).find(x=>x.type==='field'); return cl?cl.field||'':f?CT_T.d[f.id]:''; };
+
+function ctTLoad(cid){ const U=S.ui; U.ctBusy='load'; U.ctErr='';
+  return ctCall('teacherCtGet',cid).then(r=>{ ctTUse(r,cid,null); U.ctBusy=''; render(); }).catch(e=>{ U.ctBusy=''; U.ctErr=e.message; render(); }); }
+function ctTUse(r,cid,eid){ const c=r.c, mine=r.mine||[];
+  const pick=eid&&mine.find(o=>o.id===eid)||mine.find(o=>o.st==='fix')||mine.find(o=>o.st==='draft')||mine[0]||null;
+  CT_T={tid:S.ui.tAuth, cid, srv:r, eid:pick?pick.id:'', rid:'', tf:'', d:ctBlankD(c), files:{}, dirty:false};
+  ctLoadEntry(pick); }
+function ctLoadEntry(o){ const T=CT_T, c=T.srv.c, d=ctBlankD(c);
+  if(o&&o.d) Object.keys(d).forEach(k=>{ const v=o.d[k], f=ctF(k); if(v==null) return;
+    if(f.type==='photo'||f.type==='file') d[k]={cap:((v.cap)||[]).slice()};
+    else if(Array.isArray(d[k])&&Array.isArray(v)) d[k]=d[k].map((x,i)=>Array.isArray(x)?x.map((y,j)=>((v[i]||[])[j])??''):(v[i]??x));
+    else d[k]=v; });
+  T.d=d; T.eid=o?o.id:''; T.rid=o?(o.rid||''):((T.srv.cls||[]).length===1&&c.who.cls?T.srv.cls[0].rid:''); T.tf=o&&o.rid==='TEST'?o.field:'';
+  const im=o?(T.srv.img||{})[o.id]||{}:{}; T.files={};
+  (c.form||[]).forEach(f=>{ if(f.type!=='photo'&&f.type!=='file') return; const v=(o&&o.d&&o.d[f.id])||{}; T.files[f.id]=Array.from({length:+f.max||1},(_,i)=>{ const id=(v.f||[])[i]; return id?{keep:id,src:(im[f.id]||[])[i]||'',name:(v.nm||[])[i]||''}:null; }); });
+  if(!o&&T.rid) ctClsFill(); T.dirty=false; }
+function ctClsFill(){ const cl=ctCls(); if(!cl) return; (CT_T.srv.c.form||[]).forEach(f=>{ if(f.auto&&f.type==='short') CT_T.d[f.id]=cl[f.auto]||''; }); }
+function ctD4Out(){ const T=CT_T, d={...T.d}; (T.srv.c.form||[]).forEach(f=>{ if(f.type==='field') d[f.id]=ctFieldVal(); if(f.type==='photo'||f.type==='file') d[f.id]={...(T.d[f.id]||{}),f:(T.files[f.id]||[]).map(x=>x?x.keep||'new':''),nm:(T.files[f.id]||[]).map(x=>x?x.name||'':'')}; }); return d; }
+const ctImgOut = () => { const o={}; Object.entries(CT_T.files).forEach(([k,L])=>{ o[k]=L.map(x=>x&&x.src?x.src:''); }); return o; };
+
+/* ── 그리기 ── */
+function ctCnt(k,lim,val){ const n=[...String(val??'')].length; return `<div class="bf-cnt${n>lim?' over':''}" id="ctc-${k}" aria-live="off"><span></span><span>${n} / ${lim}자</span></div>`; }
+const ctId = (f,...x) => ['ct',f.id,...x].join('-');
+function ctFieldHtml(f,ro){ const T=CT_T, v=T.d[f.id], R=ro?' readonly':'', D=ro?' disabled':'', req=f.req?'<span class="req" aria-hidden="true">*</span>':' <span class="opt">(선택)</span>', hint=f.hint?esc(f.hint):'';
+  const lab=(id)=>`<label for="${id}">${esc(f.label)}${req}</label>`;
+  switch(f.type){
+    case 'info': return `<div class="ct-info">${esc(f.label)}${f.hint?`<p>${esc(f.hint)}</p>`:''}</div>`;
+    case 'cls': { const L=T.srv.cls||[];
+      if(!L.length) return `<div class="notice">${esc(T.srv.c.year)}년 확정 학급이 있는 강사만 낼 수 있습니다. 운영한 학급이 보이지 않으면 문의해 주시기 바랍니다.</div>`;
+      return `<div class="bf-auto"><label for="ct-cls"><b>${esc(f.label)}</b></label><select id="ct-cls"${D}><option value="">고르세요</option>${L.map(x=>`<option value="${esc(x.rid)}"${x.rid===T.rid?' selected':''}>${esc([x.school,x.cls,x.prog].filter(Boolean).join(' · '))} (${esc(x.sname)})</option>`).join('')}</select><span class="small muted">고르면 아래 칸이 배치 기록으로 채워집니다</span></div>`; }
+    case 'field': { const cl=ctCls(), fv=ctFieldVal();
+      if(cl&&cl.rid==='TEST') return `<div class="bf-f"><span class="l">${esc(f.label)}</span><div class="bf-fdv"><label class="sr-only" for="ct-tf">시험 분야</label><select id="ct-tf" class="bp-sel"${D}>${CT_FIELDS.map(x=>`<option${x===fv?' selected':''}>${esc(x)}</option>`).join('')}</select><span class="small muted">시험 학급은 분야를 고를 수 있습니다</span></div></div>`;
+      if(T.srv.c.who.cls) return `<div class="bf-f"><span class="l">${esc(f.label)}</span><div class="bf-fdv">${fv?`<span class="bf-fd1" style="--fc:${BP_FC[fv]||'#5a6478'}">${esc(fv)}</span><span class="small muted">학급 프로그램 분야로 정해집니다</span>`:'<span class="small muted">학급을 고르면 정해집니다</span>'}</div></div>`;
+      return `<div class="bf-f">${lab(ctId(f))}<select id="${ctId(f)}" data-ctk="${f.id}"${D}><option value="">고르세요</option>${CT_FIELDS.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select></div>`; }
+    case 'short': { const n=+f.n||1;
+      if(n===1) return `<div class="bf-f">${lab(ctId(f))}<input id="${ctId(f)}" data-ctk="${f.id}" value="${esc(v)}" maxlength="${f.max}"${hint?` placeholder="${hint}"`:''}${f.req?' aria-required="true"':''} autocomplete="off"${R}>${f.auto?'':ctCnt(f.id,f.max,v)}</div>`;
+      return `<div class="bf-f"><span class="l" id="${ctId(f,'l')}">${esc(f.label)}${/\d+\s*개/.test(f.label)?'':` ${n}개`} (각 ${f.max}자 이내)${req}</span>${hint?`<span class="small muted">${hint}</span>`:''}<div class="bf-rn" style="--n:${Math.min(n,3)}" role="group" aria-labelledby="${ctId(f,'l')}">${(v||[]).map((x,i)=>`<input id="${ctId(f,i)}" data-ctk="${f.id}" data-i="${i}" value="${esc(x)}" maxlength="${f.max}" aria-label="${esc(f.label)} ${i+1}" placeholder="${esc(f.label)} ${i+1}…" autocomplete="off"${R}>`).join('')}</div></div>`; }
+    case 'long': return `<div class="bf-f">${lab(ctId(f))}<textarea id="${ctId(f)}" data-ctk="${f.id}" rows="${f.rows||4}" maxlength="${f.max}"${hint?` placeholder="${hint}"`:''}${f.req?' aria-required="true"':''}${R}>${esc(v)}</textarea>${ctCnt(f.id,f.max,v)}</div>`;
+    case 'date': return `<div class="bf-f">${lab(ctId(f))}<input id="${ctId(f)}" data-ctk="${f.id}" type="date" value="${esc(v)}"${R}></div>`;
+    case 'choice': return `<fieldset class="bf-f ct-opts"><legend class="l">${esc(f.label)}${req}</legend>${hint?`<span class="small muted">${hint}</span>`:''}<div class="ct-ol">${(f.opts||[]).map((o,i)=>`<label class="ct-o"><input type="radio" name="${ctId(f)}" data-ctk="${f.id}" value="${esc(o)}"${v===o?' checked':''}${D}><span>${esc(o)}</span></label>`).join('')}</div></fieldset>`;
+    case 'multi': return `<fieldset class="bf-f ct-opts"><legend class="l">${esc(f.label)}${req}</legend>${hint?`<span class="small muted">${hint}</span>`:''}<div class="ct-ol">${(f.opts||[]).map(o=>`<label class="ct-o"><input type="checkbox" data-ctm="${f.id}" value="${esc(o)}"${(v||[]).includes(o)?' checked':''}${D}><span>${esc(o)}</span></label>`).join('')}</div></fieldset>`;
+    case 'table': { const C=f.cols||['내용']; return `<div class="bf-f"><span class="l" id="${ctId(f,'l')}">${esc(f.label)}${req} <span class="opt">최대 ${f.n}줄 · 칸마다 ${f.max}자</span></span>${hint?`<span class="small muted">${hint}</span>`:''}
+      <div class="ct-tb" style="--c:${C.length}" role="group" aria-labelledby="${ctId(f,'l')}"><span></span>${C.map(x=>`<b>${esc(x)}</b>`).join('')}${(v||[]).map((r,i)=>`<i aria-hidden="true">${i+1}</i>${r.map((x,j)=>`<input id="${ctId(f,i,j)}" data-ctk="${f.id}" data-i="${i}" data-j="${j}" value="${esc(x)}" maxlength="${f.max}" aria-label="${i+1}번 ${esc(C[j])}" placeholder="${i?'(선택) ':''}${esc(C[j])}…" autocomplete="off"${R}>`).join('')}`).join('')}</div></div>`; }
+    case 'agree': return `<div class="bf-ck"><label><input type="checkbox" data-cta="${f.id}"${v?' checked':''}${D}>${esc(f.label)}${f.req?'':' <span class="opt">(선택)</span>'}</label></div>`;
+    case 'photo': case 'file': { const L=T.files[f.id]||[], isP=f.type==='photo', mx=+f.max||1, capL=+f.cap||0;
+      const slot=(x,i)=>{ const id=ctId(f,'u',i), cap=((v||{}).cap||[])[i]||'', need=i<(+f.min||0);
+        if(isP) return `<div class="bf-pc${x?' has':''}"><div class="im"${x&&x.src?` style="background-image:url('${bpCssUrl(x.src)}')"`:''}>${x?'':`<span>사진 ${i+1}${need?' (필수)':' (선택)'}</span>`}<span class="tag">${i+1}</span></div>
+          <div class="bf-pcb">${ro?'':`<input type="file" id="${id}" data-ctf="${f.id}" data-i="${i}" accept="image/jpeg,image/png,image/heic,image/webp" class="sr-only"><label class="btn sm" for="${id}">${x?'바꾸기':'올리기'}<span class="sr-only"> ${esc(f.label)} ${i+1}</span></label>${x?`<button type="button" class="btn sm ghost" data-act="ctfdel" data-k="${f.id}" data-v="${i}">삭제<span class="sr-only"> ${esc(f.label)} ${i+1}</span></button>`:''}`}</div>
+          ${capL?`<div class="cap"><label class="sr-only" for="${ctId(f,'c',i)}">${esc(f.label)} ${i+1} 설명</label><input id="${ctId(f,'c',i)}" data-ctc="${f.id}" data-i="${i}" value="${esc(cap)}" maxlength="${capL}" placeholder="사진 설명 ${capL}자 이내…" autocomplete="off"${R}>${ctCnt(f.id+'-c'+i,capL,cap)}</div>`:''}</div>`;
+        return `<div class="ct-fs${x?' has':''}"><span class="ct-fn">${x?`<b>${esc(x.name||'파일')}</b>${x.keep&&!x.data?` <button type="button" class="btn sm ghost" data-act="ctfopen" data-k="${f.id}" data-v="${i}">열기<span class="sr-only"> ${esc(x.name||'')}</span></button>`:''}`:`<span class="muted">파일 ${i+1}${need?' (필수)':' (선택)'}</span>`}</span>
+          ${ro?'':`<span class="bf-row"><input type="file" id="${id}" data-ctf="${f.id}" data-i="${i}" class="sr-only"><label class="btn sm" for="${id}">${x?'바꾸기':'올리기'}<span class="sr-only"> ${esc(f.label)} ${i+1}</span></label>${x?`<button type="button" class="btn sm ghost" data-act="ctfdel" data-k="${f.id}" data-v="${i}">삭제<span class="sr-only"> ${esc(f.label)} ${i+1}</span></button>`:''}</span>`}</div>`; };
+      const body=isP?`<div class="bf-ph">${Array.from({length:mx},(_,i)=>slot(L[i],i)).join('')}</div>`:`<div class="ct-fl">${Array.from({length:mx},(_,i)=>slot(L[i],i)).join('')}</div>`;
+      if(f.id==='tph') { const x=L[0]; return `<div class="bf-me"><div class="av"${x&&x.src?` style="background-image:url('${bpCssUrl(x.src)}')"`:''}>${x&&x.src?'':BP_PERSON}</div><div class="bf-f"><span class="l">${esc(f.label)} <span class="opt">(선택)</span></span><span class="small muted">${hint}</span>${ro?'':`<div class="bf-row"><input type="file" id="ct-tph" data-ctf="tph" data-i="0" accept="image/jpeg,image/png,image/heic,image/webp" class="sr-only"><label class="btn sm" for="ct-tph">${x?'바꾸기':'사진 올리기'}<span class="sr-only"> ${esc(f.label)}</span></label>${x?`<button type="button" class="btn sm ghost" data-act="ctfdel" data-k="tph" data-v="0">삭제<span class="sr-only"> ${esc(f.label)}</span></button>`:''}</div>`}</div></div>`; }
+      return `<div class="bf-f"><span class="l">${esc(f.label)}${req} <span class="opt">${isP?`${+f.min?`${f.min}장 필수 · `:''}최대 ${mx}장${capL?` · 설명 ${capL}자`:''}`:`${+f.min?`${f.min}개 필수 · `:''}최대 ${mx}개 · 10MB 이하`}</span></span>${hint?`<span class="small muted">${hint}</span>`:''}${body}</div>`; }
+  }
+  return ''; }
+function ctChecks(){ const miss=ctMissList(), n=(CT_T.srv.c.form||[]).filter(f=>f.req&&f.type!=='info').length;
+  return `<ul class="bf-chk" id="ct-chk" aria-label="제출 요건"><li><span class="${miss.length?'n':'y'}">${miss.length?'부족':'충족'}</span>필수 항목 ${n-miss.length} / ${n}</li>${miss.slice(0,6).map(f=>`<li><span class="n">부족</span>${esc(f.label.length>24?f.label.slice(0,23)+'…':f.label)}</li>`).join('')}${miss.length>6?`<li class="muted">외 ${miss.length-6}개</li>`:''}</ul>`; }
+function ctCards(){ const L=ctList();
+  return `<div class="stack bf"><div class="bf-top"><div><h1>공모전</h1><p>지금 참여할 수 있는 공모입니다.</p></div></div><div class="ct-tcs">${L.map(c=>{ const me=c.me||[], st=me[0]?BP_ST[me[0].st]:null;
+    return `<button type="button" class="ct-tc" data-act="ctopen" data-v="${esc(c.id)}"><b>${esc(c.name)}</b><span class="small muted">${c.win==='open'?`접수 중 · 마감 ${bpDue(c)}`:c.win==='before'?`${bpDt(c.open)}부터 접수`:c.result?'결과 안내':'접수 마감'}</span>${c.test?'<span class="bf-chip fix">시험 계정</span>':''}${st?`<span class="bf-chip ${st[1]}">${st[0]}${me.length>1?` 외 ${me.length-1}건`:''}</span>`:'<span class="bf-chip">작성 전</span>'}</button>`; }).join('')}</div></div>`; }
+function viewTBp(){ const g=tGuard(); if(g) return g; const U=S.ui, L=ctList();
+  if(!bpTOk()) return `<div class="stack"><div class="notice">지금 참여할 수 있는 공모가 없습니다.</div></div>`;
+  if(U.ctCid&&!L.some(c=>c.id===U.ctCid)) U.ctCid='';
+  if(!U.ctCid&&L.length===1) U.ctCid=L[0].id;
+  if(!U.ctCid) return ctCards();
+  if(CT_T&&(CT_T.tid!==U.tAuth||CT_T.cid!==U.ctCid)) CT_T=null;
+  const back=L.length>1?`<button type="button" class="btn sm ghost" data-act="ctback">공모 목록</button>`:'';
+  if(!CT_T){ if(!U.ctBusy&&!U.ctErr) setTimeout(()=>ctTLoad(U.ctCid),0);
+    return `<div class="stack bf"><div class="bf-top"><div><h1>공모전</h1></div>${back}</div>${U.ctErr?`<div class="notice bad">${esc(U.ctErr)} <button class="btn sm" data-act="ctreload">다시 불러오기</button></div>`:'<div class="notice"><span class="spin" aria-hidden="true"></span> 불러오는 중…</div>'}</div>`; }
+  const T=CT_T, c=T.srv.c, me=T.srv.me||{}, m=ctMine(), md=ctTMode(), ro=md==='ro', busy=U.ctBusy, poster=c.out==='poster', mx=+c.who.max||1, mine=T.srv.mine||[];
+  const st=m?BP_ST[m.st]:null, left=c.due?Math.ceil((new Date(String(c.due).replace(' ','T')+':00')-new Date())/864e5):null;
+  const chips=`<div class="bf-st">${c.test?'<span class="bf-chip fix">시험 계정</span>':''}${st?`<span class="bf-chip ${st[1]}">${st[0]}${m.no&&m.st!=='draft'?' · '+esc(m.no):''}</span>`:'<span class="bf-chip">작성 전</span>'}${c.win==='open'&&c.due?`<span class="bf-chip due">마감 ${bpDue(c)}${left!=null&&left>=0&&left<=14?' · D-'+left:''}</span>`:c.win==='fix'&&m&&m.st==='fix'?`<span class="bf-chip due">보완 마감 ${bpDt(c.fixDue)}</span>`:''}${back}</div>`;
+  const RS={pres:'선정 및 성과공유회 발표 사례로 선정되었습니다. 발표 일정은 따로 안내드리겠습니다.',top:'선정되었습니다. 시상 내용은 따로 안내드리겠습니다.'};
+  const tt=m?ctTitleOf(c,m.d):'';
+  const res=c.result&&m&&m.st==='ok'?`<div class="bp-res ${m.sel==='pres'||m.sel==='top'?'on':''}" role="status"><b>결과 안내</b><p>${RS[m.sel]?`제출하신 「${esc(tt)}」이 ${RS[m.sel]}`:'공모에 참여해 주셔서 감사합니다. 아쉽게도 이번에는 선정되지 않았습니다.'}</p></div>`:'';
+  const msg=res||(m&&m.st==='fix'?`<div class="notice bad" role="status"><b>보완 요청</b> ${esc(m.why||'')}<div class="small">고친 뒤 「다시 제출」을 눌러 주시기 바랍니다.${c.win!=='open'?` 보완 마감은 ${bpDt(c.fixDue)}입니다.`:''}</div></div>`
+    :c.win==='before'?`<div class="notice">${bpDt(c.open)}부터 낼 수 있습니다.</div>`
+    :ro?`<div class="notice">접수 기간(${bpDue(c)}까지)이 지나 고칠 수 없습니다.${m&&m.st!=='draft'?' 제출한 내용은 그대로 볼 수 있습니다.':''}</div>`
+    :m&&m.st==='ok'?'<div class="notice ok">센터에서 요건을 확인했습니다. 마감 전까지 고칠 수 있으며, 고치면 다시 제출해야 합니다.</div>'
+    :m&&m.st==='sub'?`<div class="notice">제출했습니다. 마감(${bpDue(c)}) 전까지 고칠 수 있습니다.</div>`:'');
+  const many=mx>1||mine.length>1?`<div class="ct-mine" role="group" aria-label="내 제출"><span class="small">내 제출 ${mine.length} / ${mx}건</span>${mine.map(o=>`<button type="button" class="btn sm${o.id===T.eid?' pri':''}" data-act="ctpick" data-v="${esc(o.id)}" aria-pressed="${o.id===T.eid}">${esc(ctTitleOf(c,o.d)||'제목 없음')} · ${BP_ST[o.st][0]}</button>`).join('')}${!ro&&mine.length<mx&&T.eid?'<button type="button" class="btn sm" data-act="ctnew">새로 쓰기</button>':''}${m&&m.st==='draft'&&!m.no&&!ro?'<button type="button" class="btn sm ghost dz" data-act="ctdel">이 작성 중 지우기</button>':''}</div>`:'';
+  let sec='', secs=[], cur=null;
+  (c.form||[]).forEach(f=>{ const s=f.sec||''; if(!cur||s!==sec){ sec=s; cur={t:s,items:[]}; secs.push(cur); } cur.items.push(f); });
+  const who=`<div class="bf-r2"><div class="bf-f"><label for="ct-nm">강사명</label><input id="ct-nm" value="${esc(me.name||'')}" readonly></div><div class="bf-f"><label for="ct-tel">연락처</label><input id="ct-tel" value="${esc(fmtPhone(me.phone||''))}" readonly></div></div>`;
+  const body=secs.map((s,i)=>`<section class="bf-sec" aria-labelledby="cts${i}">${s.t?`<h2 id="cts${i}">${/^[①-⑳]/.test(s.t)?`<span class="no" aria-hidden="true">${s.t[0]}</span>${esc(s.t.slice(1).trim())}`:esc(s.t)}</h2>`:`<h2 id="cts${i}" class="sr-only">입력 ${i+1}</h2>`}${i===0?who:''}${s.items.map(f=>ctFieldHtml(f,ro)).join('')}</section>`).join('');
+  const btns=ro?'':`<button type="button" class="btn" data-act="ctsave" ${busy?'disabled':''}>${busy==='save'?'<span class="spin" aria-hidden="true"></span> 저장 중…':'임시 저장'}</button><button type="button" class="btn pri" data-act="ctsub" ${busy?'disabled':''}>${busy==='sub'?'<span class="spin" aria-hidden="true"></span> 제출 중…':m&&m.st&&m.st!=='draft'?'다시 제출':'제출하기'}</button>`;
+  const pdfLab=poster?'포스터 PDF 다운로드':'요약표 PDF 다운로드';
+  const aside=c.out==='none'?`<aside class="bf-pv" aria-labelledby="ct-pvh"><h2 id="ct-pvh">제출 요건</h2><div class="bf-pvf">${ctChecks()}</div></aside>`
+    :`<aside class="bf-pv" aria-labelledby="ct-pvh"><h2 id="ct-pvh">${poster?'포스터 미리보기':'제출 요건'}</h2>${poster?`<div class="bf-pvb"><div class="bp-pvw" aria-hidden="true">${bpPoster(ctPosterD(c,ctD4Out(),me.name,ctFieldVal()),ctPosterImg(ctImgOut()),true)}</div></div>`:''}
+     <div class="bf-pvf">${ctChecks()}<button type="button" class="btn" data-act="ctpdf" ${U.ctPdf?'disabled':''}>${U.ctPdf?'<span class="spin" aria-hidden="true"></span> PDF 만드는 중…':pdfLab}</button></div></aside>`;
+  if(poster) setTimeout(bpPvScale,0);
+  return `<div class="stack bf">
+  <div class="bf-top"><div><h1>${esc(c.name)}</h1><p>접수 ${bpDt(c.open)} ~ ${bpDue(c)}</p></div>${chips}</div>${msg}${many}
+  <div class="bf-g"><div class="bf-form">${body}</div>${aside}</div>
+  ${ro?'':`<div class="bf-bar"><span class="small muted" id="ct-dirty" aria-live="polite">${T.dirty?'저장하지 않은 내용이 있습니다':m?`마지막 저장 ${esc(bpDt(m.at))}`:'아직 저장하지 않았습니다'}</span><div class="bf-row">${btns}</div></div>`}
+  </div>`; }
+function ctTitleOf(c,d){ const f=(c.form||[]).find(x=>x.title); if(!f||!d) return ''; const v=d[f.id]; return Array.isArray(v)?v.filter(Boolean).join(' '):String(v||''); }
+
+/* 입력할 때는 화면 전체를 다시 그리지 않고 글자 수 · 미리보기 · 요건만 고침 */
+let CT_PV_T = 0;
+function ctPvRefresh(){ clearTimeout(CT_PV_T); CT_PV_T=setTimeout(()=>{ if(!CT_T) return; const c=CT_T.srv.c, w=document.querySelector('.bf .bp-pvw');
+  if(w&&c.out==='poster'){ w.innerHTML=bpPoster(ctPosterD(c,ctD4Out(),(CT_T.srv.me||{}).name,ctFieldVal()),ctPosterImg(ctImgOut()),true); bpPvScale(); }
+  const ck=document.getElementById('ct-chk'); if(ck) ck.outerHTML=ctChecks(); },160); }
+function ctDirty(){ if(!CT_T) return; CT_T.dirty=true; const e=document.getElementById('ct-dirty'); if(e) e.textContent='저장하지 않은 내용이 있습니다'; }
+const ctCntSet = (key,t) => { const c=document.getElementById('ctc-'+key); if(c){ const n=[...t.value].length, lim=+t.getAttribute('maxlength')||0; c.lastElementChild.textContent=`${n} / ${lim}자`; c.classList.toggle('over',lim&&n>lim); } };
+document.addEventListener('input',e=>{ const t=e.target; if(!CT_T||!t||!t.dataset||t.readOnly) return; const D=CT_T.d;
+  if(t.dataset.ctk!=null&&t.type!=='radio'){ const k=t.dataset.ctk, i=t.dataset.i, j=t.dataset.j; if(j!=null) D[k][+i][+j]=t.value; else if(i!=null) D[k][+i]=t.value; else D[k]=t.value; if(i==null) ctCntSet(k,t); ctDirty(); ctPvRefresh(); return; }
+  if(t.dataset.ctc!=null){ const k=t.dataset.ctc, i=+t.dataset.i; D[k]=D[k]||{cap:[]}; D[k].cap=D[k].cap||[]; D[k].cap[i]=t.value; ctCntSet(k+'-c'+i,t); ctDirty(); ctPvRefresh(); } });
+function ctReadFile(file,img){ return new Promise((ok,no)=>{
+  if(img) return bpImgRead(file).then(d=>ok({src:d,data:d,name:file.name})).catch(no);
+  if(file.size>10*1024*1024) return no(new Error('10MB 이하 파일만 올릴 수 있습니다.'));
+  const r=new FileReader(); r.onload=()=>{ let d=String(r.result); const ext=(file.name.match(/\.(\w+)$/)||[])[1]||'', M={hwp:'application/x-hwp',hwpx:'application/hwp+zip',pdf:'application/pdf',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',zip:'application/zip',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png'};
+    const mt=M[ext.toLowerCase()]; if(!mt) return no(new Error('사진 · PDF · 한글 · 워드 · 엑셀 · 파워포인트 · zip 파일만 올릴 수 있습니다.')); d=d.replace(/^data:[^;]*;/,'data:'+mt+';'); ok({data:d,name:file.name}); };
+  r.onerror=()=>no(new Error('파일을 읽지 못했습니다.')); r.readAsDataURL(file); }); }
+function bpImgRead(file){ return new Promise((ok,no)=>{ if(String(file.type||'').toLowerCase().indexOf('image')!==0&&!/\.(jpe?g|png|heic|webp)$/i.test(file.name)) return no(new Error('사진(jpg · png)만 올릴 수 있습니다.'));
+  const url=URL.createObjectURL(file), im=new Image();
+  im.onload=()=>{ const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)), c=document.createElement('canvas'); c.width=Math.round(im.naturalWidth*k); c.height=Math.round(im.naturalHeight*k);
+    const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg',0.85)); };
+  im.onerror=()=>{ URL.revokeObjectURL(url); no(new Error('이 사진 형식은 열 수 없습니다. jpg · png로 올려 주시기 바랍니다.')); };
+  im.src=url; }); }
+document.addEventListener('change',e=>{ const t=e.target; if(!CT_T||!t) return; const D=CT_T.d;
+  if(t.id==='ct-tf'){ CT_T.tf=t.value; ctDirty(); render(); return; }
+  if(t.id==='ct-cls'){ const prev=CT_T.rid; CT_T.rid=t.value; if(t.value&&t.value!==prev) ctClsFill(); ctDirty(); render(); return; }
+  if(t.dataset&&t.dataset.ctk!=null&&(t.type==='radio'||t.tagName==='SELECT'||t.type==='date')){ D[t.dataset.ctk]=t.value; ctDirty(); ctPvRefresh(); return; }
+  if(t.dataset&&t.dataset.ctm!=null){ const k=t.dataset.ctm; D[k]=[...document.querySelectorAll(`[data-ctm="${k}"]:checked`)].map(x=>x.value); ctDirty(); ctPvRefresh(); return; }
+  if(t.dataset&&t.dataset.cta!=null){ D[t.dataset.cta]=t.checked; ctDirty(); ctPvRefresh(); return; }
+  if(t.dataset&&t.dataset.ctf!=null&&t.files&&t.files[0]){ const k=t.dataset.ctf, i=+t.dataset.i, f=ctF(k); if(!f) return; S.ui.ctBusy='img'; render();
+    ctReadFile(t.files[0],f.type==='photo').then(x=>{ CT_T.files[k]=CT_T.files[k]||[]; CT_T.files[k][i]=x; S.ui.ctBusy=''; ctDirty(); render(); }).catch(err=>{ S.ui.ctBusy=''; render(); toast(err.message); }); }
+});
+window.addEventListener('beforeunload',e=>{ if(CT_T&&CT_T.dirty&&S&&S.ui&&S.ui.role==='teacher'){ e.preventDefault(); e.returnValue=''; } });
+
+/* ── 동작 ── */
+function ctPayload(submit){ const T=CT_T, c=T.srv.c, d={}, files={};
+  (c.form||[]).forEach(f=>{ if(f.type==='info') return; if(f.type==='photo'||f.type==='file'){ d[f.id]={cap:((T.d[f.id]||{}).cap||[]).slice()}; files[f.id]=(T.files[f.id]||[]).map(x=>x?(x.data?{data:x.data,name:x.name||''}:{keep:x.keep}):null); } else if(f.type!=='cls') d[f.id]=T.d[f.id]; });
+  return {eid:T.eid||'', rid:T.rid, field:T.rid==='TEST'?(T.tf||CT_FIELDS[0]):'', d, files, submit:!!submit}; }
+function ctBrief(r){ const c=r.c, me=(CT_T.srv.mine||[]).map(o=>({id:o.id,st:o.st,no:o.no||'',why:o.why||'',sel:o.sel||''})); S.ct=ctList().map(x=>x.id===c.id?{...x,me}:x); }
+function ctPut(submit){ const U=S.ui; U.ctBusy=submit?'sub':'save'; render();
+  return ctCall('teacherCtPut',CT_T.cid,ctPayload(submit)).then(r=>{ const T=CT_T, L=(T.srv.mine||[]).filter(o=>o.id!==r.mine.id).concat([r.mine]); T.srv={...T.srv,mine:L,c:{...T.srv.c,...r.c},img:{...(T.srv.img||{}),[r.mine.id]:r.img}};
+      ctLoadEntry(r.mine); ctBrief(r); U.ctBusy=''; render(); toast(submit?`제출했습니다 · 접수번호 ${r.mine.no}`:'임시 저장했습니다'); })
+    .catch(e=>{ U.ctBusy=''; render(); toast(e.message); }); }
+function bpTAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:'';
+  if(a==='ctopen'){ U.ctCid=v; CT_T=null; U.ctErr=''; return true; }
+  if(a==='ctgo'){ U.ctCid=v; if(CT_T&&CT_T.cid!==v) CT_T=null; U.ctErr=''; goView('tbp'); window.scrollTo({top:0}); return false; }
+  if(a==='ctback'){ if(CT_T&&CT_T.dirty&&!confirm('저장하지 않은 내용이 있습니다. 공모 목록으로 갈까요?')) return false; U.ctCid=''; CT_T=null; return true; }
+  if(a==='ctreload'){ U.ctErr=''; CT_T=null; return true; }
+  if(!CT_T||!/^ct/.test(a)) return null;
+  switch(a){
+    case 'ctsave': { if(U.ctBusy) return false; if(CT_T.srv.c.who.cls&&!CT_T.rid){ toast('학급을 먼저 골라 주시기 바랍니다'); return false; }
+      const m=ctMine(); if(m&&(m.st==='sub'||m.st==='ok')&&!confirm('임시 저장하면 제출이 취소되고 「작성 중」으로 바뀝니다.\n마감 전에 다시 「제출하기」를 눌러야 접수됩니다. 계속할까요?')) return false;
+      ctPut(false); return false; }
+    case 'ctsub': { if(U.ctBusy) return false; if(CT_T.srv.c.who.cls&&!CT_T.rid){ toast('학급을 먼저 골라 주시기 바랍니다'); return false; }
+      const miss=ctMissList(); if(miss.length){ toast('제출 요건이 부족합니다: '+miss.map(f=>f.label.length>14?f.label.slice(0,13)+'…':f.label).join(' · ')); const s=document.getElementById('ct-chk'); if(s) s.scrollIntoView({block:'nearest',behavior:'smooth'}); return false; }
+      const m=ctMine(), c=CT_T.srv.c; if(!confirm(m&&m.st==='fix'?'보완한 내용으로 다시 제출할까요?':`제출할까요?\n마감(${bpDue(c)}) 전까지는 고쳐서 다시 낼 수 있습니다.`)) return false;
+      ctPut(true); return false; }
+    case 'ctfdel': { const k=el.dataset.k, i=+v, f=ctF(k); if(!confirm(`${f?f.label:''} ${i+1}을 삭제할까요?`)) return false; (CT_T.files[k]||[])[i]=null; ctDirty(); return true; }
+    case 'ctfopen': { const k=el.dataset.k, x=(CT_T.files[k]||[])[+v]; if(!x||!x.keep) return false;
+      ctCall('teacherCtFile',CT_T.cid,CT_T.eid,x.keep).then(r=>{ const b=fetch(r.data).then(z=>z.blob()); b.then(bl=>raSave(bl,r.name)); }).catch(e=>toast(e.message)); return false; }
+    case 'ctpick': { if(v===CT_T.eid) return false; if(CT_T.dirty&&!confirm('저장하지 않은 내용이 있습니다. 다른 제출로 갈까요?')) return false; ctLoadEntry((CT_T.srv.mine||[]).find(o=>o.id===v)); return true; }
+    case 'ctnew': { if(CT_T.dirty&&!confirm('저장하지 않은 내용이 있습니다. 새로 쓸까요?')) return false; ctLoadEntry(null); return true; }
+    case 'ctdel': { const m=ctMine(); if(!m||!confirm('이 작성 중인 것을 지울까요?\n올린 사진 · 파일도 함께 지워지고 되돌릴 수 없습니다.')) return false;
+      U.ctBusy='del'; render(); ctCall('teacherCtDel',CT_T.cid,m.id).then(()=>{ const T=CT_T; T.srv.mine=(T.srv.mine||[]).filter(o=>o.id!==m.id); ctLoadEntry(T.srv.mine[0]||null); ctBrief({c:T.srv.c}); U.ctBusy=''; render(); toast('지웠습니다'); }).catch(e=>{ U.ctBusy=''; render(); toast(e.message); }); return false; }
+    case 'ctpdf': { if(U.ctPdf) return false; U.ctPdf=true; render(); const c=CT_T.srv.c, me=CT_T.srv.me||{}, m=ctMine()||{}, o={no:m.no||'',d:ctD4Out(),field:ctFieldVal()};
+      ctOutPdf(c,o,ctImgOut(),me.name).then(b=>{ U.ctPdf=false; render(); raSave(b,ctOutName(c,o,me.name)); toast('PDF를 내려받았습니다'); }).catch(e=>{ U.ctPdf=false; render(); toast(e.message||'PDF를 만들지 못했습니다'); }); return false; }
+  }
+  return null; }

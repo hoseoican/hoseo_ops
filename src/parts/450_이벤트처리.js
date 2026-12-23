@@ -18,7 +18,7 @@ document.addEventListener('click',async e=>{
   { const ia=ivAct(a,el); if(ia===false) return; if(ia===true){ render(); return; } }
   { const tx=trxAct(a,el); if(tx===false) return; if(tx===true){ render(); return; } }
   if(S.ui.role==='teacher'||a==='ramode'){ const ra=raAct(a,el); if(ra===false) return; if(ra===true){ render(); return; } }
-  if(/^bp/.test(a)){ const bp=S.ui.role==='teacher'?bpTAct(a,el):S.ui.role==='admin'?bpAAct(a,el):null; if(bp===false) return; if(bp===true){ render(); return; } }
+  if(/^(bp|ct)/.test(a)){ const bp=S.ui.role==='teacher'?bpTAct(a,el):S.ui.role==='admin'?bpAAct(a,el):null; if(bp===false) return; if(bp===true){ render(); return; } }
   { const it=ivTAct(a,el); if(it===false) return; if(it===true){ render(); return; } }
   { const iq=ivqAct(a,el); if(iq===false) return; if(iq===true){ render(); return; } }
   if(S.ui.role==='admin'){ const iqa=ivqAdmAct(a,el); if(iqa===false) return; if(iqa===true){ render(); return; } }

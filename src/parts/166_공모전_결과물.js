@@ -1,4 +1,6 @@
-/* ───────── 우수사례 공모 · 포스터 (11.502) ─────────
+/* ───────── 공모전 · 결과물 (11.502 우수사례 포스터 → 11.510 공모전 공통) ─────────
+   결과물(공모 설정 out): poster = 우수사례 포스터(항목 id가 아래 D 키와 같아야 함) · sheet = 요약표(항목을 표로 정리, A4 여러 장) · none = 없음
+   포스터:
    제출양식 ①~⑦ 내용을 붙임 3 작성예시(포스터) 모양의 A4 한 장으로 그림. 강사 미리보기 · PDF와 운영 담당자 보기가 같은 함수를 씀.
    D = { field, title, sum, kw[3], name, prog, school, target, period, prob, imp[[개선 전, 개선 후] x3], chg, quote, sch, wish, tips[3], cap[3] }
    img = { ph: [사진 주소 x3], tph: 강사 사진 주소 }. guide=true 이면 빈 칸에 회색 안내 글을 넣음(미리보기 전용) */
@@ -42,3 +44,39 @@ const bpPdfName = (D,no) => `우수사례 포스터_${no?no+'_':''}${String(D.na
 /* 미리보기 상자 크기에 맞춰 A4를 줄여 보여 줌(가로폭 기준) */
 function bpPvScale(){ document.querySelectorAll('.bp-pvw').forEach(w=>{ const pg=w.querySelector('.bp'); if(!pg) return; const k=Math.min(1,(w.clientWidth||1)/pg.offsetWidth); w.style.setProperty('--k',k); w.style.height=Math.ceil(pg.offsetHeight*k)+'px'; bpFit(pg); }); }
 window.addEventListener('resize',()=>{ if(document.querySelector('.bp-pvw')) bpPvScale(); });
+
+/* ── 공모전 공통 (11.510) ── */
+const CT_FIELDS = BP_FIELDS;
+/* 제출 값 → 포스터 D · 사진. 우수사례 양식의 항목 id(title · sum · kw · prob · imp · chg · quote · sch · wish · tips · ph · tph · prog · school · target · period)를 씀 */
+function ctPosterD(c,d,name,field){ d=d||{}; const g=k=>d[k]; return {title:g('title'),sum:g('sum'),kw:g('kw')||[],prob:g('prob'),imp:g('imp')||[],chg:g('chg'),quote:g('quote'),sch:g('sch'),wish:g('wish'),tips:g('tips')||[],cap:((d.ph||{}).cap)||[],
+  prog:g('prog'),school:g('school'),target:g('target'),period:g('period'),field:field||g('field')||'',name:name||'',ptitle:(c&&c.name)||''}; }
+const ctPosterImg = img => ({ph:(img&&img.ph)||[], tph:((img&&img.tph)||[])[0]||''});
+const ctVal = v => Array.isArray(v)?v.filter(x=>String(x||'').trim()).join(' · '):v===true?'예':String(v==null?'':v);
+/* 요약표: 항목 이름 | 내용. 사진은 작은 그림, 파일은 이름 */
+function ctSheetHtml(c,o,img,opt){ opt=opt||{}; const d=o.d||{}, rows=[]; let sec='';
+  (c.form||[]).forEach(f=>{ if(f.type==='info'||f.type==='cls'||(opt.blind&&(f.auto==='school'||f.id==='tph'))) return; const v=d[f.id];
+    if(f.sec&&f.sec!==sec){ sec=f.sec; rows.push(`<tr><th colspan="2" class="ct-ss">${esc(sec)}</th></tr>`); }
+    let h='';
+    if(f.type==='table') h=`<table class="ct-it"><tr>${(f.cols||[]).map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${(v||[]).filter(r=>r&&r.some(x=>String(x||'').trim())).map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table>`;
+    else if(f.type==='photo'){ const L=((img||{})[f.id]||[]).map((u,i)=>u?`<figure><img src="${esc(u)}" alt=""><figcaption>${esc(((v||{}).cap||[])[i]||'')}</figcaption></figure>`:'').join(''); h=L?`<div class="ct-ph">${L}</div>`:''; }
+    else if(f.type==='file') h=((v||{}).f||[]).map((x,i)=>x?esc(((v||{}).nm||[])[i]||'파일'):'').filter(Boolean).join('<br>');
+    else if(f.type==='agree') h=v?'동의함':'동의 안 함';
+    else if(f.type==='long') h=esc(String(v||'')).replace(/\n/g,'<br>');
+    else h=esc(ctVal(v));
+    rows.push(`<tr><th>${esc(f.label)}</th><td>${h||'<span class="ct-no">-</span>'}</td></tr>`); });
+  return `<div class="ctx"><div class="bpx-h"><h1>${esc(c.name||'')}</h1><span>${opt.blind?'':esc(o.name||'')+' · '}${esc(o.no||'접수번호 없음')}${o.field?' · '+esc(bpFShortC(o.field)):''}</span></div><table class="ct-st">${rows.join('')}</table></div>`; }
+const bpFShortC = f => String(f||'').replace(/\(.*\)$/,'');
+/* 긴 내용을 A4 여러 장으로: 한 번 그린 뒤 297mm 높이로 잘라 붙임 */
+async function ctPdfLong(html){ await raLib(); const box=document.createElement('div'); box.className='bp-print'; box.setAttribute('aria-hidden','true'); document.body.appendChild(box);
+  { const z=document.body.currentCSSZoom||parseFloat(getComputedStyle(document.body).zoom)||1; if(z!==1) box.style.zoom=String(1/z); }
+  try{ box.innerHTML=html; const pg=box.firstElementChild; await Promise.all([...pg.querySelectorAll('img')].map(im=>im.complete?0:new Promise(ok=>{ im.onload=im.onerror=ok; })));
+    if(document.fonts&&document.fonts.ready) await document.fonts.ready;
+    const cv=await window.html2canvas(pg,{scale:2,backgroundColor:'#ffffff',logging:false}), pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
+    const pxPerMm=cv.width/210, ph=Math.floor(297*pxPerMm); let y=0, i=0;
+    while(y<cv.height){ const h=Math.min(ph,cv.height-y), part=document.createElement('canvas'); part.width=cv.width; part.height=ph; const x=part.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,part.width,part.height); x.drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);
+      if(i) pdf.addPage(); pdf.addImage(part.toDataURL('image/jpeg',0.9),'JPEG',0,0,210,297); y+=ph; i++; part.width=part.height=0; }
+    cv.width=cv.height=0; return pdf.output('blob'); }
+  finally{ box.remove(); } }
+/* 결과물 PDF 한 건: 포스터 또는 요약표 */
+async function ctOutPdf(c,o,img,name){ if(c.out==='poster') return bpPdf(ctPosterD(c,o.d,name,o.field),ctPosterImg(img)); return ctPdfLong(ctSheetHtml(c,{...o,name},img)); }
+const ctOutName = (c,o,name) => `${c.out==='poster'?'포스터':'요약표'}_${o.no?o.no+'_':''}${String(name||'').replace(/[\\/:*?"<>|]/g,'')}.pdf`;

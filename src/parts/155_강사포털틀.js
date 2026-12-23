@@ -26,7 +26,7 @@ function tTabN(k){ const t=tMe(); if(!t) return 0;
   if(k==='tmine') return tAckN(t)+tOffN(t);
   if(k==='tnotice') return route()==='tnotice'?0:tNtNew(t).length;
   if(k==='tiv') return tIvSent().length;
-  if(k==='tbp') return S.bp&&S.bp.me&&S.bp.me.st==='fix'&&route()!=='tbp'?1:0;
+  if(k==='tbp') return route()==='tbp'?0:ctList().reduce((a,B)=>a+(B.me||[]).filter(m=>m.st==='fix').length,0);
   return 0; }
 
 /* 지금 할 일: [꼬리표, 색, 글, 단추] */
@@ -39,10 +39,11 @@ function tTodoItems(t){ const L=[], A=tRoleA(), go=(v,sub,l,pri)=>`<button class
     const I=S.iv; if(I&&I.notice&&!I.hasScore&&!(I.apps||[]).some(a=>IV_LIVE.includes(a.status))) L.push(['면접','warn','면접 완료 기록이 없습니다. 면접을 신청하거나, 이미 봤다면 면접을 본 대학에 결과 등록을 요청해 주세요.',go('tiv','','면접 메뉴로')]);
     if(trainOn()){ const Z=tsSet().train, h=trainHours(t), need=+Z.need||0; if(need&&h<need&&Z.mode==='block') L.push(['연수','warn',`연수 이수 ${h} / ${need}차시 · 채워야 주강사 신청을 할 수 있습니다.`,go('tmine','info','연수 현황 보기')]); } }
   const no=trxMine(t).filter(o=>o.status==='no').length; if(no) L.push(['연수','warn',`외부 연수 이수증 ${no}건이 반려되었습니다. 고쳐서 다시 제출해 주세요.`,go('tmine','info','이수증 보기')]);
-  if(typeof bpTOk==='function'&&bpTOk()){ const B=S.bp, me=B.me||null;
-    if(B.result&&me&&me.sel) L.unshift(['우수사례',me.sel==='pres'||me.sel==='top'?'ok':'info',me.sel==='pres'?'우수사례 공모 결과: 우수사례 및 성과공유회 발표 사례로 선정되었습니다.':me.sel==='top'?'우수사례 공모 결과: 우수사례로 선정되었습니다.':'우수사례 공모 결과가 나왔습니다.',go('tbp','','결과 보기')]);
-    else if(me&&me.st==='fix'&&(B.win==='open'||B.win==='fix')) L.unshift(['우수사례','crit',`우수사례 공모 보완 요청이 왔습니다. ${esc(me.why||'')}`,go('tbp','','고치러 가기',1)]);
-    else if(B.win==='open'&&(!me||me.st==='draft')) L.push(['우수사례','warn',`우수사례 공모 접수 중입니다 · 마감 ${bpDue(B)}${me?' · 작성 중인 사례를 아직 제출하지 않았습니다':''}`,go('tbp','',me?'이어 쓰기':'참여하기')]); }
+  if(typeof bpTOk==='function'&&bpTOk()) ctList().forEach(B=>{ const ms=B.me||[], tag='공모전', gb=(l,p)=>`<button class="btn sm${p?' pri':''}" data-act="ctgo" data-v="${esc(B.id)}">${l}</button>`, nm=esc(B.name);
+    const sel=ms.find(m=>m.sel), fix=ms.find(m=>m.st==='fix'), drf=ms.find(m=>m.st==='draft');
+    if(B.result&&sel) L.unshift([tag,ms.some(m=>m.sel==='pres'||m.sel==='top')?'ok':'info',ms.some(m=>m.sel==='pres')?`${nm} 결과: 선정 및 발표 사례로 선정되었습니다.`:ms.some(m=>m.sel==='top')?`${nm} 결과: 선정되었습니다.`:`${nm} 결과가 나왔습니다.`,gb('결과 보기')]);
+    else if(fix&&(B.win==='open'||B.win==='fix')) L.unshift([tag,'crit',`${nm} 보완 요청이 왔습니다. ${esc(fix.why||'')}`,gb('고치러 가기',1)]);
+    else if(B.win==='open'&&(!ms.length||drf)) L.push([tag,'warn',`${nm} 접수 중입니다 · 마감 ${bpDue(B)}${drf?' · 작성 중인 것을 아직 제출하지 않았습니다':''}`,gb(drf?'이어 쓰기':'참여하기')]); });
   return L; }
 function tTodo(t){ const L=tTodoItems(t); if(!L.length) return '';
   return `<section class="tdo" aria-labelledby="tdo-h"><h2 id="tdo-h">지금 할 일 <span class="tdo-n">${L.length}</span></h2>
