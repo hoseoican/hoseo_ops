@@ -81,7 +81,7 @@ const DM_CTX = {out:['pin','deny','name','reg','iv'],thome:['ack','how','res','c
 const DM_SCR = {thome:'홈',teacher:'수업 신청',tmine:'내 수업',tinfo:'내 정보 · 서류',tnotice:'공지사항',tiv:'면접',tbp:'공모전'};
 const dmOk = x => (x.w==='both'||x.w===(DM_IN()?'in':'out'))&&(!x.on||x.on());
 const dmQ = id => DM_QA.find(x=>x.id===id&&dmOk(x));
-const DM = {open:false,log:[],who:null,biz:'',tipT:0};
+const DM = {open:false,log:[],who:null,biz:''};
 
 /* 낱말 찾기: 띄어쓰기 · 문장부호를 빼고 낱말(k)이 들어 있으면 점수 · 질문 글자도 함께 봄 */
 const dmNorm = s => String(s||'').toLowerCase().replace(/[\s.,!?~·「」『』'"()\-]/g,'');
@@ -115,7 +115,7 @@ function dmHello(){ const k=dmCtxKey(), scr=route()==='teacher'&&tRoleA()?'보�
 
 /* 그리기: 단추 · 창은 한 번 만들고 내용만 바꿈 */
 function dmEls(){ let f=document.getElementById('dmFab');
-  if(!f){ document.body.insertAdjacentHTML('beforeend',`<button type="button" id="dmFab" class="dm-fab" aria-controls="dmPanel" aria-expanded="false" aria-label="${DM_NAME} 열기, 강사 포털 도움말">${DM_BOT}</button><span id="dmTip" class="dm-tip" aria-hidden="true" hidden></span>
+  if(!f){ document.body.insertAdjacentHTML('beforeend',`<button type="button" id="dmFab" class="dm-fab" aria-controls="dmPanel" aria-expanded="false" aria-label="${DM_NAME} 열기, 강사 포털 도움말">${DM_BOT}</button><span id="dmTip" class="dm-tip" aria-hidden="true"></span>
      <div id="dmDim" class="dm-dim" hidden></div><section id="dmPanel" class="dm-p" role="dialog" aria-modal="false" aria-labelledby="dmT" tabindex="-1" hidden>
       <div class="dm-hd"><span class="dm-grab" aria-hidden="true"></span><span class="dm-av">${DM_BOT}</span><span class="dm-ht"><b id="dmT">${DM_NAME}</b><small>강사 포털 도움말</small></span><button type="button" class="dm-x" data-dm="x">닫기</button></div>
       <div class="dm-log" id="dmLog" role="log" aria-live="polite" aria-relevant="additions"></div>
@@ -140,13 +140,11 @@ function dmPaint(){ const on=!!(S&&S.ui&&S.ui.role==='teacher'); document.body.c
   if(DM.who!==who){ DM.who=who; DM.biz=''; dmHello(); if(DM.open) dmLogPaint(); }
   const bar=document.querySelector('.bf-bar'); E.f.style.setProperty('--dm-lift',bar&&bar.offsetParent?bar.offsetHeight+'px':'0px');
   const busy=dmBusy(); E.f.hidden=busy||DM.open&&dmNarrow(); if(busy&&DM.open) dmOpen(false,1);
-  if(!busy&&!DM.open) dmTipShow(E); }
-function dmTipShow(E){ let seen=''; try{ seen=localStorage.getItem('dmTip')||''; }catch(e){} const k=DM_IN()?'in':'out'; if(seen.includes(k)||DM.tipT) return;
-  E.tip.textContent=DM_IN()?'궁금한 게 있으면 저를 눌러 주세요':'로그인이 어려우세요?'; E.tip.hidden=false; requestAnimationFrame(()=>E.tip.classList.add('on'));
-  try{ localStorage.setItem('dmTip',seen+k); }catch(e){}
-  DM.tipT=setTimeout(()=>{ E.tip.classList.remove('on'); setTimeout(()=>{ E.tip.hidden=true; DM.tipT=0; },200); },6000); }
+  if(E.tip.textContent!==dmTipTxt()) E.tip.textContent=dmTipTxt(); }
+/* 말풍선: 저절로 뜨지 않고 PC에서 단추에 마우스를 올리거나 키보드로 고를 때만 (11.528 · CSS .dm-fab:hover + .dm-tip) */
+const dmTipTxt = () => DM_IN()?'궁금한 게 있으면 저를 눌러 주세요':'로그인이 어려우세요? 저를 눌러 주세요';
 function dmOpen(on,quiet){ const E=dmEls(); if(on===DM.open) return; DM.open=on;
-  E.f.setAttribute('aria-expanded',String(on)); E.tip.classList.remove('on'); E.tip.hidden=true;
+  E.f.setAttribute('aria-expanded',String(on));
   if(on){ if(!DM.log.some(m=>m.me)) dmHello(); dmLogPaint();   /* 아직 묻지 않았으면 지금 화면에 맞춰 인사 */ E.p.hidden=false; E.d.hidden=!dmNarrow(); E.f.hidden=dmNarrow(); document.body.classList.toggle('dm-lock',dmNarrow());
     requestAnimationFrame(()=>{ E.p.classList.add('on'); E.d.classList.add('on'); });
     setTimeout(()=>{ const q=document.getElementById('dmQ'); if(!dmNarrow()&&q) q.focus({preventScroll:true}); else E.p.focus({preventScroll:true});   /* 휴대폰은 자판이 바로 올라오지 않게 창에 초점 */ },30); }

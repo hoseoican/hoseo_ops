@@ -3795,11 +3795,13 @@ body.bjmode main#app{max-width:none;padding:0}
 .dm-fab:active{transform:scale(.95)}
 .dm-fab:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 @media (hover:hover) and (pointer:fine){.dm-fab:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(140,29,34,.36),0 2px 4px rgba(0,0,0,.12)}.dm-fab:active{transform:scale(.95)}}
-.dm-fab[hidden],.dm-p[hidden],.dm-dim[hidden],.dm-tip[hidden]{display:none!important}
+.dm-fab[hidden],.dm-fab[hidden]+.dm-tip,.dm-p[hidden],.dm-dim[hidden]{display:none!important}
 .dm-eye{transform-box:fill-box;transform-origin:center;animation:dmBlink 5s infinite}
 @keyframes dmBlink{0%,93%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
-.dm-tip{position:fixed;right:90px;bottom:calc(36px + var(--dm-lift,0px) + env(safe-area-inset-bottom,0px));z-index:60;max-width:min(240px,calc(100vw - 120px));background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:14px 14px 4px 14px;padding:8px 12px;font-size:13px;line-height:1.45;box-shadow:0 6px 18px rgba(30,10,12,.12);opacity:0;transform:translateY(6px) scale(.97);transform-origin:100% 100%;transition:opacity 200ms ease,transform 240ms cubic-bezier(.23,1,.32,1);pointer-events:none}
-.dm-tip.on{opacity:1;transform:none}
+.dm-tip{position:fixed;right:90px;bottom:calc(37px + var(--dm-lift,0px) + env(safe-area-inset-bottom,0px));z-index:60;max-width:min(240px,calc(100vw - 120px));background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:14px 14px 4px 14px;padding:8px 12px;font-size:13px;line-height:1.45;box-shadow:0 6px 18px rgba(30,10,12,.12);opacity:0;visibility:hidden;transform:translateX(6px) scale(.97);transform-origin:100% 50%;transition:opacity 120ms ease,transform 120ms ease,visibility 0s 120ms;pointer-events:none;white-space:nowrap}
+@media (hover:hover) and (pointer:fine){.dm-fab:hover:not([aria-expanded="true"])+.dm-tip{opacity:1;visibility:visible;transform:none;transition:opacity 180ms ease 350ms,transform 200ms cubic-bezier(.23,1,.32,1) 350ms,visibility 0s 350ms}}
+.dm-fab:focus-visible:not([aria-expanded="true"])+.dm-tip{opacity:1;visibility:visible;transform:none;transition:opacity 180ms ease,transform 200ms cubic-bezier(.23,1,.32,1)}
+@media (max-width:760px),(hover:none){.dm-tip{display:none!important}}
 body.dm-on footer.site{padding-bottom:96px}
 body.dm-kb .dm-fab,body.dm-kb .dm-tip{display:none!important}
 /* 창 */
@@ -3851,8 +3853,6 @@ body.dm-kb .dm-fab,body.dm-kb .dm-tip{display:none!important}
 @media (max-width:760px){
  .dm-fab{right:12px;width:54px;height:54px}.dm-fab svg{width:40px;height:40px}
  body.tnav .dm-fab{--dm-b:76px}
- .dm-tip{right:76px;bottom:calc(var(--dm-b,20px) + 14px + var(--dm-lift,0px) + env(safe-area-inset-bottom,0px))}
- body.tnav .dm-tip{bottom:calc(90px + var(--dm-lift,0px) + env(safe-area-inset-bottom,0px))}
  .dm-p{left:0;right:0;bottom:0;width:auto;height:min(82vh,calc(100dvh - 56px));border-radius:18px 18px 0 0;border-bottom:0;transform:translateY(100%);transition:opacity 160ms ease,transform 300ms cubic-bezier(.32,.72,0,1)}
  .dm-p.on{transform:none}.dm-p.drag{transition:none}
  .dm-hd{position:relative;padding-top:18px;touch-action:none}
@@ -5363,7 +5363,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.527';
+const LIB_VER = '11.528';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -7934,7 +7934,7 @@ const DM_CTX = {out:['pin','deny','name','reg','iv'],thome:['ack','how','res','c
 const DM_SCR = {thome:'홈',teacher:'수업 신청',tmine:'내 수업',tinfo:'내 정보 · 서류',tnotice:'공지사항',tiv:'면접',tbp:'공모전'};
 const dmOk = x => (x.w==='both'||x.w===(DM_IN()?'in':'out'))&&(!x.on||x.on());
 const dmQ = id => DM_QA.find(x=>x.id===id&&dmOk(x));
-const DM = {open:false,log:[],who:null,biz:'',tipT:0};
+const DM = {open:false,log:[],who:null,biz:''};
 
 /* 낱말 찾기: 띄어쓰기 · 문장부호를 빼고 낱말(k)이 들어 있으면 점수 · 질문 글자도 함께 봄 */
 const dmNorm = s => String(s||'').toLowerCase().replace(/[\s.,!?~·「」『』'"()\-]/g,'');
@@ -7968,7 +7968,7 @@ function dmHello(){ const k=dmCtxKey(), scr=route()==='teacher'&&tRoleA()?'보�
 
 /* 그리기: 단추 · 창은 한 번 만들고 내용만 바꿈 */
 function dmEls(){ let f=document.getElementById('dmFab');
-  if(!f){ document.body.insertAdjacentHTML('beforeend',`<button type="button" id="dmFab" class="dm-fab" aria-controls="dmPanel" aria-expanded="false" aria-label="${DM_NAME} 열기, 강사 포털 도움말">${DM_BOT}</button><span id="dmTip" class="dm-tip" aria-hidden="true" hidden></span>
+  if(!f){ document.body.insertAdjacentHTML('beforeend',`<button type="button" id="dmFab" class="dm-fab" aria-controls="dmPanel" aria-expanded="false" aria-label="${DM_NAME} 열기, 강사 포털 도움말">${DM_BOT}</button><span id="dmTip" class="dm-tip" aria-hidden="true"></span>
      <div id="dmDim" class="dm-dim" hidden></div><section id="dmPanel" class="dm-p" role="dialog" aria-modal="false" aria-labelledby="dmT" tabindex="-1" hidden>
       <div class="dm-hd"><span class="dm-grab" aria-hidden="true"></span><span class="dm-av">${DM_BOT}</span><span class="dm-ht"><b id="dmT">${DM_NAME}</b><small>강사 포털 도움말</small></span><button type="button" class="dm-x" data-dm="x">닫기</button></div>
       <div class="dm-log" id="dmLog" role="log" aria-live="polite" aria-relevant="additions"></div>
@@ -7993,13 +7993,11 @@ function dmPaint(){ const on=!!(S&&S.ui&&S.ui.role==='teacher'); document.body.c
   if(DM.who!==who){ DM.who=who; DM.biz=''; dmHello(); if(DM.open) dmLogPaint(); }
   const bar=document.querySelector('.bf-bar'); E.f.style.setProperty('--dm-lift',bar&&bar.offsetParent?bar.offsetHeight+'px':'0px');
   const busy=dmBusy(); E.f.hidden=busy||DM.open&&dmNarrow(); if(busy&&DM.open) dmOpen(false,1);
-  if(!busy&&!DM.open) dmTipShow(E); }
-function dmTipShow(E){ let seen=''; try{ seen=localStorage.getItem('dmTip')||''; }catch(e){} const k=DM_IN()?'in':'out'; if(seen.includes(k)||DM.tipT) return;
-  E.tip.textContent=DM_IN()?'궁금한 게 있으면 저를 눌러 주세요':'로그인이 어려우세요?'; E.tip.hidden=false; requestAnimationFrame(()=>E.tip.classList.add('on'));
-  try{ localStorage.setItem('dmTip',seen+k); }catch(e){}
-  DM.tipT=setTimeout(()=>{ E.tip.classList.remove('on'); setTimeout(()=>{ E.tip.hidden=true; DM.tipT=0; },200); },6000); }
+  if(E.tip.textContent!==dmTipTxt()) E.tip.textContent=dmTipTxt(); }
+/* 말풍선: 저절로 뜨지 않고 PC에서 단추에 마우스를 올리거나 키보드로 고를 때만 (11.528 · CSS .dm-fab:hover + .dm-tip) */
+const dmTipTxt = () => DM_IN()?'궁금한 게 있으면 저를 눌러 주세요':'로그인이 어려우세요? 저를 눌러 주세요';
 function dmOpen(on,quiet){ const E=dmEls(); if(on===DM.open) return; DM.open=on;
-  E.f.setAttribute('aria-expanded',String(on)); E.tip.classList.remove('on'); E.tip.hidden=true;
+  E.f.setAttribute('aria-expanded',String(on));
   if(on){ if(!DM.log.some(m=>m.me)) dmHello(); dmLogPaint();   /* 아직 묻지 않았으면 지금 화면에 맞춰 인사 */ E.p.hidden=false; E.d.hidden=!dmNarrow(); E.f.hidden=dmNarrow(); document.body.classList.toggle('dm-lock',dmNarrow());
     requestAnimationFrame(()=>{ E.p.classList.add('on'); E.d.classList.add('on'); });
     setTimeout(()=>{ const q=document.getElementById('dmQ'); if(!dmNarrow()&&q) q.focus({preventScroll:true}); else E.p.focus({preventScroll:true});   /* 휴대폰은 자판이 바로 올라오지 않게 창에 초점 */ },30); }
@@ -19820,7 +19818,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.527';
+const APP_VER = '11.528';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
