@@ -57,7 +57,8 @@ function ctFEdit(f,i){ if(!f) return '<div class="bp-empty">왼쪽에서 항목�
 /* 구역 색 · 부제: 그 구역 모든 항목에 함께 적용(E.secs[구역 이름]) */
 function ctSecEdit(sec){ const E=S.ui.ctDraft, v=(E.secs||{})[sec]||{}, id='cs-sc-'+[...sec].reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,7);
   return `<fieldset class="bp-cf w2 ct-scp"><legend>구역 색 <small class="muted">「${esc(sec)}」 구역 전체 · 강사 화면 단계 줄과 구역 머리에 쓰임</small></legend><div class="ct-sws">${[['','없음'],...Object.entries(CT_PAL).map(([k,p])=>[k,p.n])].map(([k,l])=>`<label class="ct-sw"><input type="radio" name="${id}" data-csc="${esc(sec)}" value="${k}"${(v.c||'')===k?' checked':''}><span style="${k?`background:${CT_PAL[k].b};color:#fff`:''}">${l}</span></label>`).join('')}</div></fieldset>
-   <label class="bp-cf w2"><span>구역 부제</span><input data-css2="${esc(sec)}" value="${esc(v.sub||'')}" maxlength="80" placeholder="예: 제목 25자 · 요약 50자 이내" autocomplete="off"><small class="muted">구역 제목 옆에 작게 보입니다</small></label>`; }
+   <label class="bp-cf"><span>구역 부제</span><input data-css2="${esc(sec)}" value="${esc(v.sub||'')}" maxlength="80" placeholder="예: 220자 이내" autocomplete="off"><small class="muted">구역 제목 옆에 작게 보입니다</small></label>
+   <label class="bp-cf"><span>단계 이름</span><input data-css3="${esc(sec)}" value="${esc(v.step||'')}" maxlength="16" placeholder="예: ② 문제" autocomplete="off"><small class="muted">강사 화면 맨 위 단계 줄에 쓰입니다. 같은 이름은 한 칸으로 묶입니다</small></label>`; }
 function ctTabForm(E){ const U=S.ui, F=E.form||[], n=F.length, sel=Math.min(U.ctFi||0,n-1), used=ctUsed();
   return `${used?'<div class="notice">제출이 있어 이미 있던 항목은 빼거나 종류를 바꿀 수 없습니다. 이름 · 안내 글 · 순서는 고칠 수 있습니다.</div>':''}
    <div class="ct-fb"><div class="ct-fll"><ol class="ct-fis" aria-label="제출 항목 ${n}개">${F.map((f,i)=>{ const h=f.sec&&(!i||F[i-1].sec!==f.sec)?`<li class="ct-fsec" aria-hidden="true">${(p=>p?`<i class="ct-dot" style="background:${p.b}"></i>`:'')(CT_PAL[((E.secs||{})[f.sec]||{}).c])}${esc(f.sec)}</li>`:''; return h+ctFRow(f,i,n,sel,used); }).join('')||'<li class="bp-empty">항목이 없습니다.</li>'}</ol>
@@ -111,6 +112,7 @@ function ctPath(E,p,v){ const k=p.split('.'); let o=E; for(let i=0;i<k.length-1;
 function ctSetBar(){ const b=document.querySelector('.ct-set .bf-bar'); if(!b) return; const d=ctSetDirty(), s=b.querySelector('[aria-live]'), sv=b.querySelector('[data-act=ctssave]');
   if(s){ s.textContent=d?'저장하지 않은 설정이 있습니다':'저장한 설정입니다'; s.classList.toggle('muted',!d); } if(sv&&!S.ui.ctSBusy) sv.disabled=!d; if(d&&sv&&!b.querySelector('[data-act=ctsreset]')){ const r=document.createElement('button'); r.type='button'; r.className='btn ghost'; r.dataset.act='ctsreset'; r.textContent='고친 것 되돌리기…'; sv.before(r); } }
 document.addEventListener('input',e=>{ const t=e.target; if(!t||!t.dataset||!S||!S.ui||!S.ui.ctSet||!S.ui.ctDraft) return; const E=S.ui.ctDraft, D=t.dataset;
+  if(D.css3!=null){ E.secs=E.secs||{}; E.secs[D.css3]={...(E.secs[D.css3]||{}),step:t.value}; ctSetBar(); return; }
   if(D.css2!=null){ E.secs=E.secs||{}; E.secs[D.css2]={...(E.secs[D.css2]||{}),sub:t.value}; ctSetBar(); return; }
   if(D.cs!=null){ ctPath(E,D.cs,t.value); ctSetBar(); }
   else if(D.csn!=null){ ctPath(E,D.csn,t.value===''?0:+t.value); ctSetBar(); }

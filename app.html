@@ -3730,15 +3730,16 @@ body.bjmode main#app{max-width:none;padding:0}
 .bf-sec.ct-cs>.ct-cd{margin:0;background:var(--ct);color:var(--cf);padding:9px 18px;font-size:13px;line-height:1.6}
 .bf-sec.ct-cs>*:not(h2):not(.ct-cd){margin-left:18px;margin-right:18px}.bf-sec.ct-cs>*:nth-child(n+2):not(.ct-cd){margin-top:12px}.bf-sec.ct-cs>*:last-child{margin-bottom:18px}
 .bf-sec.ct-cs .bf-f>label,.bf-sec.ct-cs .bf-f>.l{color:var(--cf)}
-.ct-steps{margin:0 0 4px}.ct-steps ol{list-style:none;margin:0;padding:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
-.ct-steps li{flex:1 1 0;min-width:120px}.ct-steps li button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 18px 0 22px;color:#fff;background:var(--cb);font-size:13px;font-weight:700;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,12px 50%);transition:filter .15s ease,transform .12s cubic-bezier(.23,1,.32,1)}
+.ct-steps{margin:0 0 4px;position:sticky;top:var(--ct-hdr,0px);z-index:4;background:var(--bg,#f4f2f1);padding:8px 0;margin-top:-8px}
+.bf .bf-sec{scroll-margin-top:calc(var(--ct-hdr,0px) + 72px)}.ct-steps ol{list-style:none;margin:0;padding:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+.ct-steps li{flex:1 1 0;min-width:96px}.ct-steps li button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 18px 0 22px;color:#fff;background:var(--cb);font-size:13px;font-weight:700;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,12px 50%);transition:filter .15s ease,transform .12s cubic-bezier(.23,1,.32,1)}
 .ct-steps li:first-child button{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%);padding-left:14px}
 .ct-steps li.np button{background:#5d5252}.ct-steps .no{font-weight:700;font-size:15px;line-height:1}
 .ct-same .bf-f>label,.ct-same .bf-f>.l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.ct-same{position:relative}.ct-steps .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .ct-steps .ok{flex:none;font-size:11px;font-weight:700;background:rgba(255,255,255,.22);border-radius:999px;padding:1px 7px}
 .ct-steps li button:focus-visible{outline:2px solid var(--m);outline-offset:2px}.ct-steps li button:active{transform:scale(.98)}
 @media (hover:hover) and (pointer:fine){.ct-steps li button:hover{filter:brightness(1.12)}}
-@media (max-width:760px){.ct-steps li{min-width:0;flex:1 1 0}.ct-steps .tx{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.ct-steps .ok{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.ct-steps li.dn button::after{content:"✓";font-size:12px;margin-left:2px}.ct-steps li button{padding:0 8px 0 14px;min-height:40px}.ct-steps li:first-child button{padding-left:6px}}
+@media (max-width:760px){.ct-steps li{min-width:0;flex:1 1 0}.ct-steps li button{flex-direction:column;gap:1px;min-height:48px;line-height:1.15}.ct-steps .tx{font-size:10.5px;letter-spacing:-.02em;max-width:100%}.ct-steps .no{font-size:13px}.ct-steps .ok{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.ct-steps li.dn button::after{content:"✓";font-size:12px;margin-left:2px}.ct-steps li button{padding:0 8px 0 14px;min-height:40px}.ct-steps li:first-child button{padding-left:6px}}
 .ct-ss .ct-ssub{font-weight:400;font-size:8.5pt;opacity:.9;margin-left:2mm}
 @media (prefers-reduced-motion:reduce){.ct-steps li button,.ct-sw span{transition:none}.ct-steps li button:active,.ct-sw:active span{transform:none}}
 </style>
@@ -5233,7 +5234,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.514';
+const LIB_VER = '11.515';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -8321,7 +8322,7 @@ const CT_FIELDS = BP_FIELDS;
 /* 11.514 구역 색: 양식 단계 색을 채도 낮춰 씀. b 머리 띠(흰 글씨 4.5:1 이상) · t 옅은 바탕 · f 옅은 바탕 위 글씨 */
 const CT_PAL = {navy:{n:'남색',b:'#2b3f6c',t:'#ebeff7',f:'#253760'},rose:{n:'빨강',b:'#b8473e',t:'#fbecea',f:'#943830'},blue:{n:'파랑',b:'#3a6db3',t:'#eaf1fb',f:'#2d5791'},
   sage:{n:'초록',b:'#3c8044',t:'#ebf5ea',f:'#2f6636'},ochre:{n:'주황',b:'#ad6520',t:'#fcf0e1',f:'#874e18'},plum:{n:'보라',b:'#5f4a9c',t:'#f1edf8',f:'#4b3a7d'}};
-const ctSec = (c,sec) => { const x=((c&&c.secs)||{})[sec]||{}; return {p:CT_PAL[x.c]||null, sub:x.sub||''}; };
+const ctSec = (c,sec) => { const x=((c&&c.secs)||{})[sec]||{}; return {p:CT_PAL[x.c]||null, sub:x.sub||'', step:x.step||''}; };
 const ctPalVars = p => p?`--cb:${p.b};--ct:${p.t};--cf:${p.f}`:'';
 /* 한글 칸 색(#RRGGBB) → 가장 가까운 구역 색 */
 function ctPalNear(hex){ const m=String(hex||'').match(/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i); if(!m) return ''; const [r,g,b]=m.slice(1).map(x=>parseInt(x,16)/255), mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+mn)/2, d=mx-mn;
@@ -8481,6 +8482,7 @@ function viewTBp(){ const g=tGuard(); if(g) return g; const U=S.ui, L=ctList();
   const btns=ro?'':`<button type="button" class="btn" data-act="ctsave" ${busy?'disabled':''}>${busy==='save'?'<span class="spin" aria-hidden="true"></span> 저장 중…':'임시 저장'}</button><button type="button" class="btn pri" data-act="ctsub" ${busy?'disabled':''}>${busy==='sub'?'<span class="spin" aria-hidden="true"></span> 제출 중…':m&&m.st&&m.st!=='draft'?'다시 제출':'제출하기'}</button>`;
   const pdfLab=poster?'포스터 PDF 다운로드':'요약표 PDF 다운로드';
   const steps=ctSteps(c,secs);
+  if(steps) setTimeout(ctHdrH,0);
   const aside=c.out==='none'?`<aside class="bf-pv" aria-labelledby="ct-pvh"><h2 id="ct-pvh">제출 요건</h2><div class="bf-pvf">${ctChecks()}</div></aside>`
     :`<aside class="bf-pv" aria-labelledby="ct-pvh"><h2 id="ct-pvh">${poster?'포스터 미리보기':'제출 요건'}</h2>${poster?`<div class="bf-pvb"><div class="bp-pvw" aria-hidden="true">${bpPoster(ctPosterD(c,ctD4Out(),me.name,ctFieldVal()),ctPosterImg(ctImgOut()),true)}</div></div>`:''}
      <div class="bf-pvf">${ctChecks()}<button type="button" class="btn" data-act="ctpdf" ${U.ctPdf?'disabled':''}>${U.ctPdf?'<span class="spin" aria-hidden="true"></span> PDF 만드는 중…':pdfLab}</button></div></aside>`;
@@ -8493,8 +8495,15 @@ function viewTBp(){ const g=tGuard(); if(g) return g; const U=S.ui, L=ctList();
 /* 11.514 단계 줄: 번호(①~)가 붙은 구역이 3개 이상이면 양식 색으로 줄을 그림. 누르면 그 구역으로 이동, 필수 칸을 다 채우면 「완료」 */
 function ctStepDone(s){ return s.items.filter(f=>f.req&&f.type!=='info').every(f=>!ctEmpty(f,f.type==='field'?ctFieldVal():CT_T.d[f.id])); }
 function ctSteps(c,secs){ const L=secs.map((s,i)=>({s,i})).filter(x=>/^[①-⑳]/.test(x.s.t)); if(L.length<3) return '';
-  return `<nav class="ct-steps" aria-label="작성 단계"><ol>${L.map(({s,i})=>{ const S=ctSec(c,s.t), dn=s.items.some(f=>f.req)&&ctStepDone(s), t=s.t.slice(1).trim();
-    return `<li${S.p?` style="${ctPalVars(S.p)}"`:''} class="${S.p?'':'np'}${dn?' dn':''}"><button type="button" data-act="ctstep" data-v="${i}" title="${esc(s.t)}"><span class="no" aria-hidden="true">${s.t[0]}</span><span class="tx">${esc(t)}</span>${dn?'<span class="ok">완료</span>':''}</button></li>`; }).join('')}</ol></nav>`; }
+  /* 구역에 「단계 이름」이 있으면 그 이름으로 묶음(⑤ · ⑥ → 「⑤⑥ 바람·TIP」 한 칸), 없는 구역은 단계 줄에서 뺌. 아무 구역에도 없으면 번호 구역마다 한 칸 */
+  const named=L.some(x=>ctSec(c,x.s.t).step), G=[];
+  L.forEach(x=>{ const S=ctSec(c,x.s.t), lab=named?S.step:x.s.t; if(!lab) return; const g=G[G.length-1]; if(g&&g.lab===lab) g.secs.push(x); else G.push({lab,secs:[x],S}); });
+  if(G.length<2) return '';
+  return `<nav class="ct-steps" aria-label="작성 단계"><ol>${G.map(g=>{ const dn=g.secs.every(x=>!x.s.items.some(f=>f.req)||ctStepDone(x.s))&&g.secs.some(x=>x.s.items.some(f=>f.req)), m=g.lab.match(/^([①-⑳]+)\s*(.*)$/), no=m?m[1]:'', tx=m?m[2]:g.lab;
+    return `<li${g.S.p?` style="${ctPalVars(g.S.p)}"`:''} class="${g.S.p?'':'np'}${dn?' dn':''}"><button type="button" data-act="ctstep" data-v="${g.secs[0].i}" title="${esc(g.secs.map(x=>x.s.t).join(' · '))}">${no?`<span class="no" aria-hidden="true">${no}</span><span class="sr-only">${[...no].map(ch=>'①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳'.indexOf(ch)+1).join('·')}단계 </span>`:''}<span class="tx">${esc(tx)}</span>${dn?'<span class="ok">완료</span>':''}</button></li>`; }).join('')}</ol></nav>`; }
+/* 단계 줄은 위 머리(header.top, 고정) 바로 밑에 붙음 → 머리 높이를 --ct-hdr로 */
+function ctHdrH(){ const h=document.querySelector('header.top'), p=h&&getComputedStyle(h).position; document.documentElement.style.setProperty('--ct-hdr',(p==='sticky'||p==='fixed')?h.offsetHeight+'px':'0px'); }
+window.addEventListener('resize',()=>{ if(document.querySelector('.ct-steps')) ctHdrH(); });
 function ctTitleOf(c,d){ const f=(c.form||[]).find(x=>x.title); if(!f||!d) return ''; const v=d[f.id]; return Array.isArray(v)?v.filter(Boolean).join(' '):String(v||''); }
 
 /* 입력할 때는 화면 전체를 다시 그리지 않고 글자 수 · 미리보기 · 요건만 고침 */
@@ -8769,7 +8778,8 @@ function ctFEdit(f,i){ if(!f) return '<div class="bp-empty">왼쪽에서 항목�
 /* 구역 색 · 부제: 그 구역 모든 항목에 함께 적용(E.secs[구역 이름]) */
 function ctSecEdit(sec){ const E=S.ui.ctDraft, v=(E.secs||{})[sec]||{}, id='cs-sc-'+[...sec].reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,7);
   return `<fieldset class="bp-cf w2 ct-scp"><legend>구역 색 <small class="muted">「${esc(sec)}」 구역 전체 · 강사 화면 단계 줄과 구역 머리에 쓰임</small></legend><div class="ct-sws">${[['','없음'],...Object.entries(CT_PAL).map(([k,p])=>[k,p.n])].map(([k,l])=>`<label class="ct-sw"><input type="radio" name="${id}" data-csc="${esc(sec)}" value="${k}"${(v.c||'')===k?' checked':''}><span style="${k?`background:${CT_PAL[k].b};color:#fff`:''}">${l}</span></label>`).join('')}</div></fieldset>
-   <label class="bp-cf w2"><span>구역 부제</span><input data-css2="${esc(sec)}" value="${esc(v.sub||'')}" maxlength="80" placeholder="예: 제목 25자 · 요약 50자 이내" autocomplete="off"><small class="muted">구역 제목 옆에 작게 보입니다</small></label>`; }
+   <label class="bp-cf"><span>구역 부제</span><input data-css2="${esc(sec)}" value="${esc(v.sub||'')}" maxlength="80" placeholder="예: 220자 이내" autocomplete="off"><small class="muted">구역 제목 옆에 작게 보입니다</small></label>
+   <label class="bp-cf"><span>단계 이름</span><input data-css3="${esc(sec)}" value="${esc(v.step||'')}" maxlength="16" placeholder="예: ② 문제" autocomplete="off"><small class="muted">강사 화면 맨 위 단계 줄에 쓰입니다. 같은 이름은 한 칸으로 묶입니다</small></label>`; }
 function ctTabForm(E){ const U=S.ui, F=E.form||[], n=F.length, sel=Math.min(U.ctFi||0,n-1), used=ctUsed();
   return `${used?'<div class="notice">제출이 있어 이미 있던 항목은 빼거나 종류를 바꿀 수 없습니다. 이름 · 안내 글 · 순서는 고칠 수 있습니다.</div>':''}
    <div class="ct-fb"><div class="ct-fll"><ol class="ct-fis" aria-label="제출 항목 ${n}개">${F.map((f,i)=>{ const h=f.sec&&(!i||F[i-1].sec!==f.sec)?`<li class="ct-fsec" aria-hidden="true">${(p=>p?`<i class="ct-dot" style="background:${p.b}"></i>`:'')(CT_PAL[((E.secs||{})[f.sec]||{}).c])}${esc(f.sec)}</li>`:''; return h+ctFRow(f,i,n,sel,used); }).join('')||'<li class="bp-empty">항목이 없습니다.</li>'}</ol>
@@ -8823,6 +8833,7 @@ function ctPath(E,p,v){ const k=p.split('.'); let o=E; for(let i=0;i<k.length-1;
 function ctSetBar(){ const b=document.querySelector('.ct-set .bf-bar'); if(!b) return; const d=ctSetDirty(), s=b.querySelector('[aria-live]'), sv=b.querySelector('[data-act=ctssave]');
   if(s){ s.textContent=d?'저장하지 않은 설정이 있습니다':'저장한 설정입니다'; s.classList.toggle('muted',!d); } if(sv&&!S.ui.ctSBusy) sv.disabled=!d; if(d&&sv&&!b.querySelector('[data-act=ctsreset]')){ const r=document.createElement('button'); r.type='button'; r.className='btn ghost'; r.dataset.act='ctsreset'; r.textContent='고친 것 되돌리기…'; sv.before(r); } }
 document.addEventListener('input',e=>{ const t=e.target; if(!t||!t.dataset||!S||!S.ui||!S.ui.ctSet||!S.ui.ctDraft) return; const E=S.ui.ctDraft, D=t.dataset;
+  if(D.css3!=null){ E.secs=E.secs||{}; E.secs[D.css3]={...(E.secs[D.css3]||{}),step:t.value}; ctSetBar(); return; }
   if(D.css2!=null){ E.secs=E.secs||{}; E.secs[D.css2]={...(E.secs[D.css2]||{}),sub:t.value}; ctSetBar(); return; }
   if(D.cs!=null){ ctPath(E,D.cs,t.value); ctSetBar(); }
   else if(D.csn!=null){ ctPath(E,D.csn,t.value===''?0:+t.value); ctSetBar(); }
@@ -8923,9 +8934,11 @@ const ctImpLimFor = (lim,lab,used) => { const k=ctImpKey(lab), kw=x=>x.kw.replac
 const ctImpIsHead = t => /^\s*([①-⑳]|\d{1,2}[.)]\s)|^(확인 및 동의|확인|동의|서약)/.test(t);
 function ctImpItems(tables){ const out=[], SECS={}; let sec='', hint='', lim={L:[]}, genUsed=false;
   const push=(o)=>{ out.push({on:true,req:true,sec,hint:'',max:0,...o}); };
-  const setHead=(t,bg)=>{ const lines=t.split('\n'), parts=lines[0].split(/\s{3,}/), sub=ctImpSp(parts.slice(1).concat(lines.slice(1)).join(' · ')); sec=ctImpSp(parts[0]); lim=ctImpLim(sub); hint=''; genUsed=false; SECS[sec]={c:ctPalNear(bg),sub:sub.slice(0,80)}; };
+  const setHead=(t,bg)=>{ const lines=t.split('\n'), parts=lines[0].split(/\s{3,}/), sub=ctImpSp(parts.slice(1).concat(lines.slice(1)).join(' · ')); sec=ctImpSp(parts[0]); lim=ctImpLim(sub); hint=''; genUsed=false; SECS[sec]={c:ctPalNear(bg),sub:sub.slice(0,80),step:FLOW[sec[0]]||''}; };
   const isSkip=t=>/작성\s*안내|귀중|년\s+월\s+일|\(서명\)|^\s*▶|제출양식\s*$/.test(t);
-  tables.forEach(tb=>{ const W=tb.w;
+  const FLOW={};
+  tables.forEach(tb=>{ if(tb.rows.length!==1) return; const C=tb.rows[0].map(c=>ctImpSp(c.t)).filter(Boolean); const st=C.filter(t=>/^[①-⑳]+\s*\S/.test(t)); if(st.length>=3&&C.every(t=>/^[①-⑳]/.test(t)||/^[▶→>]+$/.test(t))){ st.forEach(t=>{ const m=t.match(/^([①-⑳]+)/); [...m[1]].forEach(ch=>{ FLOW[ch]=t.slice(0,16); }); }); tb._flow=1; } });
+  tables.forEach(tb=>{ const W=tb.w; if(tb._flow) return;
     tb.rows.forEach((cells,ri)=>{ const ne=cells.filter(c=>c.t.trim());
       /* 한 칸짜리 줄(가로 전체): 구역 제목 · 설명 · 큰 입력칸 · □ 동의 */
       if(cells.length===1||(cells[0].cs>=W&&cells.length===1)){ const c=cells[0], t=c.t.trim();
@@ -19241,7 +19254,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.514';
+const APP_VER = '11.515';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;

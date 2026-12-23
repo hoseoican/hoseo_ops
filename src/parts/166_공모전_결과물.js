@@ -50,7 +50,7 @@ const CT_FIELDS = BP_FIELDS;
 /* 11.514 구역 색: 양식 단계 색을 채도 낮춰 씀. b 머리 띠(흰 글씨 4.5:1 이상) · t 옅은 바탕 · f 옅은 바탕 위 글씨 */
 const CT_PAL = {navy:{n:'남색',b:'#2b3f6c',t:'#ebeff7',f:'#253760'},rose:{n:'빨강',b:'#b8473e',t:'#fbecea',f:'#943830'},blue:{n:'파랑',b:'#3a6db3',t:'#eaf1fb',f:'#2d5791'},
   sage:{n:'초록',b:'#3c8044',t:'#ebf5ea',f:'#2f6636'},ochre:{n:'주황',b:'#ad6520',t:'#fcf0e1',f:'#874e18'},plum:{n:'보라',b:'#5f4a9c',t:'#f1edf8',f:'#4b3a7d'}};
-const ctSec = (c,sec) => { const x=((c&&c.secs)||{})[sec]||{}; return {p:CT_PAL[x.c]||null, sub:x.sub||''}; };
+const ctSec = (c,sec) => { const x=((c&&c.secs)||{})[sec]||{}; return {p:CT_PAL[x.c]||null, sub:x.sub||'', step:x.step||''}; };
 const ctPalVars = p => p?`--cb:${p.b};--ct:${p.t};--cf:${p.f}`:'';
 /* 한글 칸 색(#RRGGBB) → 가장 가까운 구역 색 */
 function ctPalNear(hex){ const m=String(hex||'').match(/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i); if(!m) return ''; const [r,g,b]=m.slice(1).map(x=>parseInt(x,16)/255), mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+mn)/2, d=mx-mn;

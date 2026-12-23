@@ -49,9 +49,11 @@ const ctImpLimFor = (lim,lab,used) => { const k=ctImpKey(lab), kw=x=>x.kw.replac
 const ctImpIsHead = t => /^\s*([①-⑳]|\d{1,2}[.)]\s)|^(확인 및 동의|확인|동의|서약)/.test(t);
 function ctImpItems(tables){ const out=[], SECS={}; let sec='', hint='', lim={L:[]}, genUsed=false;
   const push=(o)=>{ out.push({on:true,req:true,sec,hint:'',max:0,...o}); };
-  const setHead=(t,bg)=>{ const lines=t.split('\n'), parts=lines[0].split(/\s{3,}/), sub=ctImpSp(parts.slice(1).concat(lines.slice(1)).join(' · ')); sec=ctImpSp(parts[0]); lim=ctImpLim(sub); hint=''; genUsed=false; SECS[sec]={c:ctPalNear(bg),sub:sub.slice(0,80)}; };
+  const setHead=(t,bg)=>{ const lines=t.split('\n'), parts=lines[0].split(/\s{3,}/), sub=ctImpSp(parts.slice(1).concat(lines.slice(1)).join(' · ')); sec=ctImpSp(parts[0]); lim=ctImpLim(sub); hint=''; genUsed=false; SECS[sec]={c:ctPalNear(bg),sub:sub.slice(0,80),step:FLOW[sec[0]]||''}; };
   const isSkip=t=>/작성\s*안내|귀중|년\s+월\s+일|\(서명\)|^\s*▶|제출양식\s*$/.test(t);
-  tables.forEach(tb=>{ const W=tb.w;
+  const FLOW={};
+  tables.forEach(tb=>{ if(tb.rows.length!==1) return; const C=tb.rows[0].map(c=>ctImpSp(c.t)).filter(Boolean); const st=C.filter(t=>/^[①-⑳]+\s*\S/.test(t)); if(st.length>=3&&C.every(t=>/^[①-⑳]/.test(t)||/^[▶→>]+$/.test(t))){ st.forEach(t=>{ const m=t.match(/^([①-⑳]+)/); [...m[1]].forEach(ch=>{ FLOW[ch]=t.slice(0,16); }); }); tb._flow=1; } });
+  tables.forEach(tb=>{ const W=tb.w; if(tb._flow) return;
     tb.rows.forEach((cells,ri)=>{ const ne=cells.filter(c=>c.t.trim());
       /* 한 칸짜리 줄(가로 전체): 구역 제목 · 설명 · 큰 입력칸 · □ 동의 */
       if(cells.length===1||(cells[0].cs>=W&&cells.length===1)){ const c=cells[0], t=c.t.trim();

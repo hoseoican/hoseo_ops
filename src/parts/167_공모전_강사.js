@@ -119,6 +119,7 @@ function viewTBp(){ const g=tGuard(); if(g) return g; const U=S.ui, L=ctList();
   const btns=ro?'':`<button type="button" class="btn" data-act="ctsave" ${busy?'disabled':''}>${busy==='save'?'<span class="spin" aria-hidden="true"></span> 저장 중…':'임시 저장'}</button><button type="button" class="btn pri" data-act="ctsub" ${busy?'disabled':''}>${busy==='sub'?'<span class="spin" aria-hidden="true"></span> 제출 중…':m&&m.st&&m.st!=='draft'?'다시 제출':'제출하기'}</button>`;
   const pdfLab=poster?'포스터 PDF 다운로드':'요약표 PDF 다운로드';
   const steps=ctSteps(c,secs);
+  if(steps) setTimeout(ctHdrH,0);
   const aside=c.out==='none'?`<aside class="bf-pv" aria-labelledby="ct-pvh"><h2 id="ct-pvh">제출 요건</h2><div class="bf-pvf">${ctChecks()}</div></aside>`
     :`<aside class="bf-pv" aria-labelledby="ct-pvh"><h2 id="ct-pvh">${poster?'포스터 미리보기':'제출 요건'}</h2>${poster?`<div class="bf-pvb"><div class="bp-pvw" aria-hidden="true">${bpPoster(ctPosterD(c,ctD4Out(),me.name,ctFieldVal()),ctPosterImg(ctImgOut()),true)}</div></div>`:''}
      <div class="bf-pvf">${ctChecks()}<button type="button" class="btn" data-act="ctpdf" ${U.ctPdf?'disabled':''}>${U.ctPdf?'<span class="spin" aria-hidden="true"></span> PDF 만드는 중…':pdfLab}</button></div></aside>`;
@@ -131,8 +132,15 @@ function viewTBp(){ const g=tGuard(); if(g) return g; const U=S.ui, L=ctList();
 /* 11.514 단계 줄: 번호(①~)가 붙은 구역이 3개 이상이면 양식 색으로 줄을 그림. 누르면 그 구역으로 이동, 필수 칸을 다 채우면 「완료」 */
 function ctStepDone(s){ return s.items.filter(f=>f.req&&f.type!=='info').every(f=>!ctEmpty(f,f.type==='field'?ctFieldVal():CT_T.d[f.id])); }
 function ctSteps(c,secs){ const L=secs.map((s,i)=>({s,i})).filter(x=>/^[①-⑳]/.test(x.s.t)); if(L.length<3) return '';
-  return `<nav class="ct-steps" aria-label="작성 단계"><ol>${L.map(({s,i})=>{ const S=ctSec(c,s.t), dn=s.items.some(f=>f.req)&&ctStepDone(s), t=s.t.slice(1).trim();
-    return `<li${S.p?` style="${ctPalVars(S.p)}"`:''} class="${S.p?'':'np'}${dn?' dn':''}"><button type="button" data-act="ctstep" data-v="${i}" title="${esc(s.t)}"><span class="no" aria-hidden="true">${s.t[0]}</span><span class="tx">${esc(t)}</span>${dn?'<span class="ok">완료</span>':''}</button></li>`; }).join('')}</ol></nav>`; }
+  /* 구역에 「단계 이름」이 있으면 그 이름으로 묶음(⑤ · ⑥ → 「⑤⑥ 바람·TIP」 한 칸), 없는 구역은 단계 줄에서 뺌. 아무 구역에도 없으면 번호 구역마다 한 칸 */
+  const named=L.some(x=>ctSec(c,x.s.t).step), G=[];
+  L.forEach(x=>{ const S=ctSec(c,x.s.t), lab=named?S.step:x.s.t; if(!lab) return; const g=G[G.length-1]; if(g&&g.lab===lab) g.secs.push(x); else G.push({lab,secs:[x],S}); });
+  if(G.length<2) return '';
+  return `<nav class="ct-steps" aria-label="작성 단계"><ol>${G.map(g=>{ const dn=g.secs.every(x=>!x.s.items.some(f=>f.req)||ctStepDone(x.s))&&g.secs.some(x=>x.s.items.some(f=>f.req)), m=g.lab.match(/^([①-⑳]+)\s*(.*)$/), no=m?m[1]:'', tx=m?m[2]:g.lab;
+    return `<li${g.S.p?` style="${ctPalVars(g.S.p)}"`:''} class="${g.S.p?'':'np'}${dn?' dn':''}"><button type="button" data-act="ctstep" data-v="${g.secs[0].i}" title="${esc(g.secs.map(x=>x.s.t).join(' · '))}">${no?`<span class="no" aria-hidden="true">${no}</span><span class="sr-only">${[...no].map(ch=>'①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳'.indexOf(ch)+1).join('·')}단계 </span>`:''}<span class="tx">${esc(tx)}</span>${dn?'<span class="ok">완료</span>':''}</button></li>`; }).join('')}</ol></nav>`; }
+/* 단계 줄은 위 머리(header.top, 고정) 바로 밑에 붙음 → 머리 높이를 --ct-hdr로 */
+function ctHdrH(){ const h=document.querySelector('header.top'), p=h&&getComputedStyle(h).position; document.documentElement.style.setProperty('--ct-hdr',(p==='sticky'||p==='fixed')?h.offsetHeight+'px':'0px'); }
+window.addEventListener('resize',()=>{ if(document.querySelector('.ct-steps')) ctHdrH(); });
 function ctTitleOf(c,d){ const f=(c.form||[]).find(x=>x.title); if(!f||!d) return ''; const v=d[f.id]; return Array.isArray(v)?v.filter(Boolean).join(' '):String(v||''); }
 
 /* 입력할 때는 화면 전체를 다시 그리지 않고 글자 수 · 미리보기 · 요건만 고침 */
