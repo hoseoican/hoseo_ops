@@ -110,7 +110,7 @@ function dmCtHtml(){ bizInfoAsk(); const L=(S.bizInfo||[]).length?S.bizInfo:[{k:
   return `<p>로그인 전이라 참여하는 사업을 알 수 없어요. 사업을 골라 주시면 그 사업 담당자 연락처를 알려 드려요.</p><div class="dm-chips">${L.map(b=>`<button type="button" class="dm-chip" data-dm="biz" data-v="${esc(b.k)}">${esc(bzShort(b.name))}</button>`).join('')}</div>`; }
 
 /* 답 말풍선 */
-function dmAns(x){ const v=f=>typeof f==='function'?f():f, a=v(x.a), go=v(x.go);
+function dmAns(x){ const v=f=>typeof f==='function'?f():f, a=v(x.a), g0=v(x.go), go=Array.isArray(g0)?g0:null;   /* 강사 답: [이름, data-act, data-v] · 관리자 답: 「칸=값」 글자(dmAGo) */
   let h='';
   const P=x.r?dmAPath(x):[]; if(P.length) h+=`<p class="dm-path" aria-label="메뉴 위치">${P.map((s,i)=>`<span>${esc(s)}</span>`).join('<i aria-hidden="true">›</i>')}</p>`;
   if(x.x) h+=`<p class="dm-w">${esc(x.x)}</p>`;
@@ -118,7 +118,7 @@ function dmAns(x){ const v=f=>typeof f==='function'?f():f, a=v(x.a), go=v(x.go);
   if(x.n) h+=`<p class="dm-sm">${esc(x.n)}</p>`;
   if(x.ct===2) h=dmCtHtml();
   if(go) h+=`<button type="button" class="dm-go" data-act="${go[1]}"${go[2]?` data-v="${go[2]}"`:''}>${esc(go[0])}</button>`;
-  else if(x.r) h+=`<button type="button" class="dm-go dm-ago" data-r="${x.r}" data-s="${esc(x.go||'')}">${esc([rqRouteL(x.r)].concat((x.p||[]).slice(-1)).join(' › '))} 열기</button>`;
+  else if(x.r) h+=`<button type="button" class="dm-go dm-ago" data-r="${x.r}" data-s="${esc(typeof g0==='string'?g0:'')}">${esc([rqRouteL(x.r)].concat((x.p||[]).slice(-1)).join(' › '))} 열기</button>`;
   return h; }
 const dmChips = (ids,lab) => { const L=ids.map(i=>typeof i==='string'?dmQ(i):i).filter(Boolean); if(!L.length) return '';
   return `<div class="dm-chips"${lab?` role="group" aria-label="${esc(lab)}"`:''}>${L.map(x=>`<button type="button" class="dm-chip" data-dm="q" data-v="${x.id}">${esc(x.q)}</button>`).join('')}</div>`; };
