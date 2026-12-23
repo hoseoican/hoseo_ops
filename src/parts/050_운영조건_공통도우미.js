@@ -320,7 +320,13 @@ const bizContactTable = () => { const L=(S.bizInfo||[]).filter(b=>b.ops&&(b.ops.
 /* 문의 안내(11.480): 강사 포털 · 강사 로그인 · 기관 담당자 화면 공통.
    사업 머리(이름 · 센터 | 설명 · 주관 · 단독 칩) → 문의처(앵커늘봄은 운영 대학별 담당자, 그 밖의 사업은 사업 담당자). 넓으면 앵커늘봄 왼쪽 · 그 밖 오른쪽
    inst: 기관 담당자 화면 = 이 기관 수업의 사업(과 운영 대학)만 · orgs: 그 기관 수업을 맡은 대학 */
-const tHelp = (compact,inst,orgs) => { if(!(S.bizInfo||[]).length&&!S._bizAsk&&typeof google!=='undefined'&&google.script&&google.script.run){ S._bizAsk=1; google.script.run.withSuccessHandler(L=>{ if(L&&L.length){ S.bizInfo=L; render(); } }).withFailureHandler(()=>{}).bizContacts(); }
+/* 사업별 문의처 목록을 서버에서 한 번 불러옴 (문의 안내 · 도움이 공통) */
+function bizInfoAsk(){ if((S.bizInfo||[]).length||S._bizAsk||typeof google==='undefined'||!google.script||!google.script.run) return; S._bizAsk=1; google.script.run.withSuccessHandler(L=>{ if(L&&L.length){ S.bizInfo=L; render(); } }).withFailureHandler(()=>{}).bizContacts(); }
+/* 한 사업의 문의처 사람 목록 [{u:운영 대학, a:사람(이름 · 직위) 또는 null, ph, chat}] · 앵커늘봄은 운영 대학별 (og: 이 대학들만) */
+const bizCtPeople = (b,og) => b.k==='anchor'
+  ? Object.entries(ORG_CONTACTS).filter(([o])=>!og||og.includes(o)).flatMap(([o,c])=>{ const P=orgPeople(o); return P.length?P.map(a=>({u:orgShort(o),a,ph:a.phone,chat:c.chat})):[{u:orgShort(o),a:null,ph:c.phone,chat:c.chat}]; })
+  : b.ops&&(b.ops.name||b.ops.phone)?[{u:orgShort(MY_ORG),a:b.ops.name?b.ops:null,ph:b.ops.phone,chat:b.ops.chat}]:[];
+const tHelp = (compact,inst,orgs) => { bizInfoAsk();
   if(!(S.bizInfo||[]).length&&S.ui.role==='teacher') return `<section class="hp"><div class="hp-hd"><h2>문의 안내</h2><p>담당자 정보를 불러오는 중입니다…</p></div></section>`;
   const L0=(S.bizInfo||[]).length?S.bizInfo:[{k:curBiz(),name:bizOf(curBiz()).name||'앵커늘봄',center:bizOf(curBiz()).center||'',ops:S.ops}], cur=(S.ui.role==='teacher'||inst)?curBiz():'';
   let L=L0.slice();
@@ -330,8 +336,7 @@ const tHelp = (compact,inst,orgs) => { if(!(S.bizInfo||[]).length&&!S._bizAsk&&t
   const ln=(u,pp,ph,chat)=>`<li><span class="hpu">${esc(u)}</span><span class="hpp">${pp||'<span class="muted">대표</span> '}${ph?`<em>${esc(ph)}</em>`:''}</span>${chat?`<a href="${esc(chat)}" target="_blank" rel="noopener">오픈채팅</a>`:'<span></span>'}</li>`;
   const who=a=>`<b>${esc(a.name||'')}</b>${a.pos?`<i>${esc(a.pos)}</i>`:''}`;
   const card=b=>{ const I=bizIntro(b.k,b.ops), anc=b.k==='anchor', ctr=bizCtr(b.center||bizOf(b.k).center);
-    const rows=anc?Object.entries(ORG_CONTACTS).filter(([o])=>!og||og.includes(o)).map(([o,c])=>{ const P=orgPeople(o); return P.length?P.map(a=>ln(orgShort(o),who(a),a.phone,c.chat)).join(''):ln(orgShort(o),'',c.phone,c.chat); }).join('')
-      :b.ops&&(b.ops.name||b.ops.phone)?ln(orgShort(MY_ORG),b.ops.name?who(b.ops):'',b.ops.phone,b.ops.chat):'<li><span class="muted">담당자 정보 준비 중</span></li>';
+    const P=bizCtPeople(b,og), rows=P.length?P.map(x=>ln(x.u,x.a?who(x.a):'',x.ph,x.chat)).join(''):'<li><span class="muted">담당자 정보 준비 중</span></li>';
     const pl=[I.solo,I.host?'주관 '+I.host:''].filter(Boolean).map(x=>`<span class="hpc-pl">${esc(x)}</span>`).join(' ');
     return `<section class="hpc ${bzCls(b.k)}" aria-labelledby="hpc-${esc(b.k)}"><div class="hpc-h"><div class="hpc-n"><b id="hpc-${esc(b.k)}">${esc(bzShort(b.name))}</b>${ctr?`<span class="hpc-c">${esc(ctr)}</span>`:''}</div>${I.desc||pl?`<p class="hpc-d">${I.desc?esc(I.desc)+' ':''}${pl}</p>`:''}</div>
      <div class="hpc-b"><p class="hpc-l">문의처${anc?`<span>${inst?(og&&!og.includes(MY_ORG)?'이 기관 수업을 맡은 운영 대학 담당자':'이 기관 수업을 운영하는 대학 담당자'):'수업을 운영하는 대학 담당자 · 강사 선발 · 등록은 면접을 본 대학'}</span>`:''}</p><ul class="hpl">${rows}</ul></div></section>`; };
