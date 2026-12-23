@@ -8037,7 +8037,7 @@ function dmEls(){ let f=document.getElementById('dmFab');
      <div id="dmDim" class="dm-dim" hidden></div><section id="dmPanel" class="dm-p" role="dialog" aria-modal="false" aria-labelledby="dmT" tabindex="-1" hidden>
       <div class="dm-hd"><span class="dm-grab" aria-hidden="true"></span><span class="dm-av">${DM_BOT}</span><span class="dm-ht"><b id="dmT">${DM_NAME}</b><small>강사 포털 도움말</small></span><button type="button" class="dm-x" data-dm="x">닫기</button></div>
       <div class="dm-log" id="dmLog" role="log" aria-live="polite" aria-relevant="additions"></div>
-      <form class="dm-in" id="dmForm" autocomplete="off"><label class="sr-only" for="dmQ">${DM_NAME}에게 물어보기</label><input id="dmQ" name="dmq" type="text" enterkeyhint="send" maxlength="80" placeholder="${DM_NAME}에게 물어보기…" autocomplete="off" spellcheck="false"><button type="submit" class="dm-send">보내기</button></form></section>`);
+      <form class="dm-in" id="dmForm" autocomplete="off"><label class="sr-only" for="dmQ">${DM_NAME}에게 물어보기</label><input id="dmQ" name="dmq" type="text" enterkeyhint="send" maxlength="80" placeholder="${DM_NAME}에게 물어보기" autocomplete="off" spellcheck="false"><button type="submit" class="dm-send">보내기</button></form></section>`);
     f=document.getElementById('dmFab'); dmWire(); }
   return {f,p:document.getElementById('dmPanel'),d:document.getElementById('dmDim'),tip:document.getElementById('dmTip'),log:document.getElementById('dmLog')}; }
 const dmBub = m => m.me?`<div class="dm-r dm-mine"><p class="dm-me">${esc(m.t)}</p></div>`:m.dots?`<div class="dm-r"><span class="dm-av">${DM_BOT}</span><div class="dm-b dm-dots" role="status" aria-label="${DM_NAME} 입력 중"><i></i><i></i><i></i></div></div>`
@@ -8055,7 +8055,7 @@ const dmNarrow = () => matchMedia('(max-width:760px)').matches;
 function dmPaint(){ const on=!!(S&&S.ui&&(S.ui.role==='teacher'||S.ui.role==='admin')); document.body.classList.toggle('dm-on',!!on);
   const f=document.getElementById('dmFab'); if(!on){ if(f){ dmOpen(false,1); f.hidden=true; } return; }
   const E=dmEls(), who=S.ui.role+'|'+(S.ui.tAuth||'')+'|'+tRoleA()+'|'+(S.ui.role==='admin'?curBiz():'');
-  { const A=dmAdm(), sm=E.p.querySelector('.dm-ht small'), q=document.getElementById('dmQ'), ph=`${DM_NAME}에게 ${A?'하려는 일 적기':'물어보기'}…`; if(sm) sm.textContent=A?'운영 관리 도움말':'강사 포털 도움말'; if(q&&q.placeholder!==ph) q.placeholder=ph; E.f.setAttribute('aria-label',`${DM_NAME} 열기, ${A?'운영 관리':'강사 포털'} 도움말`); }
+  { const A=dmAdm(), sm=E.p.querySelector('.dm-ht small'), q=document.getElementById('dmQ'), ph=`${DM_NAME}에게 ${A?'하려는 일 적기':'물어보기'}`; if(sm) sm.textContent=A?'운영 관리 도움말':'강사 포털 도움말'; if(q&&q.placeholder!==ph) q.placeholder=ph; E.f.setAttribute('aria-label',`${DM_NAME} 열기, ${A?'운영 관리':'강사 포털'} 도움말`); }
   if(DM.who!==who){ DM.who=who; DM.biz=''; dmHello(); if(DM.open) dmLogPaint(); }
   const bar=document.querySelector('.bf-bar'); E.f.style.setProperty('--dm-lift',bar&&bar.offsetParent?bar.offsetHeight+'px':'0px');
   const busy=dmBusy(); E.f.hidden=busy||DM.open&&dmNarrow(); if(busy&&DM.open) dmOpen(false,1);
