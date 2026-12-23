@@ -26,7 +26,7 @@ const raTester = () => !!(S&&S.resTestMe);
 const raTestProgs = () => (S.programs||[]).filter(p=>p&&p.key&&p.name&&!p.off).slice().sort((a,b)=>fieldCmp(a.field,b.field)||String(a.name).localeCompare(String(b.name),'ko'));
 function raTestRow(){ const P=raTestProgs(), pk=P.some(p=>p.key===S.ui.raTp)?S.ui.raTp:(P[0]||{}).key||'', t=tMe()||{}, td=grToday(), mine=(S.rows||[]).find(r=>r.inst===t.id||r.asst===t.id)||{};
   const src=(S.rows||[]).find(r=>r.prog===pk&&r.planPub&&r.planPub.d)||{};
-  return {id:'TEST', test:true, status:'final', inst:t.id, biz:mine.biz||'anchor', school:'시험초등학교', room:'시험반', sc:{room:'시험반',count:10}, grade:'1~2', prog:pk, ts:'09:00', te:'23:59', start:addDay(td,-13), end:addDay(td,14), total:20, planPub:src.planPub||null}; }
+  return {id:'TEST', test:true, status:'final', inst:t.id, biz:mine.biz||'anchor', school:'시험초등학교', room:'시험반', sc:{room:'시험반',count:10}, grade:'1~2', prog:pk, ts:540, te:1439, start:addDay(td,-13), end:addDay(td,14), total:20, planPub:src.planPub||null}; }
 const raYmd = d => d ? `${d.slice(0,4)}. ${+d.slice(5,7)}. ${+d.slice(8,10)}.` : '';
 const raNowS = () => { const d=new Date(), p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
 /* 작성 기간: 마지막 수업일 14일 전(첫 수업일보다 앞이면 첫 수업일)부터 마지막 수업일 수업 끝나는 시각까지 — 서버와 같은 계산 */
