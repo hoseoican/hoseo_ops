@@ -29,8 +29,17 @@ function ctEmpty(f,v){ const s=x=>String(x==null?'':x).trim();
 function ctMissList(){ const c=CT_T.srv.c; return (c.form||[]).filter(f=>f.req&&f.type!=='info'&&ctEmpty(f,f.type==='field'?ctFieldVal():CT_T.d[f.id])); }
 const ctFieldVal = () => { const cl=ctCls(); const f=(CT_T.srv.c.form||[]).find(x=>x.type==='field'); return cl?cl.field||'':f?CT_T.d[f.id]:''; };
 
-function ctTLoad(cid){ const U=S.ui; U.ctBusy='load'; U.ctErr='';
-  return ctCall('teacherCtGet',cid).then(r=>{ ctTUse(r,cid,null); U.ctBusy=''; render(); }).catch(e=>{ U.ctBusy=''; U.ctErr=e.message; render(); }); }
+/* 11.517 빨리 열기: 포털이 뜬 뒤 보이는 공모의 작성 자료를 미리 받아 두고(CT_PRE, 2분), 사진은 화면을 띄운 뒤 따로 받음(teacherCtImg) */
+const CT_PRE = {};
+function ctPrefetchT(){ if(!S||S.ui.role!=='teacher'||!TK||!bpTOk()) return; ctList().slice(0,3).forEach(c=>{ if(CT_PRE[c.id]) return; CT_PRE[c.id]={p:ctCall('teacherCtGet',c.id,{lazy:1}).then(r=>{ CT_PRE[c.id].r=r; CT_PRE[c.id].at=Date.now(); return r; }).catch(e=>{ delete CT_PRE[c.id]; throw e; })}; }); }
+function ctTLoad(cid){ const U=S.ui; U.ctBusy='load'; U.ctErr=''; const pre=CT_PRE[cid]; delete CT_PRE[cid];
+  const got=pre&&(!pre.at||Date.now()-pre.at<120000)?pre.p:ctCall('teacherCtGet',cid,{lazy:1});
+  return got.catch(()=>ctCall('teacherCtGet',cid,{lazy:1})).then(r=>{ ctTUse(r,cid,null); U.ctBusy=''; render(); ctImgLater(); }).catch(e=>{ U.ctBusy=''; U.ctErr=e.message; render(); }); }
+function ctImgLater(){ const T=CT_T; if(!T||!T.srv.lazy) return; const c=T.srv.c, ph=(c.form||[]).filter(f=>f.type==='photo');
+  (T.srv.mine||[]).forEach(o=>{ if(!ph.some(f=>(((o.d||{})[f.id]||{}).f||[]).some(Boolean))) return; T.srv.img[o.id]=T.srv.img[o.id]||{};
+    ctCall('teacherCtImg',T.cid,o.id).then(im=>{ if(CT_T!==T) return; T.srv.img[o.id]=im;
+      if(T.eid===o.id) Object.entries(T.files).forEach(([k,L])=>(L||[]).forEach((x,i)=>{ if(x&&x.keep&&!x.src) x.src=((im[k]||[])[i])||''; }));
+      const kp=formKeep(); render(); formRestore(kp); }).catch(()=>{}); }); }
 function ctTUse(r,cid,eid){ const c=r.c, mine=r.mine||[];
   const pick=eid&&mine.find(o=>o.id===eid)||mine.find(o=>o.st==='fix')||mine.find(o=>o.st==='draft')||mine[0]||null;
   CT_T={tid:S.ui.tAuth, cid, srv:r, eid:pick?pick.id:'', rid:'', tf:'', d:ctBlankD(c), files:{}, dirty:false};
@@ -51,7 +60,7 @@ const ctImgOut = () => { const o={}; Object.entries(CT_T.files).forEach(([k,L])=
 /* ── 그리기 ── */
 function ctCnt(k,lim,val){ const n=[...String(val??'')].length; return `<div class="bf-cnt${n>lim?' over':''}" id="ctc-${k}" aria-live="off"><span></span><span>${n} / ${lim}자</span></div>`; }
 const ctId = (f,...x) => ['ct',f.id,...x].join('-');
-function ctFieldHtml(f,ro){ const T=CT_T, v=T.d[f.id], R=ro?' readonly':'', D=ro?' disabled':'', req=f.req?'<span class="req" aria-hidden="true">*</span>':' <span class="opt">(선택)</span>', hint=f.hint?esc(f.hint):'';
+function ctFieldHtml(f,ro){ const T=CT_T, v=T.d[f.id], R=ro?' readonly':'', D=ro?' disabled':'', req=f.req?'<span class="req" aria-hidden="true">*</span>':' <span class="opt">(선택)</span>', hint=f.hint?esc(String(f.hint).replace(/\s*(…|\.\.\.)\s*$/,'')):'';
   const lab=(id)=>`<label for="${id}">${esc(f.label)}${req}</label>`;
   switch(f.type){
     case 'info': return `<div class="ct-info">${esc(f.label)}${f.hint?`<p>${esc(f.hint)}</p>`:''}</div>`;
@@ -64,19 +73,19 @@ function ctFieldHtml(f,ro){ const T=CT_T, v=T.d[f.id], R=ro?' readonly':'', D=ro
       return `<div class="bf-f">${lab(ctId(f))}<select id="${ctId(f)}" data-ctk="${f.id}"${D}><option value="">고르세요</option>${CT_FIELDS.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select></div>`; }
     case 'short': { const n=+f.n||1;
       if(n===1) return `<div class="bf-f">${lab(ctId(f))}<input id="${ctId(f)}" data-ctk="${f.id}" value="${esc(v)}" maxlength="${f.max}"${hint?` placeholder="${hint}"`:''}${f.req?' aria-required="true"':''} autocomplete="off"${R}>${f.auto?'':ctCnt(f.id,f.max,v)}</div>`;
-      return `<div class="bf-f"><span class="l" id="${ctId(f,'l')}">${esc(f.label)}${/\d+\s*개/.test(f.label)?'':` ${n}개`} (각 ${f.max}자 이내)${req}</span>${hint?`<span class="small muted">${hint}</span>`:''}<div class="bf-rn" style="--n:${Math.min(n,3)}" role="group" aria-labelledby="${ctId(f,'l')}">${(v||[]).map((x,i)=>`<input id="${ctId(f,i)}" data-ctk="${f.id}" data-i="${i}" value="${esc(x)}" maxlength="${f.max}" aria-label="${esc(f.label)} ${i+1}" placeholder="${esc(f.label)} ${i+1}…" autocomplete="off"${R}>`).join('')}</div></div>`; }
+      return `<div class="bf-f"><span class="l" id="${ctId(f,'l')}">${esc(f.label)}${/\d+\s*개/.test(f.label)?'':` ${n}개`} (각 ${f.max}자 이내)${req}</span>${hint?`<span class="small muted">${hint}</span>`:''}<div class="bf-rn" style="--n:${Math.min(n,3)}" role="group" aria-labelledby="${ctId(f,'l')}">${(v||[]).map((x,i)=>`<input id="${ctId(f,i)}" data-ctk="${f.id}" data-i="${i}" value="${esc(x)}" maxlength="${f.max}" aria-label="${esc(f.label)} ${i+1}" placeholder="${esc(f.label)} ${i+1}" autocomplete="off"${R}>`).join('')}</div></div>`; }
     case 'long': return `<div class="bf-f">${lab(ctId(f))}<textarea id="${ctId(f)}" data-ctk="${f.id}" rows="${f.rows||4}" maxlength="${f.max}"${hint?` placeholder="${hint}"`:''}${f.req?' aria-required="true"':''}${R}>${esc(v)}</textarea>${ctCnt(f.id,f.max,v)}</div>`;
     case 'date': return `<div class="bf-f">${lab(ctId(f))}<input id="${ctId(f)}" data-ctk="${f.id}" type="date" value="${esc(v)}"${R}></div>`;
     case 'choice': return `<fieldset class="bf-f ct-opts"><legend class="l">${esc(f.label)}${req}</legend>${hint?`<span class="small muted">${hint}</span>`:''}<div class="ct-ol">${(f.opts||[]).map((o,i)=>`<label class="ct-o"><input type="radio" name="${ctId(f)}" data-ctk="${f.id}" value="${esc(o)}"${v===o?' checked':''}${D}><span>${esc(o)}</span></label>`).join('')}</div></fieldset>`;
     case 'multi': return `<fieldset class="bf-f ct-opts"><legend class="l">${esc(f.label)}${req}</legend>${hint?`<span class="small muted">${hint}</span>`:''}<div class="ct-ol">${(f.opts||[]).map(o=>`<label class="ct-o"><input type="checkbox" data-ctm="${f.id}" value="${esc(o)}"${(v||[]).includes(o)?' checked':''}${D}><span>${esc(o)}</span></label>`).join('')}</div></fieldset>`;
     case 'table': { const C=f.cols||['내용']; return `<div class="bf-f"><span class="l" id="${ctId(f,'l')}">${esc(f.label)}${req} <span class="opt">최대 ${f.n}줄 · 칸마다 ${f.max}자</span></span>${hint?`<span class="small muted">${hint}</span>`:''}
-      <div class="ct-tb" style="--c:${C.length}" role="group" aria-labelledby="${ctId(f,'l')}"><span></span>${C.map(x=>`<b>${esc(x)}</b>`).join('')}${(v||[]).map((r,i)=>`<i aria-hidden="true">${i+1}</i>${r.map((x,j)=>`<input id="${ctId(f,i,j)}" data-ctk="${f.id}" data-i="${i}" data-j="${j}" value="${esc(x)}" maxlength="${f.max}" aria-label="${i+1}번 ${esc(C[j])}" placeholder="${i?'(선택) ':''}${esc(C[j])}…" autocomplete="off"${R}>`).join('')}`).join('')}</div></div>`; }
+      <div class="ct-tb" style="--c:${C.length}" role="group" aria-labelledby="${ctId(f,'l')}"><span></span>${C.map(x=>`<b>${esc(x)}</b>`).join('')}${(v||[]).map((r,i)=>`<i aria-hidden="true">${i+1}</i>${r.map((x,j)=>`<input id="${ctId(f,i,j)}" data-ctk="${f.id}" data-i="${i}" data-j="${j}" value="${esc(x)}" maxlength="${f.max}" aria-label="${i+1}번 ${esc(C[j])}" placeholder="${i?'(선택) ':''}${esc(C[j])}" autocomplete="off"${R}>`).join('')}`).join('')}</div></div>`; }
     case 'agree': return `<div class="bf-ck"><label><input type="checkbox" data-cta="${f.id}"${v?' checked':''}${D}>${esc(f.label)}${f.req?'':' <span class="opt">(선택)</span>'}</label></div>`;
     case 'photo': case 'file': { const L=T.files[f.id]||[], isP=f.type==='photo', mx=+f.max||1, capL=+f.cap||0;
       const slot=(x,i)=>{ const id=ctId(f,'u',i), cap=((v||{}).cap||[])[i]||'', need=i<(+f.min||0);
-        if(isP) return `<div class="bf-pc${x?' has':''}"><div class="im"${x&&x.src?` style="background-image:url('${bpCssUrl(x.src)}')"`:''}>${x?'':`<span>사진 ${i+1}${need?' (필수)':' (선택)'}</span>`}<span class="tag">${i+1}</span></div>
+        if(isP) return `<div class="bf-pc${x?' has':''}"><div class="im"${x&&x.src?` style="background-image:url('${bpCssUrl(x.src)}')"`:''}>${x?(x.src?'':'<span>사진 불러오는 중…</span>'):`<span>사진 ${i+1}${need?' (필수)':' (선택)'}</span>`}<span class="tag">${i+1}</span></div>
           <div class="bf-pcb">${ro?'':`<input type="file" id="${id}" data-ctf="${f.id}" data-i="${i}" accept="image/jpeg,image/png,image/heic,image/webp" class="sr-only"><label class="btn sm" for="${id}">${x?'바꾸기':'올리기'}<span class="sr-only"> ${esc(f.label)} ${i+1}</span></label>${x?`<button type="button" class="btn sm ghost" data-act="ctfdel" data-k="${f.id}" data-v="${i}">삭제<span class="sr-only"> ${esc(f.label)} ${i+1}</span></button>`:''}`}</div>
-          ${capL?`<div class="cap"><label class="sr-only" for="${ctId(f,'c',i)}">${esc(f.label)} ${i+1} 설명</label><input id="${ctId(f,'c',i)}" data-ctc="${f.id}" data-i="${i}" value="${esc(cap)}" maxlength="${capL}" placeholder="사진 설명 ${capL}자 이내…" autocomplete="off"${R}>${ctCnt(f.id+'-c'+i,capL,cap)}</div>`:''}</div>`;
+          ${capL?`<div class="cap"><label class="sr-only" for="${ctId(f,'c',i)}">${esc(f.label)} ${i+1} 설명</label><input id="${ctId(f,'c',i)}" data-ctc="${f.id}" data-i="${i}" value="${esc(cap)}" maxlength="${capL}" placeholder="사진 설명 ${capL}자 이내" autocomplete="off"${R}>${ctCnt(f.id+'-c'+i,capL,cap)}</div>`:''}</div>`;
         return `<div class="ct-fs${x?' has':''}"><span class="ct-fn">${x?`<b>${esc(x.name||'파일')}</b>${x.keep&&!x.data?` <button type="button" class="btn sm ghost" data-act="ctfopen" data-k="${f.id}" data-v="${i}">열기<span class="sr-only"> ${esc(x.name||'')}</span></button>`:''}`:`<span class="muted">파일 ${i+1}${need?' (필수)':' (선택)'}</span>`}</span>
           ${ro?'':`<span class="bf-row"><input type="file" id="${id}" data-ctf="${f.id}" data-i="${i}" class="sr-only"><label class="btn sm" for="${id}">${x?'바꾸기':'올리기'}<span class="sr-only"> ${esc(f.label)} ${i+1}</span></label>${x?`<button type="button" class="btn sm ghost" data-act="ctfdel" data-k="${f.id}" data-v="${i}">삭제<span class="sr-only"> ${esc(f.label)} ${i+1}</span></button>`:''}</span>`}</div>`; };
       const body=isP?`<div class="bf-ph">${Array.from({length:mx},(_,i)=>slot(L[i],i)).join('')}</div>`:`<div class="ct-fl">${Array.from({length:mx},(_,i)=>slot(L[i],i)).join('')}</div>`;
@@ -190,7 +199,7 @@ function bpTAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:'';
   if(a==='ctopen'){ U.ctCid=v; CT_T=null; U.ctErr=''; return true; }
   if(a==='ctgo'){ U.ctCid=v; if(CT_T&&CT_T.cid!==v) CT_T=null; U.ctErr=''; goView('tbp'); window.scrollTo({top:0}); return false; }
   if(a==='ctback'){ if(CT_T&&CT_T.dirty&&!confirm('저장하지 않은 내용이 있습니다. 공모 목록으로 갈까요?')) return false; U.ctCid=''; CT_T=null; return true; }
-  if(a==='ctreload'){ U.ctErr=''; CT_T=null; return true; }
+  if(a==='ctreload'){ U.ctErr=''; CT_T=null; delete CT_PRE[U.ctCid]; return true; }
   if(a==='ctstep'){ const e=document.getElementById('ctsec'+(el&&el.dataset.v)); if(e){ e.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); const h=e.querySelector('h2'); if(h){ h.tabIndex=-1; h.focus({preventScroll:true}); } } return false; }
   if(a==='ctform'&&CT_T){ if(U.ctFf) return false; U.ctFf=true; render(); ctCall('teacherCtFormFile',CT_T.cid).then(r=>fetch(r.data).then(z=>z.blob()).then(b=>raSave(b,r.name))).catch(e=>toast(e.message)).finally(()=>{ U.ctFf=false; render(); }); return false; }
   if(!CT_T||!/^ct/.test(a)) return null;
