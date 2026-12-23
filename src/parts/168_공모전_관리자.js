@@ -36,7 +36,7 @@ const bpPortal = () => S.webAppUrl?S.webAppUrl+'?r=teacher':'';
 function ctFillTx(tpl,x){ const c=ctC(), d=v=>v?`${bpDt(v).replace(/ \d{2}:\d{2}$/,'')}${bpYoil(v)}${String(v).length>10?' '+String(v).slice(11):''}`:'';
   const V={'공모명':c.name,'연도':c.year,'접수 시작':d(c.open),'접수 마감':d(c.due),'강사 포털 주소':bpPortal(),'문의처':askTxt(),...(x||{})};
   return String(tpl||'').replace(/\{([^{}]+)\}/g,(m,k)=>V[k]!=null?V[k]:m).replace(/\n{3,}/g,'\n\n'); }
-const bpNoticeTxt = k => ctFillTx((ctC().texts||{})[k]||'');
+const bpNoticeTxt = k => ctFillTx(ctTx(ctC(),k));
 function bpNoticeBox(){ if(!S.ui.bpNtc) return ''; const T=ctC().texts||{}, card=(k,l)=>`<div class="bp-ntc"><label for="bpntc-${k}"><b>${l}</b></label><textarea id="bpntc-${k}" rows="13" spellcheck="false">${esc(bpNoticeTxt(k))}</textarea><div class="bf-row"><button type="button" class="btn pri" data-act="bpntccopy" data-v="${k}">복사</button><button type="button" class="btn ghost" data-act="bpntcreset" data-v="${k}">처음 문구로</button></div></div>`;
   const cards=[T.open?card('open','접수 안내'):'',T.due?card('due','마감 안내'):''].join('');
   return `<section class="ba-card" aria-labelledby="bp-ntch"><div class="ba-hd"><div><h2 id="bp-ntch">단톡방 공지 문구</h2><p>공모 일정 · 강사 포털 주소 · 문의처로 채워집니다. 여기서 고친 내용은 저장되지 않습니다. 처음 문구는 「설정 › 공지 · 안내 문구」에서 바꿉니다.</p></div><button type="button" class="btn sm" data-act="bpntc">닫기</button></div>${cards?`<div class="bp-ntcs">${cards}</div>`:'<div class="bp-empty">「설정 › 공지 · 안내 문구」에서 접수 안내 · 마감 안내 문구를 먼저 적어 주시기 바랍니다.</div>'}</section>`; }

@@ -13,7 +13,7 @@ function ctDraftOf(c){ const k=['name','year','out','on','open','due','fixDue','
   k.forEach(x=>{ E[x]=ctClone(c[x]==null?(x==='form'||x==='testers'?[]:x==='who'?{role:'main',cls:true,max:1}:x==='judge'?{lv:['우수','보통','미흡'],items:[],rec:false}:x==='sel'?{nTop:10,min:0,rep:false,nPres:0}:x==='texts'||x==='secs'?{}:''):c[x]); });
   E.form.forEach(f=>{ if(!f.id) f.id=ctNid(); }); return E; }
 const ctNid = () => 'f'+Date.now().toString(36).slice(-5)+Math.random().toString(36).slice(2,5);
-function ctSetE(){ const U=S.ui; if(!U.ctDraft||U.ctDraft._id!==BP_A.c.id){ U.ctDraft=ctDraftOf(BP_A.c); U.ctDraft._id=BP_A.c.id; U.ctSnap=JSON.stringify(ctSetOut(U.ctDraft)); U.ctFi=0; } return U.ctDraft; }
+function ctSetE(){ const U=S.ui; if(!U.ctDraft||U.ctDraft._id!==BP_A.c.id){ U.ctDraft=ctDraftOf(BP_A.c); U.ctDraft.texts=Object.fromEntries(CT_TXK.map(([k])=>[k,ctTx(BP_A.c,k)])); U.ctDraft._id=BP_A.c.id; U.ctSnap=JSON.stringify(ctSetOut(U.ctDraft)); U.ctFi=0; } return U.ctDraft; }
 const ctSetOut = E => { const o={...E}; delete o._id; return o; };
 const ctSetDirty = () => { const U=S.ui; return !!U.ctDraft&&JSON.stringify(ctSetOut(U.ctDraft))!==U.ctSnap; };
 const ctUsed = () => (BP_A.list||[]).some(o=>!o.test);
@@ -32,10 +32,14 @@ function ctTabBase(E){ const d=(k,l)=>`<label class="bp-cf"><span>${l}</span><in
    <div class="ct-sp"><h2>일정</h2><div class="bp-cfb">${d('open','접수 시작')}${dtm('due','접수 마감')}${dtm('fixDue','보완 마감')}${d('jFrom','서면 심사 시작')}${d('jTo','서면 심사 끝')}${d('selDay','집계 · 선정')}${d('notice','결과 안내')}</div>
     <p class="small muted">순서: 접수 → 마감 → 보완 마감 → 심사 → 집계 → 결과 안내. 보완 마감을 비우면 접수 마감과 같습니다.</p></div>
    <div class="ct-sp dz"><h2>공모 지우기</h2><p class="small muted">${nReal?`제출이 ${nReal}건 있어 지울 수 없습니다. 접수를 끄고 그대로 두시기 바랍니다.`:'제출이 없는 공모만 지울 수 있습니다. 시험 제출과 올린 파일도 함께 지워집니다.'}</p><button type="button" class="btn ghost dz" data-act="ctsdel" ${nReal||S.ui.ctSBusy?'disabled':''}>${S.ui.ctSBusy==='del'?'<span class="spin" aria-hidden="true"></span> 지우는 중…':'이 공모 지우기…'}</button></div>`; }
-function ctTabWho(E){ const w=E.who||{}, hasCls=(E.form||[]).some(f=>f.type==='cls');
-  return `<div class="ct-sp"><h2>낼 수 있는 강사</h2><div class="ct-rad" role="radiogroup" aria-label="낼 수 있는 강사">${[['main','주강사로 확정된 학급이 있는 강사'],['all','보조강사를 포함해 확정 학급이 있는 강사']].map(([v,l])=>`<label class="ct-o"><input type="radio" name="cs-role" data-csr="who.role" value="${v}"${(w.role||'main')===v?' checked':''}><span>${l}</span></label>`).join('')}</div>
-    <p class="small muted">${hasCls?`제출 양식의 「학급 고르기」에 ${esc(E.year||'공모 연도')}년 확정 학급이 나옵니다.`:'제출 양식에 「학급 고르기」가 없어 학급 없이 냅니다. 이때도 위 조건에 맞는 강사에게만 보입니다.'}</p></div>
+function ctTabWho(E){ const w=E.who||{}, hasCls=(E.form||[]).some(f=>f.type==='cls'), R=ctWhoSet(w.role), er=S.ui.ctWhoErr;
+  return `<div class="ct-sp"><h2 id="cs-whoh">낼 수 있는 강사 <span class="small muted">하나 이상 고르기</span></h2><div class="ct-cks ct-who" role="group" aria-labelledby="cs-whoh"${er?' aria-describedby="cs-whoe"':''}>${[['main','주강사','주강사로 확정된 학급이 있는 강사'],['asst','보조강사','보조강사로 확정된 학급이 있는 강사']].map(([v,l,h])=>`<label class="ct-o"><input type="checkbox" data-csw="${v}"${R[v]?' checked':''}><span><b>${l}</b> <small class="muted">${h}</small></span></label>`).join('')}</div>
+    <p id="cs-whoe" class="small ct-err" aria-live="polite">${er?'낼 수 있는 강사를 하나 이상 골라 주시기 바랍니다.':''}</p>
+    <p class="small muted">${hasCls?`제출 양식의 「학급 고르기」에 고른 역할로 확정된 ${esc(E.year||'공모 연도')}년 학급이 나옵니다.`:'제출 양식에 「학급 고르기」가 없어 학급 없이 냅니다. 이때도 위 조건에 맞는 강사에게만 보입니다.'}</p></div>
    <div class="ct-sp"><h2>한 사람이 낼 수 있는 건수</h2><label class="bp-cf ct-num"><span class="sr-only">최대 건수</span><input type="number" min="1" max="10" data-csn="who.max" value="${+w.max||1}"> <span>건까지</span></label></div>`; }
+/* 대상 역할: main 주강사만 · asst 보조강사만 · all 둘 다 */
+const ctWhoSet = r => ({main:r!=='asst', asst:r==='asst'||r==='all'});
+const ctWhoRole = R => R.main&&R.asst?'all':R.asst?'asst':'main';
 function ctFRow(f,i,n,sel,used){ const lock=used&&ctWasIn(f.id);
   return `<li class="ct-fi${i===sel?' on':''}"><button type="button" class="ct-fib" data-act="ctfsel" data-v="${i}"${i===sel?' aria-current="true"':''}><span class="ty">${CT_TY[f.type]}</span><span class="lb">${esc(f.label||'(이름 없음)')}</span>${f.req?'<span class="rq">필수</span>':''}${f.title?'<span class="rq t">제목</span>':''}</button>
     <span class="ct-fia"><button type="button" class="btn sm ghost" data-act="ctfmv" data-v="${i}" data-d="-1" ${i?'':'disabled'} aria-label="${esc(f.label)} 위로">↑</button><button type="button" class="btn sm ghost" data-act="ctfmv" data-v="${i}" data-d="1" ${i<n-1?'':'disabled'} aria-label="${esc(f.label)} 아래로">↓</button><button type="button" class="btn sm ghost dz" data-act="ctfrm" data-v="${i}" ${lock?'disabled title="제출이 있어 뺄 수 없습니다"':''} aria-label="${esc(f.label)} 빼기">✕</button></span></li>`; }
@@ -60,21 +64,30 @@ function ctSecEdit(sec){ const E=S.ui.ctDraft, v=(E.secs||{})[sec]||{}, id='cs-s
    <label class="bp-cf"><span>구역 부제</span><input data-css2="${esc(sec)}" value="${esc(v.sub||'')}" maxlength="80" placeholder="예: 220자 이내" autocomplete="off"><small class="muted">구역 제목 옆에 작게 보입니다</small></label>
    <label class="bp-cf"><span>단계 이름</span><input data-css3="${esc(sec)}" value="${esc(v.step||'')}" maxlength="16" placeholder="예: ② 문제" autocomplete="off"><small class="muted">강사 화면 맨 위 단계 줄에 쓰입니다. 같은 이름은 한 칸으로 묶입니다</small></label>`; }
 function ctTabForm(E){ const U=S.ui, F=E.form||[], n=F.length, sel=Math.min(U.ctFi||0,n-1), used=ctUsed();
+  if(!n) return ctStart('form');
+  const one=t=>(t==='cls'||t==='field')&&F.some(f=>f.type===t), menu=U.ctAddOpen;
   return `${used?'<div class="notice">제출이 있어 이미 있던 항목은 빼거나 종류를 바꿀 수 없습니다. 이름 · 안내 글 · 순서는 고칠 수 있습니다.</div>':''}
-   <div class="ct-fb"><div class="ct-fll"><ol class="ct-fis" aria-label="제출 항목 ${n}개">${F.map((f,i)=>{ const h=f.sec&&(!i||F[i-1].sec!==f.sec)?`<li class="ct-fsec" aria-hidden="true">${(p=>p?`<i class="ct-dot" style="background:${p.b}"></i>`:'')(CT_PAL[((E.secs||{})[f.sec]||{}).c])}${esc(f.sec)}</li>`:''; return h+ctFRow(f,i,n,sel,used); }).join('')||'<li class="bp-empty">항목이 없습니다.</li>'}</ol>
-     <div class="ct-add" role="group" aria-label="항목 넣기"><span class="small">항목 넣기</span>${CT_ADD.map(t=>`<button type="button" class="btn sm" data-act="ctfadd" data-v="${t}" ${(t==='cls'&&F.some(f=>f.type==='cls'))||(t==='field'&&F.some(f=>f.type==='field'))?'disabled':''}>${CT_TY[t]}</button>`).join('')}</div>
-     <div class="ct-add"><button type="button" class="btn sm" data-act="ctimp">양식 파일로 만들기</button><button type="button" class="btn sm ghost" data-act="ctfpv">강사 화면으로 미리 보기</button></div>
+   <div class="ct-tool"><b>제출 항목 ${n}개</b><span class="ct-toolr"><button type="button" class="btn sm" data-act="ctimp">양식 파일로 다시 만들기</button><button type="button" class="btn sm" data-act="ctfpv">강사 화면으로 미리 보기</button></span></div>
+   <div class="ct-fb"><div class="ct-fll"><ol class="ct-fis" aria-label="제출 항목 ${n}개">${F.map((f,i)=>{ const h=f.sec&&(!i||F[i-1].sec!==f.sec)?`<li class="ct-fsec" aria-hidden="true">${(p=>p?`<i class="ct-dot" style="background:${p.b}"></i>`:'')(CT_PAL[((E.secs||{})[f.sec]||{}).c])}${esc(f.sec)}</li>`:''; return h+ctFRow(f,i,n,sel,used); }).join('')}</ol>
+     <button type="button" class="ct-addb" data-act="ctfaddm" aria-expanded="${!!menu}" aria-controls="ct-addm">+ 항목 넣기</button>
+     ${menu?`<div class="ct-addm" id="ct-addm" role="group" aria-label="넣을 항목 종류">${CT_ADD.filter(t=>!one(t)).map(t=>`<button type="button" class="btn sm" data-act="ctfadd" data-v="${t}">${CT_TY[t]}</button>`).join('')}</div>`:''}
      ${BP_A.c.formFile?`<div class="ct-ff"><span class="small">양식 원본 <b>${esc(BP_A.c.formFile.name)}</b></span><button type="button" class="btn sm ghost" data-act="ctffdl">받기<span class="sr-only"> ${esc(BP_A.c.formFile.name)}</span></button><button type="button" class="btn sm ghost dz" data-act="ctffdel" ${S.ui.ctSBusy?'disabled':''}>${S.ui.ctSBusy==='ff'?'<span class="spin" aria-hidden="true"></span> 지우는 중…':'지우기…'}</button></div>`:''}</div>
     <div class="ct-fr">${ctFEdit(F[sel],sel)}</div></div>`; }
+/* 비어 있을 때 시작 카드: 양식 파일로(추천) · 직접 */
+function ctStart(k){ const J=k==='judge';
+  return `<div class="ct-start"><div class="ct-startc main"><h2>${J?'심사표 양식 파일로 만들기':'양식 파일로 만들기'}</h2><p>${J?'한글(hwpx) · 워드(docx) 심사표를 올리면 단계 · 영역 · 항목 · 평가 지표 · 배점을 읽어 채웁니다. 읽은 뒤 고칠 수 있습니다.':'한글(hwpx) · 워드(docx) 제출 양식을 올리면 항목 · 구역 색 · 단계를 한 번에 만듭니다. 원본 파일도 함께 저장합니다.'}</p><button type="button" class="btn pri" data-act="${J?'ctjimp':'ctimp'}">${J?'심사표 파일 고르기':'양식 파일 고르기'}</button></div>
+   <div class="ct-startc"><h2>직접 만들기</h2><p>${J?'단계와 심사 항목을 하나씩 넣습니다.':'항목을 하나씩 넣어 만듭니다. 짧은 글 · 긴 글 · 사진 · 동의 체크 등을 고를 수 있습니다.'}</p><button type="button" class="btn" data-act="${J?'ctjadd':'ctfaddm'}">첫 항목 넣기</button>${!J&&S.ui.ctAddOpen?`<div class="ct-addm" role="group" aria-label="넣을 항목 종류">${CT_ADD.map(t=>`<button type="button" class="btn sm" data-act="ctfadd" data-v="${t}">${CT_TY[t]}</button>`).join('')}</div>`:''}</div></div>`; }
 function ctTabOut(E){ const hasT=(E.form||[]).some(f=>f.id==='title');
   return `<div class="ct-sp"><h2>결과물</h2><div class="ct-rad" role="radiogroup" aria-label="결과물">${[['sheet','요약표','항목 이름과 내용을 표로 정리한 A4 PDF'],['poster','우수사례 포스터','2026 우수사례 양식과 같은 항목으로 만든 A4 포스터'],['none','결과물 없음','제출 내용만 받습니다']].map(([v,l,h])=>`<label class="ct-o"><input type="radio" name="cs-out" data-csr="out" value="${v}"${E.out===v?' checked':''}><span><b>${l}</b><small class="muted"> · ${h}</small></span></label>`).join('')}</div>
    ${E.out==='poster'&&!hasT?'<div class="notice bad">포스터는 우수사례 양식의 항목(제목 · 요약 · 키워드 · 사진 등)으로 그립니다. 이 양식은 해당 항목이 없어 비어 보일 수 있습니다. 「요약표」를 권합니다.</div>':''}
    <p class="small muted">강사 화면 · 접수 목록 · 심사위원 화면에 이 결과물이 보이고, PDF로 받을 수 있습니다.</p></div>`; }
 function ctTabJudge(E){ const J=E.judge||{lv:[],items:[]}, LV=J.lv||[], Q=J.items||[], tot=Q.reduce((s,q)=>s+Math.max(0,...(q.pts||[]).map(Number)),0), fx=BP_A.c.fixed;
+  if(!Q.length&&!fx) return ctStart('judge');
   return `${fx?'<div class="notice">선정을 확정해 심사표를 바꿀 수 없습니다.</div>':''}
+   <div class="ct-tool"><b>심사 항목 ${Q.length}개 · 합계 ${Math.round(tot*10)/10}점</b>${fx?'':'<span class="ct-toolr"><button type="button" class="btn sm" data-act="ctjimp">심사표 파일로 다시 만들기</button></span>'}</div>
    <div class="ct-sp"><h2>단계</h2><div class="bf-row" role="group" aria-label="심사 단계">${LV.map((l,k)=>`<span class="ct-lv"><label class="sr-only" for="cs-lv${k}">단계 ${k+1}</label><input id="cs-lv${k}" data-cs="judge.lv.${k}" value="${esc(l)}" maxlength="10" autocomplete="off">${LV.length>2?`<button type="button" class="btn sm ghost" data-act="ctjlv" data-v="-${k}" aria-label="${esc(l)} 단계 빼기">✕</button>`:''}</span>`).join('')}${LV.length<5?'<button type="button" class="btn sm" data-act="ctjlv" data-v="+">단계 더하기</button>':''}</div>
     <label class="ct-ck"><input type="checkbox" data-csb="judge.rec"${J.rec?' checked':''}><span>심사위원이 「발표자로 추천」을 할 수 있음</span></label></div>
-   <div class="ct-sp"><h2>항목 <span class="small muted">합계 ${Math.round(tot*10)/10}점</span></h2>
+   <div class="ct-sp"><h2>항목</h2>
     <div class="ba-tw" tabindex="0" role="region" aria-label="심사 항목"><table class="ba-t noenh ct-jt"><thead><tr><th scope="col">번호</th><th scope="col">영역</th><th scope="col">항목 이름</th><th scope="col">평가 지표</th><th scope="col">볼 칸</th>${LV.map(l=>`<th scope="col" class="c">${esc(l)}</th>`).join('')}<th scope="col">순서</th></tr></thead><tbody>
      ${Q.map((q,i)=>`<tr><td class="no">${i+1}</td><td><input data-cs="judge.items.${i}.area" value="${esc(q.area||'')}" maxlength="30" aria-label="${i+1}번 영역" placeholder="${i?'(앞과 같음)':'예: 강사 전문성'}" autocomplete="off"></td><td><input data-cs="judge.items.${i}.label" value="${esc(q.label||'')}" maxlength="60" aria-label="${i+1}번 항목 이름" autocomplete="off"></td><td><input data-cs="judge.items.${i}.ind" value="${esc(q.ind||'')}" maxlength="300" aria-label="${i+1}번 평가 지표" autocomplete="off"></td><td><input data-cs="judge.items.${i}.ref" value="${esc(q.ref||'')}" maxlength="60" aria-label="${i+1}번 볼 칸" placeholder="예: ③ 개선" autocomplete="off"></td>
       ${LV.map((l,k)=>`<td class="c"><input class="ct-pt" type="number" min="0" step="0.5" data-csn="judge.items.${i}.pts.${k}" value="${+(q.pts||[])[k]||0}" aria-label="${i+1}번 ${esc(l)} 점수"></td>`).join('')}
@@ -84,8 +97,17 @@ function ctTabSel(E){ const s=E.sel||{}, num=(k,l,mn,mx,u)=>`<label class="bp-cf
   return `<div class="ct-sp"><h2>선정</h2><div class="bp-cfb">${num('nTop','평균 상위',1,500,'건 선정')}${num('min','최저 평균',0,100,'점 미만 제외')}</div></div>
    <div class="ct-sp"><h2>발표</h2><label class="ct-ck"><input type="checkbox" data-csb="sel.rep"${s.rep?' checked':''}><span>선정 안에서 발표를 따로 고름</span></label>
     ${s.rep?`<div class="bp-cfb">${num('nPres','발표',0,50,'건')}</div><p class="small muted">제출 양식에 「분야」가 있으면 분야마다 대표 1건${(E.judge||{}).rec?'(발표 추천을 받은 것 중 최고점)':''}을 정하고, 대표 중 평균이 높은 순으로 고릅니다. 분야가 없으면 평균 상위 순입니다.</p>`:''}</div>`; }
-function ctTabTx(E){ const T=E.texts||{};
-  return `<p class="small muted ct-sp0">{ } 안의 말은 보낼 때 채워집니다. 문자는 머리 다음 · 문의 앞에만 빈 줄을 둡니다.</p><div class="ct-txs">${CT_TXK.map(([k,l,ph])=>`<div class="ct-tx"><label for="cs-tx-${k}"><b>${l}</b></label><textarea id="cs-tx-${k}" data-cs="texts.${k}" rows="11" spellcheck="false">${esc(T[k]||'')}</textarea><small class="muted">쓸 수 있는 말: ${esc(ph)}</small></div>`).join('')}</div>`; }
+function ctTabTx(E){ const T=E.texts||{}, S0=BP_A.c.texts||{};
+  return `<p class="small muted ct-sp0">{ } 안의 말은 보낼 때 채워집니다. 문자는 머리 다음 · 문의 앞에만 빈 줄을 둡니다.${CT_TXK.some(([k])=>!S0[k])?' 비어 있던 문구에는 기본 문구를 넣어 두었습니다. 확인 · 수정한 뒤 「저장」을 눌러 주시기 바랍니다.':''}</p><div class="ct-txs">${CT_TXK.map(([k,l,ph])=>{ const def=ctTxDef(BP_A.c,k), isDef=(T[k]||'')===def;
+    return `<div class="ct-tx"><div class="ct-txh"><label for="cs-tx-${k}"><b>${l}</b></label>${isDef?'<span class="ct-txb">기본 문구</span>':`<button type="button" class="btn sm ghost" data-act="ctstxd" data-v="${k}">기본 문구로 되돌리기…</button>`}</div><textarea id="cs-tx-${k}" data-cs="texts.${k}" rows="11" spellcheck="false">${esc(T[k]||'')}</textarea><small class="muted">쓸 수 있는 말: ${esc(ph)}</small></div>`; }).join('')}</div>`; }
+/* 기본 문구: 비어 있으면 화면 · 보낼 때 모두 이 문구를 씀 (관리자가 고쳐 저장하면 그 문구) */
+function ctTxDef(c,k){ const org=(c&&c.biz&&c.biz!=='anchor')?'호서대학교 AISW교육센터':'호서대학교 ANCHOR 늘봄총괄센터', hd=t=>`[${org}]\n{공모명} ${t}\n\n`, rh=hd('결과 안내')+'{강사명} 강사님,\n', q='\n\n문의. {문의처}';
+  return ({open:hd('안내')+'강사님들, 안녕하세요.\n아래와 같이 {공모명} 접수를 받습니다.\n- 접수 기간: {접수 시작} ~ {접수 마감}\n- 제출 방법: 강사 포털 「공모전」에서 작성 · 제출\n- 강사 포털: {강사 포털 주소}\n많은 참여 부탁드립니다.'+q,
+    due:hd('마감 안내')+'강사님들, 안녕하세요.\n{공모명} 접수가 {접수 마감}에 마감됩니다.\n작성 중인 내용은 마감 전까지 「제출」을 눌러 주시기 바랍니다.\n- 강사 포털: {강사 포털 주소}'+q,
+    pres:rh+'제출하신 「{제목}」이\n선정 및 발표 사례로 정해졌습니다.\n발표 일정은 따로 안내드리겠습니다.\n참여해 주셔서 감사합니다.'+q,
+    top:rh+'제출하신 「{제목}」이\n선정되었습니다.\n시상 내용은 따로 안내드리겠습니다.\n참여해 주셔서 감사합니다.'+q,
+    no:rh+'공모에 참여해 주셔서 감사합니다.\n아쉽게도 이번에는 선정되지 않았습니다.\n제출하신 사례는 성과 자료로\n소중히 활용하겠습니다.'+q})[k]||''; }
+const ctTx = (c,k) => String(((c&&c.texts)||{})[k]||'').trim()?c.texts[k]:ctTxDef(c,k);
 function ctTabTest(E){ const ids=E.testers||[], T=id=>(S.instructors||[]).find(t=>t.id===id), q=String(S.ui.bpTq||'').replace(/\s/g,''), nT=(BP_A.list||[]).filter(o=>o.test).length;
   const hits=q?(S.instructors||[]).filter(t=>!ids.includes(t.id)&&String(t.name||'').replace(/\s/g,'').includes(q)).slice(0,6):[];
   return `<div class="bp-tst"><div class="bp-tsth"><b id="bp-tsl">시험 계정</b><span class="small muted">지정한 강사는 접수를 꺼도 강사 포털 「공모전」에서 이 공모를 쓸 수 있고, 「시험초등학교 · 시험반」 학급이 나옵니다. 낸 것은 「시험-번호」로 매기고 심사 · 선정 · 결과 문자에서 빠집니다.</span></div>
@@ -105,7 +127,7 @@ function ctSetView(){ const U=S.ui, E=ctSetE(), tab=CT_TABS.some(t=>t[0]===U.ctT
   <div class="ct-tabs" role="tablist" aria-label="설정">${CT_TABS.map(([k,l])=>`<button type="button" role="tab" id="cst-${k}" aria-selected="${k===tab}" aria-controls="csp" tabindex="${k===tab?0:-1}" data-act="ctstab" data-v="${k}">${l}${k==='form'?` <span class="n">${(E.form||[]).length}</span>`:k==='judge'?` <span class="n">${((E.judge||{}).items||[]).length}</span>`:''}</button>`).join('')}</div>
   <section class="ba-card ct-pn" id="csp" role="tabpanel" aria-labelledby="cst-${tab}">${body}</section>
   <div class="bf-bar"><span class="small ${dirty?'':'muted'}" aria-live="polite">${dirty?'저장하지 않은 설정이 있습니다':'저장한 설정입니다'}</span><div class="bf-row">${dirty?`<button type="button" class="btn ghost" data-act="ctsreset" ${busy?'disabled':''}>고친 것 되돌리기…</button>`:''}<button type="button" class="btn pri" data-act="ctssave" ${busy||!dirty?'disabled':''}>${busy?'<span class="spin" aria-hidden="true"></span> 저장 중…':'저장'}</button></div></div>
-  ${tab==='form'?ctFormPv(E)+ctImpView():''}</div>`; }
+  ${tab==='form'?ctFormPv(E)+ctImpView():''}${tab==='judge'?ctJImpView():''}</div>`; }
 
 /* ── 사본에 쓰기 ── */
 function ctPath(E,p,v){ const k=p.split('.'); let o=E; for(let i=0;i<k.length-1;i++){ const x=/^\d+$/.test(k[i])?+k[i]:k[i]; if(o[x]==null) o[x]=/^\d+$/.test(k[i+1])?[]:{}; o=o[x]; } const l=k[k.length-1]; o[/^\d+$/.test(l)?+l:l]=v; }
@@ -119,6 +141,7 @@ document.addEventListener('input',e=>{ const t=e.target; if(!t||!t.dataset||!S||
   else if(D.csl!=null){ ctPath(E,D.csl,t.value.split('\n').map(x=>x.trim()).filter(Boolean)); ctSetBar(); }
   else if(t.id==='bp-tq'){ S.ui.bpTq=t.value; clearTimeout(ctSetBar.qt); ctSetBar.qt=setTimeout(()=>{ const k=formKeep(); render(); formRestore(k); },200); } });
 document.addEventListener('change',e=>{ const t=e.target; if(!t||!t.dataset||!S||!S.ui||!S.ui.ctSet||!S.ui.ctDraft) return; const E=S.ui.ctDraft, D=t.dataset;
+  if(D.csw!=null){ const R=ctWhoSet((E.who||{}).role); R[D.csw]=t.checked; if(!R.main&&!R.asst){ t.checked=true; S.ui.ctWhoErr=true; } else { S.ui.ctWhoErr=false; E.who={...(E.who||{}),role:ctWhoRole(R)}; } render(); return; }
   if(D.csb!=null){ ctPath(E,D.csb,t.checked); render(); return; }
   if(D.csr!=null){ ctPath(E,D.csr,t.value); render(); return; }
   if(D.css!=null){ ctPath(E,D.css,t.value); ctSetBar(); return; }
@@ -134,11 +157,12 @@ function ctNewItem(t){ const b={id:ctNid(),type:t,label:CT_TY[t],hint:'',req:t!=
   if(t==='choice'||t==='multi') b.opts=['보기 1','보기 2']; if(t==='photo') Object.assign(b,{min:1,max:3,cap:20}); if(t==='file') Object.assign(b,{min:1,max:1});
   if(t==='cls') Object.assign(b,{label:'운영한 학급',req:true}); if(t==='field') Object.assign(b,{label:'분야',req:true}); if(t==='agree') b.label='위 내용이 사실이며, 제출 자료를 센터가 성과 자료로 쓰는 데 동의합니다.'; if(t==='info') b.label='안내';
   return b; }
-function ctSetAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:''; if(/^ctimp|^ctff/.test(a)) return ctImpAct(a,el); if(!/^cts|^ctf|^ctj|^bpts|^ctsetx$/.test(a)) return null; const E=U.ctDraft;
+function ctSetAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:''; if(/^ctimp|^ctff/.test(a)) return ctImpAct(a,el); if(/^ctjimp/.test(a)) return ctJImpAct(a,el); if(!/^cts|^ctf|^ctj|^bpts|^ctsetx$/.test(a)) return null; const E=U.ctDraft;
   switch(a){
     case 'ctsetx': if(ctSetDirty()&&!confirm('저장하지 않은 설정이 있습니다. 저장하지 않고 접수 · 심사 화면으로 갈까요?')) return false; U.ctSet=false; U.ctDraft=null; U.ctFpv=false; return true;
     case 'ctstab': U.ctTab=v; U.ctFpv=false; return true;
     case 'ctson': E.on=v==='1'; return true;
+    case 'ctstxd': { const l=(CT_TXK.find(x=>x[0]===v)||[])[1]||''; if(!confirm(`「${l}」 문구를 기본 문구로 되돌릴까요?\n고친 내용은 지워집니다. 「저장」을 눌러야 반영됩니다.`)) return false; E.texts={...(E.texts||{}),[v]:ctTxDef(BP_A.c,v)}; return true; }
     case 'ctsreset': if(!confirm('저장하지 않은 설정을 모두 버리고 저장한 설정으로 되돌릴까요?')) return false; U.ctDraft=null; return true;
     case 'ctssave': { if(U.ctSBusy) return false; const ae=document.activeElement; if(ae&&ae.blur) ae.blur();
       const out=ctSetOut(E); if(out.on&&!BP_A.c.on&&!confirm('접수를 켜고 저장할까요?\n강사 포털 「공모전」에 이 공모가 보입니다.')) return false; if(!out.on&&BP_A.c.on&&!confirm('접수를 끄고 저장할까요?\n강사 포털에서 이 공모가 보이지 않습니다(시험 계정은 보입니다).')) return false;
@@ -146,7 +170,8 @@ function ctSetAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:''; if(/^ct
     case 'ctsdel': { if(U.ctSBusy) return false; if(!confirm(`「${BP_A.c.name}」 공모를 지울까요?\n설정 · 시험 제출 · 올린 파일이 모두 지워지고 되돌릴 수 없습니다.`)) return false;
       U.ctSBusy='del'; render(); run('adminCtDel',ADMIN_KEY,BP_A.c.id).then(d=>{ CT_L=d.list||[]; CT_L_AT=Date.now(); U.ctSBusy=''; U.ctOpen=''; U.ctSet=false; U.ctDraft=null; BP_A=null; render(); toast('공모를 지웠습니다'); }).catch(e=>{ U.ctSBusy=''; render(); toast(errMsg(e)); }); return false; }
     case 'ctfsel': U.ctFi=+v; return true;
-    case 'ctfadd': E.form.splice((U.ctFi??E.form.length-1)+1,0,ctNewItem(v)); U.ctFi=Math.min((U.ctFi??-1)+1,E.form.length-1); if(E.form.length===1) U.ctFi=0;
+    case 'ctfaddm': U.ctAddOpen=!U.ctAddOpen; if(U.ctAddOpen) setTimeout(()=>{ const b=document.querySelector('.ct-addm .btn'); if(b) b.focus(); },30); return true;
+    case 'ctfadd': U.ctAddOpen=false; E.form.splice((U.ctFi??E.form.length-1)+1,0,ctNewItem(v)); U.ctFi=Math.min((U.ctFi??-1)+1,E.form.length-1); if(E.form.length===1) U.ctFi=0;
       { const p=E.form[U.ctFi-1]; if(p&&p.sec) E.form[U.ctFi].sec=p.sec; } setTimeout(()=>{ const x=document.querySelector('.ct-fe input'); if(x){ x.focus(); x.select(); } },30); return true;
     case 'ctfmv': { const i=+v, j=i+(+el.dataset.d); if(j<0||j>=E.form.length) return false; [E.form[i],E.form[j]]=[E.form[j],E.form[i]]; U.ctFi=j; return true; }
     case 'ctfrm': { const i=+v, f=E.form[i]; if(!f) return false; if(ctUsed()&&ctWasIn(f.id)){ toast('제출이 있어 뺄 수 없습니다'); return false; } if(!confirm(`「${f.label}」 항목을 뺄까요?\n「저장」을 눌러야 반영됩니다.`)) return false; E.form.splice(i,1); U.ctFi=Math.max(0,Math.min(i,E.form.length-1)); return true; }

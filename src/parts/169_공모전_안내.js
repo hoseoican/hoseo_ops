@@ -4,7 +4,7 @@
    심사를 받은 것(요건 확인)만 대상. 서버: adminCtNotice */
 const bpNtKind = o => o.sel==='pres'?'pres':o.sel==='top'?'top':'no';
 const BP_NTK = {pres:'발표',top:'선정',no:'미선정'};
-function bpNtText(o){ const c=ctC(); return ctFillTx((c.texts||{})[bpNtKind(o)]||'',{'강사명':o.name||'','제목':ctTitle(o)}); }
+function bpNtText(o){ const c=ctC(); return ctFillTx(ctTx(c,bpNtKind(o)),{'강사명':o.name||'','제목':ctTitle(o)}); }
 const bpNtList = () => (BP_A.list||[]).filter(o=>o.st==='ok'&&o.sel&&!o.test).sort((a,b)=>({pres:0,top:1}[bpNtKind(a)]??2)-({pres:0,top:1}[bpNtKind(b)]??2)||String(a.no).localeCompare(String(b.no)));
 const bpTel = o => { const t=(S.instructors||[]).find(x=>x.id===o.tid); return t?digits(mobileOf(t.phone)):''; };
 function bpNtPicked(){ const sel=S.ui.bpNtSel||{}; return bpNtList().filter(o=>sel[o.id]); }
