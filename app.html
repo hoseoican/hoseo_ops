@@ -3510,7 +3510,7 @@ body.bjmode main#app{max-width:none;padding:0}
 .bj-hd{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border-bottom:1px solid var(--ln);padding:12px 20px}
 .bj-hd h1{margin:0;font-size:18px;text-wrap:balance}.bj-hd p{margin:2px 0 0;font-size:13px;color:var(--mu)}
 .bj-pr{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;flex-wrap:wrap}.bj-pr>span:first-child{white-space:nowrap;font-variant-numeric:tabular-nums}
-.bj-bar{width:160px;height:8px;border-radius:99px;background:#efe8e6;overflow:hidden}.bj-bar i{display:block;height:100%;background:var(--m);border-radius:99px;transition:width 300ms cubic-bezier(.23,1,.32,1)}
+.bj-bar{width:160px;min-width:72px;flex-shrink:0;height:8px;border-radius:99px;background:#efe8e6;overflow:hidden}.bj-bar i{display:block;height:100%;background:var(--m);border-radius:99px;transition:width 300ms cubic-bezier(.23,1,.32,1)}
 .bj-rule{position:relative}.bj-rule>summary{list-style:none;cursor:pointer}.bj-rule>summary::-webkit-details-marker{display:none}
 .bj-rulb{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:min(420px,86vw);background:#fff;border:1px solid var(--ln);border-radius:12px;box-shadow:0 12px 32px -12px rgba(0,0,0,.3);padding:12px 14px;font-weight:400}
 .bj-rulb ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.55}
@@ -3554,7 +3554,7 @@ body.bjmode main#app{max-width:none;padding:0}
 @media (max-width:1280px){.bj-g{grid-template-columns:200px minmax(0,1fr) 380px}}
 @media (max-width:1024px){.bj-g{grid-template-columns:1fr}.bj-l ul{display:flex;overflow:auto;max-height:none}.bj-l li{flex:none;width:200px}.bj-pv,.bj-sc{position:static;max-height:none}.bj-scb{overflow:visible}
  .bj-sc .bj-ft{position:sticky;bottom:0;box-shadow:0 -6px 16px -10px rgba(0,0,0,.25)}}
-@media (max-width:520px){.bj-hd{padding:12px 14px}.bj-g{padding:12px 10px}.bj-pr{width:100%}.bj-bar{flex:1}.bj-ft .btn{flex:1}.bj-ft>.bf-row{width:100%}.bj-dl{grid-template-columns:1fr}}
+@media (max-width:520px){.bj-hd{padding:12px 14px}.bj-g{padding:12px 10px}.bj-pr{width:100%}.bj-bar{flex:1 0 72px}.bj-ft .btn{flex:1}.bj-ft>.bf-row{width:100%}.bj-dl{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.bj-bar i,.bj-seg span,.bj .btn,.bj-c{transition:none}}
 .ba-stg li.off{background:#faf8f7}
 .bp-stgb{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:4px;width:100%;height:100%;min-width:0}
@@ -5284,7 +5284,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.524';
+const LIB_VER = '11.525';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -8731,11 +8731,12 @@ function bpDrawer(o){ if(!o) return ''; const U=S.ui, c=ctC(), im=BP_IMG.get(o.i
    ${files?`<div class="ct-dfl"><b class="small">올린 파일</b><div class="bf-row">${files}</div></div>`:''}
    <ul class="ba-ck" aria-label="제출 요건">${miss.length?miss.map(x=>`<li><b class="n">부족</b>${esc(x)}</li>`).join(''):'<li><b class="y">충족</b>필수 항목 모두 작성</li>'}</ul>${act}</aside>`; }
 /* ── 공모 목록 ── */
+const ctN = v => (+v||0).toLocaleString('ko-KR');
 function ctListView(){ const U=S.ui, L=CT_L||[], k=U.ctLk||'', st=c=>c.fixed&&c.fixed.notice?'done':c.on&&['open','fix','before'].includes(c.win)?'run':c.on?'done':'prep';
   const ST={run:'진행 중',prep:'준비 중',done:'마감'}, sh=L.filter(c=>!k||st(c)===k);
   const lab=c=>{ const s=st(c); if(s==='run') return c.win==='open'?`접수 중${c.due?' · 마감 '+bpDt(c.due):''}`:c.win==='before'?`접수 전 · ${bpDt(c.open)}부터`:'보완 접수 중'; if(s==='done') return c.fixed&&c.fixed.notice?'결과 안내 완료':c.fixed?'선정 확정':'접수 마감'; return '준비 중 · 접수 꺼짐'; };
   const card=c=>{ const s=st(c), n=c.cnt||{}; return `<article class="cm-c${s==='run'?' on':''}"><span class="ty">${esc(CT_OUT[c.out]||'')}</span><h2 class="cm-h">${esc(c.name)}</h2><span class="cm-st ${s}">${lab(c)}</span>
-    <div class="cm-meta">${s==='prep'&&!n.all?`<div><b>${c.nForm}</b><span>제출 항목</span></div><div><b>${c.nJudge}</b><span>심사 항목</span></div><div><b>-</b><span>제출</span></div>`:`<div><b>${n.all-n.draft}</b><span>제출</span></div><div><b>${n.draft}</b><span>작성 중</span></div><div><b>${c.fixed?n.sel:n.ok}</b><span>${c.fixed?'선정':'요건 확인'}</span></div>`}</div>
+    <div class="cm-meta">${s==='prep'&&!n.all?`<div><b>${c.nForm}</b><span>제출 항목</span></div><div><b>${c.nJudge}</b><span>심사 항목</span></div><div><b>-</b><span>제출</span></div>`:`<div><b>${ctN(n.all-n.draft)}</b><span>제출</span></div><div><b>${ctN(n.draft)}</b><span>작성 중</span></div><div><b>${ctN(c.fixed?n.sel:n.ok)}</b><span>${c.fixed?'선정':'요건 확인'}</span></div>`}</div>
     <div class="d">${c.open?`접수 ${bpDt(c.open)} ~ ${bpDt(c.due)}`:'일정 미정'}${c.jFrom?` · 심사 ${bpDt(c.jFrom)} ~ ${bpDt(c.jTo)}`:''}${c.notice?` · 결과 안내 ${bpDt(c.notice)}`:''}</div>
     <div class="bf-row"><button class="btn sm pri" type="button" data-act="ctaopen" data-v="${esc(c.id)}">열기<span class="sr-only"> ${esc(c.name)}</span></button><button class="btn sm" type="button" data-act="ctacopy" data-v="${esc(c.id)}" ${U.ctBusy?'disabled':''}>복사해 새 공모<span class="sr-only"> ${esc(c.name)}</span></button>${(c.cnt||{}).all?'':`<button class="btn sm ghost dz cm-del" type="button" data-act="ctadel" data-v="${esc(c.id)}" ${U.ctBusy?'disabled':''}>${U.ctBusy==='del:'+c.id?'<span class="spin" aria-hidden="true"></span> 지우는 중…':'지우기…'}<span class="sr-only"> ${esc(c.name)}</span></button>`}</div></article>`; };
   const chip=(x,l)=>`<button type="button" data-act="ctlk" data-v="${x}" aria-pressed="${k===x}">${l} ${x?L.filter(c=>st(c)===x).length:L.length}</button>`;
@@ -8762,7 +8763,7 @@ function viewBp(){ const U=S.ui;
   const rows=R.map(o=>{ const miss=o.miss||[];
     return `<tr class="${o.id===U.bpSel?'on':''}" data-act="bpsel" data-v="${esc(o.id)}"><td class="no">${o.no?esc(o.no):'<span class="muted">-</span>'}${o.test?' <span class="bp-test">시험</span>':''}</td>${ctHasField()?`<td>${bpFChip(o.field)}</td>`:''}
      <td class="bp-who"><b>${esc(o.name)}</b><div class="small muted">${esc(o.cls||'')}</div></td>
-     <td class="tt"><button type="button" class="bp-tl" data-act="bpsel" data-v="${esc(o.id)}"><span>${esc(ctTitle(o)||'(제목 없음)')}</span></button></td>
+     <td class="tt"><button type="button" class="bp-tl" data-act="bpsel" data-v="${esc(o.id)}" title="${esc(ctTitle(o)||'')}"><span>${esc(ctTitle(o)||'(제목 없음)')}</span></button></td>
      <td>${miss.length?`<span class="ba-rq1 n">부족 · ${esc(miss.length>2?miss.slice(0,2).join(' · ')+' 외 '+(miss.length-2):miss.join(' · '))}</span>`:'<span class="ba-rq1 y">충족</span>'}</td>
      <td><span class="ba-st ${o.st==='draft'?'drf':o.st}">${BP_ST[o.st]?BP_ST[o.st][0]:esc(o.st)}</span></td><td class="no">${o.st==='draft'?'<span class="muted">임시 저장</span>':bpAt(o.subAt)}</td></tr>`; }).join('');
   const big=U.bpBig?L.find(o=>o.id===U.bpBig):null, bigIm=big?BP_IMG.get(big.id)||{}:null;
@@ -8877,7 +8878,7 @@ async function ctDlRun(){ const U=S.ui, D=U.ctDl, c=ctC(), sc=ctDlScopes().find(
 function ctDlView(){ const D=S.ui.ctDl; if(!D) return ''; const c=ctC(), poster=c.out==='poster', SC=ctDlScopes(), cur=SC.find(x=>x[0]===D.scope&&x[2])||SC.find(x=>x[2]&&x[2].length)||SC[0], n=(cur[2]||[]).length, a1=poster&&D.size==='a1', what=poster?'포스터':'요약표';
   const opt=(nm,v,l,on,dis,sub)=>`<label class="ct-o ctdl-o${on?' on':''}"><input type="radio" name="${nm}" data-ctdl="${nm}" value="${v}"${on?' checked':''}${dis||D.busy?' disabled':''}><span><b>${l}</b>${sub?`<small>${sub}</small>`:''}</span></label>`;
   return `<div class="bp-big" role="dialog" aria-modal="true" aria-labelledby="ctdl-h"><div class="bp-bigb ctdl"><div class="bf-row ctdl-hd"><h2 id="ctdl-h">${what} 한꺼번에 받기</h2>${D.busy?'':'<button type="button" class="btn sm" data-act="ctdlx">닫기</button>'}</div>
-   <fieldset class="ctdl-f"><legend>받을 대상</legend>${SC.map(([k,l,L])=>opt('scope',k,`${l} · ${L?L.length+'건':'-'}`,cur[0]===k,!L||!L.length,!L?'선정 확정 뒤에 고를 수 있습니다':k==='shown'?'위 목록에 건 조건대로 (작성 중 · 시험 제출 뺌)':'')).join('')}</fieldset>
+   <fieldset class="ctdl-f"><legend>받을 대상</legend>${SC.map(([k,l,L])=>opt('scope',k,L?`${l} · ${L.length.toLocaleString('ko-KR')}건`:`${l} · 확정 전`,cur[0]===k,!L||!L.length,!L?'선정 확정 뒤에 고를 수 있습니다':k==='shown'?'위 목록에 건 조건대로 (작성 중 · 시험 제출 뺌)':'')).join('')}</fieldset>
    <fieldset class="ctdl-f"><legend>크기</legend>${opt('size','a4',`A4 · 한 파일 (${n}장${poster?'':' 이상'} PDF)`,!a1,false,'화면 보기 · 보고서용')}${poster?opt('size','a1','A1 인쇄용 · 건마다 PDF (압축 파일)',a1,false,`인쇄소에 넘길 때 · 한 건에 몇 MB · ${n}건이면 ${Math.max(1,Math.round(n*4/60))}분 안팎`):''}</fieldset>
    ${D.busy?`<div class="ctdl-p"><div class="ctdl-track" role="progressbar" aria-label="만드는 중" aria-valuemin="0" aria-valuemax="${D.n}" aria-valuenow="${D.i}"><i id="ctdl-bar" style="transform:scaleX(${D.n?D.i/D.n:0})"></i></div><p id="ctdl-tx" aria-live="polite">${ctDlMsg(D)}</p><p class="small muted">만드는 동안 이 창을 닫거나 다른 화면으로 옮기지 마시기 바랍니다.</p></div>`:''}
    ${D.err?`<div class="notice bad" role="alert">${esc(D.err)}</div>`:''}
@@ -9429,7 +9430,7 @@ function bjSheet(o){ const c=bjC(), Q=ctQ(c), LV=ctLv(c), D=BJ.draft, N=Q.length
 function bjRules(c){ const S0=c.sel||{}, Q=ctQ(c), areas=Q.filter(q=>q.area).map(q=>q.area);
   return `<ul><li>항목마다 ${ctLv(c).map(esc).join(' · ')} 중 하나를 고릅니다. 합계는 ${ctJMax(c)}점입니다.</li>${Q.some(q=>q.ref)?'<li>[ ]는 제출 내용에서 볼 칸입니다.</li>':''}<li>심사위원 평균 상위 ${+S0.nTop||0}건을 선정합니다.${+S0.min?` 평균 ${+S0.min}점 미만은 제외합니다.`:''}</li>${S0.rep?`<li>발표자: ${(c.judge||{}).rec?'심사위원 1명 이상이 추천한 것 중 ':''}분야별 평균 최고점을 분야 대표로 정하고, 분야 대표 중 평균이 높은 ${+S0.nPres||0}건을 선정합니다.</li>`:''}${areas.length>1?`<li>동점이면 ${areas.map(esc).join(', 그다음 ')} 순으로 점수가 높은 쪽입니다.</li>`:''}</ul>`; }
 function bjMain(){ const s=bjSess(), d=BJ.data||{}, L=d.list||[], c=bjC(), done=L.filter(bjDone).length, o=bjCase(BJ.cur), im=o?BJ.img.get(o.id):null, poster=c.out==='poster', wait=bjHasImg()&&!im;
-  const st=x=>bjDone(x)?`심사 완료 · ${x.mine.total}점`:x.mine?'작성 중':'아직';
+  const st=x=>bjDone(x)?`심사 완료${x.mine.total!=null?` · ${x.mine.total}점`:''}`:x.mine?'작성 중':'아직';
   const tt=x=>ctTitleOf(c,x.d)||'(제목 없음)';
   const pv=x=>poster?`<div class="bp-pvw" aria-hidden="true">${bpPoster(ctPosterD(c,x.d,'○○○',x.field),ctPosterImg(BJ.img.get(x.id)||{}),false)}</div>`:`<div class="ct-shw">${ctSheetHtml(c,x,BJ.img.get(x.id)||{},{blind:true})}</div>`;
   const files=o?(c.form||[]).filter(f=>f.type==='file').map(f=>{ const v=(o.d||{})[f.id]||{}; return (v.f||[]).map((x,i)=>x?`<button type="button" class="btn sm" data-act="bjfile" data-v="${esc(x)}">${esc((v.nm||[])[i]||f.label)} 받기</button>`:'').join(''); }).join(''):'';
@@ -19553,7 +19554,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.524';
+const APP_VER = '11.525';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;

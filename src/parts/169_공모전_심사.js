@@ -75,7 +75,7 @@ function bjSheet(o){ const c=bjC(), Q=ctQ(c), LV=ctLv(c), D=BJ.draft, N=Q.length
 function bjRules(c){ const S0=c.sel||{}, Q=ctQ(c), areas=Q.filter(q=>q.area).map(q=>q.area);
   return `<ul><li>항목마다 ${ctLv(c).map(esc).join(' · ')} 중 하나를 고릅니다. 합계는 ${ctJMax(c)}점입니다.</li>${Q.some(q=>q.ref)?'<li>[ ]는 제출 내용에서 볼 칸입니다.</li>':''}<li>심사위원 평균 상위 ${+S0.nTop||0}건을 선정합니다.${+S0.min?` 평균 ${+S0.min}점 미만은 제외합니다.`:''}</li>${S0.rep?`<li>발표자: ${(c.judge||{}).rec?'심사위원 1명 이상이 추천한 것 중 ':''}분야별 평균 최고점을 분야 대표로 정하고, 분야 대표 중 평균이 높은 ${+S0.nPres||0}건을 선정합니다.</li>`:''}${areas.length>1?`<li>동점이면 ${areas.map(esc).join(', 그다음 ')} 순으로 점수가 높은 쪽입니다.</li>`:''}</ul>`; }
 function bjMain(){ const s=bjSess(), d=BJ.data||{}, L=d.list||[], c=bjC(), done=L.filter(bjDone).length, o=bjCase(BJ.cur), im=o?BJ.img.get(o.id):null, poster=c.out==='poster', wait=bjHasImg()&&!im;
-  const st=x=>bjDone(x)?`심사 완료 · ${x.mine.total}점`:x.mine?'작성 중':'아직';
+  const st=x=>bjDone(x)?`심사 완료${x.mine.total!=null?` · ${x.mine.total}점`:''}`:x.mine?'작성 중':'아직';
   const tt=x=>ctTitleOf(c,x.d)||'(제목 없음)';
   const pv=x=>poster?`<div class="bp-pvw" aria-hidden="true">${bpPoster(ctPosterD(c,x.d,'○○○',x.field),ctPosterImg(BJ.img.get(x.id)||{}),false)}</div>`:`<div class="ct-shw">${ctSheetHtml(c,x,BJ.img.get(x.id)||{},{blind:true})}</div>`;
   const files=o?(c.form||[]).filter(f=>f.type==='file').map(f=>{ const v=(o.d||{})[f.id]||{}; return (v.f||[]).map((x,i)=>x?`<button type="button" class="btn sm" data-act="bjfile" data-v="${esc(x)}">${esc((v.nm||[])[i]||f.label)} 받기</button>`:'').join(''); }).join(''):'';

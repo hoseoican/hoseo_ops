@@ -58,11 +58,12 @@ function bpDrawer(o){ if(!o) return ''; const U=S.ui, c=ctC(), im=BP_IMG.get(o.i
    ${files?`<div class="ct-dfl"><b class="small">올린 파일</b><div class="bf-row">${files}</div></div>`:''}
    <ul class="ba-ck" aria-label="제출 요건">${miss.length?miss.map(x=>`<li><b class="n">부족</b>${esc(x)}</li>`).join(''):'<li><b class="y">충족</b>필수 항목 모두 작성</li>'}</ul>${act}</aside>`; }
 /* ── 공모 목록 ── */
+const ctN = v => (+v||0).toLocaleString('ko-KR');
 function ctListView(){ const U=S.ui, L=CT_L||[], k=U.ctLk||'', st=c=>c.fixed&&c.fixed.notice?'done':c.on&&['open','fix','before'].includes(c.win)?'run':c.on?'done':'prep';
   const ST={run:'진행 중',prep:'준비 중',done:'마감'}, sh=L.filter(c=>!k||st(c)===k);
   const lab=c=>{ const s=st(c); if(s==='run') return c.win==='open'?`접수 중${c.due?' · 마감 '+bpDt(c.due):''}`:c.win==='before'?`접수 전 · ${bpDt(c.open)}부터`:'보완 접수 중'; if(s==='done') return c.fixed&&c.fixed.notice?'결과 안내 완료':c.fixed?'선정 확정':'접수 마감'; return '준비 중 · 접수 꺼짐'; };
   const card=c=>{ const s=st(c), n=c.cnt||{}; return `<article class="cm-c${s==='run'?' on':''}"><span class="ty">${esc(CT_OUT[c.out]||'')}</span><h2 class="cm-h">${esc(c.name)}</h2><span class="cm-st ${s}">${lab(c)}</span>
-    <div class="cm-meta">${s==='prep'&&!n.all?`<div><b>${c.nForm}</b><span>제출 항목</span></div><div><b>${c.nJudge}</b><span>심사 항목</span></div><div><b>-</b><span>제출</span></div>`:`<div><b>${n.all-n.draft}</b><span>제출</span></div><div><b>${n.draft}</b><span>작성 중</span></div><div><b>${c.fixed?n.sel:n.ok}</b><span>${c.fixed?'선정':'요건 확인'}</span></div>`}</div>
+    <div class="cm-meta">${s==='prep'&&!n.all?`<div><b>${c.nForm}</b><span>제출 항목</span></div><div><b>${c.nJudge}</b><span>심사 항목</span></div><div><b>-</b><span>제출</span></div>`:`<div><b>${ctN(n.all-n.draft)}</b><span>제출</span></div><div><b>${ctN(n.draft)}</b><span>작성 중</span></div><div><b>${ctN(c.fixed?n.sel:n.ok)}</b><span>${c.fixed?'선정':'요건 확인'}</span></div>`}</div>
     <div class="d">${c.open?`접수 ${bpDt(c.open)} ~ ${bpDt(c.due)}`:'일정 미정'}${c.jFrom?` · 심사 ${bpDt(c.jFrom)} ~ ${bpDt(c.jTo)}`:''}${c.notice?` · 결과 안내 ${bpDt(c.notice)}`:''}</div>
     <div class="bf-row"><button class="btn sm pri" type="button" data-act="ctaopen" data-v="${esc(c.id)}">열기<span class="sr-only"> ${esc(c.name)}</span></button><button class="btn sm" type="button" data-act="ctacopy" data-v="${esc(c.id)}" ${U.ctBusy?'disabled':''}>복사해 새 공모<span class="sr-only"> ${esc(c.name)}</span></button>${(c.cnt||{}).all?'':`<button class="btn sm ghost dz cm-del" type="button" data-act="ctadel" data-v="${esc(c.id)}" ${U.ctBusy?'disabled':''}>${U.ctBusy==='del:'+c.id?'<span class="spin" aria-hidden="true"></span> 지우는 중…':'지우기…'}<span class="sr-only"> ${esc(c.name)}</span></button>`}</div></article>`; };
   const chip=(x,l)=>`<button type="button" data-act="ctlk" data-v="${x}" aria-pressed="${k===x}">${l} ${x?L.filter(c=>st(c)===x).length:L.length}</button>`;
@@ -89,7 +90,7 @@ function viewBp(){ const U=S.ui;
   const rows=R.map(o=>{ const miss=o.miss||[];
     return `<tr class="${o.id===U.bpSel?'on':''}" data-act="bpsel" data-v="${esc(o.id)}"><td class="no">${o.no?esc(o.no):'<span class="muted">-</span>'}${o.test?' <span class="bp-test">시험</span>':''}</td>${ctHasField()?`<td>${bpFChip(o.field)}</td>`:''}
      <td class="bp-who"><b>${esc(o.name)}</b><div class="small muted">${esc(o.cls||'')}</div></td>
-     <td class="tt"><button type="button" class="bp-tl" data-act="bpsel" data-v="${esc(o.id)}"><span>${esc(ctTitle(o)||'(제목 없음)')}</span></button></td>
+     <td class="tt"><button type="button" class="bp-tl" data-act="bpsel" data-v="${esc(o.id)}" title="${esc(ctTitle(o)||'')}"><span>${esc(ctTitle(o)||'(제목 없음)')}</span></button></td>
      <td>${miss.length?`<span class="ba-rq1 n">부족 · ${esc(miss.length>2?miss.slice(0,2).join(' · ')+' 외 '+(miss.length-2):miss.join(' · '))}</span>`:'<span class="ba-rq1 y">충족</span>'}</td>
      <td><span class="ba-st ${o.st==='draft'?'drf':o.st}">${BP_ST[o.st]?BP_ST[o.st][0]:esc(o.st)}</span></td><td class="no">${o.st==='draft'?'<span class="muted">임시 저장</span>':bpAt(o.subAt)}</td></tr>`; }).join('');
   const big=U.bpBig?L.find(o=>o.id===U.bpBig):null, bigIm=big?BP_IMG.get(big.id)||{}:null;
