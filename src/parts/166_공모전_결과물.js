@@ -4,7 +4,7 @@
    제출양식 ①~⑦ 내용을 붙임 3 작성예시(포스터) 모양의 A4 한 장으로 그림. 강사 미리보기 · PDF와 운영 담당자 보기가 같은 함수를 씀.
    D = { field, title, sum, kw[3], name, prog, school, target, period, prob, imp[[개선 전, 개선 후] x3], chg, quote, sch, wish, tips[3], cap[3] }
    img = { ph: [사진 주소 x3], tph: 강사 사진 주소 }. guide=true 이면 빈 칸에 회색 안내 글을 넣음(미리보기 전용) */
-const BP_FC = {'창의과학':'#62568a','문화예술':'#9a4763','체육':'#4b7752','기후환경':'#3d7468','학교적응·정서':'#946231','교과교육(인문사회 포함)':'#3f6590'};
+const BP_FC = {'창의과학':'#5f4a9c','문화예술':'#b0446e','체육':'#3c8044','기후환경':'#2f7d6d','학교적응·정서':'#ad6520','교과교육(인문사회 포함)':'#3a6db3'};
 const BP_FIELDS = ['창의과학','문화예술','체육','교과교육(인문사회 포함)','기후환경','학교적응·정서'];
 const BP_PERSON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4.2" fill="#8fa3c6"/><path d="M3.5 22c.8-5 4.3-7.6 8.5-7.6s7.7 2.6 8.5 7.6z" fill="#8fa3c6"/></svg>';
 const bpCssUrl = u => String(u||'').replace(/["\\\n\r]/g,'');
@@ -48,8 +48,8 @@ window.addEventListener('resize',()=>{ if(document.querySelector('.bp-pvw')) bpP
 /* ── 공모전 공통 (11.510) ── */
 const CT_FIELDS = BP_FIELDS;
 /* 11.514 구역 색: 양식 단계 색을 채도 낮춰 씀. b 머리 띠(흰 글씨 4.5:1 이상) · t 옅은 바탕 · f 옅은 바탕 위 글씨 */
-const CT_PAL = {navy:{n:'남색',b:'#33415f',t:'#ebeef4',f:'#2b3752'},rose:{n:'빨강',b:'#9c4a42',t:'#f7ebe8',f:'#7c3a33'},blue:{n:'파랑',b:'#3f6590',t:'#e9eff6',f:'#33547a'},
-  sage:{n:'초록',b:'#4b7752',t:'#eaf2e9',f:'#3a5f40'},ochre:{n:'주황',b:'#946231',t:'#f7eddf',f:'#754c24'},plum:{n:'보라',b:'#62568a',t:'#efecf5',f:'#4e4470'}};
+const CT_PAL = {navy:{n:'남색',b:'#2b3f6c',t:'#ebeff7',f:'#253760'},rose:{n:'빨강',b:'#b8473e',t:'#fbecea',f:'#943830'},blue:{n:'파랑',b:'#3a6db3',t:'#eaf1fb',f:'#2d5791'},
+  sage:{n:'초록',b:'#3c8044',t:'#ebf5ea',f:'#2f6636'},ochre:{n:'주황',b:'#ad6520',t:'#fcf0e1',f:'#874e18'},plum:{n:'보라',b:'#5f4a9c',t:'#f1edf8',f:'#4b3a7d'}};
 const ctSec = (c,sec) => { const x=((c&&c.secs)||{})[sec]||{}; return {p:CT_PAL[x.c]||null, sub:x.sub||''}; };
 const ctPalVars = p => p?`--cb:${p.b};--ct:${p.t};--cf:${p.f}`:'';
 /* 한글 칸 색(#RRGGBB) → 가장 가까운 구역 색 */

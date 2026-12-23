@@ -132,7 +132,7 @@ function viewTBp(){ const g=tGuard(); if(g) return g; const U=S.ui, L=ctList();
 function ctStepDone(s){ return s.items.filter(f=>f.req&&f.type!=='info').every(f=>!ctEmpty(f,f.type==='field'?ctFieldVal():CT_T.d[f.id])); }
 function ctSteps(c,secs){ const L=secs.map((s,i)=>({s,i})).filter(x=>/^[①-⑳]/.test(x.s.t)); if(L.length<3) return '';
   return `<nav class="ct-steps" aria-label="작성 단계"><ol>${L.map(({s,i})=>{ const S=ctSec(c,s.t), dn=s.items.some(f=>f.req)&&ctStepDone(s), t=s.t.slice(1).trim();
-    return `<li${S.p?` style="${ctPalVars(S.p)}"`:''} class="${S.p?'':'np'}${dn?' dn':''}"><button type="button" data-act="ctstep" data-v="${i}" title="${esc(s.t)}" aria-label="${esc(s.t)}${dn?' 완료':''}"><span class="no" aria-hidden="true">${s.t[0]}</span><span class="tx">${esc(t)}</span>${dn?'<span class="ok">완료</span>':''}</button></li>`; }).join('')}</ol></nav>`; }
+    return `<li${S.p?` style="${ctPalVars(S.p)}"`:''} class="${S.p?'':'np'}${dn?' dn':''}"><button type="button" data-act="ctstep" data-v="${i}" title="${esc(s.t)}"><span class="no" aria-hidden="true">${s.t[0]}</span><span class="tx">${esc(t)}</span>${dn?'<span class="ok">완료</span>':''}</button></li>`; }).join('')}</ol></nav>`; }
 function ctTitleOf(c,d){ const f=(c.form||[]).find(x=>x.title); if(!f||!d) return ''; const v=d[f.id]; return Array.isArray(v)?v.filter(Boolean).join(' '):String(v||''); }
 
 /* 입력할 때는 화면 전체를 다시 그리지 않고 글자 수 · 미리보기 · 요건만 고침 */
