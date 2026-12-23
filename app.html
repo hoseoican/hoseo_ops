@@ -3756,7 +3756,7 @@ body.bjmode main#app{max-width:none;padding:0}
 @media (prefers-reduced-motion:reduce){.ctdl-track i{transition:none}}
 
 /* 11.519 공모 위치 줄 */
-.ct-crumb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mu);margin-bottom:-4px}.ct-crumb .cur{color:#2a2323;font-weight:600;overflow-wrap:anywhere}
+.ct-crumb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mu);margin-bottom:-4px}.ct-crumb .cur{color:#2a2323;font-weight:600;overflow-wrap:anywhere}.ct-crumb{flex-wrap:nowrap;min-width:0;max-width:100%;width:100%;overflow:hidden}.ct-crumb>*{flex:none}.ct-crumb .ct-mid,.ct-crumb .cur{flex:0 1 auto;min-width:0;max-width:46ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}.ct-crumb .ct-back:not(.ct-mid){white-space:nowrap}.ct-crumb .cur.ct-end{flex:none;overflow:visible}
 .ct-back{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 10px 0 6px;border-radius:8px;color:#8c1d22;font-weight:700;transition:background-color .15s ease,transform .12s cubic-bezier(.23,1,.32,1)}
 .ct-back span{font-size:18px;line-height:1}.ct-back.ct-mid{color:#2a2323;font-weight:600;padding:0 6px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#d9c3c1}.ct-back:focus-visible{outline:2px solid var(--m);outline-offset:2px}.ct-back:active{transform:scale(.97)}
 @media (hover:hover) and (pointer:fine){.ct-back:hover{background:#f6eded}}
@@ -3776,7 +3776,7 @@ body.bjmode main#app{max-width:none;padding:0}
 .ct-who .ct-o{align-items:flex-start;padding:10px 14px}.ct-who .ct-o span{line-height:1.45}.ct-who .ct-o input{margin-top:2px}
 .ct-err{color:#a32d2d;min-height:0}.ct-err:empty{display:none}
 .ct-txh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px}.ct-txb{font-size:12px;padding:2px 8px;border-radius:6px;background:#f3ece9;color:#6b5a57}
-.cji-t th:nth-child(2){width:16%}.cji-t th:nth-child(3){width:22%}.cji-t th:nth-child(4){width:auto}.cji-t th.c{width:72px}.cji-t th:nth-child(5),.cji-t th:nth-child(6){width:72px}.cji-t .ct-pt{text-align:right;font-variant-numeric:tabular-nums}
+.cji-t th:nth-child(2){width:16%}.cji-t th:nth-child(3){width:22%}.cji-t th:nth-child(4){width:auto}.cji-t th.c{width:88px}.cji-t th:nth-child(5),.cji-t th:nth-child(6){width:88px}.cji-t input.ct-pt{padding:0 6px;min-width:64px}.cji-t .ct-pt{text-align:right;font-variant-numeric:tabular-nums}
 @media (max-width:760px){.ct-start{grid-template-columns:1fr;padding:12px}.ct-toolr{margin-left:0}}
 @media (prefers-reduced-motion:reduce){.ct-addm{animation:none}.ct-addb,.ct-startc .btn{transition:none}.ct-addb:active,.ct-startc .btn:active{transform:none}}
 
@@ -3785,7 +3785,7 @@ body.bjmode main#app{max-width:none;padding:0}
 .ra-tst>p{margin:4px 0 10px}.ra-tsr{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap}.ra-tsr select{min-height:40px;max-width:100%;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:14px;background:#fff;color:#2a2323}
 .ra-tsb{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.ra-tsb .btn{min-height:44px}
 .ra-tsp{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}.ra-tsp>p{margin:4px 0 10px}
-.ra-tch{display:flex;flex-wrap:wrap;gap:6px}.ra-tc{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 12px;background:#fff;font-size:13.5px;max-width:100%}.ra-tc b{overflow-wrap:anywhere}
+.ra-tch{display:flex;flex-wrap:wrap;gap:6px}.ra-tc{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 12px;background:#fff;font-size:13.5px;max-width:100%}.ra-tc b{overflow-wrap:anywhere}.ra-tc .small{white-space:nowrap}
 .ra-tq{margin-top:10px;max-width:420px}.ra-tq input{width:100%;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-size:16px;background:#fff;color:#2a2323}
 .ra-tqr{list-style:none;margin:6px 0 0;padding:4px;border:1px solid var(--line);border-radius:10px;background:#fff}.ra-tqr li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px}.ra-tqr li+li{border-top:1px solid var(--line)}
 </style>
@@ -5284,7 +5284,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.523';
+const LIB_VER = '11.524';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -8041,7 +8041,7 @@ function raTestCard(){ if(!raTester()) return ''; const P=raTestProgs(), r=raTes
   return `<section class="panel tm-p ra-tst" aria-labelledby="ra-tsh"><div class="th-sh"><h2 id="ra-tsh">시험초등학교 · 시험반</h2><span class="ra-tsk">시험</span></div>
    <p class="small muted">활동 결과표 시험용 학급입니다. 학생 이름은 가짜 이름으로 넣어 주시기 바랍니다. 넣은 내용은 14일 뒤 자동으로 지워집니다.</p>
    <div class="ra-tsr"><label for="ra-tp" class="small">프로그램</label><select id="ra-tp" data-ra-tp="1">${P.map(p=>`<option value="${esc(p.key)}"${p.key===r.prog?' selected':''}>${esc(p.name)}${p.field?` (${esc(p.field)})`:''}</option>`).join('')||'<option value="">프로그램 없음</option>'}</select><span class="small muted">교육 기간 오늘 기준 2주 · 10회</span></div>
-   <div class="ra-tsb"><button type="button" class="btn pri" data-act="raopen" data-id="TEST">활동 결과표 만들기</button><button type="button" class="btn" data-act="ratdel"${busy?' aria-busy="true" disabled':''}>${busy?'<span class="ra-spn" aria-hidden="true"></span>지우는 중…':'시험 기록 지우기…'}</button></div></section>`; }
+   ${P.length?'':'<p class="small ra-red" role="note">고를 수 있는 프로그램이 없습니다. 운영 담당자에게 문의해 주시기 바랍니다.</p>'}<div class="ra-tsb"><button type="button" class="btn pri" data-act="raopen" data-id="TEST"${P.length?'':' disabled'}>활동 결과표 만들기</button><button type="button" class="btn" data-act="ratdel"${busy?' aria-busy="true" disabled':''}>${busy?'<span class="ra-spn" aria-hidden="true"></span>지우는 중…':'시험 기록 지우기…'}</button></div></section>`; }
 
 /* ── 키워드 · 활동 기본값 ── */
 function raLessons(r){ return ((r.planPub&&r.planPub.d&&r.planPub.d.lessons)||[]).map(L=>String(L.topic||'').replace(/\s+/g,' ').trim()).filter(Boolean); }
@@ -8340,7 +8340,7 @@ function raTestPanel(){ const ids=(S.resTest||[]).filter(Boolean), T=id=>(S.inst
   const hits=q?(S.instructors||[]).filter(t=>t&&t.id&&!ids.includes(t.id)&&(String(t.name||'').replace(/\s/g,'').includes(q)||digits(t.phone).slice(-4)===q||digits(t.phone).includes(q.replace(/\D/g,'')||'#'))).slice(0,6):[];
   return `<section class="ra-mps ra-tsp" aria-labelledby="ra-tsh2"><h3 id="ra-tsh2">시험 계정 <span class="small muted">최대 ${RA_TMAX}명</span>${busy?' <span class="small" role="status"><span class="ra-spn" aria-hidden="true"></span>저장하는 중…</span>':''}</h3>
     <p class="small muted">지정한 강사는 사업 설정 · 기한과 관계없이 강사 포털 「내 수업」에서 「시험초등학교 · 시험반」으로 활동 결과표를 만들어 볼 수 있습니다. 시험 기록은 수업 서류 · 현황에서 빠지고 14일 뒤 자동 삭제됩니다.</p>
-    <div class="ra-tch" role="list" aria-label="지정한 시험 계정">${ids.map(id=>{ const t=T(id); return `<span class="ra-tc" role="listitem"><b>${esc(t?t.name:id)}</b>${t&&t.phone?` <span class="small muted">${esc(fmtPhone(t.phone))}</span>`:''}<button type="button" class="btn sm ghost" data-act="ratsdel" data-v="${esc(id)}"${busy?' disabled':''} aria-label="${esc(t?t.name:id)} 시험 계정에서 빼기">빼기</button></span>`; }).join('')||'<span class="small muted">지정한 시험 계정이 없습니다.</span>'}</div>
+    <div class="ra-tch"${ids.length?' role="list" aria-label="지정한 시험 계정"':''}>${ids.map(id=>{ const t=T(id); return `<span class="ra-tc" role="listitem"><b>${esc(t?t.name:id)}</b>${t&&t.phone?` <span class="small muted">${esc(fmtPhone(t.phone))}</span>`:''}<button type="button" class="btn sm ghost" data-act="ratsdel" data-v="${esc(id)}"${busy?' disabled':''} aria-label="${esc(t?t.name:id)} 시험 계정에서 빼기">빼기</button></span>`; }).join('')||'<span class="small muted">지정한 시험 계정이 없습니다.</span>'}</div>
     ${ids.length<RA_TMAX?`<div class="ra-tq"><label class="sr-only" for="ra-tq">시험 계정으로 넣을 강사 찾기</label><input id="ra-tq" type="search" value="${esc(S.ui.raTq||'')}" placeholder="강사 이름 · 전화번호 뒤 4자리" autocomplete="off" spellcheck="false">
      ${q?`<ul class="ra-tqr" aria-label="찾은 강사">${hits.map(t=>`<li><span><b>${esc(t.name)}</b> <span class="small muted">${esc(fmtPhone(t.phone||''))}</span></span><button type="button" class="btn sm" data-act="ratsadd" data-v="${esc(t.id)}"${busy?' disabled':''}>넣기</button></li>`).join('')||'<li class="small muted">찾은 강사가 없습니다.</li>'}</ul>`:''}</div>`:''}</section>`; }
 function raTestSet(next,msg){ const prev=S.resTest; S.resTest=next; S.ui.raTsBusy=true; S.ui.raTq=''; render();
@@ -8767,7 +8767,7 @@ function viewBp(){ const U=S.ui;
      <td><span class="ba-st ${o.st==='draft'?'drf':o.st}">${BP_ST[o.st]?BP_ST[o.st][0]:esc(o.st)}</span></td><td class="no">${o.st==='draft'?'<span class="muted">임시 저장</span>':bpAt(o.subAt)}</td></tr>`; }).join('');
   const big=U.bpBig?L.find(o=>o.id===U.bpBig):null, bigIm=big?BP_IMG.get(big.id)||{}:null;
   return `<div class="stack ba">
-  <nav class="ct-crumb" aria-label="위치"><button type="button" class="ct-back" data-act="ctaback"><span aria-hidden="true">‹</span> 전체 공모 목록</button><span aria-hidden="true">/</span><span class="cur">${esc(BP_A.c.name)}</span></nav><div class="ba-top"><div><h1>${esc(c.name)}</h1><p><b><b>${winT}</b>${c.open?` · 접수 ${bpDt(c.open)}${bpYoil(c.open)} ~ ${bpDue(c)}`:''}${c.jFrom?` · 서면 심사 ${bpDt(c.jFrom)} ~ ${bpDt(c.jTo)}`:''}${c.notice?` · 결과 안내 ${bpDt(c.notice)}${bpYoil(c.notice)}`:''}</p></div>
+  <nav class="ct-crumb" aria-label="위치"><button type="button" class="ct-back" data-act="ctaback"><span aria-hidden="true">‹</span> 전체 공모 목록</button><span aria-hidden="true">/</span><span class="cur" title="${esc(BP_A.c.name)}">${esc(BP_A.c.name)}</span></nav><div class="ba-top"><div><h1>${esc(c.name)}</h1><p><b><b>${winT}</b>${c.open?` · 접수 ${bpDt(c.open)}${bpYoil(c.open)} ~ ${bpDue(c)}`:''}${c.jFrom?` · 서면 심사 ${bpDt(c.jFrom)} ~ ${bpDt(c.jTo)}`:''}${c.notice?` · 결과 안내 ${bpDt(c.notice)}${bpYoil(c.notice)}`:''}</p></div>
    <div class="bf-row"><button type="button" class="btn" data-act="bpntc" aria-expanded="${!!U.bpNtc}">공지 문구</button><button type="button" class="btn" data-act="ctset">설정</button><button type="button" class="btn" data-act="bpareload" ${U.bpALoading?'disabled':''}>${U.bpALoading?'<span class="spin" aria-hidden="true"></span> 불러오는 중…':'새로 고침'}</button></div></div>
   ${bpNoticeBox()}
   <ol class="ba-stg" aria-label="진행 단계">${stg.map(([i,t,nn,ss,k])=>{ const in_=`<span class="t"><i>${i}</i>${t}</span><span class="n">${nn}</span><span class="s">${ss}</span>`; return k?`<li class="${k===tab?'on':''}"><button type="button" class="bp-stgb" data-act="bpstg" data-v="${k}"${k===tab?' aria-current="step"':''}>${in_}</button></li>`:`<li class="off">${in_}</li>`; }).join('')}</ol>
@@ -8969,7 +8969,7 @@ function ctTabForm(E){ const U=S.ui, F=E.form||[], n=F.length, sel=Math.min(U.ct
   return `${used?'<div class="notice">제출이 있어 이미 있던 항목은 빼거나 종류를 바꿀 수 없습니다. 이름 · 안내 글 · 순서는 고칠 수 있습니다.</div>':''}
    <div class="ct-tool"><b>제출 항목 ${n}개</b><span class="ct-toolr"><button type="button" class="btn sm" data-act="ctimp">양식 파일로 다시 만들기</button><button type="button" class="btn sm" data-act="ctfpv">강사 화면으로 미리 보기</button></span></div>
    <div class="ct-fb"><div class="ct-fll"><ol class="ct-fis" aria-label="제출 항목 ${n}개">${F.map((f,i)=>{ const h=f.sec&&(!i||F[i-1].sec!==f.sec)?`<li class="ct-fsec" aria-hidden="true">${(p=>p?`<i class="ct-dot" style="background:${p.b}"></i>`:'')(CT_PAL[((E.secs||{})[f.sec]||{}).c])}${esc(f.sec)}</li>`:''; return h+ctFRow(f,i,n,sel,used); }).join('')}</ol>
-     <button type="button" class="ct-addb" data-act="ctfaddm" aria-expanded="${!!menu}" aria-controls="ct-addm">+ 항목 넣기</button>
+     <button type="button" class="ct-addb" data-act="ctfaddm" aria-expanded="${!!menu}"${menu?' aria-controls="ct-addm"':''}>+ 항목 넣기</button>
      ${menu?`<div class="ct-addm" id="ct-addm" role="group" aria-label="넣을 항목 종류">${CT_ADD.filter(t=>!one(t)).map(t=>`<button type="button" class="btn sm" data-act="ctfadd" data-v="${t}">${CT_TY[t]}</button>`).join('')}</div>`:''}
      ${BP_A.c.formFile?`<div class="ct-ff"><span class="small">양식 원본 <b>${esc(BP_A.c.formFile.name)}</b></span><button type="button" class="btn sm ghost" data-act="ctffdl">받기<span class="sr-only"> ${esc(BP_A.c.formFile.name)}</span></button><button type="button" class="btn sm ghost dz" data-act="ctffdel" ${S.ui.ctSBusy?'disabled':''}>${S.ui.ctSBusy==='ff'?'<span class="spin" aria-hidden="true"></span> 지우는 중…':'지우기…'}</button></div>`:''}</div>
     <div class="ct-fr">${ctFEdit(F[sel],sel)}</div></div>`; }
@@ -9022,7 +9022,7 @@ function ctFormPv(E){ if(!S.ui.ctFpv) return ''; const c={...BP_A.c,form:E.form}
 function ctSetView(){ const U=S.ui, E=ctSetE(), tab=CT_TABS.some(t=>t[0]===U.ctTab)?U.ctTab:'base', dirty=ctSetDirty(), busy=U.ctSBusy==='save';
   const body={base:ctTabBase,who:ctTabWho,form:ctTabForm,out:ctTabOut,judge:ctTabJudge,sel:ctTabSel,tx:ctTabTx,test:ctTabTest}[tab](E);
   return `<div class="stack ba ct-set">
-  <nav class="ct-crumb" aria-label="위치"><button type="button" class="ct-back" data-act="ctaback"><span aria-hidden="true">‹</span> 전체 공모 목록</button><span aria-hidden="true">/</span><button type="button" class="ct-back ct-mid" data-act="ctsetx">${esc(BP_A.c.name)}</button><span aria-hidden="true">/</span><span class="cur">설정</span></nav><div class="ba-top"><div><h1>공모 설정</h1><p><b class="bp-cur">${esc(BP_A.c.name)}</b>${ctUsed()?` · 제출 ${(BP_A.list||[]).filter(o=>!o.test&&o.st!=='draft').length}건`:''}</p></div>
+  <nav class="ct-crumb" aria-label="위치"><button type="button" class="ct-back" data-act="ctaback"><span aria-hidden="true">‹</span> 전체 공모 목록</button><span aria-hidden="true">/</span><button type="button" class="ct-back ct-mid" data-act="ctsetx" title="${esc(BP_A.c.name)}">${esc(BP_A.c.name)}</button><span aria-hidden="true">/</span><span class="cur ct-end">설정</span></nav><div class="ba-top"><div><h1>공모 설정</h1><p><b class="bp-cur">${esc(BP_A.c.name)}</b>${ctUsed()?` · 제출 ${(BP_A.list||[]).filter(o=>!o.test&&o.st!=='draft').length}건`:''}</p></div>
    <div class="bf-row"><button type="button" class="btn" data-act="ctsetx">접수 · 심사 화면</button></div></div>
   <div class="ct-tabs" role="tablist" aria-label="설정">${CT_TABS.map(([k,l])=>`<button type="button" role="tab" id="cst-${k}" aria-selected="${k===tab}" aria-controls="csp" tabindex="${k===tab?0:-1}" data-act="ctstab" data-v="${k}">${l}${k==='form'?` <span class="n">${(E.form||[]).length}</span>`:k==='judge'?` <span class="n">${((E.judge||{}).items||[]).length}</span>`:''}</button>`).join('')}</div>
   <section class="ba-card ct-pn" id="csp" role="tabpanel" aria-labelledby="cst-${tab}">${body}</section>
@@ -19553,7 +19553,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.523';
+const APP_VER = '11.524';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
