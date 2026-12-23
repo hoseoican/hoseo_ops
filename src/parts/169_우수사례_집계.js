@@ -5,7 +5,7 @@
    내려받기: 집계 엑셀(집계 · 심사표 2장), 집계표 PDF(붙임 4 집계표 모양), 위원별 심사표 PDF(심사위원 × 사례마다 1장) */
 const BP_FORDER = BP_FIELDS;
 function bpSelCalc(list,nTop=20,nPres=5){
-  const R=(list||[]).filter(o=>o.st==='ok').map(o=>{ const S=Object.values(o.sc||{}).filter(x=>x&&x.done), n=S.length, pt=(x,i)=>{ const v=(x.items||[])[i]; return v>=0?BP_PTS[i][v]:0; };
+  const R=(list||[]).filter(o=>o.st==='ok'&&!o.test).map(o=>{ const S=Object.values(o.sc||{}).filter(x=>x&&x.done), n=S.length, pt=(x,i)=>{ const v=(x.items||[])[i]; return v>=0?BP_PTS[i][v]:0; };
     return {id:o.id, o, field:o.field, n, avg:n?Math.round(S.reduce((a,x)=>a+x.total,0)/n*10)/10:null, ex:n?S.reduce((a,x)=>a+pt(x,0)+pt(x,1)+pt(x,2),0)/n:0, sn:n?S.reduce((a,x)=>a+pt(x,3),0)/n:0, rec:S.filter(x=>x.rec).length}; });
   const key=(a,b)=>(b.avg||0)-(a.avg||0)||b.ex-a.ex||b.sn-a.sn;
   R.sort(key); R.forEach((r,i)=>{ r.rank=r.avg==null?null:i+1; });
@@ -66,7 +66,7 @@ function bpScPage(o,n,x){ const d=o.d||{}, it=x.items||[];
 async function bpXl(){ await loadXL(); const C=bpSelCalc(BP_A.list), names=bpJudgeNames(), wb=XLSX.utils.book_new(), put=(nm,aoa,w)=>{ const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=w.map(x=>({wch:x})); XLSX.utils.book_append_sheet(wb,ws,nm); };
   put('집계',[['순위','접수번호','분야','강사명','학교','프로그램','사례 제목',...names,'평균','강사 전문성(1~3)','성실도(4)','발표 추천','분야 대표','선정 구분']].concat(C.rows.map(r=>{ const o=r.o, d=o.d||{}; return [r.rank||'',o.no,bpFShort(o.field),o.name,d.school||'',d.prog||'',d.title||'',...names.map(n=>{ const x=(o.sc||{})[n]; return x&&x.done?x.total:''; }),r.avg==null?'':r.avg,r.n?Math.round(r.ex*10)/10:'',r.n?Math.round(r.sn*10)/10:'',r.rec,r.rep?'대표':'',BP_SEL[r.sel][0]]; })),[6,10,12,10,14,14,34,...names.map(()=>9),8,12,9,9,9,12]);
   const sc=[['심사위원','직위','접수번호','분야','강사명','사례 제목',...BP_Q.map(q=>`${q[0]}. ${q[1]}`),'합계','다 고름','발표 추천','의견','저장']];
-  (BP_A.list||[]).filter(o=>o.st==='ok').forEach(o=>Object.values(o.sc||{}).forEach(x=>sc.push([x.by,x.pos||'',o.no,bpFShort(o.field),o.name,(o.d||{}).title||'',...[0,1,2,3,4,5].map(i=>{ const v=(x.items||[])[i]; return v>=0?`${BP_LV[v]} ${BP_PTS[i][v]}`:''; }),x.total,x.done?'예':'아니요',x.rec?'추천':'',x.memo||'',x.at||''])));
+  (BP_A.list||[]).filter(o=>o.st==='ok'&&!o.test).forEach(o=>Object.values(o.sc||{}).forEach(x=>sc.push([x.by,x.pos||'',o.no,bpFShort(o.field),o.name,(o.d||{}).title||'',...[0,1,2,3,4,5].map(i=>{ const v=(x.items||[])[i]; return v>=0?`${BP_LV[v]} ${BP_PTS[i][v]}`:''; }),x.total,x.done?'예':'아니요',x.rec?'추천':'',x.memo||'',x.at||''])));
   sc.splice(1,sc.length-1,...sc.slice(1).sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'ko')||String(a[2]).localeCompare(String(b[2]))));
   put('심사표',sc,[10,10,10,12,10,34,12,12,12,12,12,12,7,8,9,40,17]);
   const rp=[['분야','접수번호','강사명','평균','발표 추천','정한 방법','발표 순위']].concat(C.reps.map(x=>{ const r=C.M.get(x.id); return [bpFShort(x.field),r.o.no,r.o.name,r.avg,r.rec,x.byRec?'추천 사례 중 최고점':'분야 최고점',r.presRank||'우수만']; }));
@@ -78,7 +78,7 @@ function bpSelAct(a,el){ const U=S.ui;
   switch(a){
     case 'bpselxl': return out('xl',bpXl);
     case 'bpselpdf': return out('pdf',()=>bpPages(bpAggPages(),`우수사례 심사 결과 집계표_${grToday()}.pdf`,prog));
-    case 'bpscpdf': { const P=[]; bpJudgeNames().forEach(n=>(BP_A.list||[]).filter(o=>o.st==='ok').sort((x,y)=>String(x.no).localeCompare(String(y.no))).forEach(o=>{ const x=(o.sc||{})[n]; if(x) P.push(bpScPage(o,n,x)); }));
+    case 'bpscpdf': { const P=[]; bpJudgeNames().forEach(n=>(BP_A.list||[]).filter(o=>o.st==='ok'&&!o.test).sort((x,y)=>String(x.no).localeCompare(String(y.no))).forEach(o=>{ const x=(o.sc||{})[n]; if(x) P.push(bpScPage(o,n,x)); }));
       if(!P.length){ toast('저장된 심사표가 없습니다'); return false; } return out('sc',()=>bpPages(P,`우수사례 위원별 심사표_${grToday()}.pdf`,prog)); }
     case 'bpselfix': { const C=bpSelCalc(BP_A.list), n=C.rows.filter(r=>r.sel==='top'||r.sel==='pres').length;
       if(!confirm(`선정을 확정할까요?\n우수 ${n}명(발표 ${C.pres.length}명 포함)으로 확정되고, 심사 점수 · 요건 처리를 바꿀 수 없습니다.`)) return false; return bpSelGo('fix'); }

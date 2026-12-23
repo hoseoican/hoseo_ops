@@ -11,7 +11,7 @@ const BP_NT = {
 const bpNtKind = o => o.sel==='pres'?'pres':o.sel==='top'?'top':'no';
 const BP_NTK = {pres:'발표',top:'우수',no:'미선정'};
 function bpNtText(o){ const c=BP_A.cfg; return BP_NT[bpNtKind(o)].replace('{공모명}',c.title||'').replace('{강사명}',o.name||'').replace('{사례 제목}',(o.d||{}).title||'').replace('{문의처}',askTxt()); }
-const bpNtList = () => (BP_A.list||[]).filter(o=>o.st==='ok'&&o.sel).sort((a,b)=>({pres:0,top:1}[bpNtKind(a)]??2)-({pres:0,top:1}[bpNtKind(b)]??2)||String(a.no).localeCompare(String(b.no)));
+const bpNtList = () => (BP_A.list||[]).filter(o=>o.st==='ok'&&o.sel&&!o.test).sort((a,b)=>({pres:0,top:1}[bpNtKind(a)]??2)-({pres:0,top:1}[bpNtKind(b)]??2)||String(a.no).localeCompare(String(b.no)));
 const bpTel = o => { const t=(S.instructors||[]).find(x=>x.id===o.tid); return t?digits(mobileOf(t.phone)):''; };
 function bpNtPicked(){ const sel=S.ui.bpNtSel||{}; return bpNtList().filter(o=>sel[o.id]); }
 function bpNtJobs(){ return bpNtPicked().map(o=>({key:'bp:'+o.id,id:o.id,name:String(o.name||'').replace(/\s+/g,''),phone:bpTel(o),title:'우수사례 결과 안내',body:bpNtText(o)})).filter(j=>/^01\d{8,9}$/.test(j.phone)); }

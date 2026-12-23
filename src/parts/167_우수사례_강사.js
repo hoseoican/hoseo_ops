@@ -6,7 +6,7 @@
    서버: teacherBpGet · teacherBpPut. 화면 자료는 BP_T(메모리)에만 둠 */
 let BP_T = null;   /* {srv:{cfg,lim,cls,mine,me}, rid, d, ph:[{src,data?}|null x3], tph:{src,data?}|null, agree:[b,b], dirty} */
 const BP_ST = {draft:['작성 중','drf'],sub:['제출','sub'],ok:['요건 확인','ok'],fix:['보완 요청','fix']};
-const bpOn = () => !!(S&&S.bp&&S.bp.on);
+const bpOn = () => !!(S&&S.bp&&(S.bp.on||S.bp.test));
 const bpTOk = () => bpOn()&&!tRoleA();
 const bpDt = v => { const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{2}:\d{2}))?/); return m?`${+m[2]}. ${+m[3]}.${m[4]?' '+m[4]:''}`:''; };
 const bpYoil = v => { const d=new Date(String(v).slice(0,10)+'T00:00:00'); return isNaN(d)?'':'('+'일월화수목금토'[d.getDay()]+')'; };
@@ -17,7 +17,7 @@ function bpCall(fn,...a){ return run(fn,TK,...a).catch(e=>{ const m=errMsg(e); i
 function bpTMode(){ const c=BP_T.srv.cfg, m=BP_T.srv.mine, w=c.win; if(c.result) return 'ro'; if(w==='open') return 'edit'; if(w==='fix'&&m&&m.st==='fix') return 'fix'; return 'ro'; }
 const bpGetK = k => k.split('.').reduce((o,p)=>o==null?'':o[p],BP_T.d)||'';
 function bpSetK(k,v){ const P=k.split('.'); let o=BP_T.d; for(let i=0;i<P.length-1;i++) o=o[P[i]]; o[P[P.length-1]]=v; }
-const bpCls = () => (BP_T.srv.cls||[]).find(x=>x.rid===BP_T.rid)||null;
+const bpCls = () => { const c=(BP_T.srv.cls||[]).find(x=>x.rid===BP_T.rid)||null; return c&&c.rid==='TEST'?{...c,field:BP_T.tf||BP_FIELDS[0]}:c; };
 function bpD(){ const c=bpCls()||{}, m=BP_T.srv.me||{}; return {...BP_T.d, field:c.field||'', name:m.name||'', ptitle:(BP_T.srv.cfg||{}).title}; }
 const bpImg = () => ({ph:(BP_T.ph||[]).map(x=>x?x.src:''), tph:BP_T.tph?BP_T.tph.src:''});
 /* 제출 요건(서버 bpMiss_와 같은 규칙) */
@@ -38,7 +38,7 @@ function bpTLoad(){ const U=S.ui; U.bpBusy='load'; U.bpErr='';
 function bpTUse(r){ const m=r.mine, d=bpEmpty();
   if(m&&m.d) Object.keys(d).forEach(k=>{ if(m.d[k]!=null) d[k]=Array.isArray(d[k])?d[k].map((v,i)=>Array.isArray(v)?[0,1].map(j=>((m.d[k]||[])[i]||[])[j]||''):((m.d[k]||[])[i]||'')):m.d[k]; });
   const im=r.img||{};
-  BP_T={tid:S.ui.tAuth, srv:r, rid:m?m.rid:((r.cls||[]).length===1?r.cls[0].rid:''), d, ph:[0,1,2].map(i=>(im.ph||[])[i]?{src:im.ph[i]}:null), tph:im.tph?{src:im.tph}:null, agree:m&&m.agree?m.agree.slice(0,2):[false,false], dirty:false};
+  BP_T={tid:S.ui.tAuth, tf:m&&m.rid==='TEST'?m.field:'', srv:r, rid:m?m.rid:((r.cls||[]).length===1?r.cls[0].rid:''), d, ph:[0,1,2].map(i=>(im.ph||[])[i]?{src:im.ph[i]}:null), tph:im.tph?{src:im.tph}:null, agree:m&&m.agree?m.agree.slice(0,2):[false,false], dirty:false};
   if(!m&&BP_T.rid) bpClsFill();
   if(S.bp) S.bp={...S.bp, me:m?{st:m.st,no:m.no||'',why:m.why||'',sel:m.sel||''}:null}; }
 function bpClsFill(){ const c=bpCls(); if(!c) return; Object.assign(BP_T.d,{prog:c.prog||'',school:c.school||'',target:c.target||'',period:c.period||''}); }
@@ -59,7 +59,7 @@ function viewTBp(){ const g=tGuard(); if(g) return g; const U=S.ui;
     return `<div class="stack"><div class="bf-top"><div><h1>우수사례 공모</h1></div></div>${U.bpErr?`<div class="notice bad">${esc(U.bpErr)} <button class="btn sm" data-act="bpreload">다시 불러오기</button></div>`:'<div class="notice"><span class="spin" aria-hidden="true"></span> 불러오는 중…</div>'}</div>`; }
   const T=BP_T, c=T.srv.cfg, L=T.srv.lim, m=T.srv.mine, md=bpTMode(), ro=md==='ro', cl=bpCls(), me=T.srv.me||{}, busy=U.bpBusy;
   const st=m?BP_ST[m.st]:null, left=Math.ceil((new Date(String(c.due).replace(' ','T')+':00')-new Date())/864e5);
-  const chips=`<div class="bf-st">${st?`<span class="bf-chip ${st[1]}">${st[0]}${m.no&&m.st!=='draft'?' · '+esc(m.no):''}</span>`:'<span class="bf-chip">작성 전</span>'}${c.win==='open'?`<span class="bf-chip due">마감 ${bpDue(c)}${left>=0&&left<=14?' · D-'+left:''}</span>`:c.win==='fix'&&m&&m.st==='fix'?`<span class="bf-chip due">보완 마감 ${bpDt(c.fixDue)}</span>`:''}</div>`;
+  const chips=`<div class="bf-st">${c.test?'<span class="bf-chip fix">시험 계정</span>':''}${st?`<span class="bf-chip ${st[1]}">${st[0]}${m.no&&m.st!=='draft'?' · '+esc(m.no):''}</span>`:'<span class="bf-chip">작성 전</span>'}${c.win==='open'?`<span class="bf-chip due">마감 ${bpDue(c)}${left>=0&&left<=14?' · D-'+left:''}</span>`:c.win==='fix'&&m&&m.st==='fix'?`<span class="bf-chip due">보완 마감 ${bpDt(c.fixDue)}</span>`:''}</div>`;
   const RS={pres:'우수사례 및 성과공유회 발표 사례로 선정되었습니다. 성과공유회(2027. 2. 13.) 발표 일정은 따로 안내드리겠습니다.',top:'우수사례로 선정되었습니다. 시상 내용은 따로 안내드리겠습니다.'};
   const res=c.result&&m&&m.st==='ok'?`<div class="bp-res ${m.sel==='pres'||m.sel==='top'?'on':''}" role="status"><b>결과 안내</b><p>${RS[m.sel]?`제출하신 「${esc((m.d||{}).title||'')}」이 ${RS[m.sel]}`:'우수사례 공모에 참여해 주셔서 감사합니다. 아쉽게도 이번에는 선정되지 않았습니다. 제출하신 사례는 성과분석 자료로 소중히 활용하겠습니다.'}</p></div>`:'';
   const msg=res?res:m&&m.st==='fix'?`<div class="notice bad" role="status"><b>보완 요청</b> ${esc(m.why||'')}<div class="small">고친 뒤 「다시 제출」을 눌러 주시기 바랍니다.${c.win!=='open'?` 보완 마감은 ${bpDt(c.fixDue)}입니다.`:''}</div></div>`
@@ -83,7 +83,7 @@ function viewTBp(){ const g=tGuard(); if(g) return g; const U=S.ui;
    <div class="bf-r2"><div class="bf-f"><label for="bp-nm">강사명</label><input id="bp-nm" value="${esc(me.name||'')}" readonly></div><div class="bf-f"><label for="bp-tel">연락처</label><input id="bp-tel" value="${esc(fmtPhone(me.phone||''))}" readonly></div></div>
    <div class="bf-r2">${bpIn('prog','프로그램명',L.prog,{req:1,cnt:false,...R})}${bpIn('school','운영 학교',L.school,{req:1,cnt:false,...R})}</div>
    <div class="bf-r2">${bpIn('target','운영 대상',L.target,{req:1,cnt:false,ph:'예: 초등 1~2학년 15명',...R})}${bpIn('period','운영 기간',L.period,{req:1,cnt:false,...R})}</div>
-   <div class="bf-f"><span class="l">분야</span><div class="bf-fdv">${cl&&cl.field?`<span class="bf-fd1" style="--fc:${BP_FC[cl.field]||'#5a6478'}">${esc(cl.field)}</span><span class="small muted">학급 프로그램 분야로 정해집니다</span>`:'<span class="small muted">학급을 고르면 정해집니다</span>'}</div></div>
+   <div class="bf-f"><span class="l">분야</span><div class="bf-fdv">${cl&&cl.rid==='TEST'?`<label class="sr-only" for="bp-tf">시험 분야</label><select id="bp-tf" class="bp-sel"${ro?' disabled':''}>${BP_FIELDS.map(f=>`<option${f===cl.field?' selected':''}>${esc(f)}</option>`).join('')}</select><span class="small muted">시험 학급은 분야를 고를 수 있습니다</span>`:cl&&cl.field?`<span class="bf-fd1" style="--fc:${BP_FC[cl.field]||'#5a6478'}">${esc(cl.field)}</span><span class="small muted">학급 프로그램 분야로 정해집니다</span>`:'<span class="small muted">학급을 고르면 정해집니다</span>'}</div></div>
    <div class="bf-me"><div class="av"${T.tph?` style="background-image:url('${bpCssUrl(T.tph.src)}')"`:''}>${T.tph?'':BP_PERSON}</div><div class="bf-f"><span class="l">강사 사진 <span class="opt">(선택)</span></span><span class="small muted">포스터에 실릴 상반신 사진입니다. 없으면 기본 그림이 들어갑니다.</span>
     ${ro?'':`<div class="bf-row"><input type="file" id="bp-tph" accept="image/jpeg,image/png,image/heic,image/webp" class="sr-only"><label class="btn sm" for="bp-tph">${T.tph?'바꾸기':'사진 올리기'}<span class="sr-only"> 강사 사진</span></label>${T.tph?'<button type="button" class="btn sm ghost" data-act="bptphdel">삭제<span class="sr-only"> 강사 사진</span></button>':''}</div>`}</div></div></section>
   <section class="bf-sec" aria-labelledby="bps1"><h2 id="bps1"><span class="no" aria-hidden="true">①</span>사례 제목과 한 줄 요약</h2><p class="hint">포스터 맨 위에 크게 실립니다.</p>
@@ -123,6 +123,7 @@ function bpImgRead(file){ return new Promise((ok,no)=>{ if(String(file.type||'')
   im.onerror=()=>{ URL.revokeObjectURL(url); no(new Error('이 사진 형식은 열 수 없습니다. jpg · png로 올려 주시기 바랍니다.')); };
   im.src=url; }); }
 document.addEventListener('change',e=>{ const t=e.target; if(!BP_T||!t) return;
+  if(t.id==='bp-tf'){ BP_T.tf=t.value; bpDirty(); render(); return; }
   if(t.id==='bp-cls'){ const prev=BP_T.rid; BP_T.rid=t.value; if(t.value&&t.value!==prev) bpClsFill(); bpDirty(); render(); return; }
   if(t.dataset&&t.dataset.bpag!=null){ BP_T.agree[+t.dataset.bpag]=t.checked; bpDirty(); bpPvRefresh(); return; }
   const slot=t.dataset&&t.dataset.bpph!=null?+t.dataset.bpph:t.id==='bp-tph'?-1:null;
@@ -133,7 +134,7 @@ document.addEventListener('change',e=>{ const t=e.target; if(!BP_T||!t) return;
 window.addEventListener('beforeunload',e=>{ if(BP_T&&BP_T.dirty&&S&&S.ui&&S.ui.role==='teacher'){ e.preventDefault(); e.returnValue=''; } });
 
 /* ── 동작 ── */
-function bpPayload(submit){ const T=BP_T; return {rid:T.rid, d:T.d, ph:T.ph.map(x=>x?(x.data?{data:x.data}:{keep:1}):null), tph:T.tph?(T.tph.data?{data:T.tph.data}:{keep:1}):null, agree:T.agree.slice(0,2), submit:!!submit}; }
+function bpPayload(submit){ const T=BP_T; return {rid:T.rid, field:T.rid==='TEST'?(T.tf||BP_FIELDS[0]):'', d:T.d, ph:T.ph.map(x=>x?(x.data?{data:x.data}:{keep:1}):null), tph:T.tph?(T.tph.data?{data:T.tph.data}:{keep:1}):null, agree:T.agree.slice(0,2), submit:!!submit}; }
 function bpPut(submit){ const U=S.ui; U.bpBusy=submit?'sub':'save'; render();
   return bpCall('teacherBpPut',bpPayload(submit)).then(r=>{ BP_T.srv={...BP_T.srv,mine:r.mine,cfg:r.cfg}; const im=r.img||{};
       BP_T.ph=[0,1,2].map(i=>(im.ph||[])[i]?{src:im.ph[i]}:null); BP_T.tph=im.tph?{src:im.tph}:null; BP_T.dirty=false;

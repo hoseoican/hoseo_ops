@@ -11,8 +11,8 @@ const bpTot = it => (it||[]).reduce((s,v,i)=>s+(v>=0&&BP_PTS[i]?BP_PTS[i][v]:0),
 
 /* ── 운영 화면: 단계 2 서면 심사 ── */
 const bpJlUrl = jl => jl?`${location.origin+location.pathname.replace(/[^/]*$/,'')}app.html?bj=${jl.t}`:'';
-function bpJudges(){ const m=new Map(), ok=(BP_A.list||[]).filter(o=>o.st==='ok');
-  (BP_A.list||[]).forEach(o=>Object.values(o.sc||{}).forEach(s=>{ if(!m.has(s.by)) m.set(s.by,{by:s.by,pos:s.pos||'',done:0,part:0,last:''}); const j=m.get(s.by); if(o.st==='ok'){ if(s.done) j.done++; else j.part++; } if(String(s.at)>j.last) j.last=s.at; }));
+function bpJudges(){ const m=new Map(), ok=(BP_A.list||[]).filter(o=>o.st==='ok'&&!o.test);
+  (BP_A.list||[]).filter(o=>!o.test).forEach(o=>Object.values(o.sc||{}).forEach(s=>{ if(!m.has(s.by)) m.set(s.by,{by:s.by,pos:s.pos||'',done:0,part:0,last:''}); const j=m.get(s.by); if(o.st==='ok'){ if(s.done) j.done++; else j.part++; } if(String(s.at)>j.last) j.last=s.at; }));
   return {list:[...m.values()].sort((a,b)=>a.by.localeCompare(b.by,'ko')), n:ok.length}; }
 function bpJlMsg(c){ const jl=c.jl||{}, op=(S.ops||{}); return `[호서대학교 ANCHOR 늘봄총괄센터] ${c.title} 서면 심사 안내\n심사 기간: ${bpDt(c.jFrom)}${bpYoil(c.jFrom)} ~ ${bpDt(c.jTo)}${bpYoil(c.jTo)}\n심사 화면: ${bpJlUrl(jl)}\n접속 코드: ${jl.code||''}\n이름 · 직위 · 접속 코드를 넣고 「심사 시작」을 누르시기 바랍니다.\n문의. ${[op.name,op.pos,op.phone].filter(Boolean).join(' ')}`.trim(); }
 function bpJudgePanel(){ const c=BP_A.cfg, jl=c.jl, U=S.ui, busy=U.bpJlBusy, J=bpJudges(), sp=l=>`<span class="spin" aria-hidden="true"></span> ${l}`;

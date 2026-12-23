@@ -3596,6 +3596,12 @@ body.bjmode main#app{max-width:none;padding:0}
 .bp-ntg .ba-t td:first-child,.bp-ntg .ba-t th:first-child{width:36px}.bp-ntg .ba-t td:last-child{white-space:normal}.bp-ntg .ba-t td:last-child .small{display:block}.bp-ntg .ba-t td.tt{max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bp-ntg .ba-t td,.bp-ntg .ba-t th{white-space:nowrap}.bp-ntg .ba-t input[type=checkbox]{width:18px;height:18px;accent-color:#8c1d22}
 .bp-res{border-radius:14px;padding:14px 16px;background:#f6f3f2;border:1px solid #e9e1df}.bp-res.on{background:#fdf7f7;border:2px solid #8c1d22}.bp-res b{font-size:15px}.bp-res p{margin:4px 0 0;font-size:14px;line-height:1.6}
 @media (max-width:1180px){.bp-ntg{grid-template-columns:minmax(0,1fr)}.bp-ntv{border-left:0;border-top:1px solid var(--ln,#e9e1df)}}
+
+/* 우수사례 시험 계정 (11.506) */
+.bp-test{display:inline-flex;font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 6px;background:#fdf0e1;color:#8a4a06;vertical-align:1px}
+.bp-tst{display:flex;flex-direction:column;gap:8px;margin:0 18px 14px;padding:12px 14px;border:1px dashed #d9c3c1;border-radius:12px;background:#fffcfb}.bp-tsth{display:flex;flex-direction:column;gap:2px;font-size:13.5px}
+.bp-tch{display:inline-flex;align-items:center;gap:6px;border:1px solid #e9e1df;border-radius:999px;padding:2px 4px 2px 12px;background:#fff;font-size:13.5px}
+.bp-tsf{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.bp-tsf input{min-height:34px;border:1px solid #e9e1df;border-radius:9px;padding:0 10px;font:inherit;font-size:13.5px;width:220px;max-width:100%}
 </style>
 
 <style>
@@ -5088,7 +5094,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.505';
+const LIB_VER = '11.506';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -8149,7 +8155,7 @@ window.addEventListener('resize',()=>{ if(document.querySelector('.bp-pvw')) bpP
    서버: teacherBpGet · teacherBpPut. 화면 자료는 BP_T(메모리)에만 둠 */
 let BP_T = null;   /* {srv:{cfg,lim,cls,mine,me}, rid, d, ph:[{src,data?}|null x3], tph:{src,data?}|null, agree:[b,b], dirty} */
 const BP_ST = {draft:['작성 중','drf'],sub:['제출','sub'],ok:['요건 확인','ok'],fix:['보완 요청','fix']};
-const bpOn = () => !!(S&&S.bp&&S.bp.on);
+const bpOn = () => !!(S&&S.bp&&(S.bp.on||S.bp.test));
 const bpTOk = () => bpOn()&&!tRoleA();
 const bpDt = v => { const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{2}:\d{2}))?/); return m?`${+m[2]}. ${+m[3]}.${m[4]?' '+m[4]:''}`:''; };
 const bpYoil = v => { const d=new Date(String(v).slice(0,10)+'T00:00:00'); return isNaN(d)?'':'('+'일월화수목금토'[d.getDay()]+')'; };
@@ -8160,7 +8166,7 @@ function bpCall(fn,...a){ return run(fn,TK,...a).catch(e=>{ const m=errMsg(e); i
 function bpTMode(){ const c=BP_T.srv.cfg, m=BP_T.srv.mine, w=c.win; if(c.result) return 'ro'; if(w==='open') return 'edit'; if(w==='fix'&&m&&m.st==='fix') return 'fix'; return 'ro'; }
 const bpGetK = k => k.split('.').reduce((o,p)=>o==null?'':o[p],BP_T.d)||'';
 function bpSetK(k,v){ const P=k.split('.'); let o=BP_T.d; for(let i=0;i<P.length-1;i++) o=o[P[i]]; o[P[P.length-1]]=v; }
-const bpCls = () => (BP_T.srv.cls||[]).find(x=>x.rid===BP_T.rid)||null;
+const bpCls = () => { const c=(BP_T.srv.cls||[]).find(x=>x.rid===BP_T.rid)||null; return c&&c.rid==='TEST'?{...c,field:BP_T.tf||BP_FIELDS[0]}:c; };
 function bpD(){ const c=bpCls()||{}, m=BP_T.srv.me||{}; return {...BP_T.d, field:c.field||'', name:m.name||'', ptitle:(BP_T.srv.cfg||{}).title}; }
 const bpImg = () => ({ph:(BP_T.ph||[]).map(x=>x?x.src:''), tph:BP_T.tph?BP_T.tph.src:''});
 /* 제출 요건(서버 bpMiss_와 같은 규칙) */
@@ -8181,7 +8187,7 @@ function bpTLoad(){ const U=S.ui; U.bpBusy='load'; U.bpErr='';
 function bpTUse(r){ const m=r.mine, d=bpEmpty();
   if(m&&m.d) Object.keys(d).forEach(k=>{ if(m.d[k]!=null) d[k]=Array.isArray(d[k])?d[k].map((v,i)=>Array.isArray(v)?[0,1].map(j=>((m.d[k]||[])[i]||[])[j]||''):((m.d[k]||[])[i]||'')):m.d[k]; });
   const im=r.img||{};
-  BP_T={tid:S.ui.tAuth, srv:r, rid:m?m.rid:((r.cls||[]).length===1?r.cls[0].rid:''), d, ph:[0,1,2].map(i=>(im.ph||[])[i]?{src:im.ph[i]}:null), tph:im.tph?{src:im.tph}:null, agree:m&&m.agree?m.agree.slice(0,2):[false,false], dirty:false};
+  BP_T={tid:S.ui.tAuth, tf:m&&m.rid==='TEST'?m.field:'', srv:r, rid:m?m.rid:((r.cls||[]).length===1?r.cls[0].rid:''), d, ph:[0,1,2].map(i=>(im.ph||[])[i]?{src:im.ph[i]}:null), tph:im.tph?{src:im.tph}:null, agree:m&&m.agree?m.agree.slice(0,2):[false,false], dirty:false};
   if(!m&&BP_T.rid) bpClsFill();
   if(S.bp) S.bp={...S.bp, me:m?{st:m.st,no:m.no||'',why:m.why||'',sel:m.sel||''}:null}; }
 function bpClsFill(){ const c=bpCls(); if(!c) return; Object.assign(BP_T.d,{prog:c.prog||'',school:c.school||'',target:c.target||'',period:c.period||''}); }
@@ -8202,7 +8208,7 @@ function viewTBp(){ const g=tGuard(); if(g) return g; const U=S.ui;
     return `<div class="stack"><div class="bf-top"><div><h1>우수사례 공모</h1></div></div>${U.bpErr?`<div class="notice bad">${esc(U.bpErr)} <button class="btn sm" data-act="bpreload">다시 불러오기</button></div>`:'<div class="notice"><span class="spin" aria-hidden="true"></span> 불러오는 중…</div>'}</div>`; }
   const T=BP_T, c=T.srv.cfg, L=T.srv.lim, m=T.srv.mine, md=bpTMode(), ro=md==='ro', cl=bpCls(), me=T.srv.me||{}, busy=U.bpBusy;
   const st=m?BP_ST[m.st]:null, left=Math.ceil((new Date(String(c.due).replace(' ','T')+':00')-new Date())/864e5);
-  const chips=`<div class="bf-st">${st?`<span class="bf-chip ${st[1]}">${st[0]}${m.no&&m.st!=='draft'?' · '+esc(m.no):''}</span>`:'<span class="bf-chip">작성 전</span>'}${c.win==='open'?`<span class="bf-chip due">마감 ${bpDue(c)}${left>=0&&left<=14?' · D-'+left:''}</span>`:c.win==='fix'&&m&&m.st==='fix'?`<span class="bf-chip due">보완 마감 ${bpDt(c.fixDue)}</span>`:''}</div>`;
+  const chips=`<div class="bf-st">${c.test?'<span class="bf-chip fix">시험 계정</span>':''}${st?`<span class="bf-chip ${st[1]}">${st[0]}${m.no&&m.st!=='draft'?' · '+esc(m.no):''}</span>`:'<span class="bf-chip">작성 전</span>'}${c.win==='open'?`<span class="bf-chip due">마감 ${bpDue(c)}${left>=0&&left<=14?' · D-'+left:''}</span>`:c.win==='fix'&&m&&m.st==='fix'?`<span class="bf-chip due">보완 마감 ${bpDt(c.fixDue)}</span>`:''}</div>`;
   const RS={pres:'우수사례 및 성과공유회 발표 사례로 선정되었습니다. 성과공유회(2027. 2. 13.) 발표 일정은 따로 안내드리겠습니다.',top:'우수사례로 선정되었습니다. 시상 내용은 따로 안내드리겠습니다.'};
   const res=c.result&&m&&m.st==='ok'?`<div class="bp-res ${m.sel==='pres'||m.sel==='top'?'on':''}" role="status"><b>결과 안내</b><p>${RS[m.sel]?`제출하신 「${esc((m.d||{}).title||'')}」이 ${RS[m.sel]}`:'우수사례 공모에 참여해 주셔서 감사합니다. 아쉽게도 이번에는 선정되지 않았습니다. 제출하신 사례는 성과분석 자료로 소중히 활용하겠습니다.'}</p></div>`:'';
   const msg=res?res:m&&m.st==='fix'?`<div class="notice bad" role="status"><b>보완 요청</b> ${esc(m.why||'')}<div class="small">고친 뒤 「다시 제출」을 눌러 주시기 바랍니다.${c.win!=='open'?` 보완 마감은 ${bpDt(c.fixDue)}입니다.`:''}</div></div>`
@@ -8226,7 +8232,7 @@ function viewTBp(){ const g=tGuard(); if(g) return g; const U=S.ui;
    <div class="bf-r2"><div class="bf-f"><label for="bp-nm">강사명</label><input id="bp-nm" value="${esc(me.name||'')}" readonly></div><div class="bf-f"><label for="bp-tel">연락처</label><input id="bp-tel" value="${esc(fmtPhone(me.phone||''))}" readonly></div></div>
    <div class="bf-r2">${bpIn('prog','프로그램명',L.prog,{req:1,cnt:false,...R})}${bpIn('school','운영 학교',L.school,{req:1,cnt:false,...R})}</div>
    <div class="bf-r2">${bpIn('target','운영 대상',L.target,{req:1,cnt:false,ph:'예: 초등 1~2학년 15명',...R})}${bpIn('period','운영 기간',L.period,{req:1,cnt:false,...R})}</div>
-   <div class="bf-f"><span class="l">분야</span><div class="bf-fdv">${cl&&cl.field?`<span class="bf-fd1" style="--fc:${BP_FC[cl.field]||'#5a6478'}">${esc(cl.field)}</span><span class="small muted">학급 프로그램 분야로 정해집니다</span>`:'<span class="small muted">학급을 고르면 정해집니다</span>'}</div></div>
+   <div class="bf-f"><span class="l">분야</span><div class="bf-fdv">${cl&&cl.rid==='TEST'?`<label class="sr-only" for="bp-tf">시험 분야</label><select id="bp-tf" class="bp-sel"${ro?' disabled':''}>${BP_FIELDS.map(f=>`<option${f===cl.field?' selected':''}>${esc(f)}</option>`).join('')}</select><span class="small muted">시험 학급은 분야를 고를 수 있습니다</span>`:cl&&cl.field?`<span class="bf-fd1" style="--fc:${BP_FC[cl.field]||'#5a6478'}">${esc(cl.field)}</span><span class="small muted">학급 프로그램 분야로 정해집니다</span>`:'<span class="small muted">학급을 고르면 정해집니다</span>'}</div></div>
    <div class="bf-me"><div class="av"${T.tph?` style="background-image:url('${bpCssUrl(T.tph.src)}')"`:''}>${T.tph?'':BP_PERSON}</div><div class="bf-f"><span class="l">강사 사진 <span class="opt">(선택)</span></span><span class="small muted">포스터에 실릴 상반신 사진입니다. 없으면 기본 그림이 들어갑니다.</span>
     ${ro?'':`<div class="bf-row"><input type="file" id="bp-tph" accept="image/jpeg,image/png,image/heic,image/webp" class="sr-only"><label class="btn sm" for="bp-tph">${T.tph?'바꾸기':'사진 올리기'}<span class="sr-only"> 강사 사진</span></label>${T.tph?'<button type="button" class="btn sm ghost" data-act="bptphdel">삭제<span class="sr-only"> 강사 사진</span></button>':''}</div>`}</div></div></section>
   <section class="bf-sec" aria-labelledby="bps1"><h2 id="bps1"><span class="no" aria-hidden="true">①</span>사례 제목과 한 줄 요약</h2><p class="hint">포스터 맨 위에 크게 실립니다.</p>
@@ -8266,6 +8272,7 @@ function bpImgRead(file){ return new Promise((ok,no)=>{ if(String(file.type||'')
   im.onerror=()=>{ URL.revokeObjectURL(url); no(new Error('이 사진 형식은 열 수 없습니다. jpg · png로 올려 주시기 바랍니다.')); };
   im.src=url; }); }
 document.addEventListener('change',e=>{ const t=e.target; if(!BP_T||!t) return;
+  if(t.id==='bp-tf'){ BP_T.tf=t.value; bpDirty(); render(); return; }
   if(t.id==='bp-cls'){ const prev=BP_T.rid; BP_T.rid=t.value; if(t.value&&t.value!==prev) bpClsFill(); bpDirty(); render(); return; }
   if(t.dataset&&t.dataset.bpag!=null){ BP_T.agree[+t.dataset.bpag]=t.checked; bpDirty(); bpPvRefresh(); return; }
   const slot=t.dataset&&t.dataset.bpph!=null?+t.dataset.bpph:t.id==='bp-tph'?-1:null;
@@ -8276,7 +8283,7 @@ document.addEventListener('change',e=>{ const t=e.target; if(!BP_T||!t) return;
 window.addEventListener('beforeunload',e=>{ if(BP_T&&BP_T.dirty&&S&&S.ui&&S.ui.role==='teacher'){ e.preventDefault(); e.returnValue=''; } });
 
 /* ── 동작 ── */
-function bpPayload(submit){ const T=BP_T; return {rid:T.rid, d:T.d, ph:T.ph.map(x=>x?(x.data?{data:x.data}:{keep:1}):null), tph:T.tph?(T.tph.data?{data:T.tph.data}:{keep:1}):null, agree:T.agree.slice(0,2), submit:!!submit}; }
+function bpPayload(submit){ const T=BP_T; return {rid:T.rid, field:T.rid==='TEST'?(T.tf||BP_FIELDS[0]):'', d:T.d, ph:T.ph.map(x=>x?(x.data?{data:x.data}:{keep:1}):null), tph:T.tph?(T.tph.data?{data:T.tph.data}:{keep:1}):null, agree:T.agree.slice(0,2), submit:!!submit}; }
 function bpPut(submit){ const U=S.ui; U.bpBusy=submit?'sub':'save'; render();
   return bpCall('teacherBpPut',bpPayload(submit)).then(r=>{ BP_T.srv={...BP_T.srv,mine:r.mine,cfg:r.cfg}; const im=r.img||{};
       BP_T.ph=[0,1,2].map(i=>(im.ph||[])[i]?{src:im.ph[i]}:null); BP_T.tph=im.tph?{src:im.tph}:null; BP_T.dirty=false;
@@ -8316,7 +8323,7 @@ function bpAImg(id){ if(BP_IMG.has(id)) return; BP_IMG.set(id,null);
   run('adminBpImg',ADMIN_KEY,id).then(d=>{ BP_IMG.set(id,d||{ph:[],tph:''}); if(S.ui.bpSel===id) bgRender(); }).catch(e=>{ BP_IMG.delete(id); toast('사진을 불러오지 못했습니다: '+errMsg(e)); }); }
 const bpAD = o => ({...(o.d||{}), field:o.field, name:o.name, ptitle:(BP_A&&BP_A.cfg||{}).title});
 function bpAShown(){ const U=S.ui, q=String(U.bpQ||'').trim().replace(/\s+/g,''), st=U.bpSt||'all', fd=U.bpFd||'';
-  return (BP_A.list||[]).filter(o=>(st==='all'||o.st===st)&&(!fd||o.field===fd)&&(!q||[o.no,o.name,o.cls,(o.d||{}).title,(o.d||{}).school].join(' ').replace(/\s+/g,'').includes(q)))
+  return (BP_A.list||[]).filter(o=>(st==='all'||(st==='test'?o.test:o.st===st&&!o.test))&&(!fd||o.field===fd)&&(!q||[o.no,o.name,o.cls,(o.d||{}).title,(o.d||{}).school].join(' ').replace(/\s+/g,'').includes(q)))
     .sort((a,b)=>(a.st==='draft')-(b.st==='draft')||String(a.no||'zz').localeCompare(String(b.no||'zz'))||String(b.at||'').localeCompare(String(a.at||''))); }
 function bpCfgPanel(){ const E=S.ui.bpCfg; if(!E) return ''; const busy=S.ui.bpCfgBusy, dt=k=>String(E[k]||'').slice(0,10), tm=k=>String(E[k]||'').slice(11,16);
   const d=(k,l)=>`<label class="bp-cf"><span>${l}</span><input type="date" id="bpcf-${k}" value="${esc(dt(k))}"></label>`;
@@ -8326,7 +8333,14 @@ function bpCfgPanel(){ const E=S.ui.bpCfg; if(!E) return ''; const busy=S.ui.bpC
     <label class="bp-cf w2"><span>공모 이름 (포스터 위 띠)</span><input id="bpcf-title" value="${esc(E.title||'')}" maxlength="60"></label>
     <label class="bp-cf"><span>공모 연도 (학급 범위)</span><input id="bpcf-year" inputmode="numeric" value="${esc(E.year||'')}" maxlength="4"></label>
     ${d('open','접수 시작')}${dtm('due','접수 마감')}${dtm('fixDue','보완 마감')}${d('jFrom','서면 심사 시작')}${d('jTo','서면 심사 끝')}${d('selDay','집계 · 선정')}${d('notice','결과 안내')}</div>
+   ${bpTesterBox(E)}
    <div class="ba-act"><button type="button" class="btn pri" data-act="bpcfsave" ${busy?'disabled':''}>${busy?'<span class="spin" aria-hidden="true"></span> 저장 중…':'저장'}</button><button type="button" class="btn" data-act="bpcfx" ${busy?'disabled':''}>닫기</button></div></section>`; }
+function bpTesterBox(E){ const ids=E.testers||[], T=id=>(S.instructors||[]).find(t=>t.id===id), q=String(S.ui.bpTq||'').replace(/\s/g,''), nT=(BP_A.list||[]).filter(o=>o.test).length;
+  const hits=q?(S.instructors||[]).filter(t=>!ids.includes(t.id)&&String(t.name||'').replace(/\s/g,'').includes(q)).slice(0,6):[];
+  return `<div class="bp-tst"><div class="bp-tsth"><b id="bp-tsl">시험 계정</b><span class="small muted">지정한 강사는 접수를 꺼도 강사 포털에서 「우수사례 공모」를 쓸 수 있고, 「시험초등학교 · 시험반」 학급이 나옵니다. 낸 사례는 「시험-번호」로 매기고 심사 · 선정 · 결과 문자에서 빠집니다.</span></div>
+   <div class="bf-row" role="group" aria-labelledby="bp-tsl">${ids.map(id=>{ const t=T(id); return `<span class="bp-tch">${esc(t?t.name:id)}${t&&t.phone?` <span class="small muted">${esc(fmtPhone(t.phone))}</span>`:''}<button type="button" class="btn sm ghost" data-act="bptsdel" data-v="${esc(id)}" aria-label="${esc(t?t.name:id)} 시험 계정에서 빼기">빼기</button></span>`; }).join('')||'<span class="small muted">지정한 시험 계정이 없습니다.</span>'}</div>
+   <div class="bp-tsf"><label class="sr-only" for="bp-tq">강사 이름으로 찾기</label><input id="bp-tq" type="search" value="${esc(S.ui.bpTq||'')}" placeholder="강사 이름으로 찾기…" autocomplete="off">${hits.map(t=>`<button type="button" class="btn sm" data-act="bptsadd" data-v="${esc(t.id)}">${esc(t.name)} ${t.phone?esc(fmtPhone(t.phone).slice(-4)):''} 지정</button>`).join('')}${q&&!hits.length?'<span class="small muted">찾는 강사가 없습니다. 인력 명단에서 먼저 등록해 주시기 바랍니다.</span>':''}</div>
+   ${nT?`<div class="bf-row"><span class="small">시험 사례 ${nT}건이 있습니다.</span><button type="button" class="btn sm ghost dz" data-act="bptsclr" ${S.ui.bpTsBusy?'disabled':''}>${S.ui.bpTsBusy?'<span class="spin" aria-hidden="true"></span> 지우는 중…':'시험 사례 지우기…'}</button></div>`:''}</div>`; }
 function bpCfgRead(){ const E=S.ui.bpCfg, g=id=>document.getElementById(id); if(!E) return;
   ['open','jFrom','jTo','selDay','notice'].forEach(k=>{ const e=g('bpcf-'+k); if(e) E[k]=e.value; });
   ['due','fixDue'].forEach(k=>{ const e=g('bpcf-'+k), t=g('bpcf-'+k+'-t'); if(e&&t) E[k]=`${e.value} ${t.value||'23:59'}`; });
@@ -8350,14 +8364,14 @@ function viewBp(){ const U=S.ui;
   if(S.adminOrg) return '<div class="stack"><div class="notice">우수사례 공모는 호서대 운영 담당자가 관리합니다.</div></div>';
   if(!BP_A){ if(!U.bpALoading&&!U.bpAErr) setTimeout(bpALoad,0);
     return `<div class="stack ba"><div class="ba-top"><div><h1>우수사례 공모</h1></div></div>${U.bpAErr?`<div class="notice bad">${esc(U.bpAErr)} <button class="btn sm" data-act="bpareload">다시 불러오기</button></div>`:'<div class="notice"><span class="spin" aria-hidden="true"></span> 불러오는 중…</div>'}</div>`; }
-  const c=BP_A.cfg, L=BP_A.list||[], n=k=>L.filter(o=>o.st===k).length, sub=L.filter(o=>o.st!=='draft').length, st=U.bpSt||'all', fd=U.bpFd||'', R=bpAShown(), sel=L.find(o=>o.id===U.bpSel)||null;
+  const c=BP_A.cfg, L=BP_A.list||[], LR=L.filter(o=>!o.test), nT=L.length-LR.length, n=k=>LR.filter(o=>o.st===k).length, sub=LR.filter(o=>o.st!=='draft').length, st=U.bpSt||'all', fd=U.bpFd||'', R=bpAShown(), sel=L.find(o=>o.id===U.bpSel)||null;
   if(sel) bpAImg(sel.id);
   const winT={off:'접수 꺼짐',before:'접수 전',open:'접수 중',fix:'보완 접수 중',closed:'접수 마감'}[BP_A.win]||'';
   const J=bpJudges(), jd=J.list.filter(j=>J.n&&j.done>=J.n).length, tab=['jd','sel','nt'].includes(U.bpStg)?U.bpStg:'in', fx=c.fixed, nSel=fx?fx.nTop:0;
   const stg=[['1','접수 · 요건 확인',`${sub}<small>건</small>`,`확인 대기 ${n('sub')} · 보완 ${n('fix')} · 작성 중 ${n('draft')}`,'in'],['2','서면 심사',J.list.length?`${jd}<small>/ ${J.list.length}명 완료</small>`:'-',`${bpDt(c.jFrom)} ~ ${bpDt(c.jTo)} · 심사 대상 ${J.n}건`,'jd'],['3','집계 · 선정',fx?`${nSel}<small>명 확정</small>`:'-',fx?`${bpAt(fx.at)} 확정`:`${bpDt(c.selDay)}${bpYoil(c.selDay)} · 심사가 끝나면 확정`,'sel'],['4','결과 안내',fx&&fx.notice?`${Object.keys(fx.sent||{}).length}<small>명 문자 보냄</small>`:'-',fx&&fx.notice?`${bpAt(fx.notice.at)} 포털 공개`:`${bpDt(c.notice)}${bpYoil(c.notice)} 개별 안내`,'nt'],['5','가산 기록','-','제출 +2 · 선정 +3']];
   const chip=(k,l,cnt)=>`<button type="button" data-act="bpst" data-v="${k}" aria-pressed="${st===k}">${l} ${cnt}</button>`;
   const rows=R.map(o=>{ const d=o.d||{}, miss=o.miss||[];
-    return `<tr class="${o.id===U.bpSel?'on':''}" data-act="bpsel" data-v="${esc(o.id)}"><td class="no">${o.no?esc(o.no):'<span class="muted">-</span>'}</td><td>${bpFChip(o.field)}</td>
+    return `<tr class="${o.id===U.bpSel?'on':''}" data-act="bpsel" data-v="${esc(o.id)}"><td class="no">${o.no?esc(o.no):'<span class="muted">-</span>'}${o.test?' <span class="bp-test">시험</span>':''}</td><td>${bpFChip(o.field)}</td>
      <td class="bp-who"><b>${esc(o.name)}</b><div class="small muted">${esc(d.school||'')}${d.prog?' · '+esc(d.prog):''}</div></td>
      <td class="tt"><button type="button" class="bp-tl" data-act="bpsel" data-v="${esc(o.id)}"><span>${esc(d.title||'(제목 없음)')}</span><small>${esc(d.sum||'')}</small></button></td>
      <td>${miss.length?`<span class="ba-rq1 n">부족 · ${esc(miss.join(' · '))}</span>`:'<span class="ba-rq1 y">충족</span>'}</td>
@@ -8369,7 +8383,7 @@ function viewBp(){ const U=S.ui;
   ${bpCfgPanel()}
   <ol class="ba-stg" aria-label="진행 단계">${stg.map(([i,t,nn,ss,k])=>{ const in_=`<span class="t"><i>${i}</i>${t}</span><span class="n">${nn}</span><span class="s">${ss}</span>`; return k?`<li class="${k===tab?'on':''}"><button type="button" class="bp-stgb" data-act="bpstg" data-v="${k}"${k===tab?' aria-current="step"':''}>${in_}</button></li>`:`<li class="off">${in_}</li>`; }).join('')}</ol>
   ${tab==='jd'?bpJudgePanel():tab==='sel'?bpSelPanel():tab==='nt'?bpNoticePanel():`<div class="ba-g${sel?' sel':''}"><section class="ba-card" aria-labelledby="bp-lh"><div class="ba-hd"><div><h2 id="bp-lh">접수 · 요건 확인</h2><p>요건(사진 2장 이상 · ①~⑥ 작성 · 확인 및 동의)은 자동으로 점검합니다. 내용을 보고 「요건 확인」 또는 「보완 요청」을 눌러 주시기 바랍니다.</p></div></div>
-   <div class="ba-fl"><div class="chips" role="group" aria-label="상태">${chip('all','전체',L.length)}${chip('sub','확인 대기',n('sub'))}${chip('ok','요건 확인',n('ok'))}${chip('fix','보완 요청',n('fix'))}${chip('draft','작성 중',n('draft'))}</div>
+   <div class="ba-fl"><div class="chips" role="group" aria-label="상태">${chip('all','전체',LR.length)}${chip('sub','확인 대기',n('sub'))}${chip('ok','요건 확인',n('ok'))}${chip('fix','보완 요청',n('fix'))}${chip('draft','작성 중',n('draft'))}${nT?chip('test','시험',nT):''}</div>
     <label class="sr-only" for="bp-fd">분야</label><select id="bp-fd" class="bp-sel"><option value="">모든 분야</option>${BP_FIELDS.map(f=>`<option value="${esc(f)}"${fd===f?' selected':''}>${esc(bpFShort(f))} ${L.filter(o=>o.field===f).length}</option>`).join('')}</select>
     <label class="sr-only" for="bp-q">찾기</label><input id="bp-q" type="search" value="${esc(U.bpQ||'')}" placeholder="강사 · 학교 · 제목 찾기…" autocomplete="off"></div>
    ${R.length?`<div class="ba-tw" tabindex="0" role="region" aria-label="접수 목록"><table class="ba-t noenh"><thead><tr><th scope="col">접수번호</th><th scope="col">분야</th><th scope="col">강사 · 학교</th><th scope="col">사례 제목</th><th scope="col">요건</th><th scope="col">상태</th><th scope="col">제출</th></tr></thead><tbody>${rows}</tbody></table></div>`
@@ -8399,14 +8413,19 @@ function bpAAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:'';
     case 'bpbigx': { const id=U.bpBig; U.bpBig=''; setTimeout(()=>{ const b=document.querySelector(`[data-act="bpbig"][data-v="${id}"]`); if(b) b.focus(); },30); return true; }
     case 'bpcfg': if(U.bpCfg){ U.bpCfg=null; return true; } U.bpCfg={...BP_A.cfg}; return true;
     case 'bpcfx': U.bpCfg=null; return true;
+    case 'bptsadd': { bpCfgRead(); const E=U.bpCfg; if(!E) return false; E.testers=[...new Set([...(E.testers||[]),v])]; U.bpTq=''; return true; }
+    case 'bptsdel': { bpCfgRead(); const E=U.bpCfg, t=(S.instructors||[]).find(x=>x.id===v); if(!E||!confirm(`${t?t.name:''} 강사를 시험 계정에서 뺄까요?\n「저장」을 눌러야 반영됩니다.`)) return false; E.testers=(E.testers||[]).filter(x=>x!==v); return true; }
+    case 'bptsclr': { const n=(BP_A.list||[]).filter(o=>o.test).length; if(!confirm(`시험 사례 ${n}건과 그 사진을 모두 지울까요?\n지운 뒤에는 되돌릴 수 없습니다.`)) return false;
+      U.bpTsBusy=true; render(); run('adminBpTestDel',ADMIN_KEY).then(d=>{ BP_A=d; U.bpTsBusy=false; if(U.bpSel&&!(d.list||[]).some(o=>o.id===U.bpSel)) U.bpSel=''; render(); toast(`시험 사례 ${n}건을 지웠습니다`); }).catch(e=>{ U.bpTsBusy=false; render(); toast(errMsg(e)); }); return false; }
     case 'bpcfon': { bpCfgRead(); const on=v==='1'; if(!!U.bpCfg.on===on) return false; U.bpCfg.on=on; return true; }
     case 'bpcfsave': { bpCfgRead(); const E=U.bpCfg; if(!E) return false; const was=!!BP_A.cfg.on;
       if(was!==!!E.on&&!confirm(E.on?'접수를 켤까요?\n강사 포털에 「우수사례 공모」 메뉴가 열립니다.':'접수를 끌까요?\n강사 포털에서 메뉴가 사라지고 작성 · 제출을 할 수 없습니다.')) return false;
-      U.bpCfgBusy=true; render(); run('adminBpCfg',ADMIN_KEY,{on:!!E.on,title:E.title,year:E.year,open:E.open,due:E.due,fixDue:E.fixDue,jFrom:E.jFrom,jTo:E.jTo,selDay:E.selDay,notice:E.notice})
+      U.bpCfgBusy=true; render(); run('adminBpCfg',ADMIN_KEY,{testers:E.testers||[],on:!!E.on,title:E.title,year:E.year,open:E.open,due:E.due,fixDue:E.fixDue,jFrom:E.jFrom,jTo:E.jTo,selDay:E.selDay,notice:E.notice})
         .then(d=>{ BP_A=d; U.bpCfgBusy=false; U.bpCfg=null; render(); toast('공모 설정을 저장했습니다'); }).catch(e=>{ U.bpCfgBusy=false; render(); toast(errMsg(e)); }); return false; }
   }
   return bpSelAct(a,el); }
 document.addEventListener('input',e=>{ const t=e.target; if(!t||!S||!S.ui||S.ui.role!=='admin') return;
+  if(t.id==='bp-tq'){ S.ui.bpTq=t.value; clearTimeout(bpAAct.tq); bpAAct.tq=setTimeout(()=>{ bpCfgRead(); const k=formKeep(); render(); formRestore(k); },200); return; }
   if(t.id==='bp-q'){ S.ui.bpQ=t.value; clearTimeout(bpAAct.qt); bpAAct.qt=setTimeout(()=>{ const k=formKeep(); render(); formRestore(k); },200); }
   if(t.id==='bp-fixwhy'&&S.ui.bpFix) S.ui.bpFix.why=t.value; });
 document.addEventListener('change',e=>{ const t=e.target; if(!t||!S||!S.ui||S.ui.role!=='admin') return; if(t.id==='bp-fd'){ S.ui.bpFd=t.value; render(); } });
@@ -8425,8 +8444,8 @@ const bpTot = it => (it||[]).reduce((s,v,i)=>s+(v>=0&&BP_PTS[i]?BP_PTS[i][v]:0),
 
 /* ── 운영 화면: 단계 2 서면 심사 ── */
 const bpJlUrl = jl => jl?`${location.origin+location.pathname.replace(/[^/]*$/,'')}app.html?bj=${jl.t}`:'';
-function bpJudges(){ const m=new Map(), ok=(BP_A.list||[]).filter(o=>o.st==='ok');
-  (BP_A.list||[]).forEach(o=>Object.values(o.sc||{}).forEach(s=>{ if(!m.has(s.by)) m.set(s.by,{by:s.by,pos:s.pos||'',done:0,part:0,last:''}); const j=m.get(s.by); if(o.st==='ok'){ if(s.done) j.done++; else j.part++; } if(String(s.at)>j.last) j.last=s.at; }));
+function bpJudges(){ const m=new Map(), ok=(BP_A.list||[]).filter(o=>o.st==='ok'&&!o.test);
+  (BP_A.list||[]).filter(o=>!o.test).forEach(o=>Object.values(o.sc||{}).forEach(s=>{ if(!m.has(s.by)) m.set(s.by,{by:s.by,pos:s.pos||'',done:0,part:0,last:''}); const j=m.get(s.by); if(o.st==='ok'){ if(s.done) j.done++; else j.part++; } if(String(s.at)>j.last) j.last=s.at; }));
   return {list:[...m.values()].sort((a,b)=>a.by.localeCompare(b.by,'ko')), n:ok.length}; }
 function bpJlMsg(c){ const jl=c.jl||{}, op=(S.ops||{}); return `[호서대학교 ANCHOR 늘봄총괄센터] ${c.title} 서면 심사 안내\n심사 기간: ${bpDt(c.jFrom)}${bpYoil(c.jFrom)} ~ ${bpDt(c.jTo)}${bpYoil(c.jTo)}\n심사 화면: ${bpJlUrl(jl)}\n접속 코드: ${jl.code||''}\n이름 · 직위 · 접속 코드를 넣고 「심사 시작」을 누르시기 바랍니다.\n문의. ${[op.name,op.pos,op.phone].filter(Boolean).join(' ')}`.trim(); }
 function bpJudgePanel(){ const c=BP_A.cfg, jl=c.jl, U=S.ui, busy=U.bpJlBusy, J=bpJudges(), sp=l=>`<span class="spin" aria-hidden="true"></span> ${l}`;
@@ -8550,7 +8569,7 @@ const BP_NT = {
 const bpNtKind = o => o.sel==='pres'?'pres':o.sel==='top'?'top':'no';
 const BP_NTK = {pres:'발표',top:'우수',no:'미선정'};
 function bpNtText(o){ const c=BP_A.cfg; return BP_NT[bpNtKind(o)].replace('{공모명}',c.title||'').replace('{강사명}',o.name||'').replace('{사례 제목}',(o.d||{}).title||'').replace('{문의처}',askTxt()); }
-const bpNtList = () => (BP_A.list||[]).filter(o=>o.st==='ok'&&o.sel).sort((a,b)=>({pres:0,top:1}[bpNtKind(a)]??2)-({pres:0,top:1}[bpNtKind(b)]??2)||String(a.no).localeCompare(String(b.no)));
+const bpNtList = () => (BP_A.list||[]).filter(o=>o.st==='ok'&&o.sel&&!o.test).sort((a,b)=>({pres:0,top:1}[bpNtKind(a)]??2)-({pres:0,top:1}[bpNtKind(b)]??2)||String(a.no).localeCompare(String(b.no)));
 const bpTel = o => { const t=(S.instructors||[]).find(x=>x.id===o.tid); return t?digits(mobileOf(t.phone)):''; };
 function bpNtPicked(){ const sel=S.ui.bpNtSel||{}; return bpNtList().filter(o=>sel[o.id]); }
 function bpNtJobs(){ return bpNtPicked().map(o=>({key:'bp:'+o.id,id:o.id,name:String(o.name||'').replace(/\s+/g,''),phone:bpTel(o),title:'우수사례 결과 안내',body:bpNtText(o)})).filter(j=>/^01\d{8,9}$/.test(j.phone)); }
@@ -8600,7 +8619,7 @@ document.addEventListener('change',e=>{ const t=e.target; if(!t||!S||!S.ui||S.ui
    내려받기: 집계 엑셀(집계 · 심사표 2장), 집계표 PDF(붙임 4 집계표 모양), 위원별 심사표 PDF(심사위원 × 사례마다 1장) */
 const BP_FORDER = BP_FIELDS;
 function bpSelCalc(list,nTop=20,nPres=5){
-  const R=(list||[]).filter(o=>o.st==='ok').map(o=>{ const S=Object.values(o.sc||{}).filter(x=>x&&x.done), n=S.length, pt=(x,i)=>{ const v=(x.items||[])[i]; return v>=0?BP_PTS[i][v]:0; };
+  const R=(list||[]).filter(o=>o.st==='ok'&&!o.test).map(o=>{ const S=Object.values(o.sc||{}).filter(x=>x&&x.done), n=S.length, pt=(x,i)=>{ const v=(x.items||[])[i]; return v>=0?BP_PTS[i][v]:0; };
     return {id:o.id, o, field:o.field, n, avg:n?Math.round(S.reduce((a,x)=>a+x.total,0)/n*10)/10:null, ex:n?S.reduce((a,x)=>a+pt(x,0)+pt(x,1)+pt(x,2),0)/n:0, sn:n?S.reduce((a,x)=>a+pt(x,3),0)/n:0, rec:S.filter(x=>x.rec).length}; });
   const key=(a,b)=>(b.avg||0)-(a.avg||0)||b.ex-a.ex||b.sn-a.sn;
   R.sort(key); R.forEach((r,i)=>{ r.rank=r.avg==null?null:i+1; });
@@ -8661,7 +8680,7 @@ function bpScPage(o,n,x){ const d=o.d||{}, it=x.items||[];
 async function bpXl(){ await loadXL(); const C=bpSelCalc(BP_A.list), names=bpJudgeNames(), wb=XLSX.utils.book_new(), put=(nm,aoa,w)=>{ const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=w.map(x=>({wch:x})); XLSX.utils.book_append_sheet(wb,ws,nm); };
   put('집계',[['순위','접수번호','분야','강사명','학교','프로그램','사례 제목',...names,'평균','강사 전문성(1~3)','성실도(4)','발표 추천','분야 대표','선정 구분']].concat(C.rows.map(r=>{ const o=r.o, d=o.d||{}; return [r.rank||'',o.no,bpFShort(o.field),o.name,d.school||'',d.prog||'',d.title||'',...names.map(n=>{ const x=(o.sc||{})[n]; return x&&x.done?x.total:''; }),r.avg==null?'':r.avg,r.n?Math.round(r.ex*10)/10:'',r.n?Math.round(r.sn*10)/10:'',r.rec,r.rep?'대표':'',BP_SEL[r.sel][0]]; })),[6,10,12,10,14,14,34,...names.map(()=>9),8,12,9,9,9,12]);
   const sc=[['심사위원','직위','접수번호','분야','강사명','사례 제목',...BP_Q.map(q=>`${q[0]}. ${q[1]}`),'합계','다 고름','발표 추천','의견','저장']];
-  (BP_A.list||[]).filter(o=>o.st==='ok').forEach(o=>Object.values(o.sc||{}).forEach(x=>sc.push([x.by,x.pos||'',o.no,bpFShort(o.field),o.name,(o.d||{}).title||'',...[0,1,2,3,4,5].map(i=>{ const v=(x.items||[])[i]; return v>=0?`${BP_LV[v]} ${BP_PTS[i][v]}`:''; }),x.total,x.done?'예':'아니요',x.rec?'추천':'',x.memo||'',x.at||''])));
+  (BP_A.list||[]).filter(o=>o.st==='ok'&&!o.test).forEach(o=>Object.values(o.sc||{}).forEach(x=>sc.push([x.by,x.pos||'',o.no,bpFShort(o.field),o.name,(o.d||{}).title||'',...[0,1,2,3,4,5].map(i=>{ const v=(x.items||[])[i]; return v>=0?`${BP_LV[v]} ${BP_PTS[i][v]}`:''; }),x.total,x.done?'예':'아니요',x.rec?'추천':'',x.memo||'',x.at||''])));
   sc.splice(1,sc.length-1,...sc.slice(1).sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'ko')||String(a[2]).localeCompare(String(b[2]))));
   put('심사표',sc,[10,10,10,12,10,34,12,12,12,12,12,12,7,8,9,40,17]);
   const rp=[['분야','접수번호','강사명','평균','발표 추천','정한 방법','발표 순위']].concat(C.reps.map(x=>{ const r=C.M.get(x.id); return [bpFShort(x.field),r.o.no,r.o.name,r.avg,r.rec,x.byRec?'추천 사례 중 최고점':'분야 최고점',r.presRank||'우수만']; }));
@@ -8673,7 +8692,7 @@ function bpSelAct(a,el){ const U=S.ui;
   switch(a){
     case 'bpselxl': return out('xl',bpXl);
     case 'bpselpdf': return out('pdf',()=>bpPages(bpAggPages(),`우수사례 심사 결과 집계표_${grToday()}.pdf`,prog));
-    case 'bpscpdf': { const P=[]; bpJudgeNames().forEach(n=>(BP_A.list||[]).filter(o=>o.st==='ok').sort((x,y)=>String(x.no).localeCompare(String(y.no))).forEach(o=>{ const x=(o.sc||{})[n]; if(x) P.push(bpScPage(o,n,x)); }));
+    case 'bpscpdf': { const P=[]; bpJudgeNames().forEach(n=>(BP_A.list||[]).filter(o=>o.st==='ok'&&!o.test).sort((x,y)=>String(x.no).localeCompare(String(y.no))).forEach(o=>{ const x=(o.sc||{})[n]; if(x) P.push(bpScPage(o,n,x)); }));
       if(!P.length){ toast('저장된 심사표가 없습니다'); return false; } return out('sc',()=>bpPages(P,`우수사례 위원별 심사표_${grToday()}.pdf`,prog)); }
     case 'bpselfix': { const C=bpSelCalc(BP_A.list), n=C.rows.filter(r=>r.sel==='top'||r.sel==='pres').length;
       if(!confirm(`선정을 확정할까요?\n우수 ${n}명(발표 ${C.pres.length}명 포함)으로 확정되고, 심사 점수 · 요건 처리를 바꿀 수 없습니다.`)) return false; return bpSelGo('fix'); }
@@ -18601,7 +18620,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.505';
+const APP_VER = '11.506';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
