@@ -3824,6 +3824,9 @@ body.dm-kb .dm-fab,body.dm-kb .dm-tip{display:none!important}
 .dm-b p{margin:0}.dm-b p+p,.dm-b p+.dm-chips,.dm-b .dm-chips+p,.dm-b .dm-ol+p,.dm-b p+.dm-ol{margin-top:6px}
 .dm-r.dm-mine{justify-content:flex-end}
 .dm-me{margin:0;max-width:80%;background:var(--m);color:#fff;border-radius:14px 14px 4px 14px;padding:8px 12px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.dm-path{display:flex;flex-wrap:wrap;align-items:center;gap:3px 4px;margin:0 0 8px!important;padding:6px 8px;border-radius:8px;background:color-mix(in srgb,var(--m) 7%,var(--surface))}
+.dm-path span{background:var(--surface);border:1px solid color-mix(in srgb,var(--m) 30%,var(--line));border-radius:6px;padding:1px 7px;font-size:12.5px;font-weight:600;color:var(--m);overflow-wrap:anywhere}
+.dm-path i{font-style:normal;font-size:11.5px;color:var(--muted)}
 .dm-ol{margin:0;padding-left:20px}.dm-ol li+li{margin-top:3px}
 .dm-w{border-left:3px solid var(--m);background:color-mix(in srgb,var(--m) 8%,var(--surface));color:var(--fg);padding:6px 9px;border-radius:4px;font-weight:600;margin-bottom:6px!important}
 .dm-sm{font-size:12.5px;color:var(--muted)}
@@ -5408,7 +5411,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.529';
+const LIB_VER = '11.530';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -7978,20 +7981,26 @@ const DM_QA = [
 const DM_CTX = {out:['pin','deny','name','reg','iv'],thome:['ack','how','res','ct'],teacher:['how','btn','miss','part'],tmine:['ack','sched','cx','sch','ra'],tinfo:['doc','me','trx','ct'],tnotice:['man','ct','res'],tiv:['iv','name','ct'],tbp:['bp','ct']};
 const DM_SCR = {thome:'홈',teacher:'수업 신청',tmine:'내 수업',tinfo:'내 정보 · 서류',tnotice:'공지사항',tiv:'면접',tbp:'공모전'};
 /* 관리자가 넣은 답(11.529 · 서버 helpQa · 283 에서 넣음): 기본 질문과 같은 모양으로 바꿔 함께 찾음. 사업을 정한 답은 그 사업 강사에게만 */
-const dmCv = o => ({id:'c:'+o.id,w:o.w||'in',q:o.q,k:o.k||[],a:o.a,ct:1,own:1,on:()=>!o.biz||!DM_IN()||curBiz()===o.biz});
-const dmQAll = () => DM_QA.concat((S.dmQaC||[]).map(dmCv));
-const dmOk = x => (x.w==='both'||x.w===(DM_IN()?'in':'out'))&&(!x.on||x.on());
+const dmCv = o => ({id:'c:'+o.id,w:o.w||'in',q:o.q,k:o.k||[],a:o.a,ct:o.w==='adm'?0:1,own:1,on:()=>!o.biz||!(DM_IN()||dmAdm())||curBiz()===o.biz});
+/* 관리자 화면(11.530): 284 의 DM_AQA + 관리자 답(w adm). 강사 화면: DM_QA + 강사 답 */
+const dmCustom = () => typeof dmAdm==='function'&&dmAdm()?(((S.dmAdm||{}).qa)||[]).filter(o=>o.w==='adm'):(S.dmQaC||[]).filter(o=>o.w!=='adm');
+const dmQAll = () => (typeof dmAdm==='function'&&dmAdm()?DM_AQA:DM_QA).concat(dmCustom().map(dmCv));
+const dmOk = x => typeof dmAdm==='function'&&dmAdm()?x.w==='adm'&&dmARouteOk(x.r)&&(!x.on||x.on()):(x.w==='both'||x.w===(DM_IN()?'in':'out'))&&(!x.on||x.on());
 const dmQ = id => dmQAll().find(x=>x.id===id&&dmOk(x));
 /* 서버로 보냄(기다리지 않음 · 실패해도 강사 화면은 그대로): 고른 질문은 횟수만, 답을 못 찾은 질문은 문장 · 화면 */
 const dmSend = d => { try{ dmApi('helpLog',d).catch(()=>{}); }catch(e){} };
-function dmQaLoad(){ if(DM.qaAsk) return; DM.qaAsk=1; dmApi('helpQa').then(L=>{ if(Array.isArray(L)) S.dmQaC=L; }).catch(()=>{ DM.qaAsk=0; }); }
+function dmQaLoad(){ if(DM.qaAsk) return; DM.qaAsk=1; if(dmAdm()){ if(typeof dmhLoad==='function') dmhLoad().catch(()=>{}); return; } dmApi('helpQa').then(L=>{ if(Array.isArray(L)) S.dmQaC=L; }).catch(()=>{ DM.qaAsk=0; }); }
 const DM = {open:false,log:[],who:null,biz:'',qaAsk:0};
 
 /* 낱말 찾기: 띄어쓰기 · 문장부호를 빼고 낱말(k)이 들어 있으면 점수 · 질문 글자도 함께 봄 */
 const dmNorm = s => String(s||'').toLowerCase().replace(/[\s.,!?~·「」『』'"()\-]/g,'');
+/* 질문 이름의 낱말(조사 · 어미를 떼고 2글자 이상, 묻는 말 빼고)도 1점씩: 「강사 이름 잘못 들어갔어」 → 「강사 이름 · 연락처를 고치려면?」 */
+const DM_STOPW = /^(어떻게|어디서|어디|어디에|언제|뭐|무엇|있어|해요|하나|되나|하려|싶어|필요|이런|그럼)$/;
+const dmToks = q => String(q||'').replace(/[「」『』'"?？.,·()]/g,' ').split(/\s+/).map(w=>w.replace(/(하려면|으려면|려면|해요|이에요|예요|나요|어요|아요|은|는|이|가|을|를|에서|에|으로|로|의|도|요)$/,'')).filter(w=>w.length>=2&&!DM_STOPW.test(w));
 function dmFind(txt){ const t=dmNorm(txt); if(t.length<2) return [];
-  return dmQAll().filter(dmOk).map(x=>{ let sc=0; x.k.forEach(k=>{ if(t.includes(dmNorm(k))) sc+=dmNorm(k).length>2?3:2; }); if(dmNorm(x.q).includes(t)) sc+=4; return [x,sc]; })
-    .filter(([,sc])=>sc>0).sort((a,b)=>b[1]-a[1]).map(([x])=>x); }
+  return dmQAll().filter(dmOk).map(x=>{ let sc=0; x.k.forEach(k=>{ if(t.includes(dmNorm(k))) sc+=dmNorm(k).length>2?3:2; }); if(dmNorm(x.q).includes(t)) sc+=4;
+      dmToks(x.q).forEach(w=>{ if(t.includes(dmNorm(w))) sc+=1; }); return [x,sc]; })
+    .filter(([,sc])=>sc>=2).sort((a,b)=>b[1]-a[1]).map(([x])=>x); }
 
 /* 문의처: 로그인 뒤는 지금 사업 · 로그인 전은 사업을 고르게 함(사업이 하나면 바로) */
 function dmCtHtml(){ bizInfoAsk(); const L=(S.bizInfo||[]).length?S.bizInfo:[{k:curBiz(),name:bizOf(curBiz()).name||'앵커늘봄',ops:S.ops}];
@@ -8004,16 +8013,21 @@ function dmCtHtml(){ bizInfoAsk(); const L=(S.bizInfo||[]).length?S.bizInfo:[{k:
 /* 답 말풍선 */
 function dmAns(x){ const v=f=>typeof f==='function'?f():f, a=v(x.a), go=v(x.go);
   let h='';
+  const P=x.r?dmAPath(x):[]; if(P.length) h+=`<p class="dm-path" aria-label="메뉴 위치">${P.map((s,i)=>`<span>${esc(s)}</span>`).join('<i aria-hidden="true">›</i>')}</p>`;
   if(x.x) h+=`<p class="dm-w">${esc(x.x)}</p>`;
   if(Array.isArray(a)) h+=`<ol class="dm-ol">${a.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`; else if(a) h+=String(a).split(/\n+/).filter(s=>s.trim()).map(s=>`<p>${esc(s)}</p>`).join('');
   if(x.n) h+=`<p class="dm-sm">${esc(x.n)}</p>`;
   if(x.ct===2) h=dmCtHtml();
   if(go) h+=`<button type="button" class="dm-go" data-act="${go[1]}"${go[2]?` data-v="${go[2]}"`:''}>${esc(go[0])}</button>`;
+  else if(x.r) h+=`<button type="button" class="dm-go dm-ago" data-r="${x.r}" data-s="${esc(x.go||'')}">${esc([rqRouteL(x.r)].concat((x.p||[]).slice(-1)).join(' › '))} 열기</button>`;
   return h; }
 const dmChips = (ids,lab) => { const L=ids.map(i=>typeof i==='string'?dmQ(i):i).filter(Boolean); if(!L.length) return '';
   return `<div class="dm-chips"${lab?` role="group" aria-label="${esc(lab)}"`:''}>${L.map(x=>`<button type="button" class="dm-chip" data-dm="q" data-v="${x.id}">${esc(x.q)}</button>`).join('')}</div>`; };
-const dmCtxKey = () => DM_IN()?(DM_CTX[route()]?route():'thome'):'out';
-function dmHello(){ const k=dmCtxKey(), scr=route()==='teacher'&&tRoleA()?'보조강사 모집':DM_SCR[route()];
+const dmCtxKey = () => dmAdm()?(DM_ACTX[route()]?route():'board'):DM_IN()?(DM_CTX[route()]?route():'thome'):'out';
+const dmCtxL = () => (dmAdm()?DM_ACTX:DM_CTX)[dmCtxKey()]||[];
+function dmHello(){ if(dmAdm()){ const nm=rqRouteL(route()), L=DM_ACTX[route()];
+    DM.log=[{b:1,h:`<p>안녕하세요, ${DM_NAME}입니다. 운영 관리 화면에서 어디서 무엇을 하는지 알려 드려요. 하려는 일을 적거나 아래에서 골라 주세요.</p>`},{b:1,h:`${L?`<p>지금 <b>${esc(nm)}</b> 화면이에요. 여기서 많이 하는 일이에요.</p>`:'<p>많이 묻는 일이에요.</p>'}${dmChips(dmCtxL())}<button type="button" class="dm-more" data-dm="all">다른 질문 보기</button>`}]; return; }
+  const k=dmCtxKey(), scr=route()==='teacher'&&tRoleA()?'보조강사 모집':DM_SCR[route()];
   DM.log=[{b:1,h:`<p>안녕하세요, ${DM_NAME}입니다. ${DM_IN()?'강사 포털 쓰는 법을 알려 드려요.':'로그인 전에 많이 묻는 것을 모았어요.'} 궁금한 것을 적거나 아래에서 골라 주세요.</p>`},
     {b:1,h:`${DM_IN()&&scr?`<p>지금 <b>${esc(scr)}</b> 화면이네요. 이런 걸 많이 물어보세요.</p>`:''}${dmChips(DM_CTX[k])}<button type="button" class="dm-more" data-dm="all">다른 질문 보기</button>`}]; }
 
@@ -8038,15 +8052,16 @@ const dmBusy = () => dmDlg()||(typeof SB_OPEN!=='undefined'&&SB_OPEN);
 const dmNarrow = () => matchMedia('(max-width:760px)').matches;
 
 /* render 뒤(070 enhanceTables)에서 부름: 보일지 · 위치 · 로그인 바뀜 */
-function dmPaint(){ const on=!!(S&&S.ui&&S.ui.role==='teacher'); document.body.classList.toggle('dm-on',!!on);
+function dmPaint(){ const on=!!(S&&S.ui&&(S.ui.role==='teacher'||S.ui.role==='admin')); document.body.classList.toggle('dm-on',!!on);
   const f=document.getElementById('dmFab'); if(!on){ if(f){ dmOpen(false,1); f.hidden=true; } return; }
-  const E=dmEls(), who=(S.ui.tAuth||'')+'|'+tRoleA();
+  const E=dmEls(), who=S.ui.role+'|'+(S.ui.tAuth||'')+'|'+tRoleA()+'|'+(S.ui.role==='admin'?curBiz():'');
+  { const A=dmAdm(), sm=E.p.querySelector('.dm-ht small'), q=document.getElementById('dmQ'), ph=`${DM_NAME}에게 ${A?'하려는 일 적기':'물어보기'}…`; if(sm) sm.textContent=A?'운영 관리 도움말':'강사 포털 도움말'; if(q&&q.placeholder!==ph) q.placeholder=ph; E.f.setAttribute('aria-label',`${DM_NAME} 열기, ${A?'운영 관리':'강사 포털'} 도움말`); }
   if(DM.who!==who){ DM.who=who; DM.biz=''; dmHello(); if(DM.open) dmLogPaint(); }
   const bar=document.querySelector('.bf-bar'); E.f.style.setProperty('--dm-lift',bar&&bar.offsetParent?bar.offsetHeight+'px':'0px');
   const busy=dmBusy(); E.f.hidden=busy||DM.open&&dmNarrow(); if(busy&&DM.open) dmOpen(false,1);
   if(E.tip.textContent!==dmTipTxt()) E.tip.textContent=dmTipTxt(); }
 /* 말풍선: 저절로 뜨지 않고 PC에서 단추에 마우스를 올리거나 키보드로 고를 때만 (11.528 · CSS .dm-fab:hover + .dm-tip) */
-const dmTipTxt = () => DM_IN()?'궁금한 게 있으면 저를 눌러 주세요':'로그인이 어려우세요? 저를 눌러 주세요';
+const dmTipTxt = () => dmAdm()?'어디서 하는지 모르겠으면 저를 눌러 주세요':DM_IN()?'궁금한 게 있으면 저를 눌러 주세요':'로그인이 어려우세요? 저를 눌러 주세요';
 function dmOpen(on,quiet){ const E=dmEls(); if(on===DM.open) return; DM.open=on;
   E.f.setAttribute('aria-expanded',String(on));
   if(on){ dmQaLoad(); if(!DM.log.some(m=>m.me)) dmHello(); dmLogPaint();   /* 아직 묻지 않았으면 지금 화면에 맞춰 인사 */ E.p.hidden=false; E.d.hidden=!dmNarrow(); E.f.hidden=dmNarrow(); document.body.classList.toggle('dm-lock',dmNarrow());
@@ -8057,17 +8072,21 @@ function dmOpen(on,quiet){ const E=dmEls(); if(on===DM.open) return; DM.open=on;
     if(!quiet&&!E.f.hidden) E.f.focus({preventScroll:true}); } }
 /* 묻고 답하기: 입력 중 표시를 잠깐 보인 뒤 답 */
 function dmAsk(txt,x){ const L=x?[x]:dmFind(txt), top=L[0];
-  dmSend(top?{pick:top.id}:{t:txt,scr:DM_IN()?route():'login',li:DM_IN()?1:0,biz:DM_IN()?curBiz():''});
+  dmSend(top?{pick:top.id}:dmAdm()?{t:txt,scr:route(),li:1,adm:1,biz:curBiz()}:{t:txt,scr:DM_IN()?route():'login',li:DM_IN()?1:0,biz:DM_IN()?curBiz():''});
   DM.log.push({me:1,t:x?x.q:txt},{dots:1}); dmLogPaint(2); const n0=DM.log.length-1;
   const wait=matchMedia('(prefers-reduced-motion:reduce)').matches?150:520;
   setTimeout(()=>{ DM.log=DM.log.filter(m=>!m.dots); const E=dmEls(); const d=E.log.querySelector('.dm-dots'); if(d) d.closest('.dm-r').remove();
-    if(top){ const near=(x?DM_CTX[dmCtxKey()].map(dmQ):L.slice(1)).filter(y=>y&&y!==top&&y.id!=='ct').slice(0,2);   /* 비슷한 질문: 고른 질문이면 이 화면 질문, 적은 질문이면 다음으로 맞은 것 */
+    if(top){ const near=(x?dmCtxL().map(dmQ):L.slice(1)).filter(y=>y&&y!==top&&y.id!=='ct').slice(0,2);   /* 비슷한 질문: 고른 질문이면 이 화면 질문, 적은 질문이면 다음으로 맞은 것 */
       if(top.ct===1) near.push(dmQ('ct'));
       DM.log.push({b:1,h:dmAns(top)},{b:1,h:`<p>더 궁금한 게 있으세요?</p>${dmChips(near)}<button type="button" class="dm-more" data-dm="all">다른 질문 보기</button>`}); }
+    else if(dmAdm()) DM.log.push({b:1,h:`<p>찾는 답을 아직 몰라요. 다른 말로 다시 적어 주세요. 이 질문은 관리자 「도움이 질문」에 남아 답을 넣을 수 있어요. 기능이 없거나 불편하면 시스템 개선 요청에 남겨 주세요.</p><button type="button" class="dm-go dm-ago" data-r="inq" data-s="inqTop=req">시스템 개선 요청 열기</button>`},{b:1,h:`<p>이런 질문은 바로 답할 수 있어요.</p>${dmChips(dmCtxL())}`});
     else DM.log.push({b:1,h:`<p>찾는 답을 아직 몰라요. 다른 말로 다시 적거나, 아래 담당자에게 문의해 주세요.</p>`},{b:1,h:dmCtHtml()},{b:1,h:`<p>이런 질문은 바로 답할 수 있어요.</p>${dmChips(DM_CTX[dmCtxKey()])}`});
     dmLogPaint(DM.log.length-n0); },wait); }
 /* 모든 질문(주제별) */
-function dmAll(){ const G=DM_IN()?[['수업 신청',['how','btn','miss','part','fld','res']],['내 수업',['ack','sched','cx','sch','off']],['제출 · 기록',['ra','rano','bp','doc','trx']],['계정 · 기타',['me','name','iv','man','odd','out','ct']]]
+function dmAll(){ if(dmAdm()){ const own=dmCustom().map(dmCv).filter(dmOk), G=NAV_GROUPS.map(([g,ks])=>[g,DM_AQA.filter(x=>ks.includes(x.r)&&!/^a-(slow|req)$/.test(x.id)&&dmOk(x))]).filter(x=>x[1].length);
+    G.unshift(['처음 · 공통',DM_AQA.filter(x=>!x.r||x.r==='inq'&&/^a-(slow|req)$/.test(x.id)).filter(dmOk)]); if(own.length) G.push(['더 알아 두기',own]);
+    DM.log.push({b:1,h:`<p>메뉴 묶음별로 모았어요.</p>${G.map(([g,ids])=>{ const c=dmChips(ids,g); return c?`<p class="dm-g">${esc(g)}</p>${c}`:''; }).join('')}`}); dmLogPaint(1); return; }
+  const G=DM_IN()?[['수업 신청',['how','btn','miss','part','fld','res']],['내 수업',['ack','sched','cx','sch','off']],['제출 · 기록',['ra','rano','bp','doc','trx']],['계정 · 기타',['me','name','iv','man','odd','out','ct']]]
     :[['로그인',['pin','first','deny','name']],['등록 · 면접',['reg','asu','iv','oth']],['기타',['man','odd','ct']]];
   const own=(S.dmQaC||[]).map(dmCv).filter(dmOk); if(own.length) G.push(['더 알아 두기',own]);
   DM.log.push({b:1,h:`<p>주제별로 모았어요.</p>${G.map(([g,ids])=>{ const c=dmChips(ids,g); return c?`<p class="dm-g">${esc(g)}</p>${c}`:''; }).join('')}`}); dmLogPaint(1); }
@@ -8075,6 +8094,7 @@ function dmAll(){ const G=DM_IN()?[['수업 신청',['how','btn','miss','part','
 function dmWire(){ const f=document.getElementById('dmFab'), p=document.getElementById('dmPanel'), d=document.getElementById('dmDim'), form=document.getElementById('dmForm');
   f.addEventListener('click',()=>dmOpen(!DM.open)); d.addEventListener('click',()=>dmOpen(false));
   p.addEventListener('click',e=>{ const b=e.target.closest('[data-dm],.dm-go'); if(!b) return;
+    if(b.classList.contains('dm-ago')){ dmOpen(false,1); dmAGo(b.dataset.r,b.dataset.s); return; }   /* 관리자 바로 가기: 메뉴 안 칸 · 단계까지 */
     if(b.classList.contains('dm-go')){ dmOpen(false,1); return; }   /* 「… 열기」 단추: 창을 닫고 원래 동작(data-act)은 450 이 처리 */
     const k=b.dataset.dm; if(k==='x') dmOpen(false); else if(k==='q'){ const x=dmQ(b.dataset.v); if(x) dmAsk('',x); } else if(k==='all') dmAll();
     else if(k==='biz'){ DM.biz=b.dataset.v; DM.log.push({me:1,t:bzShort(((S.bizInfo||[]).find(x=>x.k===DM.biz)||{}).name||'')},{b:1,h:dmCtHtml()}); dmLogPaint(2); } });
@@ -13365,8 +13385,8 @@ const inqTopSeg = t => `<div class="seg rq-top" role="tablist" aria-label="문�
 function viewInq(){ const t=S.ui.inqTop||'org', seg=inqTopSeg(t);
   if(t==='req') return `<div class="stack">${pageHead('','문의 · 요청',qt(['운영 관리 화면을 쓰다가 불편한 점 · 오류 · 필요한 기능을 남기는 곳','사업 · 대학 관리자 누구나 쓰고, 모든 관리자가 함께 봄','상태 · 반영한 판은 총괄 관리자가 정함','반영되면 업데이트 이력에도 표시']))}${seg}
    <p class="small muted rq-intro">운영 관리 화면을 쓰다가 불편한 점 · 오류 · 필요한 기능을 남겨 주세요. 사업마다 관리자 누구나 남길 수 있고, 반영되면 업데이트 이력에도 표시됩니다.</p>${viewReq()}</div>`;
-  if(t==='help') return `<div class="stack">${pageHead('','문의 · 요청',qt(['강사 포털 도움이가 답을 찾지 못한 질문을 모으는 곳','「답 넣기」로 답을 적으면 그때부터 도움이가 그 답을 보여 줌','총괄 관리자는 모든 사업, 사업 관리자는 내 사업과 로그인 전 질문을 봄']))}${seg}
-   <p class="small muted rq-intro">강사가 도움이에 물었지만 답을 찾지 못한 질문입니다. 답을 넣으면 그때부터 도움이가 그 답을 보여 줍니다.</p>${viewHelp()}</div>`;
+  if(t==='help') return `<div class="stack">${pageHead('','문의 · 요청',qt(['강사 포털 · 운영 관리 도움이가 답을 찾지 못한 질문을 모으는 곳','「답 넣기」로 답을 적으면 그때부터 도움이가 그 답을 보여 줌','총괄 관리자는 모든 사업, 사업 관리자는 내 사업과 로그인 전 질문을 봄']))}${seg}
+   <p class="small muted rq-intro">강사 · 관리자가 도움이에 물었지만 답을 찾지 못한 질문입니다. 답을 넣으면 그때부터 도움이가 그 답을 보여 줍니다.</p>${viewHelp()}</div>`;
   return viewInqOrg(seg); }
 function viewInqOrg(seg){ const U=S.ui, A=inqAllAdmin(), cnt={new:0,ing:0,done:0}; A.forEach(x=>{ cnt[x.q.st]=(cnt[x.q.st]||0)+1; });
   const f=U.inqF||(cnt.new?'new':'all'), L=A.filter(x=>f==='all'||x.q.st===f).sort((a,b)=>(a.q.st==='new'?0:1)-(b.q.st==='new'?0:1)||String(b.q.upd||b.q.at).localeCompare(String(a.q.upd||a.q.at)));
@@ -13550,11 +13570,11 @@ const DMH = {busy:null};
 const DMH_ST = {new:['처리 전','st-wait'],ok:['답 넣음','st-final'],skip:['넘김','st-cancel']};
 /* 자주 나온 낱말에서 뺄 말: 묻는 말 · 흔한 움직씨 */
 const DMH_STOP = /^(어디|언제|무엇|뭐|뭔가|왜|어떻게|어떡|몇|얼마|누구|제가|저는|그럼|혹시|받아|받나|하나|하는|해야|하면|있어|있나|없어|없나|되나|되요|돼요|나와|들어오는|들어와|알려|싶어|어요|해요|가요|인가|건가|건지|하나요|되나요|나요|예요|이에)/;
-const DMH_W = [['in','로그인 뒤'],['out','로그인 전'],['both','둘 다']];
-const dmhScr = r => r.scr==='login'||!r.li?'로그인':(DM_SCR[r.scr]||'기타');
+const DMH_W = [['in','강사 · 로그인 뒤'],['out','강사 · 로그인 전'],['both','강사 · 둘 다'],['adm','관리자 화면']];
+const dmhScr = r => r.adm?'관리자 · '+(rqRouteL(r.scr)||'기타'):r.scr==='login'||!r.li?'로그인':(DM_SCR[r.scr]||'기타');
 const dmhAgo30 = () => new Date(Date.now()+9*36e5-30*864e5).toISOString().replace('T',' ').slice(0,19);
 const dmhBadgeN = () => ((S.dmAdm||{}).rows||[]).filter(r=>r.st==='new').length;
-const dmhQaLab = id => { const x=(DM_QA.find(q=>q.id===id))||((S.dmAdm||{}).qa||[]).map(dmCv).find(q=>q.id===id); return x?x.q.replace(/[?？]$/,''):id; };
+const dmhQaLab = id => { const x=(DM_QA.find(q=>q.id===id))||(DM_AQA.find(q=>q.id===id))||((S.dmAdm||{}).qa||[]).map(dmCv).find(q=>q.id===id); return x?x.q.replace(/[?？]$/,''):id; };
 const dmhBizL = k => !k||k==='-'?'':bzShort((bizListC().find(b=>b.k===k)||{}).name||k);
 
 /* 시연 화면: 157 의 dmApi 흉내 자료를 그대로 씀. App.html 이 서버로 바꿈 */
@@ -13581,14 +13601,14 @@ function dmhSum(D){ const cut=dmhAgo30(), R=D.rows.filter(r=>String(r.last)>=cut
   const ws=Object.entries(W).sort((a,b)=>b[1]-a[1]).slice(0,3), tg=L=>L.length?`<div class="dmh-tg">${L.map(([k,n])=>`<span>${esc(k)} <b>${ctN(n)}</b></span>`).join('')}</div>`:'<p class="small muted">아직 없습니다</p>';
   return `<div class="dmh-ks">
    <section class="dmh-k" aria-labelledby="dmhk1"><h2 id="dmhk1">답을 못 찾은 질문</h2><p class="dmh-n">${ctN(R.length)}<small>건 · 최근 30일</small></p><p class="small muted">처리 전 ${ctN(nNew)}건</p></section>
-   <section class="dmh-k" aria-labelledby="dmhk2"><h2 id="dmhk2">강사가 많이 고른 질문 · 이번 달</h2>${tg(top.map(([id,n])=>[dmhQaLab(id),n]))}</section>
+   <section class="dmh-k" aria-labelledby="dmhk2"><h2 id="dmhk2">많이 고른 질문 · 이번 달</h2>${tg(top.map(([id,n])=>[dmhQaLab(id),n]))}</section>
    <section class="dmh-k" aria-labelledby="dmhk3"><h2 id="dmhk3">자주 나온 낱말 · 처리 전</h2>${tg(ws)}</section></div>`; }
 
 /* 질문 목록 */
 function dmhRows(D){ const f=S.ui.dmhF||'new', q=String(S.ui.dmhQ||'').replace(/\s/g,''), L=D.rows.filter(r=>(f==='all'||r.st===f)&&(!q||String(r.t).replace(/\s/g,'').includes(q))).sort((a,b)=>String(b.last).localeCompare(String(a.last)));
   if(!L.length) return `<div class="dmh-emp"><b>${q?'찾는 질문이 없습니다':f==='new'?'처리할 질문이 없습니다':'질문이 없습니다'}</b><span class="small muted">${f==='new'&&!q?'도움이가 답을 찾지 못한 질문이 생기면 여기에 모입니다.':'찾는 말이나 위 칸을 바꿔 보세요.'}</span></div>`;
   const qa=id=>(D.qa||[]).find(x=>x.id===id), more=S.ui.dmhMore||30, all=L.length; L.splice(more);
-  return `<div class="tw dmh-tw"><table class="dmh-t noenh"><thead><tr><th scope="col">강사가 적은 질문</th><th scope="col">화면</th><th scope="col" class="num">횟수</th><th scope="col">마지막</th><th scope="col">상태</th><th scope="col"><span class="sr-only">처리</span></th></tr></thead><tbody>
+  return `<div class="tw dmh-tw"><table class="dmh-t noenh"><thead><tr><th scope="col">적은 질문</th><th scope="col">화면</th><th scope="col" class="num">횟수</th><th scope="col">마지막</th><th scope="col">상태</th><th scope="col"><span class="sr-only">처리</span></th></tr></thead><tbody>
    ${L.map(r=>{ const [sl,sc]=DMH_ST[r.st]||DMH_ST.new, k=esc(r.k), a=r.qa&&qa(r.qa), bz=dmhBizL(r.biz);
      const act=r.st==='new'?`<button type="button" class="btn sm pri" data-act="dmhadd" data-k="${k}">답 넣기</button><button type="button" class="btn sm" data-act="dmhskip" data-k="${k}">넘기기…</button>`
        :r.st==='ok'?(a?`<button type="button" class="btn sm" data-act="dmhedit" data-id="${esc(a.id)}">답 고치기</button>`:'<span class="small muted">답을 지웠습니다</span>'):`<button type="button" class="btn sm" data-act="dmhback" data-k="${k}">되돌리기…</button>`;
@@ -13636,7 +13656,7 @@ function dmhAct(a,el){ const U=S.ui, D=S.dmAdm;
     case 'dmhf': U.dmhF=el.dataset.v; U.dmhMore=30; return true;
     case 'dmhmore': U.dmhMore=(U.dmhMore||30)+30; return true;
     case 'dmhadd': { if(!keepOk()) return false; const r=D.rows.find(x=>x.k===el.dataset.k); if(!r) return false; const t=String(r.t||'').trim();
-      return open({from:r.k,fromT:t,q:/[?？]$/.test(t)?t:t+'?',k:t.split(/\s+/).filter(w=>w.length>=2).slice(0,3).join(', '),a:'',w:r.li?'in':'out',biz:r.biz&&r.biz!=='-'?r.biz:''}); }
+      return open({from:r.k,fromT:t,q:/[?？]$/.test(t)?t:t+'?',k:t.split(/\s+/).filter(w=>w.length>=2).slice(0,3).join(', '),a:'',w:r.adm?'adm':r.li?'in':'out',biz:r.biz&&r.biz!=='-'?r.biz:''}); }
     case 'dmhnew': if(!keepOk()) return false; return open({q:'',k:'',a:'',w:'in',biz:''});
     case 'dmhedit': { if(!keepOk()) return false; const o=(D.qa||[]).find(x=>x.id===el.dataset.id); if(!o) return false; return open({id:o.id,q:o.q,k:(o.k||[]).join(', '),a:o.a,w:o.w,biz:o.biz||''}); }
     case 'dmhcancel': if(dmhDirty()&&!confirm('쓰던 답을 닫을까요? 적은 내용은 사라집니다.')) return false; U.dmhForm=null; return true;
@@ -13663,6 +13683,202 @@ document.addEventListener('input',e=>{ const t=e.target; if(!t||!S.dmAdm) return
   if(t.id==='dmh-s'){ S.ui.dmhQ=t.value; S.ui.dmhMore=30; const L=document.getElementById('dmh-list'); if(L) L.innerHTML=dmhRows(S.dmAdm); return; }
   if(t.id==='dmh-a'){ const c=document.getElementById('dmh-cnt'); if(c) c.textContent=`${t.value.length} / 600`; }
   if(/^dmh-[qka]$/.test(t.id)&&S.ui.dmhForm&&S.ui.dmhForm.err){ const k=t.id.slice(4), E=S.ui.dmhForm.err; if(E[k]){ delete E[k]; t.removeAttribute('aria-invalid'); const m=document.getElementById('dmh-e-'+k); if(m) m.remove(); } } });
+/* ───────── 도움이 · 운영 관리(관리자) 질문 (11.530) ─────────
+   엔진은 157 과 같고, 관리자 화면(S.ui.role admin)에서는 이 질문 묶음을 씀. 답은 「운영 관리 사용 매뉴얼(관리자용)」과 같은 문구.
+   항목: id · r(메뉴 키: 경로 · 바로 가기 · 막힌 메뉴 숨김) · p(메뉴 안 칸 · 단계 이름, 화면 글자 그대로) · go(바로 가기 때 S.ui 에 넣을 값 「a.b=v;c=v」) · q · k · a · n · x
+   메뉴 경로 = 「왼쪽 메뉴 › 묶음(NAV_GROUPS) › 메뉴 이름(ROUTES)」 + p. 메뉴 이름은 화면의 실제 이름에서 가져와 이름이 바뀌어도 맞음 */
+const DM_AQA = [
+  /* 처음 · 공통 */
+  {id:'a-biz',q:'사업 · 시기는 어떻게 바꿔요?',k:['사업바꾸','시기바꾸','학기바꾸','방학','사업선택','시기선택','다른사업'],
+   a:['화면 위쪽 「사업 · 시기」 알약을 누릅니다.','창에서 사업과 시기를 고릅니다. 바꾸는 동안 위에 「사업 바꾸는 중…」이 보입니다.'],n:'운영현황 · 검토 · 매칭 등에서는 「학교 / 학교밖」 단추로 학교 운영 건과 학교밖 운영 건을 나눠 봅니다.'},
+  {id:'a-save',q:'저장은 어떻게 돼요?',k:['저장','자동저장','저장안','저장이','날아갔'],
+   a:'대부분의 입력은 고친 뒤 잠시 후 자동으로 서버에 저장되고, 위쪽에 「저장 중…」 → 「저장됨 · 시각」이 보입니다. 「저장」 단추가 있는 화면(기준정보 › 운영 담당자, 공모전 설정 등)은 단추를 눌러야 저장됩니다.',n:'저장 실패가 보이면 인터넷 연결을 확인하고 다시 저장합니다. 접속이 만료되었다고 나오면 운영자 링크로 다시 로그인합니다.'},
+  {id:'a-upd',q:'새로 바뀐 기능은 어디서 봐요?',k:['업데이트','바뀐점','새기능','이력','새버전','버전'],
+   a:'오른쪽 위 계정 메뉴의 「업데이트 이력」에서 종류 · 메뉴별로 찾아봅니다. 새로 바뀐 점이 있으면 왼쪽 메뉴 맨 아래에 「새로 바뀐 점 n개 보기」가 나옵니다.',n:'화면 아래 새 버전 띠의 「지금 새로 고침」을 누르면 새 판으로 바뀝니다.'},
+  {id:'a-pw',q:'관리자 비밀번호를 바꾸려면?',k:['내비밀번호','관리자비밀번호','비밀번호변경','비번바꾸'],
+   a:'오른쪽 위 계정 메뉴에서 「비밀번호 변경」을 누릅니다. 잊었으면 호서대(총괄)에 초기화를 요청합니다.'},
+  {id:'a-slow',q:'화면이 느려요',k:['느려','느림','오래걸','로딩','멈춰','버벅'],
+   a:'오른쪽 위 계정 메뉴의 「응답 시간 보기」를 켜면 왼쪽 아래에 마지막 서버 요청 시간이 나옵니다. 카드를 눌러 최근 10건을 복사한 뒤 시스템 개선 요청에 붙여 보내 주세요.',r:'inq',p:['시스템 개선 요청'],go:'inqTop=req'},
+  {id:'a-srv',q:'「서버를 새 판으로 배포한 뒤」가 떠요',k:['배포','새판','알수없는요청','서버를','예전버전','서버코드'],
+   a:'화면은 새 판인데 서버 코드가 아직 예전 판입니다. 서버 담당자가 앱스 스크립트에 새 코드를 붙이고 「배포 관리」에서 새 버전으로 배포하면 풀립니다.'},
+  {id:'a-req',q:'불편한 점 · 오류는 어디에 남겨요?',k:['개선요청','오류','버그','불편','건의','고장','요청남기'],r:'inq',p:['시스템 개선 요청'],go:'inqTop=req',
+   a:['「새 요청」을 누릅니다.','제목 · 내용 · 화면 · 종류 · 급한 정도를 고르고, 필요하면 캡처를 3장까지 붙입니다.','보냅니다. 상태(접수 → 검토 중 → 반영 예정 → 반영 완료)는 총괄 관리자가 정합니다.']},
+
+  /* 기준정보 */
+  {id:'a-inst-add',r:'setup',p:['강사','인력 명단'],go:'setTab=inst',q:'강사를 명단에 추가하려면?',k:['강사추가','명단추가','강사등록','강사넣','한명'],
+   a:['「강사 직접 추가」를 펼칩니다.','주강사 · 보조강사를 고르고 이름 · 연락처 · 분야(주강사는 하나 이상)를 넣습니다.','「명단에 추가」를 누릅니다.']},
+  {id:'a-inst-up',r:'setup',p:['강사','인력 명단'],go:'setTab=inst',q:'강사 명단을 엑셀로 올리려면?',k:['명단업로드','명단올리','강사엑셀','인력명단','명단양식'],
+   a:['「명단 올리기 · 관리」를 펼칩니다.','「명단 양식 다운로드」로 양식을 받아 채웁니다.','「인력 명단 업로드」로 올린 뒤 「이 명단으로 교체」 또는 「기존 명단에 합치기」를 고릅니다.']},
+  {id:'a-inst-name',r:'setup',p:['강사','인력 명단'],go:'setTab=inst',q:'강사 이름 · 연락처를 고치려면?',k:['이름수정','이름고치','강사수정','연락처수정','오타','개명','전화번호바','이름잘못','이름틀','이름이잘못'],
+   a:['인력 명단에서 강사를 찾습니다.','강사 줄의 「수정」을 누르고 고친 뒤 저장합니다.'],n:'비밀번호는 그대로입니다. 강사는 새 이름과 같은 연락처 · 비밀번호로 로그인합니다. 등록 중(이력서 단계)이면 강사 면접에서 보완을 요청해 강사가 고치게 합니다.'},
+  {id:'a-inst-del',r:'setup',p:['강사','인력 명단'],go:'setTab=inst',q:'강사를 명단에서 지우려면?',k:['강사삭제','명단삭제','강사지우'],
+   a:'강사 줄의 「수정」을 열고 「명단에서 삭제…」를 누릅니다. 한 번 더 묻고 지웁니다.'},
+  {id:'a-inst-fail',r:'setup',p:['강사','인력 명단'],go:'setTab=inst',q:'강사가 로그인이 안 된다고 해요',k:['로그인안','대상이아','대상아님','확인실패','로그인실패'],
+   a:'「명단 올리기 · 관리」의 「강사 확인 실패 기록」에서 강사가 적은 이름 · 연락처를 확인합니다. 명단과 다르면 명단을 고치거나 강사에게 정확히 적도록 안내합니다. 명단에 없으면 신규 강사 등록을 안내합니다.'},
+  {id:'a-eval',r:'setup',p:['강사','강사 평가 · 연수'],go:'setTab=eval',q:'강사 평가 기준은 어디서 정해요?',k:['평가기준','등급','배점','강사평가','점수기준'],
+   a:'강사 평가 · 연수에서 항목별 배점(연수 · 경력 · 운영 평가 · 배치 실적 · 분야 · 서류)과 등급(S · A · B · C · D) 기준을 정합니다. 민원은 감점으로 들어갑니다.'},
+  {id:'a-trx',r:'setup',p:['강사','강사 평가 · 연수'],go:'setTab=eval',q:'외부 연수 이수증은 어떻게 받아요?',k:['연수','이수증','외부연수','연수유형'],
+   a:['「+ 유형 추가」로 인정 연수 유형(이름 · 차시 상한 · 안내)을 넣습니다.','강사 포털에 이수증 제출 칸이 생기고, 강사가 내면 이수증을 보고 승인 또는 반려합니다.'],n:'이미 이수증이 들어온 유형은 빼지 말고 「숨김」으로 둡니다.'},
+  {id:'a-prog',r:'setup',p:['프로그램','프로그램 · 운영 조건'],go:'setTab=prog',q:'프로그램과 운영 조건은 어디서 정해요?',k:['프로그램','운영조건','조건추가','프로그램카드','프로그램추가'],
+   a:['「프로그램 카드 업로드(엑셀 · 한글)」로 올리거나 지금 목록을 고칩니다.','프로그램마다 담당 대학 · 학급 수 · 강사용 소개를 넣습니다.','「조건 추가」로 학교가 지켜야 할 운영 조건(예/아니오 · 수량 · 안내 확인 · 운영 규칙)을 넣습니다.'],n:'조건을 바꾸면 학교들의 체크 결과를 다시 계산합니다.'},
+  {id:'a-plan',r:'setup',p:['프로그램','프로그램 계획안'],go:'setTab=plan',q:'수업 계획안은 어떻게 만들어요?',k:['계획안','차시표','수업계획','계획서공개'],
+   a:['계획안 한글 파일을 올려 차시표를 읽습니다(운영 대학마다 기본 · 직접 올리기 · 다른 대학 것).','기관에 나가는 요청 사항 · 주재료를 고칩니다.','시기 구성(공통과정 · 유형 · 학년 · 회수)을 정합니다.','「공개」합니다. 공개 뒤 고치면 「다시 공개」를 눌러야 기관에 반영됩니다.']},
+  {id:'a-ops',r:'setup',p:['담당자 · 계정','운영 담당자'],go:'setTab=ops',q:'강사 · 기관 화면의 문의처는 어디서 바꿔요?',k:['문의처','담당자연락처','문의안내','대표담당자','오픈채팅'],
+   a:'운영 담당자에서 대표 운영 담당자(관리자 계정에서 가져오기 또는 직접 입력)와 문의 안내 문구를 넣고 덩어리마다 「저장」을 누릅니다.'},
+  {id:'a-manual',r:'setup',p:['담당자 · 계정','운영 담당자'],go:'setTab=ops',q:'매뉴얼 링크는 어디에 넣어요?',k:['매뉴얼','메뉴얼','링크','다시확인'],
+   a:['매뉴얼 PDF를 구글 드라이브에 올리고 링크 공유를 켭니다.','운영 담당자 「매뉴얼 · 자료 링크」에 강사 사용 매뉴얼 · 기관 담당자 사용 매뉴얼 · 운영 관리 매뉴얼 링크를 넣고 저장합니다.','강사 매뉴얼을 바꿨다면 「다시 확인 받기」를 누릅니다. 강사가 다음 로그인 때 새 매뉴얼을 다시 확인합니다.']},
+  {id:'a-form',r:'setup',p:['담당자 · 계정','학교·기관 입력 항목'],go:'setTab=form',q:'학교가 입력하는 항목을 바꾸려면?',k:['입력항목','학교입력','기관입력','항목설정','동의문구'],
+   a:'학교 · 기관 입력 항목에서 학교 / 학교밖을 따로 골라 항목과 안내 문구를 고칩니다. 「처음 값으로」는 기본값으로 되돌립니다(한 번 더 확인).'},
+  {id:'a-acc',r:'setup',p:['담당자 · 계정','관리자 계정'],go:'setTab=acc',q:'관리자 계정을 만들려면?',k:['관리자계정','계정생성','계정추가','관리자추가','타대학계정'],
+   a:'「+ 관리자 직접 추가」로 만듭니다. 「정보 수정」, 「최초 비밀번호로 초기화」, 「삭제」를 할 수 있고, 타대학 관리자에게는 공개 메뉴를 고른 뒤 「접속 링크 복사」로 링크를 보냅니다.'},
+  {id:'a-univ',r:'setup',p:['참여 대학','대학별 관리'],go:'setTab=univ',q:'참여 대학은 어디서 정해요?',k:['참여대학','대학추가','컨소시엄대학','대학별'],
+   a:'대학별 관리에서 이 시스템을 함께 쓰는 대학을 체크합니다. 둘 이상이면 학교 화면에 그 대학 학급도 나옵니다.'},
+  {id:'a-ext',r:'setup',p:['참여 대학','타대학 공동 운영 수업'],go:'setTab=ext',q:'타대학 수업도 함께 배치하려면?',k:['타대학','공동운영','희망강사','타대학수업'],
+   a:['「타대학 운영현황 업로드」로 그 대학 운영 목록 엑셀을 올립니다.','타대학 연구원에게 링크를 보내 희망 강사를 고르게 합니다.','확정은 호서대가 검토 · 매칭에서 하고, 「배치 결과 엑셀」로 돌려줍니다.']},
+  {id:'a-cycle',r:'setup',p:['운영 설정','차수 · 카톡방'],go:'setTab=cycle',q:'새 시기(학기)는 어디서 만들어요?',k:['새시기','새학기','차수','시기추가','공개시기','카톡방','보유기간'],
+   a:'차수 · 카톡방에서 시기 이름과 차수, 학교 · 강사에게 공개할 시기, 단체 카톡방, 담당자 개인정보 보유기간을 정합니다.'},
+  {id:'a-hol',r:'setup',p:['운영 설정','공휴일 · 미운영일'],go:'setTab=hol',q:'공휴일 · 쉬는 날은 어디에 넣어요?',k:['공휴일','휴일','미운영','쉬는날','방학'],
+   a:'공휴일 · 미운영일에 넣습니다. 수업일 계산 · 총차시 확인 · 일정 겹침 검사 · 면접 일정표에 쓰입니다.'},
+  {id:'a-rule',r:'setup',p:['운영 설정','사업별 운영 규칙'],go:'setTab=rule',q:'활동 결과표 사용 여부는 어디서 정해요?',k:['활동결과표','결과표','시험계정','결과표사용'],
+   a:['사업별 운영 규칙에서 사업마다 사용 안 함 · 선택 · 필수를 고릅니다.','미리 써 볼 강사는 「활동 결과표 시험 계정」에서 찾아 「넣기」합니다(최대 10명). 그 강사 내 수업에 「시험초등학교 · 시험반」이 생깁니다.'],n:'필수 사업은 마지막 수업 시각까지 내려받지 않으면 수업 서류 미제출로 처리됩니다. 시험 기록은 14일 뒤 지워집니다.'},
+
+  /* 프로그램 개발 · 교구재 */
+  {id:'a-dev',r:'dev',q:'이번 시기 운영 프로그램은 어떻게 골라요?',k:['운영프로그램','프로그램선택','개발현황','프로그램개발'],
+   a:'「운영 프로그램 선택」에서 이번 시기에 운영할 프로그램을 체크합니다. 개발 단계와 자료(계획서 · 지도안 · PPT · 활동지 · 완료본) 올림 여부도 이 메뉴에서 봅니다.'},
+  {id:'a-dev-merge',r:'dev',q:'같은 프로그램이 두 번 들어갔어요',k:['중복','합치','두번','중복정리'],
+   a:'「중복 정리」에서 「이 프로그램을 다른 프로그램에 합치기…」를 누릅니다. 한 번 더 묻고 합칩니다.'},
+  {id:'a-kit',r:'kit',p:['교구재 기준표'],go:'kitTab=kits',q:'교구재 기준표는 어떻게 만들어요?',k:['교구재','기준표','품목','교구','반납'],
+   a:['「표준 양식 다운로드」로 양식을 받아 채웁니다.','「교구재 목록 엑셀 업로드」로 올립니다.','품목마다 산정 기준(1인당 · 모둠당 · 학급당 · 강사당 · 고정)과 반납 여부를 확인합니다.'],n:'「반납」을 체크하지 않은 품목은 소모품으로 계산합니다.'},
+  {id:'a-quote',r:'kit',p:['구매 견적 · 규격서'],go:'kitTab=quote',q:'교구재 견적서 · 규격서는 어디서 받아요?',k:['견적','규격서','구매'],
+   a:'구매 견적 · 규격서에서 매칭된 학급과 교구재 기준표(고른 운영 차시)를 곱한 수량 · 합계를 보고 파일로 받습니다.'},
+  {id:'a-budget',r:'kit',p:['예산 산정'],go:'kitTab=budget',q:'교구재 예산은 어떻게 계산해요?',k:['예산','산정','단가','1인1차시'],
+   a:'예산 산정에서 산출할 프로그램을 고르고 학급 인원 · 1인 1차시 단가를 넣습니다. 매칭 전은 추정, 강사 배치 후는 확정 금액이 나옵니다. 「엑셀 내려받기」로 받습니다.'},
+
+  /* 운영현황 */
+  {id:'a-up',r:'board',q:'학급 목록은 어떻게 올려요?',k:['목록업로드','교육청목록','운영현황업로드','학급올리','늘봄허브','목록올리'],
+   a:['오른쪽 위 「교육청 목록 업로드」(다른 사업은 「운영현황 업로드」)로 엑셀을 올립니다.','이미 확정된 목록이면 「이미 확정된 운영현황입니다」를 체크합니다.','「새로 시작」 또는 「학급 생성」을 누릅니다.'],n:'학교밖은 「학교밖 운영현황 업로드」로 따로 올립니다.'},
+  {id:'a-reup',r:'board',q:'목록을 다시 올려도 진행 내용이 남나요?',k:['다시올리','재업로드','추가분','바뀐것만','덮어'],
+   a:'남습니다. 새 파일을 올리면 새 학급 · 원본이 바뀐 학급 · 빠진 학급을 나눠 보여 줍니다. 「바뀐 것만 반영(권장)」을 고르면 기존 학급의 학교 입력 · 검토 · 강사 배치는 그대로입니다.',n:'「전체 새로 시작」은 새 차수에만 씁니다.'},
+  {id:'a-addcls',r:'board',q:'학급을 직접 추가하려면?',k:['학급추가','직접추가','수업추가','학급넣'],
+   a:'오른쪽 위 「학급 직접 추가」에서 한 줄씩 넣습니다. 「이미 확정된 학급으로 넣기」를 고르면 바로 운영 확정이 됩니다.'},
+  {id:'a-join',r:'board',p:['접속 승인'],go:'st=join',q:'학교 접속 신청은 어디서 승인해요?',k:['접속승인','접속신청','승인','대표주소','공문주소'],
+   a:'운영현황 단계 막대의 「접속 승인」에서 신청을 확인하고 승인합니다. 승인하면 학교별 확인 링크가 만들어지고 안내 메일 · 문자가 갑니다.',n:'공문 대표 주소는 「대표 주소 복사」, 안내 문구는 「메일 · 문자 문구」에서 고칩니다.'},
+  {id:'a-remind',r:'board',p:['학교 확인 대기'],go:'st=wait',q:'학교에 확인 요청은 어떻게 보내요?',k:['확인요청','재촉','학교확인','미확인','독촉'],
+   a:'단계 막대의 「학교 확인 대기」를 고르고 「확인 요청 보내기」를 누릅니다.'},
+  {id:'a-alarm',r:'board',q:'진행이 늦은 기관에 알림을 보내려면?',k:['알람','알림문자','담당자알람','미진행'],
+   a:'담당자 알람에서 「알람 보낸 지 n일 넘은 곳」으로 걸러 고르고, 문구를 복사해 보낸 뒤 「알람 보냄으로 표시」를 누릅니다.',n:'문구는 사업마다 따로 저장됩니다.'},
+  {id:'a-detail',r:'board',q:'학급 정보를 고치려면?',k:['학급수정','일정수정','시간변경','학급정보','협의','상세창'],
+   a:['학급 줄을 눌러 상세 창을 엽니다.','「협의 내용으로 수정」에서 바꿀 일정 · 시간 · 인원 · 장소를 고칩니다.','협의 일자 · 방법 · 통화한 사람 · 협의한 내용을 적고 「수정 저장」을 누릅니다. 학교 화면에 수정 내역이 보입니다.']},
+  {id:'a-cancelcls',r:'board',q:'학급을 운영 취소하려면?',k:['운영취소','학급취소','학급삭제','수업취소'],
+   a:'학급 상세 창 머리의 「더 보기」에서 「운영 취소」를 누릅니다. 한 번 더 묻고 처리합니다. 「이 학급 삭제」도 같은 메뉴에 있습니다.'},
+  {id:'a-chk',r:'board',q:'학급 상세의 「확인할 점」은 어떻게 처리해요?',k:['확인할점','조건미충족','예외승인','대신체크','총차시'],
+   a:'확인할 점 줄마다 단추로 처리합니다. 운영 조건 미충족 · 답변 전은 「대신 체크」(학교와 확인한 답) 또는 「예외 승인」, 총차시 불일치는 「확인 완료」를 누릅니다.'},
+  {id:'a-cxalert',r:'board',q:'강사가 배정을 취소했어요',k:['배정취소','강사취소','취소알림','재배정'],
+   a:'운영현황 「강사 배정 취소 알림」에서 학급과 취소한 강사를 확인합니다. 「강사 화면에 다시 공개」 또는 다른 강사 배치로 처리한 뒤 「처리 완료」를 누릅니다.'},
+  {id:'a-view',r:'board',q:'학교별로 진행 상황을 보려면?',k:['학교별','진행현황','카톡방입장','미정학교'],
+   a:'운영현황 「학교별 진행 현황」 보기를 고릅니다. 학교마다 진행 단계 · 담당자 · 카톡방 입장 · 배치 완료 메일을 보고, 목록을 복사해 엑셀에 붙일 수 있습니다.'},
+  {id:'a-sheet',r:'board',q:'운영 시트와 시스템이 달라요',k:['시트대조','운영시트','시트와','다른칸','시트가맞'],
+   a:['운영현황 「운영 시트 대조」 보기를 고릅니다.','다른 칸마다 「시스템이 맞음」(시트를 고침) · 「시트가 맞음」(시스템을 고침) · 「그대로 두기」를 고릅니다.','짝을 못 찾은 학급은 「시트 줄 고르기」로 직접 짝 짓습니다.']},
+
+  /* 강사 면접 */
+  {id:'a-ivround',r:'iv',p:['면접 준비'],go:'ivTab=round',q:'면접 회차는 어떻게 열어요?',k:['면접회차','회차','면접일정','일정표','면접열'],
+   a:['「새 회차」를 누릅니다.','회차 이름 · 장소 · 주소 · 신청 시작 · 마감 · 심사표 양식을 정합니다.','면접 진행 기간과 하루 운영 시간을 넣고, 일정표 미리보기에서 칸을 닫거나 엽니다.','「강사 화면 공개」를 켭니다.'],n:'15분 칸(면접 10분 + 정리 5분)에 1명씩입니다. 기준정보 휴일은 자동으로 빠집니다.'},
+  {id:'a-ivform',r:'iv',p:['면접 준비'],go:'ivTab=form',q:'면접 심사표 양식은 어디서 만들어요?',k:['심사표','면접양식','문항','배점단계','예시질문'],
+   a:'면접 준비의 심사표 양식에서 「양식 추가」로 문항 · 배점 단계(한 줄에 「10 설명」처럼) · 예시 질문을 넣습니다.'},
+  {id:'a-ivapps',r:'iv',p:['신청자'],go:'ivTab=apps',q:'면접 신청자에게 안내 문자를 보내려면?',k:['면접안내','신청자','안내문자','일정확정','면접문자'],
+   a:['신청자에서 회차를 고르고 보낼 사람을 체크합니다.','작업 줄의 「안내 문자 보내기」를 누릅니다.','강사가 참석을 확인하면 「일정 확정 처리」를 합니다.'],n:'안내 문자와 일정 확정은 면접 시간을 고른 신청자에게만 적용됩니다.'},
+  {id:'a-ivsup',r:'iv',p:['신청자'],go:'ivTab=apps',q:'이력서 보완을 요청하려면?',k:['보완','이력서','보완요청','이력서고치'],
+   a:'신청자에서 그 사람의 이력서를 열고 보완을 요청합니다. 강사에게 문자로 알려지고, 강사는 「고치기」에서 고쳐 「보완 제출」합니다. 이름 오입력도 이때 고칠 수 있습니다.'},
+  {id:'a-ivjudge',r:'iv',p:['평가 · 결과'],go:'ivTab=judge',q:'심사위원 링크는 어디서 만들어요?',k:['심사위원','면접관','접속코드','심사링크'],
+   a:'평가 · 결과 맨 위 「심사위원 링크」에서 회차마다 링크와 6자리 접속 코드를 만듭니다. 안내 문구를 복사해 심사위원에게 보냅니다. 심사위원은 이름 · 직위 · 코드를 넣고 그 회차 심사표만 씁니다.'},
+  {id:'a-ivres',r:'iv',p:['평가 · 결과'],go:'ivTab=judge',q:'면접 합격 처리는 어떻게 해요?',k:['합격','결과등록','불합격','면접결과','점수입력'],
+   a:'평가 · 결과에서 심사위원 점수와 평균을 확인하고 「결정」에서 합격 · 보류 · 불합격을 정합니다. 합격하면 강사 명단에 등록되고 점수와 이력서가 옮겨집니다.',n:'종이로 채점했으면 「점수 대신 입력…」을 씁니다.'},
+  {id:'a-ivkept',r:'iv',p:['신청자'],go:'ivTab=apps',q:'이미 면접 점수가 있는 신규 등록자는요?',k:['기존점수','면접완료기록','면접면제','등록완료'],
+   a:'신청자의 「면접 완료 기록」에서 대상을 골라 「기존 점수로 등록 완료」를 누릅니다. 명단 점수를 그대로 쓰고 안내 문자를 보냅니다. 「등록 완료 취소」로 되돌릴 수 있습니다.'},
+  {id:'a-ivother',r:'iv',p:['평가 · 결과'],go:'ivTab=judge',q:'타대학에서 면접 본 강사 점수 요청은요?',k:['타대학점수','점수요청','다른대학면접'],
+   a:'평가 · 결과에 「점수 요청 n」으로 표시됩니다. 면접 본 해 · 요청일을 보고 점수를 넣거나 「기록 없음 확정」을 합니다.'},
+
+  /* 검토 · 매칭 */
+  {id:'a-review',r:'match',p:['주강사','제출 검토'],go:'rsw.match=main;stg.match_main=review',q:'학교가 낸 운영안은 어디서 검토해요?',k:['제출검토','검토','운영안','운영확정','학교제출'],
+   a:'검토 · 매칭 「제출 검토」에서 학교가 제출한 학급을 검토해 운영을 확정합니다.'},
+  {id:'a-open',r:'match',p:['주강사','강사 화면 공개'],go:'rsw.match=main;stg.match_main=open',q:'강사 포털에 수업을 공개하려면?',k:['강사화면공개','공개','수업공개','모집공개','강사모집'],
+   a:'「강사 화면 공개」 단계에서 운영 확정된 학급을 골라 공개합니다. 공개된 학급은 「강사 모집 중」이 되고 강사 포털 수업 신청에 나옵니다.'},
+  {id:'a-win',r:'match',q:'강사 신청 기간은 어디서 정해요?',k:['신청기간','모집기간','마감','기간설정','차수기간'],
+   a:'검토 · 매칭의 강사 배치 신청 기간에서 「기간 설정」을 누르고 주강사 · 보조강사 기간을 차수 이름과 함께 정합니다. 「지금 마감」, 「기간 없애기」도 여기서 합니다.',n:'대학별 추가 신청 기간을 둘 수 있습니다. 학급은 공통 기간이나 그 대학 기간 중 하나라도 열려 있으면 신청을 받습니다.'},
+  {id:'a-assign',r:'match',p:['주강사','강사 배정'],go:'rsw.match=main;stg.match_main=assign',q:'강사 배정은 어떻게 해요?',k:['배정','강사배정','가배치','신청자고르','후보'],
+   a:['「강사 배정」 단계를 고릅니다.','학급마다 신청한 강사 후보의 분야 · 거리 · 일정 · 등급을 보고 한 명을 고릅니다(가배치).','이름으로 찾으면 분야와 상관없이 명단 전체에서 찾습니다.']},
+  {id:'a-confirm',r:'match',p:['주강사','배치 확정'],go:'rsw.match=main;stg.match_main=confirm',q:'강사 배치 확정은 어디서 해요?',k:['배치확정','확정','배치완료','최종배치'],
+   a:['「배치 확정」 단계에서 가배치된 학급을 확인합니다.','확정하면 강사 포털 「내 수업」에 나옵니다.','이어서 「기관 안내」 · 「강사 안내」 단계에서 학교와 강사에게 알립니다.']},
+  {id:'a-group',r:'match',q:'여러 학급을 한 강사에게 묶으려면?',k:['묶음','한강사','묶기','분반','같은학교','교구공유'],
+   a:'학급에서 「같은 학교 수업과 한 강사 묶음 생성…」을 누르고 묶음 이름 · 학교 요청 내용을 적어 저장합니다. 강사는 묶음을 한 번에 신청하고, 주강사를 정하면 묶음 학급에 같은 강사가 배정됩니다.',n:'교구를 나눠 쓰는 학급은 「같은 프로그램 수업과 묶기(교구 공유)…」를 씁니다. 같은 날 두 수업 사이가 30분보다 짧으면 이동이 가능한지 확인합니다.'},
+  {id:'a-asst',r:'match',p:['보조강사'],go:'rsw.match=asst',q:'보조강사 모집 · 배치는요?',k:['보조강사','보조모집','보조배정','보조'],
+   a:'검토 · 매칭 위쪽에서 「보조강사」로 바꿉니다. 보조 모집 공개 → 보조강사 배정 → 배치 확정 → 강사 안내 순서로 진행합니다.'},
+  {id:'a-place',r:'match',q:'강사별 배치 현황을 보려면?',k:['배치현황','강사별','많이맡','일정겹침','배치없음'],
+   a:'검토 · 매칭의 배치 현황에서 강사별 · 학교별로 봅니다. 강사별은 이 사업과 다른 사업 배치를 막대 하나로 보여 주고, 평균의 2배 이상은 노랗게 표시합니다.'},
+  {id:'a-school-ms',r:'match',p:['주강사','기관 안내'],go:'rsw.match=main;stg.match_main=school',q:'학교에 배치 결과를 안내하려면?',k:['기관안내','배치완료안내','학교안내','배치완료메일','결과안내'],
+   a:'「기관 안내」 단계에서 운영 확정 · 강사 배치 · 강사 서류 발송을 학교에 문자 · 메일로 알립니다. 학교는 링크에서 「확인했습니다」를 누릅니다.',n:'안내한 뒤 운영 정보가 바뀌면 「다시 안내 필요」가 표시됩니다.'},
+  {id:'a-teach-ms',r:'match',p:['주강사','강사 안내'],go:'rsw.match=main;stg.match_main=teacher',q:'강사에게 배치 안내를 보내려면?',k:['강사안내','배치안내','배치확인','재안내','미확인'],
+   a:'「강사 안내」 단계에서 대상을 골라 안내를 보냅니다. 강사는 강사 포털에서 「배치 확인」 또는 「일정 조정 요청」을 누릅니다.',n:'안내 뒤 24시간 동안 확인이 없으면 「재안내 필요」, 48시간이면 「전화 필요」가 붙습니다.'},
+  {id:'a-gjoin',r:'match',p:['주강사','강사 안내'],go:'rsw.match=main;stg.match_main=teacher',q:'강사 단톡방 입장 안내는요?',k:['단톡방','오픈채팅','입장안내','카톡'],
+   a:'「강사 안내」의 「단톡방 입장 안내」 칸에 방 주소 · 참여 코드를 넣고, 배치 확정된 강사에게 문자로 보냅니다. 학교 방과 학교밖 방은 칸이 따로입니다.'},
+  {id:'a-docs',r:'match',p:['주강사','수업 서류'],go:'rsw.match=main;stg.match_main=docs',q:'수업 서류 제출 체크는 어디서 해요?',k:['수업서류','서류제출','서류체크','사전사후','짝짓기'],
+   a:'「수업 서류」 단계에서 서류 제출을 체크합니다. 사전 · 사후 검사 응답 엑셀을 올려 학생별로 짝을 짓는 「사전 · 사후 짝짓기」도 여기 있습니다.'},
+  {id:'a-other',r:'match',q:'다른 기관이 강사를 채워 보내면요?',k:['타기관','배치요청양식','양식받기','학급ID'],
+   a:'「타기관 배치 요청 양식 받기」에서 프로그램을 골라 양식을 받고, 채워 온 파일을 올리면 학급ID로 맞춰 가배치합니다. 확인한 뒤 배치 확정합니다.'},
+  {id:'a-sms',q:'문자는 어떻게 보내요?',k:['문자','i-one','아이원','문자보내','tampermonkey','스크립트'],
+   a:'안내 화면의 「선택 n 보내기」는 i-ONE 캠퍼스 문자와 연결해 보냅니다. 브라우저에 연결 스크립트(Tampermonkey)가 설치돼 있어야 합니다. 급하면 「엑셀」로 받아 i-ONE 개별 문자에 올립니다.',n:'화면 위에 「Chrome 스크립트를 새 버전으로 업데이트해 주세요」가 뜨면 링크를 열어 업데이트하고 i-ONE 탭을 새로 고칩니다.'},
+
+  /* 강사서류 · 공모전 */
+  {id:'a-docsys',r:'docs',q:'강사 계약 서류는 어떻게 만들어요?',k:['계약서류','강사서류','서류만들','zip','학교발송','서약서'],
+   a:['강사서류에서 「운영 관리에서 가져오기」로 강사와 배치 학교를 불러옵니다.','강사가 낸 서류를 끌어다 놓아 빈칸을 채웁니다.','「서류 일괄 다운로드」로 학교별 한글 서류 ZIP을 받고, 학교별 발송 메일을 만듭니다.'],n:'입력한 개인정보는 그 PC 브라우저에만 저장됩니다. 다른 직원과 같이 쓰려면 구글 시트 연동에서 강사 자료 공유를 켭니다.'},
+  {id:'a-cert',r:'docs',q:'경력증명서 · 출강증명서는요?',k:['경력증명서','출강증명서','증명서','날인대장'],
+   a:'강사서류 「증명서 발급」에서 사람과 수업을 골라 한글 증명서를 만듭니다. 구글 시트 연동을 했으면 날인대장에 발급 내역이 쌓입니다.'},
+  {id:'a-ctnew',r:'bp',q:'공모전은 어떻게 만들어요?',k:['공모전','공모만들','새공모','우수사례'],
+   a:['「새 공모 만들기」 또는 지난 공모를 「복사해 새 공모」로 만듭니다.','「설정」의 탭 8개(기본 · 일정 / 대상 / 제출 양식 / 결과물 / 심사표 / 선정 기준 / 공지 · 안내 문구 / 시험 계정)를 채우고 「저장」합니다.'],n:'제출이 들어온 뒤에는 이미 있던 항목을 빼거나 종류를 바꿀 수 없습니다.'},
+  {id:'a-ctform',r:'bp',q:'한글 양식 파일로 제출 양식을 만들려면?',k:['양식파일','한글양식','hwpx','docx','제출양식'],
+   a:'공모 설정 「제출 양식」에서 「양식 파일로 만들기」에 한글(hwpx) · 워드(docx) 파일을 올리면 표를 읽어 항목 후보로 바꿉니다. 고른 항목을 넣고 「저장」합니다.',n:'옛 형식 .hwp는 읽지 않습니다. 한글에서 hwpx로 다시 저장해 올립니다.'},
+  {id:'a-ctjudge',r:'bp',q:'공모전 심사는 어떻게 진행해요?',k:['공모심사','서면심사','심사표','집계','선정'],
+   a:['「서면 심사」에서 심사위원 링크 · 접속 코드를 만들어 보냅니다.','심사위원이 모두 끝내면 「집계 · 선정」에서 순위를 보고 「선정 확정…」을 합니다.','「결과 안내」에서 「강사 포털에 결과 공개」를 누르고 결과 문자를 보냅니다.']},
+
+  /* 문의 · 요청 */
+  {id:'a-inq',r:'inq',p:['기관 문의'],go:'inqTop=org',q:'학교 문의에는 어디서 답해요?',k:['기관문의','학교문의','문의답변','답변'],
+   a:'문의 · 요청 「기관 문의」에서 문의를 열어 답을 적어 보냅니다. 상태는 접수 → 확인 중 → 답변 완료입니다.',n:'인원 변경 문의는 내용을 확인하고 「확정 인원에 반영」을 누르면 학급 인원이 바뀝니다.'},
+  {id:'a-help',r:'inq',p:['도움이 질문'],go:'inqTop=help',q:'도움이 답은 어떻게 넣어요?',k:['도움이','챗봇','답넣기','봇','질문기록'],
+   a:['문의 · 요청 「도움이 질문」을 엽니다.','답을 못 찾은 질문 줄의 「답 넣기」를 누르거나 「답 새로 넣기」를 누릅니다.','질문 이름 · 찾을 낱말(쉼표로 나눔) · 답 · 보일 때를 적고 「저장하고 도움이에 넣기」를 누릅니다.']},
+
+  /* 보고 · 점검 */
+  {id:'a-export',r:'export',q:'운영현황 엑셀은 어디서 받아요?',k:['운영현황엑셀','엑셀받기','다운로드','내려받기','운영목록'],
+   a:'현황 내려받기에서 「운영현황 양식으로 다운로드」를 누릅니다. 한 행이 한 학급이고, 운영 취소 학급은 빠집니다.',n:'실무자용 운영시트 · 재단 보고용 목록 · 전체 운영현황(총괄)도 이 메뉴에서 받습니다.'},
+  {id:'a-edu',r:'export',q:'도교육청 보고 양식에 맞춰 받으려면?',k:['교육청양식','보고양식','도교육청','양식맞추'],
+   a:['「교육청 양식 업로드」로 보고 양식을 올립니다.','원본 자료(시스템 학급 또는 정리된 엑셀)를 고릅니다.','양식 열마다 넣을 원본 열을 고르고 「도교육청 양식으로 다운로드」를 누릅니다.']},
+  {id:'a-stats',r:'stats',q:'운영 실적 통계는 어디서 봐요?',k:['통계','실적','운영통계','연도별','다문화'],
+   a:'운영 통계에서 연도별 · 운영기관별 · 시기별로 학급 · 학생 · 차시 · 학교 수와 비중을 봅니다. 「통계 엑셀 다운로드」로 받습니다.',n:'구글 운영현황 시트를 읽으려면 「운영현황 시트 반영」을 누릅니다.'},
+  {id:'a-kpi',r:'stats',q:'KPI 목표는 어디서 넣어요?',k:['kpi','목표','달성률','성과지표'],
+   a:'운영 통계 「KPI 설정」에서 연도별 목표(학급 · 학생 · 차시 · 학교)를 전체와 기관별로 넣습니다. 운영 점검의 목표 달성률이 이 값을 씁니다.'},
+  {id:'a-cons',r:'cons',q:'참여 대학 점검표 제출은 어떻게 확인해요?',k:['점검표','마일스톤','운영보고','컨소시엄','제출확인','보완요청'],
+   a:'운영 점검 단계 막대에서 「점검표 미제출」 · 「보고 미제출」 · 「판정 전」을 골라 대학을 봅니다. 제출한 대학은 「제출 완료 확인」 또는 보완 요청을 합니다.'},
+  {id:'a-gong',r:'cons',q:'공문은 어떻게 만들어요?',k:['공문','협조요청','전자결재','수신자'],
+   a:'운영 점검의 공문에서 종류(협의회 참석 요청 · 운영 협조 요청 등)를 고르고 제목 · 본문 · 수신자를 복사해 전자결재에 붙입니다. 학교 붙임 엑셀도 받습니다.'},
+  {id:'a-civil',r:'cons',q:'민원은 어디에 기록해요?',k:['민원','민원대장','민원등록','배치제한','감점'],
+   a:'운영 점검의 민원 관리 대장에서 「민원 등록」으로 넣고 「조치 추가」로 처리 과정을 남깁니다. 학급 상세 「더 보기 › 민원 기록」에서도 들어옵니다.',n:'강사 민원은 종결하고 「강사 평가에 반영」이 켜져 있으면 감점됩니다. 「배치 제한」은 관리자 화면에만 빨간 칩으로 보입니다.'},
+  {id:'a-pinreq',q:'강사 비밀번호 초기화 요청은 어디서 처리해요?',k:['초기화요청','강사비밀번호','비밀번호초기화','비번초기화'],
+   a:'강사가 요청하면 관리자 화면 맨 위에 「강사 비밀번호 초기화 요청 n건」이 뜹니다. 본인 요청이 맞으면 「초기화」를 누릅니다. 강사는 같은 이름 · 연락처로 로그인해 새 비밀번호를 정합니다.',n:'호서대 계정에서만 보입니다.'}
+].map(x=>({...x,w:'adm'}));
+/* 메뉴마다 먼저 보여 줄 질문 */
+const DM_ACTX = {setup:['a-inst-add','a-inst-name','a-prog','a-ops','a-cycle'],dev:['a-dev','a-dev-merge'],kit:['a-kit','a-quote','a-budget'],
+  board:['a-up','a-join','a-remind','a-detail','a-chk'],match:['a-review','a-open','a-assign','a-confirm','a-teach-ms'],inq:['a-inq','a-req','a-help'],
+  iv:['a-ivround','a-ivapps','a-ivjudge','a-ivres'],docs:['a-docsys','a-cert'],bp:['a-ctnew','a-ctform','a-ctjudge'],
+  stats:['a-stats','a-kpi'],export:['a-export','a-edu'],cons:['a-cons','a-gong','a-civil']};
+const dmAdm = () => !!(S&&S.ui&&S.ui.role==='admin');
+/* 메뉴 경로: 왼쪽 메뉴(좁은 화면은 위쪽 「메뉴」 단추) › 묶음 › 메뉴 › 칸 */
+const dmAPath = x => { if(!x.r) return []; const g=(NAV_GROUPS.find(G=>G[1].includes(x.r))||[''])[0];
+  return [typeof dmNarrow==='function'&&dmNarrow()?'메뉴':'왼쪽 메뉴',g,typeof rqRouteL==='function'?rqRouteL(x.r):x.r].filter(Boolean).concat(x.p||[]); };
+const dmARouteOk = k => !k||routesOf('admin').some(r=>r[0]===k);
+/* 바로 가기: 「a.b=v;c=v」를 S.ui 에 넣고 메뉴를 엶(고치던 내용이 있으면 450 과 같이 먼저 물음) */
+function dmAGo(r,spec){ if(typeof opsLeaveOk==='function'&&!opsLeaveOk()) return;
+  String(spec||'').split(';').filter(Boolean).forEach(p=>{ const [k,v]=p.split('='), [a,b]=k.split('.'); if(b) S.ui[a]={...(S.ui[a]||{}),[b]:v}; else S.ui[a]=v; });
+  if(S.ui.setTab) try{ localStorage.setItem('anchorSetTab',S.ui.setTab); }catch(e){}
+  S.ui.drawer=''; goView(r); render(); window.scrollTo({top:0}); }   /* 운영 화면의 goView 는 S.ui.view 만 바꾸므로 바로 그림 */
 /* ===== 안내 화면 공통 틀: 기관 안내 · 강사 배치 안내 · 미배치 안내가 같은 자리에 같은 버튼 =====
    A줄: 보낼 방법 · (오른쪽) 문구 수정 → 엑셀 → 선택 n 보내기
    문구 창: A줄 바로 밑에 붙어서 열림(버튼은 위 꺾쇠 · 테두리 색)
@@ -20002,7 +20218,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.529';
+const APP_VER = '11.530';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;

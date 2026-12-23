@@ -6,11 +6,11 @@ const DMH = {busy:null};
 const DMH_ST = {new:['처리 전','st-wait'],ok:['답 넣음','st-final'],skip:['넘김','st-cancel']};
 /* 자주 나온 낱말에서 뺄 말: 묻는 말 · 흔한 움직씨 */
 const DMH_STOP = /^(어디|언제|무엇|뭐|뭔가|왜|어떻게|어떡|몇|얼마|누구|제가|저는|그럼|혹시|받아|받나|하나|하는|해야|하면|있어|있나|없어|없나|되나|되요|돼요|나와|들어오는|들어와|알려|싶어|어요|해요|가요|인가|건가|건지|하나요|되나요|나요|예요|이에)/;
-const DMH_W = [['in','로그인 뒤'],['out','로그인 전'],['both','둘 다']];
-const dmhScr = r => r.scr==='login'||!r.li?'로그인':(DM_SCR[r.scr]||'기타');
+const DMH_W = [['in','강사 · 로그인 뒤'],['out','강사 · 로그인 전'],['both','강사 · 둘 다'],['adm','관리자 화면']];
+const dmhScr = r => r.adm?'관리자 · '+(rqRouteL(r.scr)||'기타'):r.scr==='login'||!r.li?'로그인':(DM_SCR[r.scr]||'기타');
 const dmhAgo30 = () => new Date(Date.now()+9*36e5-30*864e5).toISOString().replace('T',' ').slice(0,19);
 const dmhBadgeN = () => ((S.dmAdm||{}).rows||[]).filter(r=>r.st==='new').length;
-const dmhQaLab = id => { const x=(DM_QA.find(q=>q.id===id))||((S.dmAdm||{}).qa||[]).map(dmCv).find(q=>q.id===id); return x?x.q.replace(/[?？]$/,''):id; };
+const dmhQaLab = id => { const x=(DM_QA.find(q=>q.id===id))||(DM_AQA.find(q=>q.id===id))||((S.dmAdm||{}).qa||[]).map(dmCv).find(q=>q.id===id); return x?x.q.replace(/[?？]$/,''):id; };
 const dmhBizL = k => !k||k==='-'?'':bzShort((bizListC().find(b=>b.k===k)||{}).name||k);
 
 /* 시연 화면: 157 의 dmApi 흉내 자료를 그대로 씀. App.html 이 서버로 바꿈 */
@@ -37,14 +37,14 @@ function dmhSum(D){ const cut=dmhAgo30(), R=D.rows.filter(r=>String(r.last)>=cut
   const ws=Object.entries(W).sort((a,b)=>b[1]-a[1]).slice(0,3), tg=L=>L.length?`<div class="dmh-tg">${L.map(([k,n])=>`<span>${esc(k)} <b>${ctN(n)}</b></span>`).join('')}</div>`:'<p class="small muted">아직 없습니다</p>';
   return `<div class="dmh-ks">
    <section class="dmh-k" aria-labelledby="dmhk1"><h2 id="dmhk1">답을 못 찾은 질문</h2><p class="dmh-n">${ctN(R.length)}<small>건 · 최근 30일</small></p><p class="small muted">처리 전 ${ctN(nNew)}건</p></section>
-   <section class="dmh-k" aria-labelledby="dmhk2"><h2 id="dmhk2">강사가 많이 고른 질문 · 이번 달</h2>${tg(top.map(([id,n])=>[dmhQaLab(id),n]))}</section>
+   <section class="dmh-k" aria-labelledby="dmhk2"><h2 id="dmhk2">많이 고른 질문 · 이번 달</h2>${tg(top.map(([id,n])=>[dmhQaLab(id),n]))}</section>
    <section class="dmh-k" aria-labelledby="dmhk3"><h2 id="dmhk3">자주 나온 낱말 · 처리 전</h2>${tg(ws)}</section></div>`; }
 
 /* 질문 목록 */
 function dmhRows(D){ const f=S.ui.dmhF||'new', q=String(S.ui.dmhQ||'').replace(/\s/g,''), L=D.rows.filter(r=>(f==='all'||r.st===f)&&(!q||String(r.t).replace(/\s/g,'').includes(q))).sort((a,b)=>String(b.last).localeCompare(String(a.last)));
   if(!L.length) return `<div class="dmh-emp"><b>${q?'찾는 질문이 없습니다':f==='new'?'처리할 질문이 없습니다':'질문이 없습니다'}</b><span class="small muted">${f==='new'&&!q?'도움이가 답을 찾지 못한 질문이 생기면 여기에 모입니다.':'찾는 말이나 위 칸을 바꿔 보세요.'}</span></div>`;
   const qa=id=>(D.qa||[]).find(x=>x.id===id), more=S.ui.dmhMore||30, all=L.length; L.splice(more);
-  return `<div class="tw dmh-tw"><table class="dmh-t noenh"><thead><tr><th scope="col">강사가 적은 질문</th><th scope="col">화면</th><th scope="col" class="num">횟수</th><th scope="col">마지막</th><th scope="col">상태</th><th scope="col"><span class="sr-only">처리</span></th></tr></thead><tbody>
+  return `<div class="tw dmh-tw"><table class="dmh-t noenh"><thead><tr><th scope="col">적은 질문</th><th scope="col">화면</th><th scope="col" class="num">횟수</th><th scope="col">마지막</th><th scope="col">상태</th><th scope="col"><span class="sr-only">처리</span></th></tr></thead><tbody>
    ${L.map(r=>{ const [sl,sc]=DMH_ST[r.st]||DMH_ST.new, k=esc(r.k), a=r.qa&&qa(r.qa), bz=dmhBizL(r.biz);
      const act=r.st==='new'?`<button type="button" class="btn sm pri" data-act="dmhadd" data-k="${k}">답 넣기</button><button type="button" class="btn sm" data-act="dmhskip" data-k="${k}">넘기기…</button>`
        :r.st==='ok'?(a?`<button type="button" class="btn sm" data-act="dmhedit" data-id="${esc(a.id)}">답 고치기</button>`:'<span class="small muted">답을 지웠습니다</span>'):`<button type="button" class="btn sm" data-act="dmhback" data-k="${k}">되돌리기…</button>`;
@@ -92,7 +92,7 @@ function dmhAct(a,el){ const U=S.ui, D=S.dmAdm;
     case 'dmhf': U.dmhF=el.dataset.v; U.dmhMore=30; return true;
     case 'dmhmore': U.dmhMore=(U.dmhMore||30)+30; return true;
     case 'dmhadd': { if(!keepOk()) return false; const r=D.rows.find(x=>x.k===el.dataset.k); if(!r) return false; const t=String(r.t||'').trim();
-      return open({from:r.k,fromT:t,q:/[?？]$/.test(t)?t:t+'?',k:t.split(/\s+/).filter(w=>w.length>=2).slice(0,3).join(', '),a:'',w:r.li?'in':'out',biz:r.biz&&r.biz!=='-'?r.biz:''}); }
+      return open({from:r.k,fromT:t,q:/[?？]$/.test(t)?t:t+'?',k:t.split(/\s+/).filter(w=>w.length>=2).slice(0,3).join(', '),a:'',w:r.adm?'adm':r.li?'in':'out',biz:r.biz&&r.biz!=='-'?r.biz:''}); }
     case 'dmhnew': if(!keepOk()) return false; return open({q:'',k:'',a:'',w:'in',biz:''});
     case 'dmhedit': { if(!keepOk()) return false; const o=(D.qa||[]).find(x=>x.id===el.dataset.id); if(!o) return false; return open({id:o.id,q:o.q,k:(o.k||[]).join(', '),a:o.a,w:o.w,biz:o.biz||''}); }
     case 'dmhcancel': if(dmhDirty()&&!confirm('쓰던 답을 닫을까요? 적은 내용은 사라집니다.')) return false; U.dmhForm=null; return true;

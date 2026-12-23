@@ -127,8 +127,8 @@ const inqTopSeg = t => `<div class="seg rq-top" role="tablist" aria-label="문�
 function viewInq(){ const t=S.ui.inqTop||'org', seg=inqTopSeg(t);
   if(t==='req') return `<div class="stack">${pageHead('','문의 · 요청',qt(['운영 관리 화면을 쓰다가 불편한 점 · 오류 · 필요한 기능을 남기는 곳','사업 · 대학 관리자 누구나 쓰고, 모든 관리자가 함께 봄','상태 · 반영한 판은 총괄 관리자가 정함','반영되면 업데이트 이력에도 표시']))}${seg}
    <p class="small muted rq-intro">운영 관리 화면을 쓰다가 불편한 점 · 오류 · 필요한 기능을 남겨 주세요. 사업마다 관리자 누구나 남길 수 있고, 반영되면 업데이트 이력에도 표시됩니다.</p>${viewReq()}</div>`;
-  if(t==='help') return `<div class="stack">${pageHead('','문의 · 요청',qt(['강사 포털 도움이가 답을 찾지 못한 질문을 모으는 곳','「답 넣기」로 답을 적으면 그때부터 도움이가 그 답을 보여 줌','총괄 관리자는 모든 사업, 사업 관리자는 내 사업과 로그인 전 질문을 봄']))}${seg}
-   <p class="small muted rq-intro">강사가 도움이에 물었지만 답을 찾지 못한 질문입니다. 답을 넣으면 그때부터 도움이가 그 답을 보여 줍니다.</p>${viewHelp()}</div>`;
+  if(t==='help') return `<div class="stack">${pageHead('','문의 · 요청',qt(['강사 포털 · 운영 관리 도움이가 답을 찾지 못한 질문을 모으는 곳','「답 넣기」로 답을 적으면 그때부터 도움이가 그 답을 보여 줌','총괄 관리자는 모든 사업, 사업 관리자는 내 사업과 로그인 전 질문을 봄']))}${seg}
+   <p class="small muted rq-intro">강사 · 관리자가 도움이에 물었지만 답을 찾지 못한 질문입니다. 답을 넣으면 그때부터 도움이가 그 답을 보여 줍니다.</p>${viewHelp()}</div>`;
   return viewInqOrg(seg); }
 function viewInqOrg(seg){ const U=S.ui, A=inqAllAdmin(), cnt={new:0,ing:0,done:0}; A.forEach(x=>{ cnt[x.q.st]=(cnt[x.q.st]||0)+1; });
   const f=U.inqF||(cnt.new?'new':'all'), L=A.filter(x=>f==='all'||x.q.st===f).sort((a,b)=>(a.q.st==='new'?0:1)-(b.q.st==='new'?0:1)||String(b.q.upd||b.q.at).localeCompare(String(a.q.upd||a.q.at)));

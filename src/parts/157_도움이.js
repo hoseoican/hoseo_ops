@@ -80,20 +80,26 @@ const DM_QA = [
 const DM_CTX = {out:['pin','deny','name','reg','iv'],thome:['ack','how','res','ct'],teacher:['how','btn','miss','part'],tmine:['ack','sched','cx','sch','ra'],tinfo:['doc','me','trx','ct'],tnotice:['man','ct','res'],tiv:['iv','name','ct'],tbp:['bp','ct']};
 const DM_SCR = {thome:'홈',teacher:'수업 신청',tmine:'내 수업',tinfo:'내 정보 · 서류',tnotice:'공지사항',tiv:'면접',tbp:'공모전'};
 /* 관리자가 넣은 답(11.529 · 서버 helpQa · 283 에서 넣음): 기본 질문과 같은 모양으로 바꿔 함께 찾음. 사업을 정한 답은 그 사업 강사에게만 */
-const dmCv = o => ({id:'c:'+o.id,w:o.w||'in',q:o.q,k:o.k||[],a:o.a,ct:1,own:1,on:()=>!o.biz||!DM_IN()||curBiz()===o.biz});
-const dmQAll = () => DM_QA.concat((S.dmQaC||[]).map(dmCv));
-const dmOk = x => (x.w==='both'||x.w===(DM_IN()?'in':'out'))&&(!x.on||x.on());
+const dmCv = o => ({id:'c:'+o.id,w:o.w||'in',q:o.q,k:o.k||[],a:o.a,ct:o.w==='adm'?0:1,own:1,on:()=>!o.biz||!(DM_IN()||dmAdm())||curBiz()===o.biz});
+/* 관리자 화면(11.530): 284 의 DM_AQA + 관리자 답(w adm). 강사 화면: DM_QA + 강사 답 */
+const dmCustom = () => typeof dmAdm==='function'&&dmAdm()?(((S.dmAdm||{}).qa)||[]).filter(o=>o.w==='adm'):(S.dmQaC||[]).filter(o=>o.w!=='adm');
+const dmQAll = () => (typeof dmAdm==='function'&&dmAdm()?DM_AQA:DM_QA).concat(dmCustom().map(dmCv));
+const dmOk = x => typeof dmAdm==='function'&&dmAdm()?x.w==='adm'&&dmARouteOk(x.r)&&(!x.on||x.on()):(x.w==='both'||x.w===(DM_IN()?'in':'out'))&&(!x.on||x.on());
 const dmQ = id => dmQAll().find(x=>x.id===id&&dmOk(x));
 /* 서버로 보냄(기다리지 않음 · 실패해도 강사 화면은 그대로): 고른 질문은 횟수만, 답을 못 찾은 질문은 문장 · 화면 */
 const dmSend = d => { try{ dmApi('helpLog',d).catch(()=>{}); }catch(e){} };
-function dmQaLoad(){ if(DM.qaAsk) return; DM.qaAsk=1; dmApi('helpQa').then(L=>{ if(Array.isArray(L)) S.dmQaC=L; }).catch(()=>{ DM.qaAsk=0; }); }
+function dmQaLoad(){ if(DM.qaAsk) return; DM.qaAsk=1; if(dmAdm()){ if(typeof dmhLoad==='function') dmhLoad().catch(()=>{}); return; } dmApi('helpQa').then(L=>{ if(Array.isArray(L)) S.dmQaC=L; }).catch(()=>{ DM.qaAsk=0; }); }
 const DM = {open:false,log:[],who:null,biz:'',qaAsk:0};
 
 /* 낱말 찾기: 띄어쓰기 · 문장부호를 빼고 낱말(k)이 들어 있으면 점수 · 질문 글자도 함께 봄 */
 const dmNorm = s => String(s||'').toLowerCase().replace(/[\s.,!?~·「」『』'"()\-]/g,'');
+/* 질문 이름의 낱말(조사 · 어미를 떼고 2글자 이상, 묻는 말 빼고)도 1점씩: 「강사 이름 잘못 들어갔어」 → 「강사 이름 · 연락처를 고치려면?」 */
+const DM_STOPW = /^(어떻게|어디서|어디|어디에|언제|뭐|무엇|있어|해요|하나|되나|하려|싶어|필요|이런|그럼)$/;
+const dmToks = q => String(q||'').replace(/[「」『』'"?？.,·()]/g,' ').split(/\s+/).map(w=>w.replace(/(하려면|으려면|려면|해요|이에요|예요|나요|어요|아요|은|는|이|가|을|를|에서|에|으로|로|의|도|요)$/,'')).filter(w=>w.length>=2&&!DM_STOPW.test(w));
 function dmFind(txt){ const t=dmNorm(txt); if(t.length<2) return [];
-  return dmQAll().filter(dmOk).map(x=>{ let sc=0; x.k.forEach(k=>{ if(t.includes(dmNorm(k))) sc+=dmNorm(k).length>2?3:2; }); if(dmNorm(x.q).includes(t)) sc+=4; return [x,sc]; })
-    .filter(([,sc])=>sc>0).sort((a,b)=>b[1]-a[1]).map(([x])=>x); }
+  return dmQAll().filter(dmOk).map(x=>{ let sc=0; x.k.forEach(k=>{ if(t.includes(dmNorm(k))) sc+=dmNorm(k).length>2?3:2; }); if(dmNorm(x.q).includes(t)) sc+=4;
+      dmToks(x.q).forEach(w=>{ if(t.includes(dmNorm(w))) sc+=1; }); return [x,sc]; })
+    .filter(([,sc])=>sc>=2).sort((a,b)=>b[1]-a[1]).map(([x])=>x); }
 
 /* 문의처: 로그인 뒤는 지금 사업 · 로그인 전은 사업을 고르게 함(사업이 하나면 바로) */
 function dmCtHtml(){ bizInfoAsk(); const L=(S.bizInfo||[]).length?S.bizInfo:[{k:curBiz(),name:bizOf(curBiz()).name||'앵커늘봄',ops:S.ops}];
@@ -106,16 +112,21 @@ function dmCtHtml(){ bizInfoAsk(); const L=(S.bizInfo||[]).length?S.bizInfo:[{k:
 /* 답 말풍선 */
 function dmAns(x){ const v=f=>typeof f==='function'?f():f, a=v(x.a), go=v(x.go);
   let h='';
+  const P=x.r?dmAPath(x):[]; if(P.length) h+=`<p class="dm-path" aria-label="메뉴 위치">${P.map((s,i)=>`<span>${esc(s)}</span>`).join('<i aria-hidden="true">›</i>')}</p>`;
   if(x.x) h+=`<p class="dm-w">${esc(x.x)}</p>`;
   if(Array.isArray(a)) h+=`<ol class="dm-ol">${a.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`; else if(a) h+=String(a).split(/\n+/).filter(s=>s.trim()).map(s=>`<p>${esc(s)}</p>`).join('');
   if(x.n) h+=`<p class="dm-sm">${esc(x.n)}</p>`;
   if(x.ct===2) h=dmCtHtml();
   if(go) h+=`<button type="button" class="dm-go" data-act="${go[1]}"${go[2]?` data-v="${go[2]}"`:''}>${esc(go[0])}</button>`;
+  else if(x.r) h+=`<button type="button" class="dm-go dm-ago" data-r="${x.r}" data-s="${esc(x.go||'')}">${esc([rqRouteL(x.r)].concat((x.p||[]).slice(-1)).join(' › '))} 열기</button>`;
   return h; }
 const dmChips = (ids,lab) => { const L=ids.map(i=>typeof i==='string'?dmQ(i):i).filter(Boolean); if(!L.length) return '';
   return `<div class="dm-chips"${lab?` role="group" aria-label="${esc(lab)}"`:''}>${L.map(x=>`<button type="button" class="dm-chip" data-dm="q" data-v="${x.id}">${esc(x.q)}</button>`).join('')}</div>`; };
-const dmCtxKey = () => DM_IN()?(DM_CTX[route()]?route():'thome'):'out';
-function dmHello(){ const k=dmCtxKey(), scr=route()==='teacher'&&tRoleA()?'보조강사 모집':DM_SCR[route()];
+const dmCtxKey = () => dmAdm()?(DM_ACTX[route()]?route():'board'):DM_IN()?(DM_CTX[route()]?route():'thome'):'out';
+const dmCtxL = () => (dmAdm()?DM_ACTX:DM_CTX)[dmCtxKey()]||[];
+function dmHello(){ if(dmAdm()){ const nm=rqRouteL(route()), L=DM_ACTX[route()];
+    DM.log=[{b:1,h:`<p>안녕하세요, ${DM_NAME}입니다. 운영 관리 화면에서 어디서 무엇을 하는지 알려 드려요. 하려는 일을 적거나 아래에서 골라 주세요.</p>`},{b:1,h:`${L?`<p>지금 <b>${esc(nm)}</b> 화면이에요. 여기서 많이 하는 일이에요.</p>`:'<p>많이 묻는 일이에요.</p>'}${dmChips(dmCtxL())}<button type="button" class="dm-more" data-dm="all">다른 질문 보기</button>`}]; return; }
+  const k=dmCtxKey(), scr=route()==='teacher'&&tRoleA()?'보조강사 모집':DM_SCR[route()];
   DM.log=[{b:1,h:`<p>안녕하세요, ${DM_NAME}입니다. ${DM_IN()?'강사 포털 쓰는 법을 알려 드려요.':'로그인 전에 많이 묻는 것을 모았어요.'} 궁금한 것을 적거나 아래에서 골라 주세요.</p>`},
     {b:1,h:`${DM_IN()&&scr?`<p>지금 <b>${esc(scr)}</b> 화면이네요. 이런 걸 많이 물어보세요.</p>`:''}${dmChips(DM_CTX[k])}<button type="button" class="dm-more" data-dm="all">다른 질문 보기</button>`}]; }
 
@@ -140,15 +151,16 @@ const dmBusy = () => dmDlg()||(typeof SB_OPEN!=='undefined'&&SB_OPEN);
 const dmNarrow = () => matchMedia('(max-width:760px)').matches;
 
 /* render 뒤(070 enhanceTables)에서 부름: 보일지 · 위치 · 로그인 바뀜 */
-function dmPaint(){ const on=!!(S&&S.ui&&S.ui.role==='teacher'); document.body.classList.toggle('dm-on',!!on);
+function dmPaint(){ const on=!!(S&&S.ui&&(S.ui.role==='teacher'||S.ui.role==='admin')); document.body.classList.toggle('dm-on',!!on);
   const f=document.getElementById('dmFab'); if(!on){ if(f){ dmOpen(false,1); f.hidden=true; } return; }
-  const E=dmEls(), who=(S.ui.tAuth||'')+'|'+tRoleA();
+  const E=dmEls(), who=S.ui.role+'|'+(S.ui.tAuth||'')+'|'+tRoleA()+'|'+(S.ui.role==='admin'?curBiz():'');
+  { const A=dmAdm(), sm=E.p.querySelector('.dm-ht small'), q=document.getElementById('dmQ'), ph=`${DM_NAME}에게 ${A?'하려는 일 적기':'물어보기'}…`; if(sm) sm.textContent=A?'운영 관리 도움말':'강사 포털 도움말'; if(q&&q.placeholder!==ph) q.placeholder=ph; E.f.setAttribute('aria-label',`${DM_NAME} 열기, ${A?'운영 관리':'강사 포털'} 도움말`); }
   if(DM.who!==who){ DM.who=who; DM.biz=''; dmHello(); if(DM.open) dmLogPaint(); }
   const bar=document.querySelector('.bf-bar'); E.f.style.setProperty('--dm-lift',bar&&bar.offsetParent?bar.offsetHeight+'px':'0px');
   const busy=dmBusy(); E.f.hidden=busy||DM.open&&dmNarrow(); if(busy&&DM.open) dmOpen(false,1);
   if(E.tip.textContent!==dmTipTxt()) E.tip.textContent=dmTipTxt(); }
 /* 말풍선: 저절로 뜨지 않고 PC에서 단추에 마우스를 올리거나 키보드로 고를 때만 (11.528 · CSS .dm-fab:hover + .dm-tip) */
-const dmTipTxt = () => DM_IN()?'궁금한 게 있으면 저를 눌러 주세요':'로그인이 어려우세요? 저를 눌러 주세요';
+const dmTipTxt = () => dmAdm()?'어디서 하는지 모르겠으면 저를 눌러 주세요':DM_IN()?'궁금한 게 있으면 저를 눌러 주세요':'로그인이 어려우세요? 저를 눌러 주세요';
 function dmOpen(on,quiet){ const E=dmEls(); if(on===DM.open) return; DM.open=on;
   E.f.setAttribute('aria-expanded',String(on));
   if(on){ dmQaLoad(); if(!DM.log.some(m=>m.me)) dmHello(); dmLogPaint();   /* 아직 묻지 않았으면 지금 화면에 맞춰 인사 */ E.p.hidden=false; E.d.hidden=!dmNarrow(); E.f.hidden=dmNarrow(); document.body.classList.toggle('dm-lock',dmNarrow());
@@ -159,17 +171,21 @@ function dmOpen(on,quiet){ const E=dmEls(); if(on===DM.open) return; DM.open=on;
     if(!quiet&&!E.f.hidden) E.f.focus({preventScroll:true}); } }
 /* 묻고 답하기: 입력 중 표시를 잠깐 보인 뒤 답 */
 function dmAsk(txt,x){ const L=x?[x]:dmFind(txt), top=L[0];
-  dmSend(top?{pick:top.id}:{t:txt,scr:DM_IN()?route():'login',li:DM_IN()?1:0,biz:DM_IN()?curBiz():''});
+  dmSend(top?{pick:top.id}:dmAdm()?{t:txt,scr:route(),li:1,adm:1,biz:curBiz()}:{t:txt,scr:DM_IN()?route():'login',li:DM_IN()?1:0,biz:DM_IN()?curBiz():''});
   DM.log.push({me:1,t:x?x.q:txt},{dots:1}); dmLogPaint(2); const n0=DM.log.length-1;
   const wait=matchMedia('(prefers-reduced-motion:reduce)').matches?150:520;
   setTimeout(()=>{ DM.log=DM.log.filter(m=>!m.dots); const E=dmEls(); const d=E.log.querySelector('.dm-dots'); if(d) d.closest('.dm-r').remove();
-    if(top){ const near=(x?DM_CTX[dmCtxKey()].map(dmQ):L.slice(1)).filter(y=>y&&y!==top&&y.id!=='ct').slice(0,2);   /* 비슷한 질문: 고른 질문이면 이 화면 질문, 적은 질문이면 다음으로 맞은 것 */
+    if(top){ const near=(x?dmCtxL().map(dmQ):L.slice(1)).filter(y=>y&&y!==top&&y.id!=='ct').slice(0,2);   /* 비슷한 질문: 고른 질문이면 이 화면 질문, 적은 질문이면 다음으로 맞은 것 */
       if(top.ct===1) near.push(dmQ('ct'));
       DM.log.push({b:1,h:dmAns(top)},{b:1,h:`<p>더 궁금한 게 있으세요?</p>${dmChips(near)}<button type="button" class="dm-more" data-dm="all">다른 질문 보기</button>`}); }
+    else if(dmAdm()) DM.log.push({b:1,h:`<p>찾는 답을 아직 몰라요. 다른 말로 다시 적어 주세요. 이 질문은 관리자 「도움이 질문」에 남아 답을 넣을 수 있어요. 기능이 없거나 불편하면 시스템 개선 요청에 남겨 주세요.</p><button type="button" class="dm-go dm-ago" data-r="inq" data-s="inqTop=req">시스템 개선 요청 열기</button>`},{b:1,h:`<p>이런 질문은 바로 답할 수 있어요.</p>${dmChips(dmCtxL())}`});
     else DM.log.push({b:1,h:`<p>찾는 답을 아직 몰라요. 다른 말로 다시 적거나, 아래 담당자에게 문의해 주세요.</p>`},{b:1,h:dmCtHtml()},{b:1,h:`<p>이런 질문은 바로 답할 수 있어요.</p>${dmChips(DM_CTX[dmCtxKey()])}`});
     dmLogPaint(DM.log.length-n0); },wait); }
 /* 모든 질문(주제별) */
-function dmAll(){ const G=DM_IN()?[['수업 신청',['how','btn','miss','part','fld','res']],['내 수업',['ack','sched','cx','sch','off']],['제출 · 기록',['ra','rano','bp','doc','trx']],['계정 · 기타',['me','name','iv','man','odd','out','ct']]]
+function dmAll(){ if(dmAdm()){ const own=dmCustom().map(dmCv).filter(dmOk), G=NAV_GROUPS.map(([g,ks])=>[g,DM_AQA.filter(x=>ks.includes(x.r)&&!/^a-(slow|req)$/.test(x.id)&&dmOk(x))]).filter(x=>x[1].length);
+    G.unshift(['처음 · 공통',DM_AQA.filter(x=>!x.r||x.r==='inq'&&/^a-(slow|req)$/.test(x.id)).filter(dmOk)]); if(own.length) G.push(['더 알아 두기',own]);
+    DM.log.push({b:1,h:`<p>메뉴 묶음별로 모았어요.</p>${G.map(([g,ids])=>{ const c=dmChips(ids,g); return c?`<p class="dm-g">${esc(g)}</p>${c}`:''; }).join('')}`}); dmLogPaint(1); return; }
+  const G=DM_IN()?[['수업 신청',['how','btn','miss','part','fld','res']],['내 수업',['ack','sched','cx','sch','off']],['제출 · 기록',['ra','rano','bp','doc','trx']],['계정 · 기타',['me','name','iv','man','odd','out','ct']]]
     :[['로그인',['pin','first','deny','name']],['등록 · 면접',['reg','asu','iv','oth']],['기타',['man','odd','ct']]];
   const own=(S.dmQaC||[]).map(dmCv).filter(dmOk); if(own.length) G.push(['더 알아 두기',own]);
   DM.log.push({b:1,h:`<p>주제별로 모았어요.</p>${G.map(([g,ids])=>{ const c=dmChips(ids,g); return c?`<p class="dm-g">${esc(g)}</p>${c}`:''; }).join('')}`}); dmLogPaint(1); }
@@ -177,6 +193,7 @@ function dmAll(){ const G=DM_IN()?[['수업 신청',['how','btn','miss','part','
 function dmWire(){ const f=document.getElementById('dmFab'), p=document.getElementById('dmPanel'), d=document.getElementById('dmDim'), form=document.getElementById('dmForm');
   f.addEventListener('click',()=>dmOpen(!DM.open)); d.addEventListener('click',()=>dmOpen(false));
   p.addEventListener('click',e=>{ const b=e.target.closest('[data-dm],.dm-go'); if(!b) return;
+    if(b.classList.contains('dm-ago')){ dmOpen(false,1); dmAGo(b.dataset.r,b.dataset.s); return; }   /* 관리자 바로 가기: 메뉴 안 칸 · 단계까지 */
     if(b.classList.contains('dm-go')){ dmOpen(false,1); return; }   /* 「… 열기」 단추: 창을 닫고 원래 동작(data-act)은 450 이 처리 */
     const k=b.dataset.dm; if(k==='x') dmOpen(false); else if(k==='q'){ const x=dmQ(b.dataset.v); if(x) dmAsk('',x); } else if(k==='all') dmAll();
     else if(k==='biz'){ DM.biz=b.dataset.v; DM.log.push({me:1,t:bzShort(((S.bizInfo||[]).find(x=>x.k===DM.biz)||{}).name||'')},{b:1,h:dmCtHtml()}); dmLogPaint(2); } });
