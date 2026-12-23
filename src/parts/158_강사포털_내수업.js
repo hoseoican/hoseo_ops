@@ -19,12 +19,12 @@ function tmAgenda(M,sel,showP){ const ev=sel?M.ev.filter(e=>e.r.id===sel.id):M.e
     return `${mh}<li class="tma-d${d<M.today?' past':''}"><span class="tma-dt"><b>${+d.slice(8,10)}</b><small>${DOWS[dowOf(d)]}</small><span class="sr-only">${md(d)}</span></span><ul class="tma-l">${by[d].map(e=>e.off?`<li class="tma-e off"><span class="tma-t">휴강</span><span class="tma-w"><b>${sel?'':M.nm(e.r)+' '}수업 없음</b><span class="small">${esc(e.off.why||'학교 사정')}</span></span></li>`
       :`<li class="tma-e"><span class="tma-t">${hm(e.r.ts)}~${hm(e.r.te)}</span><span class="tma-w"><b>${sel?esc(prog(e.r.prog).name):M.nm(e.r)}</b><span class="small muted">${tBizChip(e.r)}${sel?'':esc(prog(e.r.prog).name)+' · '}${e.n}/${e.N}회차</span></span></li>`).join('')}</ul></li>`; }).join(''); }
 
-function viewTMine(){ const g=tGuard(); if(g) return g; const t=tMe(), A=tRoleA(), U=S.ui, M=tMineData(t), mine=M.mine;
+function viewTMine(){ const g=tGuard(); if(g) return g; if(S.ui.ra) return viewRa(); const t=tMe(), A=tRoleA(), U=S.ui, M=tMineData(t), mine=M.mine;
   const todo=tmTodoRows(t,M), TM=5, todoV=U.tmTodoAll?todo:todo.slice(0,TM);
   const todoMore=todo.length>TM?`<button type="button" class="btn sm th-more" data-act="tmtodoall" aria-expanded="${!!U.tmTodoAll}">${U.tmTodoAll?'접기':`${todo.length-TM}건 더 보기`}</button>`:'';
   if(U.tmCls&&!mine.some(r=>r.id===U.tmCls)) U.tmCls='';
   const sel=U.tmCls?mine.find(r=>r.id===U.tmCls):(mine.length===1?mine[0]:null);
-  const info=sel?`<div class="tmi"><div class="tmi-m"><b>${tBizDot(sel)}${M.nm(sel)}</b><span class="small muted">${esc(prog(sel.prog).name)} · ${daysTxt(sel.days)} ${hm(sel.ts)}~${hm(sel.te)} · ${md(sel.start)}~${md(sel.end)} · ${M.myD(sel).length}회${fi(sel)===t.id?'':' · 보조강사'}</span></div><button type="button" class="btn sm" data-act="tdetail" data-id="${sel.id}">수업 정보 · 학교 연락</button></div>`:'';
+  const info=sel?`<div class="tmi"><div class="tmi-m"><b>${tBizDot(sel)}${M.nm(sel)}</b><span class="small muted">${esc(prog(sel.prog).name)} · ${daysTxt(sel.days)} ${hm(sel.ts)}~${hm(sel.te)} · ${md(sel.start)}~${md(sel.end)} · ${M.myD(sel).length}회${fi(sel)===t.id?'':' · 보조강사'}</span></div><button type="button" class="btn sm" data-act="tdetail" data-id="${sel.id}">수업 정보 · 학교 연락</button></div>${raEntry(sel)}`:'';
   const pastN=(sel?M.ev.filter(e=>e.r.id===sel.id):M.ev).filter(e=>e.d<M.today).length, showP=!!U.tmPast, agenda=tmAgenda(M,sel,showP);
   const ask=[...new Set(mine.map(orgOfRow))].map(o=>`<span>문의. <b>${esc(orgShort(o))} 운영 담당자</b> ${orgContactHtml(o)}</span>`).join('');
   const applied=A?tLive().filter(r=>(r.aApps||[]).some(a=>a.tid===t.id)&&fa(r)!==t.id):tLive().filter(r=>r.apps.some(a=>a.tid===t.id)&&fi(r)!==t.id);

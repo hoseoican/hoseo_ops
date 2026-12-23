@@ -113,9 +113,9 @@ function instSecHtml(){ const T=S.instructors, u=S.ui, P=u.idbPending, n=T.lengt
    </div></details>`; }
 function setupLinksPanel(){ return ''; }
 /* 기준정보 가로 메뉴: 칸이 많아 한 번에 한 칸씩 (「전체 보기」로 예전처럼) */
-const SET_TABS=[['cycle','차수 · 카톡방'],['univ','대학별 관리'],['prog','프로그램 · 운영 조건'],['plan','프로그램 계획안'],['hol','공휴일 · 미운영일'],['inst','인력 명단'],['eval','강사 평가 · 연수'],['ops','운영 담당자'],['form','학교·기관 입력 항목'],['acc','관리자 계정'],['ext','타대학 공동 운영 수업'],['links','웹앱 주소 · 링크'],['all','전체 보기']];
+const SET_TABS=[['cycle','차수 · 카톡방'],['univ','대학별 관리'],['prog','프로그램 · 운영 조건'],['plan','프로그램 계획안'],['hol','공휴일 · 미운영일'],['rule','사업별 운영 규칙'],['inst','인력 명단'],['eval','강사 평가 · 연수'],['ops','운영 담당자'],['form','학교·기관 입력 항목'],['acc','관리자 계정'],['ext','타대학 공동 운영 수업'],['links','웹앱 주소 · 링크'],['all','전체 보기']];
 /* 묶음 순서(11.397, 사용자 지정): 강사 → 프로그램 → 담당자 · 계정 → 참여 대학 → 운영 설정. 처음 여는 탭 = 맨 앞 묶음의 첫 칸 */
-const SET_GROUPS=[['강사',['inst','eval']],['프로그램',['prog','plan']],['담당자 · 계정',['ops','form','acc','links']],['참여 대학',['univ','ext']],['운영 설정',['cycle','hol']]];
+const SET_GROUPS=[['강사',['inst','eval']],['프로그램',['prog','plan']],['담당자 · 계정',['ops','form','acc','links']],['참여 대학',['univ','ext']],['운영 설정',['cycle','hol','rule']]];
 /* 대학별 접속 링크(운영자 링크 + &uj=토큰): 담당자가 처음 한 번 직접 등록 → 이후 로그인. 서버 adminUnivJoin */
 let univJoinCall = (org,regen) => { const m=S.univJoin=S.univJoin||{}; if(org&&(regen||!m[org])) m[org]=Math.random().toString(36).slice(2,12); return Promise.resolve(m); };
 const univJoinUrl = o => { const t=(S.univJoin||{})[o]; return t&&S.adminLinkUrl?`${S.adminLinkUrl}&uj=${t}`:''; };
@@ -309,6 +309,8 @@ function viewSetupAll(only){
     <input type="date" id="newhol" aria-label="추가할 날짜"><button class="btn sm" data-act="addhol">추가</button></div></div>
   <!--§inst-->${want('inst')?instSecHtml():SET_LATER}<!--§eval-->
   ${tsPanel()}
+  <!--§rule-->
+  ${raModePanel()}
   <!--§form-->
   ${formCfgPanel()}
   <!--§ops-->
