@@ -3754,6 +3754,13 @@ body.bjmode main#app{max-width:none;padding:0}
 .ctdl-track{height:8px;border-radius:99px;background:#efe9e8;overflow:hidden}.ctdl-track i{display:block;height:100%;width:100%;background:#8c1d22;transform-origin:left center;transform:scaleX(0);transition:transform .3s cubic-bezier(.23,1,.32,1)}
 .ctdl-ft{justify-content:flex-end;gap:8px}.bp-bigb.ctdl .btn.pri{background:#8c1d22;color:#fff;border-color:#8c1d22}
 @media (prefers-reduced-motion:reduce){.ctdl-track i{transition:none}}
+
+/* 11.519 공모 위치 줄 */
+.ct-crumb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mu);margin-bottom:-4px}.ct-crumb .cur{color:#2a2323;font-weight:600;overflow-wrap:anywhere}
+.ct-back{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 10px 0 6px;border-radius:8px;color:#8c1d22;font-weight:700;transition:background-color .15s ease,transform .12s cubic-bezier(.23,1,.32,1)}
+.ct-back span{font-size:18px;line-height:1}.ct-back.ct-mid{color:#2a2323;font-weight:600;padding:0 6px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#d9c3c1}.ct-back:focus-visible{outline:2px solid var(--m);outline-offset:2px}.ct-back:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.ct-back:hover{background:#f6eded}}
+@media (prefers-reduced-motion:reduce){.ct-back{transition:none}.ct-back:active{transform:none}}
 </style>
 
 <style>
@@ -8696,8 +8703,8 @@ function viewBp(){ const U=S.ui;
      <td><span class="ba-st ${o.st==='draft'?'drf':o.st}">${BP_ST[o.st]?BP_ST[o.st][0]:esc(o.st)}</span></td><td class="no">${o.st==='draft'?'<span class="muted">임시 저장</span>':bpAt(o.subAt)}</td></tr>`; }).join('');
   const big=U.bpBig?L.find(o=>o.id===U.bpBig):null, bigIm=big?BP_IMG.get(big.id)||{}:null;
   return `<div class="stack ba">
-  <div class="ba-top"><div><h1>공모전 관리</h1><p><b class="bp-cur">${esc(c.name)}</b> · <b>${winT}</b>${c.open?` · 접수 ${bpDt(c.open)}${bpYoil(c.open)} ~ ${bpDue(c)}`:''}${c.jFrom?` · 서면 심사 ${bpDt(c.jFrom)} ~ ${bpDt(c.jTo)}`:''}${c.notice?` · 결과 안내 ${bpDt(c.notice)}${bpYoil(c.notice)}`:''}</p></div>
-   <div class="bf-row"><button type="button" class="btn" data-act="ctaback">공모 목록</button><button type="button" class="btn" data-act="bpntc" aria-expanded="${!!U.bpNtc}">공지 문구</button><button type="button" class="btn" data-act="ctset">설정</button><button type="button" class="btn" data-act="bpareload" ${U.bpALoading?'disabled':''}>${U.bpALoading?'<span class="spin" aria-hidden="true"></span> 불러오는 중…':'새로 고침'}</button></div></div>
+  <nav class="ct-crumb" aria-label="위치"><button type="button" class="ct-back" data-act="ctaback"><span aria-hidden="true">‹</span> 전체 공모 목록</button><span aria-hidden="true">/</span><span class="cur">${esc(BP_A.c.name)}</span></nav><div class="ba-top"><div><h1>${esc(c.name)}</h1><p><b><b>${winT}</b>${c.open?` · 접수 ${bpDt(c.open)}${bpYoil(c.open)} ~ ${bpDue(c)}`:''}${c.jFrom?` · 서면 심사 ${bpDt(c.jFrom)} ~ ${bpDt(c.jTo)}`:''}${c.notice?` · 결과 안내 ${bpDt(c.notice)}${bpYoil(c.notice)}`:''}</p></div>
+   <div class="bf-row"><button type="button" class="btn" data-act="bpntc" aria-expanded="${!!U.bpNtc}">공지 문구</button><button type="button" class="btn" data-act="ctset">설정</button><button type="button" class="btn" data-act="bpareload" ${U.bpALoading?'disabled':''}>${U.bpALoading?'<span class="spin" aria-hidden="true"></span> 불러오는 중…':'새로 고침'}</button></div></div>
   ${bpNoticeBox()}
   <ol class="ba-stg" aria-label="진행 단계">${stg.map(([i,t,nn,ss,k])=>{ const in_=`<span class="t"><i>${i}</i>${t}</span><span class="n">${nn}</span><span class="s">${ss}</span>`; return k?`<li class="${k===tab?'on':''}"><button type="button" class="bp-stgb" data-act="bpstg" data-v="${k}"${k===tab?' aria-current="step"':''}>${in_}</button></li>`:`<li class="off">${in_}</li>`; }).join('')}</ol>
   ${tab==='jd'?bpJudgePanel():tab==='sel'?bpSelPanel():tab==='nt'?bpNoticePanel():`<div class="ba-g${sel?' sel':''}"><section class="ba-card" aria-labelledby="bp-lh"><div class="ba-hd"><div><h2 id="bp-lh">접수 · 요건 확인</h2><p>제출 요건(필수 항목)은 자동으로 점검합니다. 내용을 보고 「요건 확인」 또는 「보완 요청」을 눌러 주시기 바랍니다.</p></div>${LR.some(o=>o.st!=='draft')?`<div class="bf-row ctdl-bt"><button type="button" class="btn sm" data-act="ctlistxl" ${U.ctXl?'disabled':''}>${U.ctXl?'<span class="spin" aria-hidden="true"></span> 엑셀 만드는 중…':'목록 엑셀'}</button>${c.out!=='none'?`<button type="button" class="btn sm pri" data-act="ctdl">${c.out==='poster'?'포스터':'요약표'} 한꺼번에 받기</button>`:''}</div>`:''}</div>
@@ -8929,8 +8936,8 @@ function ctFormPv(E){ if(!S.ui.ctFpv) return ''; const c={...BP_A.c,form:E.form}
 function ctSetView(){ const U=S.ui, E=ctSetE(), tab=CT_TABS.some(t=>t[0]===U.ctTab)?U.ctTab:'base', dirty=ctSetDirty(), busy=U.ctSBusy==='save';
   const body={base:ctTabBase,who:ctTabWho,form:ctTabForm,out:ctTabOut,judge:ctTabJudge,sel:ctTabSel,tx:ctTabTx,test:ctTabTest}[tab](E);
   return `<div class="stack ba ct-set">
-  <div class="ba-top"><div><h1>공모 설정</h1><p><b class="bp-cur">${esc(BP_A.c.name)}</b>${ctUsed()?` · 제출 ${(BP_A.list||[]).filter(o=>!o.test&&o.st!=='draft').length}건`:''}</p></div>
-   <div class="bf-row"><button type="button" class="btn" data-act="ctaback">공모 목록</button><button type="button" class="btn" data-act="ctsetx">접수 · 심사 화면</button></div></div>
+  <nav class="ct-crumb" aria-label="위치"><button type="button" class="ct-back" data-act="ctaback"><span aria-hidden="true">‹</span> 전체 공모 목록</button><span aria-hidden="true">/</span><button type="button" class="ct-back ct-mid" data-act="ctsetx">${esc(BP_A.c.name)}</button><span aria-hidden="true">/</span><span class="cur">설정</span></nav><div class="ba-top"><div><h1>공모 설정</h1><p><b class="bp-cur">${esc(BP_A.c.name)}</b>${ctUsed()?` · 제출 ${(BP_A.list||[]).filter(o=>!o.test&&o.st!=='draft').length}건`:''}</p></div>
+   <div class="bf-row"><button type="button" class="btn" data-act="ctsetx">접수 · 심사 화면</button></div></div>
   <div class="ct-tabs" role="tablist" aria-label="설정">${CT_TABS.map(([k,l])=>`<button type="button" role="tab" id="cst-${k}" aria-selected="${k===tab}" aria-controls="csp" tabindex="${k===tab?0:-1}" data-act="ctstab" data-v="${k}">${l}${k==='form'?` <span class="n">${(E.form||[]).length}</span>`:k==='judge'?` <span class="n">${((E.judge||{}).items||[]).length}</span>`:''}</button>`).join('')}</div>
   <section class="ba-card ct-pn" id="csp" role="tabpanel" aria-labelledby="cst-${tab}">${body}</section>
   <div class="bf-bar"><span class="small ${dirty?'':'muted'}" aria-live="polite">${dirty?'저장하지 않은 설정이 있습니다':'저장한 설정입니다'}</span><div class="bf-row">${dirty?`<button type="button" class="btn ghost" data-act="ctsreset" ${busy?'disabled':''}>고친 것 되돌리기…</button>`:''}<button type="button" class="btn pri" data-act="ctssave" ${busy||!dirty?'disabled':''}>${busy?'<span class="spin" aria-hidden="true"></span> 저장 중…':'저장'}</button></div></div>
