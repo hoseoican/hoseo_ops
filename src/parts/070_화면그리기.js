@@ -53,6 +53,9 @@ function render(){ RENDER_EPOCH++; if(S&&S.ui&&S.ui.role==='admin'&&typeof mwLoa
   if(S.ui.role==='school'&&typeof schNavPaint==='function') schNavPaint();
   enhanceTables(cur); scrollBack(document.getElementById('app'),scSnap); renderLayer(); save();
 }
+/* 표(.tw · container-type) 안에서 그린 상세 창은 표 영역에 갇혀 표 머리와 겹침 → body 아래로 옮겨 화면 전체를 덮게 함 (11.521) */
+function modalLift(){ let m=document.getElementById('mlift'); if(m) m.textContent=''; const L=[...document.querySelectorAll('#app .tw .cs-modal')]; if(!L.length) return;
+  if(!m){ m=document.createElement('div'); m.id='mlift'; document.body.appendChild(m); } L.forEach(x=>m.appendChild(x)); }
 /* 다시 그릴 때 목록 · 표 안쪽 스크롤 위치를 지킴 (자동 새로고침 · 저장 후에도 풀리지 않게)
    열쇠 = 가장 가까운 id + 거기서 내려오는 태그 · 클래스 경로(같은 모양 형제 중 몇 번째) */
 function scrollKey(el,root){ const P=[]; let x=el;
@@ -65,6 +68,7 @@ function scrollBack(root,snap){ if(!root||!snap||!snap.length) return; try{ cons
 /* 운영 화면 표: 정렬(머리글 클릭) · 검색 · 4개 이상이면 접기/펼치기. 자체 정렬·필터가 있는 주 목록(학급 목록·매칭표·후보표)과 통계는 제외 */
 const TBL_ST = {};
 function enhanceTables(cur,root){
+  if(!root) modalLift();
   if(S.ui.role!=='admin'||cur==='stats') return;
   const app=root||document.getElementById('app'); if(!app) return; const inL=!!root;
   [...app.querySelectorAll('table')].forEach((tb,i)=>{
@@ -127,7 +131,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.520';
+const LIB_VER = '11.521';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
