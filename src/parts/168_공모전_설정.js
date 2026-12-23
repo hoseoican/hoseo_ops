@@ -58,7 +58,8 @@ function ctTabForm(E){ const U=S.ui, F=E.form||[], n=F.length, sel=Math.min(U.ct
   return `${used?'<div class="notice">제출이 있어 이미 있던 항목은 빼거나 종류를 바꿀 수 없습니다. 이름 · 안내 글 · 순서는 고칠 수 있습니다.</div>':''}
    <div class="ct-fb"><div class="ct-fll"><ol class="ct-fis" aria-label="제출 항목 ${n}개">${F.map((f,i)=>{ const h=f.sec&&(!i||F[i-1].sec!==f.sec)?`<li class="ct-fsec" aria-hidden="true">${esc(f.sec)}</li>`:''; return h+ctFRow(f,i,n,sel,used); }).join('')||'<li class="bp-empty">항목이 없습니다.</li>'}</ol>
      <div class="ct-add" role="group" aria-label="항목 넣기"><span class="small">항목 넣기</span>${CT_ADD.map(t=>`<button type="button" class="btn sm" data-act="ctfadd" data-v="${t}" ${(t==='cls'&&F.some(f=>f.type==='cls'))||(t==='field'&&F.some(f=>f.type==='field'))?'disabled':''}>${CT_TY[t]}</button>`).join('')}</div>
-     <div class="ct-add"><button type="button" class="btn sm ghost" data-act="ctfpv">강사 화면으로 미리 보기</button></div></div>
+     <div class="ct-add"><button type="button" class="btn sm" data-act="ctimp">양식 파일로 만들기</button><button type="button" class="btn sm ghost" data-act="ctfpv">강사 화면으로 미리 보기</button></div>
+     ${BP_A.c.formFile?`<div class="ct-ff"><span class="small">양식 원본 <b>${esc(BP_A.c.formFile.name)}</b></span><button type="button" class="btn sm ghost" data-act="ctffdl">받기<span class="sr-only"> ${esc(BP_A.c.formFile.name)}</span></button><button type="button" class="btn sm ghost dz" data-act="ctffdel" ${S.ui.ctSBusy?'disabled':''}>${S.ui.ctSBusy==='ff'?'<span class="spin" aria-hidden="true"></span> 지우는 중…':'지우기…'}</button></div>`:''}</div>
     <div class="ct-fr">${ctFEdit(F[sel],sel)}</div></div>`; }
 function ctTabOut(E){ const hasT=(E.form||[]).some(f=>f.id==='title');
   return `<div class="ct-sp"><h2>결과물</h2><div class="ct-rad" role="radiogroup" aria-label="결과물">${[['sheet','요약표','항목 이름과 내용을 표로 정리한 A4 PDF'],['poster','우수사례 포스터','2026 우수사례 양식과 같은 항목으로 만든 A4 포스터'],['none','결과물 없음','제출 내용만 받습니다']].map(([v,l,h])=>`<label class="ct-o"><input type="radio" name="cs-out" data-csr="out" value="${v}"${E.out===v?' checked':''}><span><b>${l}</b><small class="muted"> · ${h}</small></span></label>`).join('')}</div>
@@ -99,7 +100,7 @@ function ctSetView(){ const U=S.ui, E=ctSetE(), tab=CT_TABS.some(t=>t[0]===U.ctT
   <div class="ct-tabs" role="tablist" aria-label="설정">${CT_TABS.map(([k,l])=>`<button type="button" role="tab" id="cst-${k}" aria-selected="${k===tab}" aria-controls="csp" tabindex="${k===tab?0:-1}" data-act="ctstab" data-v="${k}">${l}${k==='form'?` <span class="n">${(E.form||[]).length}</span>`:k==='judge'?` <span class="n">${((E.judge||{}).items||[]).length}</span>`:''}</button>`).join('')}</div>
   <section class="ba-card ct-pn" id="csp" role="tabpanel" aria-labelledby="cst-${tab}">${body}</section>
   <div class="bf-bar"><span class="small ${dirty?'':'muted'}" aria-live="polite">${dirty?'저장하지 않은 설정이 있습니다':'저장한 설정입니다'}</span><div class="bf-row">${dirty?`<button type="button" class="btn ghost" data-act="ctsreset" ${busy?'disabled':''}>고친 것 되돌리기…</button>`:''}<button type="button" class="btn pri" data-act="ctssave" ${busy||!dirty?'disabled':''}>${busy?'<span class="spin" aria-hidden="true"></span> 저장 중…':'저장'}</button></div></div>
-  ${tab==='form'?ctFormPv(E):''}</div>`; }
+  ${tab==='form'?ctFormPv(E)+ctImpView():''}</div>`; }
 
 /* ── 사본에 쓰기 ── */
 function ctPath(E,p,v){ const k=p.split('.'); let o=E; for(let i=0;i<k.length-1;i++){ const x=/^\d+$/.test(k[i])?+k[i]:k[i]; if(o[x]==null) o[x]=/^\d+$/.test(k[i+1])?[]:{}; o=o[x]; } const l=k[k.length-1]; o[/^\d+$/.test(l)?+l:l]=v; }
@@ -125,7 +126,7 @@ function ctNewItem(t){ const b={id:ctNid(),type:t,label:CT_TY[t],hint:'',req:t!=
   if(t==='choice'||t==='multi') b.opts=['보기 1','보기 2']; if(t==='photo') Object.assign(b,{min:1,max:3,cap:20}); if(t==='file') Object.assign(b,{min:1,max:1});
   if(t==='cls') Object.assign(b,{label:'운영한 학급',req:true}); if(t==='field') Object.assign(b,{label:'분야',req:true}); if(t==='agree') b.label='위 내용이 사실이며, 제출 자료를 센터가 성과 자료로 쓰는 데 동의합니다.'; if(t==='info') b.label='안내';
   return b; }
-function ctSetAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:''; if(!/^cts|^ctf|^ctj|^bpts|^ctsetx$/.test(a)) return null; const E=U.ctDraft;
+function ctSetAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:''; if(/^ctimp|^ctff/.test(a)) return ctImpAct(a,el); if(!/^cts|^ctf|^ctj|^bpts|^ctsetx$/.test(a)) return null; const E=U.ctDraft;
   switch(a){
     case 'ctsetx': if(ctSetDirty()&&!confirm('저장하지 않은 설정이 있습니다. 저장하지 않고 접수 · 심사 화면으로 갈까요?')) return false; U.ctSet=false; U.ctDraft=null; U.ctFpv=false; return true;
     case 'ctstab': U.ctTab=v; U.ctFpv=false; return true;

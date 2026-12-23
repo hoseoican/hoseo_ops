@@ -121,7 +121,7 @@ function viewTBp(){ const g=tGuard(); if(g) return g; const U=S.ui, L=ctList();
      <div class="bf-pvf">${ctChecks()}<button type="button" class="btn" data-act="ctpdf" ${U.ctPdf?'disabled':''}>${U.ctPdf?'<span class="spin" aria-hidden="true"></span> PDF 만드는 중…':pdfLab}</button></div></aside>`;
   if(poster) setTimeout(bpPvScale,0);
   return `<div class="stack bf">
-  <div class="bf-top"><div><h1>${esc(c.name)}</h1><p>접수 ${bpDt(c.open)} ~ ${bpDue(c)}</p></div>${chips}</div>${msg}${many}
+  <div class="bf-top"><div><h1>${esc(c.name)}</h1><p>접수 ${bpDt(c.open)} ~ ${bpDue(c)}${c.formFile?` · <button type="button" class="lnk" data-act="ctform" ${U.ctFf?'disabled':''}>${U.ctFf?'받는 중…':'양식 원본 보기'}<span class="sr-only"> ${esc(c.formFile.name)}</span></button>`:''}</p></div>${chips}</div>${msg}${many}
   <div class="bf-g"><div class="bf-form">${body}</div>${aside}</div>
   ${ro?'':`<div class="bf-bar"><span class="small muted" id="ct-dirty" aria-live="polite">${T.dirty?'저장하지 않은 내용이 있습니다':m?`마지막 저장 ${esc(bpDt(m.at))}`:'아직 저장하지 않았습니다'}</span><div class="bf-row">${btns}</div></div>`}
   </div>`; }
@@ -174,6 +174,7 @@ function bpTAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:'';
   if(a==='ctgo'){ U.ctCid=v; if(CT_T&&CT_T.cid!==v) CT_T=null; U.ctErr=''; goView('tbp'); window.scrollTo({top:0}); return false; }
   if(a==='ctback'){ if(CT_T&&CT_T.dirty&&!confirm('저장하지 않은 내용이 있습니다. 공모 목록으로 갈까요?')) return false; U.ctCid=''; CT_T=null; return true; }
   if(a==='ctreload'){ U.ctErr=''; CT_T=null; return true; }
+  if(a==='ctform'&&CT_T){ if(U.ctFf) return false; U.ctFf=true; render(); ctCall('teacherCtFormFile',CT_T.cid).then(r=>fetch(r.data).then(z=>z.blob()).then(b=>raSave(b,r.name))).catch(e=>toast(e.message)).finally(()=>{ U.ctFf=false; render(); }); return false; }
   if(!CT_T||!/^ct/.test(a)) return null;
   switch(a){
     case 'ctsave': { if(U.ctBusy) return false; if(CT_T.srv.c.who.cls&&!CT_T.rid){ toast('학급을 먼저 골라 주시기 바랍니다'); return false; }
