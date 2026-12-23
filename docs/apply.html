@@ -83,6 +83,10 @@
   .sdocs .agree { display: flex; gap: 8px; align-items: center; margin-top: 10px; padding: 10px; border: 1px solid var(--hs); border-radius: 8px; background: #fff; font-size: 14px; font-weight: 600; }
   .sdocs .agreed { margin: 8px 0 0; font-size: 13px; color: var(--ok); font-weight: 600; }
   #agreeCard { border-color: var(--hs); background: var(--hs-50); }
+  .insf{margin:0 0 10px}.insf > span{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+  .insseg{display:flex;flex-direction:column;gap:8px}.insseg label{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 14px;border:1.5px solid var(--line,#e2dcda);border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;background:#fff;transition:border-color .15s,background-color .15s}
+  .insseg label.on{border-color:#8c1d22;background:#fdf6f6}.insseg input{width:20px;height:20px;margin:0;flex:none;accent-color:#8c1d22}.insseg small{display:block;font-weight:400;font-size:12.5px;color:#6b6262}
+  .insseg label:focus-within{outline:2px solid #8c1d22;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -144,6 +148,9 @@
       <label class="f"><span>연락처<small class="fldu">학교·센터 연락용, 이력서</small></span><input type="tel" id="phone" placeholder="010-1234-5678" autocomplete="tel" maxlength="13"></label>
       <label class="f"><span>주소<small class="fldu">이력서, 강사료 지급(세금 신고)에 씁니다</small></span><input type="text" id="address" placeholder="도로명 주소" autocomplete="street-address"></label>
       <label class="f"><span>이메일<small class="fldu">이력서 (선택)</small></span><input type="email" id="email" autocomplete="email"></label>
+      <div class="f insf" role="group" aria-labelledby="insL"><span id="insL">소속 (4대보험 기준)<small class="fldu">4대보험에 가입된 직장이 있는지 골라 주세요. 강사료 지급(세금 신고)에 씁니다</small></span>
+        <div class="insseg"><label><input type="radio" name="insK" value="free"><span>없음 · 프리랜서</span></label><label><input type="radio" name="insK" value="org"><span>있음<small>4대보험에 가입된 직장(학원 · 복지관 · 학교 등)</small></span></label></div>
+        <label class="f" id="insOrgBox" style="margin:10px 0 0" hidden><span>4대보험 가입 기관명</span><input type="text" id="insOrg" placeholder="예: OO학원" maxlength="60" autocomplete="organization"></label></div>
     </div>
 
     <div class="card">
@@ -212,7 +219,7 @@ $('btnAuth').onclick = async function(){
 };
 $('ans').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('btnAuth').click(); });
 // 주민번호를 넣으면 다음부터 생년월일로 확인한다
-function afterSave(r){ me = r.me; if (r.saved) dirty = false; if (digits(me.rrn).length >= 6) A = digits(me.rrn).slice(0, 6); render(); }
+function afterSave(r){ me = r.me; if (r.saved) { dirty = false; insK = null; if ($('insOrg')) $('insOrg').dataset.touched = ''; } if (digits(me.rrn).length >= 6) A = digits(me.rrn).slice(0, 6); render(); }
 
 /* ---------- 화면 ---------- */
 var ROWS = [
@@ -261,6 +268,7 @@ function render(){
   if (document.activeElement !== $('phone')) $('phone').value = fmtTel(me.phone || '');
   if (document.activeElement !== $('address')) $('address').value = me.address || '';
   if (document.activeElement !== $('email')) $('email').value = me.email || '';
+  insPaint();
   if (!$('rowsBox').dataset.built) buildRows(); else careerFixUi();
   renderCls();
   var c = me.center;
@@ -366,9 +374,18 @@ async function viewFile(k, i, btn){
   finally { btn.disabled = false; btn.textContent = lb; }
 }
 
+/* ---------- 소속(4대보험 기준): 처음에는 프리랜서 ---------- */
+var insK = null;
+function insCur(){ return insK || me.insK || (me.insOrg ? 'org' : 'free'); }
+function insPaint(){ var k = insCur();
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=insK]'), function(r){ r.checked = r.value === k; r.parentElement.classList.toggle('on', r.checked); });
+  $('insOrgBox').hidden = k !== 'org'; if (document.activeElement !== $('insOrg') && !$('insOrg').dataset.touched) $('insOrg').value = me.insOrg || ''; }
+Array.prototype.forEach.call(document.querySelectorAll('input[name=insK]'), function(r){ r.addEventListener('change', function(){ insK = r.value; dirty = true; insPaint(); if (insK === 'org') $('insOrg').focus(); }); });
+$('insOrg').addEventListener('input', function(){ $('insOrg').dataset.touched = '1'; });
 /* ---------- 입력 저장 ---------- */
 function collect(){
   var o = { rrn: fmtRrn($('rrn').value), phone: fmtTel($('phone').value), address: $('address').value.trim(), email: $('email').value.trim() };
+  o.insK = insCur(); o.insOrg = o.insK === 'org' ? $('insOrg').value.replace(/\s+/g, ' ').trim().slice(0, 60) : '';
   ROWS.forEach(function(g){ o[g.k] = [{}, {}, {}]; });
   Array.prototype.forEach.call(document.querySelectorAll('[data-row]'), function(el){ o[el.dataset.row][+el.dataset.i][el.dataset.f] = el.value.trim(); });
   if ($('examDate')) o.examDate = $('examDate').value;
@@ -378,6 +395,7 @@ function collect(){
 async function saveText(submit, quiet){
   var o = collect(), d = digits(o.rrn);
   if (d.length && d.length !== 13) { toast('주민등록번호 13자리를 확인해 주세요'); $('rrn').focus(); return false; }
+  if (o.insK === 'org' && !o.insOrg) { toast('4대보험 가입 기관명을 적어 주세요. 없으면 「없음 · 프리랜서」를 골라 주세요'); $('insOrg').focus(); return false; }
   if (submit) {
     // 방금 입력한 칸(주민번호·주소 등)은 저장 뒤 서버가 다시 판단하므로 여기서는 입력값으로 빼고 본다
     var filled = { rrn: digits(o.rrn).length === 13, phone: digits(o.phone).length >= 10, address: !!o.address, examDate: !!o.examDate };
