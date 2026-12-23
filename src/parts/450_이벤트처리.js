@@ -244,6 +244,7 @@ document.addEventListener('click',async e=>{
     case 'msel': case 'mopen': S.ui.sel=el.dataset.id; S.ui.mDrawer=el.dataset.id; S.ui.drawer=''; S.ui.bunEdit=''; S.ui.acx=''; break;
     case 'mview': S.ui.mview=el.dataset.v; break;
     case 'asview': S.ui.asView=el.dataset.v; break;
+    case 'asrnd': S.ui.asRnd=el.dataset.v; break;
     case 'mtf': S.ui.mtf=el.dataset.v; break;
     case 'qasg': { const tid=el.dataset.t; if(r.status==='final'){ toast('배치 확정된 학급은 학급을 눌러 서랍에서 바꿔 주세요'); return; } if(!canAssign(r)){ toast(gateReason(r)||'아직 강사를 배치할 수 없는 학급입니다'); return; }
       if(r.inst===tid){ r.inst=''; const bn=bunSync(r); toast(`${instName(tid)} 가배치를 해제했습니다${bn?` (묶음 ${bn+1}학급)`:''}`); break; }

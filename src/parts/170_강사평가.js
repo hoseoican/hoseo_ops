@@ -249,14 +249,15 @@ const pfEduTxt = e => e?[e.school,e.major].filter(Boolean).join(' '):'';
 const pfCarTxt = c => [c.place,c.note].filter(Boolean).join(' ');
 function pfCell(t){ if(!pfOn()) return ''; const P=pfOf(t); if(P===undefined||(P===null&&DOC_PF.busy)) return '<span class="muted small">불러오는 중…</span>'; if(P===null) return '<span class="muted small">불러오지 못함</span>'; if(!P) return '<span class="muted small">강사서류 없음</span>';
   const e=pfEduTop(P), C=P.career||[]; if(!e&&!C.length) return '<span class="muted small">학력·경력 미입력</span>';
-  return `${e?`<div>${esc(pfEduTxt(e))}</div>`:''}${C.length?`<div class="small muted">${C.slice(0,2).map(c=>esc(pfCarTxt(c))).join(' · ')}${C.length>2?` 외 ${C.length-2}`:''}</div>`:''}`; }
+  const ct=C.slice(0,2).map(pfCarTxt).join(' · ')+(C.length>2?` 외 ${C.length-2}`:''), all=[e?pfEduTxt(e):'',...C.map(pfCarTxt)].filter(Boolean).join('\n');
+  return `<div class="cmp-pf" title="${esc(all)}">${e?`<div class="e">${esc(pfEduTxt(e))}</div>`:''}${C.length?`<div class="c small muted">${esc(ct)}</div>`:''}</div>`; }
 function tCompareHtml2(r, ids0, mode, opt){ opt=opt||{}; const AS=mode==='asst', ids=ids0||Object.keys(S.ui.cmpSel||{}).filter(k=>S.ui.cmpSel[k]); if(ids.length<(ids0?1:2)) return '';
   const asCl=t=>(t.id===r.inst?[{hard:true}]:[]).concat(conflictsFor(t.id,r,true).filter(x=>x.hard)), sibOf=t=>!asApps(r).some(a=>a.tid===t.id)&&(r.status==='final'?asSibApps(r):[]).find(a=>a.tid===t.id);
   const L=ids.map(id=>S.instructors.find(t=>t.id===id)).filter(Boolean).map(t=>({t,s:tScoreOf(t,r),cl:AS?asCl(t):teacherClash(t.id,r)})).sort((a,b)=>b.s.total-a.s.total), best=L[0].s.total;
   const LDM=ldItems(); docProfLoad(L.map(x=>x.t.id));
   const sc=(x,k)=>`title="점수 ${Math.round(x.s.parts[k])}"`;
   /* 이름 아래: 출생 연도 · 유형 (보조강사 비교는 신청 상태도) */
-  const sub=x=>{ const P=pfOf(x.t), b=P&&P.birth, ap=AS?(asApps(r).some(a=>a.tid===x.t.id)?'':sibOf(x.t)?`같은 시간 ${clsName(sibOf(x.t).from)} 신청`:'미신청'):''; return [b?b.slice(0,4)+'년생':'', tKind(x.t)||'', ap].filter(Boolean).map(esc).join(' · '); };
+  const sub=x=>{ const P=pfOf(x.t), b=P&&P.birth, me=AS?asApps(r).find(a=>a.tid===x.t.id):null, ap=AS?(me?[asAtMd(me.at)?asAtMd(me.at)+' 신청':'',asRnd()==='all'&&asOld(me)?'이전 모집':''].filter(Boolean).join(' · '):sibOf(x.t)?`같은 시간 ${clsName(sibOf(x.t).from)} 신청`:'미신청'):''; return [b?b.slice(0,4)+'년생':'', tKind(x.t)||'', ap].filter(Boolean).map(esc).join(' · '); };
   const rowsD=[['등급',x=>`${tGradeChip(x.t,r)}${x.s.fieldOk?'':'<div class="small muted">분야 외</div>'}`],
     ['경력',x=>`<span ${sc(x,'years')}>${x.t.years??'-'}년</span>`],
     ['연수',x=>`<span ${sc(x,'train')}>${x.s.th}/${x.s.need}</span>${trainOn()?(x.s.trainOk?'<div class="small lv-ok">충족</div>':'<div class="small lv-crit">미충족</div>'):''}`],
