@@ -142,9 +142,9 @@ function ctSetAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:''; if(/^ct
     case 'ctsreset': if(!confirm('저장하지 않은 설정을 모두 버리고 저장한 설정으로 되돌릴까요?')) return false; U.ctDraft=null; return true;
     case 'ctssave': { if(U.ctSBusy) return false; const ae=document.activeElement; if(ae&&ae.blur) ae.blur();
       const out=ctSetOut(E); if(out.on&&!BP_A.c.on&&!confirm('접수를 켜고 저장할까요?\n강사 포털 「공모전」에 이 공모가 보입니다.')) return false; if(!out.on&&BP_A.c.on&&!confirm('접수를 끄고 저장할까요?\n강사 포털에서 이 공모가 보이지 않습니다(시험 계정은 보입니다).')) return false;
-      U.ctSBusy='save'; render(); run('adminCtSave',ADMIN_KEY,{id:BP_A.c.id,...out}).then(d=>{ ctUse(d); U.ctSBusy=''; U.ctDraft=null; CT_L=null; render(); toast('설정을 저장했습니다'); }).catch(e=>{ U.ctSBusy=''; render(); toast(errMsg(e)); }); return false; }
+      U.ctSBusy='save'; render(); run('adminCtSave',ADMIN_KEY,{id:BP_A.c.id,...out}).then(d=>{ ctUse(d); U.ctSBusy=''; U.ctDraft=null; CT_L_AT=0; render(); toast('설정을 저장했습니다'); }).catch(e=>{ U.ctSBusy=''; render(); toast(errMsg(e)); }); return false; }
     case 'ctsdel': { if(U.ctSBusy) return false; if(!confirm(`「${BP_A.c.name}」 공모를 지울까요?\n설정 · 시험 제출 · 올린 파일이 모두 지워지고 되돌릴 수 없습니다.`)) return false;
-      U.ctSBusy='del'; render(); run('adminCtDel',ADMIN_KEY,BP_A.c.id).then(d=>{ CT_L=d.list||[]; U.ctSBusy=''; U.ctOpen=''; U.ctSet=false; U.ctDraft=null; BP_A=null; render(); toast('공모를 지웠습니다'); }).catch(e=>{ U.ctSBusy=''; render(); toast(errMsg(e)); }); return false; }
+      U.ctSBusy='del'; render(); run('adminCtDel',ADMIN_KEY,BP_A.c.id).then(d=>{ CT_L=d.list||[]; CT_L_AT=Date.now(); U.ctSBusy=''; U.ctOpen=''; U.ctSet=false; U.ctDraft=null; BP_A=null; render(); toast('공모를 지웠습니다'); }).catch(e=>{ U.ctSBusy=''; render(); toast(errMsg(e)); }); return false; }
     case 'ctfsel': U.ctFi=+v; return true;
     case 'ctfadd': E.form.splice((U.ctFi??E.form.length-1)+1,0,ctNewItem(v)); U.ctFi=Math.min((U.ctFi??-1)+1,E.form.length-1); if(E.form.length===1) U.ctFi=0;
       { const p=E.form[U.ctFi-1]; if(p&&p.sec) E.form[U.ctFi].sec=p.sec; } setTimeout(()=>{ const x=document.querySelector('.ct-fe input'); if(x){ x.focus(); x.select(); } },30); return true;

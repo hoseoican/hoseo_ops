@@ -366,7 +366,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.515';
+const APP_VER = '11.516';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -474,6 +474,7 @@ function adminBoot() {
     showMissing(d.missing); admCachePut(d); loadWarnShow(d);
     if (first) { toast('처음 실행입니다. 기본 설정을 저장했습니다. [교육청 목록 업로드]와 기준정보의 [강사 DB 업로드]로 시작하세요'); adminPersist(); }
     tick(); xbLater(d, true);
+    setTimeout(() => { try { if (typeof ctPrefetch === 'function') ctPrefetch(); } catch (e) {} }, 2500);   /* 11.516 공모 목록 미리 받아 두기 */
   };
   const tick = () => {
     if (ADM_TIMER) clearInterval(ADM_TIMER);

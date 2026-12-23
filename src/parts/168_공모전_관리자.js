@@ -14,8 +14,11 @@ const CT_OUT = {none:'결과물 없음',sheet:'요약표',poster:'우수사례 �
 const ctCid = () => S.ui.ctOpen||'';
 const ctC = () => BP_A&&BP_A.c||null;
 const ctHasField = () => (ctC().form||[]).some(f=>f.type==='field');
-function ctAList(){ const U=S.ui; U.ctLLoading=true; U.ctLErr='';
-  return run('adminCtList',ADMIN_KEY).then(d=>{ CT_L=d.list||[]; U.ctLLoading=false; render(); }).catch(e=>{ U.ctLLoading=false; U.ctLErr=errMsg(e); render(); }); }
+/* 11.516 공모 목록: 관리자 화면이 뜬 뒤 미리 받아 두고(ctPrefetch), 메뉴를 열면 받아 둔 목록을 바로 보여 주면서 뒤에서 새로 받음 */
+let CT_L_AT = 0;
+function ctAList(quiet){ const U=S.ui; if(U.ctLLoading) return Promise.resolve(); U.ctLLoading=true; if(!quiet) U.ctLErr='';
+  return run('adminCtList',ADMIN_KEY).then(d=>{ CT_L=d.list||[]; CT_L_AT=Date.now(); U.ctLLoading=false; if(S.ui.view==='bp') bgRender(); }).catch(e=>{ U.ctLLoading=false; if(!quiet){ U.ctLErr=errMsg(e); render(); } }); }
+function ctPrefetch(){ if(S&&!S.adminOrg&&ADMIN_KEY&&!CT_L) ctAList(true); }
 const ctUse = d => { BP_A={cfg:d.c, c:d.c, win:d.win, list:d.list||[]}; };
 function bpALoad(){ const U=S.ui, cid=ctCid(); U.bpALoading=true; U.bpAErr='';
   return run('adminCtLoad',ADMIN_KEY,cid).then(d=>{ if(ctCid()!==cid) return; ctUse(d); U.bpALoading=false; render(); }).catch(e=>{ U.bpALoading=false; U.bpAErr=errMsg(e); render(); }); }
@@ -58,7 +61,7 @@ function ctListView(){ const U=S.ui, L=CT_L||[], k=U.ctLk||'', st=c=>c.fixed&&c.
   const card=c=>{ const s=st(c), n=c.cnt||{}; return `<article class="cm-c${s==='run'?' on':''}"><span class="ty">${esc(CT_OUT[c.out]||'')}</span><h2 class="cm-h">${esc(c.name)}</h2><span class="cm-st ${s}">${lab(c)}</span>
     <div class="cm-meta">${s==='prep'&&!n.all?`<div><b>${c.nForm}</b><span>제출 항목</span></div><div><b>${c.nJudge}</b><span>심사 항목</span></div><div><b>-</b><span>제출</span></div>`:`<div><b>${n.all-n.draft}</b><span>제출</span></div><div><b>${n.draft}</b><span>작성 중</span></div><div><b>${c.fixed?n.sel:n.ok}</b><span>${c.fixed?'선정':'요건 확인'}</span></div>`}</div>
     <div class="d">${c.open?`접수 ${bpDt(c.open)} ~ ${bpDt(c.due)}`:'일정 미정'}${c.jFrom?` · 심사 ${bpDt(c.jFrom)} ~ ${bpDt(c.jTo)}`:''}${c.notice?` · 결과 안내 ${bpDt(c.notice)}`:''}</div>
-    <div class="bf-row"><button class="btn sm pri" type="button" data-act="ctaopen" data-v="${esc(c.id)}">열기<span class="sr-only"> ${esc(c.name)}</span></button><button class="btn sm" type="button" data-act="ctacopy" data-v="${esc(c.id)}" ${U.ctBusy?'disabled':''}>복사해 새 공모<span class="sr-only"> ${esc(c.name)}</span></button></div></article>`; };
+    <div class="bf-row"><button class="btn sm pri" type="button" data-act="ctaopen" data-v="${esc(c.id)}">열기<span class="sr-only"> ${esc(c.name)}</span></button><button class="btn sm" type="button" data-act="ctacopy" data-v="${esc(c.id)}" ${U.ctBusy?'disabled':''}>복사해 새 공모<span class="sr-only"> ${esc(c.name)}</span></button>${(c.cnt||{}).all?'':`<button class="btn sm ghost dz cm-del" type="button" data-act="ctadel" data-v="${esc(c.id)}" ${U.ctBusy?'disabled':''}>${U.ctBusy==='del:'+c.id?'<span class="spin" aria-hidden="true"></span> 지우는 중…':'지우기…'}<span class="sr-only"> ${esc(c.name)}</span></button>`}</div></article>`; };
   const chip=(x,l)=>`<button type="button" data-act="ctlk" data-v="${x}" aria-pressed="${k===x}">${l} ${x?L.filter(c=>st(c)===x).length:L.length}</button>`;
   return `<div class="stack ba"><div class="ba-top"><div><h1>공모전 관리</h1><p>강사 대상 공모를 만들고 접수 · 심사 · 선정 · 결과 안내까지 관리합니다.</p></div><div class="bf-row"><button class="btn pri" type="button" data-act="ctanew" ${U.ctBusy?'disabled':''}>${U.ctBusy==='new'?'<span class="spin" aria-hidden="true"></span> 만드는 중…':'새 공모 만들기'}</button><button class="btn" type="button" data-act="ctalist" ${U.ctLLoading?'disabled':''}>새로 고침</button></div></div>
    ${U.ctLErr?`<div class="notice bad">${esc(U.ctLErr)}</div>`:''}
@@ -66,7 +69,7 @@ function ctListView(){ const U=S.ui, L=CT_L||[], k=U.ctLk||'', st=c=>c.fixed&&c.
    <div class="cm-list">${sh.map(card).join('')}<button class="cm-c cm-new" type="button" data-act="ctanew" ${U.ctBusy?'disabled':''}><b>새 공모 만들기</b><span>빈 양식에서 시작합니다. 지난 공모와 비슷하면 그 카드의 「복사해 새 공모」를 쓰시기 바랍니다.</span></button></div></div>`; }
 function viewBp(){ const U=S.ui;
   if(S.adminOrg) return '<div class="stack"><div class="notice">공모전은 호서대 운영 담당자가 관리합니다.</div></div>';
-  if(!ctCid()){ if(!CT_L&&!U.ctLLoading&&!U.ctLErr) setTimeout(ctAList,0);
+  if(!ctCid()){ if(!U.ctLLoading&&!U.ctLErr&&(!CT_L||Date.now()-CT_L_AT>60000)) setTimeout(()=>ctAList(!!CT_L),0);
     if(!CT_L) return `<div class="stack ba"><div class="ba-top"><div><h1>공모전 관리</h1></div></div>${U.ctLErr?`<div class="notice bad">${esc(U.ctLErr)} <button class="btn sm" data-act="ctalist">다시 불러오기</button></div>`:'<div class="notice"><span class="spin" aria-hidden="true"></span> 불러오는 중…</div>'}</div>`;
     return ctListView(); }
   if(BP_A&&BP_A.c.id!==ctCid()) BP_A=null;
@@ -107,10 +110,13 @@ function bpAAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:'';
     case 'ctalist': U.ctLErr=''; ctAList(); return true;
     case 'ctlk': U.ctLk=v; return true;
     case 'ctaopen': U.ctOpen=v; BP_A=null; BP_IMG.clear(); U.bpSel=''; U.bpStg=''; U.bpSt='all'; U.bpFd=''; U.bpQ=''; U.ctSet=false; U.bpNtc=false; U.bpAErr=''; window.scrollTo({top:0}); return true;
-    case 'ctaback': if(U.ctSet&&U.ctDraft&&ctSetDirty()&&!confirm('저장하지 않은 설정이 있습니다. 공모 목록으로 갈까요?')) return false; U.ctOpen=''; U.ctSet=false; U.ctDraft=null; BP_A=null; CT_L=null; return true;
-    case 'ctanew': { if(U.ctBusy) return false; U.ctBusy='new'; render(); run('adminCtSave',ADMIN_KEY,{name:'새 공모'}).then(d=>{ U.ctBusy=''; ctUse(d); U.ctOpen=d.c.id; U.ctSet=true; U.ctTab='base'; U.ctDraft=null; CT_L=null; render(); toast('새 공모를 만들었습니다. 설정을 채운 뒤 저장해 주시기 바랍니다'); }).catch(e=>{ U.ctBusy=''; render(); toast(errMsg(e)); }); return false; }
+    case 'ctaback': if(U.ctSet&&U.ctDraft&&ctSetDirty()&&!confirm('저장하지 않은 설정이 있습니다. 공모 목록으로 갈까요?')) return false; U.ctOpen=''; U.ctSet=false; U.ctDraft=null; BP_A=null; CT_L_AT=0; return true;
+    case 'ctanew': { if(U.ctBusy) return false; if(!confirm('빈 양식으로 새 공모를 만들까요?\n지난 공모와 비슷하면 그 카드의 「복사해 새 공모」를 쓰시기 바랍니다.')) return false; U.ctBusy='new'; render(); run('adminCtSave',ADMIN_KEY,{name:'새 공모'}).then(d=>{ U.ctBusy=''; ctUse(d); U.ctOpen=d.c.id; U.ctSet=true; U.ctTab='base'; U.ctDraft=null; CT_L_AT=0; render(); toast('새 공모를 만들었습니다. 설정을 채운 뒤 저장해 주시기 바랍니다'); }).catch(e=>{ U.ctBusy=''; render(); toast(errMsg(e)); }); return false; }
+    case 'ctadel': { if(U.ctBusy) return false; const c=(CT_L||[]).find(x=>x.id===v); if(!c) return false;
+      if(!confirm(`「${c.name}」 공모를 지울까요?\n설정 · 시험 제출 · 올린 파일이 모두 지워지고 되돌릴 수 없습니다.`)) return false;
+      U.ctBusy='del:'+v; render(); run('adminCtDel',ADMIN_KEY,v).then(d=>{ CT_L=d.list||[]; CT_L_AT=Date.now(); U.ctBusy=''; render(); toast('공모를 지웠습니다'); }).catch(e=>{ U.ctBusy=''; render(); toast(errMsg(e)); }); return false; }
     case 'ctacopy': { if(U.ctBusy) return false; const c=(CT_L||[]).find(x=>x.id===v); if(!confirm(`「${c?c.name:''}」을 복사해 새 공모를 만들까요?\n양식 · 심사표 · 선정 기준 · 문구를 가져오고, 일정 · 시험 계정은 비웁니다.`)) return false;
-      U.ctBusy='copy'; render(); run('adminCtCopy',ADMIN_KEY,v).then(d=>{ U.ctBusy=''; ctUse(d); U.ctOpen=d.c.id; U.ctSet=true; U.ctTab='base'; U.ctDraft=null; CT_L=null; render(); toast('복사했습니다. 이름과 일정을 고쳐 저장해 주시기 바랍니다'); }).catch(e=>{ U.ctBusy=''; render(); toast(errMsg(e)); }); return false; }
+      U.ctBusy='copy'; render(); run('adminCtCopy',ADMIN_KEY,v).then(d=>{ U.ctBusy=''; ctUse(d); U.ctOpen=d.c.id; U.ctSet=true; U.ctTab='base'; U.ctDraft=null; CT_L_AT=0; render(); toast('복사했습니다. 이름과 일정을 고쳐 저장해 주시기 바랍니다'); }).catch(e=>{ U.ctBusy=''; render(); toast(errMsg(e)); }); return false; }
     case 'ctset': U.ctSet=true; U.ctTab=U.ctTab||'base'; U.ctDraft=null; window.scrollTo({top:0}); return true;
     case 'ctaf': { const id=v, fid=el.dataset.f; el.disabled=true; run('adminCtFile',ADMIN_KEY,ctCid(),id,fid).then(r=>fetch(r.data).then(z=>z.blob()).then(b=>{ raSave(b,r.name); el.disabled=false; })).catch(e=>{ el.disabled=false; toast(errMsg(e)); }); return false; }
     case 'bpareload': U.bpAErr=''; BP_IMG.clear(); bpALoad(); return true;
