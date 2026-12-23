@@ -73,7 +73,7 @@ function jgLoad(sess,first){ JG.busy=true; jgRender();
     .finally(()=>{ JG.busy=false; jgRender(); }); }
 function jgEntry(){ const i=JG.info||{}, s={...JG.draft,...(jgSess()||{})}, r=i.range||{};
   return `<div class="jge"><form class="jge-c" id="jg-form" aria-labelledby="jge-h" novalidate>
-   <div class="jge-b">${esc(orgShort(i.org||MY_ORG))} 앵커늘봄 · 강사 면접 평가</div>
+   <div class="jge-b">${esc(orgShort(i.org||MY_ORG))} 초등방과후 강사 면접 평가</div>
    <h1 id="jge-h">${esc(i.title||'강사 면접 평가')}</h1>
    ${i.title?`<div class="jge-m">${r.from||i.last?`<span>면접 기간 ${esc(r.from?ivDayLab(r.from):'')}${i.last?' ~ '+esc(ivDayLab(i.last)):''}</span>`:''}${i.place?`<span>${esc(i.place)}</span>`:''}</div>`:''}
    ${JG.err?`<div class="jge-err" role="alert">${esc(JG.err)}</div>`:''}
@@ -95,7 +95,7 @@ function jgCvPane(a){ const c=JG.cvs[a.id], meta=`${a.tid?'기존 강사':'신�
   return `<section class="jgs-pane jgs-cv" aria-labelledby="jgs-cvt"><div class="jgs-ph"><div><h2 id="jgs-cvt">${esc(a.name)} 이력서</h2><span class="small muted">${meta}</span></div><nav class="jgs-jump" aria-label="이력서 바로 가기"></nav></div><div class="jgs-body" id="jgs-cvb" tabindex="0">${body}</div></section>`; }
 function jgMain(){ const s=jgSess(), d=JG.data||{}, r=d.round||{}, D=jgDays(), dd=S.ui.ivJD, L=jgList(), a=S.ui.ivSc&&ivFind(S.ui.ivSc.aid), mine=L.filter(x=>(x.scores||{})[s.name]).length, st=x=>({sent:'참석 회신 대기',noshow:'불참'})[x.status]||'', tab=S.ui.jgTab||'sheet';
   if(a&&a.hasCv&&!JG.cvs[a.id]) setTimeout(()=>jgCvLoad(a.id),0);
-  return `<header class="jg-top"><span class="jg-brand">${esc(orgShort(r.org||MY_ORG))} 앵커늘봄</span><span class="jg-rd">${esc(r.title||'')} · 강사 면접 평가</span>
+  return `<header class="jg-top"><span class="jg-brand">${esc(orgShort(r.org||MY_ORG))} 초등방과후</span><span class="jg-rd">${esc(r.title||'')} · 강사 면접 평가</span>
    <div class="jg-me"><span>심사위원 <b>${esc(s.name)}</b>${s.pos?` · ${esc(s.pos)}`:''}</span><button class="btn sm" type="button" data-act="jgre" ${JG.busy?'disabled':''}>${JG.busy?'불러오는 중…':'새로 고침'}</button><button class="btn sm" type="button" data-act="jgout">나가기</button></div></header>
   <div class="jgs-bar"><h1 class="sr-only">강사 면접 평가</h1>${D.length>1?`<div class="jgs-days">${D.map(x=>`<button class="ivdc ${x===dd?'on':''}" type="button" data-act="jgd" data-v="${esc(x)}" aria-pressed="${x===dd}"><b>${esc(ivDayLab(x).replace(/\(.\)/,''))}</b><i>${DOWS[dowOf(x)]}${x===grToday()?' · 오늘':''}</i></button>`).join('')}</div>`:''}
    <span class="jgs-cnt"><b>${esc(dd?ivDayLab(dd):'')}</b> 면접자 ${L.length}명 · 내 입력 <b>${mine}</b>/${L.length}</span>
