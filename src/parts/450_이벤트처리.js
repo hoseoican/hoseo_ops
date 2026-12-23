@@ -17,7 +17,7 @@ document.addEventListener('click',async e=>{
   { const ma=mwAct(a,el); if(ma===false) return; if(ma===true){ render(); return; } }
   { const ia=ivAct(a,el); if(ia===false) return; if(ia===true){ render(); return; } }
   { const tx=trxAct(a,el); if(tx===false) return; if(tx===true){ render(); return; } }
-  if(S.ui.role==='teacher'||a==='ramode'){ const ra=raAct(a,el); if(ra===false) return; if(ra===true){ render(); return; } }
+  if(S.ui.role==='teacher'||a==='ramode'||/^rats(add|del)$/.test(a)){ const ra=raAct(a,el); if(ra===false) return; if(ra===true){ render(); return; } }
   if(/^(bp|ct)/.test(a)){ const bp=S.ui.role==='teacher'?bpTAct(a,el):S.ui.role==='admin'?bpAAct(a,el):null; if(bp===false) return; if(bp===true){ render(); return; } }
   { const it=ivTAct(a,el); if(it===false) return; if(it===true){ render(); return; } }
   { const iq=ivqAct(a,el); if(iq===false) return; if(iq===true){ render(); return; } }

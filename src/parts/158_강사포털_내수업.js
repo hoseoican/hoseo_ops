@@ -30,6 +30,7 @@ function viewTMine(){ const g=tGuard(); if(g) return g; if(S.ui.ra) return viewR
   const applied=A?tLive().filter(r=>(r.aApps||[]).some(a=>a.tid===t.id)&&fa(r)!==t.id):tLive().filter(r=>r.apps.some(a=>a.tid===t.id)&&fi(r)!==t.id);
   const res=r=>A?(r.aOpen?['검토 중','info']:['마감','']):fi(r)?['미선정','']:r.status==='recruit'?['검토 중','info']:['모집 마감',''], wait=applied.filter(r=>res(r)[0]==='검토 중').length;
   return `<div class="stack tm">${pageHead(`${season().name||''} · ${mine.length}학급 · 수업일 ${M.days.size}일`,'내 수업')}
+   ${typeof raTestCard==='function'?raTestCard():''}
    ${todo.length?`<section class="panel tm-p tm-todo" aria-labelledby="tm-h0"><div class="th-sh"><h2 id="tm-h0">확인할 일 <span class="th-n">${todo.length}</span></h2></div><ul class="th-todo">${todoV.join('')}</ul>${todoMore}</section>`:''}
    <section class="panel tm-p" aria-labelledby="tm-h1"><div class="th-sh"><h2 id="tm-h1">수업 일정</h2>${pastN?`<button type="button" class="btn sm" data-act="tmpast" aria-pressed="${showP}">${showP?'지난 수업 숨기기':`지난 수업 ${pastN}회 보기`}</button>`:''}</div>
     ${mine.length?`${tmChips(M,U)}${info}<ol class="tma">${agenda||'<li class="th-emp">남은 수업이 없습니다</li>'}</ol><div class="tm-ask small">${ask}</div>`:`<div class="th-emp"><b>배정된 수업이 없습니다</b><button type="button" class="btn sm" data-act="sbnav" data-v="teacher">${A?'보조강사 모집 보기':'수업 찾기'}</button></div>`}</section>

@@ -18,12 +18,20 @@ const RA_KMAX = 20, RA_OPMAX = 260;
 let RA_D = null;   /* {rid, d: 서버 값, stu: [...], kw, acts, dirty: Set(번호)} — 학생 정보는 여기에만 */
 
 const raModeOf = k => ((S&&S.resMode)||{})[k]||RA_MODE[k]||'off';
-const raMode = r => raModeOf(rowBiz(r));
-const raRow = () => S.ui.ra ? (S.rows||[]).find(r=>r.id===S.ui.ra)||null : null;
+const raMode = r => r&&r.test?'try':raModeOf(rowBiz(r));
+const raRow = () => S.ui.ra==='TEST' ? raTestRow() : S.ui.ra ? (S.rows||[]).find(r=>r.id===S.ui.ra)||null : null;
+/* ── 시험 계정 (11.523): 관리자가 기준정보 › 사업별 운영 규칙에서 지정(설정 resTest) → 내 수업 맨 위 「시험초등학교 · 시험반」.
+   사업 설정 · 기한과 관계없이 오늘부터 14일 열림, 프로그램은 골라서 봄, 서버에 따로 저장(TEST-강사ID) · 14일 뒤 자동 삭제 · 수업 서류 · 현황 제외 */
+const raTester = () => !!(S&&S.resTestMe);
+const raTestProgs = () => (S.programs||[]).filter(p=>p&&p.key&&p.name&&!p.off).slice().sort((a,b)=>fieldCmp(a.field,b.field)||String(a.name).localeCompare(String(b.name),'ko'));
+function raTestRow(){ const P=raTestProgs(), pk=P.some(p=>p.key===S.ui.raTp)?S.ui.raTp:(P[0]||{}).key||'', t=tMe()||{}, td=grToday(), mine=(S.rows||[]).find(r=>r.inst===t.id||r.asst===t.id)||{};
+  const src=(S.rows||[]).find(r=>r.prog===pk&&r.planPub&&r.planPub.d)||{};
+  return {id:'TEST', test:true, status:'final', inst:t.id, biz:mine.biz||'anchor', school:'시험초등학교', room:'시험반', sc:{room:'시험반',count:10}, grade:'1~2', prog:pk, ts:'09:00', te:'23:59', start:addDay(td,-13), end:addDay(td,14), total:20, planPub:src.planPub||null}; }
 const raYmd = d => d ? `${d.slice(0,4)}. ${+d.slice(5,7)}. ${+d.slice(8,10)}.` : '';
 const raNowS = () => { const d=new Date(), p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
 /* 작성 기간: 마지막 수업일 14일 전(첫 수업일보다 앞이면 첫 수업일)부터 마지막 수업일 수업 끝나는 시각까지 — 서버와 같은 계산 */
-function raWin(r){ const D=classDays(r); if(!D.length) return null; const last=D[D.length-1]; let open=addDay(last,-14); if(open<D[0]) open=D[0];
+function raWin(r){ if(r&&r.test){ const td=grToday(), last=addDay(td,14); return {open:td,last,close:`${last} 23:59`,st:'open',left:14,first:r.start,n:10}; }
+  const D=classDays(r); if(!D.length) return null; const last=D[D.length-1]; let open=addDay(last,-14); if(open<D[0]) open=D[0];
   const close=`${last} ${hm(r.te)}`, now=raNowS(), st=now<open?'before':now>close?'closed':'open', left=Math.round((new Date(last)-new Date(grToday()))/864e5);
   return {open,last,close,st,left,first:D[0],n:D.length}; }
 function raEntry(r){ const mode=raMode(r); if(mode==='off') return ''; const W=raWin(r); if(!W) return '';
@@ -32,6 +40,12 @@ function raEntry(r){ const mode=raMode(r); if(mode==='off') return ''; const W=r
   if(W.st==='closed') return `<div class="ra-ent"><span class="small muted">활동 결과표 작성 기간(마지막 수업 ${md(W.last)} ${hm(r.te)}까지)이 지났습니다</span><button type="button" class="btn sm" data-act="raopen" data-id="${r.id}">열기</button></div>`;
   const dd=W.left<=0?`오늘 ${hm(r.te)}까지`:`${md(W.last)} ${hm(r.te)}까지 · D-${W.left}`;
   return `<div class="ra-ent on"><span><b>활동 결과표</b><span class="small ${W.left<=3?'ra-red':'muted'}"> · ${dd}${need}</span></span><button type="button" class="btn sm pri" data-act="raopen" data-id="${r.id}">만들기</button></div>`; }
+
+function raTestCard(){ if(!raTester()) return ''; const P=raTestProgs(), r=raTestRow(), busy=S.ui.raTBusy;
+  return `<section class="panel tm-p ra-tst" aria-labelledby="ra-tsh"><div class="th-sh"><h2 id="ra-tsh">시험초등학교 · 시험반</h2><span class="ra-tsk">시험</span></div>
+   <p class="small muted">활동 결과표 시험용 학급입니다. 학생 이름은 가짜 이름으로 넣어 주시기 바랍니다. 넣은 내용은 14일 뒤 자동으로 지워집니다.</p>
+   <div class="ra-tsr"><label for="ra-tp" class="small">프로그램</label><select id="ra-tp" data-ra-tp="1">${P.map(p=>`<option value="${esc(p.key)}"${p.key===r.prog?' selected':''}>${esc(p.name)}${p.field?` (${esc(p.field)})`:''}</option>`).join('')||'<option value="">프로그램 없음</option>'}</select><span class="small muted">교육 기간 오늘 기준 2주 · 10회</span></div>
+   <div class="ra-tsb"><button type="button" class="btn pri" data-act="raopen" data-id="TEST">활동 결과표 만들기</button><button type="button" class="btn" data-act="ratdel"${busy?' aria-busy="true" disabled':''}>${busy?'<span class="ra-spn" aria-hidden="true"></span>지우는 중…':'시험 기록 지우기…'}</button></div></section>`; }
 
 /* ── 키워드 · 활동 기본값 ── */
 function raLessons(r){ return ((r.planPub&&r.planPub.d&&r.planPub.d.lessons)||[]).map(L=>String(L.topic||'').replace(/\s+/g,' ').trim()).filter(Boolean); }
@@ -240,10 +254,14 @@ function raUnDlg(){ document.querySelectorAll('[inert]').forEach(e=>{ e.inert=fa
 
 function raAct(a,el){ if(!/^ra/.test(a)) return; const U=S.ui, r=raRow();
   if(a==='ramode'){ raModeSet(el.dataset.k,el.dataset.v); return false; }
+  if(a==='ratsadd'){ const L=(S.resTest||[]).filter(Boolean); if(L.length>=RA_TMAX||L.includes(el.dataset.v)) return false; const t=(S.instructors||[]).find(x=>x.id===el.dataset.v); raTestSet(L.concat(el.dataset.v),`${t?t.name:''} 강사를 시험 계정으로 넣었습니다`); return false; }
+  if(a==='ratsdel'){ const t=(S.instructors||[]).find(x=>x.id===el.dataset.v), nm=t?t.name:''; if(!confirm(`${nm} 강사를 활동 결과표 시험 계정에서 뺄까요?\n강사 포털에서 시험 학급이 사라집니다. 넣어 둔 시험 기록은 14일 뒤 자동으로 지워집니다.`)) return false; raTestSet((S.resTest||[]).filter(x=>x!==el.dataset.v),`${nm} 강사를 시험 계정에서 뺐습니다`); return false; }
   switch(a){
     case 'raopen': raClose(); U.ra=el.dataset.id; U.raStep=null; window.scrollTo({top:0}); setTimeout(()=>{ const h=document.getElementById('ra-h1'); if(h) h.focus({preventScroll:true}); },0); return true;
     case 'raback': { if(RA_D&&RA_D.dirty.size&&!confirm('저장하지 않은 작성 내용이 있습니다. 저장하지 않고 내 수업으로 돌아갈까요?')) return false; const id=U.ra; raClose(); U.tmCls=id; render(); window.scrollTo({top:0}); return false; }
     case 'raretry': U.raErr=''; RA_D=null; return true;
+    case 'ratdel': { if(U.raTBusy||!confirm('시험 학급에 넣은 학생 명단 · 작성 내용을 모두 지울까요?\n되돌릴 수 없습니다.')) return false; U.raTBusy=true; render();
+      raCall('teacherResPut','TEST','del').then(()=>{ if(RA_D&&RA_D.rid==='TEST') RA_D=null; U.raTBusy=false; render(); toast('시험 기록을 지웠습니다'); }).catch(e=>{ U.raTBusy=false; render(); toast(errMsg(e)); }); return false; }
     case 'rastep': { const k=+el.dataset.v; if(k!==1&&!RA_D.stu.length) return false; raCurSync(); const i=U.raCur||0;
       const go=()=>{ U.raStep=k; U.raMiss=null; render(); const s=document.querySelector('.ra-steps [aria-current]'); if(s) { s.tabIndex=-1; s.focus(); } };
       if(RA_D.dirty.has(i)&&raWin(r).st==='open'){ raSaveStu(i,go).catch(e=>toast(e.message)); return false; } go(); return false; }
@@ -292,6 +310,7 @@ document.addEventListener('input',e=>{ const t=e.target; if(!t.closest||!t.close
     const go=document.querySelector('[data-act="rago1"]'); if(go) go.disabled=!N; return; }
   if(k==='op'){ const o=RA_D&&RA_D.stu[S.ui.raCur||0]; if(!o) return; o.op=t.value.slice(0,RA_OPMAX); o.ed=true; RA_D.dirty.add(S.ui.raCur||0); const c=document.getElementById('ra-opc'); if(c) c.innerHTML=`<b>${o.op.length}</b> / ${RA_OPMAX}자`;
     clearTimeout(raAct.pvT); raAct.pvT=setTimeout(()=>{ const m=document.querySelector('.ra-mini-in'); if(m) m.innerHTML=raSheet(raRow(),o,false); },300); } });
+document.addEventListener('change',e=>{ const t0=e.target; if(t0&&t0.dataset&&t0.dataset.raTp){ S.ui.raTp=t0.value; if(RA_D&&RA_D.rid==='TEST'){ RA_D.kw=null; RA_D.acts=null; } return; } });
 document.addEventListener('change',e=>{ const t=e.target; if(!t.closest||!t.closest('.ra')) return; const k=t.dataset.ra, U=S.ui;
   if(k==='pick'){ raGoStu(+t.value); return; }
   if(k==='col'&&U.raFile){ U.raFile.col=+t.value; render(); const s=document.getElementById('ra-col'); if(s) s.focus(); return; }
@@ -318,7 +337,20 @@ function raModePanel(){ if(S.adminOrg) return ''; const L=bizListC(), busy=S.ui.
     <div class="ra-mpl">${L.map(b=>{ const m=raModeOf(b.k), sv=busy===b.k;
       return `<div class="ra-mpr"><span class="ra-mpn" id="ra-mp-${esc(b.k)}">${esc(b.name||b.k)}</span><div class="ra-seg" role="radiogroup" aria-labelledby="ra-mp-${esc(b.k)}">${RA_MODES.map(([v,t])=>`<button type="button" role="radio" aria-checked="${m===v}" tabindex="${m===v?0:-1}" class="ra-segb ${v}" data-act="ramode" data-k="${esc(b.k)}" data-v="${v}"${busy?' disabled':''}>${t}</button>`).join('')}</div>
         <span class="ra-mpd small${sv?'':' muted'}" aria-live="polite">${sv?'<span class="ra-spn" aria-hidden="true"></span>저장하는 중…':esc((RA_MODES.find(x=>x[0]===m)||RA_MODES[0])[2])}</span></div>`; }).join('')}</div>
-    <p class="small muted ra-mpf">「끔」이면 강사 화면에 보이지 않고 저장도 받지 않습니다. 이미 저장된 학생 정보는 그대로 두며 정해진 날 자동 삭제됩니다.</p></section></div>`; }
+    <p class="small muted ra-mpf">「끔」이면 강사 화면에 보이지 않고 저장도 받지 않습니다. 이미 저장된 학생 정보는 그대로 두며 정해진 날 자동 삭제됩니다.</p></section>${raTestPanel()}</div>`; }
+/* 시험 계정 고르기 (최대 10명 · 넣고 뺄 때마다 바로 저장 · 빼기는 한 번 더 확인) */
+const RA_TMAX = 10;
+function raTestPanel(){ const ids=(S.resTest||[]).filter(Boolean), T=id=>(S.instructors||[]).find(t=>t.id===id), q=String(S.ui.raTq||'').replace(/\s/g,''), busy=S.ui.raTsBusy;
+  const hits=q?(S.instructors||[]).filter(t=>t&&t.id&&!ids.includes(t.id)&&(String(t.name||'').replace(/\s/g,'').includes(q)||digits(t.phone).slice(-4)===q||digits(t.phone).includes(q.replace(/\D/g,'')||'#'))).slice(0,6):[];
+  return `<section class="ra-mps ra-tsp" aria-labelledby="ra-tsh2"><h3 id="ra-tsh2">시험 계정 <span class="small muted">최대 ${RA_TMAX}명</span>${busy?' <span class="small" role="status"><span class="ra-spn" aria-hidden="true"></span>저장하는 중…</span>':''}</h3>
+    <p class="small muted">지정한 강사는 사업 설정 · 기한과 관계없이 강사 포털 「내 수업」에서 「시험초등학교 · 시험반」으로 활동 결과표를 만들어 볼 수 있습니다. 시험 기록은 수업 서류 · 현황에서 빠지고 14일 뒤 자동 삭제됩니다.</p>
+    <div class="ra-tch" role="list" aria-label="지정한 시험 계정">${ids.map(id=>{ const t=T(id); return `<span class="ra-tc" role="listitem"><b>${esc(t?t.name:id)}</b>${t&&t.phone?` <span class="small muted">${esc(fmtPhone(t.phone))}</span>`:''}<button type="button" class="btn sm ghost" data-act="ratsdel" data-v="${esc(id)}"${busy?' disabled':''} aria-label="${esc(t?t.name:id)} 시험 계정에서 빼기">빼기</button></span>`; }).join('')||'<span class="small muted">지정한 시험 계정이 없습니다.</span>'}</div>
+    ${ids.length<RA_TMAX?`<div class="ra-tq"><label class="sr-only" for="ra-tq">시험 계정으로 넣을 강사 찾기</label><input id="ra-tq" type="search" value="${esc(S.ui.raTq||'')}" placeholder="강사 이름 · 전화번호 뒤 4자리" autocomplete="off" spellcheck="false">
+     ${q?`<ul class="ra-tqr" aria-label="찾은 강사">${hits.map(t=>`<li><span><b>${esc(t.name)}</b> <span class="small muted">${esc(fmtPhone(t.phone||''))}</span></span><button type="button" class="btn sm" data-act="ratsadd" data-v="${esc(t.id)}"${busy?' disabled':''}>넣기</button></li>`).join('')||'<li class="small muted">찾은 강사가 없습니다.</li>'}</ul>`:''}</div>`:''}</section>`; }
+function raTestSet(next,msg){ const prev=S.resTest; S.resTest=next; S.ui.raTsBusy=true; S.ui.raTq=''; render();
+  const done=()=>{ S.ui.raTsBusy=false; render(); toast(msg); const x=document.getElementById('ra-tq'); if(x) x.focus(); };
+  if(typeof saveNow==='function') saveNow().then(done,e=>{ S.resTest=prev; S.ui.raTsBusy=false; render(); toast('저장하지 못했습니다 · '+(e&&e.message||e)); }); else { save(); setTimeout(done,600); } }
+document.addEventListener('input',e=>{ const t=e.target; if(t&&t.id==='ra-tq'){ S.ui.raTq=t.value; clearTimeout(raTestSet.qt); raTestSet.qt=setTimeout(()=>{ const k=formKeep(); render(); formRestore(k); },200); } });
 function raModeSet(k,v){ const cur=raModeOf(k); if(cur===v) return; const nm=(bizListC().find(b=>b.k===k)||{}).name||k, lab=x=>(RA_MODES.find(y=>y[0]===x)||[])[1];
   const warn=v==='req'?'\n필수로 바꾸면 마지막 수업일까지 만들지 않은 학급은 수업 서류 미제출로 표시됩니다.':v==='off'?'\n끄면 강사 화면에서 바로 사라지고, 쓰던 강사도 더 저장할 수 없습니다.':'';
   if(!confirm(`${nm} 사업의 활동 결과표를 「${lab(cur)}」에서 「${lab(v)}」(으)로 바꿀까요?${warn}`)) return;
