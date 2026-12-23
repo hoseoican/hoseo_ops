@@ -250,7 +250,7 @@ function viewMatch(){
   } else {
     const AP=(f,view)=>asPanel({embed:true,f,view});
     if(cur==='all'){ o.title='전체 학급'; o.desc='배치 확정된 학급 중 보조강사를 두는 학급입니다. 위에서 단계를 고르면 그 단계에서 할 일만 남습니다.'; o.body=asgPanel()+AP(null,null); }   /* 11.485 주강사 「전체 학급」과 같은 틀 */
-    else if(cur==='open'){ o.desc='보조강사를 둘 학급을 골라 모집을 엽니다. 학교가 요청한 학급이 먼저 보입니다.'; o.body=gcPanel('asst')+AP('none','class'); }
+    else if(cur==='open'){ o.desc='보조강사를 둘 학급을 골라 모집을 엽니다. 학교가 요청한 학급이 먼저 보입니다. 보조강사 신청 기간도 여기서 정합니다.'; o.body=(S.adminOrg?'':applyWinPanel('asst'))+gcPanel('asst')+AP('none','class'); }
     else if(cur==='assign'){ o.desc='신청한 강사 이름을 누르면 가배치됩니다.'; o.body=aApp?AP('app',null):done(); }
     else if(cur==='confirm'){ o.desc='확정하면 강사 화면에 보조강사 배치가 공개됩니다.'; o.acts=btn('asfin',`${aPend}학급 보조강사 확정`,true,!aPend); o.body=aPend?AP('pend','class'):done(); }
     else if(cur==='teacher'){ const tk=u.tsTab||'placed'; o.title='강사 안내 · 확인'; o.desc='확정된 보조강사에게 배치 안내를, 배치되지 않은 신청자에게 결과 안내를 보냅니다. 강사가 강사 페이지에서 「확인했습니다」를 눌렀는지 봅니다.';

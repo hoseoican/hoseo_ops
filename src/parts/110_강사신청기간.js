@@ -40,7 +40,8 @@ function placeClashHtml(){ const L=placeClashes(), crit=L.filter(x=>x.crit).leng
    <div class="tw" style="margin-top:8px"><table><thead><tr><th>강사</th><th>수업 1</th><th>수업 2</th><th>겹치는 날</th></tr></thead><tbody>
    ${L.map(x=>`<tr class="${x.crit?'crit':''}"><td class="nowrap"><b>${esc(instName(x.tid))}</b><div class="small muted">${esc((S.instructors.find(t=>t.id===x.tid)||{}).phone||'')}</div></td><td>${cls(x.a)}</td><td>${cls(x.b)}</td><td class="nowrap"><b>${x.d.length}일</b><div class="small muted">${x.d.slice(0,3).map(md).join(', ')}${x.d.length>3?' …':''}</div></td></tr>`).join('')}
    </tbody></table></div></details>`; }
-function applyWinPanel(){ const w=awObj(), {st}=applyState(), ro=!!S.adminOrg, ed=!!S.ui.awEdit, kind=ro?'main':(S.ui.awKind||'main');
+/* only='asst': 보조강사 탭 「보조 모집 공개」 단계용. 보조강사 줄과 그 설정만 (11.501) */
+function applyWinPanel(only){ const OA=only==='asst', w=awObj(), {st}=applyState(), ro=!!S.adminOrg, ed=!!S.ui.awEdit&&(OA?S.ui.awKind==='asst':true), kind=OA?'asst':ro?'main':(S.ui.awKind||'main');
   const rec=matchRows().filter(r=>r.status==='recruit'), open=rec.filter(r=>!r.inst).length, rnd=w.round||'';
   const nApps=rec.reduce((a,r)=>a+r.apps.filter(x=>!rnd||x.round===rnd).length,0);
   const OW=Object.entries(S.applyWinOrg||{}).filter(([o])=>o!==S.adminOrg), cw=winSt(S.applyWin).st;
@@ -51,22 +52,22 @@ function applyWinPanel(){ const w=awObj(), {st}=applyState(), ro=!!S.adminOrg, e
   /* 기간을 열 때: 시작이 비었거나 이미 지난 시각이면 지금 시각으로 (아직 안 온 시작은 그대로) */
   const nowL=(()=>{ const d=new Date(), p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; })();
   const D=S.ui.awDraft||{...cur,from:(!cur.from||String(cur.from).slice(0,16)<=nowL)?nowL:cur.from}, kst=kind==='asst'?ast:st;
-  return `<div class="panel stack awp"><div class="row between"><div class="row" style="gap:6px;align-items:center"><h3>강사 배치 신청 기간</h3>${qt(ro?['공통 신청 기간은 호서대(앵커늘봄총괄센터)가 정함','여기서는 '+orgShort(S.adminOrg)+' 수업만 따로 주강사 신청을 더 받는 기간을 정함','공통 기간 또는 이 기간 중 하나라도 열려 있으면 신청 가능']:['주강사 · 보조강사 신청 기간을 각각 정함','기간 밖에는 강사 화면에서 신청 · 신청 취소가 막힘','주강사: 기간이 없으면 항상 신청 가능','보조강사: 기간이 없으면 신청 받지 않음'])}</div>
-    ${ed?'':`<button class="btn sm" data-act="awedit">기간 설정</button>`}</div>
+  return `<div class="panel stack awp"><div class="row between"><div class="row" style="gap:6px;align-items:center"><h3>${OA?'보조강사 신청 기간':'강사 배치 신청 기간'}</h3>${OA?qt(['기간 밖에는 강사 화면에서 보조강사 신청 · 신청 취소가 막힘','기간이 없으면 보조강사 신청을 받지 않음','주강사 탭 「강사 화면 공개」의 신청 기간과 같은 설정']):qt(ro?['공통 신청 기간은 호서대(앵커늘봄총괄센터)가 정함','여기서는 '+orgShort(S.adminOrg)+' 수업만 따로 주강사 신청을 더 받는 기간을 정함','공통 기간 또는 이 기간 중 하나라도 열려 있으면 신청 가능']:['주강사 · 보조강사 신청 기간을 각각 정함','기간 밖에는 강사 화면에서 신청 · 신청 취소가 막힘','주강사: 기간이 없으면 항상 신청 가능','보조강사: 기간이 없으면 신청 받지 않음'])}</div>
+    ${ed?'':`<button class="btn sm" data-act="awedit"${OA?' data-v="asst"':''}>기간 설정</button>`}</div>
    <div class="awtab">
-    ${row('주강사',ro?`${orgShort(S.adminOrg)} 추가`:'',rnd,st==='none'?'<span class="muted">-</span>':esc(awRange(w)),P[st],`${w.onlyOpen&&st!=='none'?'강사 미정 학급만 공개 · ':''}모집 중 ${rec.length}학급(강사 미정 ${open}) · 신청 ${nApps}건`)}
+    ${OA?'':row('주강사',ro?`${orgShort(S.adminOrg)} 추가`:'',rnd,st==='none'?'<span class="muted">-</span>':esc(awRange(w)),P[st],`${w.onlyOpen&&st!=='none'?'강사 미정 학급만 공개 · ':''}모집 중 ${rec.length}학급(강사 미정 ${open}) · 신청 ${nApps}건`)}
     ${row('보조강사','',aw.round||'',ast==='unset'?'<span class="muted">-</span>':esc(asstRange(aw)),P[ast],`모집 중 ${aO}학급 · 신청 ${aN}건`)}
    </div>
-   ${ro?`<div class="small muted">공통 기간: ${cw==='none'?'없음(항상 신청 가능)':esc((S.applyWin||{}).round||'')+' '+awRange(S.applyWin||{})+(cw==='open'?' · 신청 받는 중':cw==='closed'?' · 마감':' · 시작 전')}</div>`:OW.length?`<div class="small muted">대학별 추가 기간: ${OW.map(([o,x])=>`${esc(orgShort(o))} ${esc(x.round||'')} ${awRange(x)} (${({none:'없음',before:'시작 전',open:'신청 받는 중',closed:'마감'})[winSt(x).st]})`).join(' · ')}</div>`:''}
+   ${OA?'':ro?`<div class="small muted">공통 기간: ${cw==='none'?'없음(항상 신청 가능)':esc((S.applyWin||{}).round||'')+' '+awRange(S.applyWin||{})+(cw==='open'?' · 신청 받는 중':cw==='closed'?' · 마감':' · 시작 전')}</div>`:OW.length?`<div class="small muted">대학별 추가 기간: ${OW.map(([o,x])=>`${esc(orgShort(o))} ${esc(x.round||'')} ${awRange(x)} (${({none:'없음',before:'시작 전',open:'신청 받는 중',closed:'마감'})[winSt(x).st]})`).join(' · ')}</div>`:''}
    ${ed?`<div class="awedit stack"><div class="aw-form">
-     ${ro?'':`<label class="f">대상<select id="aw-kind"><option value="main" ${kind==='main'?'selected':''}>주강사</option><option value="asst" ${kind==='asst'?'selected':''}>보조강사</option></select></label>`}
-     <label class="f">차수 이름<input id="aw-round" value="${esc(D.round||'')}" placeholder="예: 1차" style="width:90px"></label>
+     ${ro||OA?'':`<label class="f">대상<select id="aw-kind"><option value="main" ${kind==='main'?'selected':''}>주강사</option><option value="asst" ${kind==='asst'?'selected':''}>보조강사</option></select></label>`}
+     <label class="f">차수 이름<input id="aw-round" value="${esc(D.round||'')}" placeholder="예: 1차" style="width:170px;max-width:100%"></label>
      <label class="f">신청 시작<input type="datetime-local" id="aw-from" value="${esc(D.from||'')}"></label>
      <label class="f">신청 마감<input type="datetime-local" id="aw-to" value="${esc(D.to||'')}"></label>
      ${kind==='main'?`<label class="row small" style="gap:6px;align-self:end"><input type="checkbox" id="aw-only" ${D.onlyOpen?'checked':''}> 강사 미정 학급만 강사 화면에 보이기</label>`:''}</div>
      <div class="small muted">한국 시간 기준 ${qt(['마감되면 신청 · 신청 취소가 자동으로 막힘','배정된 수업의 배정 취소 요청은 계속 가능','시작을 비우면 지금부터, 마감을 비우면 마감 없이'])}</div>
      <div class="row"><button class="btn sm pri" data-act="awsave">저장</button>${kst==='open'?'<button class="btn sm danger" data-act="awclose">지금 마감</button>':''}${(kind==='asst'?ast!=='unset':(st!=='none'||w.from||w.to))?`<button class="btn sm" data-act="awclear">기간 없애기 (${kind==='asst'?'신청 받지 않음':'항상 신청 가능'})</button>`:''}<button class="btn sm" data-act="awcancel">닫기</button></div></div>`:''}
-   ${(w.hist||[]).length?`<details class="small"><summary class="muted">지난 주강사 신청 기간 ${w.hist.length}건</summary><ul style="margin:4px 0 0;padding-left:18px">${w.hist.map(h=>`<li><b>${esc(h.round||'-')}</b> ${awRange(h)} <span class="muted">(${esc(h.at||'')} 종료)</span></li>`).join('')}</ul></details>`:''}
+   ${!OA&&(w.hist||[]).length?`<details class="small"><summary class="muted">지난 주강사 신청 기간 ${w.hist.length}건</summary><ul style="margin:4px 0 0;padding-left:18px">${w.hist.map(h=>`<li><b>${esc(h.round||'-')}</b> ${awRange(h)} <span class="muted">(${esc(h.at||'')} 종료)</span></li>`).join('')}</ul></details>`:''}
   </div>`; }
 /* 검토 · 매칭 학급 표: 현황 표처럼 정리, 행을 누르면 오른쪽 서랍에 수업 정보 · 신청 강사 */
 const MST = [['','전체',()=>true],['rev','검토 대기',r=>toReview(r)],['open','공개 전',r=>toOpen(r)],['recruit','모집 중',r=>r.status==='recruit'],['noinst','강사 미정',r=>['fixed','recruit'].includes(r.status)&&canAssign(r)&&!r.inst],['apps','신청 있음',r=>r.apps.length>0&&r.status!=='final'],['tent','가배치',r=>r.inst&&r.status!=='final'],['final','배치 확정',r=>r.status==='final'],['blocked','진행 불가',r=>['confirmed','proposed','fixed','recruit'].includes(r.status)&&!gate(r)],['bun','묶음',r=>!!r.bundle]];

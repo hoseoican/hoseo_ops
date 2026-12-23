@@ -580,7 +580,7 @@ document.addEventListener('click',async e=>{
     case 'trefresh': toast('최신 내용입니다'); break;
     case 'apply': { if(!canApplyNow(r)){ toast('지금은 강사 신청 기간이 아닙니다'); render(); return; } if(![...document.querySelectorAll('.aachk')].every(x=>x.checked)){ toast('신청 확인 문항에 모두 체크해 주세요'); return; } const bI=new Set(bunRows(r).map(x=>x.id)), cl=bunRows(r).flatMap(x=>teacherClash(S.ui.teacher,x).filter(o=>!bI.has(o.x.id))); if(cl.length){ toast(`${shortSch(cl[0].x.school)} ${clsName(cl[0].x)} 수업과 ${md(cl[0].days[0])} 등 ${cl[0].days.length}일 시간이 겹쳐 신청할 수 없습니다`); render(); return; }
       if(r.apps.some(a=>a.tid===S.ui.teacher)) return; if(tTravelAsk(el,r.id,false)) return; if(!tDocAt()){ tDocAsk(el); return; } const note=(document.getElementById('an-'+r.id)||{}).value||''; const bg=bunRows(r); bg.forEach(x=>{ if(!x.apps.some(a=>a.tid===S.ui.teacher)) x.apps.push({tid:S.ui.teacher,at:now(),dc:tDocAt(),note:note.trim(),allDays:true,round:(S.applyWin||{}).round||'',bundle:bg.length>1?r.bundle.id:''}); }); toast(bg.length>1?`묶음 ${bg.length}개 수업을 함께 신청했습니다`:'수업을 신청했습니다'); break; }
-    case 'awedit': S.ui.awEdit=true; S.ui.awDraft=null; break;
+    case 'awedit': S.ui.awEdit=true; S.ui.awDraft=null; if(el.dataset.v) S.ui.awKind=el.dataset.v; break;
     case 'awcancel': S.ui.awEdit=false; S.ui.awDraft=null; break;
     case 'awnext-old': { const w=awObj(), m=/^(\d+)차$/.exec(w.round||''); S.ui.awEdit=true; S.ui.awDraft={round:m?`${+m[1]+1}차`:'2차',from:'',to:'',onlyOpen:true}; break; }
     case 'awsave': { const g=id=>document.getElementById(id), kind=S.adminOrg?'main':(S.ui.awKind||'main'), round=g('aw-round').value.trim(), from=g('aw-from').value, to=g('aw-to').value;
@@ -590,9 +590,9 @@ document.addEventListener('click',async e=>{
       if((w.from||w.to)&&(w.round||'')!==round) hist.unshift({round:w.round||'',from:w.from||'',to:w.to||'',at:now()});
       awPut({round,from,to,onlyOpen:only,hist}); S.ui.awEdit=false; S.ui.awDraft=null;
       const st=applyState().st; toast(st==='open'?`주강사 ${round} 신청 기간을 저장했습니다. 지금 신청을 받고 있습니다`:st==='before'?`주강사 ${round} 신청 기간을 저장했습니다. ${awTxt(from)}부터 신청을 받습니다`:st==='closed'?'저장했습니다. 마감 시각이 지나 신청이 막혀 있습니다':'저장했습니다'); break; }
-    case 'awclose': { if(!S.adminOrg&&S.ui.awKind==='asst'){ const w=S.asstWin||{}, n=kstNow(); S.asstWin={round:w.round||'',from:w.from&&w.from<n?w.from:n,to:n}; S.ui.awEdit=false; toast('보조강사 신청을 지금 마감했습니다'); break; }
+    case 'awclose': { if(!confirm(`${!S.adminOrg&&S.ui.awKind==='asst'?'보조강사':'주강사'} 신청을 지금 마감할까요?\n마감하면 강사 화면에서 신청 · 신청 취소가 바로 막힙니다.`)) return; if(!S.adminOrg&&S.ui.awKind==='asst'){ const w=S.asstWin||{}, n=kstNow(); S.asstWin={round:w.round||'',from:w.from&&w.from<n?w.from:n,to:n}; S.ui.awEdit=false; toast('보조강사 신청을 지금 마감했습니다'); break; }
       const w=awObj(), nw={...w,to:kstNow()}; if(nw.from&&nw.from>nw.to) nw.from=nw.to; awPut(nw); S.ui.awEdit=false; toast(`주강사 ${w.round||''} 신청을 지금 마감했습니다`); break; }
-    case 'awclear': { if(!S.adminOrg&&S.ui.awKind==='asst'){ S.asstWin={}; S.ui.awEdit=false; S.ui.awDraft=null; toast('보조강사 신청 기간을 없앴습니다. 보조강사 신청을 받지 않습니다'); break; }
+    case 'awclear': { if(!confirm(!S.adminOrg&&S.ui.awKind==='asst'?'보조강사 신청 기간을 없앨까요?\n없애면 보조강사 신청을 받지 않습니다.':'주강사 신청 기간을 없앨까요?\n없애면 기간 없이 항상 신청할 수 있습니다.')) return; if(!S.adminOrg&&S.ui.awKind==='asst'){ S.asstWin={}; S.ui.awEdit=false; S.ui.awDraft=null; toast('보조강사 신청 기간을 없앴습니다. 보조강사 신청을 받지 않습니다'); break; }
       const w=awObj(), hist=(w.hist||[]).slice(); if(w.from||w.to) hist.unshift({round:w.round||'',from:w.from||'',to:w.to||'',at:now()}); awPut({hist}); S.ui.awEdit=false; S.ui.awDraft=null; toast('주강사 신청 기간을 없앴습니다. 강사가 언제든 신청할 수 있습니다'); break; }
     case 'tcxopen': S.ui.tcxOpen=r.id; if(el.dataset.open) S.ui.tDetail=r.id; break;
     case 'tcxclose': S.ui.tcxOpen=''; break;
