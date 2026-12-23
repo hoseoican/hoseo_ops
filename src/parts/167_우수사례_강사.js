@@ -14,7 +14,7 @@ const bpDue = c => `${bpDt(c.due).replace(/ \d{2}:\d{2}$/,'')}${bpYoil(c.due)} $
 const bpEmpty = () => ({prog:'',school:'',target:'',period:'',title:'',sum:'',kw:['','',''],prob:'',imp:[['',''],['',''],['','']],chg:'',quote:'',sch:'',wish:'',tips:['','',''],cap:['','','']});
 function bpCall(fn,...a){ return run(fn,TK,...a).catch(e=>{ const m=errMsg(e); if(/만료/.test(m)) teacherOut(m); throw new Error(m); }); }
 /* 화면에서 고칠 수 있는지: 'edit' · 'fix'(보완만) · 'ro' */
-function bpTMode(){ const c=BP_T.srv.cfg, m=BP_T.srv.mine, w=c.win; if(w==='open') return 'edit'; if(w==='fix'&&m&&m.st==='fix') return 'fix'; return 'ro'; }
+function bpTMode(){ const c=BP_T.srv.cfg, m=BP_T.srv.mine, w=c.win; if(c.result) return 'ro'; if(w==='open') return 'edit'; if(w==='fix'&&m&&m.st==='fix') return 'fix'; return 'ro'; }
 const bpGetK = k => k.split('.').reduce((o,p)=>o==null?'':o[p],BP_T.d)||'';
 function bpSetK(k,v){ const P=k.split('.'); let o=BP_T.d; for(let i=0;i<P.length-1;i++) o=o[P[i]]; o[P[P.length-1]]=v; }
 const bpCls = () => (BP_T.srv.cls||[]).find(x=>x.rid===BP_T.rid)||null;
@@ -40,7 +40,7 @@ function bpTUse(r){ const m=r.mine, d=bpEmpty();
   const im=r.img||{};
   BP_T={tid:S.ui.tAuth, srv:r, rid:m?m.rid:((r.cls||[]).length===1?r.cls[0].rid:''), d, ph:[0,1,2].map(i=>(im.ph||[])[i]?{src:im.ph[i]}:null), tph:im.tph?{src:im.tph}:null, agree:m&&m.agree?m.agree.slice(0,2):[false,false], dirty:false};
   if(!m&&BP_T.rid) bpClsFill();
-  if(S.bp) S.bp={...S.bp, me:m?{st:m.st,no:m.no||'',why:m.why||''}:null}; }
+  if(S.bp) S.bp={...S.bp, me:m?{st:m.st,no:m.no||'',why:m.why||'',sel:m.sel||''}:null}; }
 function bpClsFill(){ const c=bpCls(); if(!c) return; Object.assign(BP_T.d,{prog:c.prog||'',school:c.school||'',target:c.target||'',period:c.period||''}); }
 
 /* ── 그리기 ── */
@@ -60,7 +60,9 @@ function viewTBp(){ const g=tGuard(); if(g) return g; const U=S.ui;
   const T=BP_T, c=T.srv.cfg, L=T.srv.lim, m=T.srv.mine, md=bpTMode(), ro=md==='ro', cl=bpCls(), me=T.srv.me||{}, busy=U.bpBusy;
   const st=m?BP_ST[m.st]:null, left=Math.ceil((new Date(String(c.due).replace(' ','T')+':00')-new Date())/864e5);
   const chips=`<div class="bf-st">${st?`<span class="bf-chip ${st[1]}">${st[0]}${m.no&&m.st!=='draft'?' · '+esc(m.no):''}</span>`:'<span class="bf-chip">작성 전</span>'}${c.win==='open'?`<span class="bf-chip due">마감 ${bpDue(c)}${left>=0&&left<=14?' · D-'+left:''}</span>`:c.win==='fix'&&m&&m.st==='fix'?`<span class="bf-chip due">보완 마감 ${bpDt(c.fixDue)}</span>`:''}</div>`;
-  const msg=m&&m.st==='fix'?`<div class="notice bad" role="status"><b>보완 요청</b> ${esc(m.why||'')}<div class="small">고친 뒤 「다시 제출」을 눌러 주시기 바랍니다.${c.win!=='open'?` 보완 마감은 ${bpDt(c.fixDue)}입니다.`:''}</div></div>`
+  const RS={pres:'우수사례 및 성과공유회 발표 사례로 선정되었습니다. 성과공유회(2027. 2. 13.) 발표 일정은 따로 안내드리겠습니다.',top:'우수사례로 선정되었습니다. 시상 내용은 따로 안내드리겠습니다.'};
+  const res=c.result&&m&&m.st==='ok'?`<div class="bp-res ${m.sel==='pres'||m.sel==='top'?'on':''}" role="status"><b>결과 안내</b><p>${RS[m.sel]?`제출하신 「${esc((m.d||{}).title||'')}」이 ${RS[m.sel]}`:'우수사례 공모에 참여해 주셔서 감사합니다. 아쉽게도 이번에는 선정되지 않았습니다. 제출하신 사례는 성과분석 자료로 소중히 활용하겠습니다.'}</p></div>`:'';
+  const msg=res?res:m&&m.st==='fix'?`<div class="notice bad" role="status"><b>보완 요청</b> ${esc(m.why||'')}<div class="small">고친 뒤 「다시 제출」을 눌러 주시기 바랍니다.${c.win!=='open'?` 보완 마감은 ${bpDt(c.fixDue)}입니다.`:''}</div></div>`
     :c.win==='before'?`<div class="notice">${bpDt(c.open)}부터 낼 수 있습니다.</div>`
     :ro?`<div class="notice">접수 기간(${bpDue(c)}까지)이 지나 고칠 수 없습니다.${m&&m.st!=='draft'?' 제출한 내용과 포스터는 그대로 볼 수 있습니다.':''}</div>`
     :m&&m.st==='ok'?'<div class="notice ok">센터에서 요건을 확인했습니다. 마감 전까지 고칠 수 있으며, 고치면 다시 제출해야 합니다.</div>'
@@ -135,7 +137,7 @@ function bpPayload(submit){ const T=BP_T; return {rid:T.rid, d:T.d, ph:T.ph.map(
 function bpPut(submit){ const U=S.ui; U.bpBusy=submit?'sub':'save'; render();
   return bpCall('teacherBpPut',bpPayload(submit)).then(r=>{ BP_T.srv={...BP_T.srv,mine:r.mine,cfg:r.cfg}; const im=r.img||{};
       BP_T.ph=[0,1,2].map(i=>(im.ph||[])[i]?{src:im.ph[i]}:null); BP_T.tph=im.tph?{src:im.tph}:null; BP_T.dirty=false;
-      if(S.bp) S.bp={...S.bp, me:{st:r.mine.st,no:r.mine.no||'',why:r.mine.why||''}}; U.bpBusy=''; render();
+      if(S.bp) S.bp={...S.bp, me:{st:r.mine.st,no:r.mine.no||'',why:r.mine.why||'',sel:r.mine.sel||''}}; U.bpBusy=''; render();
       toast(submit?`제출했습니다 · 접수번호 ${r.mine.no}`:'임시 저장했습니다'); })
     .catch(e=>{ U.bpBusy=''; render(); toast(e.message); }); }
 function bpTAct(a,el){ if(!BP_T&&a!=='bpreload') return null; const U=S.ui;

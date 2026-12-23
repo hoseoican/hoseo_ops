@@ -3587,6 +3587,15 @@ body.bjmode main#app{max-width:none;padding:0}
 .bpx-rule{font-size:8.6pt;line-height:1.55}.bpx-rule ul{margin:1mm 0 0;padding-left:5mm}
 .bpx-sign{margin-top:auto;display:flex;justify-content:space-between;font-size:10pt;padding-top:3mm}.bpx-sign i{display:inline-block;width:30mm}
 .bpx-pg{position:absolute;right:13mm;bottom:5mm;font-size:8pt;color:#555}
+
+/* ===== 우수사례 결과 안내 (11.505) ===== */
+.bp-ntp{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--ln,#e9e1df);border-radius:16px;padding:14px 18px}.bp-ntp p{margin:2px 0 0;font-size:13px;color:#635959}
+.bp-ntg{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:0;align-items:stretch}.bp-ntg>*{min-width:0}
+.bp-ntv{border-left:1px solid var(--ln,#e9e1df);padding:12px 16px;display:flex;flex-direction:column;gap:8px;background:#fbf9f8;min-width:0}.bp-ntv h3{margin:0;font-size:13.5px}
+.bp-ntv pre{margin:0;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;font:inherit;font-size:13px;line-height:1.6;background:#fff;border:1px solid var(--ln,#e9e1df);border-radius:12px;padding:12px}
+.bp-ntg .ba-t td:first-child,.bp-ntg .ba-t th:first-child{width:36px}.bp-ntg .ba-t td:last-child{white-space:normal}.bp-ntg .ba-t td:last-child .small{display:block}.bp-ntg .ba-t td.tt{max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bp-ntg .ba-t td,.bp-ntg .ba-t th{white-space:nowrap}.bp-ntg .ba-t input[type=checkbox]{width:18px;height:18px;accent-color:#8c1d22}
+.bp-res{border-radius:14px;padding:14px 16px;background:#f6f3f2;border:1px solid #e9e1df}.bp-res.on{background:#fdf7f7;border:2px solid #8c1d22}.bp-res b{font-size:15px}.bp-res p{margin:4px 0 0;font-size:14px;line-height:1.6}
+@media (max-width:1180px){.bp-ntg{grid-template-columns:minmax(0,1fr)}.bp-ntv{border-left:0;border-top:1px solid var(--ln,#e9e1df)}}
 </style>
 
 <style>
@@ -5079,7 +5088,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.504';
+const LIB_VER = '11.505';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -7414,7 +7423,8 @@ function tTodoItems(t){ const L=[], A=tRoleA(), go=(v,sub,l,pri)=>`<button class
     if(trainOn()){ const Z=tsSet().train, h=trainHours(t), need=+Z.need||0; if(need&&h<need&&Z.mode==='block') L.push(['연수','warn',`연수 이수 ${h} / ${need}차시 · 채워야 주강사 신청을 할 수 있습니다.`,go('tmine','info','연수 현황 보기')]); } }
   const no=trxMine(t).filter(o=>o.status==='no').length; if(no) L.push(['연수','warn',`외부 연수 이수증 ${no}건이 반려되었습니다. 고쳐서 다시 제출해 주세요.`,go('tmine','info','이수증 보기')]);
   if(typeof bpTOk==='function'&&bpTOk()){ const B=S.bp, me=B.me||null;
-    if(me&&me.st==='fix'&&(B.win==='open'||B.win==='fix')) L.unshift(['우수사례','crit',`우수사례 공모 보완 요청이 왔습니다. ${esc(me.why||'')}`,go('tbp','','고치러 가기',1)]);
+    if(B.result&&me&&me.sel) L.unshift(['우수사례',me.sel==='pres'||me.sel==='top'?'ok':'info',me.sel==='pres'?'우수사례 공모 결과: 우수사례 및 성과공유회 발표 사례로 선정되었습니다.':me.sel==='top'?'우수사례 공모 결과: 우수사례로 선정되었습니다.':'우수사례 공모 결과가 나왔습니다.',go('tbp','','결과 보기')]);
+    else if(me&&me.st==='fix'&&(B.win==='open'||B.win==='fix')) L.unshift(['우수사례','crit',`우수사례 공모 보완 요청이 왔습니다. ${esc(me.why||'')}`,go('tbp','','고치러 가기',1)]);
     else if(B.win==='open'&&(!me||me.st==='draft')) L.push(['우수사례','warn',`우수사례 공모 접수 중입니다 · 마감 ${bpDue(B)}${me?' · 작성 중인 사례를 아직 제출하지 않았습니다':''}`,go('tbp','',me?'이어 쓰기':'참여하기')]); }
   return L; }
 function tTodo(t){ const L=tTodoItems(t); if(!L.length) return '';
@@ -8147,7 +8157,7 @@ const bpDue = c => `${bpDt(c.due).replace(/ \d{2}:\d{2}$/,'')}${bpYoil(c.due)} $
 const bpEmpty = () => ({prog:'',school:'',target:'',period:'',title:'',sum:'',kw:['','',''],prob:'',imp:[['',''],['',''],['','']],chg:'',quote:'',sch:'',wish:'',tips:['','',''],cap:['','','']});
 function bpCall(fn,...a){ return run(fn,TK,...a).catch(e=>{ const m=errMsg(e); if(/만료/.test(m)) teacherOut(m); throw new Error(m); }); }
 /* 화면에서 고칠 수 있는지: 'edit' · 'fix'(보완만) · 'ro' */
-function bpTMode(){ const c=BP_T.srv.cfg, m=BP_T.srv.mine, w=c.win; if(w==='open') return 'edit'; if(w==='fix'&&m&&m.st==='fix') return 'fix'; return 'ro'; }
+function bpTMode(){ const c=BP_T.srv.cfg, m=BP_T.srv.mine, w=c.win; if(c.result) return 'ro'; if(w==='open') return 'edit'; if(w==='fix'&&m&&m.st==='fix') return 'fix'; return 'ro'; }
 const bpGetK = k => k.split('.').reduce((o,p)=>o==null?'':o[p],BP_T.d)||'';
 function bpSetK(k,v){ const P=k.split('.'); let o=BP_T.d; for(let i=0;i<P.length-1;i++) o=o[P[i]]; o[P[P.length-1]]=v; }
 const bpCls = () => (BP_T.srv.cls||[]).find(x=>x.rid===BP_T.rid)||null;
@@ -8173,7 +8183,7 @@ function bpTUse(r){ const m=r.mine, d=bpEmpty();
   const im=r.img||{};
   BP_T={tid:S.ui.tAuth, srv:r, rid:m?m.rid:((r.cls||[]).length===1?r.cls[0].rid:''), d, ph:[0,1,2].map(i=>(im.ph||[])[i]?{src:im.ph[i]}:null), tph:im.tph?{src:im.tph}:null, agree:m&&m.agree?m.agree.slice(0,2):[false,false], dirty:false};
   if(!m&&BP_T.rid) bpClsFill();
-  if(S.bp) S.bp={...S.bp, me:m?{st:m.st,no:m.no||'',why:m.why||''}:null}; }
+  if(S.bp) S.bp={...S.bp, me:m?{st:m.st,no:m.no||'',why:m.why||'',sel:m.sel||''}:null}; }
 function bpClsFill(){ const c=bpCls(); if(!c) return; Object.assign(BP_T.d,{prog:c.prog||'',school:c.school||'',target:c.target||'',period:c.period||''}); }
 
 /* ── 그리기 ── */
@@ -8193,7 +8203,9 @@ function viewTBp(){ const g=tGuard(); if(g) return g; const U=S.ui;
   const T=BP_T, c=T.srv.cfg, L=T.srv.lim, m=T.srv.mine, md=bpTMode(), ro=md==='ro', cl=bpCls(), me=T.srv.me||{}, busy=U.bpBusy;
   const st=m?BP_ST[m.st]:null, left=Math.ceil((new Date(String(c.due).replace(' ','T')+':00')-new Date())/864e5);
   const chips=`<div class="bf-st">${st?`<span class="bf-chip ${st[1]}">${st[0]}${m.no&&m.st!=='draft'?' · '+esc(m.no):''}</span>`:'<span class="bf-chip">작성 전</span>'}${c.win==='open'?`<span class="bf-chip due">마감 ${bpDue(c)}${left>=0&&left<=14?' · D-'+left:''}</span>`:c.win==='fix'&&m&&m.st==='fix'?`<span class="bf-chip due">보완 마감 ${bpDt(c.fixDue)}</span>`:''}</div>`;
-  const msg=m&&m.st==='fix'?`<div class="notice bad" role="status"><b>보완 요청</b> ${esc(m.why||'')}<div class="small">고친 뒤 「다시 제출」을 눌러 주시기 바랍니다.${c.win!=='open'?` 보완 마감은 ${bpDt(c.fixDue)}입니다.`:''}</div></div>`
+  const RS={pres:'우수사례 및 성과공유회 발표 사례로 선정되었습니다. 성과공유회(2027. 2. 13.) 발표 일정은 따로 안내드리겠습니다.',top:'우수사례로 선정되었습니다. 시상 내용은 따로 안내드리겠습니다.'};
+  const res=c.result&&m&&m.st==='ok'?`<div class="bp-res ${m.sel==='pres'||m.sel==='top'?'on':''}" role="status"><b>결과 안내</b><p>${RS[m.sel]?`제출하신 「${esc((m.d||{}).title||'')}」이 ${RS[m.sel]}`:'우수사례 공모에 참여해 주셔서 감사합니다. 아쉽게도 이번에는 선정되지 않았습니다. 제출하신 사례는 성과분석 자료로 소중히 활용하겠습니다.'}</p></div>`:'';
+  const msg=res?res:m&&m.st==='fix'?`<div class="notice bad" role="status"><b>보완 요청</b> ${esc(m.why||'')}<div class="small">고친 뒤 「다시 제출」을 눌러 주시기 바랍니다.${c.win!=='open'?` 보완 마감은 ${bpDt(c.fixDue)}입니다.`:''}</div></div>`
     :c.win==='before'?`<div class="notice">${bpDt(c.open)}부터 낼 수 있습니다.</div>`
     :ro?`<div class="notice">접수 기간(${bpDue(c)}까지)이 지나 고칠 수 없습니다.${m&&m.st!=='draft'?' 제출한 내용과 포스터는 그대로 볼 수 있습니다.':''}</div>`
     :m&&m.st==='ok'?'<div class="notice ok">센터에서 요건을 확인했습니다. 마감 전까지 고칠 수 있으며, 고치면 다시 제출해야 합니다.</div>'
@@ -8268,7 +8280,7 @@ function bpPayload(submit){ const T=BP_T; return {rid:T.rid, d:T.d, ph:T.ph.map(
 function bpPut(submit){ const U=S.ui; U.bpBusy=submit?'sub':'save'; render();
   return bpCall('teacherBpPut',bpPayload(submit)).then(r=>{ BP_T.srv={...BP_T.srv,mine:r.mine,cfg:r.cfg}; const im=r.img||{};
       BP_T.ph=[0,1,2].map(i=>(im.ph||[])[i]?{src:im.ph[i]}:null); BP_T.tph=im.tph?{src:im.tph}:null; BP_T.dirty=false;
-      if(S.bp) S.bp={...S.bp, me:{st:r.mine.st,no:r.mine.no||'',why:r.mine.why||''}}; U.bpBusy=''; render();
+      if(S.bp) S.bp={...S.bp, me:{st:r.mine.st,no:r.mine.no||'',why:r.mine.why||'',sel:r.mine.sel||''}}; U.bpBusy=''; render();
       toast(submit?`제출했습니다 · 접수번호 ${r.mine.no}`:'임시 저장했습니다'); })
     .catch(e=>{ U.bpBusy=''; render(); toast(e.message); }); }
 function bpTAct(a,el){ if(!BP_T&&a!=='bpreload') return null; const U=S.ui;
@@ -8341,8 +8353,8 @@ function viewBp(){ const U=S.ui;
   const c=BP_A.cfg, L=BP_A.list||[], n=k=>L.filter(o=>o.st===k).length, sub=L.filter(o=>o.st!=='draft').length, st=U.bpSt||'all', fd=U.bpFd||'', R=bpAShown(), sel=L.find(o=>o.id===U.bpSel)||null;
   if(sel) bpAImg(sel.id);
   const winT={off:'접수 꺼짐',before:'접수 전',open:'접수 중',fix:'보완 접수 중',closed:'접수 마감'}[BP_A.win]||'';
-  const J=bpJudges(), jd=J.list.filter(j=>J.n&&j.done>=J.n).length, tab=['jd','sel'].includes(U.bpStg)?U.bpStg:'in', fx=c.fixed, nSel=fx?fx.nTop:0;
-  const stg=[['1','접수 · 요건 확인',`${sub}<small>건</small>`,`확인 대기 ${n('sub')} · 보완 ${n('fix')} · 작성 중 ${n('draft')}`,'in'],['2','서면 심사',J.list.length?`${jd}<small>/ ${J.list.length}명 완료</small>`:'-',`${bpDt(c.jFrom)} ~ ${bpDt(c.jTo)} · 심사 대상 ${J.n}건`,'jd'],['3','집계 · 선정',fx?`${nSel}<small>명 확정</small>`:'-',fx?`${bpAt(fx.at)} 확정`:`${bpDt(c.selDay)}${bpYoil(c.selDay)} · 심사가 끝나면 확정`,'sel'],['4','결과 안내','-',`${bpDt(c.notice)}${bpYoil(c.notice)} 개별 안내`],['5','가산 기록','-','제출 +2 · 선정 +3']];
+  const J=bpJudges(), jd=J.list.filter(j=>J.n&&j.done>=J.n).length, tab=['jd','sel','nt'].includes(U.bpStg)?U.bpStg:'in', fx=c.fixed, nSel=fx?fx.nTop:0;
+  const stg=[['1','접수 · 요건 확인',`${sub}<small>건</small>`,`확인 대기 ${n('sub')} · 보완 ${n('fix')} · 작성 중 ${n('draft')}`,'in'],['2','서면 심사',J.list.length?`${jd}<small>/ ${J.list.length}명 완료</small>`:'-',`${bpDt(c.jFrom)} ~ ${bpDt(c.jTo)} · 심사 대상 ${J.n}건`,'jd'],['3','집계 · 선정',fx?`${nSel}<small>명 확정</small>`:'-',fx?`${bpAt(fx.at)} 확정`:`${bpDt(c.selDay)}${bpYoil(c.selDay)} · 심사가 끝나면 확정`,'sel'],['4','결과 안내',fx&&fx.notice?`${Object.keys(fx.sent||{}).length}<small>명 문자 보냄</small>`:'-',fx&&fx.notice?`${bpAt(fx.notice.at)} 포털 공개`:`${bpDt(c.notice)}${bpYoil(c.notice)} 개별 안내`,'nt'],['5','가산 기록','-','제출 +2 · 선정 +3']];
   const chip=(k,l,cnt)=>`<button type="button" data-act="bpst" data-v="${k}" aria-pressed="${st===k}">${l} ${cnt}</button>`;
   const rows=R.map(o=>{ const d=o.d||{}, miss=o.miss||[];
     return `<tr class="${o.id===U.bpSel?'on':''}" data-act="bpsel" data-v="${esc(o.id)}"><td class="no">${o.no?esc(o.no):'<span class="muted">-</span>'}</td><td>${bpFChip(o.field)}</td>
@@ -8356,7 +8368,7 @@ function viewBp(){ const U=S.ui;
    <div class="bf-row"><button type="button" class="btn" data-act="bpcfg" aria-expanded="${!!U.bpCfg}">공모 설정</button><button type="button" class="btn" data-act="bpareload" ${U.bpALoading?'disabled':''}>${U.bpALoading?'<span class="spin" aria-hidden="true"></span> 불러오는 중…':'새로 고침'}</button></div></div>
   ${bpCfgPanel()}
   <ol class="ba-stg" aria-label="진행 단계">${stg.map(([i,t,nn,ss,k])=>{ const in_=`<span class="t"><i>${i}</i>${t}</span><span class="n">${nn}</span><span class="s">${ss}</span>`; return k?`<li class="${k===tab?'on':''}"><button type="button" class="bp-stgb" data-act="bpstg" data-v="${k}"${k===tab?' aria-current="step"':''}>${in_}</button></li>`:`<li class="off">${in_}</li>`; }).join('')}</ol>
-  ${tab==='jd'?bpJudgePanel():tab==='sel'?bpSelPanel():`<div class="ba-g${sel?' sel':''}"><section class="ba-card" aria-labelledby="bp-lh"><div class="ba-hd"><div><h2 id="bp-lh">접수 · 요건 확인</h2><p>요건(사진 2장 이상 · ①~⑥ 작성 · 확인 및 동의)은 자동으로 점검합니다. 내용을 보고 「요건 확인」 또는 「보완 요청」을 눌러 주시기 바랍니다.</p></div></div>
+  ${tab==='jd'?bpJudgePanel():tab==='sel'?bpSelPanel():tab==='nt'?bpNoticePanel():`<div class="ba-g${sel?' sel':''}"><section class="ba-card" aria-labelledby="bp-lh"><div class="ba-hd"><div><h2 id="bp-lh">접수 · 요건 확인</h2><p>요건(사진 2장 이상 · ①~⑥ 작성 · 확인 및 동의)은 자동으로 점검합니다. 내용을 보고 「요건 확인」 또는 「보완 요청」을 눌러 주시기 바랍니다.</p></div></div>
    <div class="ba-fl"><div class="chips" role="group" aria-label="상태">${chip('all','전체',L.length)}${chip('sub','확인 대기',n('sub'))}${chip('ok','요건 확인',n('ok'))}${chip('fix','보완 요청',n('fix'))}${chip('draft','작성 중',n('draft'))}</div>
     <label class="sr-only" for="bp-fd">분야</label><select id="bp-fd" class="bp-sel"><option value="">모든 분야</option>${BP_FIELDS.map(f=>`<option value="${esc(f)}"${fd===f?' selected':''}>${esc(bpFShort(f))} ${L.filter(o=>o.field===f).length}</option>`).join('')}</select>
     <label class="sr-only" for="bp-q">찾기</label><input id="bp-q" type="search" value="${esc(U.bpQ||'')}" placeholder="강사 · 학교 · 제목 찾기…" autocomplete="off"></div>
@@ -8525,6 +8537,62 @@ if(document.body&&document.body.dataset.mode==='bpjudge'){
     BJ.draftIn={name,pos}; bjLoad({name,pos,code},true); });
   window.addEventListener('beforeunload',e=>{ if(bjDirty()){ e.preventDefault(); e.returnValue=''; } });
 }
+/* ───────── 우수사례 공모 · 결과 안내 (11.505) ─────────
+   단계 4: 선정 확정 뒤 「강사 포털에 결과 공개」(한 번 더 확인) → 강사 포털 「우수사례 공모」 맨 위와 「지금 할 일」에 결과가 보임(점수는 보이지 않음).
+   개별 문자: 선정 구분(발표 · 우수 · 미선정)마다 정해진 문구. i-ONE 개별 문자 보내기 · 개별 문자 엑셀 · 보낸 것으로 기록.
+   문구 줄바꿈은 공통 표기 규칙(머리 다음 · 문의 앞에만 빈 줄). 심사를 받은 사례(요건 확인)만 대상. 서버: adminBpNotice */
+const BP_NT_HEAD = '[호서대학교 ANCHOR 늘봄총괄센터]\n{공모명} 결과 안내\n\n{강사명} 강사님,\n';
+const BP_NT = {
+  pres: BP_NT_HEAD+'제출하신 「{사례 제목}」이\n우수사례 및 성과공유회 발표 사례로 선정되었습니다.\n성과공유회(2027. 2. 13.) 발표 일정은\n따로 안내드리겠습니다.\n참여해 주셔서 감사합니다.\n\n문의. {문의처}',
+  top: BP_NT_HEAD+'제출하신 「{사례 제목}」이\n우수사례로 선정되었습니다.\n시상 내용은 따로 안내드리겠습니다.\n참여해 주셔서 감사합니다.\n\n문의. {문의처}',
+  no: BP_NT_HEAD+'우수사례 공모에 참여해 주셔서 감사합니다.\n아쉽게도 이번에는 선정되지 않았습니다.\n제출하신 사례는 성과분석 자료로\n소중히 활용하겠습니다.\n\n문의. {문의처}'
+};
+const bpNtKind = o => o.sel==='pres'?'pres':o.sel==='top'?'top':'no';
+const BP_NTK = {pres:'발표',top:'우수',no:'미선정'};
+function bpNtText(o){ const c=BP_A.cfg; return BP_NT[bpNtKind(o)].replace('{공모명}',c.title||'').replace('{강사명}',o.name||'').replace('{사례 제목}',(o.d||{}).title||'').replace('{문의처}',askTxt()); }
+const bpNtList = () => (BP_A.list||[]).filter(o=>o.st==='ok'&&o.sel).sort((a,b)=>({pres:0,top:1}[bpNtKind(a)]??2)-({pres:0,top:1}[bpNtKind(b)]??2)||String(a.no).localeCompare(String(b.no)));
+const bpTel = o => { const t=(S.instructors||[]).find(x=>x.id===o.tid); return t?digits(mobileOf(t.phone)):''; };
+function bpNtPicked(){ const sel=S.ui.bpNtSel||{}; return bpNtList().filter(o=>sel[o.id]); }
+function bpNtJobs(){ return bpNtPicked().map(o=>({key:'bp:'+o.id,id:o.id,name:String(o.name||'').replace(/\s+/g,''),phone:bpTel(o),title:'우수사례 결과 안내',body:bpNtText(o)})).filter(j=>/^01\d{8,9}$/.test(j.phone)); }
+function bpNoticePanel(){ const c=BP_A.cfg, fx=c.fixed, U=S.ui, sp=l=>`<span class="spin" aria-hidden="true"></span> ${l}`;
+  if(!fx) return `<section class="ba-card"><div class="bp-empty">선정을 확정하면 결과 안내를 할 수 있습니다. <button type="button" class="btn sm" data-act="bpstg" data-v="sel">집계 · 선정으로</button></div></section>`;
+  const L=bpNtList(), sent=fx.sent||{}, k=U.bpNtK||'', sh=L.filter(o=>!k||(k==='due'?!sent[o.id]:k==='sent'?!!sent[o.id]:bpNtKind(o)===k)), sel=U.bpNtSel||{}, P=bpNtPicked(), J=bpNtJobs(), all=sh.length&&sh.every(o=>sel[o.id]);
+  const n=x=>L.filter(o=>x==='due'?!sent[o.id]:x==='sent'?!!sent[o.id]:bpNtKind(o)===x).length, chip=(x,l)=>`<button type="button" data-act="bpntk" data-v="${x}" aria-pressed="${k===x}">${l} ${x?n(x):L.length}</button>`;
+  const pv=U.bpNtPv&&L.find(o=>o.id===U.bpNtPv)||P[0]||L[0];
+  const portal=fx.notice?`<div class="notice ok" role="status"><b>강사 포털 공개</b> ${esc(bpAt(fx.notice.at))} · ${esc(fx.notice.by||'')} · 강사가 「우수사례 공모」 화면과 「지금 할 일」에서 결과를 봅니다.</div>`
+    :`<div class="bp-ntp"><div><b>강사 포털 결과 공개</b><p>공개하면 강사 포털에 결과가 보이고, 선정 확정을 취소할 수 없습니다. 결과 안내일은 ${bpDt(c.notice)}${bpYoil(c.notice)}입니다.</p></div><button type="button" class="btn pri" data-act="bpntopen" ${U.bpNtBusy?'disabled':''}>${U.bpNtBusy==='open'?sp('공개하는 중…'):'강사 포털에 결과 공개…'}</button></div>`;
+  const rows=sh.map(o=>{ const tel=bpTel(o); return `<tr class="${pv&&pv.id===o.id?'on':''}"><td><input type="checkbox" data-bpnt="${esc(o.id)}" aria-label="${esc(o.name)} 선택"${sel[o.id]?' checked':''}></td><td class="no">${esc(o.no)}</td><td><button type="button" class="bp-tl" data-act="bpntpv" data-v="${esc(o.id)}" aria-pressed="${!!(pv&&pv.id===o.id)}"><span>${esc(o.name)}</span></button></td><td class="no">${tel?esc(fmtPhone(tel)):'<span class="ba-rq1 n">번호 없음</span>'}</td><td><span class="sl-g ${({pres:'p',top:'u',no:'n'})[bpNtKind(o)]}">${BP_NTK[bpNtKind(o)]}</span></td><td class="tt" title="${esc((o.d||{}).title||'')}">${esc((o.d||{}).title||'')}</td><td class="no">${sent[o.id]?`<span class="ba-st ok">보냄</span> <span class="small muted">${esc(bpAt(sent[o.id]))}</span>`:'<span class="muted">-</span>'}</td></tr>`; }).join('');
+  const busy=U.bpNtBusy;
+  return `${portal}
+   <section class="ba-card" aria-labelledby="bp-nth"><div class="ba-hd"><div><h2 id="bp-nth">개별 문자</h2><p>심사를 받은 사례 ${L.length}건 · 선정 구분마다 정해진 문구가 들어갑니다. 강사 이름을 누르면 오른쪽에 문자가 보입니다. i-ONE 개별 문자로 보내거나 엑셀로 받아 올릴 수 있습니다.</p></div></div>
+    <div class="ba-fl"><div class="chips" role="group" aria-label="걸러 보기">${chip('','전체')}${chip('pres','발표')}${chip('top','우수')}${chip('no','미선정')}${chip('due','안내 전')}${chip('sent','보냄')}</div></div>
+    <div class="bp-ntg"><div class="ba-tw" tabindex="0" role="region" aria-label="받는 사람"><table class="ba-t noenh"><thead><tr><th scope="col"><input type="checkbox" id="bp-ntall" aria-label="보이는 사람 모두 선택"${all?' checked':''}></th><th scope="col">접수번호</th><th scope="col">강사</th><th scope="col">휴대폰</th><th scope="col">결과</th><th scope="col">사례 제목</th><th scope="col">문자</th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="muted">해당하는 사람이 없습니다.</td></tr>'}</tbody></table></div>
+     <aside class="bp-ntv" aria-labelledby="bp-ntvh"><h3 id="bp-ntvh">미리보기${pv?` · ${esc(pv.name)} (${BP_NTK[bpNtKind(pv)]})`:''}</h3><pre>${pv?esc(bpNtText(pv)):''}</pre>${pv?`<span class="small muted">${smsBytes(bpNtText(pv))}바이트 · ${smsKind(smsBytes(bpNtText(pv)))}</span>`:''}</aside></div>
+    <div class="sl-bar"><span>선택 ${P.length}명${P.length!==J.length?` · 휴대폰 번호 없음 ${P.length-J.length}명`:''}</span><div class="bf-row">
+     <button type="button" class="btn" data-act="bpntxl" ${J.length?'':'disabled'}>개별 문자 엑셀 받기</button>
+     <button type="button" class="btn" data-act="bpntmark" ${P.length&&!busy?'':'disabled'}>${busy==='sent'?sp('기록하는 중…'):'보낸 것으로 기록…'}</button>
+     <button type="button" class="btn pri" data-act="bpntsend" ${J.length?'':'disabled'}>선택 ${J.length}명 개별 문자 보내기</button></div></div></section>`; }
+function bpNtGo(op,ids,msg){ const U=S.ui; U.bpNtBusy=op; render();
+  return run('adminBpNotice',ADMIN_KEY,op,ids||[]).then(d=>{ BP_A=d; U.bpNtBusy=''; if(op!=='open') U.bpNtSel={}; render(); toast(msg); }).catch(e=>{ U.bpNtBusy=''; render(); toast(errMsg(e)); }); }
+function bpNtAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:'';
+  switch(a){
+    case 'bpntk': U.bpNtK=v; return true;
+    case 'bpntpv': U.bpNtPv=v; return true;
+    case 'bpntopen': if(!confirm('강사 포털에 결과를 공개할까요?\n공개하면 강사가 결과를 보게 되고, 선정 확정을 취소할 수 없습니다.')) return false; bpNtGo('open',[],'강사 포털에 결과를 공개했습니다'); return false;
+    case 'bpntmark': { const P=bpNtPicked(); if(!P.length) return false; if(!confirm(`선택한 ${P.length}명을 「보냄」으로 기록할까요?\n문자를 실제로 보낸 경우에만 기록해 주시기 바랍니다.`)) return false; bpNtGo('sent',P.map(o=>o.id),`${P.length}명을 보낸 것으로 기록했습니다`); return false; }
+    case 'bpntxl': { const J=bpNtJobs(); if(!J.length||!smsIndOk(J)) return false;
+      loadXL().then(()=>{ const out=XLSX.write(smsIndBook(J),{bookType:'xlsx',type:'array',bookSST:true}), x=document.createElement('a'); x.href=URL.createObjectURL(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); x.download=`개별문자_우수사례 결과_${J.length}명_${grToday().replace(/-/g,'')}.xlsx`; document.body.appendChild(x); x.click(); setTimeout(()=>{ URL.revokeObjectURL(x.href); x.remove(); },500);
+        toast('i-ONE 「개별메시지/사진 문자발송」에 올린 뒤, 보냈으면 「보낸 것으로 기록」을 눌러 주시기 바랍니다'); }).catch(e=>toast(e.message)); return false; }
+    case 'bpntsend': { const J=bpNtJobs(); if(!J.length||!smsIndOk(J)) return false;
+      if(!SMS_BR.on||!/^0\.([2-9]|\d{2,})\./.test(SMS_BR.ver||'')){ S.ui.smsBrDlg=true; render(); smsBrPing(); if(SMS_BR.on) toast('문자 보내기 스크립트를 0.2.0 이상으로 업데이트해 주시기 바랍니다'); return false; }
+      loadXL().then(()=>{ const b64=XLSX.write(smsIndBook(J),{bookType:'xlsx',type:'base64',bookSST:true});
+        smsBrPost({type:'hs-sms-send',mode:'ind',req:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),label:'우수사례 결과 안내',title:'우수사례 결과 안내',file:b64,fname:`개별문자_우수사례 결과_${J.length}명.xlsx`,jobs:J.map(j=>({key:j.key,name:j.name,phone:j.phone,body:j.body}))});
+        toast(`i-ONE 캠퍼스 개별 문자 화면을 엽니다 · ${J.length}명. 미리보기를 확인한 뒤 「전송」을 누르고, 보낸 뒤 「보낸 것으로 기록」을 눌러 주시기 바랍니다`); }).catch(e=>toast(e.message)); return false; }
+  }
+  return null; }
+document.addEventListener('change',e=>{ const t=e.target; if(!t||!S||!S.ui||S.ui.role!=='admin') return;
+  if(t.dataset&&t.dataset.bpnt!=null){ S.ui.bpNtSel={...(S.ui.bpNtSel||{}),[t.dataset.bpnt]:t.checked}; render(); return; }
+  if(t.id==='bp-ntall'){ const U=S.ui, fx=BP_A&&BP_A.cfg.fixed, sent=(fx&&fx.sent)||{}, k=U.bpNtK||''; U.bpNtSel={...(U.bpNtSel||{})}; bpNtList().filter(o=>!k||(k==='due'?!sent[o.id]:k==='sent'?!!sent[o.id]:bpNtKind(o)===k)).forEach(o=>{ U.bpNtSel[o.id]=t.checked; }); render(); } });
 /* ───────── 우수사례 공모 · 집계 · 선정 (11.504) ─────────
    단계 3: 심사위원 점수(모든 항목을 고른 것만)의 평균으로 순위를 내고, 우수 20명 · 분야 대표 · 발표 5명을 미리 보여 줌.
    규칙은 서버 bpSelCalc_와 같음: 평균 → 강사 전문성(1~3번) → 성실도(4번), 평균 60점 미만 제외, 발표는 우수 20명 안의 분야 대표 중 평균 상위 5건.
@@ -8560,8 +8628,8 @@ function bpSelPanel(){ const c=BP_A.cfg, U=S.ui, C=bpSelCalc(BP_A.list), rd=bpSe
     <div class="bf-row"><button type="button" class="btn sm" data-act="bpselxl" ${U.bpOut?'disabled':''}>${U.bpOut==='xl'?sp('만드는 중…'):'집계 엑셀'}</button><button type="button" class="btn sm" data-act="bpselpdf" ${U.bpOut||!C.rows.length?'disabled':''}>${U.bpOut==='pdf'?sp(U.bpOutP||'만드는 중…'):'집계표 PDF'}</button><button type="button" class="btn sm" data-act="bpscpdf" ${U.bpOut||!names.length?'disabled':''}>${U.bpOut==='sc'?sp(U.bpOutP||'만드는 중…'):'위원별 심사표 PDF'}</button></div></div>
     ${C.rows.length?`<div class="ba-tw" tabindex="0" role="region" aria-label="심사 결과 집계표"><table class="ba-t noenh sl-t"><thead><tr><th scope="col">순위</th><th scope="col">접수번호</th><th scope="col">분야</th><th scope="col">강사</th><th scope="col">사례 제목</th>${names.map(n=>`<th scope="col" class="c">${esc(n)}</th>`).join('')}<th scope="col" class="c">평균</th><th scope="col" class="c">발표 추천</th><th scope="col">선정 구분</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<div class="bp-empty">「요건 확인」한 사례가 없습니다.</div>'}
     <p class="sl-rule">동점이면 강사 전문성(1~3번 합계), 그다음 성실도(4번) 점수 순입니다. 평균 60점 미만은 제외합니다. * 표시는 아직 다 고르지 않은 심사표로, 평균에 넣지 않습니다.</p>
-    <div class="sl-bar"><span>${fx?'확정을 취소하면 심사위원이 점수를 다시 고칠 수 있습니다.':blk||'확정하면 결과 안내 단계가 열리고, 심사 점수 · 요건 처리를 바꿀 수 없습니다.'}</span>
-     ${fx?`<button type="button" class="btn ghost dz" data-act="bpselundo" ${busy?'disabled':''}>${busy?sp('취소하는 중…'):'확정 취소…'}</button>`:`<button type="button" class="btn pri" data-act="bpselfix" ${busy||!rd.ok?'disabled':''}>${busy?sp('확정하는 중…'):`선정 확정 (${sel}명)…`}</button>`}</div></section>`; }
+    <div class="sl-bar"><span>${fx&&fx.notice?'강사 포털에 결과를 공개해 확정을 취소할 수 없습니다.':fx?'확정을 취소하면 심사위원이 점수를 다시 고칠 수 있습니다.':blk||'확정하면 결과 안내 단계가 열리고, 심사 점수 · 요건 처리를 바꿀 수 없습니다.'}</span>
+     ${fx&&fx.notice?'<button type="button" class="btn pri" data-act="bpstg" data-v="nt">결과 안내로</button>':fx?`<button type="button" class="btn ghost dz" data-act="bpselundo" ${busy?'disabled':''}>${busy?sp('취소하는 중…'):'확정 취소…'}</button>`:`<button type="button" class="btn pri" data-act="bpselfix" ${busy||!rd.ok?'disabled':''}>${busy?sp('확정하는 중…'):`선정 확정 (${sel}명)…`}</button>`}</div></section>`; }
 
 /* ── 내려받기 ── */
 async function bpPages(pages,fn,onProg){ await raLib(); const box=document.createElement('div'); box.className='bp-print'; box.setAttribute('aria-hidden','true'); document.body.appendChild(box);
@@ -8611,7 +8679,7 @@ function bpSelAct(a,el){ const U=S.ui;
       if(!confirm(`선정을 확정할까요?\n우수 ${n}명(발표 ${C.pres.length}명 포함)으로 확정되고, 심사 점수 · 요건 처리를 바꿀 수 없습니다.`)) return false; return bpSelGo('fix'); }
     case 'bpselundo': if(!confirm('선정 확정을 취소할까요?\n선정 결과가 지워지고 심사위원이 점수를 다시 고칠 수 있습니다.')) return false; return bpSelGo('undo');
   }
-  return null; }
+  return bpNtAct(a,el); }
 function bpSelGo(op){ const U=S.ui; U.bpSelBusy=true; render();
   run('adminBpSel',ADMIN_KEY,op).then(d=>{ BP_A=d; U.bpSelBusy=false; render(); toast(op==='fix'?'선정을 확정했습니다':'선정 확정을 취소했습니다'); }).catch(e=>{ U.bpSelBusy=false; render(); toast(errMsg(e)); }); return false; }
 /* ===== 강사 평가 · 등급 (사업 공통) =====
@@ -18533,7 +18601,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.504';
+const APP_VER = '11.505';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;

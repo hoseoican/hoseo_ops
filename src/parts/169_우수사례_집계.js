@@ -33,8 +33,8 @@ function bpSelPanel(){ const c=BP_A.cfg, U=S.ui, C=bpSelCalc(BP_A.list), rd=bpSe
     <div class="bf-row"><button type="button" class="btn sm" data-act="bpselxl" ${U.bpOut?'disabled':''}>${U.bpOut==='xl'?sp('만드는 중…'):'집계 엑셀'}</button><button type="button" class="btn sm" data-act="bpselpdf" ${U.bpOut||!C.rows.length?'disabled':''}>${U.bpOut==='pdf'?sp(U.bpOutP||'만드는 중…'):'집계표 PDF'}</button><button type="button" class="btn sm" data-act="bpscpdf" ${U.bpOut||!names.length?'disabled':''}>${U.bpOut==='sc'?sp(U.bpOutP||'만드는 중…'):'위원별 심사표 PDF'}</button></div></div>
     ${C.rows.length?`<div class="ba-tw" tabindex="0" role="region" aria-label="심사 결과 집계표"><table class="ba-t noenh sl-t"><thead><tr><th scope="col">순위</th><th scope="col">접수번호</th><th scope="col">분야</th><th scope="col">강사</th><th scope="col">사례 제목</th>${names.map(n=>`<th scope="col" class="c">${esc(n)}</th>`).join('')}<th scope="col" class="c">평균</th><th scope="col" class="c">발표 추천</th><th scope="col">선정 구분</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<div class="bp-empty">「요건 확인」한 사례가 없습니다.</div>'}
     <p class="sl-rule">동점이면 강사 전문성(1~3번 합계), 그다음 성실도(4번) 점수 순입니다. 평균 60점 미만은 제외합니다. * 표시는 아직 다 고르지 않은 심사표로, 평균에 넣지 않습니다.</p>
-    <div class="sl-bar"><span>${fx?'확정을 취소하면 심사위원이 점수를 다시 고칠 수 있습니다.':blk||'확정하면 결과 안내 단계가 열리고, 심사 점수 · 요건 처리를 바꿀 수 없습니다.'}</span>
-     ${fx?`<button type="button" class="btn ghost dz" data-act="bpselundo" ${busy?'disabled':''}>${busy?sp('취소하는 중…'):'확정 취소…'}</button>`:`<button type="button" class="btn pri" data-act="bpselfix" ${busy||!rd.ok?'disabled':''}>${busy?sp('확정하는 중…'):`선정 확정 (${sel}명)…`}</button>`}</div></section>`; }
+    <div class="sl-bar"><span>${fx&&fx.notice?'강사 포털에 결과를 공개해 확정을 취소할 수 없습니다.':fx?'확정을 취소하면 심사위원이 점수를 다시 고칠 수 있습니다.':blk||'확정하면 결과 안내 단계가 열리고, 심사 점수 · 요건 처리를 바꿀 수 없습니다.'}</span>
+     ${fx&&fx.notice?'<button type="button" class="btn pri" data-act="bpstg" data-v="nt">결과 안내로</button>':fx?`<button type="button" class="btn ghost dz" data-act="bpselundo" ${busy?'disabled':''}>${busy?sp('취소하는 중…'):'확정 취소…'}</button>`:`<button type="button" class="btn pri" data-act="bpselfix" ${busy||!rd.ok?'disabled':''}>${busy?sp('확정하는 중…'):`선정 확정 (${sel}명)…`}</button>`}</div></section>`; }
 
 /* ── 내려받기 ── */
 async function bpPages(pages,fn,onProg){ await raLib(); const box=document.createElement('div'); box.className='bp-print'; box.setAttribute('aria-hidden','true'); document.body.appendChild(box);
@@ -84,6 +84,6 @@ function bpSelAct(a,el){ const U=S.ui;
       if(!confirm(`선정을 확정할까요?\n우수 ${n}명(발표 ${C.pres.length}명 포함)으로 확정되고, 심사 점수 · 요건 처리를 바꿀 수 없습니다.`)) return false; return bpSelGo('fix'); }
     case 'bpselundo': if(!confirm('선정 확정을 취소할까요?\n선정 결과가 지워지고 심사위원이 점수를 다시 고칠 수 있습니다.')) return false; return bpSelGo('undo');
   }
-  return null; }
+  return bpNtAct(a,el); }
 function bpSelGo(op){ const U=S.ui; U.bpSelBusy=true; render();
   run('adminBpSel',ADMIN_KEY,op).then(d=>{ BP_A=d; U.bpSelBusy=false; render(); toast(op==='fix'?'선정을 확정했습니다':'선정 확정을 취소했습니다'); }).catch(e=>{ U.bpSelBusy=false; render(); toast(errMsg(e)); }); return false; }
