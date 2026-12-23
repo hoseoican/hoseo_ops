@@ -52,7 +52,8 @@ function viewBp(){ const U=S.ui;
   const c=BP_A.cfg, L=BP_A.list||[], n=k=>L.filter(o=>o.st===k).length, sub=L.filter(o=>o.st!=='draft').length, st=U.bpSt||'all', fd=U.bpFd||'', R=bpAShown(), sel=L.find(o=>o.id===U.bpSel)||null;
   if(sel) bpAImg(sel.id);
   const winT={off:'접수 꺼짐',before:'접수 전',open:'접수 중',fix:'보완 접수 중',closed:'접수 마감'}[BP_A.win]||'';
-  const stg=[['1','접수 · 요건 확인',`${sub}<small>건</small>`,`확인 대기 ${n('sub')} · 보완 ${n('fix')} · 작성 중 ${n('draft')}`,1],['2','서면 심사','-',`${bpDt(c.jFrom)} ~ ${bpDt(c.jTo)} · 다음 단계에서 엽니다`],['3','집계 · 선정','-',`${bpDt(c.selDay)}${bpYoil(c.selDay)}`],['4','결과 안내','-',`${bpDt(c.notice)}${bpYoil(c.notice)} 개별 안내`],['5','가산 기록','-','제출 +2 · 선정 +3']];
+  const J=bpJudges(), jd=J.list.filter(j=>J.n&&j.done>=J.n).length, tab=U.bpStg==='jd'?'jd':'in';
+  const stg=[['1','접수 · 요건 확인',`${sub}<small>건</small>`,`확인 대기 ${n('sub')} · 보완 ${n('fix')} · 작성 중 ${n('draft')}`,'in'],['2','서면 심사',J.list.length?`${jd}<small>/ ${J.list.length}명 완료</small>`:'-',`${bpDt(c.jFrom)} ~ ${bpDt(c.jTo)} · 심사 대상 ${J.n}건`,'jd'],['3','집계 · 선정','-',`${bpDt(c.selDay)}${bpYoil(c.selDay)} · 다음 단계에서 엽니다`],['4','결과 안내','-',`${bpDt(c.notice)}${bpYoil(c.notice)} 개별 안내`],['5','가산 기록','-','제출 +2 · 선정 +3']];
   const chip=(k,l,cnt)=>`<button type="button" data-act="bpst" data-v="${k}" aria-pressed="${st===k}">${l} ${cnt}</button>`;
   const rows=R.map(o=>{ const d=o.d||{}, miss=o.miss||[];
     return `<tr class="${o.id===U.bpSel?'on':''}" data-act="bpsel" data-v="${esc(o.id)}"><td class="no">${o.no?esc(o.no):'<span class="muted">-</span>'}</td><td>${bpFChip(o.field)}</td>
@@ -65,14 +66,14 @@ function viewBp(){ const U=S.ui;
   <div class="ba-top"><div><h1>우수사례 공모</h1><p>${esc(c.title)} · <b>${winT}</b> · 접수 ${bpDt(c.open)}${bpYoil(c.open)} ~ ${bpDue(c)} · 서면 심사 ${bpDt(c.jFrom)} ~ ${bpDt(c.jTo)} · 결과 안내 ${bpDt(c.notice)}${bpYoil(c.notice)}</p></div>
    <div class="bf-row"><button type="button" class="btn" data-act="bpcfg" aria-expanded="${!!U.bpCfg}">공모 설정</button><button type="button" class="btn" data-act="bpareload" ${U.bpALoading?'disabled':''}>${U.bpALoading?'<span class="spin" aria-hidden="true"></span> 불러오는 중…':'새로 고침'}</button></div></div>
   ${bpCfgPanel()}
-  <ol class="ba-stg" aria-label="진행 단계">${stg.map(([i,t,nn,s,on])=>`<li class="${on?'on':''}"${on?' aria-current="step"':''}><span class="t"><i>${i}</i>${t}</span><span class="n">${nn}</span><span class="s">${s}</span></li>`).join('')}</ol>
-  <div class="ba-g${sel?' sel':''}"><section class="ba-card" aria-labelledby="bp-lh"><div class="ba-hd"><div><h2 id="bp-lh">접수 · 요건 확인</h2><p>요건(사진 2장 이상 · ①~⑥ 작성 · 확인 및 동의)은 자동으로 점검합니다. 내용을 보고 「요건 확인」 또는 「보완 요청」을 눌러 주시기 바랍니다.</p></div></div>
+  <ol class="ba-stg" aria-label="진행 단계">${stg.map(([i,t,nn,ss,k])=>{ const in_=`<span class="t"><i>${i}</i>${t}</span><span class="n">${nn}</span><span class="s">${ss}</span>`; return k?`<li class="${k===tab?'on':''}"><button type="button" class="bp-stgb" data-act="bpstg" data-v="${k}"${k===tab?' aria-current="step"':''}>${in_}</button></li>`:`<li class="off">${in_}</li>`; }).join('')}</ol>
+  ${tab==='jd'?bpJudgePanel():`<div class="ba-g${sel?' sel':''}"><section class="ba-card" aria-labelledby="bp-lh"><div class="ba-hd"><div><h2 id="bp-lh">접수 · 요건 확인</h2><p>요건(사진 2장 이상 · ①~⑥ 작성 · 확인 및 동의)은 자동으로 점검합니다. 내용을 보고 「요건 확인」 또는 「보완 요청」을 눌러 주시기 바랍니다.</p></div></div>
    <div class="ba-fl"><div class="chips" role="group" aria-label="상태">${chip('all','전체',L.length)}${chip('sub','확인 대기',n('sub'))}${chip('ok','요건 확인',n('ok'))}${chip('fix','보완 요청',n('fix'))}${chip('draft','작성 중',n('draft'))}</div>
     <label class="sr-only" for="bp-fd">분야</label><select id="bp-fd" class="bp-sel"><option value="">모든 분야</option>${BP_FIELDS.map(f=>`<option value="${esc(f)}"${fd===f?' selected':''}>${esc(bpFShort(f))} ${L.filter(o=>o.field===f).length}</option>`).join('')}</select>
     <label class="sr-only" for="bp-q">찾기</label><input id="bp-q" type="search" value="${esc(U.bpQ||'')}" placeholder="강사 · 학교 · 제목 찾기…" autocomplete="off"></div>
    ${R.length?`<div class="ba-tw" tabindex="0" role="region" aria-label="접수 목록"><table class="ba-t noenh"><thead><tr><th scope="col">접수번호</th><th scope="col">분야</th><th scope="col">강사 · 학교</th><th scope="col">사례 제목</th><th scope="col">요건</th><th scope="col">상태</th><th scope="col">제출</th></tr></thead><tbody>${rows}</tbody></table></div>`
      :`<div class="bp-empty">${L.length?'조건에 맞는 사례가 없습니다.':c.on?'아직 접수된 사례가 없습니다. 강사가 임시 저장하거나 제출하면 여기에 보입니다.':'「공모 설정」에서 접수 받기를 켜면 강사 포털에 메뉴가 열립니다.'}</div>`}</section>
-   ${bpDrawer(sel)}</div>
+   ${bpDrawer(sel)}</div>`}
   ${big?`<div class="bp-big" role="dialog" aria-modal="true" aria-label="${esc((big.no||'')+' 포스터 크게 보기')}" data-x="bpbigx"><div class="bp-bigb"><button type="button" class="btn sm" data-act="bpbigx">닫기</button><div class="bp-pvw">${bpPoster(bpAD(big),BP_IMG.get(big.id),false)}</div></div></div>`:''}
   </div>${(setTimeout(bpPvScale,0),'')}`; }
 
@@ -81,6 +82,8 @@ function bpAAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:'';
   switch(a){
     case 'bpareload': U.bpAErr=''; BP_IMG.clear(); bpALoad(); return true;
     case 'bpst': U.bpSt=v; return true;
+    case 'bpstg': U.bpStg=v; return true;
+    case 'bpjl': bpJlAct(v); return false;
     case 'bpsel': if(U.bpSel===v) return false; if(U.bpFix&&U.bpFix.why&&!confirm('적던 보완 요청 사유를 지우고 다른 사례를 열까요?')) return false; U.bpSel=v; U.bpFix=null; return true;
     case 'bpselx': if(U.bpFix&&U.bpFix.why&&!confirm('적던 보완 요청 사유를 지우고 닫을까요?')) return false; U.bpSel=''; U.bpFix=null; return true;
     case 'bpok': if(!confirm('이 사례의 요건을 확인 처리할까요?\n서면 심사 대상에 들어갑니다.')) return false; go(v,'ok','','ok'); return false;
