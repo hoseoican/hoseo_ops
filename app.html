@@ -3798,7 +3798,7 @@ body.bjmode main#app{max-width:none;padding:0}
 .dm-fab[hidden],.dm-fab[hidden]+.dm-tip,.dm-p[hidden],.dm-dim[hidden]{display:none!important}
 .dm-eye{transform-box:fill-box;transform-origin:center;animation:dmBlink 5s infinite}
 @keyframes dmBlink{0%,93%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
-.dm-tip{position:fixed;right:90px;bottom:calc(37px + var(--dm-lift,0px) + env(safe-area-inset-bottom,0px));z-index:60;max-width:min(240px,calc(100vw - 120px));background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:14px 14px 4px 14px;padding:8px 12px;font-size:13px;line-height:1.45;box-shadow:0 6px 18px rgba(30,10,12,.12);opacity:0;visibility:hidden;transform:translateX(6px) scale(.97);transform-origin:100% 50%;transition:opacity 120ms ease,transform 120ms ease,visibility 0s 120ms;pointer-events:none;white-space:nowrap}
+.dm-tip{position:fixed;right:90px;bottom:calc(37px + var(--dm-lift,0px) + env(safe-area-inset-bottom,0px));z-index:60;width:max-content;max-width:min(320px,calc(100vw - 120px));background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:14px 14px 4px 14px;padding:8px 12px;font-size:13px;line-height:1.45;box-shadow:0 6px 18px rgba(30,10,12,.12);opacity:0;visibility:hidden;transform:translateX(6px) scale(.97);transform-origin:100% 50%;transition:opacity 120ms ease,transform 120ms ease,visibility 0s 120ms;pointer-events:none;white-space:normal;text-wrap:balance}
 @media (hover:hover) and (pointer:fine){.dm-fab:hover:not([aria-expanded="true"])+.dm-tip{opacity:1;visibility:visible;transform:none;transition:opacity 180ms ease 350ms,transform 200ms cubic-bezier(.23,1,.32,1) 350ms,visibility 0s 350ms}}
 .dm-fab:focus-visible:not([aria-expanded="true"])+.dm-tip{opacity:1;visibility:visible;transform:none;transition:opacity 180ms ease,transform 200ms cubic-bezier(.23,1,.32,1)}
 @media (max-width:760px),(hover:none){.dm-tip{display:none!important}}
@@ -5420,7 +5420,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.535';
+const LIB_VER = '11.536';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -20309,7 +20309,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.535';
+const APP_VER = '11.536';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
