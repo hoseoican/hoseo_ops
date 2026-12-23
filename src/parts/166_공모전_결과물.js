@@ -30,16 +30,17 @@ function bpFit(pg){ if(!pg) return [0,false]; const f=pg.querySelector('.bp-ft')
   const k=(pg.getBoundingClientRect().height/pg.offsetHeight)||1, over=()=>f.getBoundingClientRect().bottom>pg.getBoundingClientRect().bottom+0.5*k;
   let n=0; for(const [s,p,v] of BP_FIT){ if(!over()) break; (s==='.bp'?[pg]:pg.querySelectorAll(s)).forEach(e=>e.style.setProperty(p,v)); n++; } return [n,over()]; }
 /* A4 PDF 한 장(html2canvas · jsPDF는 수업 결과 안내와 같은 raLib로 불러옴) */
-async function bpPdf(D,img){ await raLib(); const box=document.createElement('div'); box.className='bp-print'; box.setAttribute('aria-hidden','true'); document.body.appendChild(box);
+/* 포스터를 그림(canvas)으로: scale 2.5 ≈ A4 인쇄, 6 ≈ A1 인쇄(약 200dpi). 한꺼번에 받기(11.518)도 같이 씀 */
+async function bpCanvas(D,img,scale){ await raLib(); const box=document.createElement('div'); box.className='bp-print'; box.setAttribute('aria-hidden','true'); document.body.appendChild(box);
   { const z=document.body.currentCSSZoom||parseFloat(getComputedStyle(document.body).zoom)||1; if(z!==1) box.style.zoom=String(1/z); }
   try{ box.innerHTML=bpPoster(D,img,false); const pg=box.firstElementChild;
     await Promise.all([...pg.querySelectorAll('img')].map(im=>im.complete?0:new Promise(ok=>{ im.onload=im.onerror=ok; })));
     await Promise.all([...(img.ph||[]),img.tph].filter(Boolean).map(u=>new Promise(ok=>{ const i=new Image(); i.onload=i.onerror=ok; i.src=u; })));
     if(document.fonts&&document.fonts.load){ const tx=pg.textContent.replace(/\s+/g,''); await Promise.all(['400','700','800','900'].map(w=>document.fonts.load(`${w} 16px "Pretendard Variable"`,tx).catch(()=>0))); }
-    bpFit(pg); const cv=await window.html2canvas(pg,{scale:2.5,backgroundColor:'#ffffff',logging:false,useCORS:true});
-    const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true}); pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,210,297); cv.width=cv.height=0;
-    return pdf.output('blob'); }
+    bpFit(pg); return await window.html2canvas(pg,{scale:scale||2.5,backgroundColor:'#ffffff',logging:false,useCORS:true}); }
   finally{ box.remove(); } }
+/* A4 PDF 한 장(html2canvas · jsPDF는 수업 결과 안내와 같은 raLib로 불러옴) */
+async function bpPdf(D,img){ const cv=await bpCanvas(D,img,2.5); const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true}); pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,210,297); cv.width=cv.height=0; return pdf.output('blob'); }
 const bpPdfName = (D,no) => `우수사례 포스터_${no?no+'_':''}${String(D.name||'').replace(/[\\/:*?"<>|]/g,'')}.pdf`;
 /* 미리보기 상자 크기에 맞춰 A4를 줄여 보여 줌(가로폭 기준) */
 function bpPvScale(){ document.querySelectorAll('.bp-pvw').forEach(w=>{ const pg=w.querySelector('.bp'); if(!pg) return; const k=Math.min(1,(w.clientWidth||1)/pg.offsetWidth); w.style.setProperty('--k',k); w.style.height=Math.ceil(pg.offsetHeight*k)+'px'; bpFit(pg); }); }
@@ -76,16 +77,18 @@ function ctSheetHtml(c,o,img,opt){ opt=opt||{}; const d=o.d||{}, rows=[]; let se
   return `<div class="ctx"><div class="bpx-h"><h1>${esc(c.name||'')}</h1><span>${opt.blind?'':esc(o.name||'')+' · '}${esc(o.no||'접수번호 없음')}${o.field?' · '+esc(bpFShortC(o.field)):''}</span></div><table class="ct-st">${rows.join('')}</table></div>`; }
 const bpFShortC = f => String(f||'').replace(/\(.*\)$/,'');
 /* 긴 내용을 A4 여러 장으로: 한 번 그린 뒤 297mm 높이로 잘라 붙임 */
-async function ctPdfLong(html){ await raLib(); const box=document.createElement('div'); box.className='bp-print'; box.setAttribute('aria-hidden','true'); document.body.appendChild(box);
+async function ctSheetCanvas(html){ await raLib(); const box=document.createElement('div'); box.className='bp-print'; box.setAttribute('aria-hidden','true'); document.body.appendChild(box);
   { const z=document.body.currentCSSZoom||parseFloat(getComputedStyle(document.body).zoom)||1; if(z!==1) box.style.zoom=String(1/z); }
   try{ box.innerHTML=html; const pg=box.firstElementChild; await Promise.all([...pg.querySelectorAll('img')].map(im=>im.complete?0:new Promise(ok=>{ im.onload=im.onerror=ok; })));
     if(document.fonts&&document.fonts.ready) await document.fonts.ready;
-    const cv=await window.html2canvas(pg,{scale:2,backgroundColor:'#ffffff',logging:false}), pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
-    const pxPerMm=cv.width/210, ph=Math.floor(297*pxPerMm); let y=0, i=0;
-    while(y<cv.height){ const h=Math.min(ph,cv.height-y), part=document.createElement('canvas'); part.width=cv.width; part.height=ph; const x=part.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,part.width,part.height); x.drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);
-      if(i) pdf.addPage(); pdf.addImage(part.toDataURL('image/jpeg',0.9),'JPEG',0,0,210,297); y+=ph; i++; part.width=part.height=0; }
-    cv.width=cv.height=0; return pdf.output('blob'); }
+    return await window.html2canvas(pg,{scale:2,backgroundColor:'#ffffff',logging:false}); }
   finally{ box.remove(); } }
+/* 긴 그림을 A4 높이로 잘라 pdf에 붙임(첫 장이면 addPage 안 함) */
+function ctPdfAddLong(pdf,cv,first){ const pxPerMm=cv.width/210, ph=Math.floor(297*pxPerMm); let y=0, i=0;
+  while(y<cv.height){ const h=Math.min(ph,cv.height-y), part=document.createElement('canvas'); part.width=cv.width; part.height=ph; const x=part.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,part.width,part.height); x.drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);
+    if(i||!first) pdf.addPage(); pdf.addImage(part.toDataURL('image/jpeg',0.9),'JPEG',0,0,210,297); y+=ph; i++; part.width=part.height=0; } }
+/* 긴 내용을 A4 여러 장으로: 한 번 그린 뒤 297mm 높이로 잘라 붙임 */
+async function ctPdfLong(html){ const cv=await ctSheetCanvas(html), pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true}); ctPdfAddLong(pdf,cv,true); cv.width=cv.height=0; return pdf.output('blob'); }
 /* 결과물 PDF 한 건: 포스터 또는 요약표 */
 async function ctOutPdf(c,o,img,name){ if(c.out==='poster') return bpPdf(ctPosterD(c,o.d,name,o.field),ctPosterImg(img)); return ctPdfLong(ctSheetHtml(c,{...o,name},img)); }
 const ctOutName = (c,o,name) => `${c.out==='poster'?'포스터':'요약표'}_${o.no?o.no+'_':''}${String(name||'').replace(/[\\/:*?"<>|]/g,'')}.pdf`;

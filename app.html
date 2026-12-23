@@ -3742,6 +3742,18 @@ body.bjmode main#app{max-width:none;padding:0}
 @media (max-width:760px){.ct-steps li{min-width:0;flex:1 1 0}.ct-steps li button{flex-direction:column;gap:1px;min-height:48px;line-height:1.15}.ct-steps .tx{font-size:10.5px;letter-spacing:-.02em;max-width:100%}.ct-steps .no{font-size:13px}.ct-steps .ok{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.ct-steps li.dn button::after{content:"✓";font-size:12px;margin-left:2px}.ct-steps li button{padding:0 8px 0 14px;min-height:40px}.ct-steps li:first-child button{padding-left:6px}}
 .ct-ss .ct-ssub{font-weight:400;font-size:8.5pt;opacity:.9;margin-left:2mm}
 @media (prefers-reduced-motion:reduce){.ct-steps li button,.ct-sw span{transition:none}.ct-steps li button:active,.ct-sw:active span{transform:none}}
+
+/* 11.518 한꺼번에 받기 */
+.ctdl-bt{flex:none;gap:6px}
+.bp-bigb.ctdl{display:block;height:fit-content;align-self:center;margin:auto;width:min(520px,100%);box-sizing:border-box;background:#fff;border-radius:16px;padding:18px 20px;max-height:92vh;overflow:auto}
+.ctdl-hd{justify-content:space-between;margin-bottom:6px}.ctdl-hd h2{margin:0;font-size:17px}
+.ctdl-f{border:0;margin:0 0 12px;padding:0;min-width:0;display:flex;flex-direction:column;gap:6px}.ctdl-f legend{font-size:12.5px;font-weight:700;color:var(--mu);margin-bottom:6px;padding:0}
+.ctdl-o{display:flex;align-items:flex-start;min-height:44px;padding:8px 12px;color:#2a2323}.ctdl-o input{margin-top:3px}.ctdl-o span{display:flex;flex-direction:column;gap:2px}.ctdl-o small{font-size:12px;color:var(--mu)}
+.ctdl-o:has(input:disabled){background:#faf8f7;cursor:default}.ctdl-o:has(input:disabled) b{color:var(--mu)}
+.ctdl-p{margin:4px 0 12px}.ctdl-p p{margin:6px 0 0}#ctdl-tx{font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.ctdl-track{height:8px;border-radius:99px;background:#efe9e8;overflow:hidden}.ctdl-track i{display:block;height:100%;width:100%;background:#8c1d22;transform-origin:left center;transform:scaleX(0);transition:transform .3s cubic-bezier(.23,1,.32,1)}
+.ctdl-ft{justify-content:flex-end;gap:8px}.bp-bigb.ctdl .btn.pri{background:#8c1d22;color:#fff;border-color:#8c1d22}
+@media (prefers-reduced-motion:reduce){.ctdl-track i{transition:none}}
 </style>
 
 <style>
@@ -5234,7 +5246,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.517';
+const LIB_VER = '11.518';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -8302,16 +8314,17 @@ function bpFit(pg){ if(!pg) return [0,false]; const f=pg.querySelector('.bp-ft')
   const k=(pg.getBoundingClientRect().height/pg.offsetHeight)||1, over=()=>f.getBoundingClientRect().bottom>pg.getBoundingClientRect().bottom+0.5*k;
   let n=0; for(const [s,p,v] of BP_FIT){ if(!over()) break; (s==='.bp'?[pg]:pg.querySelectorAll(s)).forEach(e=>e.style.setProperty(p,v)); n++; } return [n,over()]; }
 /* A4 PDF 한 장(html2canvas · jsPDF는 수업 결과 안내와 같은 raLib로 불러옴) */
-async function bpPdf(D,img){ await raLib(); const box=document.createElement('div'); box.className='bp-print'; box.setAttribute('aria-hidden','true'); document.body.appendChild(box);
+/* 포스터를 그림(canvas)으로: scale 2.5 ≈ A4 인쇄, 6 ≈ A1 인쇄(약 200dpi). 한꺼번에 받기(11.518)도 같이 씀 */
+async function bpCanvas(D,img,scale){ await raLib(); const box=document.createElement('div'); box.className='bp-print'; box.setAttribute('aria-hidden','true'); document.body.appendChild(box);
   { const z=document.body.currentCSSZoom||parseFloat(getComputedStyle(document.body).zoom)||1; if(z!==1) box.style.zoom=String(1/z); }
   try{ box.innerHTML=bpPoster(D,img,false); const pg=box.firstElementChild;
     await Promise.all([...pg.querySelectorAll('img')].map(im=>im.complete?0:new Promise(ok=>{ im.onload=im.onerror=ok; })));
     await Promise.all([...(img.ph||[]),img.tph].filter(Boolean).map(u=>new Promise(ok=>{ const i=new Image(); i.onload=i.onerror=ok; i.src=u; })));
     if(document.fonts&&document.fonts.load){ const tx=pg.textContent.replace(/\s+/g,''); await Promise.all(['400','700','800','900'].map(w=>document.fonts.load(`${w} 16px "Pretendard Variable"`,tx).catch(()=>0))); }
-    bpFit(pg); const cv=await window.html2canvas(pg,{scale:2.5,backgroundColor:'#ffffff',logging:false,useCORS:true});
-    const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true}); pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,210,297); cv.width=cv.height=0;
-    return pdf.output('blob'); }
+    bpFit(pg); return await window.html2canvas(pg,{scale:scale||2.5,backgroundColor:'#ffffff',logging:false,useCORS:true}); }
   finally{ box.remove(); } }
+/* A4 PDF 한 장(html2canvas · jsPDF는 수업 결과 안내와 같은 raLib로 불러옴) */
+async function bpPdf(D,img){ const cv=await bpCanvas(D,img,2.5); const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true}); pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,210,297); cv.width=cv.height=0; return pdf.output('blob'); }
 const bpPdfName = (D,no) => `우수사례 포스터_${no?no+'_':''}${String(D.name||'').replace(/[\\/:*?"<>|]/g,'')}.pdf`;
 /* 미리보기 상자 크기에 맞춰 A4를 줄여 보여 줌(가로폭 기준) */
 function bpPvScale(){ document.querySelectorAll('.bp-pvw').forEach(w=>{ const pg=w.querySelector('.bp'); if(!pg) return; const k=Math.min(1,(w.clientWidth||1)/pg.offsetWidth); w.style.setProperty('--k',k); w.style.height=Math.ceil(pg.offsetHeight*k)+'px'; bpFit(pg); }); }
@@ -8348,16 +8361,18 @@ function ctSheetHtml(c,o,img,opt){ opt=opt||{}; const d=o.d||{}, rows=[]; let se
   return `<div class="ctx"><div class="bpx-h"><h1>${esc(c.name||'')}</h1><span>${opt.blind?'':esc(o.name||'')+' · '}${esc(o.no||'접수번호 없음')}${o.field?' · '+esc(bpFShortC(o.field)):''}</span></div><table class="ct-st">${rows.join('')}</table></div>`; }
 const bpFShortC = f => String(f||'').replace(/\(.*\)$/,'');
 /* 긴 내용을 A4 여러 장으로: 한 번 그린 뒤 297mm 높이로 잘라 붙임 */
-async function ctPdfLong(html){ await raLib(); const box=document.createElement('div'); box.className='bp-print'; box.setAttribute('aria-hidden','true'); document.body.appendChild(box);
+async function ctSheetCanvas(html){ await raLib(); const box=document.createElement('div'); box.className='bp-print'; box.setAttribute('aria-hidden','true'); document.body.appendChild(box);
   { const z=document.body.currentCSSZoom||parseFloat(getComputedStyle(document.body).zoom)||1; if(z!==1) box.style.zoom=String(1/z); }
   try{ box.innerHTML=html; const pg=box.firstElementChild; await Promise.all([...pg.querySelectorAll('img')].map(im=>im.complete?0:new Promise(ok=>{ im.onload=im.onerror=ok; })));
     if(document.fonts&&document.fonts.ready) await document.fonts.ready;
-    const cv=await window.html2canvas(pg,{scale:2,backgroundColor:'#ffffff',logging:false}), pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
-    const pxPerMm=cv.width/210, ph=Math.floor(297*pxPerMm); let y=0, i=0;
-    while(y<cv.height){ const h=Math.min(ph,cv.height-y), part=document.createElement('canvas'); part.width=cv.width; part.height=ph; const x=part.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,part.width,part.height); x.drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);
-      if(i) pdf.addPage(); pdf.addImage(part.toDataURL('image/jpeg',0.9),'JPEG',0,0,210,297); y+=ph; i++; part.width=part.height=0; }
-    cv.width=cv.height=0; return pdf.output('blob'); }
+    return await window.html2canvas(pg,{scale:2,backgroundColor:'#ffffff',logging:false}); }
   finally{ box.remove(); } }
+/* 긴 그림을 A4 높이로 잘라 pdf에 붙임(첫 장이면 addPage 안 함) */
+function ctPdfAddLong(pdf,cv,first){ const pxPerMm=cv.width/210, ph=Math.floor(297*pxPerMm); let y=0, i=0;
+  while(y<cv.height){ const h=Math.min(ph,cv.height-y), part=document.createElement('canvas'); part.width=cv.width; part.height=ph; const x=part.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,part.width,part.height); x.drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);
+    if(i||!first) pdf.addPage(); pdf.addImage(part.toDataURL('image/jpeg',0.9),'JPEG',0,0,210,297); y+=ph; i++; part.width=part.height=0; } }
+/* 긴 내용을 A4 여러 장으로: 한 번 그린 뒤 297mm 높이로 잘라 붙임 */
+async function ctPdfLong(html){ const cv=await ctSheetCanvas(html), pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true}); ctPdfAddLong(pdf,cv,true); cv.width=cv.height=0; return pdf.output('blob'); }
 /* 결과물 PDF 한 건: 포스터 또는 요약표 */
 async function ctOutPdf(c,o,img,name){ if(c.out==='poster') return bpPdf(ctPosterD(c,o.d,name,o.field),ctPosterImg(img)); return ctPdfLong(ctSheetHtml(c,{...o,name},img)); }
 const ctOutName = (c,o,name) => `${c.out==='poster'?'포스터':'요약표'}_${o.no?o.no+'_':''}${String(name||'').replace(/[\\/:*?"<>|]/g,'')}.pdf`;
@@ -8681,14 +8696,14 @@ function viewBp(){ const U=S.ui;
    <div class="bf-row"><button type="button" class="btn" data-act="ctaback">공모 목록</button><button type="button" class="btn" data-act="bpntc" aria-expanded="${!!U.bpNtc}">공지 문구</button><button type="button" class="btn" data-act="ctset">설정</button><button type="button" class="btn" data-act="bpareload" ${U.bpALoading?'disabled':''}>${U.bpALoading?'<span class="spin" aria-hidden="true"></span> 불러오는 중…':'새로 고침'}</button></div></div>
   ${bpNoticeBox()}
   <ol class="ba-stg" aria-label="진행 단계">${stg.map(([i,t,nn,ss,k])=>{ const in_=`<span class="t"><i>${i}</i>${t}</span><span class="n">${nn}</span><span class="s">${ss}</span>`; return k?`<li class="${k===tab?'on':''}"><button type="button" class="bp-stgb" data-act="bpstg" data-v="${k}"${k===tab?' aria-current="step"':''}>${in_}</button></li>`:`<li class="off">${in_}</li>`; }).join('')}</ol>
-  ${tab==='jd'?bpJudgePanel():tab==='sel'?bpSelPanel():tab==='nt'?bpNoticePanel():`<div class="ba-g${sel?' sel':''}"><section class="ba-card" aria-labelledby="bp-lh"><div class="ba-hd"><div><h2 id="bp-lh">접수 · 요건 확인</h2><p>제출 요건(필수 항목)은 자동으로 점검합니다. 내용을 보고 「요건 확인」 또는 「보완 요청」을 눌러 주시기 바랍니다.</p></div></div>
+  ${tab==='jd'?bpJudgePanel():tab==='sel'?bpSelPanel():tab==='nt'?bpNoticePanel():`<div class="ba-g${sel?' sel':''}"><section class="ba-card" aria-labelledby="bp-lh"><div class="ba-hd"><div><h2 id="bp-lh">접수 · 요건 확인</h2><p>제출 요건(필수 항목)은 자동으로 점검합니다. 내용을 보고 「요건 확인」 또는 「보완 요청」을 눌러 주시기 바랍니다.</p></div>${LR.some(o=>o.st!=='draft')?`<div class="bf-row ctdl-bt"><button type="button" class="btn sm" data-act="ctlistxl" ${U.ctXl?'disabled':''}>${U.ctXl?'<span class="spin" aria-hidden="true"></span> 엑셀 만드는 중…':'목록 엑셀'}</button>${c.out!=='none'?`<button type="button" class="btn sm pri" data-act="ctdl">${c.out==='poster'?'포스터':'요약표'} 한꺼번에 받기</button>`:''}</div>`:''}</div>
    <div class="ba-fl"><div class="chips" role="group" aria-label="상태">${chip('all','전체',LR.length)}${chip('sub','확인 대기',n('sub'))}${chip('ok','요건 확인',n('ok'))}${chip('fix','보완 요청',n('fix'))}${chip('draft','작성 중',n('draft'))}${nT?chip('test','시험',nT):''}</div>
     ${ctHasField()?`<label class="sr-only" for="bp-fd">분야</label><select id="bp-fd" class="bp-sel"><option value="">모든 분야</option>${BP_FIELDS.map(f=>`<option value="${esc(f)}"${fd===f?' selected':''}>${esc(bpFShort(f))} ${LR.filter(o=>o.field===f).length}</option>`).join('')}</select>`:''}
     <label class="sr-only" for="bp-q">찾기</label><input id="bp-q" type="search" value="${esc(U.bpQ||'')}" placeholder="강사 · 학교 · 제목 찾기…" autocomplete="off"></div>
    ${R.length?`<div class="ba-tw" tabindex="0" role="region" aria-label="접수 목록"><table class="ba-t noenh"><thead><tr><th scope="col">접수번호</th>${ctHasField()?'<th scope="col">분야</th>':''}<th scope="col">강사 · 학급</th><th scope="col">제목</th><th scope="col">요건</th><th scope="col">상태</th><th scope="col">제출</th></tr></thead><tbody>${rows}</tbody></table></div>`
      :`<div class="bp-empty">${L.length?'조건에 맞는 제출이 없습니다.':c.on?'아직 접수된 것이 없습니다. 강사가 임시 저장하거나 제출하면 여기에 보입니다.':'「설정 › 기본 · 일정」에서 접수를 켜면 강사 포털 「공모전」에 열립니다.'}</div>`}</section>
    ${bpDrawer(sel)}</div>`}
-  ${big?`<div class="bp-big" role="dialog" aria-modal="true" aria-label="${esc((big.no||'')+' 크게 보기')}"><div class="bp-bigb"><button type="button" class="btn sm" data-act="bpbigx">닫기</button>${c.out==='poster'?`<div class="bp-pvw">${bpPoster(ctPosterD(c,big.d,big.name,big.field),ctPosterImg(bigIm),false)}</div>`:`<div class="ct-shw big">${ctSheetHtml(c,big,bigIm)}</div>`}</div></div>`:''}
+  ${ctDlView()}  ${big?`<div class="bp-big" role="dialog" aria-modal="true" aria-label="${esc((big.no||'')+' 크게 보기')}"><div class="bp-bigb"><button type="button" class="btn sm" data-act="bpbigx">닫기</button>${c.out==='poster'?`<div class="bp-pvw">${bpPoster(ctPosterD(c,big.d,big.name,big.field),ctPosterImg(bigIm),false)}</div>`:`<div class="ct-shw big">${ctSheetHtml(c,big,bigIm)}</div>`}</div></div>`:''}
   </div>${(setTimeout(bpPvScale,0),'')}`; }
 
 function bpAAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:'';
@@ -8726,6 +8741,7 @@ function bpAAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:'';
     case 'bpntccopy': { const t=document.getElementById('bpntc-'+v); if(t) copyText(t.value); return false; }
     case 'bpntcreset': { const t=document.getElementById('bpntc-'+v); if(!t) return false; if(t.value!==bpNoticeTxt(v)&&!confirm('고친 내용을 지우고 처음 문구로 되돌릴까요?')) return false; t.value=bpNoticeTxt(v); return false; }
   }
+  const r0=ctDlAct(a,el); if(r0!==null) return r0;
   const r=ctSetAct(a,el); if(r!==null) return r;
   return bpSelAct(a,el); }
 document.addEventListener('input',e=>{ const t=e.target; if(!t||!S||!S.ui||S.ui.role!=='admin') return;
@@ -8734,6 +8750,79 @@ document.addEventListener('input',e=>{ const t=e.target; if(!t||!S||!S.ui||S.ui.
 document.addEventListener('change',e=>{ const t=e.target; if(!t||!S||!S.ui||S.ui.role!=='admin') return; if(t.id==='bp-fd'){ S.ui.bpFd=t.value; render(); } });
 document.addEventListener('click',e=>{ const t=e.target; if(t&&t.classList&&t.classList.contains('bp-big')&&S&&S.ui&&S.ui.bpBig){ bpAAct('bpbigx',null); render(); } });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S&&S.ui&&S.ui.role==='admin'){ if(S.ui.bpBig){ bpAAct('bpbigx',null); render(); } } });
+/* ───────── 공모전 관리 · 한꺼번에 받기 (11.518) ─────────
+   「접수 · 요건 확인」 위 단추 두 개.
+   - 목록 엑셀: 지금 걸러 본 목록(시험 제출 뺌) · 접수번호 · 상태 · 강사 · 학급 · 분야 · 제출 시각 · 부족 요건 · 양식 항목마다 한 열
+   - 포스터(요약표) 한꺼번에 받기: 창에서 대상(지금 목록 · 요건 확인 · 선정)과 크기(A4 한 파일 · A1 건마다 PDF 압축)를 고름.
+     건마다 사진을 받아(adminCtImg) 그림으로 그린 뒤 붙임. 진행 막대 · 「n / N건 만드는 중…」 · 중지 단추. 압축은 SheetJS CFB(zip)
+   화면 상태: S.ui.ctDl = {scope, size, busy, i, n, stop} */
+const ctDlReal = () => (BP_A.list||[]).filter(o=>!o.test&&o.st!=='draft');
+function ctDlScopes(){ const fx=ctC().fixed, sh=bpAShown().filter(o=>!o.test&&o.st!=='draft');
+  return [['shown','지금 목록',sh],['ok','요건 확인',ctDlReal().filter(o=>o.st==='ok')],['sel','선정',fx?ctDlReal().filter(o=>o.sel==='top'||o.sel==='pres').sort((a,b)=>(a.rank||99)-(b.rank||99)):null]]; }
+const ctDlFn = s => String(s||'').replace(/[\\/:*?"<>|]/g,'').trim();
+/* ── 목록 엑셀 ── */
+function ctDlCell(f,v){ if(v==null) return '';
+  if(f.type==='table') return (v||[]).filter(r=>r&&r.some(x=>String(x||'').trim())).map((r,i)=>`${i+1}. ${r.join(' → ')}`).join('\n');
+  if(f.type==='photo'||f.type==='file'){ const n=(v.f||[]).filter(Boolean).length; return n?`${n}${f.type==='photo'?'장':'개'}`+((v.cap||[]).some(Boolean)?' · '+(v.cap||[]).filter(Boolean).join(' / '):''):''; }
+  if(f.type==='agree') return v?'동의':'';
+  return ctVal(v); }
+async function ctListXl(){ const c=ctC(), L=bpAShown().filter(o=>!o.test), F=(c.form||[]).filter(f=>f.type!=='info'&&f.type!=='cls'&&f.type!=='field');
+  if(!L.length) throw new Error('받을 제출이 없습니다.');
+  await loadXL(); const head=['접수번호','상태','분야','강사명','학급','제출 시각','부족한 요건','보완 요청 사유',...F.map(f=>f.label.length>40?f.label.slice(0,39)+'…':f.label)];
+  const rows=L.map(o=>[o.no||'',(BP_ST[o.st]||[o.st])[0],bpFShort(o.field||''),o.name||'',o.cls||'',o.subAt?String(o.subAt).slice(0,16):'',(o.miss||[]).join(', '),o.st==='fix'?o.why||'':'',...F.map(f=>ctDlCell(f,(o.d||{})[f.id]))]);
+  const ws=XLSX.utils.aoa_to_sheet([head,...rows]); ws['!cols']=head.map((h,i)=>({wch:i<8?[10,9,10,8,22,16,20,24][i]:Math.min(48,Math.max(12,Math.max(...rows.map(r=>String(r[i]||'').length))/2))}));
+  ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:rows.length,c:head.length-1}})};
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'접수 목록');
+  await saveXlsx(wb,`${ctDlFn(c.name)} 접수 목록_${grToday()}.xlsx`,{set textContent(v){ toast(v); }}); return L.length; }
+/* ── 한꺼번에 PDF ── */
+async function ctDlImg(o){ if(!(ctC().form||[]).some(f=>f.type==='photo')) return {}; const h=BP_IMG.get(o.id); if(h) return h;
+  const d=await run('adminCtImg',ADMIN_KEY,ctCid(),o.id); BP_IMG.set(o.id,d||{}); return d||{}; }
+const ctDlMsg = D => D.stage==='zip'?'압축 파일 만드는 중…':D.stage==='save'?'파일 저장 중…':D.n?`${Math.min(D.i+1,D.n)} / ${D.n}건 만드는 중…`:'준비하는 중…';
+function ctDlProg(){ const D=S.ui.ctDl; if(!D) return; const b=document.getElementById('ctdl-bar'), t=document.getElementById('ctdl-tx'), g=document.querySelector('[data-act="ctdlgo"]');
+  if(b){ b.style.transform=`scaleX(${D.n?D.i/D.n:0})`; b.parentElement.setAttribute('aria-valuenow',String(D.i)); }
+  const m=ctDlMsg(D);
+  if(t) t.textContent=m; if(g) g.innerHTML=`<span class="spin" aria-hidden="true"></span> ${m}`; }
+async function ctDlRun(){ const U=S.ui, D=U.ctDl, c=ctC(), sc=ctDlScopes().find(x=>x[0]===D.scope), L=(sc&&sc[2])||[], poster=c.out==='poster', a1=poster&&D.size==='a1';
+  if(!L.length) throw new Error('받을 것이 없습니다.');
+  D.busy=true; D.i=0; D.n=L.length; D.stop=false; D.stage='make'; render(); ctDlProg(); await raLib();
+  const base=`${ctDlFn(c.name)}_${({shown:'목록',ok:'요건 확인',sel:'선정'})[D.scope]}`;
+  if(!a1){ const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
+    for(let i=0;i<L.length;i++){ if(D.stop) break; D.i=i; ctDlProg(); const o=L[i], im=await ctDlImg(o);
+      if(poster){ const cv=await bpCanvas(ctPosterD(c,o.d,o.name,o.field),ctPosterImg(im),2); if(i) pdf.addPage(); pdf.addImage(cv.toDataURL('image/jpeg',0.9),'JPEG',0,0,210,297); cv.width=cv.height=0; }
+      else { const cv=await ctSheetCanvas(ctSheetHtml(c,o,im)); ctPdfAddLong(pdf,cv,i===0); cv.width=cv.height=0; } }
+    if(D.stop) return 0; D.i=L.length; D.stage='save'; ctDlProg(); raSave(pdf.output('blob'),`${base}_${L.length}건_${grToday()}.pdf`); return L.length; }
+  await loadXL(); const z=XLSX.CFB.utils.cfb_new();
+  for(let i=0;i<L.length;i++){ if(D.stop) break; D.i=i; ctDlProg(); const o=L[i], im=await ctDlImg(o);
+    const cv=await bpCanvas(ctPosterD(c,o.d,o.name,o.field),ctPosterImg(im),6), pdf=new window.jspdf.jsPDF({unit:'mm',format:[594,841],compress:true});
+    pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,594,841); cv.width=cv.height=0;
+    XLSX.CFB.utils.cfb_add(z,`${ctDlFn(o.no||'접수번호없음')}_${ctDlFn(o.name)}_A1.pdf`,new Uint8Array(pdf.output('arraybuffer'))); await new Promise(r=>setTimeout(r,0)); }
+  if(D.stop) return 0; D.i=L.length; D.stage='zip'; ctDlProg(); await new Promise(r=>setTimeout(r,30));
+  const out=XLSX.CFB.write(z,{fileType:'zip',type:'array'}); D.stage='save'; ctDlProg();
+  raSave(new Blob([out],{type:'application/zip'}),`${base}_A1 포스터_${L.length}건_${grToday()}.zip`); return L.length; }
+function ctDlView(){ const D=S.ui.ctDl; if(!D) return ''; const c=ctC(), poster=c.out==='poster', SC=ctDlScopes(), cur=SC.find(x=>x[0]===D.scope&&x[2])||SC.find(x=>x[2]&&x[2].length)||SC[0], n=(cur[2]||[]).length, a1=poster&&D.size==='a1', what=poster?'포스터':'요약표';
+  const opt=(nm,v,l,on,dis,sub)=>`<label class="ct-o ctdl-o${on?' on':''}"><input type="radio" name="${nm}" data-ctdl="${nm}" value="${v}"${on?' checked':''}${dis||D.busy?' disabled':''}><span><b>${l}</b>${sub?`<small>${sub}</small>`:''}</span></label>`;
+  return `<div class="bp-big" role="dialog" aria-modal="true" aria-labelledby="ctdl-h"><div class="bp-bigb ctdl"><div class="bf-row ctdl-hd"><h2 id="ctdl-h">${what} 한꺼번에 받기</h2>${D.busy?'':'<button type="button" class="btn sm" data-act="ctdlx">닫기</button>'}</div>
+   <fieldset class="ctdl-f"><legend>받을 대상</legend>${SC.map(([k,l,L])=>opt('scope',k,`${l} · ${L?L.length+'건':'-'}`,cur[0]===k,!L||!L.length,!L?'선정 확정 뒤에 고를 수 있습니다':k==='shown'?'위 목록에 건 조건대로 (작성 중 · 시험 제출 뺌)':'')).join('')}</fieldset>
+   <fieldset class="ctdl-f"><legend>크기</legend>${opt('size','a4',`A4 · 한 파일 (${n}장${poster?'':' 이상'} PDF)`,!a1,false,'화면 보기 · 보고서용')}${poster?opt('size','a1','A1 인쇄용 · 건마다 PDF (압축 파일)',a1,false,`인쇄소에 넘길 때 · 한 건에 몇 MB · ${n}건이면 ${Math.max(1,Math.round(n*4/60))}분 안팎`):''}</fieldset>
+   ${D.busy?`<div class="ctdl-p"><div class="ctdl-track" role="progressbar" aria-label="만드는 중" aria-valuemin="0" aria-valuemax="${D.n}" aria-valuenow="${D.i}"><i id="ctdl-bar" style="transform:scaleX(${D.n?D.i/D.n:0})"></i></div><p id="ctdl-tx" aria-live="polite">${ctDlMsg(D)}</p><p class="small muted">만드는 동안 이 창을 닫거나 다른 화면으로 옮기지 마시기 바랍니다.</p></div>`:''}
+   ${D.err?`<div class="notice bad" role="alert">${esc(D.err)}</div>`:''}
+   <div class="bf-row ctdl-ft">${D.busy?`<button type="button" class="btn ghost" data-act="ctdlstop" ${D.stop?'disabled':''}>${D.stop?'멈추는 중…':'중지'}</button><button type="button" class="btn pri" data-act="ctdlgo" disabled><span class="spin" aria-hidden="true"></span> ${ctDlMsg(D)}</button>`
+     :`<button type="button" class="btn" data-act="ctdlx">취소</button><button type="button" class="btn pri" data-act="ctdlgo" ${n?'':'disabled'}>${n}건 받기</button>`}</div></div></div>`; }
+function ctDlAct(a,el){ const U=S.ui;
+  switch(a){
+    case 'ctlistxl': { if(U.ctXl) return false; U.ctXl=true; render(); ctListXl().then(n=>{ U.ctXl=false; render(); toast(`접수 목록 ${n}건을 엑셀로 받았습니다`); }).catch(e=>{ U.ctXl=false; render(); toast(e.message||errMsg(e)); }); return false; }
+    case 'ctdl': { const SC=ctDlScopes(); U.ctDl={scope:(SC.find(x=>x[0]==='ok'&&x[2].length)||SC[0])[0],size:'a4'}; setTimeout(()=>{ const b=document.querySelector('.ctdl input:checked'); if(b) b.focus(); },30); return true; }
+    case 'ctdlx': if(U.ctDl&&U.ctDl.busy) return false; { U.ctDl=null; setTimeout(()=>{ const b=document.querySelector('[data-act="ctdl"]'); if(b) b.focus(); },30); } return true;
+    case 'ctdlstop': if(U.ctDl&&U.ctDl.busy&&confirm('만들기를 멈출까요?\n지금까지 만든 것은 저장되지 않습니다.')){ U.ctDl.stop=true; render(); } return false;
+    case 'ctdlgo': { const D=U.ctDl; if(!D||D.busy) return false; D.err=''; const SC=ctDlScopes(), cur=SC.find(x=>x[0]===D.scope&&x[2])||SC.find(x=>x[2]&&x[2].length); if(cur) D.scope=cur[0];
+      if(D.size==='a1'&&ctC().out==='poster'&&cur[2].length>30&&!confirm(`A1 포스터 ${cur[2].length}건을 만듭니다. 몇 분 걸리고 파일이 큽니다. 계속할까요?`)) return false;
+      ctDlRun().then(n=>{ const st=D.stop; D.busy=false; if(st){ D.stop=false; render(); toast('만들기를 멈췄습니다'); return; } U.ctDl=null; render(); toast(`${n}건을 받았습니다`); })
+        .catch(e=>{ D.busy=false; D.err=(e&&e.message)||errMsg(e); render(); }); return false; }
+  }
+  return null; }
+document.addEventListener('change',e=>{ const t=e.target, D=S&&S.ui&&S.ui.ctDl; if(!t||!D||D.busy||!t.dataset||t.dataset.ctdl==null) return; D[t.dataset.ctdl]=t.value; render(); const n=document.querySelector(`[data-ctdl="${t.dataset.ctdl}"][value="${t.value}"]`); if(n) n.focus(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S&&S.ui&&S.ui.ctDl&&!S.ui.ctDl.busy){ S.ui.ctDl=null; render(); } });
+window.addEventListener('beforeunload',e=>{ if(S&&S.ui&&S.ui.ctDl&&S.ui.ctDl.busy){ e.preventDefault(); e.returnValue=''; } });
 /* ───────── 공모전 관리 · 공모 설정 (11.510) ─────────
    공모를 열고 「설정」: 탭 8개(기본 · 일정 / 대상 / 제출 양식 / 결과물 / 심사표 / 선정 기준 / 공지 · 안내 문구 / 시험 계정).
    고친 내용은 U.ctDraft(설정 사본)에만 두고, 「저장」을 눌러야 서버(adminCtSave)에 올라감. 탭을 옮겨도 사본은 그대로.
@@ -19269,7 +19358,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.517';
+const APP_VER = '11.518';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;

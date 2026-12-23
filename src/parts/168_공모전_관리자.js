@@ -94,14 +94,14 @@ function viewBp(){ const U=S.ui;
    <div class="bf-row"><button type="button" class="btn" data-act="ctaback">공모 목록</button><button type="button" class="btn" data-act="bpntc" aria-expanded="${!!U.bpNtc}">공지 문구</button><button type="button" class="btn" data-act="ctset">설정</button><button type="button" class="btn" data-act="bpareload" ${U.bpALoading?'disabled':''}>${U.bpALoading?'<span class="spin" aria-hidden="true"></span> 불러오는 중…':'새로 고침'}</button></div></div>
   ${bpNoticeBox()}
   <ol class="ba-stg" aria-label="진행 단계">${stg.map(([i,t,nn,ss,k])=>{ const in_=`<span class="t"><i>${i}</i>${t}</span><span class="n">${nn}</span><span class="s">${ss}</span>`; return k?`<li class="${k===tab?'on':''}"><button type="button" class="bp-stgb" data-act="bpstg" data-v="${k}"${k===tab?' aria-current="step"':''}>${in_}</button></li>`:`<li class="off">${in_}</li>`; }).join('')}</ol>
-  ${tab==='jd'?bpJudgePanel():tab==='sel'?bpSelPanel():tab==='nt'?bpNoticePanel():`<div class="ba-g${sel?' sel':''}"><section class="ba-card" aria-labelledby="bp-lh"><div class="ba-hd"><div><h2 id="bp-lh">접수 · 요건 확인</h2><p>제출 요건(필수 항목)은 자동으로 점검합니다. 내용을 보고 「요건 확인」 또는 「보완 요청」을 눌러 주시기 바랍니다.</p></div></div>
+  ${tab==='jd'?bpJudgePanel():tab==='sel'?bpSelPanel():tab==='nt'?bpNoticePanel():`<div class="ba-g${sel?' sel':''}"><section class="ba-card" aria-labelledby="bp-lh"><div class="ba-hd"><div><h2 id="bp-lh">접수 · 요건 확인</h2><p>제출 요건(필수 항목)은 자동으로 점검합니다. 내용을 보고 「요건 확인」 또는 「보완 요청」을 눌러 주시기 바랍니다.</p></div>${LR.some(o=>o.st!=='draft')?`<div class="bf-row ctdl-bt"><button type="button" class="btn sm" data-act="ctlistxl" ${U.ctXl?'disabled':''}>${U.ctXl?'<span class="spin" aria-hidden="true"></span> 엑셀 만드는 중…':'목록 엑셀'}</button>${c.out!=='none'?`<button type="button" class="btn sm pri" data-act="ctdl">${c.out==='poster'?'포스터':'요약표'} 한꺼번에 받기</button>`:''}</div>`:''}</div>
    <div class="ba-fl"><div class="chips" role="group" aria-label="상태">${chip('all','전체',LR.length)}${chip('sub','확인 대기',n('sub'))}${chip('ok','요건 확인',n('ok'))}${chip('fix','보완 요청',n('fix'))}${chip('draft','작성 중',n('draft'))}${nT?chip('test','시험',nT):''}</div>
     ${ctHasField()?`<label class="sr-only" for="bp-fd">분야</label><select id="bp-fd" class="bp-sel"><option value="">모든 분야</option>${BP_FIELDS.map(f=>`<option value="${esc(f)}"${fd===f?' selected':''}>${esc(bpFShort(f))} ${LR.filter(o=>o.field===f).length}</option>`).join('')}</select>`:''}
     <label class="sr-only" for="bp-q">찾기</label><input id="bp-q" type="search" value="${esc(U.bpQ||'')}" placeholder="강사 · 학교 · 제목 찾기…" autocomplete="off"></div>
    ${R.length?`<div class="ba-tw" tabindex="0" role="region" aria-label="접수 목록"><table class="ba-t noenh"><thead><tr><th scope="col">접수번호</th>${ctHasField()?'<th scope="col">분야</th>':''}<th scope="col">강사 · 학급</th><th scope="col">제목</th><th scope="col">요건</th><th scope="col">상태</th><th scope="col">제출</th></tr></thead><tbody>${rows}</tbody></table></div>`
      :`<div class="bp-empty">${L.length?'조건에 맞는 제출이 없습니다.':c.on?'아직 접수된 것이 없습니다. 강사가 임시 저장하거나 제출하면 여기에 보입니다.':'「설정 › 기본 · 일정」에서 접수를 켜면 강사 포털 「공모전」에 열립니다.'}</div>`}</section>
    ${bpDrawer(sel)}</div>`}
-  ${big?`<div class="bp-big" role="dialog" aria-modal="true" aria-label="${esc((big.no||'')+' 크게 보기')}"><div class="bp-bigb"><button type="button" class="btn sm" data-act="bpbigx">닫기</button>${c.out==='poster'?`<div class="bp-pvw">${bpPoster(ctPosterD(c,big.d,big.name,big.field),ctPosterImg(bigIm),false)}</div>`:`<div class="ct-shw big">${ctSheetHtml(c,big,bigIm)}</div>`}</div></div>`:''}
+  ${ctDlView()}  ${big?`<div class="bp-big" role="dialog" aria-modal="true" aria-label="${esc((big.no||'')+' 크게 보기')}"><div class="bp-bigb"><button type="button" class="btn sm" data-act="bpbigx">닫기</button>${c.out==='poster'?`<div class="bp-pvw">${bpPoster(ctPosterD(c,big.d,big.name,big.field),ctPosterImg(bigIm),false)}</div>`:`<div class="ct-shw big">${ctSheetHtml(c,big,bigIm)}</div>`}</div></div>`:''}
   </div>${(setTimeout(bpPvScale,0),'')}`; }
 
 function bpAAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:'';
@@ -139,6 +139,7 @@ function bpAAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:'';
     case 'bpntccopy': { const t=document.getElementById('bpntc-'+v); if(t) copyText(t.value); return false; }
     case 'bpntcreset': { const t=document.getElementById('bpntc-'+v); if(!t) return false; if(t.value!==bpNoticeTxt(v)&&!confirm('고친 내용을 지우고 처음 문구로 되돌릴까요?')) return false; t.value=bpNoticeTxt(v); return false; }
   }
+  const r0=ctDlAct(a,el); if(r0!==null) return r0;
   const r=ctSetAct(a,el); if(r!==null) return r;
   return bpSelAct(a,el); }
 document.addEventListener('input',e=>{ const t=e.target; if(!t||!S||!S.ui||S.ui.role!=='admin') return;
