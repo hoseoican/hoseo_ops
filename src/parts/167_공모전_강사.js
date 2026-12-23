@@ -113,25 +113,34 @@ function viewTBp(){ const g=tGuard(); if(g) return g; const U=S.ui, L=ctList();
   let sec='', secs=[], cur=null;
   (c.form||[]).forEach(f=>{ const s=f.sec||''; if(!cur||s!==sec){ sec=s; cur={t:s,items:[]}; secs.push(cur); } cur.items.push(f); });
   const who=`<div class="bf-r2"><div class="bf-f"><label for="ct-nm">강사명</label><input id="ct-nm" value="${esc(me.name||'')}" readonly></div><div class="bf-f"><label for="ct-tel">연락처</label><input id="ct-tel" value="${esc(fmtPhone(me.phone||''))}" readonly></div></div>`;
-  const body=secs.map((s,i)=>`<section class="bf-sec" aria-labelledby="cts${i}">${s.t?`<h2 id="cts${i}">${/^[①-⑳]/.test(s.t)?`<span class="no" aria-hidden="true">${s.t[0]}</span>${esc(s.t.slice(1).trim())}`:esc(s.t)}</h2>`:`<h2 id="cts${i}" class="sr-only">입력 ${i+1}</h2>`}${i===0?who:''}${s.items.map(f=>ctFieldHtml(f,ro)).join('')}</section>`).join('');
+  const body=secs.map((s,i)=>{ const S=ctSec(c,s.t), info=S.p?s.items.filter(f=>f.type==='info'&&!f.hint):[], rest=s.items.filter(f=>!info.includes(f));
+    const ttl=/^[①-⑳]/.test(s.t)?`<span class="no" aria-hidden="true">${s.t[0]}</span>${esc(s.t.slice(1).trim())}`:esc(s.t);
+    return `<section class="bf-sec${S.p?' ct-cs':''}" id="ctsec${i}" aria-labelledby="cts${i}"${S.p?` style="${ctPalVars(S.p)}"`:''}>${s.t?`<h2 id="cts${i}">${ttl}${S.sub?` <small>${esc(S.sub)}</small>`:''}</h2>`:`<h2 id="cts${i}" class="sr-only">입력 ${i+1}</h2>`}${info.map(f=>`<p class="ct-cd">${esc(f.label)}</p>`).join('')}${i===0?who:''}${rest.map(f=>{ const h=ctFieldHtml(f,ro), same=S.p&&ctImpSp(f.label)===ctImpSp(s.t.replace(/^[①-⑳]\s*/,'')); return same?`<div class="ct-same">${h}</div>`:h; }).join('')}</section>`; }).join('');
   const btns=ro?'':`<button type="button" class="btn" data-act="ctsave" ${busy?'disabled':''}>${busy==='save'?'<span class="spin" aria-hidden="true"></span> 저장 중…':'임시 저장'}</button><button type="button" class="btn pri" data-act="ctsub" ${busy?'disabled':''}>${busy==='sub'?'<span class="spin" aria-hidden="true"></span> 제출 중…':m&&m.st&&m.st!=='draft'?'다시 제출':'제출하기'}</button>`;
   const pdfLab=poster?'포스터 PDF 다운로드':'요약표 PDF 다운로드';
+  const steps=ctSteps(c,secs);
   const aside=c.out==='none'?`<aside class="bf-pv" aria-labelledby="ct-pvh"><h2 id="ct-pvh">제출 요건</h2><div class="bf-pvf">${ctChecks()}</div></aside>`
     :`<aside class="bf-pv" aria-labelledby="ct-pvh"><h2 id="ct-pvh">${poster?'포스터 미리보기':'제출 요건'}</h2>${poster?`<div class="bf-pvb"><div class="bp-pvw" aria-hidden="true">${bpPoster(ctPosterD(c,ctD4Out(),me.name,ctFieldVal()),ctPosterImg(ctImgOut()),true)}</div></div>`:''}
      <div class="bf-pvf">${ctChecks()}<button type="button" class="btn" data-act="ctpdf" ${U.ctPdf?'disabled':''}>${U.ctPdf?'<span class="spin" aria-hidden="true"></span> PDF 만드는 중…':pdfLab}</button></div></aside>`;
   if(poster) setTimeout(bpPvScale,0);
   return `<div class="stack bf">
   <div class="bf-top"><div><h1>${esc(c.name)}</h1><p>접수 ${bpDt(c.open)} ~ ${bpDue(c)}${c.formFile?` · <button type="button" class="lnk" data-act="ctform" ${U.ctFf?'disabled':''}>${U.ctFf?'받는 중…':'양식 원본 보기'}<span class="sr-only"> ${esc(c.formFile.name)}</span></button>`:''}</p></div>${chips}</div>${msg}${many}
-  <div class="bf-g"><div class="bf-form">${body}</div>${aside}</div>
+  ${steps}<div class="bf-g"><div class="bf-form">${body}</div>${aside}</div>
   ${ro?'':`<div class="bf-bar"><span class="small muted" id="ct-dirty" aria-live="polite">${T.dirty?'저장하지 않은 내용이 있습니다':m?`마지막 저장 ${esc(bpDt(m.at))}`:'아직 저장하지 않았습니다'}</span><div class="bf-row">${btns}</div></div>`}
   </div>`; }
+/* 11.514 단계 줄: 번호(①~)가 붙은 구역이 3개 이상이면 양식 색으로 줄을 그림. 누르면 그 구역으로 이동, 필수 칸을 다 채우면 「완료」 */
+function ctStepDone(s){ return s.items.filter(f=>f.req&&f.type!=='info').every(f=>!ctEmpty(f,f.type==='field'?ctFieldVal():CT_T.d[f.id])); }
+function ctSteps(c,secs){ const L=secs.map((s,i)=>({s,i})).filter(x=>/^[①-⑳]/.test(x.s.t)); if(L.length<3) return '';
+  return `<nav class="ct-steps" aria-label="작성 단계"><ol>${L.map(({s,i})=>{ const S=ctSec(c,s.t), dn=s.items.some(f=>f.req)&&ctStepDone(s), t=s.t.slice(1).trim();
+    return `<li${S.p?` style="${ctPalVars(S.p)}"`:''} class="${S.p?'':'np'}${dn?' dn':''}"><button type="button" data-act="ctstep" data-v="${i}" title="${esc(s.t)}" aria-label="${esc(s.t)}${dn?' 완료':''}"><span class="no" aria-hidden="true">${s.t[0]}</span><span class="tx">${esc(t)}</span>${dn?'<span class="ok">완료</span>':''}</button></li>`; }).join('')}</ol></nav>`; }
 function ctTitleOf(c,d){ const f=(c.form||[]).find(x=>x.title); if(!f||!d) return ''; const v=d[f.id]; return Array.isArray(v)?v.filter(Boolean).join(' '):String(v||''); }
 
 /* 입력할 때는 화면 전체를 다시 그리지 않고 글자 수 · 미리보기 · 요건만 고침 */
 let CT_PV_T = 0;
 function ctPvRefresh(){ clearTimeout(CT_PV_T); CT_PV_T=setTimeout(()=>{ if(!CT_T) return; const c=CT_T.srv.c, w=document.querySelector('.bf .bp-pvw');
   if(w&&c.out==='poster'){ w.innerHTML=bpPoster(ctPosterD(c,ctD4Out(),(CT_T.srv.me||{}).name,ctFieldVal()),ctPosterImg(ctImgOut()),true); bpPvScale(); }
-  const ck=document.getElementById('ct-chk'); if(ck) ck.outerHTML=ctChecks(); },160); }
+  const ck=document.getElementById('ct-chk'); if(ck) ck.outerHTML=ctChecks();
+  const sb=document.querySelector('.bf .ct-steps'); if(sb){ let sec='', cur=null; const secs=[]; (c.form||[]).forEach(f=>{ const x=f.sec||''; if(!cur||x!==sec){ sec=x; cur={t:x,items:[]}; secs.push(cur); } cur.items.push(f); }); const h=ctSteps(c,secs); if(h) sb.outerHTML=h; } },160); }
 function ctDirty(){ if(!CT_T) return; CT_T.dirty=true; const e=document.getElementById('ct-dirty'); if(e) e.textContent='저장하지 않은 내용이 있습니다'; }
 const ctCntSet = (key,t) => { const c=document.getElementById('ctc-'+key); if(c){ const n=[...t.value].length, lim=+t.getAttribute('maxlength')||0; c.lastElementChild.textContent=`${n} / ${lim}자`; c.classList.toggle('over',lim&&n>lim); } };
 document.addEventListener('input',e=>{ const t=e.target; if(!CT_T||!t||!t.dataset||t.readOnly) return; const D=CT_T.d;
@@ -174,6 +183,7 @@ function bpTAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:'';
   if(a==='ctgo'){ U.ctCid=v; if(CT_T&&CT_T.cid!==v) CT_T=null; U.ctErr=''; goView('tbp'); window.scrollTo({top:0}); return false; }
   if(a==='ctback'){ if(CT_T&&CT_T.dirty&&!confirm('저장하지 않은 내용이 있습니다. 공모 목록으로 갈까요?')) return false; U.ctCid=''; CT_T=null; return true; }
   if(a==='ctreload'){ U.ctErr=''; CT_T=null; return true; }
+  if(a==='ctstep'){ const e=document.getElementById('ctsec'+(el&&el.dataset.v)); if(e){ e.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); const h=e.querySelector('h2'); if(h){ h.tabIndex=-1; h.focus({preventScroll:true}); } } return false; }
   if(a==='ctform'&&CT_T){ if(U.ctFf) return false; U.ctFf=true; render(); ctCall('teacherCtFormFile',CT_T.cid).then(r=>fetch(r.data).then(z=>z.blob()).then(b=>raSave(b,r.name))).catch(e=>toast(e.message)).finally(()=>{ U.ctFf=false; render(); }); return false; }
   if(!CT_T||!/^ct/.test(a)) return null;
   switch(a){

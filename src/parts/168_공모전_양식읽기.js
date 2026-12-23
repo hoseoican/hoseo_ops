@@ -15,24 +15,25 @@ async function ctImpRead(file){ const nm=file.name||'', ext=(nm.match(/\.(\w+)$/
   if(file.size>15*1024*1024) throw new Error('15MB 이하 파일만 읽을 수 있습니다.');
   await loadXL(); const buf=new Uint8Array(await file.arrayBuffer()), z=XLSX.CFB.read(buf,{type:'array'});
   const part=re=>z.FullPaths.map((p,i)=>({p:p.replace(/^Root Entry[/]/,''),i})).filter(x=>re.test(x.p)).sort((a,b)=>a.p.localeCompare(b.p,undefined,{numeric:true})).map(x=>new TextDecoder('utf-8').decode(z.FileIndex[x.i].content));
-  const parts=/^hwpx$/i.test(ext)?part(/^Contents\/section\d+\.xml$/).map(x=>ctImpHwpx([x])):[ctImpDocx(part(/^word\/document\.xml$/))];
+  const BF={}; if(/^hwpx$/i.test(ext)){ const hd=part(/^Contents\/header\.xml$/)[0]; if(hd){ const d=new DOMParser().parseFromString(hd,'application/xml'); [...d.getElementsByTagNameNS('*','borderFill')].forEach(b=>{ const w=[...b.getElementsByTagNameNS('*','winBrush')][0], c=w&&w.getAttribute('faceColor'); if(c&&/^#[0-9a-f]{6}$/i.test(c)) BF[b.getAttribute('id')]=c; }); } }
+  const parts=/^hwpx$/i.test(ext)?part(/^Contents\/section\d+\.xml$/).map(x=>ctImpHwpx([x],BF)):[ctImpDocx(part(/^word\/document\.xml$/))];
   return {parts:parts.filter(p=>p.tables.length), ext:ext.toLowerCase()}; }
 const ctImpKids = (el,ln) => [...el.children].filter(c=>c.localName===ln);
 function ctImpTxt(el,pLn,tLn,tblLn){ return [...el.getElementsByTagNameNS('*',pLn)].filter(p=>{ for(let a=p.parentElement;a&&a!==el;a=a.parentElement) if(a.localName===tblLn) return false; return true; })
   .map(p=>[...p.getElementsByTagNameNS('*',tLn)].map(t=>t.textContent).join('')).map(s=>s.replace(/\u00a0/g,' ')).filter(s=>s.trim()).join('\n'); }
 /* 문서 한 부분(한글 구역 하나 · 워드 문서 하나): {title: 첫 줄 글, tables} */
 const ctImpTitle = d => { const t=[...d.getElementsByTagNameNS('*','t')].map(x=>x.textContent.trim()).find(Boolean)||''; return ctImpSp(t).slice(0,60); };
-function ctImpHwpx(xmls){ const out=[]; let title='';
+function ctImpHwpx(xmls,BF){ const out=[]; let title=''; BF=BF||{};
   xmls.forEach(x=>{ const d=new DOMParser().parseFromString(x,'application/xml'); title=title||ctImpTitle(d);
     [...d.getElementsByTagNameNS('*','tbl')].forEach(tb=>{ const rows=ctImpKids(tb,'tr').map(tr=>ctImpKids(tr,'tc').map(tc=>{ const sp=ctImpKids(tc,'cellSpan')[0], sz=ctImpKids(tc,'cellSz')[0], sub=ctImpKids(tc,'subList')[0]||tc;
-      return {t:ctImpTxt(sub,'p','t','tbl'), cs:+(sp&&sp.getAttribute('colSpan'))||1, h:Math.round((+(sz&&sz.getAttribute('height'))||0)/283.46)}; }));
+      return {t:ctImpTxt(sub,'p','t','tbl'), cs:+(sp&&sp.getAttribute('colSpan'))||1, h:Math.round((+(sz&&sz.getAttribute('height'))||0)/283.46), bg:BF[tc.getAttribute('borderFillIDRef')]||''}; }));
       out.push({rows, w:+tb.getAttribute('colCnt')||Math.max(1,...rows.map(r=>r.reduce((a,c)=>a+c.cs,0)))}); }); });
   return {title, tables:out}; }
 function ctImpDocx(xmls){ const out=[]; let title='';
   xmls.forEach(x=>{ const d=new DOMParser().parseFromString(x,'application/xml'); title=title||ctImpTitle(d);
     [...d.getElementsByTagNameNS('*','tbl')].forEach(tb=>{ const rows=ctImpKids(tb,'tr').map(tr=>{ const pr=ctImpKids(tr,'trPr')[0], th=pr&&[...pr.children].find(c=>c.localName==='trHeight'), h=Math.round((+(th&&(th.getAttribute('w:val')||th.getAttribute('val')))||0)/56.69);
         return ctImpKids(tr,'tc').filter(tc=>{ const p=ctImpKids(tc,'tcPr')[0], vm=p&&[...p.children].find(c=>c.localName==='vMerge'); return !(vm&&!/restart/.test(vm.getAttribute('w:val')||vm.getAttribute('val')||'')); })
-          .map(tc=>{ const p=ctImpKids(tc,'tcPr')[0], gs=p&&[...p.children].find(c=>c.localName==='gridSpan'); return {t:ctImpTxt(tc,'p','t','tbl'), cs:+(gs&&(gs.getAttribute('w:val')||gs.getAttribute('val')))||1, h}; }); });
+          .map(tc=>{ const p=ctImpKids(tc,'tcPr')[0], gs=p&&[...p.children].find(c=>c.localName==='gridSpan'), sh=p&&[...p.children].find(c=>c.localName==='shd'), f=sh&&(sh.getAttribute('w:fill')||sh.getAttribute('fill')); return {t:ctImpTxt(tc,'p','t','tbl'), cs:+(gs&&(gs.getAttribute('w:val')||gs.getAttribute('val')))||1, h, bg:f&&/^[0-9a-f]{6}$/i.test(f)?'#'+f:''}; }); });
       out.push({rows, w:Math.max(1,...rows.map(r=>r.reduce((a,c)=>a+c.cs,0)))}); }); });
   return {title, tables:out}; }
 
@@ -46,9 +47,9 @@ function ctImpLim(s){ const L=[], o={}; String(s||'').split(/[·,]/).forEach(tk=
   return {L,...o}; }
 const ctImpLimFor = (lim,lab,used) => { const k=ctImpKey(lab), kw=x=>x.kw.replace(/\s/g,''); const hit=k&&lim.L.find(x=>x.kw&&!/설명/.test(x.kw)&&(k.includes(kw(x))||kw(x).includes(k))); if(hit) return hit.n; const g=lim.L.find(x=>!x.kw); return g&&!used?g.n:0; };
 const ctImpIsHead = t => /^\s*([①-⑳]|\d{1,2}[.)]\s)|^(확인 및 동의|확인|동의|서약)/.test(t);
-function ctImpItems(tables){ const out=[]; let sec='', hint='', lim={L:[]}, genUsed=false;
+function ctImpItems(tables){ const out=[], SECS={}; let sec='', hint='', lim={L:[]}, genUsed=false;
   const push=(o)=>{ out.push({on:true,req:true,sec,hint:'',max:0,...o}); };
-  const setHead=t=>{ const lines=t.split('\n'), parts=lines[0].split(/\s{3,}/); sec=ctImpSp(parts[0]); lim=ctImpLim(parts.slice(1).concat(lines.slice(1)).join(' · ')); hint=''; genUsed=false; };
+  const setHead=(t,bg)=>{ const lines=t.split('\n'), parts=lines[0].split(/\s{3,}/), sub=ctImpSp(parts.slice(1).concat(lines.slice(1)).join(' · ')); sec=ctImpSp(parts[0]); lim=ctImpLim(sub); hint=''; genUsed=false; SECS[sec]={c:ctPalNear(bg),sub:sub.slice(0,80)}; };
   const isSkip=t=>/작성\s*안내|귀중|년\s+월\s+일|\(서명\)|^\s*▶|제출양식\s*$/.test(t);
   tables.forEach(tb=>{ const W=tb.w;
     tb.rows.forEach((cells,ri)=>{ const ne=cells.filter(c=>c.t.trim());
@@ -58,9 +59,9 @@ function ctImpItems(tables){ const out=[]; let sec='', hint='', lim={L:[]}, genU
         if(isSkip(t)&&!/□/.test(t)) return;
         const ag=t.split('\n').filter(l=>/^\s*□/.test(l)&&ctImpSp(l).length>12);
         if(ag.length){ const h=t.split('\n').find(l=>!/^\s*□/.test(l)&&l.trim()); if(h&&ctImpSp(h).length<=20) { sec=ctImpSp(h); lim={L:[]}; } ag.forEach(l=>push({label:ctImpSp(l.replace(/^\s*□\s*/,'')),type:'agree'})); return; }
-        if(ctImpIsHead(t)&&(ri===0||/자|장|가지/.test(t))){ setHead(t); return; }
+        if(ctImpIsHead(t)&&(ri===0||/자|장|가지/.test(t))){ setHead(t,c.bg); return; }
         if(ri===0&&tb.rows.length===1){ if(ctImpSp(t).length<=40&&!/\./.test(t)) return; push({label:ctImpSp(t.split('\n')[0]).slice(0,60),type:'info',hint:t.split('\n').slice(1).join('\n'),req:false,on:false}); return; }
-        if(sec){ hint=ctImpSp(t); return; }
+        if(sec){ push({label:ctImpSp(t).slice(0,200),type:'info',req:false}); return; }
         return; }
       if(!ne.length) return;
       if(isSkip(ne.map(c=>c.t).join(' '))) return;
@@ -96,7 +97,7 @@ function ctImpItems(tables){ const out=[]; let sec='', hint='', lim={L:[]}, genU
     if(m&&pm===m[1]&&p.sec===x.sec){ p.n=(p.n||1)+1; return; } if(m){ x._base=m[1]; x.label=m[1].trim(); x.n=1; } M.push(x); });
   M.forEach(x=>{ delete x._base; if(x.n===1) delete x.n; });
   const k=M.find(x=>x.type==='short'&&!x.title&&/제목/.test(x.label)); if(k) k.title=true;
-  return M; }
+  M.secs=SECS; return M; }
 
 /* 양식다운 정도: 구역 아래 항목 · 예시 안내 · 글자 수 · 사진 · 동의가 많을수록 높음 → 가장 높은 부분을 처음에 고름 */
 const ctImpScore = L => L.reduce((a,x)=>a+(x.sec?2:0)+(/^예:|OO|○○/.test(x.hint||'')?2:0)+(x.type==='photo'||x.type==='agree'||x.type==='table'?3:0)+(x.type==='long'?1:0),0);
@@ -106,7 +107,7 @@ function ctImpView(){ const I=ctImpU(); if(!I) return ''; const busy=I.busy, sp=
   const sel=(x,i)=>`<label class="sr-only" for="cim-ty${i}">${esc(x.label)} 종류</label><select id="cim-ty${i}" data-cim="${i}.type">${CT_IMP_TY.map(t=>`<option value="${t}"${x.type===t?' selected':''}>${CT_TY[t]}</option>`).join('')}</select>`;
   const extra=x=>x.type==='table'?`${(x.cols||[]).length}열 · ${x.n}줄`:x.type==='photo'?`${x.min||0}~${x.max}장`:(x.type==='choice'||x.type==='multi')?`${(x.opts||[]).length}개 보기`:x.type==='short'&&x.n>1?`칸 ${x.n}개`:'';
   let lastSec=null;
-  const rows=L.map((x,i)=>{ const h=x.sec!==lastSec?(lastSec=x.sec,`<tr class="cim-sec"><td></td><td colspan="5">${x.sec?'구역 · '+esc(x.sec):'구역 없음'}</td></tr>`):'';
+  const rows=L.map((x,i)=>{ const h=x.sec!==lastSec?(lastSec=x.sec,`<tr class="cim-sec"><td></td><td colspan="5">${(p=>p?`<i class="ct-dot" style="background:${p.b}" aria-hidden="true"></i>`:'')(CT_PAL[((I.secs||{})[x.sec]||{}).c])}${x.sec?'구역 · '+esc(x.sec):'구역 없음'}${((I.secs||{})[x.sec]||{}).sub?` <span class="small">${esc(I.secs[x.sec].sub)}</span>`:''}</td></tr>`):'';
     return h+`<tr class="${x.on?'':'off'}"><td><input type="checkbox" data-cimb="${i}.on"${x.on?' checked':''} aria-label="${esc(x.label)} 넣기"></td>
      <td><label class="sr-only" for="cim-lb${i}">항목 이름</label><input id="cim-lb${i}" data-cim="${i}.label" value="${esc(x.label)}" maxlength="200" autocomplete="off"></td>
      <td>${sel(x,i)}${extra(x)?`<div class="small muted">${esc(extra(x))}</div>`:''}</td>
@@ -134,7 +135,7 @@ function ctImpToForm(x){ const b=ctNewItem(x.type), o={...b,label:x.label||b.lab
 async function ctImpFile(file){ const U=S.ui, I=U.ctImp; I.busy='read'; I.err=''; render();
   try{ const r=await ctImpRead(file), P=r.parts.map(p=>({title:p.title,n:p.tables.length,items:ctImpItems(p.tables)})), best=P.reduce((b,p,i)=>ctImpScore(p.items)>ctImpScore(P[b].items)?i:b,0), items=P.length?P[best].items:[]; const d=await new Promise((ok,no)=>{ const fr=new FileReader(); fr.onload=()=>ok(String(fr.result)); fr.onerror=()=>no(new Error('파일을 읽지 못했습니다.')); fr.readAsDataURL(file); });
     const F=S.ui.ctDraft.form||[]; items.forEach(x=>{ if(x.type==='field'&&F.some(f=>f.type==='field')) x.on=false; });
-    Object.assign(I,{busy:'',name:file.name,parts:P.map(p=>({title:p.title,n:p.n,items:JSON.stringify(p.items)})),pi:best,nT:P.length?P[best].n:0,items,data:d.replace(/^data:[^;]*;/,`data:${r.ext==='hwpx'?'application/hwp+zip':'application/vnd.openxmlformats-officedocument.wordprocessingml.document'};`)}); if(!items.length) I.err='표에서 항목을 찾지 못했습니다. 표로 된 양식인지 확인해 주시기 바랍니다.'; }
+    Object.assign(I,{busy:'',name:file.name,parts:P.map(p=>({title:p.title,n:p.n,items:JSON.stringify(p.items),secs:p.items.secs||{}})),secs:items.secs||{},pi:best,nT:P.length?P[best].n:0,items,data:d.replace(/^data:[^;]*;/,`data:${r.ext==='hwpx'?'application/hwp+zip':'application/vnd.openxmlformats-officedocument.wordprocessingml.document'};`)}); if(!items.length) I.err='표에서 항목을 찾지 못했습니다. 표로 된 양식인지 확인해 주시기 바랍니다.'; }
   catch(e){ I.busy=''; I.err=e.message||String(e); }
   render(); }
 function ctImpAct(a,el){ const U=S.ui, I=U.ctImp, E=U.ctDraft;
@@ -144,7 +145,7 @@ function ctImpAct(a,el){ const U=S.ui, I=U.ctImp, E=U.ctDraft;
     case 'ctimpgo': { if(!I||I.busy) return false; const on=I.items.filter(x=>x.on); if(!on.length) return false;
       const rep=I.mode==='rep'&&!ctUsed(); if(rep&&!confirm(`지금 제출 양식 항목 ${E.form.length}개를 모두 지우고 새 항목 ${on.length}개로 바꿀까요?\n「저장」을 눌러야 반영됩니다.`)) return false;
       const add=on.map(ctImpToForm); if(add.filter(f=>f.type==='cls').length+(rep?0:E.form.filter(f=>f.type==='cls').length)>1) add.splice(add.findIndex(f=>f.type==='cls'),1);
-      const done=()=>{ E.form=rep?add:E.form.concat(add); U.ctFi=rep?0:E.form.length-add.length; U.ctImp=null; render(); toast(`항목 ${add.length}개를 넣었습니다. 확인한 뒤 「저장」을 눌러 주시기 바랍니다`); };
+      const done=()=>{ E.form=rep?add:E.form.concat(add); E.secs={...(rep?{}:E.secs||{}),...Object.fromEntries(Object.entries(I.secs||{}).filter(([k])=>add.some(f=>f.sec===k)))}; U.ctFi=rep?0:E.form.length-add.length; U.ctImp=null; render(); toast(`항목 ${add.length}개를 넣었습니다. 확인한 뒤 「저장」을 눌러 주시기 바랍니다`); };
       if(I.keep===false||!I.data){ done(); return false; }
       I.busy='save'; render(); run('adminCtFormFile',ADMIN_KEY,BP_A.c.id,{data:I.data,name:I.name}).then(d=>{ const c=d.c; BP_A.c.formFile=c.formFile; I.busy=''; done(); }).catch(e=>{ I.busy=''; I.err='원본 파일을 저장하지 못했습니다: '+errMsg(e); render(); }); return false; }
     case 'ctffdl': { if(!BP_A.c.formFile) return false; el.disabled=true; run('adminCtFormFileOut',ADMIN_KEY,BP_A.c.id).then(r=>fetch(r.data).then(z=>z.blob()).then(b=>raSave(b,r.name))).catch(e=>toast(errMsg(e))).finally(()=>{ el.disabled=false; }); return false; }
@@ -154,7 +155,7 @@ function ctImpAct(a,el){ const U=S.ui, I=U.ctImp, E=U.ctDraft;
   return null; }
 document.addEventListener('change',e=>{ const t=e.target, I=S&&S.ui&&S.ui.ctImp; if(!t||!I) return;
   if(t.id==='cim-file'&&t.files&&t.files[0]){ ctImpFile(t.files[0]); return; }
-  if(t.id==='cim-part'){ const i=+t.value, p=I.parts[i]; if(!p) return; if(I.items.some(x=>x._ed)&&!confirm('고친 내용이 지워집니다. 다른 부분을 읽을까요?')){ t.value=I.pi; return; } I.pi=i; I.nT=p.n; I.items=JSON.parse(p.items); I.err=I.items.length?'':'이 부분에서는 항목을 찾지 못했습니다.'; render(); return; }
+  if(t.id==='cim-part'){ const i=+t.value, p=I.parts[i]; if(!p) return; if(I.items.some(x=>x._ed)&&!confirm('고친 내용이 지워집니다. 다른 부분을 읽을까요?')){ t.value=I.pi; return; } I.pi=i; I.nT=p.n; I.items=JSON.parse(p.items); I.secs=p.secs||{}; I.err=I.items.length?'':'이 부분에서는 항목을 찾지 못했습니다.'; render(); return; }
   const D=t.dataset||{};
   if(D.cimb!=null){ const [i,k]=D.cimb.split('.'); I.items[+i][k]=t.checked; render(); return; }
   if(D.cim!=null&&t.tagName==='SELECT'){ const [i,k]=D.cim.split('.'); I.items[+i][k]=t.value; render(); return; }

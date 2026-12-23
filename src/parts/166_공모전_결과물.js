@@ -47,6 +47,15 @@ window.addEventListener('resize',()=>{ if(document.querySelector('.bp-pvw')) bpP
 
 /* ── 공모전 공통 (11.510) ── */
 const CT_FIELDS = BP_FIELDS;
+/* 11.514 구역 색: 양식 단계 색을 채도 낮춰 씀. b 머리 띠(흰 글씨 4.5:1 이상) · t 옅은 바탕 · f 옅은 바탕 위 글씨 */
+const CT_PAL = {navy:{n:'남색',b:'#3d4a6b',t:'#eef0f5',f:'#2e3a57'},rose:{n:'빨강',b:'#94504b',t:'#f6edec',f:'#7a3d39'},blue:{n:'파랑',b:'#45648c',t:'#edf1f6',f:'#354f70'},
+  sage:{n:'초록',b:'#4f7356',t:'#edf3ee',f:'#3d5c43'},ochre:{n:'주황',b:'#8a6034',t:'#f6efe6',f:'#74512b'},plum:{n:'보라',b:'#66557f',t:'#f1eef5',f:'#514366'}};
+const ctSec = (c,sec) => { const x=((c&&c.secs)||{})[sec]||{}; return {p:CT_PAL[x.c]||null, sub:x.sub||''}; };
+const ctPalVars = p => p?`--cb:${p.b};--ct:${p.t};--cf:${p.f}`:'';
+/* 한글 칸 색(#RRGGBB) → 가장 가까운 구역 색 */
+function ctPalNear(hex){ const m=String(hex||'').match(/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i); if(!m) return ''; const [r,g,b]=m.slice(1).map(x=>parseInt(x,16)/255), mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+mn)/2, d=mx-mn;
+  if(d<.12) return ''; let h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4; h=(h*60+360)%360;
+  return h<15||h>=330?'rose':h<55?'ochre':h<170?'sage':h<235?(l<.32?'navy':'blue'):'plum'; }
 /* 제출 값 → 포스터 D · 사진. 우수사례 양식의 항목 id(title · sum · kw · prob · imp · chg · quote · sch · wish · tips · ph · tph · prog · school · target · period)를 씀 */
 function ctPosterD(c,d,name,field){ d=d||{}; const g=k=>d[k]; return {title:g('title'),sum:g('sum'),kw:g('kw')||[],prob:g('prob'),imp:g('imp')||[],chg:g('chg'),quote:g('quote'),sch:g('sch'),wish:g('wish'),tips:g('tips')||[],cap:((d.ph||{}).cap)||[],
   prog:g('prog'),school:g('school'),target:g('target'),period:g('period'),field:field||g('field')||'',name:name||'',ptitle:(c&&c.name)||''}; }
@@ -55,7 +64,7 @@ const ctVal = v => Array.isArray(v)?v.filter(x=>String(x||'').trim()).join(' · 
 /* 요약표: 항목 이름 | 내용. 사진은 작은 그림, 파일은 이름 */
 function ctSheetHtml(c,o,img,opt){ opt=opt||{}; const d=o.d||{}, rows=[]; let sec='';
   (c.form||[]).forEach(f=>{ if(f.type==='info'||f.type==='cls'||(opt.blind&&(f.auto==='school'||f.id==='tph'))) return; const v=d[f.id];
-    if(f.sec&&f.sec!==sec){ sec=f.sec; rows.push(`<tr><th colspan="2" class="ct-ss">${esc(sec)}</th></tr>`); }
+    if(f.sec&&f.sec!==sec){ sec=f.sec; const S=ctSec(c,sec); rows.push(`<tr><th colspan="2" class="ct-ss"${S.p?` style="background:${S.p.b}"`:''}>${esc(sec)}${S.sub?` <span class="ct-ssub">${esc(S.sub)}</span>`:''}</th></tr>`); }
     let h='';
     if(f.type==='table') h=`<table class="ct-it"><tr>${(f.cols||[]).map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${(v||[]).filter(r=>r&&r.some(x=>String(x||'').trim())).map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table>`;
     else if(f.type==='photo'){ const L=((img||{})[f.id]||[]).map((u,i)=>u?`<figure><img src="${esc(u)}" alt=""><figcaption>${esc(((v||{}).cap||[])[i]||'')}</figcaption></figure>`:'').join(''); h=L?`<div class="ct-ph">${L}</div>`:''; }

@@ -9,8 +9,8 @@ const CT_ADD = ['short','long','choice','multi','table','file','photo','date','a
 const CT_AUTO = {'':'직접 입력',prog:'학급 프로그램명',school:'학급 학교',target:'학급 대상',period:'학급 운영 기간'};
 const CT_TXK = [['open','접수 안내 (단톡방)','{공모명} {연도} {접수 시작} {접수 마감} {강사 포털 주소} {문의처}'],['due','마감 안내 (단톡방)','{공모명} {접수 마감} {강사 포털 주소} {문의처}'],['pres','결과 문자 · 발표','{공모명} {강사명} {제목} {문의처}'],['top','결과 문자 · 선정','{공모명} {강사명} {제목} {문의처}'],['no','결과 문자 · 미선정','{공모명} {강사명} {제목} {문의처}']];
 const ctClone = o => JSON.parse(JSON.stringify(o));
-function ctDraftOf(c){ const k=['name','year','out','on','open','due','fixDue','jFrom','jTo','selDay','notice','who','form','judge','sel','texts','testers'], E={};
-  k.forEach(x=>{ E[x]=ctClone(c[x]==null?(x==='form'||x==='testers'?[]:x==='who'?{role:'main',cls:true,max:1}:x==='judge'?{lv:['우수','보통','미흡'],items:[],rec:false}:x==='sel'?{nTop:10,min:0,rep:false,nPres:0}:x==='texts'?{}:''):c[x]); });
+function ctDraftOf(c){ const k=['name','year','out','on','open','due','fixDue','jFrom','jTo','selDay','notice','who','form','judge','sel','texts','testers','secs'], E={};
+  k.forEach(x=>{ E[x]=ctClone(c[x]==null?(x==='form'||x==='testers'?[]:x==='who'?{role:'main',cls:true,max:1}:x==='judge'?{lv:['우수','보통','미흡'],items:[],rec:false}:x==='sel'?{nTop:10,min:0,rep:false,nPres:0}:x==='texts'||x==='secs'?{}:''):c[x]); });
   E.form.forEach(f=>{ if(!f.id) f.id=ctNid(); }); return E; }
 const ctNid = () => 'f'+Date.now().toString(36).slice(-5)+Math.random().toString(36).slice(2,5);
 function ctSetE(){ const U=S.ui; if(!U.ctDraft||U.ctDraft._id!==BP_A.c.id){ U.ctDraft=ctDraftOf(BP_A.c); U.ctDraft._id=BP_A.c.id; U.ctSnap=JSON.stringify(ctSetOut(U.ctDraft)); U.ctFi=0; } return U.ctDraft; }
@@ -52,11 +52,15 @@ function ctFEdit(f,i){ if(!f) return '<div class="bp-empty">왼쪽에서 항목�
   return `<div class="ct-fe"><div class="ct-feh"><span class="ty">${CT_TY[T]}</span><b>항목 설정</b></div><div class="bp-cfb">
     ${inp('label',T==='info'?'제목':T==='agree'?'동의 문장':'항목 이름',{w:1,max:200})}
     ${T==='cls'||T==='field'?'':inp('hint',T==='info'?'본문':'안내 글 (입력 칸 회색 글)',{w:1,ta:1,rows:T==='info'?5:2})}
-    ${inp('sec','구역 이름',{w:1,max:40,ph:'예: ② 문제 상황',help:'위 항목과 같은 이름이면 한 구역으로 묶입니다'})}${x}</div>
+    ${inp('sec','구역 이름',{w:1,max:40,ph:'예: ② 문제 상황',help:'위 항목과 같은 이름이면 한 구역으로 묶입니다'})}${f.sec?ctSecEdit(f.sec):''}${x}</div>
     <div class="ct-cks">${T==='info'?'':ck('req','필수')}${T==='cls'?'':ck('jv','심사위원에게 보임')}${T==='short'||T==='long'?ck('title','제목으로 씀 (목록 · 결과 문자)'):''}</div></div>`; }
+/* 구역 색 · 부제: 그 구역 모든 항목에 함께 적용(E.secs[구역 이름]) */
+function ctSecEdit(sec){ const E=S.ui.ctDraft, v=(E.secs||{})[sec]||{}, id='cs-sc-'+[...sec].reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,7);
+  return `<fieldset class="bp-cf w2 ct-scp"><legend>구역 색 <small class="muted">「${esc(sec)}」 구역 전체 · 강사 화면 단계 줄과 구역 머리에 쓰임</small></legend><div class="ct-sws">${[['','없음'],...Object.entries(CT_PAL).map(([k,p])=>[k,p.n])].map(([k,l])=>`<label class="ct-sw"><input type="radio" name="${id}" data-csc="${esc(sec)}" value="${k}"${(v.c||'')===k?' checked':''}><span style="${k?`background:${CT_PAL[k].b};color:#fff`:''}">${l}</span></label>`).join('')}</div></fieldset>
+   <label class="bp-cf w2"><span>구역 부제</span><input data-css2="${esc(sec)}" value="${esc(v.sub||'')}" maxlength="80" placeholder="예: 제목 25자 · 요약 50자 이내" autocomplete="off"><small class="muted">구역 제목 옆에 작게 보입니다</small></label>`; }
 function ctTabForm(E){ const U=S.ui, F=E.form||[], n=F.length, sel=Math.min(U.ctFi||0,n-1), used=ctUsed();
   return `${used?'<div class="notice">제출이 있어 이미 있던 항목은 빼거나 종류를 바꿀 수 없습니다. 이름 · 안내 글 · 순서는 고칠 수 있습니다.</div>':''}
-   <div class="ct-fb"><div class="ct-fll"><ol class="ct-fis" aria-label="제출 항목 ${n}개">${F.map((f,i)=>{ const h=f.sec&&(!i||F[i-1].sec!==f.sec)?`<li class="ct-fsec" aria-hidden="true">${esc(f.sec)}</li>`:''; return h+ctFRow(f,i,n,sel,used); }).join('')||'<li class="bp-empty">항목이 없습니다.</li>'}</ol>
+   <div class="ct-fb"><div class="ct-fll"><ol class="ct-fis" aria-label="제출 항목 ${n}개">${F.map((f,i)=>{ const h=f.sec&&(!i||F[i-1].sec!==f.sec)?`<li class="ct-fsec" aria-hidden="true">${(p=>p?`<i class="ct-dot" style="background:${p.b}"></i>`:'')(CT_PAL[((E.secs||{})[f.sec]||{}).c])}${esc(f.sec)}</li>`:''; return h+ctFRow(f,i,n,sel,used); }).join('')||'<li class="bp-empty">항목이 없습니다.</li>'}</ol>
      <div class="ct-add" role="group" aria-label="항목 넣기"><span class="small">항목 넣기</span>${CT_ADD.map(t=>`<button type="button" class="btn sm" data-act="ctfadd" data-v="${t}" ${(t==='cls'&&F.some(f=>f.type==='cls'))||(t==='field'&&F.some(f=>f.type==='field'))?'disabled':''}>${CT_TY[t]}</button>`).join('')}</div>
      <div class="ct-add"><button type="button" class="btn sm" data-act="ctimp">양식 파일로 만들기</button><button type="button" class="btn sm ghost" data-act="ctfpv">강사 화면으로 미리 보기</button></div>
      ${BP_A.c.formFile?`<div class="ct-ff"><span class="small">양식 원본 <b>${esc(BP_A.c.formFile.name)}</b></span><button type="button" class="btn sm ghost" data-act="ctffdl">받기<span class="sr-only"> ${esc(BP_A.c.formFile.name)}</span></button><button type="button" class="btn sm ghost dz" data-act="ctffdel" ${S.ui.ctSBusy?'disabled':''}>${S.ui.ctSBusy==='ff'?'<span class="spin" aria-hidden="true"></span> 지우는 중…':'지우기…'}</button></div>`:''}</div>
@@ -107,6 +111,7 @@ function ctPath(E,p,v){ const k=p.split('.'); let o=E; for(let i=0;i<k.length-1;
 function ctSetBar(){ const b=document.querySelector('.ct-set .bf-bar'); if(!b) return; const d=ctSetDirty(), s=b.querySelector('[aria-live]'), sv=b.querySelector('[data-act=ctssave]');
   if(s){ s.textContent=d?'저장하지 않은 설정이 있습니다':'저장한 설정입니다'; s.classList.toggle('muted',!d); } if(sv&&!S.ui.ctSBusy) sv.disabled=!d; if(d&&sv&&!b.querySelector('[data-act=ctsreset]')){ const r=document.createElement('button'); r.type='button'; r.className='btn ghost'; r.dataset.act='ctsreset'; r.textContent='고친 것 되돌리기…'; sv.before(r); } }
 document.addEventListener('input',e=>{ const t=e.target; if(!t||!t.dataset||!S||!S.ui||!S.ui.ctSet||!S.ui.ctDraft) return; const E=S.ui.ctDraft, D=t.dataset;
+  if(D.css2!=null){ E.secs=E.secs||{}; E.secs[D.css2]={...(E.secs[D.css2]||{}),sub:t.value}; ctSetBar(); return; }
   if(D.cs!=null){ ctPath(E,D.cs,t.value); ctSetBar(); }
   else if(D.csn!=null){ ctPath(E,D.csn,t.value===''?0:+t.value); ctSetBar(); }
   else if(D.csl!=null){ ctPath(E,D.csl,t.value.split('\n').map(x=>x.trim()).filter(Boolean)); ctSetBar(); }
@@ -115,6 +120,7 @@ document.addEventListener('change',e=>{ const t=e.target; if(!t||!t.dataset||!S|
   if(D.csb!=null){ ctPath(E,D.csb,t.checked); render(); return; }
   if(D.csr!=null){ ctPath(E,D.csr,t.value); render(); return; }
   if(D.css!=null){ ctPath(E,D.css,t.value); ctSetBar(); return; }
+  if(D.csc!=null){ E.secs=E.secs||{}; E.secs[D.csc]={...(E.secs[D.csc]||{}),c:t.value}; render(); return; }
   if(D.csd!=null){ const k=D.csd; if(D.tm){ const tm=document.querySelector(`[data-cst="${k}"]`); E[k]=t.value?`${t.value} ${(tm&&tm.value)||'23:59'}`:''; } else E[k]=t.value; ctSetBar(); return; }
   if(D.cst!=null){ const k=D.cst, dd=document.querySelector(`[data-csd="${k}"]`); E[k]=dd&&dd.value?`${dd.value} ${t.value||'23:59'}`:''; ctSetBar(); return; }
   if(D.cs!=null&&/^form\.\d+\.(label|sec)$/.test(D.cs)){ const k=formKeep(); render(); formRestore(k); } });
