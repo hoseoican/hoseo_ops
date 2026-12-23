@@ -17,6 +17,13 @@ const bpAD = o => ({...(o.d||{}), field:o.field, name:o.name, ptitle:(BP_A&&BP_A
 function bpAShown(){ const U=S.ui, q=String(U.bpQ||'').trim().replace(/\s+/g,''), st=U.bpSt||'all', fd=U.bpFd||'';
   return (BP_A.list||[]).filter(o=>(st==='all'||(st==='test'?o.test:o.st===st&&!o.test))&&(!fd||o.field===fd)&&(!q||[o.no,o.name,o.cls,(o.d||{}).title,(o.d||{}).school].join(' ').replace(/\s+/g,'').includes(q)))
     .sort((a,b)=>(a.st==='draft')-(b.st==='draft')||String(a.no||'zz').localeCompare(String(b.no||'zz'))||String(b.at||'').localeCompare(String(a.at||''))); }
+/* 단톡방 공지 문구(11.508): 접수 안내 · 마감 안내. 공모 설정의 이름 · 일정 · 강사 포털 주소 · 문의처로 채움. 고쳐서 복사만 함(저장하지 않음) */
+const bpPortal = () => S.webAppUrl?S.webAppUrl+'?r=teacher':'';
+function bpNoticeTxt(k){ const c=BP_A.cfg, d=v=>`${bpDt(v).replace(/ \d{2}:\d{2}$/,'')}${bpYoil(v)}`, url=bpPortal(), ask=askLine();
+  if(k==='due') return `[호서대학교 ANCHOR 늘봄총괄센터]\n${c.title} 공모 마감 안내\n\n강사님들, 안녕하세요.\n우수사례 공모 접수가 ${d(c.due)} ${String(c.due).slice(11)}에 마감됩니다.\n작성 중인 사례는 「제출하기」를 눌러야 접수됩니다.\n강사 포털 > 우수사례 공모${url?'\n'+url:''}\n\n${ask}`;
+  return `[호서대학교 ANCHOR 늘봄총괄센터]\n${c.title} 공모 안내\n\n강사님들, 안녕하세요.\n한 해 동안 수업에서 직접 바꾸고 효과를 본 사례를 모집합니다.\n접수 기간: ${d(c.open)} ~ ${d(c.due)} ${String(c.due).slice(11)}\n대상: ${c.year} 앵커늘봄 주강사\n제출: 강사 포털 > 우수사례 공모${url?'\n'+url:''}\n양식을 채우면 포스터가 자동으로 만들어집니다.\n우수사례 20명 시상(각 10만 원)\n발표자 5명은 10만 원 추가 지급\n\n${ask}`; }
+function bpNoticeBox(){ if(!S.ui.bpNtc) return ''; const card=(k,l)=>`<div class="bp-ntc"><label for="bpntc-${k}"><b>${l}</b></label><textarea id="bpntc-${k}" rows="13" spellcheck="false">${esc(bpNoticeTxt(k))}</textarea><div class="bf-row"><button type="button" class="btn pri" data-act="bpntccopy" data-v="${k}">복사</button><button type="button" class="btn ghost" data-act="bpntcreset" data-v="${k}">처음 문구로</button></div></div>`;
+  return `<section class="ba-card" aria-labelledby="bp-ntch"><div class="ba-hd"><div><h2 id="bp-ntch">단톡방 공지 문구</h2><p>공모 설정의 일정 · 강사 포털 주소 · 문의처로 채워집니다. 여기서 고친 내용은 저장되지 않으니 고친 뒤 바로 복사해 주시기 바랍니다.</p></div><button type="button" class="btn sm" data-act="bpntc">닫기</button></div><div class="bp-ntcs">${card('open','접수 안내')}${card('due','마감 안내')}</div></section>`; }
 function bpCfgPanel(){ const E=S.ui.bpCfg; if(!E) return ''; const busy=S.ui.bpCfgBusy, dt=k=>String(E[k]||'').slice(0,10), tm=k=>String(E[k]||'').slice(11,16);
   const d=(k,l)=>`<label class="bp-cf"><span>${l}</span><input type="date" id="bpcf-${k}" value="${esc(dt(k))}"></label>`;
   const dtm=(k,l)=>`<div class="bp-cf"><span id="bpcf-${k}-l">${l}</span><div class="bp-cf2" role="group" aria-labelledby="bpcf-${k}-l"><input type="date" id="bpcf-${k}" value="${esc(dt(k))}" aria-label="${l} 날짜"><input type="time" id="bpcf-${k}-t" value="${esc(tm(k))}" aria-label="${l} 시각"></div></div>`;
@@ -71,8 +78,8 @@ function viewBp(){ const U=S.ui;
   const big=U.bpBig&&BP_IMG.get(U.bpBig)?L.find(o=>o.id===U.bpBig):null;
   return `<div class="stack ba">
   <div class="ba-top"><div><h1>우수사례 공모</h1><p>${esc(c.title)} · <b>${winT}</b> · 접수 ${bpDt(c.open)}${bpYoil(c.open)} ~ ${bpDue(c)} · 서면 심사 ${bpDt(c.jFrom)} ~ ${bpDt(c.jTo)} · 결과 안내 ${bpDt(c.notice)}${bpYoil(c.notice)}</p></div>
-   <div class="bf-row"><button type="button" class="btn" data-act="bpcfg" aria-expanded="${!!U.bpCfg}">공모 설정</button><button type="button" class="btn" data-act="bpareload" ${U.bpALoading?'disabled':''}>${U.bpALoading?'<span class="spin" aria-hidden="true"></span> 불러오는 중…':'새로 고침'}</button></div></div>
-  ${bpCfgPanel()}
+   <div class="bf-row"><button type="button" class="btn" data-act="bpntc" aria-expanded="${!!U.bpNtc}">공지 문구</button><button type="button" class="btn" data-act="bpcfg" aria-expanded="${!!U.bpCfg}">공모 설정</button><button type="button" class="btn" data-act="bpareload" ${U.bpALoading?'disabled':''}>${U.bpALoading?'<span class="spin" aria-hidden="true"></span> 불러오는 중…':'새로 고침'}</button></div></div>
+  ${bpCfgPanel()}${bpNoticeBox()}
   <ol class="ba-stg" aria-label="진행 단계">${stg.map(([i,t,nn,ss,k])=>{ const in_=`<span class="t"><i>${i}</i>${t}</span><span class="n">${nn}</span><span class="s">${ss}</span>`; return k?`<li class="${k===tab?'on':''}"><button type="button" class="bp-stgb" data-act="bpstg" data-v="${k}"${k===tab?' aria-current="step"':''}>${in_}</button></li>`:`<li class="off">${in_}</li>`; }).join('')}</ol>
   ${tab==='jd'?bpJudgePanel():tab==='sel'?bpSelPanel():tab==='nt'?bpNoticePanel():`<div class="ba-g${sel?' sel':''}"><section class="ba-card" aria-labelledby="bp-lh"><div class="ba-hd"><div><h2 id="bp-lh">접수 · 요건 확인</h2><p>요건(사진 2장 이상 · ①~⑥ 작성 · 확인 및 동의)은 자동으로 점검합니다. 내용을 보고 「요건 확인」 또는 「보완 요청」을 눌러 주시기 바랍니다.</p></div></div>
    <div class="ba-fl"><div class="chips" role="group" aria-label="상태">${chip('all','전체',LR.length)}${chip('sub','확인 대기',n('sub'))}${chip('ok','요건 확인',n('ok'))}${chip('fix','보완 요청',n('fix'))}${chip('draft','작성 중',n('draft'))}${nT?chip('test','시험',nT):''}</div>
@@ -105,6 +112,9 @@ function bpAAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:'';
     case 'bpbigx': { const id=U.bpBig; U.bpBig=''; setTimeout(()=>{ const b=document.querySelector(`[data-act="bpbig"][data-v="${id}"]`); if(b) b.focus(); },30); return true; }
     case 'bpcfg': if(U.bpCfg){ U.bpCfg=null; return true; } U.bpCfg={...BP_A.cfg}; return true;
     case 'bpcfx': U.bpCfg=null; return true;
+    case 'bpntc': U.bpNtc=!U.bpNtc; return true;
+    case 'bpntccopy': { const t=document.getElementById('bpntc-'+v); if(t) copyText(t.value); return false; }
+    case 'bpntcreset': { const t=document.getElementById('bpntc-'+v); if(!t) return false; if(t.value!==bpNoticeTxt(v)&&!confirm('고친 내용을 지우고 처음 문구로 되돌릴까요?')) return false; t.value=bpNoticeTxt(v); return false; }
     case 'bptsadd': { bpCfgRead(); const E=U.bpCfg; if(!E) return false; E.testers=[...new Set([...(E.testers||[]),v])]; U.bpTq=''; return true; }
     case 'bptsdel': { bpCfgRead(); const E=U.bpCfg, t=(S.instructors||[]).find(x=>x.id===v); if(!E||!confirm(`${t?t.name:''} 강사를 시험 계정에서 뺄까요?\n「저장」을 눌러야 반영됩니다.`)) return false; E.testers=(E.testers||[]).filter(x=>x!==v); return true; }
     case 'bptsclr': { const n=(BP_A.list||[]).filter(o=>o.test).length; if(!confirm(`시험 사례 ${n}건과 그 사진을 모두 지울까요?\n지운 뒤에는 되돌릴 수 없습니다.`)) return false;
