@@ -2,7 +2,7 @@
    위쪽 메뉴 줄(#tabs) 대신 업무 묶음 4개로 나눈 왼쪽 메뉴. 메뉴 목록은 routesOf('admin') 그대로(대학 계정에 막힌 메뉴는 빠짐)
    1100px 이상은 늘 보이고, 그보다 좁으면 머리 둘째 줄 「메뉴」 단추로 여는 서랍(뒤 화면은 inert · Esc · 바깥 누르면 닫힘)
    메뉴를 누르면 data-act="sbnav" (450 이벤트처리) */
-const NAV_GROUPS=[['운영 준비',['setup','dev','kit']],['기관 · 매칭',['board','match','inq']],['강사 관리',['iv','docs']],['보고 · 점검',['stats','export','cons']]];
+const NAV_GROUPS=[['운영 준비',['setup','dev','kit']],['기관 · 매칭',['board','match','inq']],['강사 관리',['iv','docs','bp']],['보고 · 점검',['stats','export','cons']]];
 /* 메뉴 선 아이콘(11.417): 20×20 · 선 굵기 1.6 · 같은 모양 규칙. 목록에 없는 메뉴는 점 */
 const NAV_IC={
  setup:'<path d="M3 5h7M14 5h3M3 10h3M10 10h7M3 15h9M16 15h1"/><circle cx="12" cy="5" r="2"/><circle cx="8" cy="10" r="2"/><circle cx="14" cy="15" r="2"/>',
@@ -21,6 +21,8 @@ const NAV_IC={
  tmine:'<rect x="3" y="4" width="14" height="13" rx="2"/><path d="M3 8h14M7 2.5v3M13 2.5v3"/>',
  tinfo:'<circle cx="10" cy="7" r="3"/><path d="M4 17a6 6 0 0 1 12 0"/>',
  tiv:'<circle cx="8" cy="7" r="3"/><path d="M2.5 17a5.5 5.5 0 0 1 11 0"/><path d="m13 9 1.8 1.8L18 7.5"/>',
+ bp:'<path d="M10 2.5l2.2 4.6 5 .7-3.6 3.5.9 5L10 13.9l-4.5 2.4.9-5L2.8 7.8l5-.7z"/>',
+ tbp:'<path d="M10 2.5l2.2 4.6 5 .7-3.6 3.5.9 5L10 13.9l-4.5 2.4.9-5L2.8 7.8l5-.7z"/>',
  tnotice:'<path d="M4 8v4h3l5 4V4L7 8z"/><path d="M15 8a3 3 0 0 1 0 4"/>' };
 const navIc = k => `<svg class="snv-ic" viewBox="0 0 20 20" aria-hidden="true" focusable="false">${NAV_IC[k]||'<circle cx="10" cy="10" r="2.2"/>'}</svg>`;
 const NAV_N_LABEL={board:'접속 승인 대기 {n}곳',inq:'새 문의 {n}건',iv:'확인할 면접 신청 {n}건'};
@@ -61,7 +63,7 @@ document.addEventListener('click',e=>{ if(SB_OPEN&&e.target.closest&&e.target.cl
 /* 로그아웃 · 세션 만료 때 메뉴를 비움 */
 function sideNavOff(){ sbSet(false,true); document.body.classList.remove('sbon'); const n=document.getElementById('sideNav'); if(n) n.innerHTML=''; }
 /* 강사 왼쪽 메뉴(11.471): 관리자와 같은 틀 · 홈 / 수업 / 제출 / 안내. 로그인 · 정보 보완(tGuard) 화면에서는 안 그림 */
-const T_NAV_G=[['',['thome']],['수업',['teacher','tmine']],['제출',['tinfo']],['안내',['tiv','tnotice']]];
+const T_NAV_G=[['',['thome']],['수업',['teacher','tmine']],['제출',['tinfo','tbp']],['안내',['tiv','tnotice']]];
 /* 기관 담당자 왼쪽 메뉴(11.489): 홈 · 학급 · 기관 정보 · 문의 · 요청. 140 viewSchoolDone이 S.ui.schNav를 채운 뒤 render 끝에서 그림 */
 const schNavOn = () => !!(S&&S.ui&&S.ui.role==='school'&&S.ui.school&&!S.ui.schFull&&S.ui.schNav);
 const SCH_IC={home:'thome',cls:'tmine',org:'tinfo',inq:'inq'};

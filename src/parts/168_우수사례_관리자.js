@@ -1,0 +1,110 @@
+/* ───────── 우수사례 공모 · 운영 화면 (11.502) ─────────
+   관리 메뉴 「강사 관리 › 우수사례 공모」(호서대 계정만). 위: 공모 일정 · 공모 설정 / 진행 단계 5개 / 접수 목록 + 오른쪽 서랍(포스터 · 요건 · 처리).
+   1단계(이번): 접수 · 요건 확인 · 보완 요청 · 공모 설정. 서면 심사 · 집계 · 선정 · 결과 안내 · 가산 기록은 다음 단계에서 이 화면에 이어 붙임.
+   서버: adminBpLoad · adminBpImg · adminBpAct · adminBpCfg. 자료는 BP_A(메모리), 사진은 BP_IMG(사례별)에 둠 */
+let BP_A = null;
+const BP_IMG = new Map();
+const BP_CHIP = {'창의과학':['#f1ebfb','#5b34a0'],'문화예술':['#fbeaf1','#a3285e'],'체육':['#e8f4e6','#22661f'],'교과교육(인문사회 포함)':['#eaedfa','#2f4296'],'기후환경':['#e8f4e6','#22661f'],'학교적응·정서':['#fdf0e1','#8a4a06']};
+const bpFShort = f => String(f||'').replace(/\(.*\)$/,'');
+const bpFChip = f => { const c=BP_CHIP[f]||['#f1eceb','#4d4444']; return `<span class="ba-fd" style="background:${c[0]};color:${c[1]}">${esc(bpFShort(f))}</span>`; };
+const BP_STA = {sub:'확인 대기',ok:'요건 확인',fix:'보완 요청',draft:'작성 중'};
+const bpAt = v => { const m=String(v||'').match(/^\d{4}-(\d{2})-(\d{2})\s+(\d{2}:\d{2})/); return m?`${+m[1]}/${+m[2]} ${m[3]}`:''; };
+function bpALoad(){ const U=S.ui; U.bpALoading=true; U.bpAErr='';
+  return run('adminBpLoad',ADMIN_KEY).then(d=>{ BP_A=d; U.bpALoading=false; render(); }).catch(e=>{ U.bpALoading=false; U.bpAErr=errMsg(e); render(); }); }
+function bpAImg(id){ if(BP_IMG.has(id)) return; BP_IMG.set(id,null);
+  run('adminBpImg',ADMIN_KEY,id).then(d=>{ BP_IMG.set(id,d||{ph:[],tph:''}); if(S.ui.bpSel===id) bgRender(); }).catch(e=>{ BP_IMG.delete(id); toast('사진을 불러오지 못했습니다: '+errMsg(e)); }); }
+const bpAD = o => ({...(o.d||{}), field:o.field, name:o.name, ptitle:(BP_A&&BP_A.cfg||{}).title});
+function bpAShown(){ const U=S.ui, q=String(U.bpQ||'').trim().replace(/\s+/g,''), st=U.bpSt||'all', fd=U.bpFd||'';
+  return (BP_A.list||[]).filter(o=>(st==='all'||o.st===st)&&(!fd||o.field===fd)&&(!q||[o.no,o.name,o.cls,(o.d||{}).title,(o.d||{}).school].join(' ').replace(/\s+/g,'').includes(q)))
+    .sort((a,b)=>(a.st==='draft')-(b.st==='draft')||String(a.no||'zz').localeCompare(String(b.no||'zz'))||String(b.at||'').localeCompare(String(a.at||''))); }
+function bpCfgPanel(){ const E=S.ui.bpCfg; if(!E) return ''; const busy=S.ui.bpCfgBusy, dt=k=>String(E[k]||'').slice(0,10), tm=k=>String(E[k]||'').slice(11,16);
+  const d=(k,l)=>`<label class="bp-cf"><span>${l}</span><input type="date" id="bpcf-${k}" value="${esc(dt(k))}"></label>`;
+  const dtm=(k,l)=>`<div class="bp-cf"><span id="bpcf-${k}-l">${l}</span><div class="bp-cf2" role="group" aria-labelledby="bpcf-${k}-l"><input type="date" id="bpcf-${k}" value="${esc(dt(k))}" aria-label="${l} 날짜"><input type="time" id="bpcf-${k}-t" value="${esc(tm(k))}" aria-label="${l} 시각"></div></div>`;
+  return `<section class="ba-card bp-cfg" aria-labelledby="bpcf-h"><div class="ba-hd"><div><h2 id="bpcf-h">공모 설정</h2><p>강사 포털 메뉴는 「접수 받기」를 켰을 때만 보입니다.</p></div></div>
+   <div class="bp-cfb"><div class="bp-cf"><span id="bpcf-on-l">접수 받기</span><div class="bp-seg" role="group" aria-labelledby="bpcf-on-l">${[[true,'켬'],[false,'끔']].map(([v,l])=>`<button type="button" aria-pressed="${!!E.on===v}" data-act="bpcfon" data-v="${v?1:0}">${l}</button>`).join('')}</div></div>
+    <label class="bp-cf w2"><span>공모 이름 (포스터 위 띠)</span><input id="bpcf-title" value="${esc(E.title||'')}" maxlength="60"></label>
+    <label class="bp-cf"><span>공모 연도 (학급 범위)</span><input id="bpcf-year" inputmode="numeric" value="${esc(E.year||'')}" maxlength="4"></label>
+    ${d('open','접수 시작')}${dtm('due','접수 마감')}${dtm('fixDue','보완 마감')}${d('jFrom','서면 심사 시작')}${d('jTo','서면 심사 끝')}${d('selDay','집계 · 선정')}${d('notice','결과 안내')}</div>
+   <div class="ba-act"><button type="button" class="btn pri" data-act="bpcfsave" ${busy?'disabled':''}>${busy?'<span class="spin" aria-hidden="true"></span> 저장 중…':'저장'}</button><button type="button" class="btn" data-act="bpcfx" ${busy?'disabled':''}>닫기</button></div></section>`; }
+function bpCfgRead(){ const E=S.ui.bpCfg, g=id=>document.getElementById(id); if(!E) return;
+  ['open','jFrom','jTo','selDay','notice'].forEach(k=>{ const e=g('bpcf-'+k); if(e) E[k]=e.value; });
+  ['due','fixDue'].forEach(k=>{ const e=g('bpcf-'+k), t=g('bpcf-'+k+'-t'); if(e&&t) E[k]=`${e.value} ${t.value||'23:59'}`; });
+  const ti=g('bpcf-title'), y=g('bpcf-year'); if(ti) E.title=ti.value; if(y) E.year=y.value; }
+function bpDrawer(o){ if(!o) return ''; const U=S.ui, im=BP_IMG.get(o.id), d=o.d||{}, miss=o.miss||[], busy=U.bpActBusy, F=U.bpFix&&U.bpFix.id===o.id?U.bpFix:null;
+  const ck=[['①~⑥ 필수 칸 작성',!miss.some(x=>/^[①②③④⑤⑥]$/.test(x))],[`수업 사진 ${(o.ph||[]).filter(Boolean).length}장 (2장 이상 · 설명)`,!miss.includes('사진')],['확인 및 동의 2개',!miss.includes('동의')]];
+  const sp=l=>`<span class="spin" aria-hidden="true"></span> ${l}`;
+  const act=o.st==='draft'?'<p class="small muted bp-drn">강사가 아직 제출하지 않았습니다.</p>'
+    :F?`<div class="bp-fixf"><label for="bp-fixwhy"><b>보완 요청 사유</b> <span class="small muted">강사 포털에 그대로 보입니다</span></label><textarea id="bp-fixwhy" rows="3" maxlength="200" placeholder="예: 사진 2에 학생 얼굴이 보입니다. 모자이크 처리해 다시 올려 주시기 바랍니다…">${esc(F.why||'')}</textarea>
+       <div class="bf-row"><button type="button" class="btn pri" data-act="bpfixgo" data-v="${esc(o.id)}" ${busy?'disabled':''}>${busy==='fix'?sp('보내는 중…'):'보완 요청 보내기'}</button><button type="button" class="btn" data-act="bpfixx" ${busy?'disabled':''}>취소</button></div></div>`
+    :`<div class="ba-act">${o.st==='sub'?`<button type="button" class="btn pri" data-act="bpok" data-v="${esc(o.id)}" ${busy||miss.length?'disabled':''}>${busy==='ok'?sp('처리 중…'):'요건 확인'}</button>`:''}
+       ${o.st==='sub'||o.st==='ok'?`<button type="button" class="btn" data-act="bpfix" data-v="${esc(o.id)}" ${busy?'disabled':''}>보완 요청</button>`:''}
+       ${o.st==='ok'?`<button type="button" class="btn ghost" data-act="bpback" data-v="${esc(o.id)}" ${busy?'disabled':''}>${busy==='back'?sp('처리 중…'):'요건 확인 취소'}</button>`:''}
+       <button type="button" class="btn" data-act="bpapdf" data-v="${esc(o.id)}" ${U.bpPdf||!im?'disabled':''}>${U.bpPdf?sp('PDF 만드는 중…'):'포스터 PDF'}</button><button type="button" class="btn" data-act="bpbig" data-v="${esc(o.id)}" ${!im?'disabled':''}>크게 보기</button></div>`;
+  return `<aside class="ba-dr" aria-labelledby="bp-drh"><div class="ba-drh"><h2 id="bp-drh">${esc(o.no||'접수번호 없음')} · ${esc(o.name)}</h2><button type="button" class="btn sm" data-act="bpselx">닫기</button></div>
+   <div class="sub">${esc(d.school||'')} · ${esc(d.prog||'')} · ${esc(bpFShort(o.field))}${o.subAt?` · 제출 ${bpAt(o.subAt)}`:''}</div>
+   ${o.st==='fix'?`<div class="bp-why"><b>보완 요청</b> ${esc(o.why||'')}<span class="small muted"> · ${bpAt(o.fixAt)}</span></div>`:''}
+   <div class="ba-pv"><div class="bp-pvw" aria-hidden="true">${im?bpPoster(bpAD(o),im,false):''}</div>${im?'':'<div class="bp-pvl"><span class="spin" aria-hidden="true"></span> 사진 불러오는 중…</div>'}</div>
+   <ul class="ba-ck" aria-label="접수 요건">${ck.map(([t,y])=>`<li><b class="${y?'y':'n'}">${y?'충족':'부족'}</b>${t}</li>`).join('')}</ul>${act}</aside>`; }
+function viewBp(){ const U=S.ui;
+  if(S.adminOrg) return '<div class="stack"><div class="notice">우수사례 공모는 호서대 운영 담당자가 관리합니다.</div></div>';
+  if(!BP_A){ if(!U.bpALoading&&!U.bpAErr) setTimeout(bpALoad,0);
+    return `<div class="stack ba"><div class="ba-top"><div><h1>우수사례 공모</h1></div></div>${U.bpAErr?`<div class="notice bad">${esc(U.bpAErr)} <button class="btn sm" data-act="bpareload">다시 불러오기</button></div>`:'<div class="notice"><span class="spin" aria-hidden="true"></span> 불러오는 중…</div>'}</div>`; }
+  const c=BP_A.cfg, L=BP_A.list||[], n=k=>L.filter(o=>o.st===k).length, sub=L.filter(o=>o.st!=='draft').length, st=U.bpSt||'all', fd=U.bpFd||'', R=bpAShown(), sel=L.find(o=>o.id===U.bpSel)||null;
+  if(sel) bpAImg(sel.id);
+  const winT={off:'접수 꺼짐',before:'접수 전',open:'접수 중',fix:'보완 접수 중',closed:'접수 마감'}[BP_A.win]||'';
+  const stg=[['1','접수 · 요건 확인',`${sub}<small>건</small>`,`확인 대기 ${n('sub')} · 보완 ${n('fix')} · 작성 중 ${n('draft')}`,1],['2','서면 심사','-',`${bpDt(c.jFrom)} ~ ${bpDt(c.jTo)} · 다음 단계에서 엽니다`],['3','집계 · 선정','-',`${bpDt(c.selDay)}${bpYoil(c.selDay)}`],['4','결과 안내','-',`${bpDt(c.notice)}${bpYoil(c.notice)} 개별 안내`],['5','가산 기록','-','제출 +2 · 선정 +3']];
+  const chip=(k,l,cnt)=>`<button type="button" data-act="bpst" data-v="${k}" aria-pressed="${st===k}">${l} ${cnt}</button>`;
+  const rows=R.map(o=>{ const d=o.d||{}, miss=o.miss||[];
+    return `<tr class="${o.id===U.bpSel?'on':''}" data-act="bpsel" data-v="${esc(o.id)}"><td class="no">${o.no?esc(o.no):'<span class="muted">-</span>'}</td><td>${bpFChip(o.field)}</td>
+     <td class="bp-who"><b>${esc(o.name)}</b><div class="small muted">${esc(d.school||'')}${d.prog?' · '+esc(d.prog):''}</div></td>
+     <td class="tt"><button type="button" class="bp-tl" data-act="bpsel" data-v="${esc(o.id)}"><span>${esc(d.title||'(제목 없음)')}</span><small>${esc(d.sum||'')}</small></button></td>
+     <td>${miss.length?`<span class="ba-rq1 n">부족 · ${esc(miss.join(' · '))}</span>`:'<span class="ba-rq1 y">충족</span>'}</td>
+     <td><span class="ba-st ${o.st==='draft'?'drf':o.st}">${BP_ST[o.st]?BP_ST[o.st][0]:esc(o.st)}</span></td><td class="no">${o.st==='draft'?'<span class="muted">임시 저장</span>':bpAt(o.subAt)}</td></tr>`; }).join('');
+  const big=U.bpBig&&BP_IMG.get(U.bpBig)?L.find(o=>o.id===U.bpBig):null;
+  return `<div class="stack ba">
+  <div class="ba-top"><div><h1>우수사례 공모</h1><p>${esc(c.title)} · <b>${winT}</b> · 접수 ${bpDt(c.open)}${bpYoil(c.open)} ~ ${bpDue(c)} · 서면 심사 ${bpDt(c.jFrom)} ~ ${bpDt(c.jTo)} · 결과 안내 ${bpDt(c.notice)}${bpYoil(c.notice)}</p></div>
+   <div class="bf-row"><button type="button" class="btn" data-act="bpcfg" aria-expanded="${!!U.bpCfg}">공모 설정</button><button type="button" class="btn" data-act="bpareload" ${U.bpALoading?'disabled':''}>${U.bpALoading?'<span class="spin" aria-hidden="true"></span> 불러오는 중…':'새로 고침'}</button></div></div>
+  ${bpCfgPanel()}
+  <ol class="ba-stg" aria-label="진행 단계">${stg.map(([i,t,nn,s,on])=>`<li class="${on?'on':''}"${on?' aria-current="step"':''}><span class="t"><i>${i}</i>${t}</span><span class="n">${nn}</span><span class="s">${s}</span></li>`).join('')}</ol>
+  <div class="ba-g${sel?' sel':''}"><section class="ba-card" aria-labelledby="bp-lh"><div class="ba-hd"><div><h2 id="bp-lh">접수 · 요건 확인</h2><p>요건(사진 2장 이상 · ①~⑥ 작성 · 확인 및 동의)은 자동으로 점검합니다. 내용을 보고 「요건 확인」 또는 「보완 요청」을 눌러 주시기 바랍니다.</p></div></div>
+   <div class="ba-fl"><div class="chips" role="group" aria-label="상태">${chip('all','전체',L.length)}${chip('sub','확인 대기',n('sub'))}${chip('ok','요건 확인',n('ok'))}${chip('fix','보완 요청',n('fix'))}${chip('draft','작성 중',n('draft'))}</div>
+    <label class="sr-only" for="bp-fd">분야</label><select id="bp-fd" class="bp-sel"><option value="">모든 분야</option>${BP_FIELDS.map(f=>`<option value="${esc(f)}"${fd===f?' selected':''}>${esc(bpFShort(f))} ${L.filter(o=>o.field===f).length}</option>`).join('')}</select>
+    <label class="sr-only" for="bp-q">찾기</label><input id="bp-q" type="search" value="${esc(U.bpQ||'')}" placeholder="강사 · 학교 · 제목 찾기…" autocomplete="off"></div>
+   ${R.length?`<div class="ba-tw" tabindex="0" role="region" aria-label="접수 목록"><table class="ba-t noenh"><thead><tr><th scope="col">접수번호</th><th scope="col">분야</th><th scope="col">강사 · 학교</th><th scope="col">사례 제목</th><th scope="col">요건</th><th scope="col">상태</th><th scope="col">제출</th></tr></thead><tbody>${rows}</tbody></table></div>`
+     :`<div class="bp-empty">${L.length?'조건에 맞는 사례가 없습니다.':c.on?'아직 접수된 사례가 없습니다. 강사가 임시 저장하거나 제출하면 여기에 보입니다.':'「공모 설정」에서 접수 받기를 켜면 강사 포털에 메뉴가 열립니다.'}</div>`}</section>
+   ${bpDrawer(sel)}</div>
+  ${big?`<div class="bp-big" role="dialog" aria-modal="true" aria-label="${esc((big.no||'')+' 포스터 크게 보기')}" data-x="bpbigx"><div class="bp-bigb"><button type="button" class="btn sm" data-act="bpbigx">닫기</button><div class="bp-pvw">${bpPoster(bpAD(big),BP_IMG.get(big.id),false)}</div></div></div>`:''}
+  </div>${(setTimeout(bpPvScale,0),'')}`; }
+
+function bpAAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:'';
+  const go=(id,act,why,b)=>{ U.bpActBusy=b; render(); return run('adminBpAct',ADMIN_KEY,id,act,why||'').then(d=>{ BP_A=d; U.bpActBusy=''; U.bpFix=null; render(); toast(act==='ok'?'요건 확인했습니다':act==='fix'?'보완 요청을 보냈습니다. 강사 포털 「지금 할 일」에 보입니다':'요건 확인을 취소했습니다'); }).catch(e=>{ U.bpActBusy=''; render(); toast(errMsg(e)); }); };
+  switch(a){
+    case 'bpareload': U.bpAErr=''; BP_IMG.clear(); bpALoad(); return true;
+    case 'bpst': U.bpSt=v; return true;
+    case 'bpsel': if(U.bpSel===v) return false; if(U.bpFix&&U.bpFix.why&&!confirm('적던 보완 요청 사유를 지우고 다른 사례를 열까요?')) return false; U.bpSel=v; U.bpFix=null; return true;
+    case 'bpselx': if(U.bpFix&&U.bpFix.why&&!confirm('적던 보완 요청 사유를 지우고 닫을까요?')) return false; U.bpSel=''; U.bpFix=null; return true;
+    case 'bpok': if(!confirm('이 사례의 요건을 확인 처리할까요?\n서면 심사 대상에 들어갑니다.')) return false; go(v,'ok','','ok'); return false;
+    case 'bpback': if(!confirm('요건 확인을 취소할까요?\n「제출」 상태로 돌아가 서면 심사 대상에서 빠집니다.')) return false; go(v,'back','','back'); return false;
+    case 'bpfix': U.bpFix={id:v,why:''}; setTimeout(()=>{ const t=document.getElementById('bp-fixwhy'); if(t) t.focus(); },30); return true;
+    case 'bpfixx': U.bpFix=null; return true;
+    case 'bpfixgo': { const t=document.getElementById('bp-fixwhy'), w=t?t.value.trim():''; if(!w){ toast('보완 요청 사유를 적어 주시기 바랍니다'); if(t) t.focus(); return false; }
+      U.bpFix.why=w; const o=(BP_A.list||[]).find(x=>x.id===v); if(!confirm(`${o?o.name+' 강사에게 ':''}보완 요청을 보낼까요?\n강사가 고쳐서 다시 제출할 때까지 서면 심사 대상에서 빠집니다.`)) return false; go(v,'fix',w,'fix'); return false; }
+    case 'bpapdf': { const o=(BP_A.list||[]).find(x=>x.id===v), im=BP_IMG.get(v); if(!o||!im||U.bpPdf) return false; U.bpPdf=true; render(); const D=bpAD(o);
+      bpPdf(D,im).then(b=>{ U.bpPdf=false; render(); raSave(b,bpPdfName(D,o.no)); }).catch(e=>{ U.bpPdf=false; render(); toast(e.message||'PDF를 만들지 못했습니다'); }); return false; }
+    case 'bpbig': U.bpBig=v; setTimeout(()=>{ const b=document.querySelector('.bp-big .btn'); if(b) b.focus(); },30); return true;
+    case 'bpbigx': { const id=U.bpBig; U.bpBig=''; setTimeout(()=>{ const b=document.querySelector(`[data-act="bpbig"][data-v="${id}"]`); if(b) b.focus(); },30); return true; }
+    case 'bpcfg': if(U.bpCfg){ U.bpCfg=null; return true; } U.bpCfg={...BP_A.cfg}; return true;
+    case 'bpcfx': U.bpCfg=null; return true;
+    case 'bpcfon': { bpCfgRead(); const on=v==='1'; if(!!U.bpCfg.on===on) return false; U.bpCfg.on=on; return true; }
+    case 'bpcfsave': { bpCfgRead(); const E=U.bpCfg; if(!E) return false; const was=!!BP_A.cfg.on;
+      if(was!==!!E.on&&!confirm(E.on?'접수를 켤까요?\n강사 포털에 「우수사례 공모」 메뉴가 열립니다.':'접수를 끌까요?\n강사 포털에서 메뉴가 사라지고 작성 · 제출을 할 수 없습니다.')) return false;
+      U.bpCfgBusy=true; render(); run('adminBpCfg',ADMIN_KEY,{on:!!E.on,title:E.title,year:E.year,open:E.open,due:E.due,fixDue:E.fixDue,jFrom:E.jFrom,jTo:E.jTo,selDay:E.selDay,notice:E.notice})
+        .then(d=>{ BP_A=d; U.bpCfgBusy=false; U.bpCfg=null; render(); toast('공모 설정을 저장했습니다'); }).catch(e=>{ U.bpCfgBusy=false; render(); toast(errMsg(e)); }); return false; }
+  }
+  return null; }
+document.addEventListener('input',e=>{ const t=e.target; if(!t||!S||!S.ui||S.ui.role!=='admin') return;
+  if(t.id==='bp-q'){ S.ui.bpQ=t.value; clearTimeout(bpAAct.qt); bpAAct.qt=setTimeout(()=>{ const k=formKeep(); render(); formRestore(k); },200); }
+  if(t.id==='bp-fixwhy'&&S.ui.bpFix) S.ui.bpFix.why=t.value; });
+document.addEventListener('change',e=>{ const t=e.target; if(!t||!S||!S.ui||S.ui.role!=='admin') return; if(t.id==='bp-fd'){ S.ui.bpFd=t.value; render(); } });
+document.addEventListener('click',e=>{ const t=e.target; if(t&&t.classList&&t.classList.contains('bp-big')&&S&&S.ui&&S.ui.bpBig){ bpAAct('bpbigx',null); render(); } });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S&&S.ui&&S.ui.role==='admin'){ if(S.ui.bpBig){ bpAAct('bpbigx',null); render(); } } });

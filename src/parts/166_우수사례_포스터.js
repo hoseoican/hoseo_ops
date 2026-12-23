@@ -1,0 +1,44 @@
+/* ───────── 우수사례 공모 · 포스터 (11.502) ─────────
+   제출양식 ①~⑦ 내용을 붙임 3 작성예시(포스터) 모양의 A4 한 장으로 그림. 강사 미리보기 · PDF와 운영 담당자 보기가 같은 함수를 씀.
+   D = { field, title, sum, kw[3], name, prog, school, target, period, prob, imp[[개선 전, 개선 후] x3], chg, quote, sch, wish, tips[3], cap[3] }
+   img = { ph: [사진 주소 x3], tph: 강사 사진 주소 }. guide=true 이면 빈 칸에 회색 안내 글을 넣음(미리보기 전용) */
+const BP_FC = {'창의과학':'#6a3fb0','문화예술':'#b8336f','체육':'#2e7a2a','기후환경':'#2e7a2a','학교적응·정서':'#a85a0c','교과교육(인문사회 포함)':'#3a4fa8'};
+const BP_FIELDS = ['창의과학','문화예술','체육','교과교육(인문사회 포함)','기후환경','학교적응·정서'];
+const BP_PERSON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4.2" fill="#8fa3c6"/><path d="M3.5 22c.8-5 4.3-7.6 8.5-7.6s7.7 2.6 8.5 7.6z" fill="#8fa3c6"/></svg>';
+const bpCssUrl = u => String(u||'').replace(/["\\\n\r]/g,'');
+function bpPoster(D,img,guide){ D=D||{}; img=img||{}; const g=(v,t)=>String(v||'').trim()?esc(String(v).trim()):(guide?`<span class="bp-g0">${t}</span>`:'');
+  const ml=v=>esc(String(v||'').trim()).replace(/\n+/g,'<br>');
+  const kw=(D.kw||[]).map(k=>String(k||'').trim()).filter(Boolean), imp=(D.imp||[]).filter(x=>x&&(String(x[0]||'').trim()||String(x[1]||'').trim()));
+  const ph=[0,1,2].map(i=>[(img.ph||[])[i]||'',(D.cap||[])[i]||'']).filter(x=>x[0]), tips=(D.tips||[]).map(t=>String(t||'').trim()).filter(Boolean);
+  const fc=BP_FC[D.field]||'#5a6478';
+  const ir=imp.length?imp.map((x,i)=>`<div class="bp-ir"><b>${i+1}</b><span class="b">${esc(x[0]||'')}</span><em aria-hidden="true">▶</em><span class="a">${esc(x[1]||'')}</span></div>`).join(''):(guide?'<span class="bp-g0">개선 전 · 개선 후를 적으면 여기에 보입니다</span>':'');
+  const phs=ph.length?`<div class="bp-photos n${ph.length}">${ph.map(([u,c])=>`<figure><div class="im" style="background-image:url('${bpCssUrl(u)}')"></div><figcaption>${esc(c)}</figcaption></figure>`).join('')}</div>`:(guide?'<div class="bp-photos n0"><span class="bp-g0">수업 사진을 올리면 여기에 보입니다</span></div>':'');
+  return `<div class="bp"><div class="bp-hd"><img src="rlogo/anchor_c.png" alt="충남 ANCHOR 늘봄학교"><div class="bp-pill">${esc(D.ptitle||'2026 앵커늘봄학교 강사 현장 우수사례')}</div><div class="bp-biz">2026 앵커늘봄학교<br>고도화(1권역)</div></div>
+<div class="bp-top"><div>${D.field?`<span class="bp-fd" style="background:${fc}">${esc(D.field)}</span>`:''}<h1 class="bp-t">${g(D.title,'사례 제목')}</h1><div class="bp-sum">${g(D.sum,'한 줄 요약')}</div>${kw.length?`<div class="bp-kws">${kw.map(k=>`<span>#${esc(k)}</span>`).join('')}</div>`:''}</div>
+<div class="bp-me"><div class="bp-ph"${img.tph?` style="background-image:url('${bpCssUrl(img.tph)}')"`:''}>${img.tph?'':BP_PERSON}</div><b>${esc(D.name||'')} 강사</b><span>${esc(D.prog||'')}</span><span>${[D.school,D.target].filter(Boolean).map(esc).join(' · ')}</span><span>${esc(D.period||'')}</span></div></div>
+<div class="bp-3"><section class="bp-c p"><div class="bp-ch"><i>2</i>이런 문제가 있었어요</div><div class="bp-cb">${String(D.prob||'').trim()?ml(D.prob):g('','마주친 문제 상황')}</div></section>
+<section class="bp-c i"><div class="bp-ch"><i>3</i>이렇게 바꿨어요</div><div class="bp-cb">${imp.length?'<div class="bp-ih"><span></span><span>개선 전</span><span></span><span>개선 후</span></div>':''}${ir}</div></section>
+<section class="bp-c v"><div class="bp-ch"><i>4</i>이런 변화가 생겼어요</div><div class="bp-cb">${String(D.chg||'').trim()?ml(D.chg):g('','학생 변화')}${String(D.quote||'').trim()?`<div class="bp-q"><small>학생의 한마디</small><b>“${esc(String(D.quote).trim())}”</b></div>`:''}${String(D.sch||'').trim()?`<div class="bp-sr"><b>학교 반응</b><span>${esc(String(D.sch).trim())}</span></div>`:''}</div></section></div>
+${phs}
+<div class="bp-2"><section class="bp-c w"><div class="bp-ch"><i>5</i>앞으로 바라는 점</div><div class="bp-cb">${String(D.wish||'').trim()?ml(D.wish):g('','바라는 지원이나 개선')}</div></section><section class="bp-c t"><div class="bp-ch"><i>6</i>다른 선생님께 드리는 TIP</div><div class="bp-cb">${tips.length?`<ul class="bp-tip">${tips.map((t,i)=>`<li><i>${i+1}</i><span>${esc(t)}</span></li>`).join('')}</ul>`:g('','TIP 3가지')}</div></section></div>
+<div class="bp-ft"><div class="bp-lg"><em>주최</em><img src="rlogo/cn_c.png" alt="충청남도"><img src="rlogo/ac_c.png" alt="충남앵커센터"><img src="rlogo/ed_c.png" alt="충청남도교육청"><i></i><em>주관</em><span class="hs"><img src="rlogo/hs_c.png" alt="">호서대학교</span><span class="ac"><s>ANCHOR</s> 늘봄총괄센터</span></div></div></div>`; }
+/* 내용이 길어 아래 로고 줄이 넘치면 사진 비율 · 글자 크기를 차례로 줄임. [줄인 단계 수, 그래도 넘치는지] */
+const BP_FIT = [['.bp-photos .im','aspect-ratio','2/1'],['.bp-cb','font-size','9pt'],['.bp-cb','line-height','1.48'],['.bp-ir>span','font-size','8.6pt'],['.bp-t','font-size','19pt'],['.bp-photos .im','aspect-ratio','5/2'],['.bp-cb','font-size','8.6pt'],['.bp-ir>span','padding','1.2mm 2mm'],['.bp-ph','width','24mm'],['.bp-ph','height','24mm'],['.bp-sum','font-size','11pt'],['.bp-cb','padding','2.6mm 3.6mm'],['.bp-photos .im','aspect-ratio','3/1'],['.bp-t','margin','1.6mm 0 1.6mm'],['.bp','gap','2mm']];
+function bpFit(pg){ if(!pg) return [0,false]; const f=pg.querySelector('.bp-ft'); if(!f) return [0,false];
+  const k=(pg.getBoundingClientRect().height/pg.offsetHeight)||1, over=()=>f.getBoundingClientRect().bottom>pg.getBoundingClientRect().bottom+0.5*k;
+  let n=0; for(const [s,p,v] of BP_FIT){ if(!over()) break; (s==='.bp'?[pg]:pg.querySelectorAll(s)).forEach(e=>e.style.setProperty(p,v)); n++; } return [n,over()]; }
+/* A4 PDF 한 장(html2canvas · jsPDF는 수업 결과 안내와 같은 raLib로 불러옴) */
+async function bpPdf(D,img){ await raLib(); const box=document.createElement('div'); box.className='bp-print'; box.setAttribute('aria-hidden','true'); document.body.appendChild(box);
+  { const z=document.body.currentCSSZoom||parseFloat(getComputedStyle(document.body).zoom)||1; if(z!==1) box.style.zoom=String(1/z); }
+  try{ box.innerHTML=bpPoster(D,img,false); const pg=box.firstElementChild;
+    await Promise.all([...pg.querySelectorAll('img')].map(im=>im.complete?0:new Promise(ok=>{ im.onload=im.onerror=ok; })));
+    await Promise.all([...(img.ph||[]),img.tph].filter(Boolean).map(u=>new Promise(ok=>{ const i=new Image(); i.onload=i.onerror=ok; i.src=u; })));
+    if(document.fonts&&document.fonts.load){ const tx=pg.textContent.replace(/\s+/g,''); await Promise.all(['400','700','800','900'].map(w=>document.fonts.load(`${w} 16px "Pretendard Variable"`,tx).catch(()=>0))); }
+    bpFit(pg); const cv=await window.html2canvas(pg,{scale:2.5,backgroundColor:'#ffffff',logging:false,useCORS:true});
+    const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true}); pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,210,297); cv.width=cv.height=0;
+    return pdf.output('blob'); }
+  finally{ box.remove(); } }
+const bpPdfName = (D,no) => `우수사례 포스터_${no?no+'_':''}${String(D.name||'').replace(/[\\/:*?"<>|]/g,'')}.pdf`;
+/* 미리보기 상자 크기에 맞춰 A4를 줄여 보여 줌(가로폭 기준) */
+function bpPvScale(){ document.querySelectorAll('.bp-pvw').forEach(w=>{ const pg=w.querySelector('.bp'); if(!pg) return; const k=Math.min(1,(w.clientWidth||1)/pg.offsetWidth); w.style.setProperty('--k',k); w.style.height=Math.ceil(pg.offsetHeight*k)+'px'; bpFit(pg); }); }
+window.addEventListener('resize',()=>{ if(document.querySelector('.bp-pvw')) bpPvScale(); });
