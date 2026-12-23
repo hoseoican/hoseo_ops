@@ -340,9 +340,9 @@ details summary{cursor:pointer;color:var(--accent-2)}
   .mcards td.c-prog{grid-column:1 / -1;margin-top:8px;font-size:14.5px;font-weight:650;overflow-wrap:anywhere}
   .mcards td.c-prog div{display:inline;margin-left:6px;font-weight:400}
   .mcards td.c-iss{grid-column:1 / -1}
-  .mcards tr.click td[data-l]{grid-column:1 / -1;display:block;position:relative;padding-left:44px;margin-top:5px;font-size:13px;line-height:1.5}
-  .mcards tr.click td[data-l]::before{content:attr(data-l);position:absolute;left:0;top:0;color:var(--muted);font-family:var(--font);font-size:12.5px}
-  .mcards tr.click td[data-l] div{display:inline}
+  .mcards tr.click td[data-l]{grid-column:1 / -1;display:block;position:relative;padding-left:74px;margin-top:5px;font-size:13px;line-height:1.5}
+  .mcards tr.click td[data-l]::before{content:attr(data-l);position:absolute;left:0;top:0;color:var(--muted);font-family:var(--font);font-size:12.5px;width:68px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400}
+  .mcards tr.click td[data-l] div{display:inline}.mcards tr.click td[data-l] div{margin-left:6px}
   .mcards td.c-hrs .hrs{font-size:13px}
   .mcards td.c-hrs div::before,.mcards td[data-l="기간"] .bt-x::before,.mcards td[data-l="강사"] .asc-line::before{content:" · ";color:var(--muted)}
   .mcards td[data-l="강사"] .asc-line .btn{margin-left:4px;vertical-align:baseline}
@@ -3691,7 +3691,7 @@ body.bjmode main#app{max-width:none;padding:0}
 .tcmp .cmpt td:has(>.cmp-pf){width:100%}.tcmp .cmpt th[scope=row] .small.nowrap{white-space:normal;min-width:180px;max-width:260px}.tcmp .cmpt td .cmp-pf{white-space:normal;min-width:200px;max-width:420px;line-height:1.5;overflow-wrap:anywhere;word-break:keep-all}
 .tcmp .cmpt td .cmp-pf>div{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.tcmp .cmpt td .cmp-pf>.e{-webkit-line-clamp:1}
 .tcmp .cmpt td:last-child{position:sticky;right:0;background:var(--surface);box-shadow:-8px 0 8px -8px rgba(0,0,0,.12)}
-.tw:has(>.astbl){container-type:inline-size}.cmprow .tcmp{position:sticky;left:8px;width:calc(100cqw - 16px);box-sizing:border-box;max-width:none}
+.tw:has(>.astbl),.tw.mcards{container-type:inline-size}.cmprow .tcmp{position:sticky;left:8px;width:calc(100cqw - 16px);box-sizing:border-box;max-width:none}
 .tcmp .cmpt tr.best td:last-child{background:color-mix(in srgb,#e8f3ec 70%,var(--surface))}
 </style>
 

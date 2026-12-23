@@ -243,6 +243,7 @@ document.addEventListener('click',async e=>{
     case 'srcgonekeep': { delete r.srcGone; r.thread.push({who:actWho(r),text:'목록에서 빠졌지만 계속 운영',at:now()}); toast('계속 운영합니다'); break; }
     case 'msel': case 'mopen': S.ui.sel=el.dataset.id; S.ui.mDrawer=el.dataset.id; S.ui.drawer=''; S.ui.bunEdit=''; S.ui.acx=''; break;
     case 'mview': S.ui.mview=el.dataset.v; break;
+    case 'mrnd': S.ui.mRnd=el.dataset.v; break;
     case 'asview': S.ui.asView=el.dataset.v; break;
     case 'asrnd': S.ui.asRnd=el.dataset.v; break;
     case 'mtf': S.ui.mtf=el.dataset.v; break;

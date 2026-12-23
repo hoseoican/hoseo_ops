@@ -103,11 +103,14 @@ const asRndFrom = () => String((S.asstWin||{}).from||'');
 const asOld = a => { const f=asRndFrom(); if(!f) return false; const k=asAtKey(a.at); return !k||k<f; };
 const asRnd = () => asRndFrom()?(['cur','old','all'].includes(S.ui.asRnd)?S.ui.asRnd:'cur'):'all';
 const asVis = a => { const k=asRnd(); return k==='all'||(k==='old')===asOld(a); };
-const asAppsV = r => asApps(r).filter(asVis);
+const asAppsV = r => asApps(r).filter(a=>a.tid===r.asst||asVis(a));
 const asAtMd = at => { const m=String(at||'').match(/^(\d{1,2})\/(\d{1,2})/); return m?`${+m[1]}. ${+m[2]}.`:''; };
+/* 신청 시기 단추(보조 · 주강사 같이 씀): k 지금 값, act 동작 이름, from 기간 시작, T {cur,old,all} 강사 수 */
+const rndBarH = (k,act,lab,T) => `<div class="seg2 asrnd" role="group" aria-label="신청 시기">${[['cur',`이번 모집${lab?` <span class="n">${esc(lab)}</span>`:''}`],['old','이전 모집'],['all','전체']].map(([v,l])=>`<button type="button" class="${k===v?'on':''}" data-act="${act}" data-v="${v}" aria-pressed="${k===v}">${l} <b>${T[v].size}</b></button>`).join('')}</div>`;
+const fromLab = f => String(f||'').replace(/^\d{4}-(\d{2})-(\d{2}).*/,(x,a,b)=>`${+a}. ${+b}.~`);
 function asRndBar(list){ if(!asRndFrom()) return ''; const k=asRnd(), T={cur:new Set(),old:new Set(),all:new Set()};
   list.forEach(r=>asApps(r).forEach(a=>{ T.all.add(a.tid); T[asOld(a)?'old':'cur'].add(a.tid); }));
-  return `<div class="seg2 asrnd" role="group" aria-label="신청 시기">${[['cur',`이번 모집 <span class="n">${asRndFrom().replace(/^\d{4}-(\d{2})-(\d{2}).*/,(x,a,b)=>`${+a}. ${+b}.`)}~</span>`],['old','이전 모집'],['all','전체']].map(([v,l])=>`<button type="button" class="${k===v?'on':''}" data-act="asrnd" data-v="${v}" aria-pressed="${k===v}">${l} <b>${T[v].size}</b></button>`).join('')}</div>`; }
+  return rndBarH(k,'asrnd',fromLab(asRndFrom()),T); }
 /* 보조강사 배치 후 취소 기록(r.aCancels): 신청 목록에서 「배치 취소함」으로 구분 */
 const asCx = (r,tid) => (r.aCancels||[]).filter(x=>x.tid===tid).slice(-1)[0]||null;
 const asCxTip = x => x?`${String(x.at||'').slice(0,16)} 배치 취소${x.why?' · '+x.why:''}`:'';
