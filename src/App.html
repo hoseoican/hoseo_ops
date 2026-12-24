@@ -366,7 +366,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.545';
+const APP_VER = '11.546';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -733,6 +733,7 @@ function teacherOut(msg) {
   S.ui = { role: 'teacher', view: 'thome', tlName: keepName, tlPhone: keepPhone, tBiz: BIZ || undefined }; S.rows = []; S.instructors = []; render(); if (msg) toast(msg);
 }
 window.trxTCall = (fn, ...args) => run(fn, TK, ...args).then(p => { tUse(p); render(); return p; }).catch(e => { const m = errMsg(e); if (/만료/.test(m)) teacherOut(m); throw new Error(m); });
+window.tInfoCall = info => (typeof srvAtLeast === 'function' && !srvAtLeast('2026.12.24-16') ? Promise.resolve(toast('지금은 정보를 고칠 수 없습니다. 운영 담당자에게 알려 주세요.')).then(() => false) : teacherCall(run('teacherInfoEdit', TK, info), '내 정보를 저장했습니다'));   /* 내 정보 수정 (11.546) */
 window.ivTCallQ = (fn, ...args) => teacherCall(run(fn, TK, ...args), '처리했습니다', true);   /* 면접 참석 · 변경: 실패 이유는 단추 아래에 (11.539) */
 window.ivTRefresh = () => teacherCall(run('teacherRefresh', TK), '');
 window.ivTCall = (fn, ...args) => teacherCall(run(fn, TK, ...args), fn === 'teacherIvApply' ? '면접 신청이 접수되었습니다' : fn === 'teacherIvCv' ? '강사 이력서를 저장했습니다' : '처리했습니다');

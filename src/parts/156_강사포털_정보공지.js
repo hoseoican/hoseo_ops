@@ -6,10 +6,10 @@ const tAsk = () => tHelp(false);   /* 문의 안내는 050 tHelp 하나로 (강�
 function viewTInfo(){ const g=tGuard(); if(g) return g; const t=tMe(), A=tRoleA();
   const fl=(t.fields||[]).slice().sort(fieldCmp).join(', '), pn=(t.progs||[]).map(k=>(prog(k)||{}).name).filter(Boolean).join(', ');
   const kv=(k,v)=>`<div><dt>${k}</dt><dd>${v||'<span class="muted">-</span>'}</dd></div>`;
-  const info=`<section class="panel tm-p" aria-labelledby="ti-h1"><div class="th-sh"><h2 id="ti-h1">내 정보</h2></div><dl class="ti-dl">
+  const info=`<section class="panel tm-p" aria-labelledby="ti-h1"><div class="th-sh"><h2 id="ti-h1">${tiOn()?'정보 수정':'내 정보'}</h2>${tiEditBtn()}</div>${tiOn()?tiForm(t):`<dl class="ti-dl">
     ${kv('이름',esc(t.name))}${kv('연락처',esc(fmtPhone(t.phone||'')))}${kv('이메일',esc(t.email||''))}${kv('지역',esc(t.region||''))}
-    ${A?kv('차량 운용',t.car==='yes'?'가능':t.car==='no'?'어려움':''):kv('강사 유형',esc(tKind(t)))+kv('분야',esc(fl))+(pn?kv('담당 프로그램',esc(pn)):'')}
-    ${kv('교육 경력',t.years!=null&&t.years!==''?esc(t.years)+'년':'')}</dl><p class="small muted ti-note">바뀐 내용이 있으면 운영 담당자에게 알려 주세요.</p></section>`;
+    ${kv('차량 운용',t.car==='yes'?'가능':t.car==='no'?'어려움':'')}${A?'':kv('강사 유형',esc(tKind(t)))+kv('분야',esc(fl))+(pn?kv('담당 프로그램',esc(pn)):'')}
+    ${kv('교육 경력',t.years!=null&&t.years!==''?esc(t.years)+'년':'')}</dl><p class="small muted ti-note">이름 · 연락처가 바뀌면 운영 담당자에게 알려 주세요.</p>`}</section>`;
   const R=tStatusRows(t);
   const st=`<section class="panel tm-p" aria-labelledby="ti-h2"><div class="th-sh"><h2 id="ti-h2">서류 · 면접 · 연수</h2></div>${R.length?`<ul class="ti-st">${R.map(([k,v,bt])=>`<li><span class="ti-k">${k}</span><span class="ti-v">${v}</span>${bt}</li>`).join('')}</ul>`:'<div class="th-emp"><b>확인할 상태가 없습니다</b></div>'}</section>`;
   const trx=tTrainBanner(t)+tTrxBox(t);

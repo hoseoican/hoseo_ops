@@ -19,6 +19,7 @@ document.addEventListener('click',async e=>{
   { const ma=mwAct(a,el); if(ma===false) return; if(ma===true){ render(); return; } }
   { const ia=ivAct(a,el); if(ia===false) return; if(ia===true){ render(); return; } }
   { const tx=trxAct(a,el); if(tx===false) return; if(tx===true){ render(); return; } }
+  if(S.ui.role==='teacher'&&/^ti(edit|cancel|save)$/.test(a)){ const ti=tiAct(a,el); if(ti===false) return; if(ti===true){ render(); return; } }   /* 내 정보 수정(158) */
   if(S.ui.role==='teacher'||a==='ramode'||/^rats(add|del)$/.test(a)){ const ra=raAct(a,el); if(ra===false) return; if(ra===true){ render(); return; } }
   if(/^(bp|ct)/.test(a)){ const bp=S.ui.role==='teacher'?bpTAct(a,el):S.ui.role==='admin'?bpAAct(a,el):null; if(bp===false) return; if(bp===true){ render(); return; } }
   { const it=ivTAct(a,el); if(it===false) return; if(it===true){ render(); return; } }
@@ -491,7 +492,7 @@ document.addEventListener('click',async e=>{
       const dup=S.instructors.find(x=>x!==t&&digits(x.phone)===digits(phone)&&nname(x.name)===nname(name)); if(dup){ toast('같은 이름·연락처의 강사가 이미 있습니다'); return; }
       const sk=!!(g('ie-ivskip')||{}).checked; if(sk!==!!t.ivSkip&&!confirm(sk?`${name} 강사를 면접 면제로 지정할까요?\n면접 점수가 없어도 강사 화면에 면접 신청이 뜨지 않습니다.`:`${name} 강사의 면접 면제를 풀까요?\n면접 점수가 없으면 강사 화면에 면접 대상으로 보입니다.`)) return;
       const fs=[...document.querySelectorAll('[data-ief]:checked')].map(x=>x.dataset.ief), keep=(t.progs||[]).filter(k=>prog(k)&&prog(k).org!==MY_ORG);
-      t.name=name; t.phone=phone; t.email=email; Object.assign(t,rgRead('ie')); { const vv=((g('ie-vendor')||{}).value||'').trim(); if(vv) t.vendor=vv; else delete t.vendor; } t.kind=g('ie-kind').value; t.years=yrs===''?'':+yrs; t.note=g('ie-note').value.trim(); t.senior=g('ie-senior').checked; if(sk) t.ivSkip=true; else delete t.ivSkip;
+      t.name=name; t.phone=phone; t.email=email; Object.assign(t,rgRead('ie')); { const vv=((g('ie-vendor')||{}).value||'').trim(); if(vv) t.vendor=vv; else delete t.vendor; } t.kind=g('ie-kind').value; t.years=yrs===''?'':+yrs; { const cv=(g('ie-car')||{}).value||''; if(cv) t.car=cv; else delete t.car; } t.note=g('ie-note').value.trim(); t.senior=g('ie-senior').checked; if(sk) t.ivSkip=true; else delete t.ivSkip;
       t.fields=fs; t.progs=[...new Set([...keep,...fs.flatMap(f=>progsOfField(f).map(p=>p.key))])]; if(t.fieldsSelf) t.fieldsReviewed=true; delete t.example;
       S.ui.iEdit=''; toast(`${name} 강사 정보를 저장했습니다`); break; }
     case 'iedelask': S.ui.iDelAsk=el.dataset.t; break;
@@ -556,6 +557,7 @@ document.addEventListener('click',async e=>{
         x.t.infoAt=now(); S.ui.tInfo=null; S.ui.tInfoBusy=false; render(); toast('강사 명단에 저장했습니다'); },350);
       return; }
     case 'tinfo-reset': { const x=S.instructors.find(t=>t.id==='t-info'); if(x){ x.email=''; x.progs=[]; delete x.fieldsSelf; delete x.fieldsReviewed; S.rows.forEach(r=>{ r.apps=r.apps.filter(a=>a.tid!=='t-info'); }); } toast('예시 강사 정보를 비웠습니다'); break; }
+    case 'tichk': { const t=S.instructors.find(x=>x.id===el.dataset.t); if(t){ delete t.infoChg; if(t.fieldsSelf) t.fieldsReviewed=true; toast(t.name+' 강사가 바꾼 정보를 확인했습니다'); } break; }   /* 강사 포털에서 바꾼 유형 · 경력 · 분야 확인 (11.546) */
     case 'tfreview': { const t=S.instructors.find(x=>x.id===el.dataset.t); if(t){ t.fieldsReviewed=true; toast(t.name+' 강사 분야를 확인했습니다'); } break; }
     case 'taask': S.ui.taAsk=el.dataset.id||''; break;
     case 'aapply': { const tid=S.ui.teacher; if(!canAsstNow()){ toast('지금은 보조강사 신청 기간이 아닙니다'); render(); return; } if(!r||!asOk(r)||!r.aOpen){ toast('지금은 신청할 수 없는 수업입니다'); render(); return; } const c=document.getElementById('asc-'+r.id); if(!c||!c.checked){ toast('수업일 참여 확인에 체크해 주세요'); return; } const cx=document.getElementById('asx-'+r.id); if(cx&&!cx.checked){ toast('배치 취소 안내 확인에 체크해 주세요'); return; } if(fi(r)===tid){ toast('이 수업의 주강사입니다'); return; } const cl=teacherClash(tid,r,true); if(cl.length){ toast(`${shortSch(cl[0].x.school)} ${clsName(cl[0].x)} 수업과 시간이 겹쳐 신청할 수 없습니다`); return; } if(tTravelAsk(el,r.id,true)) return; if(!tDocAt()){ tDocAsk(el); return; } r.aApps=r.aApps||[]; if(!r.aApps.some(a=>a.tid===tid)) r.aApps.push({tid,at:now(),dc:tDocAt(),note:((document.getElementById('asn-'+r.id)||{}).value||'').trim().slice(0,200)}); S.ui.taAsk=''; toast('보조강사로 신청했습니다'); break; }
