@@ -9,6 +9,7 @@ function tSwap(k){ const was=S.ui.tSwapK; S.ui.tSwapK=k; return was&&was!==k?' t
 const tOffN = t => tLive().filter(r=>fi(r)===t.id&&r.status!=='cancel').flatMap(r=>(r.offLog||[]).filter(x=>(r.sc.off||[]).includes(x.d)&&!x.tSeen)).length;
 const tAckN = t => tAckRows(t).filter(r=>!tAckV(r,t)).length;
 const tIvSent = () => ((S.iv&&S.iv.apps)||[]).filter(a=>a.status==='sent');
+const tIvSupN = a => a&&a.cv&&!a.chk&&a.sup&&!a.sup.doneAt?((a.sup.items||[]).length||1):0;   /* 면접 신청에 남은 등록 내용 보완 요청 수 (11.539) */
 
 /* 머리: 계정 줄(위쪽 띠 오른쪽). 사업 선택은 수업 신청 화면 안의 탭(tBizTabs)으로 옮김 (11.474) */
 function tTopPaint(){ const me=document.getElementById('tMe'); if(!me) return;
@@ -34,7 +35,7 @@ function tTodoItems(t){ const L=[], A=tRoleA(), go=(v,sub,l,pri)=>`<button class
   const ack=tAckN(t); if(ack) L.push(['배치 확인','crit',`배정된 수업 ${ack}개의 일정을 확인하고 「배치 확인」을 눌러 주세요.`,go('tmine','sched','확인하러 가기',1)]);
   const ra=typeof raTodoTop==='function'?raTodoTop(t):null; if(ra) L.push(ra);   /* 활동 결과표 마감 알림(172) */
   const off=tOffN(t); if(off) L.push(['휴강','crit',`학교 휴강 알림 ${off}건을 아직 확인하지 않으셨습니다.`,go('tmine','sched','확인하러 가기',1)]);
-  if(!A){ tIvSent().forEach(a=>L.push(['면접','ok',`면접 일정이 확정되었습니다. ${esc(a.title||'')} · ${esc(ivSlotLab(a.slot))}${a.place?' · '+esc(a.place):''}. 참석 여부를 알려 주세요.`,
+  if(!A){ tIvSent().forEach(a=>L.push(['면접','ok',`면접 일정이 확정되었습니다. ${esc(a.title||'')} · ${esc(ivSlotLab(a.slot))}${a.place?' · '+esc(a.place):''}. 참석 여부를 알려 주세요.${tIvSupN(a)?` 등록 내용 보완 ${tIvSupN(a)}건도 함께 처리해 주세요.`:''}`,
       `<button class="btn sm pri" data-act="ivaok" data-v="${esc(a.id)}">참석합니다</button>${String(a.slot||'').slice(0,10)>grToday()?'<button class="btn sm" data-act="ivgo">일정 변경 요청</button>':''}`]));
     if(typeof ivqTNeed==='function'&&ivqTNeed()&&ivTBooked()) L.push(['면접','crit','면접 전에 강사 이력서를 작성해 주세요. 신청한 면접 시간은 그대로입니다.',go('tiv','','이력서 작성하기')]);
     const I=S.iv; if(I&&I.notice&&!I.hasScore&&!(I.apps||[]).some(a=>IV_LIVE.includes(a.status))) L.push(['면접','warn','면접 완료 기록이 없습니다. 면접을 신청하거나, 이미 봤다면 면접을 본 대학에 결과 등록을 요청해 주세요.',go('tiv','','면접 메뉴로')]);

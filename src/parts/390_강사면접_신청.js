@@ -7,6 +7,8 @@ const ivRgGrp = reg => { const [a,b]=String(reg||'').split(' '); if(a==='충청�
 const ivRgDone = (r1,r2) => !!r1&&(!(IV_RG[r1]||[]).length||!!r2);
 const ivErr = e => String(typeof errMsg==='function'?errMsg(e):(e&&e.message||e)).replace(/「이미 신청했어요 · 신청 확인」에서/g,'강사 로그인으로 들어가').replace(/「신청 확인」에서/g,'강사 로그인 뒤');   /* 서버 문구(11.419 전) */
 const ivCall = (fn,...a) => typeof run==='function'?run(fn,...a):Promise.reject(new Error('미리보기 화면에서는 면접 신청을 할 수 없습니다.'));
+/* 참석 확정 · 변경이 거절됐을 때 단추 아래에 남기는 이유 (11.539) */
+const ivErrBox = id => { const E=S.ui.ivActErr; return E&&E.id===id?`<div class="iverr" role="alert"><b>! 처리하지 못했습니다.</b> ${esc(String(E.m).replace(/\s*화면을 새로 고쳐 주세요\.?/,''))} 최신 일정을 다시 불러왔으니 확인한 뒤 다시 눌러 주세요.</div>`:''; };
 const ivpS = () => S.ui.ivp||(S.ui.ivp={f:{},look:{}});
 const IVPIN = {a:'',b:''};
 document.addEventListener('input',e=>{ const t=e.target; if(t&&t.id==='ivp-pin') IVPIN.a=t.value; else if(t&&t.id==='ivp-pin2') IVPIN.b=t.value; });
@@ -83,8 +85,8 @@ function ivTAppCard(a){ if(a.status==='pool') return ivPoolCard(a);
   if(U.ivChg===a.id&&canChg) todo=`<div class="ivc3-q">${!a.slot?'면접 시간을 골라 주세요':'바꿀 날짜와 시간을 골라 주세요'}</div>${r?ivSlotPick(r,U.ivChgSlot||'','ivcslot',grToday()):'<div class="small muted">고를 수 있는 시간이 없습니다. 사유를 적어 변경 요청을 보내 주세요.</div>'}
      <label class="f">사유 · 시간을 고르지 않으면 꼭 적어 주세요<textarea id="ivc-note" rows="2" maxlength="300" placeholder="예: 1/15 오전은 어렵고 오후는 가능합니다…"></textarea></label>
      <div class="ivc3-btns"><button class="btn pri" data-act="ivachg" data-v="${esc(a.id)}">${U.ivChgSlot?esc(ivSlotLab(U.ivChgSlot))+'로 바꾸기':!a.slot?'시간을 고르세요':'변경 요청 보내기'}</button><button class="btn" data-act="ivchgx">돌아가기</button></div>`;
+  else if(a.status==='sent') todo=`<div class="ivc3-q">참석 여부를 알려 주세요</div><div class="ivc3-btns"><button class="btn pri" data-act="ivaok" data-v="${esc(a.id)}">참석합니다</button>${canChg?`<button class="btn" data-act="ivchg" data-v="${esc(a.id)}">일정 변경 요청</button>`:''}</div>`+(supReq?ivqSupBanner(a.sup,a.id).replace('class="btn pri" data-act="ivqedit"','class="btn" data-act="ivqedit"'):'');   /* 보완 요청이 있어도 참석 회신을 먼저 (11.539) */
   else if(supReq) todo=ivqSupBanner(a.sup,a.id);
-  else if(a.status==='sent') todo=`<div class="ivc3-q">참석 여부를 알려 주세요</div><div class="ivc3-btns"><button class="btn pri" data-act="ivaok" data-v="${esc(a.id)}">참석합니다</button>${canChg?`<button class="btn" data-act="ivchg" data-v="${esc(a.id)}">일정 변경 요청</button>`:''}</div>`;
   else if(live&&!local&&!a.slot) todo=`<div class="ivc3-q">면접 시간을 다시 골라 주세요</div><div class="ivc3-btns"><button class="btn pri" data-act="ivchg" data-v="${esc(a.id)}">면접 시간 고르기</button></div>`;
   else if(a.status==='ok') todo='<div class="ivc3-m">면접 당일 시간에 맞춰 와 주세요.</div>';
   else if(a.status==='applied') todo=`<div class="ivc3-m">할 일 없음 · 담당자가 일정을 확인하면 이 화면과 문자로 알려 드립니다.</div>${cvOn&&a.sup&&a.sup.doneAt&&!a.chk?'<div class="ivc3-m">보완 내용을 제출했습니다. 담당자가 확인하면 등록 확인이 끝납니다.</div>':''}`;
@@ -92,6 +94,7 @@ function ivTAppCard(a){ if(a.status==='pool') return ivPoolCard(a);
   else if(!live) todo=`<div class="ivc3-m">${esc(IV_TMSG[a.status]||'')}</div>`;
   const shutNote=live&&sd&&!canChg?'<span class="ivc3-fn">일정 변경이 마감되었습니다. 부득이하면 면접을 연 대학 담당자에게 연락해 주세요.</span>':'';
   const foot=live&&U.ivChg!==a.id?`${ivRuleBox()}${shutNote}${ivFootLinks([canChg&&a.slot&&a.status!=='sent'?`<button class="lnk" data-act="ivchg" data-v="${esc(a.id)}">${local?'호서대 대면 면접으로 바꾸기':a.status==='ok'?'일정 변경':'일정 변경 요청'}</button>`:'',canEdit?`<button class="lnk" data-act="ivqedit" data-v="${esc(a.id)}" title="담당자가 확인하기 전까지만 고칠 수 있습니다">${ivTOn()?'이력서 고치기':'등록 내용 고치기'}</button>`:'',`<button class="lnk dz" data-act="ivacancel" data-v="${esc(a.id)}">신청 취소</button>`])}`:U.ivChg===a.id?ivRuleBox():'';
+  todo=ivErrBox(a.id)+todo;   /* 거절 이유는 상태가 바뀌어도 맨 위에 남김 */
   return ivCard({pick:U.ivChg===a.id&&canChg,cls:`${live?'':'end'} ${a.status==='sent'?'ask':''}`,title:esc(a.title||'강사 면접'),sub:esc(orgShort(a.org||'')),st:`<span class="ivp ${st0[2]}">${esc(stl)}</span>`,kv,todo,foot}); }
 /* 신청서 */
 /* 로그인한 강사의 면접 신청 칸 자동 채움(11.481): 지역은 이력서, 희망 분야는 이력서(주 · 추가) 없으면 강사 명단, 교육 경력은 강사 명단 없으면 이력서. 비어 있는 것만 입력받음 */
@@ -226,6 +229,11 @@ function ivTAct(a,el){ const U=S.ui, P=ivpS();
       if(act==='chg'&&!slot&&!note){ toast('어떤 일정이 어려운지 적거나 바꿀 시간을 골라 주세요'); return; }
       if(act==='cancel'&&!confirm('면접 신청을 취소할까요?')) return;
       P.busy=true; el.disabled=true; el.textContent='처리하는 중…';
+      U.ivActErr=null;
+      if(ivTOn()&&typeof window.ivTCallQ==='function'){ window.ivTCallQ('teacherIvAct',id,act,note,slot).then(ok=>{ P.busy=false;
+          if(ok){ ivDoneSync(); U.ivChg=''; U.ivChgSlot=''; render(); return; }
+          U.ivActErr={id,m:window.T_LAST_ERR||'처리하지 못했습니다.'}; render();   /* 실패: 이유를 단추 아래에 남기고 최신 일정을 다시 받음 (11.539) */
+          if(typeof window.ivTRefresh==='function') window.ivTRefresh().then(()=>render()); }); return; }
       if(ivTOn()&&typeof window.ivTCall==='function'){ window.ivTCall('teacherIvAct',id,act,note,slot).then(()=>{ P.busy=false; ivDoneSync(); U.ivChg=''; U.ivChgSlot=''; render(); }); return; }
       ivMineAct(id,act,note,slot); return; }
   }

@@ -366,7 +366,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.538';
+const APP_VER = '11.539';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -733,10 +733,12 @@ function teacherOut(msg) {
   S.ui = { role: 'teacher', view: 'thome', tlName: keepName, tlPhone: keepPhone, tBiz: BIZ || undefined }; S.rows = []; S.instructors = []; render(); if (msg) toast(msg);
 }
 window.trxTCall = (fn, ...args) => run(fn, TK, ...args).then(p => { tUse(p); render(); return p; }).catch(e => { const m = errMsg(e); if (/만료/.test(m)) teacherOut(m); throw new Error(m); });
+window.ivTCallQ = (fn, ...args) => teacherCall(run(fn, TK, ...args), '처리했습니다', true);   /* 면접 참석 · 변경: 실패 이유는 단추 아래에 (11.539) */
+window.ivTRefresh = () => teacherCall(run('teacherRefresh', TK), '');
 window.ivTCall = (fn, ...args) => teacherCall(run(fn, TK, ...args), fn === 'teacherIvApply' ? '면접 신청이 접수되었습니다' : fn === 'teacherIvCv' ? '강사 이력서를 저장했습니다' : '처리했습니다');
-function teacherCall(promise, okMsg) {
+function teacherCall(promise, okMsg, quiet) {
   return promise.then(p => { tUse(p); render(); if (okMsg) toast(okMsg); return true; })
-    .catch(e => { const m = errMsg(e); if (/만료/.test(m)) teacherOut(m); else toast(m); return false; });   /* true = 처리됨 (실패도 resolve: 부르는 쪽은 값으로 가림) */
+    .catch(e => { const m = errMsg(e); window.T_LAST_ERR = m; if (/만료/.test(m)) teacherOut(m); else if (!quiet) toast(m); return false; });   /* quiet: 실패 이유를 화면 안에 따로 보여 줄 때(T_LAST_ERR) */   /* true = 처리됨 (실패도 resolve: 부르는 쪽은 값으로 가림) */
 }
 function teacherLoginGo(name, phone, pin, confirmPin) {
   const btn = document.querySelector('.tlog-go'), lab = btn ? btn.textContent : '', idle = () => { if (btn && btn.isConnected) { btn.disabled = false; btn.classList.remove('busy'); btn.textContent = lab; } };

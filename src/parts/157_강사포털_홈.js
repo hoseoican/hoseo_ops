@@ -27,7 +27,7 @@ function tHomeTodo(t,M){ const L=[], A=tRoleA(), dl=d=>`${md(d)}(${DOWS[dowOf(d)
   if(M.ack.length){ const r=M.ack[0], f=M.myD(r).find(d=>d>=M.today)||r.start; L.push(['crit','배치 확인',M.ack.length>1?`${M.nm(r)} 외 ${M.ack.length-1}학급`:M.nm(r),`첫 수업 ${dl(f)}`,'tmine','배치 확인']); }
   if(typeof raTodoHome==='function') L.push(...raTodoHome(M));   /* 활동 결과표 마감 알림(172) */
   M.off.forEach(({r,x})=>L.push(['warn','휴강',`${dl(x.d)} ${M.nm(r)}`,`${esc(x.why||'학교 사정')} · 이날 수업 없음`,'tmine','휴강 확인']));
-  if(!A){ tIvSent().forEach(a=>L.push(['crit','면접',esc(a.title||'강사 면접'),`${esc(ivSlotLab(a.slot))} · 참석 여부를 알려 주세요`,'tiv','참석 회신']));
+  if(!A){ tIvSent().forEach(a=>{ const sn=tIvSupN(a); L.push(['crit','면접',esc(a.title||'강사 면접'),`${esc(ivSlotLab(a.slot))} · ${sn?`참석 여부와 등록 내용 보완 ${sn}건`:'참석 여부를 알려 주세요'}`,'tiv','참석 회신']); });   /* 보완 요청도 함께 알림 (11.539) */
     if(typeof ivqTNeed==='function'&&ivqTNeed()&&ivTBooked()) L.push(['crit','면접','강사 이력서 작성','면접 전에 이력서를 내 주세요','tiv','이력서 작성']);
     const I=S.iv; if(I&&I.notice&&!I.hasScore&&!(I.apps||[]).some(a=>IV_LIVE.includes(a.status))) L.push(['warn','면접','면접 기록 없음','면접을 신청하거나, 이미 봤다면 면접 본 대학에 결과 등록을 요청해 주세요','tiv','면접 신청']);
     if(trainOn()){ const Z=tsSet().train, h=trainHours(t), need=+Z.need||0; if(need&&h<need&&Z.mode==='block') L.push(['warn','연수',`연수 이수 ${h} / ${need}차시`,'채워야 주강사 신청을 할 수 있습니다','tinfo','연수 현황']); } }
