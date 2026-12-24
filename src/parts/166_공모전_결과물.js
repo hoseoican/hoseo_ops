@@ -58,10 +58,33 @@ const ctPalVars = p => p?`--cb:${p.b};--ct:${p.t};--cf:${p.f}`:'';
 function ctPalNear(hex){ const m=String(hex||'').match(/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i); if(!m) return ''; const [r,g,b]=m.slice(1).map(x=>parseInt(x,16)/255), mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+mn)/2, d=mx-mn;
   if(d<.12) return ''; let h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4; h=(h*60+360)%360;
   return h<15||h>=330?'rose':h<55?'ochre':h<170?'sage':h<235?(l<.32?'navy':'blue'):'plum'; }
-/* 제출 값 → 포스터 D · 사진. 우수사례 양식의 항목 id(title · sum · kw · prob · imp · chg · quote · sch · wish · tips · ph · tph · prog · school · target · period)를 씀 */
-function ctPosterD(c,d,name,field){ d=d||{}; const g=k=>d[k]; return {title:g('title'),sum:g('sum'),kw:g('kw')||[],prob:g('prob'),imp:g('imp')||[],chg:g('chg'),quote:g('quote'),sch:g('sch'),wish:g('wish'),tips:g('tips')||[],cap:((d.ph||{}).cap)||[],
-  prog:g('prog'),school:g('school'),target:g('target'),period:g('period'),field:field||g('field')||'',name:name||'',ptitle:(c&&c.name)||''}; }
-const ctPosterImg = img => ({ph:(img&&img.ph)||[], tph:((img&&img.tph)||[])[0]||''});
+/* 포스터 칸 ↔ 양식 항목 (11.538): 항목 id가 포스터 이름(title · sum …)이면 그대로, 아니면 항목 이름 · 종류로 찾음.
+   「양식 파일로 다시 만들기」로 만든 항목은 id가 무작위(f…)라 이름으로 찾아야 포스터에 내용이 들어감. 한 항목은 한 칸에만 씀 */
+const CT_PSLOT = [   /* [칸, 맞는 종류, 이름 규칙] — 위에서부터 차례로 찾음 */
+  ['tph',['photo'],/강사|프로필|본인|증명/],['ph',['photo'],/./],
+  ['title',['short','long'],/사례제목|^제목$|제목/],['sum',['short','long'],/요약/],['kw',['short','multi'],/키워드|해시|태그/],
+  ['quote',['short','long'],/한마디|소감|목소리/],['sch',['short','long'],/학교.*반응|반응|학교의/],
+  ['imp',['table','long'],/개선|바꿨|바꾼|전후|전.*후/],['prob',['long','short'],/문제|어려움|고민/],['chg',['long','short'],/변화|성과|달라/],
+  ['wish',['long','short','table'],/바라|건의|제안|지원/],['tips',['table','short','long'],/tip|팁|노하우|조언/i],
+  ['prog',['short'],/프로그램/],['school',['short'],/학교/],['target',['short'],/대상/],['period',['short'],/기간/]];
+const CT_PMAP_M = new WeakMap();
+function ctPMap(c){ const F=(c&&c.form)||[]; if(CT_PMAP_M.has(F)) return CT_PMAP_M.get(F);
+  const M={}, used=new Set(), nm=f=>String(f.label||'').replace(/\s+/g,'');
+  CT_PSLOT.forEach(([k])=>{ const f=F.find(x=>x.id===k); if(f){ M[k]=f.id; used.add(f.id); } });                 /* 우수사례 기본 양식 */
+  F.forEach(f=>{ const a=f.auto; if(a&&['prog','school','target','period'].includes(a)&&!M[a]&&!used.has(f.id)){ M[a]=f.id; used.add(f.id); } });
+  if(!M.title){ const f=F.find(x=>x.title&&!used.has(x.id)); if(f){ M.title=f.id; used.add(f.id); } }
+  CT_PSLOT.forEach(([k,ty,re])=>{ if(M[k]) return; const f=F.find(x=>!used.has(x.id)&&ty.includes(x.type)&&re.test(nm(x))); if(f){ M[k]=f.id; used.add(f.id); } });
+  CT_PMAP_M.set(F,M); return M; }
+/* 칸별 값 모양 맞추기: kw · tips 는 글 목록, imp 는 [개선 전, 개선 후] 목록 */
+const ctPList = v => Array.isArray(v)?v.map(x=>Array.isArray(x)?x.filter(Boolean).join(' '):String(x||'')).map(x=>x.trim()).filter(Boolean)
+  :String(v||'').split(/\n+|,|#/).map(x=>x.replace(/^\s*[-·•\d.)]+\s*/,'').trim()).filter(Boolean);
+const ctPText = v => Array.isArray(v)?v.map(x=>Array.isArray(x)?x.filter(Boolean).join(' · '):String(x||'')).filter(x=>x.trim()).join('\n'):String(v==null?'':v);
+function ctPosterD(c,d,name,field){ d=d||{}; const M=ctPMap(c), g=k=>M[k]?d[M[k]]:undefined;
+  const imp=g('imp'), impL=Array.isArray(imp)?imp.map(r=>Array.isArray(r)?[r[0]||'',r.slice(1).filter(Boolean).join(' ')]:[String(r||''),'']):String(imp||'').split(/\n+/).filter(x=>x.trim()).map(x=>{ const p=x.split(/\s*(?:→|->|▶|=>)\s*/); return [p[0]||'',p.slice(1).join(' ')]; });
+  return {title:ctPText(g('title')),sum:ctPText(g('sum')),kw:ctPList(g('kw')).slice(0,3),prob:ctPText(g('prob')),imp:impL.slice(0,3),chg:ctPText(g('chg')),quote:ctPText(g('quote')),sch:ctPText(g('sch')),wish:ctPText(g('wish')),tips:ctPList(g('tips')).slice(0,3),
+    cap:((M.ph&&d[M.ph])||{}).cap||[],prog:ctPText(g('prog')),school:ctPText(g('school')),target:ctPText(g('target')),period:ctPText(g('period')),field:field||g('field')||'',name:name||'',ptitle:(c&&c.name)||''}; }
+/* 사진: img는 항목 id별 주소 목록 */
+const ctPosterImg = (img,c) => { const M=ctPMap(c), I=img||{}; return {ph:I[M.ph||'ph']||[], tph:(I[M.tph||'tph']||[])[0]||''}; };
 const ctVal = v => Array.isArray(v)?v.filter(x=>String(x||'').trim()).join(' · '):v===true?'예':String(v==null?'':v);
 /* 요약표: 항목 이름 | 내용. 사진은 작은 그림, 파일은 이름 */
 function ctSheetHtml(c,o,img,opt){ opt=opt||{}; const d=o.d||{}, rows=[]; let sec='';
@@ -91,5 +114,5 @@ function ctPdfAddLong(pdf,cv,first){ const pxPerMm=cv.width/210, ph=Math.floor(2
 /* 긴 내용을 A4 여러 장으로: 한 번 그린 뒤 297mm 높이로 잘라 붙임 */
 async function ctPdfLong(html){ const cv=await ctSheetCanvas(html), pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true}); ctPdfAddLong(pdf,cv,true); cv.width=cv.height=0; return pdf.output('blob'); }
 /* 결과물 PDF 한 건: 포스터 또는 요약표 */
-async function ctOutPdf(c,o,img,name){ if(c.out==='poster') return bpPdf(ctPosterD(c,o.d,name,o.field),ctPosterImg(img)); return ctPdfLong(ctSheetHtml(c,{...o,name},img)); }
+async function ctOutPdf(c,o,img,name){ if(c.out==='poster') return bpPdf(ctPosterD(c,o.d,name,o.field),ctPosterImg(img,c)); return ctPdfLong(ctSheetHtml(c,{...o,name},img)); }
 const ctOutName = (c,o,name) => `${c.out==='poster'?'포스터':'요약표'}_${o.no?o.no+'_':''}${String(name||'').replace(/[\\/:*?"<>|]/g,'')}.pdf`;

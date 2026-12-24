@@ -1,12 +1,12 @@
 /* ───────── 공모전 관리 · 한꺼번에 받기 (11.518) ─────────
-   「접수 · 요건 확인」 위 단추 두 개.
+   「접수 · 제출 확인」 위 단추 두 개.
    - 목록 엑셀: 지금 걸러 본 목록(시험 제출 뺌) · 접수번호 · 상태 · 강사 · 학급 · 분야 · 제출 시각 · 부족 요건 · 양식 항목마다 한 열
-   - 포스터(요약표) 한꺼번에 받기: 창에서 대상(지금 목록 · 요건 확인 · 선정)과 크기(A4 한 파일 · A1 건마다 PDF 압축)를 고름.
+   - 포스터(요약표) 한꺼번에 받기: 창에서 대상(지금 목록 · 제출 확인 · 선정)과 크기(A4 한 파일 · A1 건마다 PDF 압축)를 고름.
      건마다 사진을 받아(adminCtImg) 그림으로 그린 뒤 붙임. 진행 막대 · 「n / N건 만드는 중…」 · 중지 단추. 압축은 SheetJS CFB(zip)
    화면 상태: S.ui.ctDl = {scope, size, busy, i, n, stop} */
 const ctDlReal = () => (BP_A.list||[]).filter(o=>!o.test&&o.st!=='draft');
 function ctDlScopes(){ const fx=ctC().fixed, sh=bpAShown().filter(o=>!o.test&&o.st!=='draft');
-  return [['shown','지금 목록',sh],['ok','요건 확인',ctDlReal().filter(o=>o.st==='ok')],['sel','선정',fx?ctDlReal().filter(o=>o.sel==='top'||o.sel==='pres').sort((a,b)=>(a.rank||99)-(b.rank||99)):null]]; }
+  return [['shown','지금 목록',sh],['ok','제출 확인',ctDlReal().filter(o=>o.st==='ok')],['sel','선정',fx?ctDlReal().filter(o=>o.sel==='top'||o.sel==='pres').sort((a,b)=>(a.rank||99)-(b.rank||99)):null]]; }
 const ctDlFn = s => String(s||'').replace(/[\\/:*?"<>|]/g,'').trim();
 /* ── 목록 엑셀 ── */
 function ctDlCell(f,v){ if(v==null) return '';
@@ -33,15 +33,15 @@ function ctDlProg(){ const D=S.ui.ctDl; if(!D) return; const b=document.getEleme
 async function ctDlRun(){ const U=S.ui, D=U.ctDl, c=ctC(), sc=ctDlScopes().find(x=>x[0]===D.scope), L=(sc&&sc[2])||[], poster=c.out==='poster', a1=poster&&D.size==='a1';
   if(!L.length) throw new Error('받을 것이 없습니다.');
   D.busy=true; D.i=0; D.n=L.length; D.stop=false; D.stage='make'; render(); ctDlProg(); await raLib();
-  const base=`${ctDlFn(c.name)}_${({shown:'목록',ok:'요건 확인',sel:'선정'})[D.scope]}`;
+  const base=`${ctDlFn(c.name)}_${({shown:'목록',ok:'제출 확인',sel:'선정'})[D.scope]}`;
   if(!a1){ const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
     for(let i=0;i<L.length;i++){ if(D.stop) break; D.i=i; ctDlProg(); const o=L[i], im=await ctDlImg(o);
-      if(poster){ const cv=await bpCanvas(ctPosterD(c,o.d,o.name,o.field),ctPosterImg(im),2); if(i) pdf.addPage(); pdf.addImage(cv.toDataURL('image/jpeg',0.9),'JPEG',0,0,210,297); cv.width=cv.height=0; }
+      if(poster){ const cv=await bpCanvas(ctPosterD(c,o.d,o.name,o.field),ctPosterImg(im,c),2); if(i) pdf.addPage(); pdf.addImage(cv.toDataURL('image/jpeg',0.9),'JPEG',0,0,210,297); cv.width=cv.height=0; }
       else { const cv=await ctSheetCanvas(ctSheetHtml(c,o,im)); ctPdfAddLong(pdf,cv,i===0); cv.width=cv.height=0; } }
     if(D.stop) return 0; D.i=L.length; D.stage='save'; ctDlProg(); raSave(pdf.output('blob'),`${base}_${L.length}건_${grToday()}.pdf`); return L.length; }
   await loadXL(); const z=XLSX.CFB.utils.cfb_new();
   for(let i=0;i<L.length;i++){ if(D.stop) break; D.i=i; ctDlProg(); const o=L[i], im=await ctDlImg(o);
-    const cv=await bpCanvas(ctPosterD(c,o.d,o.name,o.field),ctPosterImg(im),6), pdf=new window.jspdf.jsPDF({unit:'mm',format:[594,841],compress:true});
+    const cv=await bpCanvas(ctPosterD(c,o.d,o.name,o.field),ctPosterImg(im,c),6), pdf=new window.jspdf.jsPDF({unit:'mm',format:[594,841],compress:true});
     pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,594,841); cv.width=cv.height=0;
     XLSX.CFB.utils.cfb_add(z,`${ctDlFn(o.no||'접수번호없음')}_${ctDlFn(o.name)}_A1.pdf`,new Uint8Array(pdf.output('arraybuffer'))); await new Promise(r=>setTimeout(r,0)); }
   if(D.stop) return 0; D.i=L.length; D.stage='zip'; ctDlProg(); await new Promise(r=>setTimeout(r,30));

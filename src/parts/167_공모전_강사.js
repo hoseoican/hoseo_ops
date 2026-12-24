@@ -4,7 +4,7 @@
    결과물이 포스터면 오른쪽에 포스터 미리보기, 요약표면 제출 요건 · 요약표 PDF. 한 사람이 여러 건(who.max)을 낼 수 있으면 「내 제출」에서 고름.
    서버: teacherCtGet · teacherCtPut · teacherCtDel · teacherCtFile. 화면 자료는 CT_T(메모리)에만 둠 */
 let CT_T = null;   /* {tid, cid, srv:{c,cls,mine,img,me}, eid, rid, tf, d:{}, files:{항목id:[{src,data?,keep?,name}|null]}, dirty} */
-const BP_ST = {draft:['작성 중','drf'],sub:['제출','sub'],ok:['요건 확인','ok'],fix:['보완 요청','fix']};
+const BP_ST = {draft:['작성 중','drf'],sub:['제출','sub'],ok:['제출 확인','ok'],fix:['보완 요청','fix']};
 const ctList = () => (S&&Array.isArray(S.ct)?S.ct:[]);
 const bpTOk = () => !tRoleA()&&ctList().length>0;
 const bpDt = v => { const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{2}:\d{2}))?/); return m?`${+m[2]}. ${+m[3]}.${m[4]?' '+m[4]:''}`:''; };
@@ -130,7 +130,7 @@ function viewTBp(){ const g=tGuard(); if(g) return g; const U=S.ui, L=ctList();
   const steps=ctSteps(c,secs);
   if(steps) setTimeout(ctHdrH,0);
   const aside=c.out==='none'?`<aside class="bf-pv" aria-labelledby="ct-pvh"><h2 id="ct-pvh">제출 요건</h2><div class="bf-pvf">${ctChecks()}</div></aside>`
-    :`<aside class="bf-pv" aria-labelledby="ct-pvh"><h2 id="ct-pvh">${poster?'포스터 미리보기':'제출 요건'}</h2>${poster?`<div class="bf-pvb"><div class="bp-pvw" aria-hidden="true">${bpPoster(ctPosterD(c,ctD4Out(),me.name,ctFieldVal()),ctPosterImg(ctImgOut()),true)}</div></div>`:''}
+    :`<aside class="bf-pv" aria-labelledby="ct-pvh"><h2 id="ct-pvh">${poster?'포스터 미리보기':'제출 요건'}</h2>${poster?`<div class="bf-pvb"><div class="bp-pvw" aria-hidden="true">${bpPoster(ctPosterD(c,ctD4Out(),me.name,ctFieldVal()),ctPosterImg(ctImgOut(),c),true)}</div></div>`:''}
      <div class="bf-pvf">${ctChecks()}<button type="button" class="btn" data-act="ctpdf" ${U.ctPdf?'disabled':''}>${U.ctPdf?'<span class="spin" aria-hidden="true"></span> PDF 만드는 중…':pdfLab}</button></div></aside>`;
   if(poster) setTimeout(bpPvScale,0);
   return `<div class="stack bf">
@@ -150,12 +150,12 @@ function ctSteps(c,secs){ const L=secs.map((s,i)=>({s,i})).filter(x=>/^[①-⑳]
 /* 단계 줄은 위 머리(header.top, 고정) 바로 밑에 붙음 → 머리 높이를 --ct-hdr로 */
 function ctHdrH(){ const h=document.querySelector('header.top'), p=h&&getComputedStyle(h).position; document.documentElement.style.setProperty('--ct-hdr',(p==='sticky'||p==='fixed')?h.offsetHeight+'px':'0px'); }
 window.addEventListener('resize',()=>{ if(document.querySelector('.ct-steps')) ctHdrH(); });
-function ctTitleOf(c,d){ const F=(c&&c.form)||[], f=F.find(x=>x.title)||F.find(x=>x.id==='title');   /* 표시한 항목이 없으면 사례 제목(id title) (11.537) */ if(!f||!d) return ''; const v=d[f.id]; return Array.isArray(v)?v.filter(Boolean).join(' '):String(v||''); }
+function ctTitleOf(c,d){ const F=(c&&c.form)||[], f=F.find(x=>x.title)||F.find(x=>x.id===(typeof ctPMap==='function'?ctPMap(c).title:'title'));   /* 표시한 항목이 없으면 포스터의 사례 제목 칸 항목 (11.537 · 11.538) */ if(!f||!d) return ''; const v=d[f.id]; return Array.isArray(v)?v.filter(Boolean).join(' '):String(v||''); }
 
 /* 입력할 때는 화면 전체를 다시 그리지 않고 글자 수 · 미리보기 · 요건만 고침 */
 let CT_PV_T = 0;
 function ctPvRefresh(){ clearTimeout(CT_PV_T); CT_PV_T=setTimeout(()=>{ if(!CT_T) return; const c=CT_T.srv.c, w=document.querySelector('.bf .bp-pvw');
-  if(w&&c.out==='poster'){ w.innerHTML=bpPoster(ctPosterD(c,ctD4Out(),(CT_T.srv.me||{}).name,ctFieldVal()),ctPosterImg(ctImgOut()),true); bpPvScale(); }
+  if(w&&c.out==='poster'){ w.innerHTML=bpPoster(ctPosterD(c,ctD4Out(),(CT_T.srv.me||{}).name,ctFieldVal()),ctPosterImg(ctImgOut(),c),true); bpPvScale(); }
   const ck=document.getElementById('ct-chk'); if(ck) ck.outerHTML=ctChecks();
   const sb=document.querySelector('.bf .ct-steps'); if(sb){ let sec='', cur=null; const secs=[]; (c.form||[]).forEach(f=>{ const x=f.sec||''; if(!cur||x!==sec){ sec=x; cur={t:x,items:[]}; secs.push(cur); } cur.items.push(f); }); const h=ctSteps(c,secs); if(h) sb.outerHTML=h; } },160); }
 function ctDirty(){ if(!CT_T) return; CT_T.dirty=true; const e=document.getElementById('ct-dirty'); if(e) e.textContent='저장하지 않은 내용이 있습니다'; }

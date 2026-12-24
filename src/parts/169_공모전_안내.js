@@ -1,7 +1,7 @@
 /* ───────── 공모전 · 결과 안내 (11.505 → 11.510 문구는 공모 설정 「공지 · 안내 문구」) ─────────
    단계 4: 선정 확정 뒤 「강사 포털에 결과 공개」(한 번 더 확인) → 강사 포털 「공모전」 맨 위와 「지금 할 일」에 결과가 보임(점수는 보이지 않음).
    개별 문자: 선정 구분(발표 · 선정 · 미선정)마다 설정의 문구(c.texts.pres · top · no). i-ONE 개별 문자 보내기 · 개별 문자 엑셀 · 보낸 것으로 기록.
-   심사를 받은 것(요건 확인)만 대상. 서버: adminCtNotice */
+   심사를 받은 것(제출 확인)만 대상. 서버: adminCtNotice */
 const bpNtKind = o => o.sel==='pres'?'pres':o.sel==='top'?'top':'no';
 const BP_NTK = {pres:'발표',top:'선정',no:'미선정'};
 function bpNtText(o){ const c=ctC(); return ctFillTx(ctTx(c,bpNtKind(o)),{'강사명':o.name||'','제목':ctTitle(o)}); }

@@ -1,7 +1,7 @@
 /* ───────── 공모전 관리 · 운영 화면 (11.510, 11.502 우수사례 공모에서 넓힘) ─────────
    관리 메뉴 「강사 관리 › 공모전 관리」(호서대 계정만).
    처음: 공모 카드 목록(진행 중 · 준비 중 · 마감) · 새 공모 만들기 · 복사해 새 공모.
-   공모를 열면: 위 「설정」(탭 8개, 168_공모전_설정) / 진행 단계 5칸(접수 · 요건 확인 → 서면 심사 → 집계 · 선정 → 결과 안내 → 가산 기록).
+   공모를 열면: 위 「설정」(탭 8개, 168_공모전_설정) / 진행 단계 5칸(접수 · 제출 확인 → 서면 심사 → 집계 · 선정 → 결과 안내 → 가산 기록).
    서버: adminCtList · adminCtLoad · adminCtImg · adminCtFile · adminCtAct · adminCtTestDel · adminCtCopy · adminCtDel.
    자료: CT_L(목록), BP_A(연 공모: {cfg=c, c, win, list}), BP_IMG(제출별 사진) */
 let CT_L = null, BP_A = null;
@@ -45,12 +45,12 @@ function bpDrawer(o){ if(!o) return ''; const U=S.ui, c=ctC(), im=BP_IMG.get(o.i
   const act=o.st==='draft'?'<p class="small muted bp-drn">강사가 아직 제출하지 않았습니다.</p>'
     :F?`<div class="bp-fixf"><label for="bp-fixwhy"><b>보완 요청 사유</b> <span class="small muted">강사 포털에 그대로 보입니다</span></label><textarea id="bp-fixwhy" rows="3" maxlength="200" placeholder="예: 사진 2에 학생 얼굴이 보입니다. 모자이크 처리해 다시 올려 주시기 바랍니다…">${esc(F.why||'')}</textarea>
        <div class="bf-row"><button type="button" class="btn pri" data-act="bpfixgo" data-v="${esc(o.id)}" ${busy?'disabled':''}>${busy==='fix'?sp('보내는 중…'):'보완 요청 보내기'}</button><button type="button" class="btn" data-act="bpfixx" ${busy?'disabled':''}>취소</button></div></div>`
-    :`<div class="ba-act">${o.st==='sub'?`<button type="button" class="btn pri" data-act="bpok" data-v="${esc(o.id)}" ${busy||miss.length||c.fixed?'disabled':''}>${busy==='ok'?sp('처리 중…'):'요건 확인'}</button>`:''}
+    :`<div class="ba-act">${o.st==='sub'?`<button type="button" class="btn pri" data-act="bpok" data-v="${esc(o.id)}" ${busy||miss.length||c.fixed?'disabled':''}>${busy==='ok'?sp('처리 중…'):'제출 확인'}</button>`:''}
        ${(o.st==='sub'||o.st==='ok')&&!c.fixed?`<button type="button" class="btn" data-act="bpfix" data-v="${esc(o.id)}" ${busy?'disabled':''}>보완 요청</button>`:''}
-       ${o.st==='ok'&&!c.fixed?`<button type="button" class="btn ghost" data-act="bpback" data-v="${esc(o.id)}" ${busy?'disabled':''}>${busy==='back'?sp('처리 중…'):'요건 확인 취소'}</button>`:''}
+       ${o.st==='ok'&&!c.fixed?`<button type="button" class="btn ghost" data-act="bpback" data-v="${esc(o.id)}" ${busy?'disabled':''}>${busy==='back'?sp('처리 중…'):'제출 확인 취소'}</button>`:''}
        ${c.out!=='none'?`<button type="button" class="btn" data-act="bpapdf" data-v="${esc(o.id)}" ${U.bpPdf||(hasImg&&!im)?'disabled':''}>${U.bpPdf?sp('PDF 만드는 중…'):`${CT_OUT[c.out]} PDF`}</button>`:''}<button type="button" class="btn" data-act="bpbig" data-v="${esc(o.id)}" ${hasImg&&!im?'disabled':''}>크게 보기</button></div>`;
   const files=(c.form||[]).filter(f=>f.type==='file').map(f=>{ const v=d[f.id]||{}; return (v.f||[]).map((x,i)=>x?`<button type="button" class="btn sm" data-act="ctaf" data-v="${esc(o.id)}" data-f="${esc(x)}">${esc((v.nm||[])[i]||f.label+' '+(i+1))}</button>`:'').join(''); }).join('');
-  const pv=c.out==='poster'?`<div class="bp-pvw" aria-hidden="true">${im?bpPoster(ctPosterD(c,d,o.name,o.field),ctPosterImg(im),false):''}</div>`:`<div class="ct-shw">${ctSheetHtml(c,o,im||{})}</div>`;
+  const pv=c.out==='poster'?`<div class="bp-pvw" aria-hidden="true">${bpPoster(ctPosterD(c,d,o.name,o.field),ctPosterImg(im||{},c),false)}</div>`:`<div class="ct-shw">${ctSheetHtml(c,o,im||{})}</div>`;
   return `<aside class="ba-dr" aria-labelledby="bp-drh"><div class="ba-drh"><h2 id="bp-drh">${esc(o.no||'접수번호 없음')} · ${esc(o.name)}</h2><button type="button" class="btn sm" data-act="bpselx">닫기</button></div>
    <div class="sub">${[o.cls?esc(o.cls):'',o.field?esc(bpFShort(o.field)):'',o.subAt?`제출 ${bpAt(o.subAt)}`:''].filter(Boolean).join(' · ')}</div>
    ${o.st==='fix'?`<div class="bp-why"><b>보완 요청</b> ${esc(o.why||'')}<span class="small muted"> · ${bpAt(o.fixAt)}</span></div>`:''}
@@ -63,7 +63,7 @@ function ctListView(){ const U=S.ui, L=CT_L||[], k=U.ctLk||'', st=c=>c.fixed&&c.
   const ST={run:'진행 중',prep:'준비 중',done:'마감'}, sh=L.filter(c=>!k||st(c)===k);
   const lab=c=>{ const s=st(c); if(s==='run') return c.win==='open'?`접수 중${c.due?' · 마감 '+bpDt(c.due):''}`:c.win==='before'?`접수 전 · ${bpDt(c.open)}부터`:'보완 접수 중'; if(s==='done') return c.fixed&&c.fixed.notice?'결과 안내 완료':c.fixed?'선정 확정':'접수 마감'; return '준비 중 · 접수 꺼짐'; };
   const card=c=>{ const s=st(c), n=c.cnt||{}; return `<article class="cm-c${s==='run'?' on':''}"><span class="ty">${esc(CT_OUT[c.out]||'')}</span><h2 class="cm-h">${esc(c.name)}</h2><span class="cm-st ${s}">${lab(c)}</span>
-    <div class="cm-meta">${s==='prep'&&!n.all?`<div><b>${c.nForm}</b><span>제출 항목</span></div><div><b>${c.nJudge}</b><span>심사 항목</span></div><div><b>-</b><span>제출</span></div>`:`<div><b>${ctN(n.all-n.draft)}</b><span>제출</span></div><div><b>${ctN(n.draft)}</b><span>작성 중</span></div><div><b>${ctN(c.fixed?n.sel:n.ok)}</b><span>${c.fixed?'선정':'요건 확인'}</span></div>`}</div>
+    <div class="cm-meta">${s==='prep'&&!n.all?`<div><b>${c.nForm}</b><span>제출 항목</span></div><div><b>${c.nJudge}</b><span>심사 항목</span></div><div><b>-</b><span>제출</span></div>`:`<div><b>${ctN(n.all-n.draft)}</b><span>제출</span></div><div><b>${ctN(n.draft)}</b><span>작성 중</span></div><div><b>${ctN(c.fixed?n.sel:n.ok)}</b><span>${c.fixed?'선정':'제출 확인'}</span></div>`}</div>
     <div class="d">${c.open?`접수 ${bpDt(c.open)} ~ ${bpDt(c.due)}`:'일정 미정'}${c.jFrom?` · 심사 ${bpDt(c.jFrom)} ~ ${bpDt(c.jTo)}`:''}${c.notice?` · 결과 안내 ${bpDt(c.notice)}`:''}</div>
     <div class="bf-row"><button class="btn sm pri" type="button" data-act="ctaopen" data-v="${esc(c.id)}">열기<span class="sr-only"> ${esc(c.name)}</span></button><button class="btn sm" type="button" data-act="ctacopy" data-v="${esc(c.id)}" ${U.ctBusy?'disabled':''}>복사해 새 공모<span class="sr-only"> ${esc(c.name)}</span></button>${(c.cnt||{}).all?'':`<button class="btn sm ghost dz cm-del" type="button" data-act="ctadel" data-v="${esc(c.id)}" ${U.ctBusy?'disabled':''}>${U.ctBusy==='del:'+c.id?'<span class="spin" aria-hidden="true"></span> 지우는 중…':'지우기…'}<span class="sr-only"> ${esc(c.name)}</span></button>`}</div></article>`; };
   const chip=(x,l)=>`<button type="button" data-act="ctlk" data-v="${x}" aria-pressed="${k===x}">${l} ${x?L.filter(c=>st(c)===x).length:L.length}</button>`;
@@ -85,7 +85,7 @@ function viewBp(){ const U=S.ui;
   if(sel&&(c.form||[]).some(f=>f.type==='photo')) bpAImg(sel.id);
   const winT={off:'접수 꺼짐',before:'접수 전',open:'접수 중',fix:'보완 접수 중',closed:'접수 마감'}[BP_A.win]||'';
   const J=bpJudges(), jd=J.list.filter(j=>J.n&&j.done>=J.n).length, tab=['jd','sel','nt'].includes(U.bpStg)?U.bpStg:'in', fx=c.fixed, nSel=fx?fx.nTop:0;
-  const stg=[['1','접수 · 요건 확인',`${sub}<small>건</small>`,`확인 대기 ${n('sub')} · 보완 ${n('fix')} · 작성 중 ${n('draft')}`,'in'],['2','서면 심사',J.list.length?`${jd}<small>/ ${J.list.length}명 완료</small>`:'-',`${c.jFrom?bpDt(c.jFrom)+' ~ '+bpDt(c.jTo)+' · ':''}심사 대상 ${J.n}건`,'jd'],['3','집계 · 선정',fx?`${nSel}<small>건 확정</small>`:'-',fx?`${bpAt(fx.at)} 확정`:`${c.selDay?bpDt(c.selDay)+bpYoil(c.selDay)+' · ':''}심사가 끝나면 확정`,'sel'],['4','결과 안내',fx&&fx.notice?`${Object.keys(fx.sent||{}).length}<small>명 문자 보냄</small>`:'-',fx&&fx.notice?`${bpAt(fx.notice.at)} 포털 공개`:`${c.notice?bpDt(c.notice)+bpYoil(c.notice)+' ':''}개별 안내`,'nt'],['5','가산 기록','-','강사 평가 개편 때 연결']];
+  const stg=[['1','접수 · 제출 확인',`${sub}<small>건</small>`,`확인 대기 ${n('sub')} · 보완 ${n('fix')} · 작성 중 ${n('draft')}`,'in'],['2','서면 심사',J.list.length?`${jd}<small>/ ${J.list.length}명 완료</small>`:'-',`${c.jFrom?bpDt(c.jFrom)+' ~ '+bpDt(c.jTo)+' · ':''}심사 대상 ${J.n}건`,'jd'],['3','집계 · 선정',fx?`${nSel}<small>건 확정</small>`:'-',fx?`${bpAt(fx.at)} 확정`:`${c.selDay?bpDt(c.selDay)+bpYoil(c.selDay)+' · ':''}심사가 끝나면 확정`,'sel'],['4','결과 안내',fx&&fx.notice?`${Object.keys(fx.sent||{}).length}<small>명 문자 보냄</small>`:'-',fx&&fx.notice?`${bpAt(fx.notice.at)} 포털 공개`:`${c.notice?bpDt(c.notice)+bpYoil(c.notice)+' ':''}개별 안내`,'nt'],['5','가산 기록','-','강사 평가 개편 때 연결']];
   const chip=(k,l,cnt)=>`<button type="button" data-act="bpst" data-v="${k}" aria-pressed="${st===k}">${l} ${cnt}</button>`;
   const rows=R.map(o=>{ const miss=o.miss||[];
     return `<tr class="${o.id===U.bpSel?'on':''}" data-act="bpsel" data-v="${esc(o.id)}"><td class="no">${o.no?esc(o.no):'<span class="muted">-</span>'}${o.test?' <span class="bp-test">시험</span>':''}</td>${ctHasField()?`<td>${bpFChip(o.field)}</td>`:''}
@@ -99,18 +99,18 @@ function viewBp(){ const U=S.ui;
    <div class="bf-row"><button type="button" class="btn" data-act="bpntc" aria-expanded="${!!U.bpNtc}">공지 문구</button><button type="button" class="btn" data-act="ctset">설정</button><button type="button" class="btn" data-act="bpareload" ${U.bpALoading?'disabled':''}>${U.bpALoading?'<span class="spin" aria-hidden="true"></span> 불러오는 중…':'새로 고침'}</button></div></div>
   ${bpNoticeBox()}
   <ol class="ba-stg" aria-label="진행 단계">${stg.map(([i,t,nn,ss,k])=>{ const in_=`<span class="t"><i>${i}</i>${t}</span><span class="n">${nn}</span><span class="s">${ss}</span>`; return k?`<li class="${k===tab?'on':''}"><button type="button" class="bp-stgb" data-act="bpstg" data-v="${k}"${k===tab?' aria-current="step"':''}>${in_}</button></li>`:`<li class="off">${in_}</li>`; }).join('')}</ol>
-  ${tab==='jd'?bpJudgePanel():tab==='sel'?bpSelPanel():tab==='nt'?bpNoticePanel():`<div class="ba-g${sel?' sel':''}"><section class="ba-card" aria-labelledby="bp-lh"><div class="ba-hd"><div><h2 id="bp-lh">접수 · 요건 확인</h2><p>제출 요건(필수 항목)은 자동으로 점검합니다. 내용을 보고 「요건 확인」 또는 「보완 요청」을 눌러 주시기 바랍니다.</p></div>${LR.some(o=>o.st!=='draft')?`<div class="bf-row ctdl-bt"><button type="button" class="btn sm" data-act="ctlistxl" ${U.ctXl?'disabled':''}>${U.ctXl?'<span class="spin" aria-hidden="true"></span> 엑셀 만드는 중…':'목록 엑셀'}</button>${c.out!=='none'?`<button type="button" class="btn sm pri" data-act="ctdl">${c.out==='poster'?'포스터':'요약표'} 한꺼번에 받기</button>`:''}</div>`:''}</div>
-   <div class="ba-fl"><div class="chips" role="group" aria-label="상태">${chip('all','전체',LR.length)}${chip('sub','확인 대기',n('sub'))}${chip('ok','요건 확인',n('ok'))}${chip('fix','보완 요청',n('fix'))}${chip('draft','작성 중',n('draft'))}${nT?chip('test','시험',nT):''}</div>
+  ${tab==='jd'?bpJudgePanel():tab==='sel'?bpSelPanel():tab==='nt'?bpNoticePanel():`<div class="ba-g${sel?' sel':''}"><section class="ba-card" aria-labelledby="bp-lh"><div class="ba-hd"><div><h2 id="bp-lh">접수 · 제출 확인</h2><p>제출 요건(필수 항목)은 자동으로 점검합니다. 내용을 보고 「제출 확인」 또는 「보완 요청」을 눌러 주시기 바랍니다.</p></div>${LR.some(o=>o.st!=='draft')?`<div class="bf-row ctdl-bt"><button type="button" class="btn sm" data-act="ctlistxl" ${U.ctXl?'disabled':''}>${U.ctXl?'<span class="spin" aria-hidden="true"></span> 엑셀 만드는 중…':'목록 엑셀'}</button>${c.out!=='none'?`<button type="button" class="btn sm pri" data-act="ctdl">${c.out==='poster'?'포스터':'요약표'} 한꺼번에 받기</button>`:''}</div>`:''}</div>
+   <div class="ba-fl"><div class="chips" role="group" aria-label="상태">${chip('all','전체',LR.length)}${chip('sub','확인 대기',n('sub'))}${chip('ok','제출 확인',n('ok'))}${chip('fix','보완 요청',n('fix'))}${chip('draft','작성 중',n('draft'))}${nT?chip('test','시험',nT):''}</div>
     ${ctHasField()?`<label class="sr-only" for="bp-fd">분야</label><select id="bp-fd" class="bp-sel"><option value="">모든 분야</option>${BP_FIELDS.map(f=>`<option value="${esc(f)}"${fd===f?' selected':''}>${esc(bpFShort(f))} ${LR.filter(o=>o.field===f).length}</option>`).join('')}</select>`:''}
     <label class="sr-only" for="bp-q">찾기</label><input id="bp-q" type="search" value="${esc(U.bpQ||'')}" placeholder="강사 · 학교 · 제목 찾기…" autocomplete="off"></div>
    ${R.length?`<div class="ba-tw" tabindex="0" role="region" aria-label="접수 목록"><table class="ba-t noenh"><thead><tr><th scope="col">접수번호</th>${ctHasField()?'<th scope="col">분야</th>':''}<th scope="col">강사 · 학급</th><th scope="col">제목</th><th scope="col">요건</th><th scope="col">상태</th><th scope="col">제출</th></tr></thead><tbody>${rows}</tbody></table></div>`
      :`<div class="bp-empty">${L.length?'조건에 맞는 제출이 없습니다.':c.on?'아직 접수된 것이 없습니다. 강사가 임시 저장하거나 제출하면 여기에 보입니다.':'「설정 › 기본 · 일정」에서 접수를 켜면 강사 포털 「공모전」에 열립니다.'}</div>`}</section>
    ${bpDrawer(sel)}</div>`}
-  ${ctDlView()}  ${big?`<div class="bp-big" role="dialog" aria-modal="true" aria-label="${esc((big.no||'')+' 크게 보기')}"><div class="bp-bigb"><button type="button" class="btn sm" data-act="bpbigx">닫기</button>${c.out==='poster'?`<div class="bp-pvw">${bpPoster(ctPosterD(c,big.d,big.name,big.field),ctPosterImg(bigIm),false)}</div>`:`<div class="ct-shw big">${ctSheetHtml(c,big,bigIm)}</div>`}</div></div>`:''}
+  ${ctDlView()}  ${big?`<div class="bp-big" role="dialog" aria-modal="true" aria-label="${esc((big.no||'')+' 크게 보기')}"><div class="bp-bigb"><button type="button" class="btn sm" data-act="bpbigx">닫기</button>${c.out==='poster'?`<div class="bp-pvw">${bpPoster(ctPosterD(c,big.d,big.name,big.field),ctPosterImg(bigIm,c),false)}</div>`:`<div class="ct-shw big">${ctSheetHtml(c,big,bigIm)}</div>`}</div></div>`:''}
   </div>${(setTimeout(bpPvScale,0),'')}`; }
 
 function bpAAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:'';
-  const go=(id,act,why,b)=>{ U.bpActBusy=b; render(); return run('adminCtAct',ADMIN_KEY,ctCid(),id,act,why||'').then(d=>{ ctUse(d); U.bpActBusy=''; U.bpFix=null; render(); toast(act==='ok'?'요건 확인했습니다':act==='fix'?'보완 요청을 보냈습니다. 강사 포털 「지금 할 일」에 보입니다':'요건 확인을 취소했습니다'); }).catch(e=>{ U.bpActBusy=''; render(); toast(errMsg(e)); }); };
+  const go=(id,act,why,b)=>{ U.bpActBusy=b; render(); return run('adminCtAct',ADMIN_KEY,ctCid(),id,act,why||'').then(d=>{ ctUse(d); U.bpActBusy=''; U.bpFix=null; render(); toast(act==='ok'?'제출 확인했습니다':act==='fix'?'보완 요청을 보냈습니다. 강사 포털 「지금 할 일」에 보입니다':'제출 확인을 취소했습니다'); }).catch(e=>{ U.bpActBusy=''; render(); toast(errMsg(e)); }); };
   switch(a){
     case 'ctalist': U.ctLErr=''; ctAList(); return true;
     case 'ctlk': U.ctLk=v; return true;
@@ -130,8 +130,8 @@ function bpAAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:'';
     case 'bpjl': bpJlAct(v); return false;
     case 'bpsel': if(U.bpSel===v) return false; if(U.bpFix&&U.bpFix.why&&!confirm('적던 보완 요청 사유를 지우고 다른 제출을 열까요?')) return false; U.bpSel=v; U.bpFix=null; return true;
     case 'bpselx': if(U.bpFix&&U.bpFix.why&&!confirm('적던 보완 요청 사유를 지우고 닫을까요?')) return false; U.bpSel=''; U.bpFix=null; return true;
-    case 'bpok': if(!confirm('요건 확인 처리할까요?\n서면 심사 대상에 들어갑니다.')) return false; go(v,'ok','','ok'); return false;
-    case 'bpback': if(!confirm('요건 확인을 취소할까요?\n「제출」 상태로 돌아가 서면 심사 대상에서 빠집니다.')) return false; go(v,'back','','back'); return false;
+    case 'bpok': if(!confirm('제출 확인 처리할까요?\n서면 심사 대상에 들어갑니다.')) return false; go(v,'ok','','ok'); return false;
+    case 'bpback': if(!confirm('제출 확인을 취소할까요?\n「제출」 상태로 돌아가 서면 심사 대상에서 빠집니다.')) return false; go(v,'back','','back'); return false;
     case 'bpfix': U.bpFix={id:v,why:''}; setTimeout(()=>{ const t=document.getElementById('bp-fixwhy'); if(t) t.focus(); },30); return true;
     case 'bpfixx': U.bpFix=null; return true;
     case 'bpfixgo': { const t=document.getElementById('bp-fixwhy'), w=t?t.value.trim():''; if(!w){ toast('보완 요청 사유를 적어 주시기 바랍니다'); if(t) t.focus(); return false; }
