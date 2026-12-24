@@ -57,7 +57,7 @@ function ctFEdit(f,i){ if(!f) return '<div class="bp-empty">왼쪽에서 항목�
     ${inp('label',T==='info'?'제목':T==='agree'?'동의 문장':'항목 이름',{w:1,max:200})}
     ${T==='cls'||T==='field'?'':inp('hint',T==='info'?'본문':'안내 글 (입력 칸 회색 글)',{w:1,ta:1,rows:T==='info'?5:2})}
     ${inp('sec','구역 이름',{w:1,max:40,ph:'예: ② 문제 상황',help:'위 항목과 같은 이름이면 한 구역으로 묶입니다'})}${f.sec?ctSecEdit(f.sec):''}${x}</div>
-    <div class="ct-cks">${T==='info'?'':ck('req','필수')}${T==='cls'?'':ck('jv','심사위원에게 보임')}${T==='short'||T==='long'?ck('title','제목으로 씀 (목록 · 결과 문자)'):''}</div></div>`; }
+    <div class="ct-cks">${T==='info'?'':ck('req','필수')}${T==='cls'?'':ck('jv','심사위원에게 보임')}${T==='short'||T==='long'?ck('title','접수 제목으로 씀 (목록 · 심사 · 결과 문자 · 한 항목만)'):''}</div></div>`; }
 /* 구역 색 · 부제: 그 구역 모든 항목에 함께 적용(E.secs[구역 이름]) */
 function ctSecEdit(sec){ const E=S.ui.ctDraft, v=(E.secs||{})[sec]||{}, id='cs-sc-'+[...sec].reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,7);
   return `<fieldset class="bp-cf w2 ct-scp"><legend>구역 색 <small class="muted">「${esc(sec)}」 구역 전체 · 강사 화면 단계 줄과 구역 머리에 쓰임</small></legend><div class="ct-sws">${[['','없음'],...Object.entries(CT_PAL).map(([k,p])=>[k,p.n])].map(([k,l])=>`<label class="ct-sw"><input type="radio" name="${id}" data-csc="${esc(sec)}" value="${k}"${(v.c||'')===k?' checked':''}><span style="${k?`background:${CT_PAL[k].b};color:#fff`:''}">${l}</span></label>`).join('')}</div></fieldset>
@@ -142,7 +142,7 @@ document.addEventListener('input',e=>{ const t=e.target; if(!t||!t.dataset||!S||
   else if(t.id==='bp-tq'){ S.ui.bpTq=t.value; clearTimeout(ctSetBar.qt); ctSetBar.qt=setTimeout(()=>{ const k=formKeep(); render(); formRestore(k); },200); } });
 document.addEventListener('change',e=>{ const t=e.target; if(!t||!t.dataset||!S||!S.ui||!S.ui.ctSet||!S.ui.ctDraft) return; const E=S.ui.ctDraft, D=t.dataset;
   if(D.csw!=null){ const R=ctWhoSet((E.who||{}).role); R[D.csw]=t.checked; if(!R.main&&!R.asst){ t.checked=true; S.ui.ctWhoErr=true; } else { S.ui.ctWhoErr=false; E.who={...(E.who||{}),role:ctWhoRole(R)}; } render(); return; }
-  if(D.csb!=null){ ctPath(E,D.csb,t.checked); render(); return; }
+  if(D.csb!=null){ ctPath(E,D.csb,t.checked); if(t.checked&&/^form\.\d+\.title$/.test(D.csb)) (E.form||[]).forEach((f,i)=>{ if(`form.${i}.title`!==D.csb) delete f.title; }); render(); return; }   /* 제목은 한 항목만 (11.537) */
   if(D.csr!=null){ ctPath(E,D.csr,t.value); render(); return; }
   if(D.css!=null){ ctPath(E,D.css,t.value); ctSetBar(); return; }
   if(D.csc!=null){ E.secs=E.secs||{}; E.secs[D.csc]={...(E.secs[D.csc]||{}),c:t.value}; render(); return; }

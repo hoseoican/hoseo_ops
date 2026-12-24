@@ -150,7 +150,7 @@ function ctSteps(c,secs){ const L=secs.map((s,i)=>({s,i})).filter(x=>/^[①-⑳]
 /* 단계 줄은 위 머리(header.top, 고정) 바로 밑에 붙음 → 머리 높이를 --ct-hdr로 */
 function ctHdrH(){ const h=document.querySelector('header.top'), p=h&&getComputedStyle(h).position; document.documentElement.style.setProperty('--ct-hdr',(p==='sticky'||p==='fixed')?h.offsetHeight+'px':'0px'); }
 window.addEventListener('resize',()=>{ if(document.querySelector('.ct-steps')) ctHdrH(); });
-function ctTitleOf(c,d){ const f=(c.form||[]).find(x=>x.title); if(!f||!d) return ''; const v=d[f.id]; return Array.isArray(v)?v.filter(Boolean).join(' '):String(v||''); }
+function ctTitleOf(c,d){ const F=(c&&c.form)||[], f=F.find(x=>x.title)||F.find(x=>x.id==='title');   /* 표시한 항목이 없으면 사례 제목(id title) (11.537) */ if(!f||!d) return ''; const v=d[f.id]; return Array.isArray(v)?v.filter(Boolean).join(' '):String(v||''); }
 
 /* 입력할 때는 화면 전체를 다시 그리지 않고 글자 수 · 미리보기 · 요건만 고침 */
 let CT_PV_T = 0;

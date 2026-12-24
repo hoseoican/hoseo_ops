@@ -3,6 +3,7 @@
    포스터:
    제출양식 ①~⑦ 내용을 붙임 3 작성예시(포스터) 모양의 A4 한 장으로 그림. 강사 미리보기 · PDF와 운영 담당자 보기가 같은 함수를 씀.
    D = { field, title, sum, kw[3], name, prog, school, target, period, prob, imp[[개선 전, 개선 후] x3], chg, quote, sch, wish, tips[3], cap[3] }
+   순서(11.537): 머리 → 제목 · 강사 → ②③④ → ⑤⑥ → 수업 사진 → 로고.
    img = { ph: [사진 주소 x3], tph: 강사 사진 주소 }. guide=true 이면 빈 칸에 회색 안내 글을 넣음(미리보기 전용) */
 const BP_FC = {'창의과학':'#5f4a9c','문화예술':'#b0446e','체육':'#3c8044','기후환경':'#2f7d6d','학교적응·정서':'#ad6520','교과교육(인문사회 포함)':'#3a6db3'};
 const BP_FIELDS = ['창의과학','문화예술','체육','교과교육(인문사회 포함)','기후환경','학교적응·정서'];
@@ -21,8 +22,8 @@ function bpPoster(D,img,guide){ D=D||{}; img=img||{}; const g=(v,t)=>String(v||'
 <div class="bp-3"><section class="bp-c p"><div class="bp-ch"><i>2</i>이런 문제가 있었어요</div><div class="bp-cb">${String(D.prob||'').trim()?ml(D.prob):g('','마주친 문제 상황')}</div></section>
 <section class="bp-c i"><div class="bp-ch"><i>3</i>이렇게 바꿨어요</div><div class="bp-cb">${imp.length?'<div class="bp-ih"><span></span><span>개선 전</span><span></span><span>개선 후</span></div>':''}${ir}</div></section>
 <section class="bp-c v"><div class="bp-ch"><i>4</i>이런 변화가 생겼어요</div><div class="bp-cb">${String(D.chg||'').trim()?ml(D.chg):g('','학생 변화')}${String(D.quote||'').trim()?`<div class="bp-q"><small>학생의 한마디</small><b>“${esc(String(D.quote).trim())}”</b></div>`:''}${String(D.sch||'').trim()?`<div class="bp-sr"><b>학교 반응</b><span>${esc(String(D.sch).trim())}</span></div>`:''}</div></section></div>
-${phs}
 <div class="bp-2"><section class="bp-c w"><div class="bp-ch"><i>5</i>앞으로 바라는 점</div><div class="bp-cb">${String(D.wish||'').trim()?ml(D.wish):g('','바라는 지원이나 개선')}</div></section><section class="bp-c t"><div class="bp-ch"><i>6</i>다른 선생님께 드리는 TIP</div><div class="bp-cb">${tips.length?`<ul class="bp-tip">${tips.map((t,i)=>`<li><i>${i+1}</i><span>${esc(t)}</span></li>`).join('')}</ul>`:g('','TIP 3가지')}</div></section></div>
+${phs}
 <div class="bp-ft"><div class="bp-lg"><em>주최</em><img src="rlogo/cn_c.png" alt="충청남도"><img src="rlogo/ac_c.png" alt="충남앵커센터"><img src="rlogo/ed_c.png" alt="충청남도교육청"><i></i><em>주관</em><span class="hs"><img src="rlogo/hs_c.png" alt="">호서대학교</span><span class="ac"><s>ANCHOR</s> 늘봄총괄센터</span></div></div></div>`; }
 /* 내용이 길어 아래 로고 줄이 넘치면 사진 비율 · 글자 크기를 차례로 줄임. [줄인 단계 수, 그래도 넘치는지] */
 const BP_FIT = [['.bp-photos .im','aspect-ratio','2/1'],['.bp-cb','font-size','9pt'],['.bp-cb','line-height','1.48'],['.bp-ir>span','font-size','8.6pt'],['.bp-t','font-size','19pt'],['.bp-photos .im','aspect-ratio','5/2'],['.bp-cb','font-size','8.6pt'],['.bp-ir>span','padding','1.2mm 2mm'],['.bp-ph','width','24mm'],['.bp-ph','height','24mm'],['.bp-sum','font-size','11pt'],['.bp-cb','padding','2.6mm 3.6mm'],['.bp-photos .im','aspect-ratio','3/1'],['.bp-t','margin','1.6mm 0 1.6mm'],['.bp','gap','2mm']];
