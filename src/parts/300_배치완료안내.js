@@ -45,10 +45,13 @@ function pdMailSend(L){ const ok=L.filter(x=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(S
   mbEnqueue(ok.map(x=>{ const c=S.contacts[x.school]||{}; return {kind:'pdone',label:`배치 완료 안내 · ${shortSch(x.school)}`,school:x.school,to:String(c.email).trim(),toName:c.name||'',subject:pdFill(pdTpl('pdSubj'),x.school).replace(/\s+/g,' '),body:pdFill(pdTpl('pdMail'),x.school),
     done:()=>{ smsSentMark(pdKey('mail',x.school)); toast(`${shortSch(x.school)} 배치 완료 안내 메일을 보내고 기록했습니다`); render(); }}; }));
   if(ok.length<L.length) toast(`메일 주소가 없는 ${L.length-ok.length}곳은 건너뜁니다`); }
-async function pdXlsx(L){ const J=await smsInstGate(pdSmsJobs(L),'문자 엑셀'); if(!J||!J.length) return; await orgNotesLoad(true); if(smsForm()){ const F=J.filter(j=>/^01\d{8,9}$/.test(digits(j.phone||''))).map(j=>({phone:digits(j.phone),name:j.name,body:j.body})); if(!F.length){ toast('휴대폰 번호가 있는 곳이 없습니다'); return; } if(F.length<J.length) toast(`휴대폰 번호가 없는 ${J.length-F.length}곳은 빠집니다`); await sfDown(smsForm(),F,`${season().name} 배치 완료 안내 문자_${myOrgS()} 양식 (${F.length}곳)`,{set textContent(v){ toast(v); }}); return; }
+async function pdXlsx(L){ const J=await smsInstGate(pdSmsJobs(L),'문자 엑셀'); if(!J||!J.length) return; await orgNotesLoad(true);
+  /* 받은 뒤: 휴대폰 번호가 있어 엑셀에 들어간 학교는 「문자 보냄」으로 표시 (11.545) */
+  const P=J.filter(j=>/^01\d{8,9}$/.test(digits(j.phone||''))), mark=()=>{ if(!P.length) return; P.forEach(j=>smsSentMark(j.key)); try{ save(); }catch(_){} render(); toast(`${P.length}곳을 배치 완료 안내 문자 보냄으로 표시했습니다`); };
+  if(smsForm()){ const F=J.filter(j=>/^01\d{8,9}$/.test(digits(j.phone||''))).map(j=>({phone:digits(j.phone),name:j.name,body:j.body})); if(!F.length){ toast('휴대폰 번호가 있는 곳이 없습니다'); return; } if(F.length<J.length) toast(`휴대폰 번호가 없는 ${J.length-F.length}곳은 빠집니다`); if(await sfDown(smsForm(),F,`${season().name} 배치 완료 안내 문자_${myOrgS()} 양식 (${F.length}곳)`,{set textContent(v){ toast(v); }})===true) mark(); return; }
   const aoa=[['연락처','받는 사람','문자 내용','바이트','구분']].concat(J.map(j=>{ const n=smsBytes(j.body); return [digits(j.phone||''),j.name,j.body,n,smsKind(n)]; }));
   const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=[14,20,80,8,12].map(w=>({wch:w})); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'문자 발송');
-  await saveXlsx(wb,`${season().name} 학교 배치 완료 안내 문자 (${J.length}곳).xlsx`,{set textContent(v){ toast(v); }}); }
+  let bad=''; await saveXlsx(wb,`${season().name} 학교 배치 완료 안내 문자 (${J.length}곳).xlsx`,{set textContent(v){ bad=v; toast(v); }}); if(!/못했|취소|쓸 수 없/.test(bad)) mark(); }
 function pdAct(a,el){ const U=S.ui;
   switch(a){
     case 'sctab': U.scTab=el.dataset.v; return true;

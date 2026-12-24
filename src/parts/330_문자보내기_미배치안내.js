@@ -244,7 +244,8 @@ async function joinXlsx(){
   XLSX.utils.book_append_sheet(wb,sheet(sms,[14,10,18,70,8,12]),'문자 발송');
   XLSX.utils.book_append_sheet(wb,sheet(mail,[28,50,80,18,10]),'메일 발송');
   XLSX.utils.book_append_sheet(wb,sheet(links,[18,10,15,15,28,18,60,24]),'학교 링크');
-  await saveXlsx(wb,`${season().name} 학교 확인 링크 일괄 발송 (${list.length}곳).xlsx`,msg);
+  let jb=''; await saveXlsx(wb,`${season().name} 학교 확인 링크 일괄 발송 (${list.length}곳).xlsx`,{set textContent(v){ jb=v; msg.textContent=v; }});
+  if(withNo.length&&!/못했|취소|쓸 수 없/.test(jb)){ withNo.forEach(q=>smsSentMark('join:'+q.id)); try{ save(); }catch(_){} render(); toast(`${withNo.length}곳을 접속 안내 문자 보냄으로 표시했습니다`); }   /* 받은 뒤 문자 보냄 표시 (11.545) */
   if(noNo.length) toast(`휴대폰 번호가 없는 ${noNo.length}곳은 문자 시트에서 빠졌습니다. 메일 발송 시트로 보내 주세요`);
 }
 /* 시연용(서버 없이) 승인 취소 */
