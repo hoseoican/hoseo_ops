@@ -3996,6 +3996,14 @@ body.dm-on .bf-bar,body.dm-on .cbar{padding-right:92px}
 .ti-ft{display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--line);padding-top:12px}
 @media (max-width:560px){.ti-2{grid-template-columns:minmax(0,1fr)}.ti-ft .btn{flex:1;justify-content:center;text-align:center}}
 @media (pointer:coarse){.ti-ft .btn{min-height:44px}}
+
+/* 학급 상세 창 「정보 복사」(11.547): 머리 단추보다 한 단계 작게 */
+.dv-copy{font:inherit;font-size:11.5px;font-weight:500;height:26px;padding:0 8px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;white-space:nowrap;transition:border-color .15s ease,transform .12s cubic-bezier(.23,1,.32,1)}
+.dv-copy:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.dv-copy:hover{border-color:var(--accent);color:var(--accent)}}
+.dv-copy:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+@media (pointer:coarse){.dv-copy{height:36px;padding:0 11px}}
+@media (min-width:600px){.dv-ha{flex-wrap:nowrap;flex:none}}   /* 넓은 창: 머리 단추를 한 줄로(제목이 줄어듦) */
 </style>
 
 <style>
@@ -5498,7 +5506,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.546';
+const LIB_VER = '11.547';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -12985,9 +12993,14 @@ function dNewN(r){ const s=dSeenGet()[r.id]||''; return (r.thread||[]).filter(m=
 function dDirty(){ const id=S.ui.drawer; if(!id) return false; const v=x=>((document.getElementById(x)||{}).value||'').trim();
   return !!((S.ui.edit&&S.ui.edit.id===id)||S.ui.nEdit===id||(S.ui.reopenAsk===id&&v('reopen-why'))||v('d-msg')); }
 
+/* 학급 정보 복사 (11.547): 카카오톡에 그대로 붙여 넣는 글. 빈 값은 「미입력」 */
+function clsInfoText(r){ const p=prog(r.prog)||{}, yd=d=>/^\d{4}-\d{2}-\d{2}/.test(String(d||''))?String(d).slice(2,10):'', mi='미입력';
+  const per=yd(r.start)&&yd(r.end)?`${yd(r.start)}~${yd(r.end)}`:mi, dw=(r.days||[]).length?(r.days.map(d=>DOWS[d]).join('·')+'요일'):'', tm=r.ts!=null&&r.te!=null&&r.ts!==''&&r.te!==''?`${hm(r.ts)}~${hm(r.te)}`:'';
+  const gr=isOut(r)?'':rowGrade(r), n=String(((r.sc||{}).count)??'').trim(), tg=[gr,n?`${n}명`:''].filter(Boolean).join('/');
+  return [`(${[r.school,clsName(r)].filter(Boolean).join(' ')})`,`-프로그램명: ${p.name||mi}`,`-기간: ${per}`,`-일시: ${[dw,tm].filter(Boolean).join(' ')||mi}`,`-대상: ${tg||mi}`].join('\n'); }
 function dHead(r){ const c=S.contacts[r.school]||{}, op=S.ui.dMore===r.id;
   return `<div class="dv-h"><div class="dv-ht"><h2 id="dv-t" tabindex="-1">${esc(r.school)}</h2><div class="dv-hs"><b>${esc(clsName(r))}</b> · ${esc((prog(r.prog)||{}).name||'')} · ${esc(rowGrade(r))} · 운영 ${esc(orgShort(orgOfRow(r))||'-')} · ${isOut(r)?'목록':'교육청'} 순번 ${esc(r.no)}</div>${isOut(r)?`<div class="dv-hs">기관 주소 ${c.addr?esc(c.addr):'<span class="muted">아직 입력 전</span>'}</div>`:''}</div>
-   <div class="dv-ha">${stPill(r.status)}<div class="dv-more"><button class="btn sm" data-act="dmore" data-id="${r.id}" aria-expanded="${op}" aria-controls="dv-menu">더 보기</button>${op?`<div class="dv-menu" id="dv-menu" role="group" aria-label="더 보기">
+   <div class="dv-ha">${stPill(r.status)}<button type="button" class="dv-copy" data-act="dcopy" data-id="${r.id}" aria-label="학급 정보 복사 (카카오톡에 붙여 넣기용)">정보 복사</button><div class="dv-more"><button class="btn sm" data-act="dmore" data-id="${r.id}" aria-expanded="${op}" aria-controls="dv-menu">더 보기</button>${op?`<div class="dv-menu" id="dv-menu" role="group" aria-label="더 보기">
      <button data-act="split" data-id="${r.id}">학급 나누기</button><button data-act="mwnew" data-k="site" data-r="${r.id}">민원 기록</button>
      <div class="dv-sep" aria-hidden="true"></div>
      <label class="dv-st">상태 직접 바꾸기<select id="d-status">${ST_ORDER.map(s=>`<option value="${s}" ${r.status===s?'selected':''}>${ST[s][0]}</option>`).join('')}</select></label>
@@ -14636,9 +14649,9 @@ const joinMailOf = q => { const t=joinMailTpl(); return {to:q.email, subject:joi
 const joinApprovedOf = sch => joinReqs().find(q=>q.school===sch&&q.status==='approved');
 const joinSchools = () => S.joinSchools || [...new Map(liveRows().map(r=>[r.school,{school:r.school,region:r.region,approved:!!joinApprovedOf(r.school),out:isOut(r)}])).values()].sort((a,b)=>a.school.localeCompare(b.school,'ko'));
 const joinMine = () => S.joinMine || (S.ui.joinMineId ? joinReqs().find(x=>x.id===S.ui.joinMineId) : null);
-function copyStr(t){
-  const fb=()=>{ const ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(e){} ta.remove(); toast(ok?'복사했습니다':'복사하지 못했습니다. 직접 선택해 복사해 주세요'); };
-  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(()=>toast('복사했습니다')).catch(fb); else fb();
+function copyStr(t,okMsg){   /* okMsg: 복사 뒤 알림(없으면 「복사했습니다」) */
+  const fb=()=>{ const ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(e){} ta.remove(); toast(ok?(okMsg||'복사했습니다'):'복사하지 못했습니다. 직접 선택해 복사해 주세요'); };
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(()=>toast(okMsg||'복사했습니다')).catch(fb); else fb();
 }
 function joinRead(){
   const f=S.ui.jf||{}, d=v=>String(v||'').replace(/\D/g,''), x={school:f.school||'',name:(f.name||'').trim(),phone:(f.phone||'').trim(),mobile:(f.mobile||'').trim(),email:(f.email||'').trim(),consent:f.consent||'',share:f.share==='yes'||f.share==='no'?f.share:'',kakao:!!f.kakao,area:String(f.area||'').trim()};
@@ -19389,6 +19402,7 @@ document.addEventListener('click',async e=>{
     case 'remind': render(); document.getElementById('layer').innerHTML=remindHtml(); return;
     case 'copy': { const t=document.getElementById('rm-text'); try{ await navigator.clipboard.writeText(t.value); toast('문구를 복사했습니다'); }catch(_){ t.select(); toast('문구를 선택했습니다. 복사해서 쓰세요'); } return; }
     case 'cedit': S.ui.cEdit=true; break;
+    case 'dcopy': { const r=S.rows.find(x=>x.id===el.dataset.id); if(r) copyStr(clsInfoText(r),`${r.school} ${clsName(r)} 정보를 복사했습니다`); return; }   /* 학급 정보 복사 (11.547) */
     case 'copylink': { const v=kakaoOf(S.ui.role==='school'?schIsOut():scopeOut()); try{ await navigator.clipboard.writeText(v); toast('링크를 복사했습니다'); }catch(_){ toast('링크를 길게 눌러 복사해 주세요'); } return; }
     case 'up-ok': { const p=S.ui.pending, O=!!p.out, reset=(document.getElementById('up-reset')||{}).checked!==false, other=S.rows.filter(r=>rowSeason(r)!==curSK()||rowBiz(r)!==curBiz()||(!p.mixed&&(O?!isOut(r):isOut(r))));
       const nw=buildRows(p.rows,{out:O}); if((document.getElementById('up-fixed')||{}).checked) nw.forEach(r=>{ r.status='fixed'; r.reviewedAt=now(); r.preFixed=true; }); S.rows=O?other.concat(nw):nw.concat(other); if(O) S.fileOut=p.file; else S.file=p.file;
@@ -20546,7 +20560,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.546';
+const APP_VER = '11.547';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;

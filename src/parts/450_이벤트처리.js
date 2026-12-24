@@ -203,6 +203,7 @@ document.addEventListener('click',async e=>{
     case 'remind': render(); document.getElementById('layer').innerHTML=remindHtml(); return;
     case 'copy': { const t=document.getElementById('rm-text'); try{ await navigator.clipboard.writeText(t.value); toast('문구를 복사했습니다'); }catch(_){ t.select(); toast('문구를 선택했습니다. 복사해서 쓰세요'); } return; }
     case 'cedit': S.ui.cEdit=true; break;
+    case 'dcopy': { const r=S.rows.find(x=>x.id===el.dataset.id); if(r) copyStr(clsInfoText(r),`${r.school} ${clsName(r)} 정보를 복사했습니다`); return; }   /* 학급 정보 복사 (11.547) */
     case 'copylink': { const v=kakaoOf(S.ui.role==='school'?schIsOut():scopeOut()); try{ await navigator.clipboard.writeText(v); toast('링크를 복사했습니다'); }catch(_){ toast('링크를 길게 눌러 복사해 주세요'); } return; }
     case 'clean': freshState(); toast('처음 상태로 돌렸습니다'); break;
     case 'up-ok': { const p=S.ui.pending, O=!!p.out, reset=(document.getElementById('up-reset')||{}).checked!==false, other=S.rows.filter(r=>rowSeason(r)!==curSK()||rowBiz(r)!==curBiz()||(!p.mixed&&(O?!isOut(r):isOut(r))));

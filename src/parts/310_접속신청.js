@@ -91,9 +91,9 @@ const joinMailOf = q => { const t=joinMailTpl(); return {to:q.email, subject:joi
 const joinApprovedOf = sch => joinReqs().find(q=>q.school===sch&&q.status==='approved');
 const joinSchools = () => S.joinSchools || [...new Map(liveRows().map(r=>[r.school,{school:r.school,region:r.region,approved:!!joinApprovedOf(r.school),out:isOut(r)}])).values()].sort((a,b)=>a.school.localeCompare(b.school,'ko'));
 const joinMine = () => S.joinMine || (S.ui.joinMineId ? joinReqs().find(x=>x.id===S.ui.joinMineId) : null);
-function copyStr(t){
-  const fb=()=>{ const ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(e){} ta.remove(); toast(ok?'복사했습니다':'복사하지 못했습니다. 직접 선택해 복사해 주세요'); };
-  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(()=>toast('복사했습니다')).catch(fb); else fb();
+function copyStr(t,okMsg){   /* okMsg: 복사 뒤 알림(없으면 「복사했습니다」) */
+  const fb=()=>{ const ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(e){} ta.remove(); toast(ok?(okMsg||'복사했습니다'):'복사하지 못했습니다. 직접 선택해 복사해 주세요'); };
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(()=>toast(okMsg||'복사했습니다')).catch(fb); else fb();
 }
 function joinRead(){
   const f=S.ui.jf||{}, d=v=>String(v||'').replace(/\D/g,''), x={school:f.school||'',name:(f.name||'').trim(),phone:(f.phone||'').trim(),mobile:(f.mobile||'').trim(),email:(f.email||'').trim(),consent:f.consent||'',share:f.share==='yes'||f.share==='no'?f.share:'',kakao:!!f.kakao,area:String(f.area||'').trim()};
