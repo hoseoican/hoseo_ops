@@ -197,7 +197,7 @@ const RA_FC = {'창의과학':'#2f63a8','문화예술':'#a83c71','체육':'#2b7a
 function raSheet(r,o,bw){ o=o||{nm:'',lv:[],s:[],g:[],op:''}; const B=RA_BIZ[rowBiz(r)]||RA_BIZ.anchor, W=raWin(r)||{first:r.start,last:r.end}, p=prog(r.prog)||{}, sea=season().name||'';
   const lg=(k,alt,cls)=>`<img${cls?` class="r-${cls}"`:''} src="rlogo/${k}_${bw?'bw':'c'}.png" alt="${esc(alt)}">`;
   const tName=instName(fi(r))||(tMe()||{}).name||'', hrs=pcHrs(r), A=raActs(), sp=sea.replace(/^\d{4}\s*/,'')||'수업 기간';
-  const acts=A.length?`<section><h2>${RA_STAR('#ffcf5c')}이번 수업에서 한 활동</h2><div class="r-acts">${A.map((a,j)=>`<div class="r-c${j+1}">${a.n?`<i>${esc(a.n)}</i>`:''}<span>${esc(a.t)}</span></div>`).join('')}</div></section>`:'';
+  const acts=A.length?`<section><h2>${RA_STAR('#ffcf5c')}<span>이번 수업에서 한 활동</span></h2><div class="r-acts">${A.map((a,j)=>`<div class="r-c${j+1}">${a.n?`<i>${esc(a.n)}</i>`:''}<span>${esc(a.t)}</span></div>`).join('')}</div></section>`:'';
   const rows=RA_LV.map(([a,b],j)=>`<tr><td>${a}<small>${b}</small></td>${[0,1,2].map(v=>`<td class="r-c">${(o.lv||[])[j]===v?RA_STAMP:'<span class="r-off"></span>'}</td>`).join('')}</tr>`).join('');
   const top=`<div class="r-top"><div class="r-tl">${lg('hs','호서대학교','sq')}<div class="r-biz">${B.name.map(esc).join('<br>')}${B.tr?`<br><b>${esc(sea)}</b>`:''}</div></div>${B.tr?lg(B.tr,'충남 1권역 앵커늘봄학교','anl'):`<div class="r-biz"><b class="r-sz">${esc(sea)}</b></div>`}</div>`;
   const ft=`<div class="r-ft"><span>이 안내는 수업 시간에 관찰한 학생의 모습을 바탕으로 작성했으며,<br>학생의 성장을 돕기 위한 참고 자료로만 활용해 주시기 바랍니다.</span>${B.bl.length>1?`<div class="r-lgs">${B.bl.map(([k,a],j)=>(j?'<i></i>':'')+lg(k,a,'')).join('')}</div>`:lg(B.bl[0][0],B.bl[0][1],'kf')}</div>`;
@@ -208,8 +208,8 @@ function raSheet(r,o,bw){ o=o||{nm:'',lv:[],s:[],g:[],op:''}; const B=RA_BIZ[row
     <div class="r-name"><span class="r-hole"></span><span class="r-lab">이름</span><b>${esc(o.nm)}</b><span class="r-cls">${esc(clsName(r))}</span></div>
     <section class="r-letter"><div class="r-lt-h"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5" fill="#fff" stroke="#e58f84" stroke-width="1.5"/><path d="M3.8 7.2 12 13l8.2-5.8" fill="none" stroke="#e58f84" stroke-width="1.5" stroke-linejoin="round"/></svg><b>보호자님께</b></div><p>이번 ${esc(sp)} 동안 「${esc(p.name||'')}」 수업에 참여한 학생의 활동 모습과 성장한 점을 알려 드립니다. 학생이 수업 시간에 보여 준 노력을 가정에서도 함께 칭찬하고 격려해 주시기 바랍니다.</p><span class="r-lt-from">호서대학교 ${esc(B.from)} 드림</span></section>
     ${acts}
-    <section><h2>${RA_STAR('#f29b8f')}이만큼 자랐어요</h2><div class="r-card"><table class="r-lv"><thead><tr><th style="text-align:left">살펴본 점</th><th><span>${RA_STAR('#ffb020').repeat(3)}</span>매우 잘함</th><th><span>${RA_STAR('#ffb020').repeat(2)}</span>잘함</th><th><span>${RA_STAR('#ffb020')}</span>성장 중</th></tr></thead><tbody>${rows}</tbody></table></div></section>
-    <section><h2>${RA_STAR('#9fc8ef')}선생님이 전하는 말</h2><div class="r-card r-op">${esc(o.op||'')}</div><div class="r-sig"><span>${raYmd(W.last)}</span><span>지도 강사 <b>${esc(tName)}</b> (서명)</span></div></section>
+    <section><h2>${RA_STAR('#f29b8f')}<span>이만큼 자랐어요</span></h2><div class="r-card"><table class="r-lv"><thead><tr><th style="text-align:left">살펴본 점</th><th><span>${RA_STAR('#ffb020').repeat(3)}</span>매우 잘함</th><th><span>${RA_STAR('#ffb020').repeat(2)}</span>잘함</th><th><span>${RA_STAR('#ffb020')}</span>성장 중</th></tr></thead><tbody>${rows}</tbody></table></div></section>
+    <section><h2>${RA_STAR('#9fc8ef')}<span>선생님이 전하는 말</span></h2><div class="r-card r-op">${esc(o.op||'')}</div><div class="r-sig"><span>${raYmd(W.last)}</span><span>지도 강사 <b>${esc(tName)}</b> (서명)</span></div></section>
     ${ft}</div>`; }
 /* 한 장 맞추기: 넘치면 의견 · 활동 · 표 간격을 단계적으로 줄임 */
 function raFit(pg){ const f=pg.querySelector('.r-ft'); if(!f) return; const over=()=>f.getBoundingClientRect().bottom>pg.getBoundingClientRect().bottom-4;
