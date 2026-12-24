@@ -3928,6 +3928,49 @@ body.dm-kb .dm-fab,body.dm-kb .dm-tip{display:none!important}
   .th-p .th-todo li.one>.btn{grid-area:btn;justify-self:start}
 }
 @media (pointer:coarse){.th-todo .btn,.tdo-b .btn{min-height:44px}}
+
+/* 활동 결과표 키워드 · 프로그램별 (11.542) */
+.rk{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.rk-g{display:grid;grid-template-columns:minmax(180px,240px) minmax(0,1fr);gap:12px;margin-top:10px;align-items:start}
+.rk-l{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:6px;max-height:520px;overflow:auto;overscroll-behavior:contain}
+.rk-l ul{list-style:none;margin:0;padding:0}
+.rk-fd{font-size:11.5px;font-weight:700;color:var(--muted);padding:9px 8px 3px}
+.rk-it{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:8px 9px;border-radius:8px;font-size:13px;cursor:pointer;min-height:36px}
+@media (hover:hover) and (pointer:fine){.rk-it:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}}
+.rk-it:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.rk-it.on{background:color-mix(in srgb,var(--accent) 9%,transparent);box-shadow:inset 3px 0 0 var(--accent);font-weight:700}
+.rk-nm{min-width:0;overflow-wrap:anywhere}
+.rk-st{flex:none;font-size:11px;font-weight:700;padding:1px 7px;border-radius:5px;white-space:nowrap}
+.rk-st.ok{background:color-mix(in srgb,#2f7d4a 13%,transparent);color:#256b3d}
+.rk-st.df{background:color-mix(in srgb,var(--muted) 14%,transparent);color:var(--muted)}
+.rk-e{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
+.rk-eh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rk-eh b{font-size:15px;overflow-wrap:anywhere}
+.rk-dirty{color:#a3221f}
+.rk-sh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.rk-chips{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.rk-c{display:inline-flex;align-items:center;gap:2px;font-size:12.5px;padding:3px 3px 3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);max-width:100%}
+.rk-c span{min-width:0;overflow-wrap:anywhere}
+.rk-x{all:unset;box-sizing:border-box;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;color:var(--muted);cursor:pointer;font-size:15px;line-height:1}
+.rk-x:hover{background:color-mix(in srgb,var(--crit) 10%,transparent);color:#a3221f}
+.rk-x:focus-visible{outline:2px solid var(--accent)}
+.rk-add{display:flex;gap:6px;margin-top:8px}
+.rk-add input{flex:1;min-width:0}
+.rk-err{color:#a3221f;min-height:0;margin-top:4px}
+.rk-err:empty{display:none}
+.rk-cand{background:color-mix(in srgb,var(--muted) 7%,transparent);border-radius:8px;padding:10px 12px}
+.rk-cl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rk-cb{font:inherit;font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px dashed var(--line);background:var(--surface);color:var(--fg);cursor:pointer;transition:border-color .15s ease,transform .12s cubic-bezier(.23,1,.32,1)}
+.rk-cb:active:not(:disabled){transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.rk-cb:hover:not(:disabled){border-color:var(--accent)}}
+.rk-cb:disabled{opacity:.5;cursor:default}
+.rk-ft{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:12px;flex-wrap:wrap}
+.rk-empty{padding:10px 0}
+@media (max-width:760px){.rk-g{grid-template-columns:minmax(0,1fr)}.rk-l{max-height:260px}.rk-e{padding:12px}}
+
+/* 도움이 단추(오른쪽 아래 60px)가 화면 아래에 붙는 저장 줄의 단추를 가리지 않게 오른쪽을 비움 (11.543). 창 안의 줄은 창이 열리면 도움이가 숨어 그대로 */
+body.dm-on .bf-bar,body.dm-on .cbar{padding-right:92px}
+@media (max-width:760px){body.dm-on .bf-bar,body.dm-on .cbar{padding-right:84px}}
 </style>
 
 <header class="top">

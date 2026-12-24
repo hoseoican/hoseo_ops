@@ -14,7 +14,7 @@ const RA_LV = [['수업 참여','활동에 즐겁게, 끝까지 참여해요'],[
 const RA_LVN = ['매우 잘함','잘함','성장 중'];
 const RA_KS = ['끝까지 참여하는 태도','적극적인 발표','친구와의 협동','꼼꼼한 마무리','새로운 활동에 대한 도전','안전 약속 지키기','창의적인 아이디어','집중하는 자세'];
 const RA_KG = ['차례를 기다리는 태도','끝까지 집중하는 힘','친구 의견 들어 보기','정리 · 마무리 습관','자신감 있게 표현하기','설명을 끝까지 듣기','도구를 바르게 다루기'];
-const RA_KMAX = 20, RA_OPMAX = 260;
+const RA_KMAX = 20, RA_OPMAX = 260, RA_KN = 10;   /* RA_KN: 강점 · 성장 키워드 각각 최대 개수 */
 let RA_D = null;   /* {rid, d: 서버 값, stu: [...], kw, acts, dirty: Set(번호)} — 학생 정보는 여기에만 */
 
 const raModeOf = k => ((S&&S.resMode)||{})[k]||RA_MODE[k]||'off';
@@ -49,7 +49,11 @@ function raTestCard(){ if(!raTester()) return ''; const P=raTestProgs(), r=raTes
 
 /* ── 키워드 · 활동 기본값 ── */
 function raLessons(r){ return ((r.planPub&&r.planPub.d&&r.planPub.d.lessons)||[]).map(L=>String(L.topic||'').replace(/\s+/g,' ').trim()).filter(Boolean); }
-function raKwDef(r){ const tp=raLessons(r).slice(0,3).map(t=>(t.length>RA_KMAX-3?t.slice(0,RA_KMAX-3):t)+' 활동');
+/* 운영 대학이 프로그램에 넣어 둔 키워드(164)가 있으면 그것을, 없으면 계획안 주제 + 공통 키워드 (11.542) */
+function raKwDef(r){ const p=r&&typeof prog==='function'?prog(r.prog):null, K=p&&p.resKw;
+  if(K&&((K.s||[]).length||(K.g||[]).length)) return {s:(K.s||[]).slice(0,RA_KN),g:(K.g||[]).slice(0,RA_KN)};
+  return raKwBase(r); }
+function raKwBase(r){ const tp=raLessons(r).slice(0,3).map(t=>(t.length>RA_KMAX-3?t.slice(0,RA_KMAX-3):t)+' 활동');
   return {s:[...new Set([...tp,...RA_KS])].slice(0,10), g:RA_KG.slice()}; }
 /* 활동 묶음: 6개 이하로 고르게 나눔. 번호는 차시(1회 = 2차시) */
 function raActsDef(r){ const L=raLessons(r), n=L.length; if(!n) return []; const G=Math.min(6,n), out=[];
@@ -340,7 +344,7 @@ function raModePanel(){ if(S.adminOrg) return ''; const L=bizListC(), busy=S.ui.
     <div class="ra-mpl">${L.map(b=>{ const m=raModeOf(b.k), sv=busy===b.k;
       return `<div class="ra-mpr"><span class="ra-mpn" id="ra-mp-${esc(b.k)}">${esc(b.name||b.k)}</span><div class="ra-seg" role="radiogroup" aria-labelledby="ra-mp-${esc(b.k)}">${RA_MODES.map(([v,t])=>`<button type="button" role="radio" aria-checked="${m===v}" tabindex="${m===v?0:-1}" class="ra-segb ${v}" data-act="ramode" data-k="${esc(b.k)}" data-v="${v}"${busy?' disabled':''}>${t}</button>`).join('')}</div>
         <span class="ra-mpd small${sv?'':' muted'}" aria-live="polite">${sv?'<span class="ra-spn" aria-hidden="true"></span>저장하는 중…':esc((RA_MODES.find(x=>x[0]===m)||RA_MODES[0])[2])}</span></div>`; }).join('')}</div>
-    <p class="small muted ra-mpf">「끔」이면 강사 화면에 보이지 않고 저장도 받지 않습니다. 이미 저장된 학생 정보는 그대로 두며 정해진 날 자동 삭제됩니다.</p></section>${raTestPanel()}</div>`; }
+    <p class="small muted ra-mpf">「끔」이면 강사 화면에 보이지 않고 저장도 받지 않습니다. 이미 저장된 학생 정보는 그대로 두며 정해진 날 자동 삭제됩니다.</p></section>${raTestPanel()}${typeof rkPanel==='function'?rkPanel():''}</div>`; }
 /* 시험 계정 고르기 (최대 10명 · 넣고 뺄 때마다 바로 저장 · 빼기는 한 번 더 확인) */
 const RA_TMAX = 10;
 function raTestPanel(){ const ids=(S.resTest||[]).filter(Boolean), T=id=>(S.instructors||[]).find(t=>t.id===id), q=String(S.ui.raTq||'').replace(/\s/g,''), busy=S.ui.raTsBusy;

@@ -76,15 +76,25 @@ function ctTabForm(E){ const U=S.ui, F=E.form||[], n=F.length, sel=Math.min(U.ct
 /* 비어 있을 때 시작 카드: 양식 파일로(추천) · 직접 */
 function ctStart(k){ const J=k==='judge';
   return `<div class="ct-start"><div class="ct-startc main"><h2>${J?'심사표 양식 파일로 만들기':'양식 파일로 만들기'}</h2><p>${J?'한글(hwpx) · 워드(docx) 심사표를 올리면 단계 · 영역 · 항목 · 평가 지표 · 배점을 읽어 채웁니다. 읽은 뒤 고칠 수 있습니다.':'한글(hwpx) · 워드(docx) 제출 양식을 올리면 항목 · 구역 색 · 단계를 한 번에 만듭니다. 원본 파일도 함께 저장합니다.'}</p><button type="button" class="btn pri" data-act="${J?'ctjimp':'ctimp'}">${J?'심사표 파일 고르기':'양식 파일 고르기'}</button></div>
-   <div class="ct-startc"><h2>직접 만들기</h2><p>${J?'단계와 심사 항목을 하나씩 넣습니다.':'항목을 하나씩 넣어 만듭니다. 짧은 글 · 긴 글 · 사진 · 동의 체크 등을 고를 수 있습니다.'}</p><button type="button" class="btn" data-act="${J?'ctjadd':'ctfaddm'}">첫 항목 넣기</button>${!J&&S.ui.ctAddOpen?`<div class="ct-addm" role="group" aria-label="넣을 항목 종류">${CT_ADD.map(t=>`<button type="button" class="btn sm" data-act="ctfadd" data-v="${t}">${CT_TY[t]}</button>`).join('')}</div>`:''}</div></div>`; }
+   <div class="ct-startc"><h2>직접 만들기</h2><p>${J?'단계와 심사 항목을 하나씩 넣습니다.':'항목을 하나씩 넣어 만듭니다. 짧은 글 · 긴 글 · 사진 · 동의 체크 등을 고를 수 있습니다.'}</p><button type="button" class="btn" data-act="${J?'ctjadd':'ctfaddm'}">첫 항목 넣기</button>${J?'<button type="button" class="btn" data-act="ctjplan">계획안 심사표 넣기</button>':''}${!J&&S.ui.ctAddOpen?`<div class="ct-addm" role="group" aria-label="넣을 항목 종류">${CT_ADD.map(t=>`<button type="button" class="btn sm" data-act="ctfadd" data-v="${t}">${CT_TY[t]}</button>`).join('')}</div>`:''}</div></div>`; }
 function ctTabOut(E){ const PM=ctPMap({form:E.form||[]}), hasT=!!(PM.title&&(PM.prob||PM.chg||PM.sum));   /* 포스터 칸을 이름으로 찾았는지(11.538) */
   return `<div class="ct-sp"><h2>결과물</h2><div class="ct-rad" role="radiogroup" aria-label="결과물">${[['sheet','요약표','항목 이름과 내용을 표로 정리한 A4 PDF'],['poster','우수사례 포스터','2026 우수사례 양식과 같은 항목으로 만든 A4 포스터'],['none','결과물 없음','제출 내용만 받습니다']].map(([v,l,h])=>`<label class="ct-o"><input type="radio" name="cs-out" data-csr="out" value="${v}"${E.out===v?' checked':''}><span><b>${l}</b><small class="muted"> · ${h}</small></span></label>`).join('')}</div>
    ${E.out==='poster'&&!hasT?'<div class="notice bad">포스터는 우수사례 양식의 항목(제목 · 요약 · 키워드 · 사진 등)으로 그립니다. 이 양식은 해당 항목이 없어 비어 보일 수 있습니다. 「요약표」를 권합니다.</div>':''}
    <p class="small muted">강사 화면 · 접수 목록 · 심사위원 화면에 이 결과물이 보이고, PDF로 받을 수 있습니다.</p></div>`; }
+/* 2026 앵커늘봄 강사 현장 우수사례 계획안(2026-12-18 수정) 붙임 4 심사표: 6개 항목 · 5단계 · 100점 (11.543)
+   영역 순서 = 동점 비교 순서(강사 전문성 1~3번 → 성실도 4번 → 운영 협조도 → 참여도) */
+const CT_PLAN_JUDGE = {lv:['매우 우수','우수','보통','미흡','매우 미흡'], rec:true, items:[
+  {label:'수업 설계·운영', area:'강사 전문성', ind:'강사가 바꾼 수업 방법·교구·운영이 구체적이고 전문적인가', ref:'③ 개선', pts:[20,16,12,8,4]},
+  {label:'교육적 효과', area:'', ind:'학생의 참여·태도 변화가 관찰·결과물 등 근거와 함께 제시되었는가', ref:'④ 변화', pts:[20,16,12,8,4]},
+  {label:'창의성·차별성', area:'', ind:'기존 수업과 차별화된 방법·전략이 있는가', ref:'③ 개선', pts:[20,16,12,8,4]},
+  {label:'운영 충실성', area:'성실도', ind:'계획한 차시를 안정적으로 운영하고, 학생 반응을 반영해 수업을 개선했는가', ref:'운영 기간 · ② → ③', pts:[20,16,12,8,4]},
+  {label:'자료 충실성', area:'운영 협조도', ind:'양식과 글자 수를 지키고, 내용에 맞는 수업 사진을 갖추었는가', ref:'⑦ 사진', pts:[10,8,6,4,2]},
+  {label:'확산·공유', area:'참여도', ind:'다른 강사·학교가 바로 적용할 수 있는 방법을 제시했는가', ref:'⑤ 바람 · ⑥ TIP', pts:[10,8,6,4,2]}]};
+const ctPlanJudge = () => JSON.parse(JSON.stringify(CT_PLAN_JUDGE));
 function ctTabJudge(E){ const J=E.judge||{lv:[],items:[]}, LV=J.lv||[], Q=J.items||[], tot=Q.reduce((s,q)=>s+Math.max(0,...(q.pts||[]).map(Number)),0), fx=BP_A.c.fixed;
   if(!Q.length&&!fx) return ctStart('judge');
   return `${fx?'<div class="notice">선정을 확정해 심사표를 바꿀 수 없습니다.</div>':''}
-   <div class="ct-tool"><b>심사 항목 ${Q.length}개 · 합계 ${Math.round(tot*10)/10}점</b>${fx?'':'<span class="ct-toolr"><button type="button" class="btn sm" data-act="ctjimp">심사표 파일로 다시 만들기</button></span>'}</div>
+   <div class="ct-tool"><b>심사 항목 ${Q.length}개 · 합계 ${Math.round(tot*10)/10}점</b>${fx?'':'<span class="ct-toolr"><button type="button" class="btn sm" data-act="ctjplan">계획안 심사표 넣기</button><button type="button" class="btn sm" data-act="ctjimp">심사표 파일로 다시 만들기</button></span>'}</div>
    <div class="ct-sp"><h2>단계</h2><div class="bf-row" role="group" aria-label="심사 단계">${LV.map((l,k)=>`<span class="ct-lv"><label class="sr-only" for="cs-lv${k}">단계 ${k+1}</label><input id="cs-lv${k}" data-cs="judge.lv.${k}" value="${esc(l)}" maxlength="10" autocomplete="off">${LV.length>2?`<button type="button" class="btn sm ghost" data-act="ctjlv" data-v="-${k}" aria-label="${esc(l)} 단계 빼기">✕</button>`:''}</span>`).join('')}${LV.length<5?'<button type="button" class="btn sm" data-act="ctjlv" data-v="+">단계 더하기</button>':''}</div>
     <label class="ct-ck"><input type="checkbox" data-csb="judge.rec"${J.rec?' checked':''}><span>심사위원이 「발표자로 추천」을 할 수 있음</span></label></div>
    <div class="ct-sp"><h2>항목</h2>
@@ -178,6 +188,9 @@ function ctSetAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:''; if(/^ct
     case 'ctfpv': U.ctFpv=true; setTimeout(()=>{ const b=document.querySelector('[data-act=ctfpvx]'); if(b) b.focus(); },30); return true;
     case 'ctfpvx': U.ctFpv=false; return true;
     case 'ctjlv': { const J=E.judge; if(v==='+'){ J.lv.push('단계'); J.items.forEach(q=>{ q.pts=q.pts||[]; q.pts.push(0); }); } else { const k=-v; if(!confirm(`「${J.lv[k]}」 단계를 뺄까요?\n항목마다 이 단계 점수도 함께 빠집니다.`)) return false; J.lv.splice(k,1); J.items.forEach(q=>(q.pts||[]).splice(k,1)); } return true; }
+    case 'ctjplan': { if(BP_A.c.fixed) return false; const n=((E.judge||{}).items||[]).length;
+      if(!confirm(`${n?`지금 심사표(항목 ${n}개)를 `:''}2026 우수사례 계획안 심사표로 ${n?'바꿀까요':'채울까요'}?\n6개 항목 · 5단계(매우 우수 ~ 매우 미흡) · 100점이 들어갑니다.\n아래 「저장」을 눌러야 반영됩니다.`)) return false;
+      E.judge=ctPlanJudge(); toast('계획안 심사표를 넣었습니다. 확인한 뒤 저장해 주세요'); return true; }
     case 'ctjadd': E.judge.items.push({label:'항목',ind:'',ref:'',area:'',pts:E.judge.lv.map(()=>0)}); return true;
     case 'ctjmv': { const Q=E.judge.items, i=+v, j=i+(+el.dataset.d); if(j<0||j>=Q.length) return false; [Q[i],Q[j]]=[Q[j],Q[i]]; return true; }
     case 'ctjrm': { const q=E.judge.items[+v]; if(!confirm(`심사 항목 「${q.label}」을 뺄까요?\n「저장」을 눌러야 반영됩니다.`)) return false; E.judge.items.splice(+v,1); return true; }
