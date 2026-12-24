@@ -87,10 +87,14 @@ function nsPanel(kk,embed){ if(kk) S.ui.nsOpen=kk; const u=S.ui, k=u.nsOpen==='a
 function nsPvUpdate(){ const k=S.ui.nsOpen==='asst'?'asst':'main', ta=document.getElementById('nsbody'), pv=document.getElementById('nspv'); if(!ta||!pv) return; S.ui.nsDraft=ta.value; const L=nsList(k), x=L.find(y=>nsOn(k,y))||L[0]; if(x) pv.textContent=nsText(x,k,ta.value); }
 async function nsXlsx(k){ const A=k==='asst', L=nsList(k).filter(x=>nsOn(k,x)); if(!L.length){ toast('보낼 강사가 없습니다'); return; }
   await orgNotesLoad(true); if(ORGN.err) toast('등록한 문자 발송 양식을 불러오지 못해 기본 양식으로 받습니다: '+ORGN.err);
-  if(smsForm()){ const J=L.map(x=>({phone:digits(mobileOf(x.t.phone)||''),name:x.t.name,body:nsText(x,k)})).filter(j=>/^01\d{8,9}$/.test(j.phone)); await sfDown(smsForm(),J,`${season().name} ${A?'보조강사':'강사'} 미배치 안내 문자_${myOrgS()} 양식 (${J.length}명)`,{set textContent(v){ toast(v); }}); return; }
+  const ok=L.filter(x=>/^01\d{8,9}$/.test(digits(mobileOf(x.t.phone)||'')));
+  /* 받은 뒤: 휴대폰 번호가 있어 엑셀에 들어간 강사는 「안내함」으로 표시(배치 안내 엑셀과 같게, 11.545) */
+  const mark=()=>{ ok.forEach(x=>smsSentMark(nsKey(k,x.t))); try{ save(); }catch(_){} render(); toast(`${ok.length}명을 미배치 안내함으로 표시했습니다`); };
+  if(smsForm()){ const J=ok.map(x=>({phone:digits(mobileOf(x.t.phone)||''),name:x.t.name,body:nsText(x,k)})); if(!J.length){ toast('휴대폰 번호가 있는 강사가 없습니다'); return; }
+    if(await sfDown(smsForm(),J,`${season().name} ${A?'보조강사':'강사'} 미배치 안내 문자_${myOrgS()} 양식 (${J.length}명)`,{set textContent(v){ toast(v); }})===true) mark(); return; }
   const aoa=[['연락처','강사명','문자 내용','바이트','구분','신청 학급']].concat(L.map(x=>{ const t=nsText(x,k), n=smsBytes(t); return [digits(mobileOf(x.t.phone)||x.t.phone||''),x.t.name,t,n,smsKind(n),x.rs.map(r=>`${r.school} ${clsName(r)}`).join(', ')]; }));
   const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=[14,10,80,8,12,40].map(w=>({wch:w})); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'문자 발송');
-  await saveXlsx(wb,`${season().name} ${A?'보조강사':'강사'} 미배치 안내 문자 (${L.length}명).xlsx`,{set textContent(v){ toast(v); }}); }
+  let fail=false; await saveXlsx(wb,`${season().name} ${A?'보조강사':'강사'} 미배치 안내 문자 (${L.length}명).xlsx`,{set textContent(v){ if(/못했|취소|쓸 수 없/.test(v)) fail=true; toast(v); }}); if(!fail&&ok.length) mark(); }   /* 저장 실패 · 취소 안내가 없으면 받은 것으로 봄 */
 function nsAct(a,el){ const U=S.ui, k=U.nsOpen==='asst'?'asst':'main';
   switch(a){
     case 'nsedit': U.nsEdit=!U.nsEdit; if(!U.nsEdit) U.nsDraft=null; return true;
