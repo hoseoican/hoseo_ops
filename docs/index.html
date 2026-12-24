@@ -310,10 +310,25 @@
   .mailgrid h4 { margin: 14px 0 8px; font-size: 13px; color: var(--hs-d); }
   .mailgrid h4:first-of-type { margin-top: 4px; }
   .mlist { list-style: none; margin: 0; padding: 0; }
-  .mlist li { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: start; padding: 7px 4px; border-bottom: 1px dashed var(--line); font-size: 13px; }
+  .mlist li { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; align-items: start; padding: 4px; border-bottom: 1px dashed var(--line); font-size: 13px; border-radius: 8px; transition: background-color .15s ease; }
+  .mlist li.on { background: var(--hs-50); }
   .mlist li:last-child { border-bottom: 0; }
-  .mlist li small { display: block; color: var(--mute); font-size: 12px; }
-  .mlist .rd { font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 99px; white-space: nowrap; }
+  .mlist li.mempty { grid-template-columns: 1fr; padding: 10px 4px; }
+  .mlist .mpk { display: grid; grid-template-columns: 18px minmax(0,1fr); gap: 10px; align-items: start; padding: 6px 4px; cursor: pointer; min-width: 0; margin: 0; }
+  .mlist .mpk input { width: 18px; height: 18px; margin: 1px 0 0; cursor: pointer; }
+  .mlist .mpk input:disabled { cursor: not-allowed; } .mlist .mpk:has(input:disabled) { cursor: not-allowed; }
+  .mlist .mpk:focus-within { outline: 2px solid var(--hs); outline-offset: 1px; border-radius: 6px; } .mlist .mpk input:focus-visible { outline: none; }
+  .mlist .mpw { min-width: 0; }
+  .mlist .mpn { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; line-height: 20px; }
+  .mlist li small { display: block; color: var(--mute); font-size: 12px; margin-top: 2px; overflow-wrap: anywhere; }
+  .mlist .mpr { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; padding: 6px 4px 6px 0; }
+  .mlist .rd { font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 99px; line-height: 18px; white-space: nowrap; border: 0; font-family: inherit; }
+  .mlist button.rd { cursor: pointer; transition: transform .12s ease, filter .15s ease; }
+  .mlist button.rd:active { transform: scale(.96); }
+  .mlist button.rd:focus-visible { outline: 2px solid var(--hs); outline-offset: 2px; }
+  @media (hover:hover) and (pointer:fine) { .mlist li:not(.mempty):hover { background: var(--hs-50); } .mlist button.rd:hover { filter: brightness(.95); } }
+  @media (pointer:coarse) { .mlist .mpk { padding: 10px 4px; } .mlist button.rd { padding: 4px 10px; } }
+  @media (prefers-reduced-motion: reduce) { .mlist li, .mlist button.rd { transition: none; } }
   .mlist .rd.ok { background: #E3F1E8; color: var(--ok); } .mlist .rd.err { background: #FDE4E1; color: var(--danger); } .mlist .rd.no { background: #F1EBEA; color: var(--mute); }
   .mfield { display: grid; grid-template-columns: 64px 1fr auto; gap: 8px; align-items: center; margin-bottom: 8px; font-size: 13px; }
   .mfield > span { font-weight: 600; color: var(--mute); font-size: 12.5px; }
@@ -482,7 +497,7 @@
   .sendcell { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
   .sendcell button { padding: 2px 8px; font-size: 11.5px; }
   .gview { max-height: 600px; overflow: auto; border-radius: 6px; }
-  .mlist .snt { font-size: 11px; font-weight: 700; color: #2C5282; display: block; margin-top: 2px; }
+  .mlist .snt { font-size: 11.5px; font-weight: 600; color: #2C5282; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
   /* 서류 불러오기 */
   #imp { border: 1.5px dashed #D3BDBD; border-radius: 12px; background: var(--hs-50); color: #6F5B5C; padding: 18px 16px; text-align: center; cursor: pointer; margin-bottom: 12px; max-width: 1080px; transition: .15s; }
@@ -3705,8 +3720,17 @@ function olRun(){
       var p=blank(); p.name=x.name; p.phone=Forms.fmtPhone?Forms.fmtPhone(x.phone):x.phone; p.email=x.email||''; p.role=z.role||(x.asst?'보조강사':'주강사'); p.opsId=x.id; cvFill(p, x); p.schools=(z.schools&&z.schools.length)?z.schools.slice():['']; p.autoAt=Date.now();
       people.push(p); used[x.id]=p.id; changed.push(p); OL.made.push(p.name); });
   }
+  /* 배치 학교 칸이 비어 있는 강사: 운영 관리 배치 확정 학교(없으면 불러온 운영현황)로 채움 · 이미 학교가 있으면 그대로 둠 */
+  OL.filled=[];
+  var plById={}; (placed||[]).forEach(function(z){ if(z && z.id && z.schools && z.schools.length) plById[z.id]=z.schools; });
+  people.forEach(function(p){ if(!String(p.name||'').trim() || schoolsOf(p).length) return;
+    var sc=(p.opsId && plById[p.opsId]) || null;
+    if(!sc && typeof opsLoaded==='function' && opsLoaded()){ var o=opsPersonOf(p); if(o && o.schools && o.schools.length) sc=o.schools; }
+    if(!sc || !sc.length) return;
+    p.schools=sc.slice(); p.updated=Date.now(); if(changed.indexOf(p)<0) changed.push(p); OL.filled.push(p.name); });
   changed.forEach(function(p){ dbPut(p); });
   if(changed.length){ if(typeof syKick==='function' && syReady()) syKick(); renderList(); if(page==='roster') renderRoster(); }
+  if(OL.filled.length) setTimeout(function(){ toast('배치 학교가 비어 있던 강사 '+OL.filled.length+'명을 운영현황 배치 학교로 채웠습니다: '+OL.filled.slice(0,5).join(', ')+(OL.filled.length>5?' 외':'')); }, OL.made.length?3200:0);
   if(OL.made.length) toast('운영 관리에서 배치된 새 강사 '+OL.made.length+'명을 「서류 없음」으로 등록했습니다: '+OL.made.slice(0,5).join(', ')+(OL.made.length>5?' 외':''));
   olBar();
 }
@@ -4529,11 +4553,11 @@ function renderMail(){
       each('[data-rep]', function(b){ b.onclick=function(){ var v=b.dataset.rep; if(v && !confirm(mailSchool+'를 '+v+'가 대표 발송할까요? 다른 대학 화면에도 「대표 발송 · '+v+'」로 보입니다.')) return; repSet(mailSchool, v); Object.keys(mailPick).forEach(function(k){ if(k.indexOf(mailSchool+'|')===0) delete mailPick[k]; }); renderMail(); }; }, $('mlSetup')); } }
   $('mlSetup').insertAdjacentHTML('beforeend', ms.n && !ms.send && !ms.wait ? '<div class="setupbar" style="background:#EAF3DE;color:#27500A"><span><b>'+esc(mailSchool)+'는 '+fmtSent({date:ms.last})+'에 모두 보냈습니다.</b> 다시 보내려면 아래에서 강사를 체크하세요.</span></div>' : '');
   $('mPeople').innerHTML = mp.length ? mp.map(function(x){ var rd=readyOf(x.person), k=mailSchool+'|'+x.name;
-    return '<li><input type="checkbox" data-mp="'+esc(x.name)+'" '+(mailPick[k]?'checked':'')+(rd.lv==='no'?' disabled':'')+'><div><b>'+esc(x.name)+'</b> <span class="tag">'+x.role+'</span>'+
-      '<small>'+esc(x.classes.map(function(cl){ return (cl.field?'['+cl.field+'] ':'')+cl.program; }).filter(function(v,j,a){return a.indexOf(v)===j;}).join(', ') || (x.person&&x.person.programs) || '')+'</small></div>'+
-      (sentOf(mailSchool, x.name)?'<span class="snt">'+fmtSent(sentOf(mailSchool, x.name))+' 발송</span>':'')+
-      '<span class="rd '+rd.lv+'"'+(x.person?' data-open="'+esc(x.person.id)+'" style="cursor:pointer" title="이 강사 열기"':'')+'>'+rd.t+'</span></li>'; }).join('') : '<li><span></span><span class="hint">이 학교에 배치된 강사가 없습니다</span><span></span></li>';
-  each('[data-mp]', function(cb){ cb.onchange=function(){ mailPick[mailSchool+'|'+cb.dataset.mp]=cb.checked; renderMailPreview(); }; }, $('mPeople'));
+    var snt=sentOf(mailSchool, x.name), prg=esc(x.classes.map(function(cl){ return (cl.field?'['+cl.field+'] ':'')+cl.program; }).filter(function(v,j,a){return a.indexOf(v)===j;}).join(', ') || (x.person&&x.person.programs) || '');
+    return '<li class="'+(mailPick[k]?'on':'')+'"><label class="mpk"><input type="checkbox" data-mp="'+esc(x.name)+'" '+(mailPick[k]?'checked':'')+(rd.lv==='no'?' disabled':'')+'><span class="mpw"><span class="mpn"><b>'+esc(x.name)+'</b><span class="tag">'+x.role+'</span></span>'+(prg?'<small>'+prg+'</small>':'')+'</span></label>'+
+      '<div class="mpr">'+(x.person?'<button type="button" class="rd '+rd.lv+'" data-open="'+esc(x.person.id)+'" title="'+esc(x.name)+' 강사 서류 열기">'+rd.t+'</button>':'<span class="rd '+rd.lv+'">'+rd.t+'</span>')+
+      (snt?'<span class="snt">'+fmtSent(snt)+' 발송</span>':'')+'</div></li>'; }).join('') : '<li class="mempty"><span class="hint">이 학교에 배치된 강사가 없습니다</span></li>';
+  each('[data-mp]', function(cb){ cb.onchange=function(){ mailPick[mailSchool+'|'+cb.dataset.mp]=cb.checked; var li=cb.closest('li'); if(li) li.classList.toggle('on', cb.checked); renderMailPreview(); }; }, $('mPeople'));
   each('[data-open]', function(el){ el.onclick=function(){ select(el.dataset.open); go('out'); }; }, $('mPeople'));
   $('phList').innerHTML='자리표시자(누르면 본문에 삽입): '+PLACEHOLDERS.map(function(x){ return '<code data-ph="'+x[0]+'" title="'+x[1]+'">{'+x[0]+'}</code>'; }).join(' ');
   each('[data-ph]', function(el){ el.onclick=function(){ var ta=$('tBody'), at=ta.selectionStart||ta.value.length; ta.value=ta.value.slice(0,at)+'{'+el.dataset.ph+'}'+ta.value.slice(at); mailCfg[mailOut(mailSchool)?'bodyOut':'body']=ta.value; kvPut('mailCfg', mailCfg); renderMailPreview(); }; }, $('phList'));
