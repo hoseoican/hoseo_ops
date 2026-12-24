@@ -4,6 +4,8 @@
    창(ctJImpView)에서 고른 뒤 「넣기」 → 설정 사본(judge)에 들어가고, 「저장」을 눌러야 반영 */
 const CT_JI_LV = /^(매우\s?우수|우수|탁월|보통|양호|미흡|매우\s?미흡|부족|미달|상|중|하|최상|최하|[A-E]|[가-마])$/;
 const CT_JI_K = {area:/^(구분|영역|평가\s?영역|심사\s?영역|대항목|분야)$/, label:/^(평가\s?항목|심사\s?항목|세부\s?항목|항목|소항목|평가\s?요소|심사\s?기준)$/, ind:/^(평가\s?지표|평가\s?내용|평가\s?기준|세부\s?내용|착안\s?사항|내용|지표|세부\s?평가\s?기준|심사\s?내용)$/, max:/^(배점|점수|만점|배점\s?\(점\))$/};
+/* 합계 줄(띄어쓰기를 뺀 글): 「합계」 · 「합계(100점)」 · 「총점: 100점 만점」 → 심사 항목이 아님 (11.542) */
+const CT_JI_SUM = /^(합계|총합계?|총점|총계|소계|계|배점합계)[(（\[:：/]*\d*(\.\d+)?점?(만점)?[)）\]]*$/;
 const ctJiSp = s => String(s||'').replace(/\s+/g,' ').trim();
 const ctJiNum = s => { const m=String(s||'').replace(/,/g,'').match(/\d+(\.\d+)?/g); return m?Math.max(...m.map(Number)):null; };
 /* 파일 → 표마다 격자(합친 칸은 같은 글을 채움) */
@@ -36,7 +38,7 @@ function ctJiTable(g){ const key=s=>ctJiSp(s).replace(/\s/g,'');
     const start=Math.max(h,lvRow)+1, out=[]; let lastArea='';
     for(let r=start;r<g.length;r++){ const R2=g[r], cell=j=>j==null?'':ctJiSp((R2[j]||{}).t);
       const lab=cell(col.label), ind=col.ind!=null&&col.ind!==col.label?cell(col.ind):''; if(!lab&&!ind) continue;
-      if(/^(합\s?계|총\s?점|계|소\s?계|총\s?계)$/.test(key(lab))||/^(합계|총점|계)$/.test(key(cell(col.area)))) continue;
+      if(CT_JI_SUM.test(key(lab))||CT_JI_SUM.test(key(cell(col.area)))) continue;
       const pts=lvCols.length?lvCols.map(y=>ctJiNum(cell(y.j))):null, mx=col.max!=null?ctJiNum(cell(col.max)):null;
       if(!(pts&&pts.some(v=>v!=null))&&mx==null) continue;
       const ar=cell(col.area); out.push({on:true, area:ar&&ar!==lastArea?ar:'', label:(lab||ind).slice(0,60), ind:(lab&&ind?ind:'').slice(0,300), max:mx, pts:pts?pts.map(v=>v==null?0:v):null}); if(ar) lastArea=ar; }
