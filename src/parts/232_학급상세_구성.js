@@ -12,11 +12,11 @@ function dNewN(r){ const s=dSeenGet()[r.id]||''; return (r.thread||[]).filter(m=
 function dDirty(){ const id=S.ui.drawer; if(!id) return false; const v=x=>((document.getElementById(x)||{}).value||'').trim();
   return !!((S.ui.edit&&S.ui.edit.id===id)||S.ui.nEdit===id||(S.ui.reopenAsk===id&&v('reopen-why'))||v('d-msg')); }
 
-/* 학급 정보 복사 (11.547 · 11.548): 카카오톡에 그대로 붙여 넣는 글. 첫 줄은 <학교 장소>(요일 · 학급 구분은 넣지 않음). 빈 값은 「미입력」 */
+/* 학급 정보 복사 (11.547 · 11.548): 카카오톡에 그대로 붙여 넣는 글. 첫 줄은 <학교 · 기관명>만(장소 · 요일은 넣지 않음). 빈 값은 「미입력」 */
 function clsInfoText(r){ const p=prog(r.prog)||{}, yd=d=>/^\d{4}-\d{2}-\d{2}/.test(String(d||''))?String(d).slice(2,10):'', mi='미입력';
   const per=yd(r.start)&&yd(r.end)?`${yd(r.start)}~${yd(r.end)}`:mi, dw=(r.days||[]).length?(r.days.map(d=>DOWS[d]).join('·')+'요일'):'', tm=r.ts!=null&&r.te!=null&&r.ts!==''&&r.te!==''?`${hm(r.ts)}~${hm(r.te)}`:'';
   const gr=isOut(r)?'':rowGrade(r), n=String(((r.sc||{}).count)??'').trim(), tg=[gr,n?`${n}명`:''].filter(Boolean).join('/');
-  return [`<${[r.school,(r.sc||{}).room||r.room].filter(Boolean).join(' ')}>`,`-프로그램명: ${p.name||mi}`,`-기간: ${per}`,`-일시: ${[dw,tm].filter(Boolean).join(' ')||mi}`,`-대상: ${tg||mi}`].join('\n'); }
+  return [`<${r.school||'미입력'}>`,`-프로그램명: ${p.name||mi}`,`-기간: ${per}`,`-일시: ${[dw,tm].filter(Boolean).join(' ')||mi}`,`-대상: ${tg||mi}`].join('\n'); }
 function dHead(r){ const c=S.contacts[r.school]||{}, op=S.ui.dMore===r.id;
   return `<div class="dv-h"><div class="dv-ht"><h2 id="dv-t" tabindex="-1">${esc(r.school)}</h2><div class="dv-hs"><b>${esc(clsName(r))}</b> · ${esc((prog(r.prog)||{}).name||'')} · ${esc(rowGrade(r))} · 운영 ${esc(orgShort(orgOfRow(r))||'-')} · ${isOut(r)?'목록':'교육청'} 순번 ${esc(r.no)}</div>${isOut(r)?`<div class="dv-hs">기관 주소 ${c.addr?esc(c.addr):'<span class="muted">아직 입력 전</span>'}</div>`:''}</div>
    <div class="dv-ha">${stPill(r.status)}<button type="button" class="dv-copy" data-act="dcopy" data-id="${r.id}" aria-label="학급 정보 복사 (카카오톡에 붙여 넣기용)">정보 복사</button><div class="dv-more"><button class="btn sm" data-act="dmore" data-id="${r.id}" aria-expanded="${op}" aria-controls="dv-menu">더 보기</button>${op?`<div class="dv-menu" id="dv-menu" role="group" aria-label="더 보기">
