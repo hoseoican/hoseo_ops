@@ -3923,6 +3923,15 @@ body.dm-kb .dm-fab,body.dm-kb .dm-tip{display:none!important}
 .iverr{margin:0 0 10px;padding:9px 12px;border-radius:8px;border-left:3px solid var(--crit);background:color-mix(in srgb,var(--crit) 7%,var(--surface));color:#a3221f;font-size:13.5px;line-height:1.55;overflow-wrap:anywhere}
 .iverr b{font-weight:700}
 .ivc3-dd .ivqsupb{margin-top:12px}
+
+/* 휴대폰 홈 할 일 (11.541): 단추를 글 아래 줄로 내려 글 칸을 넓힘 · 할 일 단추는 손가락 기준 44px */
+@media (max-width:560px){
+  .th-p .th-todo li.one{grid-template-columns:auto minmax(0,1fr)!important;grid-template-areas:'tag txt' '. btn'!important;row-gap:8px}
+  .th-p .th-todo li.one>.ttag{grid-area:tag;align-self:start;margin-top:1px}
+  .th-p .th-todo li.one>.th-tw{grid-area:txt;min-width:0}
+  .th-p .th-todo li.one>.btn{grid-area:btn;justify-self:start}
+}
+@media (pointer:coarse){.th-todo .btn,.tdo-b .btn{min-height:44px}}
 </style>
 
 <style>
@@ -5425,7 +5434,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.540';
+const LIB_VER = '11.541';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -20348,7 +20357,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.540';
+const APP_VER = '11.541';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
