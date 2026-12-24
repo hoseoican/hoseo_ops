@@ -8,6 +8,7 @@ document.addEventListener('click',async e=>{
   if(S.ui.role==='admin'&&(a==='sbnav'||(a==='settab'&&el.dataset.v!==S.ui.setTab))&&!opsLeaveOk()) return;
   if(S.ui.role==='admin'){ const q=inqAdminAct(a,el); if(q===false) return; if(q===true){ render(); return; } }
   if(S.ui.role==='admin'){ const rq=rqAct(a,el); if(rq===false) return; if(rq===true){ render(); return; } }
+  if(S.ui.role==='admin'&&/^fl(set|no|ok)$/.test(a)){ const fl=flowAct(a,el); if(fl===false) return; if(fl===true){ render(); return; } }   /* 운영 방식(096) */
   if(S.ui.role==='admin'&&/^rk/.test(a)){ const rk=rkAct(a,el); if(rk===false) return; if(rk===true){ render(); return; } }   /* 결과표 키워드(164) */
   if(S.ui.role==='admin'&&/^dmh/.test(a)){ const dh=dmhAct(a,el); if(dh===false) return; if(dh===true){ render(); return; } }
   if(S.ui.role==='admin'){ const ap=apAct(a,el); if(ap===false) return; if(ap===true){ render(); return; } }
@@ -207,7 +208,7 @@ document.addEventListener('click',async e=>{
     case 'copylink': { const v=kakaoOf(S.ui.role==='school'?schIsOut():scopeOut()); try{ await navigator.clipboard.writeText(v); toast('링크를 복사했습니다'); }catch(_){ toast('링크를 길게 눌러 복사해 주세요'); } return; }
     case 'clean': freshState(); toast('처음 상태로 돌렸습니다'); break;
     case 'up-ok': { const p=S.ui.pending, O=!!p.out, reset=(document.getElementById('up-reset')||{}).checked!==false, other=S.rows.filter(r=>rowSeason(r)!==curSK()||rowBiz(r)!==curBiz()||(!p.mixed&&(O?!isOut(r):isOut(r))));
-      const nw=buildRows(p.rows,{out:O}); if((document.getElementById('up-fixed')||{}).checked) nw.forEach(r=>{ r.status='fixed'; r.reviewedAt=now(); r.preFixed=true; }); S.rows=O?other.concat(nw):nw.concat(other); if(O) S.fileOut=p.file; else S.file=p.file;
+      const nw=buildRows(p.rows,{out:O}); if(flowFix()||(document.getElementById('up-fixed')||{}).checked) nw.forEach(r=>{ r.status='fixed'; r.reviewedAt=now(); r.preFixed=true; }); S.rows=O?other.concat(nw):nw.concat(other); if(O) S.fileOut=p.file; else S.file=p.file;
       S.ui.pending=null;
       if(O){ /* 학교밖만 바꿈: 바뀐 학급만 저장(학교 운영 건은 건드리지 않음) */
         const oldN=[...new Set(S.rows.filter(r=>isOut(r)&&rowSeason(r)===curSK()).map(r=>r.school))]; if(reset){ S.ui.resetNames=[...new Set([...(S.ui.resetNames||[]),...oldN,...nw.map(r=>r.school)])]; S.ui.resetNames.forEach(n=>{ delete S.contacts[n]; }); } }

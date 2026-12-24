@@ -223,7 +223,7 @@ function viewMatch(){
     {k:'teacher',t:'강사 안내',g:'안내',n:smsUn('asst'),u:'명',st:st(smsUn('asst'),aFin)}]
    :[
     {k:'all',t:'전체',n:list.filter(r=>r.status!=='wait').length,u:'학급',st:''},
-    {k:'review',t:'제출 검토',g:'준비',n:nRev,u:'학급',st:st(nRev,M.some(r=>!['wait','cancel','confirmed','proposed'].includes(r.status)))},
+    ...(flowFix()?[]:[{k:'review',t:'제출 검토',g:'준비',n:nRev,u:'학급',st:st(nRev,M.some(r=>!['wait','cancel','confirmed','proposed'].includes(r.status)))}]),
     {k:'open',t:'강사 화면 공개',g:'준비',n:nOpen,u:'학급',st:st(nOpen,M.some(r=>['recruit','final'].includes(r.status)))},
     {k:'assign',t:'강사 배정',g:'배치',n:unassigned,u:'학급',st:st(unassigned,M.some(r=>r.inst))},
     {k:'confirm',t:'배치 확정',g:'배치',n:ready,u:'학급',st:st(ready,fin.length)},

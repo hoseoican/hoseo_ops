@@ -193,7 +193,8 @@ function setupTabs(html){ const parts=html.split(/<!--§(\w+)-->/), head=parts[0
   for(let i=1;i<parts.length;i+=2){ const k=parts[i], v=parts[i+1]||''; if(k==='end'){ tail=v; continue; } sec[k]=v; order.push(k); }
   const has=k=>k==='all'||(sec[k]&&sec[k].replace(/<!--[\s\S]*?-->/g,'').trim());
   let cur=setTabWant(); if(!has(cur)) cur=SET_GROUPS.flatMap(g=>g[1]).find(k=>has(k))||'cycle';
-  const lab=Object.fromEntries(SET_TABS);
+  if(flowFix()) delete sec.form;   /* 확정 목록부터: 학교·기관 입력 항목 숨김 (11.549) */
+  const lab=Object.fromEntries(SET_TABS); if(flowFix()) lab.prog='프로그램';
   /* 메뉴로 나누며 칸 제목 앞 번호는 뺌 */
   Object.keys(sec).forEach(k=>{ sec[k]=sec[k].replace(/<span class="stepno">\d+<\/span>/g,''); });
   const grouped=new Set(SET_GROUPS.flatMap(g=>g[1]));
@@ -275,15 +276,15 @@ function viewSetupAll(only){
   <!--§ext-->
   ${extPanel()}
   <!--§prog-->
-  <div class="panel"><h3><span class="stepno">3</span>프로그램 · 운영 조건</h3>${qt(['공급 대학 · 공급 학급수 · 운영 조건','「1권역 늘봄학교 프로그램 카드(2026-동계)」 기준','필수 조건을 학급마다 충족해야 강사 모집·배정이 열림'])}
+  <div class="panel"><h3><span class="stepno">3</span>${flowFix()?'프로그램':'프로그램 · 운영 조건'}</h3>${qt(['공급 대학 · 공급 학급수 · 운영 조건','「1권역 늘봄학교 프로그램 카드(2026-동계)」 기준','필수 조건을 학급마다 충족해야 강사 모집·배정이 열림'])}
    <div class="row" style="gap:8px;margin-bottom:10px;flex-wrap:wrap"><label class="btn pri sm" for="pcfile">프로그램 카드 업로드 (엑셀 · 한글)</label><input id="pcfile" type="file" accept=".xlsx,.xls,.csv,.hwp,.hwpx" hidden><button class="btn sm" data-act="pctpl">프로그램 카드 양식 다운로드</button><button class="btn sm" data-act="pcexport">지금 프로그램 목록 다운로드</button>${qt(['이 사업 · 이 시기의 프로그램 기준정보를 엑셀로 한 번에 셋팅','「1권역 늘봄학교 프로그램 카드」 한글 파일(hwp · hwpx)도 그대로 올릴 수 있음 (요청사항 → 운영 조건)','열: 프로그램명 · 분야 · 운영기관 · 공급 학급수 · 대상 학년 · 주요 활동 · 교구재 · 수업 공간 · 신규 · 필수 조건 · 선택 조건','주요 활동·조건은 한 칸에 줄바꿈(또는 ;)으로 여러 개','같은 이름 프로그램은 내용을 바꾸고, 없던 프로그램은 새로 추가','「지금 프로그램 목록 다운로드」로 받은 파일을 고쳐 다시 올려도 됨'],'r')}</div>
    ${S.ui.pcPend?pcPendHtml():''}
-   <div class="tw"><table><thead><tr><th>프로그램</th><th>분야</th><th>담당 대학 ${qt(['프로그램을 개발한 담당 대학','실제 운영 대학은 학급마다 목록 파일 「운영기관」을 따름','목록 파일에 운영기관이 없으면 이 대학으로 봄'])}</th><th>운영 / 공급 학급</th><th>운영 조건</th><th>계획안</th></tr></thead><tbody>
+   <div class="tw"><table><thead><tr><th>프로그램</th><th>분야</th><th>담당 대학 ${qt(['프로그램을 개발한 담당 대학','실제 운영 대학은 학급마다 목록 파일 「운영기관」을 따름','목록 파일에 운영기관이 없으면 이 대학으로 봄'])}</th><th>운영 / 공급 학급</th>${flowFix()?'':'<th>운영 조건</th>'}<th>계획안</th></tr></thead><tbody>
    ${S.programs.map((p,i)=>{const n=S.rows.filter(r=>r.prog===p.key&&r.status!=='cancel').length, orig=S.rows.filter(r=>r.origProg===p.key).length, over=p.cap&&n>p.cap;const pc=progCard(p); return `<tr><td>${esc(p.name)}${newTag(p)}${p.renamedFrom?`<div class="small lv-warn">이전 이름: ${esc(p.renamedFrom)}</div>`:''}${p.aliases.length?`<div class="muted small">같은 이름: ${p.aliases.map(esc).join(', ')}</div>`:''}<div class="small ${pc&&(pc.acts||[]).length?'muted':'lv-warn'}" style="margin-top:4px">강사용 소개: ${pc&&(pc.acts||[]).length?`활동 ${pc.acts.length}개${pc.kit?' · 교구재':''}${p.card&&(p.card.acts||[]).length?' (수정함)':''}`:'없음'}</div><button class="btn sm" style="margin-top:4px" data-act="pcedit" data-k="${p.key}">${S.ui.pcEdit===p.key?'닫기':'소개 편집'}</button></td>
     <td><input id="pf-${i}" data-p="${i}" data-pf="field" value="${esc(p.field)}" style="width:110px" aria-label="분야"></td>
     <td class="nowrap">${uDot(p.org)}<select id="po-${i}" data-p="${i}" data-pf="org" aria-label="담당 대학">${ORGS.map(o=>`<option ${p.org===o?'selected':''}>${o}</option>`).join('')}</select></td>
     <td class="nowrap"><span class="mono ${over?'lv-crit':''}">${n} / </span><input id="pc-${i}" data-p="${i}" data-pf="cap" type="number" min="0" value="${esc(p.cap??'')}" style="width:58px" aria-label="공급 학급수"><div class="small muted">${curBiz()!=='anchor'?'늘봄허브 신청':'교육청 신청'} ${orig}</div>${over?`<div class="small lv-crit">${n-p.cap}학급 초과</div>`:''}</td>
-    <td><div class="small">${p.conds.map(c=>`· ${esc(c.text)} <span class="muted">(${COND_KINDS[c.kind]}${c.required?'':', 선택'}${c.verify?', 재확인':''})</span>`).join('<br>')||'<span class="muted">없음</span>'}</div><button class="btn sm" style="margin-top:4px" data-act="condedit" data-k="${p.key}">${S.ui.condEdit===p.key?'닫기':'조건 편집'}</button></td><td style="min-width:180px">${planCellNew(p)}</td></tr>`}).join('')}</tbody></table></div>
+    ${flowFix()?'':`<td><div class="small">${p.conds.map(c=>`· ${esc(c.text)} <span class="muted">(${COND_KINDS[c.kind]}${c.required?'':', 선택'}${c.verify?', 재확인':''})</span>`).join('<br>')||'<span class="muted">없음</span>'}</div><button class="btn sm" style="margin-top:4px" data-act="condedit" data-k="${p.key}">${S.ui.condEdit===p.key?'닫기':'조건 편집'}</button></td>`}<td style="min-width:180px">${planCellNew(p)}</td></tr>`}).join('')}</tbody></table></div>
    ${(()=>{ const q=S.ui.pcEdit&&prog(S.ui.pcEdit); if(!q) return ''; const c=progCard(q)||{acts:[],kit:'',place:''};
      return `<div class="panel stack" style="margin-top:12px"><h3>${esc(q.name)} · 강사용 프로그램 소개</h3>
       <label class="f">주요 활동 (한 줄에 하나, 3개 정도)<textarea id="pc-acts" rows="4">${esc((c.acts||[]).join('\n'))}</textarea></label>
@@ -291,7 +292,7 @@ function viewSetupAll(only){
       <label class="f">수업 공간<input id="pc-place" value="${esc(c.place||'')}" placeholder="예: 책상 있는 교실"></label>
       <label class="row small" style="gap:6px"><input type="checkbox" id="pc-new" ${c.isNew?'checked':''}> 신규 프로그램 (강사 화면에 「신규」 표시)</label>
       <div class="row"><button class="btn pri sm" data-act="pcsave">저장</button>${p_cardHas(q)?'<button class="btn sm" data-act="pcreset">프로그램 카드 기본값으로</button>':''}<button class="btn sm" data-act="pcedit" data-k="${q.key}">닫기</button></div></div>`; })()}
-   ${ed?`<div class="panel" style="margin-top:12px"><h3>${esc(ed.name)} 운영 조건</h3>
+   ${ed&&!flowFix()?`<div class="panel" style="margin-top:12px"><h3>${esc(ed.name)} 운영 조건</h3>
      <dl class="kv small" style="margin:6px 0 4px"><dt>예/아니오</dt><dd>학교가 '예'를 골라야 충족</dd><dt>수량</dt><dd>학생 1명당 수(또는 고정 수량) 이상이어야 충족</dd><dt>안내 확인</dt><dd>학교가 읽고 '확인했습니다'를 체크</dd><dt>운영 규칙</dt><dd>학교가 지킬 수 있다고 답하고, 일정도 하루 연속 차시 기준을 넘어야 충족 (1차시 40분)</dd><dt>필수</dt><dd>끄면 미충족이어도 운영 가능 (안내만 표시)</dd><dt>재확인</dt><dd>학교 체크 뒤 운영기관이 한 번 더 확인해야 배정 가능</dd></dl>
      ${ed.conds.map(c=>`<div class="condedit"><span class="stack" style="gap:4px"><input id="ce-t-${c.id}" data-ce="${c.id}" data-cf="text" value="${esc(c.text)}" aria-label="조건 문구"><input id="ce-n-${c.id}" data-ce="${c.id}" data-cf="note" value="${esc(c.note||'')}" placeholder="세부 설명·예시 (선택)" class="small" aria-label="세부 설명"></span>
        <select id="ce-k-${c.id}" data-ce="${c.id}" data-cf="kind" aria-label="방식">${Object.entries(COND_KINDS).map(([k,v])=>`<option value="${k}" ${c.kind===k?'selected':''}>${v}</option>`).join('')}</select>
@@ -311,7 +312,7 @@ function viewSetupAll(only){
   <!--§inst-->${want('inst')?instSecHtml():SET_LATER}<!--§eval-->
   ${tsPanel()}
   <!--§rule-->
-  ${raModePanel()}
+  ${flowPanel()}${raModePanel()}
   <!--§form-->
   ${formCfgPanel()}
   <!--§ops-->

@@ -194,3 +194,6 @@ function dmAGo(r,spec){ if(typeof opsLeaveOk==='function'&&!opsLeaveOk()) return
   String(spec||'').split(';').filter(Boolean).forEach(p=>{ const [k,v]=p.split('='), [a,b]=k.split('.'); if(b) S.ui[a]={...(S.ui[a]||{}),[b]:v}; else S.ui[a]=v; });
   if(S.ui.setTab) try{ localStorage.setItem('anchorSetTab',S.ui.setTab); }catch(e){}
   S.ui.drawer=''; goView(r); render(); window.scrollTo({top:0}); }   /* 운영 화면의 goView 는 S.ui.view 만 바꾸므로 바로 그림 */
+
+/* 확정 목록부터(11.549) 사업에서는 접속 승인 · 학교 확인 · 제출 검토 · 학교 입력 항목 답을 숨김 */
+['a-join','a-remind','a-review','a-form'].forEach(id=>{ const x=DM_AQA.find(q=>q.id===id); if(!x) return; const on0=x.on; x.on=()=>!flowFix()&&(!on0||on0()); });

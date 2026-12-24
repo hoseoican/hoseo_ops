@@ -4000,6 +4000,25 @@ body.dm-on .bf-bar,body.dm-on .cbar{padding-right:92px}
 .dv-copy:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 @media (pointer:coarse){.dv-copy{height:36px;padding:0 11px}}
 @media (min-width:600px){.dv-ha{flex-wrap:nowrap;flex:none}}   /* 넓은 창: 머리 단추를 한 줄로(제목이 줄어듦) */
+/* 사업별 운영 방식 (11.549) */
+.fl-p h2{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.fl-b{font-weight:500}
+.fl-os{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-top:10px}
+.fl-o{display:grid;gap:4px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--fg);font:inherit;cursor:pointer;transition:border-color .15s ease,background-color .15s ease,transform .12s ease}
+.fl-o b{font-size:14.5px;font-weight:600}
+.fl-o span{font-size:12.5px;color:var(--muted);line-height:1.5}
+.fl-o.on{border:1.5px solid var(--accent);background:color-mix(in srgb,var(--accent) 5%,var(--surface));padding:11.5px 13.5px}
+.fl-o.on b{color:var(--accent-ink)}
+.fl-o:active:not(:disabled){transform:scale(.98)}
+.fl-o:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fl-o:disabled{cursor:default;opacity:.7}
+@media (hover:hover) and (pointer:fine){.fl-o:not(.on):not(:disabled):hover{border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}}
+.fl-dlg{margin-top:12px;padding:14px 16px;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--accent) 3%,var(--surface));max-width:560px}
+.fl-dlg p{margin:6px 0}
+.fl-ft{justify-content:flex-end;gap:8px;margin-top:10px}
+.fl-up{margin:6px 0 0}
+@media (pointer:coarse){.fl-o{min-height:44px}}
+@media (prefers-reduced-motion:reduce){.fl-o{transition:none}}
 </style>
 
 <header class="top">

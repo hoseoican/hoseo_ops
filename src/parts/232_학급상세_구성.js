@@ -94,9 +94,10 @@ function dEdHist(r){ const L=r.adminEdits||[]; if(!L.length) return '';
   return `<div class="dv-sec" id="dv-hist"><div class="dv-sh"><h3 id="dv-histh" tabindex="-1">협의 후 수정 이력</h3><span class="small muted">${L.length}건 · 최근 순</span></div>
    <ol class="dv-hist">${L.slice().reverse().map(a=>`<li><div class="dv-hc">${esc(a.changes.join(', '))}</div><div class="small muted">${a.cdate?esc(ainfo(a))+' · ':''}${esc(a.why)}</div><div class="small muted">기록 ${esc(a.at)} · ${a.seen?'학교 확인함':'학교 확인 전'}</div></li>`).join('')}</ol></div>`; }
 
-function dTabsHtml(r,P){ const cur=D_TABS.some(x=>x[0]===S.ui.dTab)?S.ui.dTab:'inst', nn=dNewN(r);
+const dTabsOf = () => flowFix()?D_TABS.filter(x=>x[0]!=='cond'):D_TABS;   /* 확정 목록부터: 운영 조건 탭 숨김 (11.549) */
+function dTabsHtml(r,P){ const DT=dTabsOf(), cur=DT.some(x=>x[0]===S.ui.dTab)?S.ui.dTab:'inst', nn=dNewN(r);
   if(cur==='log'&&nn){ const last=(r.thread||[]).filter(dFromSchool).map(m=>String(m.at||'')).sort().pop(); if(last) setTimeout(()=>dSeenSet(r.id,last),0); }
-  return `<div class="dv-tabs" role="tablist" aria-label="학급 정보">${D_TABS.map(([k,l])=>`<button role="tab" id="dvt-${k}" aria-controls="dvp-${k}" aria-selected="${cur===k}" tabindex="${cur===k?0:-1}" class="${cur===k?'on':''}" data-act="dtab" data-v="${k}">${l}${k==='log'&&nn?` <em class="dv-n" aria-label="새 글 ${nn}건">${nn}</em>`:''}</button>`).join('')}</div>
+  return `<div class="dv-tabs" role="tablist" aria-label="학급 정보">${DT.map(([k,l])=>`<button role="tab" id="dvt-${k}" aria-controls="dvp-${k}" aria-selected="${cur===k}" tabindex="${cur===k?0:-1}" class="${cur===k?'on':''}" data-act="dtab" data-v="${k}">${l}${k==='log'&&nn?` <em class="dv-n" aria-label="새 글 ${nn}건">${nn}</em>`:''}</button>`).join('')}</div>
    <div class="dv-pane" role="tabpanel" id="dvp-${cur}" aria-labelledby="dvt-${cur}" tabindex="0">${P[cur]||''}</div>`; }
 
 function dAct(a,el){ if(!['dmore','dtab','dcmpall','dhist'].includes(a)) return null;

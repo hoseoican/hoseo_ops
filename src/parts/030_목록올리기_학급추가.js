@@ -106,17 +106,17 @@ function mergePanel(){
      <div class="seg" role="tablist" aria-label="반영 방식"><button class="${mode==='merge'?'on':''}" data-act="mgmode" data-v="merge">바뀐 것만 반영 (권장)</button><button class="${mode==='reset'?'on':''}" data-act="mgmode" data-v="reset">전체 새로 시작</button></div></div>
    ${mode==='merge'?`<div class="mgcards">${card('add','g',M.add.length,'추가','새로 생긴 학급')}${card('chg','o',M.chg.length,'원본 변경','날짜·시간 등이 바뀜')}${card('gone','r',M.gone.length,'빠짐','새 파일에 없음')}${card('same','n',kept-M.chg.length,'그대로','진행 내용 유지')}</div>
     <div class="tw" style="max-height:300px;overflow:auto;background:var(--surface)"><table class="noenh"><tbody>${lists[open]}</tbody></table></div>
-    ${open==='add'&&M.add.length?`<label class="row small"><input type="checkbox" id="mg-fixed" ${p.mgFixed??(curBiz()!=='anchor')?'checked':''}> 추가 학급은 ${W} 확인 없이 바로 「운영 확정」으로</label>`:''}
+    ${open==='add'&&M.add.length?`${flowUpBox(`<label class="row small"><input type="checkbox" id="mg-fixed" ${p.mgFixed??(curBiz()!=='anchor')?'checked':''}> 추가 학급은 ${W} 확인 없이 바로 「운영 확정」으로</label>`)}`:''}
     <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri sm" data-act="up-merge">반영하기</button><button class="btn sm" data-act="up-no">취소</button>
      <span class="small muted">추가 ${nA} · 원본대로 고침 ${nC} · 운영 취소 ${nG}${M.chg.length-nC+M.gone.length-nG?` · 표시만 ${M.chg.length-nC+M.gone.length-nG}`:''} · 나머지 학급은 그대로</span></div>
     `
    :`<div class="notice bad small" style="margin:0">지금 ${O?'학교밖 ':''}학급 ${M.old.length}개를 모두 지우고 새 파일로 처음부터 시작합니다.${prog0?` <b>진행 중인 ${prog0}학급의 ${W} 입력 · 검토 · 강사 배치가 모두 사라집니다.</b>`:''} 새 차수를 시작할 때만 쓰세요.</div>
-    <label class="row small"><input type="checkbox" id="up-fixed" ${curBiz()!=='anchor'?'checked':''}> 이미 확정된 운영현황입니다 · ${W} 확인 없이 바로 「운영 확정」으로</label>
+    ${flowUpBox(`<label class="row small"><input type="checkbox" id="up-fixed" ${curBiz()!=='anchor'?'checked':''}> 이미 확정된 운영현황입니다 · ${W} 확인 없이 바로 「운영 확정」으로</label>`)}
     <label class="row small"><input type="checkbox" id="up-reset"> ${W} 담당자 정보(연락처·동의·카톡방 입장)도 비우기</label>
     <div class="row"><button class="btn danger sm" data-act="up-ok">전체 새로 시작</button><button class="btn sm" data-act="up-no">취소</button></div>`}
   </div>`; }
 function mgApply(){
-  const p=S.ui.pending, M=mgOf(p), O=!!p.out, at=now(), fixed=(document.getElementById('mg-fixed')||{}).checked??(p.mgFixed??(curBiz()!=='anchor'));
+  const p=S.ui.pending, M=mgOf(p), O=!!p.out, at=now(), fixed=flowFix()||((document.getElementById('mg-fixed')||{}).checked??(p.mgFixed??(curBiz()!=='anchor')));
   M.nw.forEach(n=>{ if(!progOf(n.src.prog)&&!S.programs.some(x=>x.key===n.prog)) S.programs.push({key:n.prog,name:cleanPN(n.src.prog)||String(n.src.prog).trim(),field:'',org:n.org||(curBiz()==='anchor'?'미지정':MY_ORG),aliases:[],conds:[]}); });
   const pre=O?'o':'r', used=new Set(S.rows.map(r=>r.id)); let k=S.rows.reduce((m,r)=>{ const x=/^[a-z]+(\d+)$/.exec(r.id||''); return x?Math.max(m,+x[1]):m; },0);
   const B=Date.now().toString(36), added=[]; M.add.forEach((n,i)=>{ if(!M.selA[i]) return; do{ k++; }while(used.has(`${pre}${k}-${B}`)); n.id=`${pre}${k}-${B}`; used.add(n.id); /* 다른 시기 학급과 겹치지 않게 업로드마다 꼬리표 */ n.addedAt=at; n.addedFile=p.file; n.label='';
