@@ -3329,7 +3329,7 @@ aside.ra-pv{position:sticky;top:12px}
 .ra-segb[aria-checked=true]{background:#fff;color:#231c1c;box-shadow:0 1px 3px rgba(60,20,20,.18)}.ra-segb.req[aria-checked=true]{background:#8c1d22;color:#fff}.ra-segb.off[aria-checked=true]{color:#635959}
 .ra-segb:active{transform:scale(.97)}.ra-segb:disabled{cursor:progress;opacity:.7}.ra-segb:focus-visible{outline:2px solid #8c1d22;outline-offset:2px}
 .ra-mpf{margin:10px 0 0}
-@media (max-width:760px){.ra-mpr{grid-template-columns:1fr}.ra-segb{min-height:44px;flex:1;justify-content:center}.ra-seg{display:flex}}
+@media (max-width:760px){.ra-mpr{grid-template-columns:1fr}.ra-segb{min-height:44px;flex:1;justify-content:center;padding:0 8px;white-space:nowrap}.ra-seg{display:flex}.ra-mp>h2>.small{display:block;margin-top:4px}}
 @media (prefers-reduced-motion:reduce){.ra-segb{transition-property:background-color,color}}
 
 /* ===== 우수사례 공모 (11.502): 포스터 .bp* · 강사 작성 화면 .bf* · 운영 화면 .ba* ===== */
@@ -4004,25 +4004,21 @@ body.dm-on .bf-bar,body.dm-on .cbar{padding-right:92px}
 .dv-copy:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 @media (pointer:coarse){.dv-copy{height:36px;padding:0 11px}}
 @media (min-width:600px){.dv-ha{flex-wrap:nowrap;flex:none}}   /* 넓은 창: 머리 단추를 한 줄로(제목이 줄어듦) */
-/* 사업별 운영 방식 (11.549) */
-.fl-p h2{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
-.fl-b{font-weight:500}
-.fl-os{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-top:10px}
-.fl-o{display:grid;gap:4px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--fg);font:inherit;cursor:pointer;transition:border-color .15s ease,background-color .15s ease,transform .12s ease}
-.fl-o b{font-size:14.5px;font-weight:600}
-.fl-o span{font-size:12.5px;color:var(--muted);line-height:1.5}
-.fl-o.on{border:1.5px solid var(--accent);background:color-mix(in srgb,var(--accent) 5%,var(--surface));padding:11.5px 13.5px}
-.fl-o.on b{color:var(--accent-ink)}
-.fl-o:active:not(:disabled){transform:scale(.98)}
-.fl-o:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.fl-o:disabled{cursor:default;opacity:.7}
-@media (hover:hover) and (pointer:fine){.fl-o:not(.on):not(:disabled):hover{border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}}
+/* 사업별 운영 방식 (11.549) · 사업별 운영 규칙 요약 (11.550) */
+.rl-ix{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin:0 0 14px}
+.rl-ixi{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:4px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);transition:border-color .15s ease,transform .12s ease}
+.rl-ixi b{font-size:14px;font-weight:600;color:var(--fg)}
+.rl-ixi span{font-size:12.5px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
+.rl-ixi:active{transform:scale(.98)}
+.rl-ixi:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){.rl-ixi:hover{border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}}
+#rl-flow,#rl-res{scroll-margin-top:96px}
+.ra-segb.fl-fixed[aria-checked=true]{background:#8c1d22;color:#fff}
+@media (prefers-reduced-motion:reduce){.rl-ixi{transition:none}}
 .fl-dlg{margin-top:12px;padding:14px 16px;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--accent) 3%,var(--surface));max-width:560px}
 .fl-dlg p{margin:6px 0}
 .fl-ft{justify-content:flex-end;gap:8px;margin-top:10px}
 .fl-up{margin:6px 0 0}
-@media (pointer:coarse){.fl-o{min-height:44px}}
-@media (prefers-reduced-motion:reduce){.fl-o{transition:none}}
 </style>
 
 <style>
@@ -5525,7 +5521,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.549';
+const LIB_VER = '11.550';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -6242,36 +6238,45 @@ const FLOW_PRE = ['wait','blocked','confirmed','proposed','change'];
 const FLOW_OPT = [['full','전체 단계','학교 접속 · 확인 · 운영 조건 · 제출 검토부터 배치까지'],['fixed','확정 목록부터','운영 확정된 시트를 올려 강사 모집 · 배치 · 운영 관리만']];
 function flowOf(b){ return ((S.flowMode||{})[b||curBiz()])==='fixed'?'fixed':'full'; }
 function flowFix(b){ return flowOf(b)==='fixed'; }
-function flowPreRows(){ const b=curBiz(); return S.rows.filter(r=>rowBiz(r)===b&&FLOW_PRE.includes(r.status)); }
-function flowBizName(){ return (bizListC().find(x=>x.k===curBiz())||{}).name||curBiz(); }
+function flowPreRows(k){ const b=k||curBiz(); return S.rows.filter(r=>rowBiz(r)===b&&FLOW_PRE.includes(r.status)); }
+function flowBizName(k){ const b=k||curBiz(); return (bizListC().find(x=>x.k===b)||{}).name||b; }
 /* 목록 올리기의 「이미 확정된 운영현황」 체크: 확정 목록부터면 체크 대신 한 줄 안내 */
 function flowUpBox(html){ return flowFix()?`<p class="small muted fl-up">확정 목록부터 운영합니다 · 모든 학급이 「운영 확정」으로 들어갑니다</p>`:html; }
 
-function flowPanel(){ if(S.adminOrg) return ''; const v=flowOf(), ask=S.ui.flowAsk||'', busy=!!S.ui.flowBusy, nm=flowBizName();
-  const opt=FLOW_OPT.map(([k,l,d])=>`<button type="button" class="fl-o ${v===k?'on':''}" data-act="flset" data-v="${k}" aria-pressed="${v===k}" ${busy?'disabled':''}><b>${l}</b><span>${d}</span></button>`).join('');
+/* 기준정보 › 사업별 운영 규칙 맨 위 요약 2칸 (누르면 그 칸으로 이동) */
+function rulesIndex(){ if(S.adminOrg) return ''; const L=bizListC();
+  const sum=(of,lab,def)=>{ const g={}; L.forEach(b=>{ const v=of(b.k); (g[v]=g[v]||[]).push(b.name||b.k); }); const ks=Object.keys(g);
+    if(ks.length===1) return `${L.length>1?'모든 사업 ':''}${lab(ks[0])}`; const odd=ks.filter(v=>v!==def); return odd.map(v=>`${g[v].join(' · ')} ${lab(v)}`).join(' / ')+` · 나머지 ${lab(def)}`; };
+  const fl=sum(k=>flowOf(k),v=>(FLOW_OPT.find(x=>x[0]===v)||[])[1],'full');
+  const ra=sum(k=>raModeOf(k),v=>(RA_MODES.find(x=>x[0]===v)||[])[1],'off')+` · 시험 계정 ${(S.resTest||[]).filter(Boolean).length}명`;
+  return `<nav class="rl-ix" aria-label="이 화면에서 정하는 것"><button type="button" class="rl-ixi" data-act="rlgo" data-v="rl-flow"><b>운영 방식</b><span>${esc(fl)}</span></button><button type="button" class="rl-ixi" data-act="rlgo" data-v="rl-res"><b>활동 결과표</b><span>${esc(ra)}</span></button></nav>`; }
+
+function flowPanel(){ if(S.adminOrg) return ''; const L=bizListC(), ask=S.ui.flowAsk||null, busy=S.ui.flowBusy||'';
+  const rows=L.map(b=>{ const v=flowOf(b.k), sv=busy===b.k, d=(FLOW_OPT.find(x=>x[0]===v)||FLOW_OPT[0])[2];
+    return `<div class="ra-mpr"><span class="ra-mpn" id="fl-n-${esc(b.k)}">${esc(b.name||b.k)}</span><div class="ra-seg" role="radiogroup" aria-labelledby="fl-n-${esc(b.k)}">${FLOW_OPT.map(([k,t])=>`<button type="button" role="radio" aria-checked="${v===k}" tabindex="${v===k?0:-1}" class="ra-segb fl-${k}" data-act="flset" data-k="${esc(b.k)}" data-v="${k}"${busy?' disabled':''}>${t}</button>`).join('')}</div>
+      <span class="ra-mpd small${sv?'':' muted'}" aria-live="polite">${sv?'<span class="ra-spn" aria-hidden="true"></span>저장하는 중…':esc(d)}</span></div>`; }).join('');
   let dlg='';
-  if(ask&&ask!==v){ const pre=flowPreRows(), by={}; pre.forEach(r=>{ by[r.status]=(by[r.status]||0)+1; });
-    const brk=FLOW_PRE.filter(s=>by[s]).map(s=>`${({confirmed:'검토 대기',blocked:'조건 미충족'})[s]||ST[s][0]} ${by[s]}`).join(' · ');
-    dlg=ask==='fixed'
-      ?`<div class="fl-dlg" role="alertdialog" aria-labelledby="fl-dt" aria-describedby="fl-dd"><b id="fl-dt">${esc(nm)}을(를) 「확정 목록부터」로 바꿀까요?</b>
-         <p id="fl-dd" class="small muted">학교 접속 승인 · 학교 확인 · 운영 조건 · 제출 검토 기능이 이 사업 화면에서 사라집니다. 자료는 지우지 않고, 「전체 단계」로 되돌릴 수 있습니다.</p>
-         ${pre.length?`<p>이전 단계에 있는 학급 <b>${pre.length}개</b>를 「운영 확정」으로 옮깁니다.${brk?` <span class="muted small">(${esc(brk)})</span>`:''}</p>`:'<p class="small">이전 단계에 있는 학급은 없습니다.</p>'}
-         <div class="row fl-ft"><button type="button" class="btn sm" data-act="flno" ${busy?'disabled':''}>취소</button><button type="button" class="btn pri sm" data-act="flok" ${busy?'disabled':''}>${busy?'저장 중…':pre.length?`바꾸고 ${pre.length}개 옮기기`:'바꾸기'}</button></div></div>`
-      :`<div class="fl-dlg" role="alertdialog" aria-labelledby="fl-dt" aria-describedby="fl-dd"><b id="fl-dt">${esc(nm)}을(를) 「전체 단계」로 되돌릴까요?</b>
-         <p id="fl-dd" class="small muted">숨겼던 학교 확인 · 운영 조건 · 제출 검토 기능이 다시 보입니다. 이미 「운영 확정」으로 옮긴 학급의 상태는 바꾸지 않습니다.</p>
-         <div class="row fl-ft"><button type="button" class="btn sm" data-act="flno" ${busy?'disabled':''}>취소</button><button type="button" class="btn pri sm" data-act="flok" ${busy?'disabled':''}>${busy?'저장 중…':'되돌리기'}</button></div></div>`; }
-  return `<div class="panel fl-p"><h2>운영 방식 <span class="small muted fl-b">${esc(nm)}</span></h2>
-   <div class="fl-os" role="group" aria-label="${esc(nm)} 운영 방식">${opt}</div>${dlg}</div>`; }
+  if(ask&&ask.v!==flowOf(ask.k)){ const k=ask.k, nm=flowBizName(k), pre=flowPreRows(k), by={}; pre.forEach(r=>{ by[r.status]=(by[r.status]||0)+1; });
+    const brk=FLOW_PRE.filter(x=>by[x]).map(x=>`${({confirmed:'검토 대기',blocked:'조건 미충족'})[x]||ST[x][0]} ${by[x]}`).join(' · ');
+    const go=ask.v==='fixed', bz=!!busy;
+    dlg=`<div class="fl-dlg" role="alertdialog" aria-labelledby="fl-dt" aria-describedby="fl-dd"><b id="fl-dt">${esc(nm)}을(를) 「${go?'확정 목록부터':'전체 단계'}」(으)로 ${go?'바꿀':'되돌릴'}까요?</b>
+      <p id="fl-dd" class="small muted">${go?'학교 접속 승인 · 학교 확인 · 운영 조건 · 제출 검토 기능이 이 사업 화면에서 사라집니다. 자료는 지우지 않고, 「전체 단계」로 되돌릴 수 있습니다.':'숨겼던 학교 확인 · 운영 조건 · 제출 검토 기능이 다시 보입니다. 이미 「운영 확정」으로 옮긴 학급의 상태는 바꾸지 않습니다.'}</p>
+      ${go?(pre.length?`<p>이전 단계에 있는 학급 <b>${pre.length}개</b>를 「운영 확정」으로 옮깁니다.${brk?` <span class="muted small">(${esc(brk)})</span>`:''}</p>`:'<p class="small">이전 단계에 있는 학급은 없습니다.</p>'):''}
+      <div class="row fl-ft"><button type="button" class="btn sm" data-act="flno"${bz?' disabled':''}>취소</button><button type="button" class="btn pri sm" data-act="flok"${bz?' disabled':''}>${bz?'저장 중…':go?(pre.length?`바꾸고 ${pre.length}개 옮기기`:'바꾸기'):'되돌리기'}</button></div></div>`; }
+  return `<div class="panel ra-mp fl-p" id="rl-flow" aria-labelledby="fl-h"><h2 id="fl-h">운영 방식 <span class="small muted">어느 단계부터 이 시스템에서 관리할지</span></h2>
+   <div class="ra-mpl">${rows}</div>${dlg}</div>`; }
 
 /* 동작: flset(고르기 → 확인 창) · flno(취소) · flok(저장) */
-function flowAct(a,el){ if(!['flset','flno','flok'].includes(a)) return null;
-  if(a==='flset'){ const v=el.dataset.v; S.ui.flowAsk=v===flowOf()?'':v; if(S.ui.flowAsk) setTimeout(()=>{ const b=document.querySelector('[data-act="flok"]'); if(b) b.focus(); },0); return true; }
-  if(a==='flno'){ S.ui.flowAsk=''; setTimeout(()=>{ const b=document.querySelector('.fl-o.on'); if(b) b.focus(); },0); return true; }
-  const v=S.ui.flowAsk; if(!v||S.ui.flowBusy) return false; const b=curBiz(), nm=flowBizName(), at=now();
-  let n=0; if(v==='fixed') flowPreRows().forEach(r=>{ r.status='fixed'; r.reviewedAt=r.reviewedAt||at; r.preFixed=true; n++; });
-  S.flowMode={...(S.flowMode||{}),[b]:v}; S.ui.flowBusy=true; render();
-  const done=()=>{ S.ui.flowBusy=false; S.ui.flowAsk=''; render(); toast(`${nm} · 운영 방식을 「${v==='fixed'?'확정 목록부터':'전체 단계'}」(으)로 저장했습니다${n?` · ${n}학급을 운영 확정으로 옮겼습니다`:''}`); const o=document.querySelector('.fl-o.on'); if(o) o.focus(); };
-  if(typeof saveNow==='function') saveNow().then(done,e=>{ S.ui.flowBusy=false; render(); toast('저장하지 못했습니다 · '+(e&&e.message||e)); }); else { save(); setTimeout(done,600); }
+function flowAct(a,el){ if(!['flset','flno','flok','rlgo'].includes(a)) return null;
+  if(a==='rlgo'){ const t=document.getElementById(el.dataset.v); if(t){ t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}); const f=t.querySelector('[role=radio][tabindex="0"]'); if(f) f.focus({preventScroll:true}); } return false; }
+  if(a==='flset'){ const k=el.dataset.k, v=el.dataset.v; S.ui.flowAsk=v===flowOf(k)?null:{k,v}; if(S.ui.flowAsk) setTimeout(()=>{ const b=document.querySelector('[data-act="flok"]'); if(b) b.focus(); },0); return true; }
+  const back=k=>setTimeout(()=>{ const b=document.querySelector(`.ra-segb[data-act=flset][data-k="${k}"][aria-checked=true]`); if(b) b.focus(); },0);
+  if(a==='flno'){ const k=(S.ui.flowAsk||{}).k; S.ui.flowAsk=null; back(k); return true; }
+  const ask=S.ui.flowAsk; if(!ask||S.ui.flowBusy) return false; const {k,v}=ask, nm=flowBizName(k), at=now();
+  let n=0; if(v==='fixed') flowPreRows(k).forEach(r=>{ r.status='fixed'; r.reviewedAt=r.reviewedAt||at; r.preFixed=true; n++; });
+  S.flowMode={...(S.flowMode||{}),[k]:v}; S.ui.flowBusy=k; render();
+  const done=()=>{ S.ui.flowBusy=''; S.ui.flowAsk=null; render(); toast(`${nm} · 운영 방식을 「${v==='fixed'?'확정 목록부터':'전체 단계'}」(으)로 저장했습니다${n?` · ${n}학급을 운영 확정으로 옮겼습니다`:''}`); back(k); };
+  if(typeof saveNow==='function') saveNow().then(done,e=>{ S.ui.flowBusy=''; render(); toast('저장하지 못했습니다 · '+(e&&e.message||e)); }); else { save(); setTimeout(done,600); }
   return false; }
 /* ---------- 타대학 수업 (강사 배치 공동 운영) ---------- */
 /* 각 대학의 「운영 목록」 엑셀을 올려 강사 모집·배치에 함께 씀. 타대학 연구원은 희망 강사만 고르고(?u= 링크), 확정은 호서대가 함 */
@@ -8877,8 +8882,8 @@ document.addEventListener('keydown',e=>{ const t=e.target; if(!t.closest) return
 
 /* ── 기준정보 › 사업별 운영 규칙: 사업마다 끔 · 선택(시범) · 필수 (바꿀 때마다 한 번 더 확인 · 저장 중 표시) ── */
 function raModePanel(){ if(S.adminOrg) return ''; const L=bizListC(), busy=S.ui.raModeBusy||'';
-  return `<div class="panel ra-mp"><h2>사업별 운영 규칙</h2>
-    <section class="ra-mps" aria-labelledby="ra-mph"><h3 id="ra-mph">활동 결과표 <span class="small muted">강사가 마지막 수업일에 학생에게 나눠 주는 결과표</span></h3>
+  return `<div class="panel ra-mp" id="rl-res"><h2 id="ra-mph">활동 결과표 <span class="small muted">강사가 마지막 수업일에 학생에게 나눠 주는 결과표</span></h2>
+    <section class="ra-mps" aria-labelledby="ra-mph">
     <div class="ra-mpl">${L.map(b=>{ const m=raModeOf(b.k), sv=busy===b.k;
       return `<div class="ra-mpr"><span class="ra-mpn" id="ra-mp-${esc(b.k)}">${esc(b.name||b.k)}</span><div class="ra-seg" role="radiogroup" aria-labelledby="ra-mp-${esc(b.k)}">${RA_MODES.map(([v,t])=>`<button type="button" role="radio" aria-checked="${m===v}" tabindex="${m===v?0:-1}" class="ra-segb ${v}" data-act="ramode" data-k="${esc(b.k)}" data-v="${v}"${busy?' disabled':''}>${t}</button>`).join('')}</div>
         <span class="ra-mpd small${sv?'':' muted'}" aria-live="polite">${sv?'<span class="ra-spn" aria-hidden="true"></span>저장하는 중…':esc((RA_MODES.find(x=>x[0]===m)||RA_MODES[0])[2])}</span></div>`; }).join('')}</div>
@@ -11601,7 +11606,7 @@ function viewSetupAll(only){
   <!--§inst-->${want('inst')?instSecHtml():SET_LATER}<!--§eval-->
   ${tsPanel()}
   <!--§rule-->
-  ${flowPanel()}${raModePanel()}
+  ${rulesIndex()}${flowPanel()}${raModePanel()}
   <!--§form-->
   ${formCfgPanel()}
   <!--§ops-->
@@ -19270,7 +19275,7 @@ document.addEventListener('click',async e=>{
   if(S.ui.role==='admin'&&(a==='sbnav'||(a==='settab'&&el.dataset.v!==S.ui.setTab))&&!opsLeaveOk()) return;
   if(S.ui.role==='admin'){ const q=inqAdminAct(a,el); if(q===false) return; if(q===true){ render(); return; } }
   if(S.ui.role==='admin'){ const rq=rqAct(a,el); if(rq===false) return; if(rq===true){ render(); return; } }
-  if(S.ui.role==='admin'&&/^fl(set|no|ok)$/.test(a)){ const fl=flowAct(a,el); if(fl===false) return; if(fl===true){ render(); return; } }   /* 운영 방식(096) */
+  if(S.ui.role==='admin'&&/^(fl(set|no|ok)|rlgo)$/.test(a)){ const fl=flowAct(a,el); if(fl===false) return; if(fl===true){ render(); return; } }   /* 운영 방식(096) */
   if(S.ui.role==='admin'&&/^rk/.test(a)){ const rk=rkAct(a,el); if(rk===false) return; if(rk===true){ render(); return; } }   /* 결과표 키워드(164) */
   if(S.ui.role==='admin'&&/^dmh/.test(a)){ const dh=dmhAct(a,el); if(dh===false) return; if(dh===true){ render(); return; } }
   if(S.ui.role==='admin'){ const ap=apAct(a,el); if(ap===false) return; if(ap===true){ render(); return; } }
@@ -20624,7 +20629,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.549';
+const APP_VER = '11.550';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;

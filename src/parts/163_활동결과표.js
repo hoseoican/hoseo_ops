@@ -339,8 +339,8 @@ document.addEventListener('keydown',e=>{ const t=e.target; if(!t.closest) return
 
 /* ── 기준정보 › 사업별 운영 규칙: 사업마다 끔 · 선택(시범) · 필수 (바꿀 때마다 한 번 더 확인 · 저장 중 표시) ── */
 function raModePanel(){ if(S.adminOrg) return ''; const L=bizListC(), busy=S.ui.raModeBusy||'';
-  return `<div class="panel ra-mp"><h2>사업별 운영 규칙</h2>
-    <section class="ra-mps" aria-labelledby="ra-mph"><h3 id="ra-mph">활동 결과표 <span class="small muted">강사가 마지막 수업일에 학생에게 나눠 주는 결과표</span></h3>
+  return `<div class="panel ra-mp" id="rl-res"><h2 id="ra-mph">활동 결과표 <span class="small muted">강사가 마지막 수업일에 학생에게 나눠 주는 결과표</span></h2>
+    <section class="ra-mps" aria-labelledby="ra-mph">
     <div class="ra-mpl">${L.map(b=>{ const m=raModeOf(b.k), sv=busy===b.k;
       return `<div class="ra-mpr"><span class="ra-mpn" id="ra-mp-${esc(b.k)}">${esc(b.name||b.k)}</span><div class="ra-seg" role="radiogroup" aria-labelledby="ra-mp-${esc(b.k)}">${RA_MODES.map(([v,t])=>`<button type="button" role="radio" aria-checked="${m===v}" tabindex="${m===v?0:-1}" class="ra-segb ${v}" data-act="ramode" data-k="${esc(b.k)}" data-v="${v}"${busy?' disabled':''}>${t}</button>`).join('')}</div>
         <span class="ra-mpd small${sv?'':' muted'}" aria-live="polite">${sv?'<span class="ra-spn" aria-hidden="true"></span>저장하는 중…':esc((RA_MODES.find(x=>x[0]===m)||RA_MODES[0])[2])}</span></div>`; }).join('')}</div>

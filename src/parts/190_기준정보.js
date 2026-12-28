@@ -312,7 +312,7 @@ function viewSetupAll(only){
   <!--§inst-->${want('inst')?instSecHtml():SET_LATER}<!--§eval-->
   ${tsPanel()}
   <!--§rule-->
-  ${flowPanel()}${raModePanel()}
+  ${rulesIndex()}${flowPanel()}${raModePanel()}
   <!--§form-->
   ${formCfgPanel()}
   <!--§ops-->
