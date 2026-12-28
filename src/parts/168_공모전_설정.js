@@ -21,8 +21,8 @@ const ctWasIn = id => (BP_A.c.form||[]).some(f=>f.id===id);
 const ctDt = (E,k) => String(E[k]||'').slice(0,10), ctTm = (E,k) => String(E[k]||'').slice(11,16);
 
 /* ── 탭 그리기 ── */
-function ctTabBase(E){ const d=(k,l)=>`<label class="bp-cf"><span>${l}</span><input type="date" data-csd="${k}" value="${esc(ctDt(E,k))}"></label>`;
-  const dtm=(k,l)=>`<div class="bp-cf"><span id="cs-${k}-l">${l}</span><div class="bp-cf2" role="group" aria-labelledby="cs-${k}-l"><input type="date" data-csd="${k}" data-tm="1" value="${esc(ctDt(E,k))}" aria-label="${l} 날짜"><input type="time" data-cst="${k}" value="${esc(ctTm(E,k))}" aria-label="${l} 시각"></div></div>`;
+function ctTabBase(E){ const d=(k,l)=>`<label class="bp-cf${ctPlanMk(k)?' ct-pmf':''}"><span>${l}${ctPlanChip(k)}</span><input type="date" data-csd="${k}" value="${esc(ctDt(E,k))}"></label>`;
+  const dtm=(k,l)=>`<div class="bp-cf${ctPlanMk(k)?' ct-pmf':''}"><span id="cs-${k}-l">${l}${ctPlanChip(k)}</span><div class="bp-cf2" role="group" aria-labelledby="cs-${k}-l"><input type="date" data-csd="${k}" data-tm="1" value="${esc(ctDt(E,k))}" aria-label="${l} 날짜"><input type="time" data-cst="${k}" value="${esc(ctTm(E,k))}" aria-label="${l} 시각"></div></div>`;
   const nReal=(BP_A.list||[]).filter(o=>!o.test).length;
   return `<div class="ct-sp"><h2>기본</h2><div class="bp-cfb">
     <div class="bp-cf"><span id="cs-on-l">접수 받기</span><div class="bp-seg" role="group" aria-labelledby="cs-on-l">${[[true,'켬'],[false,'끔']].map(([v,l])=>`<button type="button" aria-pressed="${!!E.on===v}" data-act="ctson" data-v="${v?1:0}">${l}</button>`).join('')}</div></div>
@@ -133,8 +133,9 @@ function ctSetView(){ const U=S.ui, E=ctSetE(), tab=CT_TABS.some(t=>t[0]===U.ctT
   const body={base:ctTabBase,who:ctTabWho,form:ctTabForm,out:ctTabOut,judge:ctTabJudge,sel:ctTabSel,tx:ctTabTx,test:ctTabTest}[tab](E);
   return `<div class="stack ba ct-set">
   <nav class="ct-crumb" aria-label="위치"><button type="button" class="ct-back" data-act="ctaback"><span aria-hidden="true">‹</span> 전체 공모 목록</button><span aria-hidden="true">/</span><button type="button" class="ct-back ct-mid" data-act="ctsetx" title="${esc(BP_A.c.name)}">${esc(BP_A.c.name)}</button><span aria-hidden="true">/</span><span class="cur ct-end">설정</span></nav><div class="ba-top"><div><h1>공모 설정</h1><p><b class="bp-cur">${esc(BP_A.c.name)}</b>${ctUsed()?` · 제출 ${(BP_A.list||[]).filter(o=>!o.test&&o.st!=='draft').length}건`:''}</p></div>
-   <div class="bf-row"><button type="button" class="btn" data-act="ctsetx">접수 · 심사 화면</button></div></div>
-  <div class="ct-tabs" role="tablist" aria-label="설정">${CT_TABS.map(([k,l])=>`<button type="button" role="tab" id="cst-${k}" aria-selected="${k===tab}" aria-controls="csp" tabindex="${k===tab?0:-1}" data-act="ctstab" data-v="${k}">${l}${k==='form'?` <span class="n">${(E.form||[]).length}</span>`:k==='judge'?` <span class="n">${((E.judge||{}).items||[]).length}</span>`:''}</button>`).join('')}</div>
+   <div class="bf-row">${ctPlanBtn()}<button type="button" class="btn" data-act="ctsetx">접수 · 심사 화면</button></div></div>
+  ${ctPlanPanel(E)}
+  <div class="ct-tabs" role="tablist" aria-label="설정">${CT_TABS.map(([k,l])=>`<button type="button" role="tab" id="cst-${k}" aria-selected="${k===tab}" aria-controls="csp" tabindex="${k===tab?0:-1}" data-act="ctstab" data-v="${k}">${l}${k==='form'?` <span class="n">${(E.form||[]).length}</span>`:k==='judge'?` <span class="n">${((E.judge||{}).items||[]).length}</span>`:''}${ctPlanTabN(k)?`<span class="ct-pmd" aria-label="계획안 값 ${ctPlanTabN(k)}개" title="계획안 값 ${ctPlanTabN(k)}개"></span>`:''}</button>`).join('')}</div>
   <section class="ba-card ct-pn" id="csp" role="tabpanel" aria-labelledby="cst-${tab}">${body}</section>
   <div class="bf-bar"><span class="small ${dirty?'':'muted'}" aria-live="polite">${dirty?'저장하지 않은 설정이 있습니다':'저장한 설정입니다'}</span><div class="bf-row">${dirty?`<button type="button" class="btn ghost" data-act="ctsreset" ${busy?'disabled':''}>고친 것 되돌리기…</button>`:''}<button type="button" class="btn pri" data-act="ctssave" ${busy||!dirty?'disabled':''}>${busy?'<span class="spin" aria-hidden="true"></span> 저장 중…':'저장'}</button></div></div>
   ${tab==='form'?ctFormPv(E)+ctImpView():''}${tab==='judge'?ctJImpView():''}</div>`; }
@@ -167,9 +168,9 @@ function ctNewItem(t){ const b={id:ctNid(),type:t,label:CT_TY[t],hint:'',req:t!=
   if(t==='choice'||t==='multi') b.opts=['보기 1','보기 2']; if(t==='photo') Object.assign(b,{min:1,max:3,cap:20}); if(t==='file') Object.assign(b,{min:1,max:1});
   if(t==='cls') Object.assign(b,{label:'운영한 학급',req:true}); if(t==='field') Object.assign(b,{label:'분야',req:true}); if(t==='agree') b.label='위 내용이 사실이며, 제출 자료를 센터가 성과 자료로 쓰는 데 동의합니다.'; if(t==='info') b.label='안내';
   return b; }
-function ctSetAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:''; if(/^ctimp|^ctff/.test(a)) return ctImpAct(a,el); if(/^ctjimp/.test(a)) return ctJImpAct(a,el); if(!/^cts|^ctf|^ctj|^bpts|^ctsetx$/.test(a)) return null; const E=U.ctDraft;
+function ctSetAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:''; if(/^ctimp|^ctff/.test(a)) return ctImpAct(a,el); if(/^ctjimp/.test(a)) return ctJImpAct(a,el); if(!/^cts|^ctf|^ctj|^bpts|^ctsetx$/.test(a)) return null; { const pa=ctPlanAct(a,el); if(pa!==null) return pa; } const E=U.ctDraft;
   switch(a){
-    case 'ctsetx': if(ctSetDirty()&&!confirm('저장하지 않은 설정이 있습니다. 저장하지 않고 접수 · 심사 화면으로 갈까요?')) return false; U.ctSet=false; U.ctDraft=null; U.ctFpv=false; return true;
+    case 'ctsetx': if(ctSetDirty()&&!confirm('저장하지 않은 설정이 있습니다. 저장하지 않고 접수 · 심사 화면으로 갈까요?')) return false; U.ctPlan=null; U.ctSet=false; U.ctDraft=null; U.ctFpv=false; return true;
     case 'ctstab': U.ctTab=v; U.ctFpv=false; return true;
     case 'ctson': E.on=v==='1'; return true;
     case 'ctstxd': { const l=(CT_TXK.find(x=>x[0]===v)||[])[1]||''; if(!confirm(`「${l}」 문구를 기본 문구로 되돌릴까요?\n고친 내용은 지워집니다. 「저장」을 눌러야 반영됩니다.`)) return false; E.texts={...(E.texts||{}),[v]:ctTxDef(BP_A.c,v)}; return true; }

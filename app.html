@@ -4032,6 +4032,27 @@ body.dm-on .bf-bar,body.dm-on .cbar{padding-right:92px}
 @media (pointer:coarse){.ivmv-o{min-height:48px}}
 @media (prefers-reduced-motion:reduce){.ivmv-o{transition:none}}
 .ivmv-n{margin:4px 0 0;font-size:13px;color:var(--accent-ink)}
+/* 공모 설정 「계획안 값 채우기」 (11.552) */
+.ct-plan{border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));padding:18px 20px}
+.ct-plan h2{margin:0;font-size:16px}
+.ct-plan>p{margin:4px 0 0}
+.ct-ptw{overflow-x:auto;margin-top:12px}
+.ct-pt{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+.ct-pt col.c0{width:40px}.ct-pt col.c1{width:28%}.ct-pt col.c2{width:30%}
+.ct-pt th,.ct-pt td{background:none!important;font-size:13px;padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.ct-pt thead th{font-size:12px;font-weight:600;color:var(--muted)}
+.ct-pt tbody th{font-weight:500;color:var(--fg)}
+@media (max-width:560px){.ct-plan{padding:14px}.ct-pt col.c0{width:32px}.ct-pt th,.ct-pt td{padding:7px 5px}}
+.ct-pt tbody th label{cursor:pointer}
+.ct-pt .ck input{width:18px;height:18px;margin:0;accent-color:var(--accent);cursor:pointer}
+.ct-pt .ct-pg th{background:color-mix(in srgb,var(--accent) 5%,var(--surface))!important;color:var(--fg);font-size:12px;font-weight:600;padding:6px 8px}
+.ct-pt td.ct-po{color:var(--fg)}
+.ct-pt td.ct-pn2{color:var(--accent-ink);font-weight:600}
+.ct-pft{display:flex;justify-content:flex-end;gap:8px;margin-top:12px;flex-wrap:wrap}
+.ct-pmk{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:600;color:var(--accent-ink);background:color-mix(in srgb,var(--accent) 9%,var(--surface));border-radius:6px;padding:0 6px;line-height:18px;vertical-align:1px}
+.ct-pmf input{border-color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 3%,var(--surface))}
+.ct-pmd{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-left:6px;vertical-align:2px}
+@media (pointer:coarse){.ct-pt .ck input{width:22px;height:22px}}
 </style>
 
 <style>
@@ -5534,7 +5555,7 @@ function foldMain(tb,key){
 /* 운영 화면 맨 위: 학교 담당자·강사·접속 신청 화면 바로 열기 */
 /* 사업별 공지 주소 복사: 주강사 신청 · 보조강사 신청 · 학교 접속 신청 (총괄관리자는 모든 사업, 사업 관리자는 자기 사업) */
 /* 화면 코드 버전: App.html의 APP_VER와 같아야 함(다르면 운영 화면 오른쪽 위에 「Lib 예전 버전」 표시) */
-const LIB_VER = '11.551';
+const LIB_VER = '11.552';
 /* 바로가기 묶음(신청 화면 · 담당자 화면 · 타대학 · 알아 두기): 위쪽 「신청 주소 · 미리보기」 창(qnPop)과 머리가 없는 화면의 띠(adminQuickNav)가 같이 씀 */
 function qnParts(){
   const live=typeof persist==='function', base=S.webAppUrl||'', u=S.ui, bk=curBiz();
@@ -9317,6 +9338,56 @@ function bpTAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:'';
       ctOutPdf(c,o,ctImgOut(),me.name).then(b=>{ U.ctPdf=false; render(); raSave(b,ctOutName(c,o,me.name)); toast('PDF를 내려받았습니다'); }).catch(e=>{ U.ctPdf=false; render(); toast(e.message||'PDF를 만들지 못했습니다'); }); return false; }
   }
   return null; }
+/* ───────── 공모 설정 「계획안 값 채우기」 (11.552) ─────────
+   2026 우수사례 계획안(12. 18. 수정본)과 다른 항목만 골라 보여 주고(전 · 후), 체크한 것만 사본(U.ctDraft)에 채움.
+   서버에는 「저장」을 눌러야 올라감. 채운 칸은 저장 전까지 「계획안 값」 표시. 판단이 필요한 대상 · 문의처 · 양식은 넣지 않음 */
+const CT_PLAN = {open:'2026-12-28', due:'2027-01-16 23:59', jFrom:'2027-01-18', jTo:'2027-01-20', selDay:'2027-01-21', notice:'2027-01-22', nTop:20, nPres:5, min:60};
+const ctPlanOn = () => !!(BP_A.c&&/우수사례/.test(BP_A.c.name||'')&&!BP_A.c.fixed);
+const ctFD = v => { const s=String(v||''); if(!s) return '비어 있음'; const m=s.match(/^(\d{4})-(\d\d)-(\d\d)(?: (\d\d:\d\d))?/); return m?`${+m[2]}. ${+m[3]}.${m[4]?' '+m[4]:''}`:s; };
+const ctJSig = J => JSON.stringify({lv:(J||{}).lv||[],items:((J||{}).items||[]).map(q=>[q.label,q.area||'',q.ind||'',(q.pts||[]).map(Number)])});
+const ctJSum = J => { const Q=(J||{}).items||[], t=Q.reduce((s,q)=>s+Math.max(0,...(q.pts||[0]).map(Number)),0); return `${Q.length}개 · ${((J||{}).lv||[]).length}단계 · ${Math.round(t*10)/10}점`; };
+
+/* 계획안과 다른 항목: {id, g(묶음), l(항목), o(지금), n(계획안), set(사본에 채우기)} */
+function ctPlanRows(E){ const R=[], P=CT_PLAN, s=E.sel||{}, J=E.judge||{};
+  const dt=(k,l)=>{ if(String(E[k]||'')!==P[k]) R.push({id:k,g:'기본 · 일정',l,o:ctFD(E[k]),n:ctFD(P[k]),set:D=>{ D[k]=P[k]; }}); };
+  dt('open','접수 시작'); dt('due','접수 마감');
+  const fx=E.fixDue||''; if(fx&&fx!==P.due) R.push({id:'fixDue',g:'기본 · 일정',l:'보완 마감',o:ctFD(fx),n:'접수 마감과 같게 (마감 뒤 보완 없음)',set:D=>{ D.fixDue=D.due||P.due; }});
+  dt('jFrom','서면 심사 시작'); dt('jTo','서면 심사 끝'); dt('selDay','집계 · 선정'); dt('notice','결과 안내');
+  if(ctJSig(J)!==ctJSig(CT_PLAN_JUDGE)) R.push({id:'judge',g:'심사표',l:'심사 항목',o:ctJSum(J),n:ctJSum(CT_PLAN_JUDGE),set:D=>{ const rec=!!(D.judge||{}).rec; D.judge={...ctPlanJudge(),rec}; }});
+  if(!J.rec) R.push({id:'rec',g:'심사표',l:'발표자 추천',o:'끔',n:'켬',set:D=>{ D.judge=D.judge||{lv:[],items:[]}; D.judge.rec=true; }});
+  if(+s.nTop!==P.nTop) R.push({id:'nTop',g:'선정 기준',l:'선정 건수',o:`평균 상위 ${+s.nTop||0}건`,n:`우수 ${P.nTop}명`,set:D=>{ D.sel={...(D.sel||{}),nTop:P.nTop}; }});
+  if(!s.rep||+s.nPres!==P.nPres) R.push({id:'pres',g:'선정 기준',l:'발표 · 분야 대표',o:s.rep?`발표 ${+s.nPres||0}건`:'발표 따로 고르지 않음',n:`분야 대표 중 발표 ${P.nPres}명`,set:D=>{ D.sel={...(D.sel||{}),rep:true,nPres:P.nPres}; }});
+  if(+s.min!==P.min) R.push({id:'min',g:'선정 기준',l:'최저 평균',o:+s.min?`${+s.min}점 미만 제외`:'없음',n:`${P.min}점 미만 제외`,set:D=>{ D.sel={...(D.sel||{}),min:P.min}; }});
+  return R; }
+
+/* 채운 칸 표시: 저장 전 같은 사본일 때만 */
+const ctPlanMk = k => { const M=S.ui.ctPlanMark; return !!(M&&M.d===S.ui.ctDraft&&M.k.includes(k)&&ctSetDirty()); };
+const ctPlanChip = k => ctPlanMk(k)?'<span class="ct-pmk">계획안 값</span>':'';
+const ctPlanTabN = t => { const M=S.ui.ctPlanMark; if(!(M&&M.d===S.ui.ctDraft&&ctSetDirty())) return 0; const G={base:['open','due','fixDue','jFrom','jTo','selDay','notice'],judge:['judge','rec'],sel:['nTop','pres','min']}[t]||[]; return M.k.filter(k=>G.includes(k)).length; };
+
+function ctPlanBtn(){ return ctPlanOn()?`<button type="button" class="btn" data-act="ctsplan" aria-expanded="${!!S.ui.ctPlan}" aria-controls="ct-plan">계획안 값 채우기</button>`:''; }
+function ctPlanPanel(E){ const U=S.ui; if(!U.ctPlan||!ctPlanOn()) return ''; const R=ctPlanRows(E), off=U.ctPlan.off||{}, on=R.filter(r=>!off[r.id]), all=R.length&&on.length===R.length;
+  if(!R.length) return `<section class="ba-card ct-plan" id="ct-plan" role="region" aria-labelledby="ctp-h"><h2 id="ctp-h">계획안과 다른 항목이 없습니다</h2><p class="small muted">일정 · 심사표 · 선정 기준이 모두 계획안(12. 18. 수정본)과 같습니다.</p><div class="ct-pft"><button type="button" class="btn" data-act="ctsplanx">닫기</button></div></section>`;
+  let g='', rows='';
+  R.forEach(r=>{ if(r.g!==g){ g=r.g; rows+=`<tr class="ct-pg"><th colspan="4" scope="rowgroup">${esc(g)}</th></tr>`; }
+    rows+=`<tr><td class="ck"><input type="checkbox" id="ctp-${r.id}" data-act="ctsplanck" data-v="${r.id}"${off[r.id]?'':' checked'}></td><th scope="row"><label for="ctp-${r.id}">${esc(r.l)}</label></th><td class="ct-po">${esc(r.o)}</td><td class="ct-pn2">${esc(r.n)}</td></tr>`; });
+  return `<section class="ba-card ct-plan" id="ct-plan" role="region" aria-labelledby="ctp-h"><h2 id="ctp-h">계획안(12. 18. 수정본) 값으로 채울까요?</h2>
+    <p class="small muted">계획안과 다른 ${R.length}개 항목입니다 · 채우지 않을 항목은 체크를 빼세요 · 채운 뒤 「저장」을 눌러야 반영됩니다</p>
+    <div class="ct-ptw"><table class="ct-pt"><colgroup><col class="c0"><col class="c1"><col class="c2"><col></colgroup><thead><tr><th class="ck"><input type="checkbox" data-act="ctsplanall" aria-label="모두 고르기"${all?' checked':''}></th><th scope="col">항목</th><th scope="col">지금</th><th scope="col">계획안 값</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="small muted">대상(보조강사 포함 여부) · 문의처 · 제출 양식은 판단이 필요해 채우지 않습니다.</p>
+    <div class="ct-pft"><button type="button" class="btn" data-act="ctsplanx">취소</button><button type="button" class="btn pri" data-act="ctsplanok"${on.length?'':' disabled'}>${on.length?`고른 ${on.length}개 채우기`:'채울 항목을 고르세요'}</button></div></section>`; }
+
+function ctPlanAct(a,el){ const U=S.ui, E=U.ctDraft; if(!/^ctsplan/.test(a)) return null;
+  const foc=sel=>setTimeout(()=>{ const b=document.querySelector(sel); if(b) b.focus(); },30);
+  if(a==='ctsplan'){ U.ctPlan=U.ctPlan?null:{off:{}}; if(U.ctPlan){ foc('#ct-plan input, #ct-plan .btn'); setTimeout(()=>{ const p=document.getElementById('ct-plan'); if(p) p.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); },40); } return true; }
+  if(a==='ctsplanx'){ U.ctPlan=null; foc('[data-act=ctsplan]'); return true; }
+  if(a==='ctsplanck'){ U.ctPlan.off[el.dataset.v]=!el.checked; foc(`#ctp-${el.dataset.v}`); setTimeout(()=>{ const h=document.querySelector('[data-act=ctsplanall]'), n=Object.values(U.ctPlan.off).filter(Boolean).length; if(h) h.indeterminate=n>0&&!h.checked&&n<ctPlanRows(E).length; },40); return true; }
+  if(a==='ctsplanall'){ const R=ctPlanRows(E); U.ctPlan.off=el.checked?{}:Object.fromEntries(R.map(r=>[r.id,true])); foc('[data-act=ctsplanall]'); return true; }
+  if(a==='ctsplanok'){ const off=U.ctPlan.off||{}, R=ctPlanRows(E).filter(r=>!off[r.id]); if(!R.length) return false;
+    R.forEach(r=>r.set(E)); const prev=(U.ctPlanMark&&U.ctPlanMark.d===E)?U.ctPlanMark.k:[];
+    U.ctPlanMark={d:E,k:[...new Set([...prev,...R.map(r=>r.id)])]}; U.ctPlan=null;
+    toast(`계획안 값 ${R.length}개를 채웠습니다 · 「저장」을 눌러야 반영됩니다`); foc('[data-act=ctssave]'); return true; }
+  return false; }
 /* ───────── 공모전 관리 · 운영 화면 (11.510, 11.502 우수사례 공모에서 넓힘) ─────────
    관리 메뉴 「강사 관리 › 공모전 관리」(호서대 계정만).
    처음: 공모 카드 목록(진행 중 · 준비 중 · 마감) · 새 공모 만들기 · 복사해 새 공모.
@@ -9568,8 +9639,8 @@ const ctWasIn = id => (BP_A.c.form||[]).some(f=>f.id===id);
 const ctDt = (E,k) => String(E[k]||'').slice(0,10), ctTm = (E,k) => String(E[k]||'').slice(11,16);
 
 /* ── 탭 그리기 ── */
-function ctTabBase(E){ const d=(k,l)=>`<label class="bp-cf"><span>${l}</span><input type="date" data-csd="${k}" value="${esc(ctDt(E,k))}"></label>`;
-  const dtm=(k,l)=>`<div class="bp-cf"><span id="cs-${k}-l">${l}</span><div class="bp-cf2" role="group" aria-labelledby="cs-${k}-l"><input type="date" data-csd="${k}" data-tm="1" value="${esc(ctDt(E,k))}" aria-label="${l} 날짜"><input type="time" data-cst="${k}" value="${esc(ctTm(E,k))}" aria-label="${l} 시각"></div></div>`;
+function ctTabBase(E){ const d=(k,l)=>`<label class="bp-cf${ctPlanMk(k)?' ct-pmf':''}"><span>${l}${ctPlanChip(k)}</span><input type="date" data-csd="${k}" value="${esc(ctDt(E,k))}"></label>`;
+  const dtm=(k,l)=>`<div class="bp-cf${ctPlanMk(k)?' ct-pmf':''}"><span id="cs-${k}-l">${l}${ctPlanChip(k)}</span><div class="bp-cf2" role="group" aria-labelledby="cs-${k}-l"><input type="date" data-csd="${k}" data-tm="1" value="${esc(ctDt(E,k))}" aria-label="${l} 날짜"><input type="time" data-cst="${k}" value="${esc(ctTm(E,k))}" aria-label="${l} 시각"></div></div>`;
   const nReal=(BP_A.list||[]).filter(o=>!o.test).length;
   return `<div class="ct-sp"><h2>기본</h2><div class="bp-cfb">
     <div class="bp-cf"><span id="cs-on-l">접수 받기</span><div class="bp-seg" role="group" aria-labelledby="cs-on-l">${[[true,'켬'],[false,'끔']].map(([v,l])=>`<button type="button" aria-pressed="${!!E.on===v}" data-act="ctson" data-v="${v?1:0}">${l}</button>`).join('')}</div></div>
@@ -9680,8 +9751,9 @@ function ctSetView(){ const U=S.ui, E=ctSetE(), tab=CT_TABS.some(t=>t[0]===U.ctT
   const body={base:ctTabBase,who:ctTabWho,form:ctTabForm,out:ctTabOut,judge:ctTabJudge,sel:ctTabSel,tx:ctTabTx,test:ctTabTest}[tab](E);
   return `<div class="stack ba ct-set">
   <nav class="ct-crumb" aria-label="위치"><button type="button" class="ct-back" data-act="ctaback"><span aria-hidden="true">‹</span> 전체 공모 목록</button><span aria-hidden="true">/</span><button type="button" class="ct-back ct-mid" data-act="ctsetx" title="${esc(BP_A.c.name)}">${esc(BP_A.c.name)}</button><span aria-hidden="true">/</span><span class="cur ct-end">설정</span></nav><div class="ba-top"><div><h1>공모 설정</h1><p><b class="bp-cur">${esc(BP_A.c.name)}</b>${ctUsed()?` · 제출 ${(BP_A.list||[]).filter(o=>!o.test&&o.st!=='draft').length}건`:''}</p></div>
-   <div class="bf-row"><button type="button" class="btn" data-act="ctsetx">접수 · 심사 화면</button></div></div>
-  <div class="ct-tabs" role="tablist" aria-label="설정">${CT_TABS.map(([k,l])=>`<button type="button" role="tab" id="cst-${k}" aria-selected="${k===tab}" aria-controls="csp" tabindex="${k===tab?0:-1}" data-act="ctstab" data-v="${k}">${l}${k==='form'?` <span class="n">${(E.form||[]).length}</span>`:k==='judge'?` <span class="n">${((E.judge||{}).items||[]).length}</span>`:''}</button>`).join('')}</div>
+   <div class="bf-row">${ctPlanBtn()}<button type="button" class="btn" data-act="ctsetx">접수 · 심사 화면</button></div></div>
+  ${ctPlanPanel(E)}
+  <div class="ct-tabs" role="tablist" aria-label="설정">${CT_TABS.map(([k,l])=>`<button type="button" role="tab" id="cst-${k}" aria-selected="${k===tab}" aria-controls="csp" tabindex="${k===tab?0:-1}" data-act="ctstab" data-v="${k}">${l}${k==='form'?` <span class="n">${(E.form||[]).length}</span>`:k==='judge'?` <span class="n">${((E.judge||{}).items||[]).length}</span>`:''}${ctPlanTabN(k)?`<span class="ct-pmd" aria-label="계획안 값 ${ctPlanTabN(k)}개" title="계획안 값 ${ctPlanTabN(k)}개"></span>`:''}</button>`).join('')}</div>
   <section class="ba-card ct-pn" id="csp" role="tabpanel" aria-labelledby="cst-${tab}">${body}</section>
   <div class="bf-bar"><span class="small ${dirty?'':'muted'}" aria-live="polite">${dirty?'저장하지 않은 설정이 있습니다':'저장한 설정입니다'}</span><div class="bf-row">${dirty?`<button type="button" class="btn ghost" data-act="ctsreset" ${busy?'disabled':''}>고친 것 되돌리기…</button>`:''}<button type="button" class="btn pri" data-act="ctssave" ${busy||!dirty?'disabled':''}>${busy?'<span class="spin" aria-hidden="true"></span> 저장 중…':'저장'}</button></div></div>
   ${tab==='form'?ctFormPv(E)+ctImpView():''}${tab==='judge'?ctJImpView():''}</div>`; }
@@ -9714,9 +9786,9 @@ function ctNewItem(t){ const b={id:ctNid(),type:t,label:CT_TY[t],hint:'',req:t!=
   if(t==='choice'||t==='multi') b.opts=['보기 1','보기 2']; if(t==='photo') Object.assign(b,{min:1,max:3,cap:20}); if(t==='file') Object.assign(b,{min:1,max:1});
   if(t==='cls') Object.assign(b,{label:'운영한 학급',req:true}); if(t==='field') Object.assign(b,{label:'분야',req:true}); if(t==='agree') b.label='위 내용이 사실이며, 제출 자료를 센터가 성과 자료로 쓰는 데 동의합니다.'; if(t==='info') b.label='안내';
   return b; }
-function ctSetAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:''; if(/^ctimp|^ctff/.test(a)) return ctImpAct(a,el); if(/^ctjimp/.test(a)) return ctJImpAct(a,el); if(!/^cts|^ctf|^ctj|^bpts|^ctsetx$/.test(a)) return null; const E=U.ctDraft;
+function ctSetAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:''; if(/^ctimp|^ctff/.test(a)) return ctImpAct(a,el); if(/^ctjimp/.test(a)) return ctJImpAct(a,el); if(!/^cts|^ctf|^ctj|^bpts|^ctsetx$/.test(a)) return null; { const pa=ctPlanAct(a,el); if(pa!==null) return pa; } const E=U.ctDraft;
   switch(a){
-    case 'ctsetx': if(ctSetDirty()&&!confirm('저장하지 않은 설정이 있습니다. 저장하지 않고 접수 · 심사 화면으로 갈까요?')) return false; U.ctSet=false; U.ctDraft=null; U.ctFpv=false; return true;
+    case 'ctsetx': if(ctSetDirty()&&!confirm('저장하지 않은 설정이 있습니다. 저장하지 않고 접수 · 심사 화면으로 갈까요?')) return false; U.ctPlan=null; U.ctSet=false; U.ctDraft=null; U.ctFpv=false; return true;
     case 'ctstab': U.ctTab=v; U.ctFpv=false; return true;
     case 'ctson': E.on=v==='1'; return true;
     case 'ctstxd': { const l=(CT_TXK.find(x=>x[0]===v)||[])[1]||''; if(!confirm(`「${l}」 문구를 기본 문구로 되돌릴까요?\n고친 내용은 지워집니다. 「저장」을 눌러야 반영됩니다.`)) return false; E.texts={...(E.texts||{}),[v]:ctTxDef(BP_A.c,v)}; return true; }
@@ -20659,7 +20731,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.551';
+const APP_VER = '11.552';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
