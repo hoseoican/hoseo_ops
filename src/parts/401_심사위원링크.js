@@ -106,9 +106,12 @@ function jgMain(){ const s=jgSess(), d=JG.data||{}, r=d.round||{}, D=jgDays(), d
   <div class="jgs-split" data-tab="${tab}" id="jg-main">${jgCvPane(a)}<section class="jgs-pane jgs-sh" aria-label="${esc(a.name)} 심사표"><div class="jgs-body" tabindex="-1">${ivSheetHtml(S.ui.ivSc,true)}</div></section></div>`
    :'<div class="jg-wrap"><div class="panel muted">면접자를 고르세요.</div></div>'}`; }
 /* 다시 그려도 같은 면접자면 두 칸의 스크롤 위치를 지킴. 이력서 소제목으로 바로 가기 단추를 만듦 */
-function jgRender(){ const app=document.getElementById('app'); if(!app) return; const scY=window.scrollY, cb=document.getElementById('jgs-cvb'), sb=document.querySelector('.jgs-sh .jgs-body'), y1=cb?cb.scrollTop:0, y2=sb?sb.scrollTop:0, aid=S.ui.ivSc&&S.ui.ivSc.aid, same=!!aid&&JG.paneAid===aid;
+function jgRender(){ const app=document.getElementById('app'); if(!app) return; const scY=window.scrollY, cb=document.getElementById('jgs-cvb'), sb=document.querySelector('.jgs-sh .jgs-body'), y1=cb?cb.scrollTop:0, y2=sb?sb.scrollTop:0, aid=S.ui.ivSc&&S.ui.ivSc.aid, same=!!aid&&JG.paneAid===aid, jl=document.querySelector('.jgs-list'), lx=jl?jl.scrollLeft:null;
   app.innerHTML=jgSess()&&JG.data?jgMain():jgEntry(); JG.paneAid=aid;
   const c2=document.getElementById('jgs-cvb'), s2=document.querySelector('.jgs-sh .jgs-body'); if(same){ if(c2) c2.scrollTop=y1; if(s2) s2.scrollTop=y2; }
+  /* 11.553 면접자 줄: 다시 그려도 가로 스크롤 위치를 지킴(처음 칸으로 돌아가지 않게). 다른 면접자로 바뀌었을 때만, 그 면접자가 안 보이면 그 칸까지 옮김 */
+  const jl2=document.querySelector('.jgs-list'); if(jl2){ if(lx!=null) jl2.scrollLeft=lx; const on=jl2.querySelector('.jgs-p.on');
+    if(on&&JG.listAid!==aid){ const L0=jl2.scrollLeft, W=jl2.clientWidth, a0=on.getBoundingClientRect().left-jl2.getBoundingClientRect().left+L0, b0=a0+on.offsetWidth; if(a0<L0+8||b0>L0+W-8) jl2.scrollLeft=Math.max(0,a0-Math.max(12,(W-on.offsetWidth)/2)); } JG.listAid=aid; }
   const nav=document.querySelector('.jgs-jump'); if(nav&&c2) nav.innerHTML=[...c2.querySelectorAll('h3.ivqcv-h')].map((h,i)=>{ h.id='jgcvh'+i; return `<button type="button" data-act="jgjump" data-v="${h.id}">${esc(h.textContent.replace(/(사항|서)$/,'').trim())}</button>`; }).join('');
   if(S.ui.ivSc&&same) window.scrollTo(0,scY); }
 function jgSaveScore(el){ const D=S.ui.ivSc, s=jgSess(); if(!D||JG.saving||!s) return; D.memo=((document.getElementById('ivsc-memo')||{}).value||'').trim();
