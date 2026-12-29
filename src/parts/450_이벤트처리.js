@@ -230,6 +230,7 @@ document.addEventListener('click',async e=>{
     case 'seasondel2': { const k=curSK(), nm=season().name; if(k===S.season||S.rows.some(r=>rowSeason(r)===k)){ toast('학급이 있거나 공개 중인 시기는 지울 수 없습니다'); return; } S.ui.sdelAsk=false; seasonGo(S.season,()=>{ S.seasons=(S.seasons||[]).filter(x=>x.k!==k); toast(`${nm}을(를) 삭제했습니다`); render(); }); return; }
     case 'seasonpub': S.ui.spubAsk=!S.ui.spubAsk; break;
     case 'seasonback': seasonGo(el.dataset.k); return;
+    case 'loccopy': locCopy(); return;
     case 'qnopen': S.ui.qnOpen=!S.ui.qnOpen; if(S.ui.qnOpen){ S.ui.ctxOpen=false; S.ui.popFocus='.qnm'; } break;
     case 'ctxopen': S.ui.ctxOpen=!S.ui.ctxOpen; if(S.ui.ctxOpen){ S.ui.qnOpen=false; S.ui.popFocus='.actx-w>.actx-m'; } break;
     case 'seasonpub2': S.season=curSK(); S.ui.spubAsk=false; toast(`${season().name}을(를) 학교·강사 공개 시기로 바꿨습니다`); break;
@@ -1031,7 +1032,8 @@ document.addEventListener('change',e=>{
 window.addEventListener('hashchange',render);
 /* 왼쪽 메뉴(11.395)와 화면 안 메뉴(운영 점검 · 기준정보)로 옮겨 다닌 것도 브라우저 뒤로가기로 돌아가게: 주소는 그대로 두고 기록만 쌓음 */
 const curHash=()=>{ try{ return window.location['hash']||'#'; }catch(e){ return '#'; } };
-function subNavPush(next){ try{ const h=curHash(), cur={csTab:S.ui.csTab||'',setTab:S.ui.setTab||'',view:route()}; const st=history.state||{}; if(!st.sub) history.replaceState({...st,sub:1,h,...cur},'',h); history.pushState({sub:1,h,...cur,...next},'',h); }catch(e){} }
+function subNavPush(next){ if(locOn()) return;   /* 관리자 화면(깃허브 페이지)은 화면 주소(073)가 주소와 함께 기록을 쌓음 */
+  try{ const h=curHash(), cur={csTab:S.ui.csTab||'',setTab:S.ui.setTab||'',view:route()}; const st=history.state||{}; if(!st.sub) history.replaceState({...st,sub:1,h,...cur},'',h); history.pushState({sub:1,h,...cur,...next},'',h); }catch(e){} }
 window.addEventListener('popstate',e=>{ const st=e.state; if(!st||!st.sub||st.h!==curHash()) return; if(st.view&&st.view!==route()) goView(st.view); if(st.csTab!=null) S.ui.csTab=st.csTab||S.ui.csTab; if(st.setTab) S.ui.setTab=st.setTab; render(); window.scrollTo({top:0}); });
 /* 강사 로그인 비밀번호 오류 안내(11.419): 다시 입력하기 시작하면 지움 */
 document.addEventListener('input',e=>{ if(!S.ui.tlErr||!e.target||!/^tl-(name|phone|pin)$/.test(e.target.id)) return; S.ui.tlErr=null; const x=document.getElementById('tl-err'); if(x) x.remove(); const p=document.getElementById('tl-pin'); if(p){ p.removeAttribute('aria-invalid'); p.removeAttribute('aria-describedby'); } });

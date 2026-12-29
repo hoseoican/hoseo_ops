@@ -1576,6 +1576,33 @@ td.ivrname{cursor:pointer}td.ivrname:hover{background:var(--tint,#fbf3f3)}
 .actx-sp{flex:1}
 .actx-l{white-space:nowrap}
 .actx-l[aria-expanded="true"]{border-color:var(--accent)}
+/* 11.561 화면 주소 복사: 「신청 주소 · 미리보기」 왼쪽에 한 묶음(줄이 바뀌어도 나란히). 복사되면 2초 동안 아이콘 · 글자가 「복사됨」으로 바뀜(두 상태를 겹쳐 두어 폭이 그대로) */
+.actx-g{display:inline-flex;align-items:center;gap:6px;flex:none}
+.btn.actx-u{gap:5px}
+.actx-ui,.actx-ut{display:inline-grid;align-items:center;justify-items:center}.actx-ut{justify-items:start}
+.actx-ui>.ic,.actx-ut>span{grid-area:1/1;transition:opacity 160ms var(--ez),transform 160ms var(--ez)}
+.actx-ui>.ic{width:14px;height:14px}
+.actx-ui>.ic-check,.actx-ut>.b{opacity:0}.actx-ui>.ic-check{transform:scale(.8)}
+.actx-u.ok .actx-ui>.ic-link,.actx-u.ok .actx-ut>.a{opacity:0}.actx-u.ok .actx-ui>.ic-link{transform:scale(.8)}
+.actx-u.ok .actx-ui>.ic-check,.actx-u.ok .actx-ut>.b{opacity:1;transform:none}
+.btn.actx-u.ok,.btn.actx-u.ok:hover{background:var(--fin-bg);border-color:var(--fin-fg);color:var(--fin-fg)}
+/* 1720px 보다 좁으면 아이콘만(이름은 aria-label · title, 누르면 알림으로도 알려 줌). 아이콘 단추가 차지하는 34px(단추 30 + 사이 4)는
+   머리 줄 간격에서 그만큼 덜어 내(간격 16 → 12 다섯 곳 · 계정 단추 왼쪽 12 → 0 · 묶음 안 가로 간격 10 → 8) 단추가 생겨도 머리 줄이 한 줄 더 늘지 않게 */
+@media (max-width:1719px){.actx-g{gap:4px}.btn.actx-u{width:30px;padding-inline:0;justify-content:center}.btn.actx-u .actx-ut{display:none}}
+@media (min-width:1100px) and (max-width:1719px){.topin:has(.actx-u){column-gap:12px}.topin:has(.actx-u) .admwho{margin-left:0}.topin:has(.actx-u) .actx{column-gap:8px}}
+@media (pointer:coarse){.btn.actx-u{min-height:36px;min-width:36px}}
+/* 서랍 메뉴를 쓰는 좁은 화면(1100px 미만): 머리 줄에는 자리가 없어(한 줄이 더 늘어남) 메뉴 맨 아래에 붙여 둠. 메뉴가 길어 스크롤돼도 아래에 보임 */
+.snv-loc{display:none}
+@media (max-width:1099px){
+ body.sbon .actx-row .actx-g>.actx-u{display:none}
+ #sideNav:has(.snv-loc){padding-bottom:0}
+ .snv-loc{display:flex;align-items:center;gap:8px;position:sticky;bottom:0;box-sizing:border-box;flex:none;width:calc(100% + 20px);min-height:52px;margin:auto -10px 0;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));border:0;border-top:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer;touch-action:manipulation;transition:background-color .15s ease}
+ .snv-loc:active{background:var(--sunk)}
+ .snv-loc:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
+ #sideNav:has(.snv-loc)>nav{padding-bottom:10px}#sideNav:has(.snv-loc) .snv-upd{margin-bottom:14px}
+}
+@media (max-width:1099px) and (hover:hover) and (pointer:fine){.snv-loc:hover{background:color-mix(in srgb,var(--sunk) 60%,var(--surface))}}
+@media (prefers-reduced-motion:reduce){.actx-ui>.ic,.actx-ut>span{transition:opacity 160ms ease}.actx-ui>.ic,.actx-u.ok .actx-ui>.ic{transform:none}}
 /* 11.391 「신청 주소 · 미리보기」 창: 단추 아래 오른쪽 맞춤, 줄 = 이름 | 단추들(줄바꿈 최소) */
 .qnm{left:auto;right:0;width:max-content;max-width:min(760px,94vw);gap:0;padding:6px 44px 6px 14px;transform-origin:top right}
 .qnr{display:grid;grid-template-columns:72px auto;gap:8px;align-items:center;padding:8px 0}
@@ -1874,6 +1901,7 @@ body.sbon #sbx>#app{margin:0;max-width:none;padding-left:24px}
  body.sbon .actx-row .actx-w:not(.qnw){flex:1 1 calc(100% - 110px);min-width:0}
  body.sbon .actx-row .actx-s{order:5}
  body.sbon .actx-row .qnw{order:6;margin-left:auto}
+ body.sbon .actx-row .actx-g{order:6;margin-left:auto}body.sbon .actx-row .actx-g .qnw{margin-left:0}
  .ph-g{flex:1 1 100%;flex-wrap:wrap;border-radius:12px;overflow:visible}
  .stn{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
 }
@@ -2145,7 +2173,7 @@ body.jgmode main#app{max-width:none;padding:0}
 /* 11.417 왼쪽 메뉴: 대제목(자주색 + 이어지는 선) · 항목 보통 굵기 · 선 아이콘 */
 #sideNav{padding:14px 10px 18px}
 .snv-g+.snv-g{margin-top:14px;padding-top:0;border-top:0}
-.snv-l{font-size:12px;font-weight:700;letter-spacing:.02em;color:color-mix(in srgb,var(--accent) 62%,var(--muted));padding:0 10px 6px;display:flex;align-items:center;gap:6px}
+.snv-l{font-size:12px;font-weight:700;letter-spacing:.02em;color:color-mix(in srgb,var(--accent-ink) 62%,var(--muted));padding:0 10px 6px;display:flex;align-items:center;gap:6px}
 .snv-l::after{content:'';flex:1;height:1px;background:var(--line);margin-left:4px}
 .snv-head+nav .snv-g:first-child{margin-top:8px}
 .snv-i{min-height:38px;padding:7px 10px;font-weight:500;font-size:14.5px;color:color-mix(in srgb,var(--fg) 88%,transparent);justify-content:flex-start;gap:10px}

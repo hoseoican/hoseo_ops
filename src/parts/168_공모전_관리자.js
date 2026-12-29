@@ -73,6 +73,9 @@ function ctListView(){ const U=S.ui, L=CT_L||[], k=U.ctLk||'', st=c=>c.fixed&&c.
    <div class="cm-list">${sh.map(card).join('')}<button class="cm-c cm-new" type="button" data-act="ctanew" ${U.ctBusy?'disabled':''}><b>새 공모 만들기</b><span>빈 양식에서 시작합니다. 지난 공모와 비슷하면 그 카드의 「복사해 새 공모」를 쓰시기 바랍니다.</span></button></div></div>`; }
 function viewBp(){ const U=S.ui;
   if(S.adminOrg) return '<div class="stack"><div class="notice">공모전은 호서대 운영 담당자가 관리합니다.</div></div>';
+  if(ctCid()){ const id=ctCid(), nm=(BP_A&&BP_A.c.id===id&&BP_A.c.name)||((CT_L||[]).find(c=>c.id===id)||{}).name||'공모'; locNote(id,nm);
+    if(U.ctSet){ const t=CT_TABS.some(x=>x[0]===U.ctTab)?U.ctTab:'base'; locNote('set','설정'); locNote(t,(CT_TABS.find(x=>x[0]===t)||[])[1]); }
+    else { const t=['jd','sel','nt'].includes(U.bpStg)?U.bpStg:'in'; locNote(t,{in:'접수 · 제출 확인',jd:'서면 심사',sel:'집계 · 선정',nt:'결과 안내'}[t]); } }
   if(!ctCid()){ if(!U.ctLLoading&&!U.ctLErr&&(!CT_L||Date.now()-CT_L_AT>60000)) setTimeout(()=>ctAList(!!CT_L),0);
     if(!CT_L) return `<div class="stack ba"><div class="ba-top"><div><h1>공모전 관리</h1></div></div>${U.ctLErr?`<div class="notice bad">${esc(U.ctLErr)} <button class="btn sm" data-act="ctalist">다시 불러오기</button></div>`:'<div class="notice"><span class="spin" aria-hidden="true"></span> 불러오는 중…</div>'}</div>`;
     return ctListView(); }

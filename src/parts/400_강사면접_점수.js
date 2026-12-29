@@ -223,7 +223,7 @@ document.addEventListener('change',e=>{ const t=e.target, U=S&&S.ui; if(!t||!U||
 function viewCons(){
   if(!S.consCfg&&!csMine()){ S.consCfg=CS_DEF(); }
   if(!S.ui.stLoaded&&!S.ui.stLoading&&typeof statsLoad==='function') setTimeout(statsLoad,0);
-  const M=csMine()?CS_MENU_ORG:CS_MENU, all=M.flatMap(g=>g[1]); let cur=S.ui.csTab==='judge'?'dash':S.ui.csTab; if(!all.some(x=>x[0]===cur)) cur=all[0][0];
+  const M=csMine()?CS_MENU_ORG:CS_MENU, all=M.flatMap(g=>g[1]); let cur=S.ui.csTab==='judge'?'dash':S.ui.csTab; if(!all.some(x=>x[0]===cur)) cur=all[0][0]; locNote(cur,(all.find(x=>x[0]===cur)||[])[1]);
   const BD=csMine()?{}:csMenuBadge();
   const bd=k=>BD[k]&&BD[k][0]?`<span class="lb ${BD[k][1]||''}" title="${esc(BD[k][2]||'')}">${BD[k][0]}</span>`:'';
   const N=subNav(M,cur,'cstab','운영 점검 메뉴',bd);

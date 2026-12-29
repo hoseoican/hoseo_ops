@@ -194,7 +194,7 @@ function setupTabs(html){ const parts=html.split(/<!--§(\w+)-->/), head=parts[0
   const has=k=>k==='all'||(sec[k]&&sec[k].replace(/<!--[\s\S]*?-->/g,'').trim());
   let cur=setTabWant(); if(!has(cur)) cur=SET_GROUPS.flatMap(g=>g[1]).find(k=>has(k))||'cycle';
   if(flowFix()) delete sec.form;   /* 확정 목록부터: 학교·기관 입력 항목 숨김 (11.549) */
-  const lab=Object.fromEntries(SET_TABS); if(flowFix()) lab.prog='프로그램';
+  const lab=Object.fromEntries(SET_TABS); if(flowFix()) lab.prog='프로그램'; locNote(cur,lab[cur]);
   /* 메뉴로 나누며 칸 제목 앞 번호는 뺌 */
   Object.keys(sec).forEach(k=>{ sec[k]=sec[k].replace(/<span class="stepno">\d+<\/span>/g,''); });
   const grouped=new Set(SET_GROUPS.flatMap(g=>g[1]));

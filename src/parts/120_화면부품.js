@@ -205,6 +205,12 @@ function grChip(r){ const g=bizRule().grade; if(!g||r.status==='cancel'||!r.star
 function grAlert(M){ const g=bizRule().grade; if(!g) return ''; const bad=M.filter(r=>r.status!=='cancel'&&r.sc&&r.sc.grAt&&grStat(r.sc.gr).bad&&!r.sc.grOk), miss=M.filter(r=>grRows([r]).length&&!(r.sc&&r.sc.grAt));
   if(!bad.length&&!miss.length) return '';
   return `<div class="notice ${bad.length?'bad':''}">${bad.length?`<b>학년 비율 미충족 ${bad.length}학급</b> · 1~2학년 ${g.max}% 이상은 운영할 수 없습니다(운영하면 환수 대상). 학교와 조정해 주세요: ${bad.map(r=>`<button class="lnk" data-act="mopen" data-id="${r.id}">${esc(shortSch(r.school))} ${esc(clsName(r))} (${grStat(r.sc.gr).pct}%)</button>`).join(', ')}`:''}${bad.length&&miss.length?'<br>':''}${miss.length?`<span class="small">학년 비율 미입력 ${miss.length}학급 (수업 개시 ${g.days}일 이내): ${miss.slice(0,8).map(r=>esc(shortSch(r.school)+' '+clsName(r))).join(', ')}${miss.length>8?' 외':''}</span>`:''}</div>`; }
+/* 화면 주소(073)에 남길 단계 안 작은 탭: 화면이 실제로 그리는 것과 같은 기준(모르는 값 · 권한 없는 탭은 기본 탭) */
+function matchLocTab(role,cur){ const u=S.ui;
+  if(cur==='teacher'){ const t=u.tsTab||'placed', k=t==='none'?'none':(t==='gjoin'&&role==='main'&&!S.adminOrg)?'gjoin':'placed'; return [k,{placed:'배치 안내',none:'미배치 안내',gjoin:'단톡방 입장 안내'}[k]]; }
+  if(role==='main'&&cur==='school'){ const m=MS_ST.find(x=>x[0]===(u.msTab||'fix')); return m?[m[0],m[1]]:null; }
+  if(role==='main'&&cur==='docs'){ const k=(u.cdTab||'chk')==='pp'?'pp':'chk'; return [k,k==='pp'?'사전 · 사후 짝짓기':'서류 제출 체크']; }
+  return null; }
 function viewMatch(){
   const u=S.ui, M=matchRows(), role=(u.rsw||{}).match||'main';
   const list=M.filter(r=>r.status!=='cancel');
@@ -258,6 +264,7 @@ function viewMatch(){
     else if(cur==='teacher'){ const tk=u.tsTab||'placed'; o.title='강사 안내 · 확인'; o.desc='확정된 보조강사에게 배치 안내를, 배치되지 않은 신청자에게 결과 안내를 보냅니다. 강사가 강사 페이지에서 「확인했습니다」를 눌렀는지 봅니다.';
       o.body=`<div class="ssub">${[['placed',`배치 안내 ${instSmsList('asst').length}명`],['none',`미배치 안내 ${nsList('asst').filter(x=>!x.wait).length}명`]].map(([k,l])=>`<button class="${tk===k?'on':''}" data-act="tstab" data-v="${k}">${l}</button>`).join('')}</div>`+(tk==='none'?nsPanel('asst',true):instSmsBody('asst')); }
   }
+  locNote(role,role==='asst'?'보조강사':'주강사'); locNote(cur,d.t); { const lt=matchLocTab(role,cur); if(lt) locNote(lt[0],lt[1]); }
   const alerts=[cxPanel(),placeClashes().length?placeClashHtml():'',blocked?`<div class="notice bad">운영 조건 미충족 ${blocked}학급 ${qt(['「전체」에서 단계 필터 「진행 불가」로 확인','조건 재확인 또는 프로그램 변경'])}</div>`:''].filter(Boolean).join('');
   return `<div class="stack" style="gap:16px">
    ${pageHead('','검토 · 매칭',roleSeg('match',[['main','주강사',M.filter(r=>r.status!=='cancel').length],['asst','보조강사',aOpenN]],role)+qt(['학교 제출 → 검토 → 강사 화면 공개 → 강사 배정 → 배치 확정 → 기관 안내 → 강사 안내','가배치는 운영기관만 보임','보조강사는 배치 확정된 학급 중 필요한 학급만 모집']))}

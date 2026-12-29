@@ -118,6 +118,7 @@ function ivLostBox(){ const L=ivLostNow(); if(!L.length) return '';
 /* 지역은 시 · 군 · 구만(도 이름은 마우스를 올리면) */
 const ivRgShort = v => String(v||'').replace(/^(충청남도|충청북도|충남|충북|대전광역시|세종특별자치시|경기도|서울특별시)\s+/,'');
 function viewIv(){ ivLoad(); const D=ivDB(), U=S.ui, tab=['apps','judge','round','form','score'].includes(U.ivTab)?U.ivTab:'apps', top=['round','form','score'].includes(tab)?'prep':tab;
+  locNote(tab,{apps:'신청자',judge:'평가 · 결과',round:'면접 준비 › 회차 · 일정표',form:'면접 준비 › 심사표 양식',score:'면접 준비 › 기존 강사 점수'}[tab]);
   const head=pageHead(S.adminOrg?orgShort(S.adminOrg):'호서대학교 · 앵커늘봄 · 방학집중형 · 소외지역형','강사 면접');
   if(!D.loaded) return `<div class="stack">${head}<div class="panel row between" style="gap:8px"><span class="muted">면접 자료를 불러오는 중…</span><button class="btn sm" data-act="ivreload">다시 불러오기</button></div></div>`;
   ivLostLoad();

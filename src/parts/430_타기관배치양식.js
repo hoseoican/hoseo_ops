@@ -94,7 +94,8 @@ document.addEventListener('change',e=>{ const t=e.target, U=S&&S.ui; if(!t||!U||
   if(t.id==='ba-file'){ const f=t.files[0]; t.value=''; if(!f) return; f.arrayBuffer().then(b=>{ try{ U.ba=baRead(b,f.name); }catch(err){ toast(err.message); } render(); }); return; }
   if(t.dataset.baopt&&U.ba){ U.ba[t.dataset.baopt]=t.type==='checkbox'?t.checked:t.value; if(t.type==='checkbox') render(); return; }
 });
-function viewKit(){ const D=kitDB(); if(!D.loaded){ kitLoad(); return `<div class="panel">프로그램 · 교구재 자료를 불러오는 중…</div>`; }
+function viewKit(){ { const k=kitTabs().some(([x])=>x===S.ui.kitTab)?S.ui.kitTab:'kits'; locNote(k,(kitTabs().find(x=>x[0]===k)||[])[1]); }
+  const D=kitDB(); if(!D.loaded){ kitLoad(); return `<div class="panel">프로그램 · 교구재 자료를 불러오는 중…</div>`; }
   kitAutoFix();
   const cur=kitTabs().some(([k])=>k===S.ui.kitTab)?S.ui.kitTab:'kits';
   return `<div class="stack">${kitCacheNote()}<div class="row" style="gap:6px;align-items:center"><h2>교구재</h2>${qt(['교구재 기준표: 프로그램별 품목 · 산정 기준 · 단가 · 반납 지정','구매 견적 · 규격서: 매칭 정보로 필요 수량 계산','사업(센터)별로 따로 저장, 시기와 상관없이 이어서 씀','프로그램 개발 현황은 「프로그램 개발」 탭'])}</div>

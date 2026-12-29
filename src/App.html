@@ -263,6 +263,7 @@ function showUnivLogin(g, UJ, after) {
     box.innerHTML = `<form class="admcard stack" autocomplete="on" data-login>
     <span class="logo-h" role="img" aria-label="호서대학교"></span>
     <div><h2>${esc(g.org)} 운영 점검</h2><div class="small muted" style="margin-top:4px">충남 1권역 앵커늘봄 컨소시엄 · ${esc(short)} 담당자 전용 접속</div></div>
+    ${typeof locLoginNote === 'function' ? locLoginNote() : ''}
     ${mode === 'in' ? `<label class="f">담당자<select id="uj-name">${g.admins.map(n => `<option>${esc(n)}</option>`).join('')}</select></label>
      <label class="f">비밀번호<input type="password" id="uj-pw" autocomplete="current-password" required></label>
      <button class="btn pri" type="submit">들어가기</button>
@@ -311,6 +312,7 @@ function showAdminLogin(pwSet, after, bizL) {
     box.innerHTML = `<form class="admcard stack" autocomplete="on" data-login>
     <span class="logo-h" role="img" aria-label="호서대학교"></span>
     <div><h2>초등방과후 프로그램 운영 관리</h2></div>
+    ${typeof locLoginNote === 'function' ? locLoginNote() : ''}
     <label class="f">접속 구분<select id="adm-who">${pwSet || !master ? '' : ''}<option value="" ${master ? 'selected' : ''}>총괄 관리자 (모든 사업)</option>${bizL.map(x => `<option value="${x.k}" ${x.k === who ? 'selected' : ''}>${x.center} · ${x.name}</option>`).join('')}</select></label>
     ${master ? '' : (b && b.admins.length ? `<label class="f">관리자<select id="adm-name">${b.admins.map(n => `<option ${n === pickN ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : '<div class="notice small">이 사업의 관리자 계정이 아직 없습니다. 총괄 관리자가 「기준정보 → 관리자 계정」에서 만들어 주세요.</div>')}
     <input type="text" name="username" value="${master ? '총괄 관리자' : (b ? b.center : '')}" autocomplete="username" hidden>
@@ -366,7 +368,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.560';
+const APP_VER = '11.561';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -387,6 +389,7 @@ function afterRender() {
   try { if (typeof stgShowOn === 'function') stgShowOn(document.getElementById('app')); } catch (e) {}
   try { if (typeof RQ !== 'undefined' && S.ui.role === 'admin') { if (S.ui.view !== 'inq') RQ.prev = S.ui.view; if (!S.rqs && !RQ.busy && typeof srvAtLeast === 'function' && srvAtLeast('2026.12.17-2')) rqLoad(); } } catch (e) {}
   if (MODE !== 'admin') return;
+  try { if (typeof locSync === 'function') locSync(); } catch (e) {} /* 화면 주소(073): 화면이 바뀌었으면 주소도 맞춤 */
   try { docsShow(!!(S && S.ui && ADMIN_KEY && route() === 'docs')); } catch (e) {}
   const w = document.getElementById('admWho'); if (!w || !S) return;
   const who = S.isMaster ? '총괄 관리자' : `${bizName()}${S.adminOrg ? ' · ' + orgShort(S.adminOrg) : ''} · ${S.adminName || '관리자'}`;
@@ -464,12 +467,16 @@ function xbLater(d, sess) {
     if (changed && !(typing() || S.ui.drawer || S.ui.pending || S.ui.idbPending)) { const fk = formKeep(); render(); formRestore(fk); }
   }).catch(() => {});
 }
+/* 처음 최신 자료를 받았는지: 주소에 담긴 다른 시기 · 사업으로 바꾸는 것(화면 주소 073)은 그 뒤에만 함. 처음 불러오기와 시기 바꾸기가 엇갈려 서로 다른 시기 자료가 섞이지 않게 */
+let ADM_FRESH = false;
 function adminBoot() {
-  /* 새로 열면 항상: 공개 중인 시기 · 학교 · 목록 업로드 화면 */
+  ADM_FRESH = false;
+  /* 새로 열면 항상: 공개 중인 시기 · 학교 · 목록 업로드 화면 (주소에 위치가 담겨 있으면 그 화면) */
   const startView = () => (new URLSearchParams(location.search).get('v') === 'docs' && !S.adminOrg) ? 'docs' : 'board';
   const use = d => {
-    const first = aUse(d, false);
+    const first = aUse(d, false); ADM_FRESH = true;
     S.ui.view = startView(); S.ui.scope = ''; S.ui.loadH = d.h || '';
+    try { if (typeof locBoot === 'function') locBoot(); } catch (e) {} /* 화면 주소(073): 주소에 위치가 담겨 있으면 그 화면으로 */
     render(); setSave('불러옴 · ' + now());
     showMissing(d.missing); admCachePut(d); loadWarnShow(d);
     if (first) { toast('처음 실행입니다. 기본 설정을 저장했습니다. [교육청 목록 업로드]와 기준정보의 [강사 DB 업로드]로 시작하세요'); adminPersist(); }
@@ -488,11 +495,12 @@ function adminBoot() {
   else {
     /* 새로고침: 지난 자료를 먼저 보여 줌. 최신 자료가 오면(고치는 중이 아니면) 바꿈 */
     const old = admCacheGet(); let shown = false;
-    if (old) { try { aUse(old, false); S.ui.view = startView(); S.ui.scope = ''; render(); setSave('지난 내용 표시 · 최신 내용 불러오는 중…'); showMissing(old.missing); shown = true; } catch (e) { shown = false; } }
+    if (old) { try { aUse(old, false); S.ui.view = startView(); S.ui.scope = ''; try { if (typeof locBoot === 'function') locBoot(); } catch (e) {} render(); setSave('지난 내용 표시 · 최신 내용 불러오는 중…'); showMissing(old.missing); shown = true; } catch (e) { shown = false; } }
     /* 최신 자료를 못 받으면 15초 · 45초 · 2분 뒤 다시 시도(지난 자료는 그대로 보임). 이유는 상태 글자에 마우스를 올리면 */
     let tries = 0;
     const load = () => run('adminLoad', ADMIN_KEY, true, '', LOAD_OPT).then(d => {
       if (!shown) { use(d); return; }
+      ADM_FRESH = true;
       const keep = saving || dirtyPayload() || typing() || S.ui.drawer;
       if (keep) { admCachePut(d); tick(); setSave('지난 내용 표시 중 · 곧 최신 내용으로 바뀝니다'); return; }
       /* 지난 자료를 보는 동안 옮겨 간 메뉴·하위 탭·필터를 그대로 두고 자료만 바꿈 */
