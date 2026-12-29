@@ -112,8 +112,9 @@ function ctTabSel(E){ const s=E.sel||{}, num=(k,l,mn,mx,u)=>`<label class="bp-cf
 /* 예전에 담당자 칸에 함께 적은 전화번호는 연락처 칸으로 나눔 (11.558) */
 function ctAskSplit(a){ a={who:'',tel:'',chat:'',...(a||{})}; if(!a.tel){ const m=String(a.who||'').match(/(0\d{1,2}[-\s.]?\d{3,4}[-\s.]?\d{4})/); if(m){ a.tel=m[1]; a.who=a.who.replace(m[1],'').replace(/[\s/·,|]+$/,'').replace(/\s{2,}/g,' ').trim(); } } return a; }
 const ctAskUrlOk = u => !u||/^https:\/\/\S+$/.test(String(u).trim());
-const ctAskOf = c => { const a=ctAskSplit((c&&c.ask)||{}), ch=String(a.chat||'').trim(); return [[String(a.who||'').trim(),String(a.tel||'').trim()].filter(Boolean).join(' '),ch&&ctAskUrlOk(ch)?'카카오톡 오픈채팅 '+ch:''].filter(Boolean).join(' · '); };
-const ctAskTxt = c => ctAskOf(c)||askTxt();
+/* sms: 문자는 담당자 · 연락처 줄과 오픈채팅 줄을 나눔(11.558, 단톡방 문구는 한 줄) */
+const ctAskOf = (c,sms) => { const a=ctAskSplit((c&&c.ask)||{}), ch=String(a.chat||'').trim(); return [[String(a.who||'').trim(),String(a.tel||'').trim()].filter(Boolean).join(' '),ch&&ctAskUrlOk(ch)?'카카오톡 오픈채팅 '+ch:''].filter(Boolean).join(sms?'\n':' · '); };
+const ctAskTxt = (c,sms) => ctAskOf(c,sms)||askTxt();
 function ctAskCard(E){ const a=E.ask||{}, bad=!ctAskUrlOk(a.chat), cf=S.ui.ctAskCf;
   const st=`<span id="ct-askst">${ctAskStat(E)}</span>`;
   return `<section class="ct-ask" aria-labelledby="ct-askh"><div class="ct-askhd"><span><b id="ct-askh">문의처</b> ${st} <span class="small muted">모든 안내 문구의 {문의처} 자리에 들어갑니다</span></span><button type="button" class="btn sm" data-act="ctsaskme">내 정보로 채우기</button></div>${typeof srvAtLeast==='function'&&S.serverVer&&!srvAtLeast('2026.12.29-5')?'<div class="notice warn small">서버를 2026.12.29-5로 배포해야 연락처 칸이 저장됩니다.</div>':''}
