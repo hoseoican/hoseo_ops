@@ -14,11 +14,32 @@ function ctCall(fn,...a){ return run(fn,TK,...a).catch(e=>{ const m=errMsg(e); i
 const ctF = id => ((CT_T&&CT_T.srv.c.form)||[]).find(f=>f.id===id)||null;
 function ctTMode(){ const c=CT_T.srv.c, m=ctMine(), w=c.win; if(c.result) return 'ro'; if(w==='open') return 'edit'; if(w==='fix'&&m&&m.st==='fix') return 'fix'; return 'ro'; }
 const ctMine = () => (CT_T.srv.mine||[]).find(o=>o.id===CT_T.eid)||null;
-/* 학급 고르기: 시기별로 묶음(1학기 → 여름방학 → 2학기 → 겨울방학 → 학교밖 · 그 밖). 시트 반영 학급(11.554 · 서버 12.29-1)도 같은 칸 */
+/* 학급 고르기(11.555): 한 줄 목록(라디오) · 시기 단추 · 찾기 · 시기 묶음 제목 · 처음 8개 + 더 보기. 고르면 한 줄 요약으로 접힘.
+   시트 반영 학급(11.554 · 서버 12.29-1)도 같은 목록. 학급 6개 이하면 시기 단추 · 찾기 숨김 */
 const CT_PER_ORD = ['1학기','여름','2학기','겨울','학교밖'];
 function ctClsGroups(L){ const G={}; L.forEach(x=>{ const g=x.sname||'그 밖'; (G[g]=G[g]||[]).push(x); });
   const o=g=>{ const i=CT_PER_ORD.findIndex(k=>g.includes(k)); return i<0?9:i; };
   return Object.entries(G).sort((a,b)=>o(a[0])-o(b[0])||a[0].localeCompare(b[0])).map(([g,X])=>[g,X.slice().sort((a,b)=>String(a.school).localeCompare(String(b.school),'ko'))]); }
+const CT_CLS_N = 8;
+const ctPerShort = g => String(g||'').replace(/^\d{4}\s*/,'')||'그 밖';
+const ctMd = s => String(s||'').replace(/^\d{4}\.\s*/,'');
+function ctClsRow(x,on,i){ const fc=BP_FC[x.field]||'#8a7f80', sub=[x.school,x.cls,String(x.target||'').replace(/^초등\s*/,'')].filter(Boolean).join(' · '), pm=String(x.period||'').match(/^(.*?)\s*\(총\s*(\d+)차시\)\s*$/), pd=pm?ctMd(pm[1]):ctMd(x.period), ps=pm?pm[2]+'차시':'';
+  return `<div class="ctk-r${on?' on':''}" role="radio" aria-checked="${on}" tabindex="${i===0?0:-1}" data-act="ctclspick" data-v="${esc(x.rid)}"><span class="ctk-rd" aria-hidden="true"></span>
+    <span class="ctk-m"><span class="ctk-p"><span class="ctk-dot" style="background:${fc}" aria-hidden="true"></span>${esc(x.prog||'프로그램 이름 없음')}</span><span class="ctk-s">${esc(sub)}</span></span>
+    <span class="ctk-d"><span>${esc(pd)}</span>${ps?`<span class="ctk-ds">${esc(ps)}</span>`:''}</span><span class="sr-only">${esc(ctPerShort(x.sname))}${x.field?' · '+esc(x.field):''}</span></div>`; }
+function ctClsList(L){ const U=S.ui, q=String(U.ctClsQ||'').replace(/\s/g,'').toLowerCase(), p=U.ctClsP||'', all=ctClsGroups(L);
+  const G=all.filter(([g])=>!p||ctPerShort(g)===p).map(([g,X])=>[g,X.filter(x=>!q||[x.school,x.cls,x.prog].join('').replace(/\s/g,'').toLowerCase().includes(q))]).filter(([,X])=>X.length);
+  const tot=G.reduce((n,[,X])=>n+X.length,0), lim=U.ctClsMore?1e9:CT_CLS_N; let shown=0, k=0;
+  if(!tot) return `<div class="ctk-none" role="status">찾는 학급이 없습니다. ${p?'시기를 「전체」로 바꾸거나 ':''}다른 이름으로 찾아 보세요.</div>`;
+  const body=G.map(([g,X])=>{ if(shown>=lim) return ''; const Y=X.slice(0,lim-shown); shown+=Y.length;
+    return `<div class="ctk-g" role="presentation">${esc(ctPerShort(g))} · ${X.length}</div>${Y.map(x=>ctClsRow(x,x.rid===CT_T.rid,k++)).join('')}`; }).join('');
+  return `<div class="ctk-ls" role="radiogroup" aria-labelledby="ctk-h">${body}</div><div class="ctk-ft"><span class="small muted" aria-live="polite">${tot}개${shown<tot?` 중 ${shown}개`:''} · 시기마다 학교 가나다순</span>${shown<tot?`<button type="button" class="btn sm" data-act="ctclsmore">${tot-shown}개 더 보기</button>`:''}</div>`; }
+function ctClsPick(f,L,ro){ const U=S.ui, cl=ctCls(), open=!cl||U.ctClsOpen;
+  const head=`<div class="ctk-hd"><b id="ctk-h">${esc(f.label)}${f.req?'<span class="req" aria-hidden="true">*</span>':''}</b>${open&&!ro?'<span class="small muted">사례로 낼 학급 하나를 고르세요</span>':''}</div>`;
+  if(!open||ro) return `<div class="bf-auto ctk">${head}${cl?`<div class="ctk-sel"><div class="ctk-m"><span class="ctk-p"><span class="ctk-dot" style="background:${BP_FC[cl.field]||'#8a7f80'}" aria-hidden="true"></span>${esc(cl.prog||'')}</span><span class="ctk-s">${esc([ctPerShort(cl.sname),cl.school,cl.cls,ctMd(String(cl.period||'').replace(/\s*\(총.*$/,''))].filter(Boolean).join(' · '))}</span></div>${ro?'':'<button type="button" class="btn sm" data-act="ctclsch">다른 학급 고르기</button>'}</div>`:'<div class="small muted">고른 학급이 없습니다</div>'}</div>`;
+  const P=[...new Set(ctClsGroups(L).map(([g])=>ctPerShort(g)))], cnt=g=>L.filter(x=>ctPerShort(x.sname)===g).length, many=L.length>6, p=U.ctClsP||'';
+  const tools=many?`<div class="ctk-top"><div class="ctk-seg" role="group" aria-label="시기">${['',...P].map(g=>`<button type="button" data-act="ctclsp" data-v="${esc(g)}" aria-pressed="${p===g}">${g||'전체'}<i>${g?cnt(g):L.length}</i></button>`).join('')}</div><label class="sr-only" for="ct-clsq">학급 찾기</label><input type="search" id="ct-clsq" class="ctk-q" placeholder="학교 · 프로그램 찾기…" value="${esc(U.ctClsQ||'')}" autocomplete="off" spellcheck="false"></div>`:'';
+  return `<div class="bf-auto ctk">${head}${tools}<div id="ct-clsl">${ctClsList(L)}</div>${cl?'<div class="ctk-ft2"><button type="button" class="btn sm ghost" data-act="ctclsx">취소 · 고른 학급 그대로</button></div>':''}<span class="small muted">고르면 아래 칸이 운영 기록으로 채워집니다</span></div>`; }
 const ctCls = () => { const c=(CT_T.srv.cls||[]).find(x=>x.rid===CT_T.rid)||null; return c&&c.rid==='TEST'?{...c,field:CT_T.tf||CT_FIELDS[0]}:c; };
 function ctBlankD(c){ const d={}; (c.form||[]).forEach(f=>{ if(f.type==='short') d[f.id]=(+f.n||1)>1?Array(+f.n).fill(''):''; else if(f.type==='table') d[f.id]=Array.from({length:+f.n||3},()=>Array((f.cols||[]).length||1).fill('')); else if(f.type==='multi') d[f.id]=[]; else if(f.type==='agree') d[f.id]=false; else if(f.type==='photo'||f.type==='file') d[f.id]={cap:Array(+f.max||1).fill('')}; else if(f.type!=='info') d[f.id]=''; }); return d; }
 /* 제출 요건(서버 ctEmpty_와 같은 규칙) */
@@ -71,7 +92,7 @@ function ctFieldHtml(f,ro){ const T=CT_T, v=T.d[f.id], R=ro?' readonly':'', D=ro
     case 'info': return `<div class="ct-info">${esc(f.label)}${f.hint?`<p>${esc(f.hint)}</p>`:''}</div>`;
     case 'cls': { const L=T.srv.cls||[];
       if(!L.length) return `<div class="notice">${esc(T.srv.c.year)}년에 운영한 학급이 있는 강사만 낼 수 있습니다. 운영한 학급이 보이지 않으면 문의해 주시기 바랍니다.</div>`;
-      return `<div class="bf-auto"><label for="ct-cls"><b>${esc(f.label)}</b></label><select id="ct-cls"${D}><option value="">고르세요</option>${ctClsGroups(L).map(([g,X])=>`<optgroup label="${esc(g)}">${X.map(x=>`<option value="${esc(x.rid)}"${x.rid===T.rid?' selected':''}>${esc([x.school,x.cls,x.prog].filter(Boolean).join(' · '))} (${esc(String(x.sname||'').replace(/^\d{4}\s*/,''))})</option>`).join('')}</optgroup>`).join('')}</select><span class="small muted">고르면 아래 칸이 운영 기록으로 채워집니다</span></div>`; }
+      return ctClsPick(f,L,ro); }
     case 'field': { const cl=ctCls(), fv=ctFieldVal();
       if(cl&&cl.rid==='TEST') return `<div class="bf-f"><span class="l">${esc(f.label)}</span><div class="bf-fdv"><label class="sr-only" for="ct-tf">시험 분야</label><select id="ct-tf" class="bp-sel"${D}>${CT_FIELDS.map(x=>`<option${x===fv?' selected':''}>${esc(x)}</option>`).join('')}</select><span class="small muted">시험 학급은 분야를 고를 수 있습니다</span></div></div>`;
       if(T.srv.c.who.cls) return `<div class="bf-f"><span class="l">${esc(f.label)}</span><div class="bf-fdv">${fv?`<span class="bf-fd1" style="--fc:${BP_FC[fv]||'#5a6478'}">${esc(fv)}</span><span class="small muted">학급 프로그램 분야로 정해집니다</span>`:'<span class="small muted">학급을 고르면 정해집니다</span>'}</div></div>`;
@@ -165,7 +186,8 @@ function ctPvRefresh(){ clearTimeout(CT_PV_T); CT_PV_T=setTimeout(()=>{ if(!CT_T
   const sb=document.querySelector('.bf .ct-steps'); if(sb){ let sec='', cur=null; const secs=[]; (c.form||[]).forEach(f=>{ const x=f.sec||''; if(!cur||x!==sec){ sec=x; cur={t:x,items:[]}; secs.push(cur); } cur.items.push(f); }); const h=ctSteps(c,secs); if(h) sb.outerHTML=h; } },160); }
 function ctDirty(){ if(!CT_T) return; CT_T.dirty=true; const e=document.getElementById('ct-dirty'); if(e) e.textContent='저장하지 않은 내용이 있습니다'; }
 const ctCntSet = (key,t) => { const c=document.getElementById('ctc-'+key); if(c){ const n=[...t.value].length, lim=+t.getAttribute('maxlength')||0; c.lastElementChild.textContent=`${n} / ${lim}자`; c.classList.toggle('over',lim&&n>lim); } };
-document.addEventListener('input',e=>{ const t=e.target; if(!CT_T||!t||!t.dataset||t.readOnly) return; const D=CT_T.d;
+document.addEventListener('input',e=>{ const t=e.target; if(t&&t.id==='ct-clsq'&&CT_T){ S.ui.ctClsQ=t.value; S.ui.ctClsMore=false; const w=document.getElementById('ct-clsl'); if(w) w.innerHTML=ctClsList(CT_T.srv.cls||[]); return; }
+  if(!CT_T||!t||!t.dataset||t.readOnly) return; const D=CT_T.d;
   if(t.dataset.ctk!=null&&t.type!=='radio'){ const k=t.dataset.ctk, i=t.dataset.i, j=t.dataset.j; if(j!=null) D[k][+i][+j]=t.value; else if(i!=null) D[k][+i]=t.value; else D[k]=t.value; if(i==null) ctCntSet(k,t); ctDirty(); ctPvRefresh(); return; }
   if(t.dataset.ctc!=null){ const k=t.dataset.ctc, i=+t.dataset.i; D[k]=D[k]||{cap:[]}; D[k].cap=D[k].cap||[]; D[k].cap[i]=t.value; ctCntSet(k+'-c'+i,t); ctDirty(); ctPvRefresh(); } });
 function ctReadFile(file,img){ return new Promise((ok,no)=>{
@@ -182,7 +204,6 @@ function bpImgRead(file){ return new Promise((ok,no)=>{ if(String(file.type||'')
   im.src=url; }); }
 document.addEventListener('change',e=>{ const t=e.target; if(!CT_T||!t) return; const D=CT_T.d;
   if(t.id==='ct-tf'){ CT_T.tf=t.value; ctDirty(); render(); return; }
-  if(t.id==='ct-cls'){ const prev=CT_T.rid; CT_T.rid=t.value; if(t.value&&t.value!==prev) ctClsFill(); ctDirty(); render(); return; }
   if(t.dataset&&t.dataset.ctk!=null&&(t.type==='radio'||t.tagName==='SELECT'||t.type==='date')){ D[t.dataset.ctk]=t.value; ctDirty(); ctPvRefresh(); return; }
   if(t.dataset&&t.dataset.ctm!=null){ const k=t.dataset.ctm; D[k]=[...document.querySelectorAll(`[data-ctm="${k}"]:checked`)].map(x=>x.value); ctDirty(); ctPvRefresh(); return; }
   if(t.dataset&&t.dataset.cta!=null){ D[t.dataset.cta]=t.checked; ctDirty(); ctPvRefresh(); return; }
@@ -201,7 +222,15 @@ function ctPut(submit){ const U=S.ui; U.ctBusy=submit?'sub':'save'; render();
       ctLoadEntry(r.mine); ctBrief(r); U.ctBusy=''; render(); toast(submit?`제출했습니다 · 접수번호 ${r.mine.no}`:'임시 저장했습니다'); })
     .catch(e=>{ U.ctBusy=''; render(); toast(e.message); }); }
 function bpTAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:'';
-  if(a==='ctopen'){ U.ctCid=v; CT_T=null; U.ctErr=''; return true; }
+  if(a==='ctopen'){ U.ctCid=v; CT_T=null; U.ctErr=''; U.ctClsQ=''; U.ctClsP=''; U.ctClsMore=false; U.ctClsOpen=false; return true; }
+  if(a==='ctclsp'){ U.ctClsP=v; U.ctClsMore=false; setTimeout(()=>{ const b=document.querySelector(`[data-act=ctclsp][data-v="${CSS.escape(v)}"]`); if(b) b.focus(); },0); return true; }
+  if(a==='ctclsmore'){ U.ctClsMore=true; return true; }
+  if(a==='ctclsch'){ U.ctClsOpen=true; setTimeout(()=>{ const b=document.querySelector('.ctk-r.on')||document.querySelector('.ctk-r'); if(b) b.focus(); },0); return true; }
+  if(a==='ctclsx'){ U.ctClsOpen=false; setTimeout(()=>{ const b=document.querySelector('[data-act=ctclsch]'); if(b) b.focus(); },0); return true; }
+  if(a==='ctclspick'){ if(!CT_T||ctTMode()==='ro') return false; const prev=CT_T.rid; if(v===prev){ U.ctClsOpen=false; return true; }
+    const filled=prev&&(CT_T.srv.c.form||[]).some(f=>f.auto&&f.type==='short'&&String(CT_T.d[f.id]||'').trim());
+    if(filled&&!confirm('학급을 바꾸면 자동으로 채운 칸(학교 · 프로그램 · 대상 · 기간 등)이 새 학급 값으로 바뀝니다. 바꿀까요?')) return false;
+    CT_T.rid=v; ctClsFill(); ctDirty(); U.ctClsOpen=false; setTimeout(()=>{ const b=document.querySelector('[data-act=ctclsch]'); if(b) b.focus({preventScroll:true}); },0); return true; }
   if(a==='ctgo'){ U.ctCid=v; if(CT_T&&CT_T.cid!==v) CT_T=null; U.ctErr=''; goView('tbp'); window.scrollTo({top:0}); return false; }
   if(a==='ctback'){ if(CT_T&&CT_T.dirty&&!confirm('저장하지 않은 내용이 있습니다. 공모 목록으로 갈까요?')) return false; U.ctCid=''; CT_T=null; return true; }
   if(a==='ctreload'){ U.ctErr=''; CT_T=null; delete CT_PRE[U.ctCid]; return true; }
@@ -227,3 +256,9 @@ function bpTAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:'';
       ctOutPdf(c,o,ctImgOut(),me.name).then(b=>{ U.ctPdf=false; render(); raSave(b,ctOutName(c,o,me.name)); toast('PDF를 내려받았습니다'); }).catch(e=>{ U.ctPdf=false; render(); toast(e.message||'PDF를 만들지 못했습니다'); }); return false; }
   }
   return null; }
+
+/* 학급 목록 키보드: 화살표로 줄 사이 이동, Enter · Space로 고름 (11.555) */
+document.addEventListener('keydown',e=>{ const t=e.target; if(!t||!t.classList||!t.classList.contains('ctk-r')) return;
+  if(e.key==='Enter'||e.key===' '){ e.preventDefault(); t.click(); return; }
+  const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key]; if(!d) return; e.preventDefault();
+  const L=[...document.querySelectorAll('.ctk-r')], n=L[L.indexOf(t)+d]; if(n){ L.forEach(x=>x.tabIndex=-1); n.tabIndex=0; n.focus(); } });
