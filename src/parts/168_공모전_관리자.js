@@ -34,7 +34,7 @@ function bpAShown(){ const U=S.ui, q=String(U.bpQ||'').trim().replace(/\s+/g,'')
 /* 단톡방 공지 문구(11.508 → 11.510 공모마다 설정의 「공지 · 안내 문구」를 씀): {공모명}{연도}{접수 시작}{접수 마감}{강사 포털 주소}{문의처} */
 const bpPortal = () => S.webAppUrl?S.webAppUrl+'?r=teacher':'';
 function ctFillTx(tpl,x){ const c=ctC(), d=v=>v?`${bpDt(v).replace(/ \d{2}:\d{2}$/,'')}${bpYoil(v)}${String(v).length>10?' '+String(v).slice(11):''}`:'';
-  const V={'공모명':c.name,'연도':c.year,'접수 시작':d(c.open),'접수 마감':d(c.due),'강사 포털 주소':bpPortal(),'문의처':askTxt(),...(x||{})};
+  const V={'공모명':c.name,'연도':c.year,'접수 시작':d(c.open),'접수 마감':d(c.due),'강사 포털 주소':bpPortal(),'문의처':ctAskTxt(c),...(x||{})};
   return String(tpl||'').replace(/\{([^{}]+)\}/g,(m,k)=>V[k]!=null?V[k]:m).replace(/\n{3,}/g,'\n\n'); }
 const bpNoticeTxt = k => ctFillTx(ctTx(ctC(),k));
 function bpNoticeBox(){ if(!S.ui.bpNtc) return ''; const T=ctC().texts||{}, card=(k,l)=>`<div class="bp-ntc"><label for="bpntc-${k}"><b>${l}</b></label><textarea id="bpntc-${k}" rows="13" spellcheck="false">${esc(bpNoticeTxt(k))}</textarea><div class="bf-row"><button type="button" class="btn pri" data-act="bpntccopy" data-v="${k}">복사</button><button type="button" class="btn ghost" data-act="bpntcreset" data-v="${k}">처음 문구로</button></div></div>`;

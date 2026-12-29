@@ -4082,6 +4082,18 @@ body.dm-on .bf-bar,body.dm-on .cbar{padding-right:92px}
 .ctk-sel{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--accent) 6%,var(--surface));box-shadow:inset 3px 0 0 var(--accent)}
 @media (max-width:560px){.ctk-r{grid-template-columns:20px minmax(0,1fr);row-gap:2px}.ctk-d{grid-column:2;text-align:left;display:block}.ctk-ds::before{content:' · '}.ctk-q{min-width:0;width:100%}.ctk-sel{flex-wrap:wrap}}
 @media (prefers-reduced-motion:reduce){.ctk-r,.ctk-rd,.ctk-seg button{transition:none}}
+/* 공모 설정 문의처 (11.557) */
+.ct-ask{display:grid;gap:10px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:14px}
+.ct-askhd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ct-askhd b{font-size:15px}
+.ct-askf{display:grid;gap:6px}
+.ct-askf>span:first-child{font-size:13px;font-weight:600}
+.ct-askf input.bad{border-color:var(--danger,#b3261e)}
+.ct-askerr{font-size:12.5px;color:var(--danger,#b3261e);min-height:0}
+.ct-askerr:empty{display:none}
+.ct-askpv{background:color-mix(in srgb,var(--fg) 4%,var(--surface));border-radius:10px;padding:10px 12px;display:grid;gap:4px;font-size:13px;overflow-wrap:anywhere}
+.ct-askcf{border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));border-radius:10px;padding:10px 12px;display:grid;gap:4px;background:color-mix(in srgb,var(--accent) 3%,var(--surface))}
+.ct-askft{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
 </style>
 
 <header class="top">
