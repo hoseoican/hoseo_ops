@@ -14,6 +14,11 @@ function ctCall(fn,...a){ return run(fn,TK,...a).catch(e=>{ const m=errMsg(e); i
 const ctF = id => ((CT_T&&CT_T.srv.c.form)||[]).find(f=>f.id===id)||null;
 function ctTMode(){ const c=CT_T.srv.c, m=ctMine(), w=c.win; if(c.result) return 'ro'; if(w==='open') return 'edit'; if(w==='fix'&&m&&m.st==='fix') return 'fix'; return 'ro'; }
 const ctMine = () => (CT_T.srv.mine||[]).find(o=>o.id===CT_T.eid)||null;
+/* 학급 고르기: 시기별로 묶음(1학기 → 여름방학 → 2학기 → 겨울방학 → 학교밖 · 그 밖). 시트 반영 학급(11.554 · 서버 12.29-1)도 같은 칸 */
+const CT_PER_ORD = ['1학기','여름','2학기','겨울','학교밖'];
+function ctClsGroups(L){ const G={}; L.forEach(x=>{ const g=x.sname||'그 밖'; (G[g]=G[g]||[]).push(x); });
+  const o=g=>{ const i=CT_PER_ORD.findIndex(k=>g.includes(k)); return i<0?9:i; };
+  return Object.entries(G).sort((a,b)=>o(a[0])-o(b[0])||a[0].localeCompare(b[0])).map(([g,X])=>[g,X.slice().sort((a,b)=>String(a.school).localeCompare(String(b.school),'ko'))]); }
 const ctCls = () => { const c=(CT_T.srv.cls||[]).find(x=>x.rid===CT_T.rid)||null; return c&&c.rid==='TEST'?{...c,field:CT_T.tf||CT_FIELDS[0]}:c; };
 function ctBlankD(c){ const d={}; (c.form||[]).forEach(f=>{ if(f.type==='short') d[f.id]=(+f.n||1)>1?Array(+f.n).fill(''):''; else if(f.type==='table') d[f.id]=Array.from({length:+f.n||3},()=>Array((f.cols||[]).length||1).fill('')); else if(f.type==='multi') d[f.id]=[]; else if(f.type==='agree') d[f.id]=false; else if(f.type==='photo'||f.type==='file') d[f.id]={cap:Array(+f.max||1).fill('')}; else if(f.type!=='info') d[f.id]=''; }); return d; }
 /* 제출 요건(서버 ctEmpty_와 같은 규칙) */
@@ -65,8 +70,8 @@ function ctFieldHtml(f,ro){ const T=CT_T, v=T.d[f.id], R=ro?' readonly':'', D=ro
   switch(f.type){
     case 'info': return `<div class="ct-info">${esc(f.label)}${f.hint?`<p>${esc(f.hint)}</p>`:''}</div>`;
     case 'cls': { const L=T.srv.cls||[];
-      if(!L.length) return `<div class="notice">${esc(T.srv.c.year)}년 확정 학급이 있는 강사만 낼 수 있습니다. 운영한 학급이 보이지 않으면 문의해 주시기 바랍니다.</div>`;
-      return `<div class="bf-auto"><label for="ct-cls"><b>${esc(f.label)}</b></label><select id="ct-cls"${D}><option value="">고르세요</option>${L.map(x=>`<option value="${esc(x.rid)}"${x.rid===T.rid?' selected':''}>${esc([x.school,x.cls,x.prog].filter(Boolean).join(' · '))} (${esc(x.sname)})</option>`).join('')}</select><span class="small muted">고르면 아래 칸이 배치 기록으로 채워집니다</span></div>`; }
+      if(!L.length) return `<div class="notice">${esc(T.srv.c.year)}년에 운영한 학급이 있는 강사만 낼 수 있습니다. 운영한 학급이 보이지 않으면 문의해 주시기 바랍니다.</div>`;
+      return `<div class="bf-auto"><label for="ct-cls"><b>${esc(f.label)}</b></label><select id="ct-cls"${D}><option value="">고르세요</option>${ctClsGroups(L).map(([g,X])=>`<optgroup label="${esc(g)}">${X.map(x=>`<option value="${esc(x.rid)}"${x.rid===T.rid?' selected':''}>${esc([x.school,x.cls,x.prog].filter(Boolean).join(' · '))}</option>`).join('')}</optgroup>`).join('')}</select><span class="small muted">고르면 아래 칸이 운영 기록으로 채워집니다</span></div>`; }
     case 'field': { const cl=ctCls(), fv=ctFieldVal();
       if(cl&&cl.rid==='TEST') return `<div class="bf-f"><span class="l">${esc(f.label)}</span><div class="bf-fdv"><label class="sr-only" for="ct-tf">시험 분야</label><select id="ct-tf" class="bp-sel"${D}>${CT_FIELDS.map(x=>`<option${x===fv?' selected':''}>${esc(x)}</option>`).join('')}</select><span class="small muted">시험 학급은 분야를 고를 수 있습니다</span></div></div>`;
       if(T.srv.c.who.cls) return `<div class="bf-f"><span class="l">${esc(f.label)}</span><div class="bf-fdv">${fv?`<span class="bf-fd1" style="--fc:${BP_FC[fv]||'#5a6478'}">${esc(fv)}</span><span class="small muted">학급 프로그램 분야로 정해집니다</span>`:'<span class="small muted">학급을 고르면 정해집니다</span>'}</div></div>`;
