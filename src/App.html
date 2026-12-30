@@ -368,7 +368,7 @@ function pwChangeForm(box, oldPw, must, done) {
 function pwChangeOpen() { const box = document.createElement('div'); box.className = 'admlogin'; ['input', 'change', 'keydown', 'click', 'compositionend'].forEach(t => box.addEventListener(t, ev => ev.stopPropagation())); document.body.appendChild(box); pwChangeForm(box, '', false, () => box.remove()); }
 /* 운영 화면 맨 위: 접속한 관리자 · 로그아웃 (모든 사업 공통) */
 let ADM_TIMER = null;
-const APP_VER = '11.562';
+const APP_VER = '11.563';
 function docsFit() {
   const pane = document.getElementById('docsPane'); if (!pane || pane.hidden) return;
   const top = document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -385,6 +385,7 @@ function docsShow(on) {
 }
 window.addEventListener('resize', docsFit);
 function afterRender() {
+  try { if (typeof nverSync === 'function') nverSync(); } catch (e) {} /* 새 버전 띠(078): 쓰던 내용 · 아래 저장 줄에 맞춰 문구와 높이를 다시 맞춤 */
   try { if (typeof ivqMenuPlace === 'function') ivqMenuPlace(); } catch (e) {}
   try { if (typeof stgShowOn === 'function') stgShowOn(document.getElementById('app')); } catch (e) {}
   try { if (typeof RQ !== 'undefined' && S.ui.role === 'admin') { if (S.ui.view !== 'inq') RQ.prev = S.ui.view; if (!S.rqs && !RQ.busy && typeof srvAtLeast === 'function' && srvAtLeast('2026.12.17-2')) rqLoad(); } } catch (e) {}
@@ -731,23 +732,24 @@ function teacherBoot() {
   S = { ...defaultSettings(), rows: [], contacts: {}, instructors: [], ui: { role: 'teacher', view: new URLSearchParams(location.search).get('v') === 'iv' ? 'tiv' : 'thome', tBiz: BIZ || undefined } };
   let saved = ''; try { saved = sessionStorage.getItem(TK_SS) || ''; } catch (e) {}
   /* 11.480 새로고침: 저장된 로그인을 확인하는 동안 로그인 화면 대신 「불러오는 중」 (문의처가 먼저 와서 다시 그려져도 로그인 화면이 깜빡이지 않게) */
-  if (saved) { S.ui.tBoot = true; run('teacherRefresh', saved).then(p => { TK = saved; tUse(p); S.ui.tBoot = false; render(); }).catch(() => { S.ui.tBoot = false; try { sessionStorage.removeItem(TK_SS); } catch (e) {} render(); }); }
+  if (saved) { S.ui.tBoot = true; run('teacherRefresh', saved).then(p => { TK = saved; tUse(p); S.ui.tBoot = false; if (typeof ctDraftGo === 'function') ctDraftGo(); render(); }).catch(() => { S.ui.tBoot = false; try { sessionStorage.removeItem(TK_SS); } catch (e) {} render(); }); }
   else render();
   run('bizContacts').then(L => { if (!(S.bizInfo && S.bizInfo.length)) { S.bizInfo = L; render(); } }).catch(() => {});
 }
 function teacherOut(msg) {
   TK = ''; try { sessionStorage.removeItem(TK_SS); } catch (e) {}
+  if (typeof tRlReset === 'function') tRlReset(); if (typeof ctReset === 'function') ctReset();   /* 11.563 만료 표시 · 공모 작성 내용(화면 · 탭 보관)을 함께 지움 */
   const keepName = S.ui && S.ui.tlName, keepPhone = S.ui && S.ui.tlPhone;
   S.ui = { role: 'teacher', view: 'thome', tlName: keepName, tlPhone: keepPhone, tBiz: BIZ || undefined }; S.rows = []; S.instructors = []; render(); if (msg) toast(msg);
 }
-window.trxTCall = (fn, ...args) => run(fn, TK, ...args).then(p => { tUse(p); render(); return p; }).catch(e => { const m = errMsg(e); if (/만료/.test(m)) teacherOut(m); throw new Error(m); });
-window.tInfoCall = info => (S.serverVer && typeof srvAtLeast === 'function' && !srvAtLeast('2026.12.24-16') ? Promise.resolve(toast('지금은 정보를 고칠 수 없습니다. 운영 담당자에게 알려 주세요.')).then(() => false) : teacherCall(run('teacherInfoEdit', TK, info), '내 정보를 저장했습니다'));   /* 내 정보 수정 (11.546) */
-window.ivTCallQ = (fn, ...args) => teacherCall(run(fn, TK, ...args), '처리했습니다', true);   /* 면접 참석 · 변경: 실패 이유는 단추 아래에 (11.539) */
-window.ivTRefresh = () => teacherCall(run('teacherRefresh', TK), '');
-window.ivTCall = (fn, ...args) => teacherCall(run(fn, TK, ...args), fn === 'teacherIvApply' ? '면접 신청이 접수되었습니다' : fn === 'teacherIvCv' ? '강사 이력서를 저장했습니다' : '처리했습니다');
+window.trxTCall = (fn, ...args) => tRun(fn, ...args).then(p => { tUse(p); render(); return p; }).catch(e => { throw new Error(errMsg(e)); });   /* 11.563 만료는 tRun 이 화면 위 다시 로그인 창으로 받음(154) */
+window.tInfoCall = info => (S.serverVer && typeof srvAtLeast === 'function' && !srvAtLeast('2026.12.24-16') ? Promise.resolve(toast('지금은 정보를 고칠 수 없습니다. 운영 담당자에게 알려 주세요.')).then(() => false) : teacherCall(tRun('teacherInfoEdit', info), '내 정보를 저장했습니다'));   /* 내 정보 수정 (11.546) */
+window.ivTCallQ = (fn, ...args) => teacherCall(tRun(fn, ...args), '처리했습니다', true);   /* 면접 참석 · 변경: 실패 이유는 단추 아래에 (11.539) */
+window.ivTRefresh = () => teacherCall(tRun('teacherRefresh'), '');
+window.ivTCall = (fn, ...args) => teacherCall(tRun(fn, ...args), fn === 'teacherIvApply' ? '면접 신청이 접수되었습니다' : fn === 'teacherIvCv' ? '강사 이력서를 저장했습니다' : '처리했습니다');
 function teacherCall(promise, okMsg, quiet) {
   return promise.then(p => { tUse(p); render(); if (okMsg) toast(okMsg); return true; })
-    .catch(e => { const m = errMsg(e); window.T_LAST_ERR = m; if (/만료/.test(m)) teacherOut(m); else if (!quiet) toast(m); return false; });   /* quiet: 실패 이유를 화면 안에 따로 보여 줄 때(T_LAST_ERR) */   /* true = 처리됨 (실패도 resolve: 부르는 쪽은 값으로 가림) */
+    .catch(e => { const m = errMsg(e); window.T_LAST_ERR = m; if (!quiet) toast(m); return false; });   /* quiet: 실패 이유를 화면 안에 따로 보여 줄 때(T_LAST_ERR) */   /* true = 처리됨 (실패도 resolve: 부르는 쪽은 값으로 가림) */
 }
 function teacherLoginGo(name, phone, pin, confirmPin) {
   const btn = document.querySelector('.tlog-go'), lab = btn ? btn.textContent : '', idle = () => { if (btn && btn.isConnected) { btn.disabled = false; btn.classList.remove('busy'); btn.textContent = lab; } };
@@ -759,7 +761,8 @@ function teacherLoginGo(name, phone, pin, confirmPin) {
       return tRegTry(name, phone, pin).then(ok => { if (ok) return; S.ui.tDenied = { name, phone }; S.ui.tPinSetup = null; render(); }); }
     if (p.needPin) { S.ui.tPinSetup = { name, phone, pin, tname: p.name }; render(); setTimeout(() => { const x = document.getElementById('tl-pin2'); if (x) x.focus(); }, 30); return; }
     TK = p.token; try { sessionStorage.setItem(TK_SS, TK); } catch (e) {}
-    S.ui.tPinSetup = null; tUse(p); render();
+    S.ui.tPinSetup = null; tUse(p); if (typeof ctDraftGo === 'function') ctDraftGo();   /* 11.563 이 탭에 쓰던 공모 글이 남아 있으면 그 작성 화면으로 */
+    render();
     toast(confirmPin != null ? '비밀번호를 정했습니다. 다음부터 이 번호로 로그인하세요' : `${p.me.name} 강사님, 확인되었습니다`);
   }).catch(err => { idle(); toast(errMsg(err)); });
 }
@@ -911,13 +914,13 @@ document.addEventListener('click', e => {
       if (!ps) return; if (v !== ps.pin) { toast('두 번 입력한 비밀번호가 다릅니다'); return; }
       teacherLoginGo(ps.name, ps.phone, ps.pin, v); return;
     }
-    if (a === 'apply') { stop(); if (![...document.querySelectorAll('.aachk')].every(x => x.checked)) { toast('신청 확인 문항에 모두 체크해 주세요'); return; } if (typeof tTravelAsk === 'function' && tTravelAsk(el, id, false)) return; if (typeof tDocAt === 'function' && !tDocAt()) { tDocAsk(el); return; } const note = ((document.getElementById('an-' + id) || {}).value || '').trim(); teacherCall(run('teacherApply', TK, id, note, { all: true, noSub: true, tablet: !!document.getElementById('at-' + id), keep: true, dc: typeof tDocAt === 'function' ? tDocAt() : 0 }), '수업을 신청했습니다'); return; }
-    if (a === 'toffseen') { stop(); teacherCall(run('teacherOffSeen', TK, id, el.dataset.d), '휴강 알림을 확인했습니다. 운영기관에 전달되었습니다'); return; }
+    if (a === 'apply') { stop(); if (![...document.querySelectorAll('.aachk')].every(x => x.checked)) { toast('신청 확인 문항에 모두 체크해 주세요'); return; } if (typeof tTravelAsk === 'function' && tTravelAsk(el, id, false)) return; if (typeof tDocAt === 'function' && !tDocAt()) { tDocAsk(el); return; } const note = ((document.getElementById('an-' + id) || {}).value || '').trim(); teacherCall(tRun('teacherApply', id, note, { all: true, noSub: true, tablet: !!document.getElementById('at-' + id), keep: true, dc: typeof tDocAt === 'function' ? tDocAt() : 0 }), '수업을 신청했습니다'); return; }
+    if (a === 'toffseen') { stop(); teacherCall(tRun('teacherOffSeen', id, el.dataset.d), '휴강 알림을 확인했습니다. 운영기관에 전달되었습니다'); return; }
     if (a === 'tacksend') { stop(); const ask = S.ui.tAckAsk; if (!ask || S.ui.tAckBusy) return; const note = ((document.getElementById('tack-note') || {}).value || '').trim(); if (ask.v === 'no' && !note) { toast('어떤 일정이 어려운지 적어 주세요'); return; }
-      S.ui.tAckBusy = true; render(); run('teacherAck', TK, [ask.id], ask.v, note).then(p => { S.ui.tAckBusy = false; S.ui.tAckAsk = null; tUse(p); render(); toast(ask.v === 'ok' ? '배치 확정 처리가 완료되었습니다.' : '운영 대학에 알렸습니다. 곧 연락드리겠습니다.'); })
-        .catch(e => { S.ui.tAckBusy = false; render(); const m = errMsg(e); if (/만료/.test(m)) teacherOut(m); else toast(m); }); return; }
-    if (a === 'tcancel') { stop(); const why = ((document.getElementById('tcx-why-' + id) || {}).value || '').trim(); if (!why) { toast('취소 사유를 적어 주세요'); return; } if (!(document.getElementById('tcx-ok-' + id) || {}).checked) { toast('확인 문항에 체크해 주세요'); return; } S.ui.tDetail = ''; teacherCall(run('teacherCancelAssign', TK, id, why), '배정을 취소했습니다. 운영기관에 알림이 남았습니다'); return; }
-    if (a === 'tinfo-save') { stop(); const x = tInfoRead(); if (x.err) { render(); const f = document.querySelector('.tgf [aria-invalid="true"]'); if (f) f.focus(); return; } S.ui.tInfoBusy = true; render(); teacherCall(run('teacherComplete', TK, x.info, tRoleA() ? 'asst' : ''), '강사 명단에 저장했습니다').then(() => { S.ui.tInfoBusy = false; render(); }); return; }
+      S.ui.tAckBusy = true; render(); tRun('teacherAck', [ask.id], ask.v, note).then(p => { S.ui.tAckBusy = false; S.ui.tAckAsk = null; tUse(p); render(); toast(ask.v === 'ok' ? '배치 확정 처리가 완료되었습니다.' : '운영 대학에 알렸습니다. 곧 연락드리겠습니다.'); })
+        .catch(e => { S.ui.tAckBusy = false; render(); toast(errMsg(e)); }); return; }
+    if (a === 'tcancel') { stop(); const why = ((document.getElementById('tcx-why-' + id) || {}).value || '').trim(); if (!why) { toast('취소 사유를 적어 주세요'); return; } if (!(document.getElementById('tcx-ok-' + id) || {}).checked) { toast('확인 문항에 체크해 주세요'); return; } S.ui.tDetail = ''; teacherCall(tRun('teacherCancelAssign', id, why), '배정을 취소했습니다. 운영기관에 알림이 남았습니다'); return; }
+    if (a === 'tinfo-save') { stop(); const x = tInfoRead(); if (x.err) { render(); const f = document.querySelector('.tgf [aria-invalid="true"]'); if (f) f.focus(); return; } S.ui.tInfoBusy = true; render(); teacherCall(tRun('teacherComplete', x.info, tRoleA() ? 'asst' : ''), '강사 명단에 저장했습니다').then(() => { S.ui.tInfoBusy = false; render(); }); return; }
     if (a === 'tsignup-ok') {
       stop(); const x = asstSignupRead(); if (x.err) { toast(x.err); render(); return; }
       el.disabled = true;
@@ -925,20 +928,21 @@ document.addEventListener('click', e => {
         .catch(err => { el.disabled = false; toast(errMsg(err)); });
       return;
     }
-    if (a === 'trefresh') { stop(); teacherCall(run('teacherRefresh', TK), '최신 내용으로 다시 불러왔습니다'); return; }
-    if (a === 'unapply') { stop(); teacherCall(run('teacherUnapply', TK, id), '신청을 취소했습니다'); return; }
-    if (a === 'aapply') { stop(); const c = document.getElementById('asc-' + id); if (!c || !c.checked) { toast('수업일 참여 확인에 체크해 주세요'); return; } if (typeof tTravelAsk === 'function' && tTravelAsk(el, id, true)) return; if (typeof tDocAt === 'function' && !tDocAt()) { tDocAsk(el); return; } const note = ((document.getElementById('asn-' + id) || {}).value || '').trim(); S.ui.taAsk = ''; teacherCall(run('teacherApplyAsst', TK, id, note, typeof tDocAt === 'function' ? tDocAt() : 0), '보조강사로 신청했습니다'); return; }
-    if (a === 'aunapply') { stop(); teacherCall(run('teacherUnapplyAsst', TK, id), '보조강사 신청을 취소했습니다'); return; }
-    if (a === 'tlogout') { stop(); teacherOut(''); return; }
+    if (a === 'trefresh') { stop(); teacherCall(tRun('teacherRefresh'), '최신 내용으로 다시 불러왔습니다'); return; }
+    if (a === 'unapply') { stop(); teacherCall(tRun('teacherUnapply', id), '신청을 취소했습니다'); return; }
+    if (a === 'aapply') { stop(); const c = document.getElementById('asc-' + id); if (!c || !c.checked) { toast('수업일 참여 확인에 체크해 주세요'); return; } if (typeof tTravelAsk === 'function' && tTravelAsk(el, id, true)) return; if (typeof tDocAt === 'function' && !tDocAt()) { tDocAsk(el); return; } const note = ((document.getElementById('asn-' + id) || {}).value || '').trim(); S.ui.taAsk = ''; teacherCall(tRun('teacherApplyAsst', id, note, typeof tDocAt === 'function' ? tDocAt() : 0), '보조강사로 신청했습니다'); return; }
+    if (a === 'aunapply') { stop(); teacherCall(tRun('teacherUnapplyAsst', id), '보조강사 신청을 취소했습니다'); return; }
+    if (a === 'tlogout') { stop(); if (typeof ctLeaveAsk === 'function' && !ctLeaveAsk('로그아웃')) return; teacherOut(''); return; }
     if (a === 'tdocs') {
       /* 서류 제출: 운영 관리 로그인 확인증 → 강사서류 서버에서 내 제출 링크 찾기 → 강사서류 제출 화면(새 탭) */
       stop(); const w = window.open('', '_blank'); el.disabled = true;
-      run('teacherDocsTicket', TK).then(r => fetch(window.DOCS_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'lsso', sso: r.ticket }) }).then(x => x.json()).then(j => {
+      tRunQ('teacherDocsTicket').then(r => fetch(window.DOCS_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'lsso', sso: r.ticket }) }).then(x => x.json()).then(j => {
         if (!j.ok) throw new Error(j.message || '서류 제출 화면을 열지 못했습니다');
         const L = j.links || [], pick = L.find(x => (document.body.dataset.trole === 'asst') === /보조/.test(x.role)) || L[0];
         const url = 'docs/apply.html?t=' + encodeURIComponent(pick.t) + '#sso=' + encodeURIComponent(r.ticket);
         if (w) w.location.href = url; else location.href = url;
-      })).catch(e => { if (w) w.close(); toast(errMsg(e)); }).finally(() => { el.disabled = false; });
+      })).catch(e => { if (w) w.close();   /* 11.563 만료: 새 탭은 닫고 이 화면에서 다시 로그인. 새 탭은 누른 직후에만 열 수 있어 다시 누르게 함 */
+        if (tExpired(e)) tRlAsk('').then(() => toast('다시 로그인했습니다. 「서류 제출」을 한 번 더 눌러 주시기 바랍니다.')).catch(() => {}); else toast(errMsg(e)); }).finally(() => { el.disabled = false; });
       return;
     }
   }

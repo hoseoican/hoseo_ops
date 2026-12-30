@@ -3,7 +3,7 @@
    주강사 · 보조강사 누구든 내려받으면 그 학급 알림은 사라짐(서버 teacherResSum: 작성 인원 · 내려받음 여부만).
    홈 「할 일」은 마감이 가까운 3학급까지 + 「외 n학급」 한 줄, 수업 신청 「지금 할 일」은 가장 급한 학급 하나 + 「외 n학급」 */
 const RAT = {busy:false, at:0, key:''}, RAT_MAX = 3;
-function raTodoApi(ids){ return raCall('teacherResSum',ids); }
+function raTodoApi(ids){ return tRunQ('teacherResSum',ids); }   /* 뒤에서 받는 요약: 만료돼도 창을 띄우지 않음(11.563) */
 /* 알림 대상: 결과표를 쓰는 사업 · 작성 기간 중 · 마감 7일 이내 (시험 학급 제외), 마감 빠른 순 */
 function raTodoAll(M){ return ((M&&M.mine)||[]).filter(r=>!r.test).map(r=>{ const mode=raMode(r); if(mode==='off') return null;
   const W=raWin(r); return W&&W.st==='open'&&W.left<=7?{r,W,mode}:null; }).filter(Boolean).sort((a,b)=>a.W.close.localeCompare(b.W.close)); }

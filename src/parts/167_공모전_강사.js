@@ -10,7 +10,10 @@ const bpTOk = () => !tRoleA()&&ctList().length>0;
 const bpDt = v => { const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{2}:\d{2}))?/); return m?`${+m[2]}. ${+m[3]}.${m[4]?' '+m[4]:''}`:''; };
 const bpYoil = v => { const d=new Date(String(v).slice(0,10)+'T00:00:00'); return isNaN(d)?'':'('+'일월화수목금토'[d.getDay()]+')'; };
 const bpDue = c => c&&c.due?`${bpDt(c.due).replace(/ \d{2}:\d{2}$/,'')}${bpYoil(c.due)} ${String(c.due).slice(11)}`:'';
-function ctCall(fn,...a){ return run(fn,TK,...a).catch(e=>{ const m=errMsg(e); if(/만료/.test(m)) teacherOut(m); throw new Error(m); }); }
+/* 11.563 만료는 화면 위 다시 로그인 창(154). ctCallAs 의 lab: 창에 보일 하던 일 이름 · ctCallQ: 뒤에서 받는 호출(창 없음) */
+function ctCall(fn,...a){ return tRun(fn,...a).catch(e=>{ throw new Error(errMsg(e)); }); }
+function ctCallAs(lab,fn,...a){ return tRunAs(lab,fn,...a).catch(e=>{ throw new Error(errMsg(e)); }); }
+function ctCallQ(fn,...a){ return tRunQ(fn,...a).catch(e=>{ throw new Error(errMsg(e)); }); }
 const ctF = id => ((CT_T&&CT_T.srv.c.form)||[]).find(f=>f.id===id)||null;
 function ctTMode(){ const c=CT_T.srv.c, m=ctMine(), w=c.win; if(c.result) return 'ro'; if(w==='open') return 'edit'; if(w==='fix'&&m&&m.st==='fix') return 'fix'; return 'ro'; }
 const ctMine = () => (CT_T.srv.mine||[]).find(o=>o.id===CT_T.eid)||null;
@@ -57,29 +60,64 @@ const ctFieldVal = () => { const cl=ctCls(); const f=(CT_T.srv.c.form||[]).find(
 
 /* 11.517 빨리 열기: 포털이 뜬 뒤 보이는 공모의 작성 자료를 미리 받아 두고(CT_PRE, 2분), 사진은 화면을 띄운 뒤 따로 받음(teacherCtImg) */
 const CT_PRE = {};
-function ctPrefetchT(){ if(!S||S.ui.role!=='teacher'||!TK||!bpTOk()) return; ctList().slice(0,3).forEach(c=>{ if(CT_PRE[c.id]) return; CT_PRE[c.id]={p:ctCall('teacherCtGet',c.id,{lazy:1}).then(r=>{ CT_PRE[c.id].r=r; CT_PRE[c.id].at=Date.now(); return r; }).catch(e=>{ delete CT_PRE[c.id]; throw e; })}; }); }
-function ctTLoad(cid){ const U=S.ui; U.ctBusy='load'; U.ctErr=''; const pre=CT_PRE[cid]; delete CT_PRE[cid];
+function ctPrefetchT(){ if(!S||S.ui.role!=='teacher'||!TK||!bpTOk()) return; ctList().slice(0,3).forEach(c=>{ if(CT_PRE[c.id]) return; CT_PRE[c.id]={p:ctCallQ('teacherCtGet',c.id,{lazy:1}).then(r=>{ CT_PRE[c.id].r=r; CT_PRE[c.id].at=Date.now(); return r; }).catch(e=>{ delete CT_PRE[c.id]; throw e; })}; }); }
+function ctTLoad(cid){ const U=S.ui; if(U.ctBusy==='load') return Promise.resolve();   /* 11.563 화면이 연달아 그려져 두 번 받던 것을 막음 */
+  U.ctBusy='load'; U.ctErr=''; const pre=CT_PRE[cid]; delete CT_PRE[cid];
   const got=pre&&(!pre.at||Date.now()-pre.at<120000)?pre.p:ctCall('teacherCtGet',cid,{lazy:1});
   return got.catch(()=>ctCall('teacherCtGet',cid,{lazy:1})).then(r=>{ ctTUse(r,cid,null); U.ctBusy=''; render(); ctImgLater(); }).catch(e=>{ U.ctBusy=''; U.ctErr=e.message; render(); }); }
 function ctImgLater(){ const T=CT_T; if(!T||!T.srv.lazy) return; const c=T.srv.c, ph=(c.form||[]).filter(f=>f.type==='photo');
   (T.srv.mine||[]).forEach(o=>{ if(!ph.some(f=>(((o.d||{})[f.id]||{}).f||[]).some(Boolean))) return; T.srv.img[o.id]=T.srv.img[o.id]||{};
-    ctCall('teacherCtImg',T.cid,o.id).then(im=>{ if(CT_T!==T) return; T.srv.img[o.id]=im;
+    ctCallQ('teacherCtImg',T.cid,o.id).then(im=>{ if(CT_T!==T) return; T.srv.img[o.id]=im;
       if(T.eid===o.id) Object.entries(T.files).forEach(([k,L])=>(L||[]).forEach((x,i)=>{ if(x&&x.keep&&!x.src) x.src=((im[k]||[])[i])||''; }));
       const kp=formKeep(); render(); formRestore(kp); }).catch(()=>{}); }); }
-function ctTUse(r,cid,eid){ const c=r.c, mine=r.mine||[];
-  const pick=eid&&mine.find(o=>o.id===eid)||mine.find(o=>o.st==='fix')||mine.find(o=>o.st==='draft')||mine[0]||null;
-  CT_T={tid:S.ui.tAuth, cid, srv:r, eid:pick?pick.id:'', rid:'', tf:'', d:ctBlankD(c), files:{}, dirty:false};
-  ctLoadEntry(pick); }
-function ctLoadEntry(o){ const T=CT_T, c=T.srv.c, d=ctBlankD(c);
-  if(o&&o.d) Object.keys(d).forEach(k=>{ const v=o.d[k], f=ctF(k); if(v==null) return;
+function ctTUse(r,cid,eid){ const c=r.c, mine=r.mine||[], dk=ctDraftRead();
+  /* 이 탭에 보관된 쓰던 내용(11.563): 같은 강사 · 같은 공모이고 그 제출이 아직 있으면(새로 쓰던 것이면 건수가 남았으면) 이어 옴 */
+  const use=dk&&!eid&&dk.tid===S.ui.tAuth&&dk.cid===cid&&(dk.eid?mine.some(o=>o.id===dk.eid):mine.length<(+c.who.max||1))?dk:null;
+  const pick=use?(mine.find(o=>o.id===use.eid)||null):(eid&&mine.find(o=>o.id===eid)||mine.find(o=>o.st==='fix')||mine.find(o=>o.st==='draft')||mine[0]||null);
+  CT_T={tid:S.ui.tAuth, cid, srv:r, eid:pick?pick.id:'', rid:'', tf:'', d:ctBlankD(c), files:{}, dirty:false, back:null};
+  ctLoadEntry(pick);
+  if(use&&ctTMode()!=='ro') ctDraftApply(use,pick); }
+/* 저장된 값(src)을 양식 모양에 맞춰 채움. 모양이 다른 값은 버림 */
+function ctDFill(c,src){ const d=ctBlankD(c);
+  if(src) Object.keys(d).forEach(k=>{ const v=src[k], f=ctF(k); if(v==null||!f) return;
     if(f.type==='photo'||f.type==='file') d[k]={cap:((v.cap)||[]).slice()};
-    else if(Array.isArray(d[k])&&Array.isArray(v)) d[k]=d[k].map((x,i)=>Array.isArray(x)?x.map((y,j)=>((v[i]||[])[j])??''):(v[i]??x));
-    else d[k]=v; });
+    else if(f.type==='multi') d[k]=Array.isArray(v)?v.filter(x=>typeof x==='string'):[];   /* 11.563 빈 묶음에 맞추다 고른 값이 사라지던 것 */
+    else if(Array.isArray(d[k])){ if(Array.isArray(v)) d[k]=d[k].map((x,i)=>Array.isArray(x)?x.map((y,j)=>((v[i]||[])[j])??''):(v[i]??x)); }
+    else if(typeof v===typeof d[k]) d[k]=v; });
+  return d; }
+function ctLoadEntry(o){ const T=CT_T, c=T.srv.c, d=ctDFill(c,o&&o.d);
   T.d=d; T.eid=o?o.id:''; T.rid=o?(o.rid||''):((T.srv.cls||[]).length===1&&c.who.cls?T.srv.cls[0].rid:''); T.tf=o&&o.rid==='TEST'?o.field:'';
   const im=o?(T.srv.img||{})[o.id]||{}:{}; T.files={};
   (c.form||[]).forEach(f=>{ if(f.type!=='photo'&&f.type!=='file') return; const v=(o&&o.d&&o.d[f.id])||{}; T.files[f.id]=Array.from({length:+f.max||1},(_,i)=>{ const id=(v.f||[])[i]; return id?{keep:id,src:(im[f.id]||[])[i]||'',name:(v.nm||[])[i]||''}:null; }); });
-  if(!o&&T.rid) ctClsFill(); T.dirty=false; }
+  if(!o&&T.rid) ctClsFill(); T.dirty=false; T.back=null; ctDraftDrop(T.cid); }
 function ctClsFill(){ const cl=ctCls(); if(!cl) return; (CT_T.srv.c.form||[]).forEach(f=>{ if(f.auto&&f.type==='short') CT_T.d[f.id]=cl[f.auto]||''; }); }
+/* ── 쓰던 내용 보관 (11.563) ──
+   이 탭 안(sessionStorage)에만 둠: 글 · 고른 학급 · 선택 항목. 사진 · 파일은 넣지 않음(용량). 임시 저장 · 제출 · 다른 제출 열기 · 버리기 · 로그아웃 때 지우고, 탭을 닫으면 브라우저가 지움.
+   새로 고침 · 다시 로그인 뒤 ctDraftGo 가 그 공모 작성 화면으로 보내고, ctTUse 가 내용을 이어 와 안내 상자(ctBackNote)를 띄움 */
+const CT_DK = 'anc_ctd', CT_T0 = Date.now();
+let CT_DK_T = 0;
+function ctDraftRead(){ try{ const o=JSON.parse(sessionStorage.getItem(CT_DK)||'null'); return o&&typeof o==='object'&&o.tid&&o.cid&&o.d&&typeof o.d==='object'?o:null; }catch(e){ return null; } }
+function ctDraftDrop(cid){ clearTimeout(CT_DK_T); try{ if(cid){ const o=ctDraftRead(); if(o&&o.cid!==cid) return; } sessionStorage.removeItem(CT_DK); }catch(e){} }
+/* 올렸지만 아직 저장 전인 사진 · 파일 수 */
+function ctNewFiles(){ const T=CT_T; let p=0, f=0; if(T) (T.srv.c.form||[]).forEach(x=>{ if(x.type!=='photo'&&x.type!=='file') return; const n=(T.files[x.id]||[]).filter(y=>y&&y.data).length; if(x.type==='photo') p+=n; else f+=n; }); return {p,f}; }
+const ctNewLab = (p,f) => f?`사진 · 파일 ${p+f}개`:`사진 ${p}장`;
+function ctDraftSave(){ clearTimeout(CT_DK_T); const T=CT_T; if(!T||!T.dirty||!S||!S.ui||S.ui.role!=='teacher'||T.tid!==S.ui.tAuth||ctTMode()==='ro') return;
+  const m=ctMine(), n=ctNewFiles(), b=T.back;   /* 이어 온 내용을 다시 보관할 때는 처음 보관한 때 · 그때의 저장본 · 못 가져온 사진 수를 그대로 둠(안내 상자가 바뀌지 않게) */
+  try{ sessionStorage.setItem(CT_DK,JSON.stringify({tid:T.tid,cid:T.cid,eid:T.eid||'',rid:T.rid||'',tf:T.tf||'',d:T.d,base:b?b.base:(m?m.at||'':''),at:b?b.at:Date.now(),np:Math.max(n.p,b?b.np:0),nf:Math.max(n.f,b?b.nf:0)})); }catch(e){} }
+function ctDraftApply(dk,o){ const T=CT_T;
+  T.d=ctDFill(T.srv.c,dk.d); if((T.srv.cls||[]).some(x=>x.rid===dk.rid)) T.rid=dk.rid; if(CT_FIELDS.includes(dk.tf)) T.tf=dk.tf;   /* 보관된 값은 정해진 분야일 때만 받음 */
+  T.dirty=true; T.back={boot:(+dk.at||0)<CT_T0, at:+dk.at||0, base:String(dk.base||''), np:+dk.np||0, nf:+dk.nf||0, moved:!!o&&String(o.at||'')!==String(dk.base||'')}; ctDraftSave(); }
+/* 새로 고침 · 다시 로그인 뒤(App.html): 이 탭에 쓰던 내용이 남아 있으면 그 공모 작성 화면으로 */
+function ctDraftGo(){ const dk=ctDraftRead(); if(!dk) return; if(dk.tid!==S.ui.tAuth||tRoleA()||!ctList().some(c=>c.id===dk.cid)){ ctDraftDrop(); return; }
+  S.ui.ctCid=dk.cid; if(CT_T&&CT_T.cid!==dk.cid) CT_T=null; goView('tbp'); }
+function ctBackNote(){ const T=CT_T, b=T.back, n=b.np+b.nf, ic='<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>';
+  return `<div class="bf-back" role="status"><div><b>${b.boot?'새로 고침 전에':'저장 전에'} 쓰던 내용을 이어 왔습니다</b><span>${T.srv.c.who.cls?'글과 고른 학급은':'쓰던 글은'} 그대로입니다. 아직 저장 전이니 「임시 저장」을 눌러 주시기 바랍니다.</span>
+    ${n?`<span class="w">${ic}<span>새로 올린 ${ctNewLab(b.np,b.nf)}${b.nf?'는':'은'} 저장 전이라 남지 않았습니다. 다시 올려 주시기 바랍니다.</span></span>`:''}
+    ${b.moved?`<span class="w">${ic}<span>그사이 다른 곳에서 저장한 내용이 있습니다. 그 내용을 쓰려면 「이어 온 내용 버리기」를 눌러 주시기 바랍니다.</span></span>`:''}</div>
+   <button type="button" class="btn sm" data-act="ctdrx">이어 온 내용 버리기</button></div>`; }
+/* 로그아웃(App.html teacherOut): 화면에 남은 작성 내용과 탭 보관 내용을 함께 지움 */
+function ctReset(){ CT_T=null; Object.keys(CT_PRE).forEach(k=>{ delete CT_PRE[k]; }); ctDraftDrop(); }
+function ctLeaveAsk(what){ return !(CT_T&&CT_T.dirty&&S&&S.ui&&S.ui.role==='teacher')||confirm(`저장하지 않은 공모 글이 있습니다. ${what}하면 사라집니다.\n${what}할까요?`); }
 function ctD4Out(){ const T=CT_T, d={...T.d}; (T.srv.c.form||[]).forEach(f=>{ if(f.type==='field') d[f.id]=ctFieldVal(); if(f.type==='photo'||f.type==='file') d[f.id]={...(T.d[f.id]||{}),f:(T.files[f.id]||[]).map(x=>x?x.keep||'new':''),nm:(T.files[f.id]||[]).map(x=>x?x.name||'':'')}; }); return d; }
 const ctImgOut = () => { const o={}; Object.entries(CT_T.files).forEach(([k,L])=>{ o[k]=L.map(x=>x&&x.src?x.src:''); }); return o; };
 
@@ -160,9 +198,9 @@ function viewTBp(){ const g=tGuard(); if(g) return g; const U=S.ui, L=ctList();
      <div class="bf-pvf">${ctChecks()}<button type="button" class="btn" data-act="ctpdf" ${U.ctPdf?'disabled':''}>${U.ctPdf?'<span class="spin" aria-hidden="true"></span> PDF 만드는 중…':pdfLab}</button></div></aside>`;
   if(poster) setTimeout(bpPvScale,0);
   return `<div class="stack bf">
-  <div class="bf-top"><div><h1>${esc(c.name)}</h1><p>접수 ${bpDt(c.open)} ~ ${bpDue(c)}${c.formFile?` · <button type="button" class="lnk" data-act="ctform" ${U.ctFf?'disabled':''}>${U.ctFf?'받는 중…':'양식 원본 보기'}<span class="sr-only"> ${esc(c.formFile.name)}</span></button>`:''}</p></div>${chips}</div>${msg}${many}
+  <div class="bf-top"><div><h1>${esc(c.name)}</h1><p>접수 ${bpDt(c.open)} ~ ${bpDue(c)}${c.formFile?` · <button type="button" class="lnk" data-act="ctform" ${U.ctFf?'disabled':''}>${U.ctFf?'받는 중…':'양식 원본 보기'}<span class="sr-only"> ${esc(c.formFile.name)}</span></button>`:''}</p></div>${chips}</div>${msg}${T.back?ctBackNote():''}${many}
   ${steps}<div class="bf-g"><div class="bf-form">${body}</div>${aside}</div>
-  ${ro?'':`<div class="bf-bar"><span class="small muted" id="ct-dirty" aria-live="polite">${T.dirty?'저장하지 않은 내용이 있습니다':m?`마지막 저장 ${esc(bpDt(m.at))}`:'아직 저장하지 않았습니다'}</span><div class="bf-row">${btns}</div></div>`}
+  ${ro?'':`<div class="bf-bar${T_RL.out?' out':''}">${T_RL.out?'<div class="bf-out" role="status"><span>로그인이 만료된 상태입니다. 쓰던 내용은 그대로 있습니다.</span><button type="button" class="btn sm" data-act="trlopen">다시 로그인</button></div>':`<span class="small muted" id="ct-dirty" aria-live="polite">${T.dirty?'저장하지 않은 내용이 있습니다':m?`마지막 저장 ${esc(bpDt(m.at))}`:'아직 저장하지 않았습니다'}</span>`}<div class="bf-row">${btns}</div></div>`}
   </div>`; }
 /* 11.514 단계 줄: 번호(①~)가 붙은 구역이 3개 이상이면 양식 색으로 줄을 그림. 누르면 그 구역으로 이동, 필수 칸을 다 채우면 「완료」 */
 function ctStepDone(s){ return s.items.filter(f=>f.req&&f.type!=='info').every(f=>!ctEmpty(f,f.type==='field'?ctFieldVal():CT_T.d[f.id])); }
@@ -184,7 +222,8 @@ function ctPvRefresh(){ clearTimeout(CT_PV_T); CT_PV_T=setTimeout(()=>{ if(!CT_T
   if(w&&c.out==='poster'){ w.innerHTML=bpPoster(ctPosterD(c,ctD4Out(),(CT_T.srv.me||{}).name,ctFieldVal()),ctPosterImg(ctImgOut(),c),true); bpPvScale(); }
   const ck=document.getElementById('ct-chk'); if(ck) ck.outerHTML=ctChecks();
   const sb=document.querySelector('.bf .ct-steps'); if(sb){ let sec='', cur=null; const secs=[]; (c.form||[]).forEach(f=>{ const x=f.sec||''; if(!cur||x!==sec){ sec=x; cur={t:x,items:[]}; secs.push(cur); } cur.items.push(f); }); const h=ctSteps(c,secs); if(h) sb.outerHTML=h; } },160); }
-function ctDirty(){ if(!CT_T) return; CT_T.dirty=true; const e=document.getElementById('ct-dirty'); if(e) e.textContent='저장하지 않은 내용이 있습니다'; }
+function ctDirty(){ if(!CT_T) return; const was=CT_T.dirty; CT_T.dirty=true; const e=document.getElementById('ct-dirty'); if(e) e.textContent='저장하지 않은 내용이 있습니다';
+  clearTimeout(CT_DK_T); CT_DK_T=setTimeout(ctDraftSave,800); if(!was&&typeof nverPaint==='function') nverPaint(); }
 const ctCntSet = (key,t) => { const c=document.getElementById('ctc-'+key); if(c){ const n=[...t.value].length, lim=+t.getAttribute('maxlength')||0; c.lastElementChild.textContent=`${n} / ${lim}자`; c.classList.toggle('over',lim&&n>lim); } };
 document.addEventListener('input',e=>{ const t=e.target; if(t&&t.id==='ct-clsq'&&CT_T){ S.ui.ctClsQ=t.value; S.ui.ctClsMore=false; const w=document.getElementById('ct-clsl'); if(w) w.innerHTML=ctClsList(CT_T.srv.cls||[]); return; }
   if(!CT_T||!t||!t.dataset||t.readOnly) return; const D=CT_T.d;
@@ -210,7 +249,13 @@ document.addEventListener('change',e=>{ const t=e.target; if(!CT_T||!t) return; 
   if(t.dataset&&t.dataset.ctf!=null&&t.files&&t.files[0]){ const k=t.dataset.ctf, i=+t.dataset.i, f=ctF(k); if(!f) return; S.ui.ctBusy='img'; render();
     ctReadFile(t.files[0],f.type==='photo').then(x=>{ CT_T.files[k]=CT_T.files[k]||[]; CT_T.files[k][i]=x; S.ui.ctBusy=''; ctDirty(); render(); }).catch(err=>{ S.ui.ctBusy=''; render(); toast(err.message); }); }
 });
-window.addEventListener('beforeunload',e=>{ if(CT_T&&CT_T.dirty&&S&&S.ui&&S.ui.role==='teacher'){ e.preventDefault(); e.returnValue=''; } });
+window.addEventListener('beforeunload',e=>{ if(typeof NVER!=='undefined'&&NVER.go) return; if(CT_T&&CT_T.dirty&&S&&S.ui&&S.ui.role==='teacher'){ e.preventDefault(); e.returnValue=''; } });
+/* 화면을 떠나는 순간(다른 앱으로 · 탭 전환 · 새로 고침)에는 기다리지 않고 바로 보관 */
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') ctDraftSave(); });
+window.addEventListener('pagehide',ctDraftSave);
+/* 새 버전 띠(078)에 알림: 쓰던 공모 글이 있음 · 새로 고침 뒤에도 이어짐 */
+if(typeof NVER_DIRTY!=='undefined') NVER_DIRTY.push(()=>!!(CT_T&&CT_T.dirty&&S&&S.ui&&S.ui.role==='teacher'));
+if(typeof NVER_KEEP!=='undefined') NVER_KEEP.push(()=>{ if(!(CT_T&&CT_T.dirty&&S&&S.ui&&S.ui.role==='teacher'&&CT_T.tid===S.ui.tAuth&&ctTMode()!=='ro')) return null; const n=ctNewFiles(); return {n:n.p+n.f, lab:ctNewLab(n.p,n.f), j:n.f?'는':'은', cls:!!CT_T.srv.c.who.cls, flush:ctDraftSave}; });
 
 /* ── 동작 ── */
 function ctPayload(submit){ const T=CT_T, c=T.srv.c, d={}, files={};
@@ -218,7 +263,7 @@ function ctPayload(submit){ const T=CT_T, c=T.srv.c, d={}, files={};
   return {eid:T.eid||'', rid:T.rid, field:T.rid==='TEST'?(T.tf||CT_FIELDS[0]):'', d, files, submit:!!submit}; }
 function ctBrief(r){ const c=r.c, me=(CT_T.srv.mine||[]).map(o=>({id:o.id,st:o.st,no:o.no||'',why:o.why||'',sel:o.sel||''})); S.ct=ctList().map(x=>x.id===c.id?{...x,me}:x); }
 function ctPut(submit){ const U=S.ui; U.ctBusy=submit?'sub':'save'; render();
-  return ctCall('teacherCtPut',CT_T.cid,ctPayload(submit)).then(r=>{ const T=CT_T, L=(T.srv.mine||[]).filter(o=>o.id!==r.mine.id).concat([r.mine]); T.srv={...T.srv,mine:L,c:{...T.srv.c,...r.c},img:{...(T.srv.img||{}),[r.mine.id]:r.img}};
+  return ctCallAs(submit?'제출':'임시 저장','teacherCtPut',CT_T.cid,ctPayload(submit)).then(r=>{ const T=CT_T, L=(T.srv.mine||[]).filter(o=>o.id!==r.mine.id).concat([r.mine]); T.srv={...T.srv,mine:L,c:{...T.srv.c,...r.c},img:{...(T.srv.img||{}),[r.mine.id]:r.img}};
       ctLoadEntry(r.mine); ctBrief(r); U.ctBusy=''; render(); toast(submit?`제출했습니다 · 접수번호 ${r.mine.no}`:'임시 저장했습니다'); })
     .catch(e=>{ U.ctBusy=''; render(); toast(e.message); }); }
 function bpTAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:'';
@@ -232,7 +277,7 @@ function bpTAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:'';
     if(filled&&!confirm('학급을 바꾸면 자동으로 채운 칸(학교 · 프로그램 · 대상 · 기간 등)이 새 학급 값으로 바뀝니다. 바꿀까요?')) return false;
     CT_T.rid=v; ctClsFill(); ctDirty(); U.ctClsOpen=false; setTimeout(()=>{ const b=document.querySelector('[data-act=ctclsch]'); if(b) b.focus({preventScroll:true}); },0); return true; }
   if(a==='ctgo'){ U.ctCid=v; if(CT_T&&CT_T.cid!==v) CT_T=null; U.ctErr=''; goView('tbp'); window.scrollTo({top:0}); return false; }
-  if(a==='ctback'){ if(CT_T&&CT_T.dirty&&!confirm('저장하지 않은 내용이 있습니다. 공모 목록으로 갈까요?')) return false; U.ctCid=''; CT_T=null; return true; }
+  if(a==='ctback'){ if(CT_T&&CT_T.dirty&&!confirm('저장하지 않은 내용이 있습니다. 공모 목록으로 갈까요?')) return false; if(CT_T) ctDraftDrop(CT_T.cid); U.ctCid=''; CT_T=null; return true; }
   if(a==='ctreload'){ U.ctErr=''; CT_T=null; delete CT_PRE[U.ctCid]; return true; }
   if(a==='ctstep'){ const e=document.getElementById('ctsec'+(el&&el.dataset.v)); if(e){ e.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); const h=e.querySelector('h2'); if(h){ h.tabIndex=-1; h.focus({preventScroll:true}); } } return false; }
   if(a==='ctform'&&CT_T){ if(U.ctFf) return false; U.ctFf=true; render(); ctCall('teacherCtFormFile',CT_T.cid).then(r=>fetch(r.data).then(z=>z.blob()).then(b=>raSave(b,r.name))).catch(e=>toast(e.message)).finally(()=>{ U.ctFf=false; render(); }); return false; }
@@ -248,6 +293,8 @@ function bpTAct(a,el){ const U=S.ui, v=el&&el.dataset?el.dataset.v:'';
     case 'ctfdel': { const k=el.dataset.k, i=+v, f=ctF(k); if(!confirm(`${f?f.label:''} ${i+1}을 삭제할까요?`)) return false; (CT_T.files[k]||[])[i]=null; ctDirty(); return true; }
     case 'ctfopen': { const k=el.dataset.k, x=(CT_T.files[k]||[])[+v]; if(!x||!x.keep) return false;
       ctCall('teacherCtFile',CT_T.cid,CT_T.eid,x.keep).then(r=>{ const b=fetch(r.data).then(z=>z.blob()); b.then(bl=>raSave(bl,r.name)); }).catch(e=>toast(e.message)); return false; }
+    case 'ctdrx': { const m=ctMine(); if(!CT_T.back||!confirm(m?'이어 온 내용을 버리고 마지막으로 저장한 내용을 불러올까요?\n버린 내용은 되돌릴 수 없습니다.':'이어 온 내용을 버릴까요?\n버린 내용은 되돌릴 수 없습니다.')) return false;
+      ctLoadEntry(m||null); toast(m?'저장된 내용으로 되돌렸습니다':'이어 온 내용을 버렸습니다'); return true; }
     case 'ctpick': { if(v===CT_T.eid) return false; if(CT_T.dirty&&!confirm('저장하지 않은 내용이 있습니다. 다른 제출로 갈까요?')) return false; ctLoadEntry((CT_T.srv.mine||[]).find(o=>o.id===v)); return true; }
     case 'ctnew': { if(CT_T.dirty&&!confirm('저장하지 않은 내용이 있습니다. 새로 쓸까요?')) return false; ctLoadEntry(null); return true; }
     case 'ctdel': { const m=ctMine(); if(!m||!confirm('이 작성 중인 것을 지울까요?\n올린 사진 · 파일도 함께 지워지고 되돌릴 수 없습니다.')) return false;

@@ -84,7 +84,7 @@ const raPn = r => (prog(r.prog)||{}).name||'';
 /* ── 서버 ── */
 /* 결과표 화면을 연 뒤 제목에 초점: 자료를 받아 다시 그려도 초점이 body로 빠지지 않게, 자료가 온 뒤 한 번 (11.535) */
 function raFocusAfter(){ const U=S.ui; if(!U.raFocus||!U.ra) return; const h=document.getElementById('ra-h1'); if(!h) return; if(RA_D&&RA_D.rid===U.ra||U.raErr) U.raFocus=0; h.focus({preventScroll:true}); }
-function raCall(fn,...a){ return run(fn,TK,...a).catch(e=>{ const m=errMsg(e); if(/만료/.test(m)) teacherOut(m); throw new Error(m); }); }
+function raCall(fn,...a){ return tRun(fn,...a).catch(e=>{ throw new Error(errMsg(e)); }); }   /* 11.563 만료는 화면 위 다시 로그인 창(154) */
 function raLoad(rid,force){ if(RA_D&&RA_D.rid===rid&&!force) return Promise.resolve(RA_D);
   S.ui.raBusy='load'; return raCall('teacherResGet',rid).then(d=>{ RA_D={rid,d,stu:(d.stu||[]).map(o=>({...o,lv:(o.lv||[]).slice(),s:(o.s||[]).slice(),g:(o.g||[]).slice()})),kw:d.kw,acts:d.acts,dirty:new Set()};
     S.ui.raBusy=''; if(S.ui.raStep==null) S.ui.raStep=RA_D.stu.length?2:1; if(S.ui.raCur==null||S.ui.raCur>=RA_D.stu.length) S.ui.raCur=Math.max(0,RA_D.stu.findIndex(o=>!o.ok)); return RA_D; })

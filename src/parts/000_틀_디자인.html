@@ -1809,8 +1809,6 @@ button.bchip{cursor:pointer;transition:transform 140ms var(--ez),border-color 16
 .nver-go:hover{background:#f6e7e8}
 .nver-later{padding:0 10px;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;font-size:13px}
 .nver-later:hover{background:rgba(255,255,255,.1)}
-body:has(#nver) .toast{bottom:calc(120px + env(safe-area-inset-bottom,0px))}
-@media (max-width:600px){body:has(#nver) .toast{bottom:calc(160px + env(safe-area-inset-bottom,0px))}}
 @keyframes nverIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
 @media (max-width:600px){.nver{left:12px;right:12px;transform:none;bottom:12px;flex-wrap:wrap;gap:10px;animation-name:nverInM}.nver-t{flex-basis:100%}.nver-go{flex:1}}
 @keyframes nverInM{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -3898,7 +3896,7 @@ body.bjmode main#app{max-width:none;padding:0}
 .ra-tqr{list-style:none;margin:6px 0 0;padding:4px;border:1px solid var(--line);border-radius:10px;background:#fff}.ra-tqr li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px}.ra-tqr li+li{border-top:1px solid var(--line)}
 /* ===== 도움이 (11.527): 강사 포털 도움말 봇 · 오른쪽 아래 단추 + 대화 창 (휴대폰은 아래 탭 위 · 아래에서 올라오는 창) ===== */
 .dm-fab,.dm-p,.dm-tip{--m:var(--accent)}
-.dm-fab{--dm-b:20px;position:fixed;right:20px;bottom:calc(var(--dm-b) + var(--dm-lift,0px) + env(safe-area-inset-bottom,0px));z-index:60;width:60px;height:60px;padding:0;border:0;border-radius:50%;background:var(--m);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(140,29,34,.32),0 1px 3px rgba(0,0,0,.12);transition:transform 160ms cubic-bezier(.23,1,.32,1),box-shadow 160ms ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.dm-fab{--dm-b:20px;position:fixed;right:20px;bottom:calc(var(--dm-b) + var(--dm-lift,0px) + env(safe-area-inset-bottom,0px));z-index:60;width:60px;height:60px;padding:0;border:0;border-radius:50%;background:var(--m);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(140,29,34,.32),0 1px 3px rgba(0,0,0,.12);transition:transform 160ms cubic-bezier(.23,1,.32,1),box-shadow 160ms ease,translate .2s cubic-bezier(.77,0,.175,1);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .dm-fab svg{width:44px;height:44px;display:block}
 .dm-fab:active{transform:scale(.95)}
 .dm-fab:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
@@ -4211,6 +4209,75 @@ body.dm-on .bf-bar,body.dm-on .cbar{padding-right:92px}
 .ct-askst{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 8px;line-height:20px;background:color-mix(in srgb,var(--fg) 6%,var(--surface));color:var(--muted);vertical-align:1px}
 .ct-askst.ok{background:color-mix(in srgb,#2b7a4b 12%,var(--surface));color:#1f5f39}
 .ct-askst.w{background:color-mix(in srgb,#b26a00 14%,var(--surface));color:#7a4800}
+/* 11.563 강사 화면 · 쓰던 내용 지키기
+   ① 다시 로그인 창(154 · body 바로 아래 #trlLayer): 로그인이 만료되면 화면은 그대로 두고 이 창만 띄움. 휴대폰은 자판에 가리지 않게 위쪽에 붙임
+   ② 공모 작성: 이어 온 안내 상자(.bf-back) · 저장 줄의 만료 상태(.bf-bar.out)
+   ③ 새 버전 띠 · 알림(토스트) · 도움이 단추: 아래 저장 줄과 휴대폰 아래 메뉴를 가리지 않는 자리로(높이는 078 nverLift) */
+#trlLayer:empty{display:none}
+.trl{position:fixed;inset:0;z-index:95;display:flex;justify-content:center;align-items:center;padding:16px;box-sizing:border-box;background:rgba(20,10,10,.45);overflow:auto;overscroll-behavior:contain;animation:trlFade .22s var(--ez)}
+.trl.out{pointer-events:none;animation:trlOut .12s var(--ez) forwards}.trl.out .trl-b{animation:trlDrop .12s var(--ez) forwards}
+.trl-b{width:100%;max-width:440px;box-sizing:border-box;margin:auto;background:var(--surface);color:var(--fg);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:14px;box-shadow:0 18px 48px rgba(20,10,10,.28);animation:trlIn .22s var(--ez)}
+.trl-b h2{margin:0;font-size:19px;font-weight:800;letter-spacing:-.01em;line-height:1.4}
+.trl-b p{margin:0;font-size:14px;color:color-mix(in srgb,var(--fg) 80%,var(--muted))}
+.trl-ok{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:10px;background:var(--fin-bg);color:var(--fin-fg);font-size:13.5px;font-weight:600}
+.trl-ok svg{flex:none;margin-top:2px}
+.trl-who{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:var(--sunk);font-size:14px;min-width:0}
+.trl-who>span:first-child{font-size:13px;color:var(--muted)}
+.trl-who>span:last-child{min-width:0;overflow-wrap:anywhere}
+.trl-ph{white-space:nowrap}   /* 긴 이름으로 줄이 바뀌어도 가운뎃점이 번호와 함께 */
+.trl-f{display:flex;flex-direction:column;gap:5px;margin:0}
+.trl-f label{font-size:13px;font-weight:700}
+.trl-f input{font:inherit;font-size:16px;min-height:46px;box-sizing:border-box;width:100%;padding:10px 12px;border:1px solid color-mix(in srgb,var(--fg) 42%,var(--line));border-radius:10px;background:var(--surface);color:var(--fg)}
+.trl-f input[aria-invalid="true"]{border:2px solid var(--crit);padding:9px 11px}
+.trl-f input:read-only{background:var(--sunk)}
+.trl-err{display:flex;align-items:flex-start;gap:6px;font-size:13px;font-weight:600;color:var(--crit)}
+.trl-err:empty{display:none}
+.trl-err svg{flex:none;margin-top:2px}
+.trl-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.trl-btns .btn{min-height:46px;font-size:15px;justify-content:center;border-radius:10px}
+.trl-btns .trl-go{flex:1 1 200px;font-weight:700}
+.trl-btns .trl-x{padding-inline:18px}
+.trl-btns .btn:disabled{opacity:.72;cursor:default}
+.trl-help{font-size:13px;color:color-mix(in srgb,var(--fg) 80%,var(--muted))}
+.trl-help summary{cursor:pointer;color:var(--muted);padding:6px 0;border-radius:6px}
+.trl-help summary:active{color:var(--fg)}
+@media (hover:hover) and (pointer:fine){.trl-help summary:hover{color:var(--fg)}}
+.trl button,.trl summary,.bf-back .btn,.bf-out .btn,.nver button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}   /* 휴대폰: 누름 지연 · 회색 번쩍임 · 길게 눌러 글자 선택 없음(눌림 표시는 :active 로) */
+.trl-help p{margin:2px 0 0;font-size:13px}
+@keyframes trlFade{from{opacity:0}}
+@keyframes trlIn{from{opacity:0;transform:translateY(8px) scale(.98)}}
+@keyframes trlOut{to{opacity:0}}
+@keyframes trlDrop{to{transform:translateY(4px)}}
+/* 휴대폰: 막을 1px 만큼 스크롤되게 해 두어야 overscroll-behavior 가 먹음. 창 위에서 끌어도 뒤 화면이 따라 움직이거나 당겨서 새로 고침이 걸리지 않음 */
+@media (pointer:coarse){.trl{scrollbar-width:none}.trl::-webkit-scrollbar{display:none}.trl::after{content:'';position:absolute;top:0;left:0;width:1px;height:calc(100% + 1px);pointer-events:none}}
+@media (max-width:600px){
+ .trl{align-items:flex-start;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 16px}   /* 자판이 올라와도 비밀번호 칸과 단추가 보이게 위에 붙임 */
+ .trl-b{margin:0 auto;padding:20px;gap:12px}
+ .trl-f input,.trl-btns .btn{min-height:48px}
+ .trl-help summary{padding:12px 0}
+}
+@media (max-width:360px){.trl-btns .btn{flex:1 1 100%}}   /* 좁은 화면: 「닫기」만 따로 떨어지지 않게 두 단추를 한 줄씩 */
+@media (prefers-reduced-motion:reduce){.trl.out{display:none}}   /* 움직임 줄이기: 전역 규칙으로 애니메이션이 없으므로, 나가는 창이 멈춘 채 남지 않게 바로 치움 */
+.bf-back{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap;padding:14px 16px;border:1px solid #e3d9c4;border-radius:14px;background:#fbf6ea;color:#4a3d1c}
+.bf-back>div{flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:13.5px}
+.bf-back b{font-size:15px}
+.bf-back .w{display:flex;align-items:flex-start;gap:6px;color:#8e2a10;font-weight:600}
+.bf-back .w svg{flex:none;margin-top:3px}
+.bf-back .btn{flex:none;min-height:38px;border-color:#cdbf9f;background:#fff;color:#4a3d1c}
+.bf-back .btn:hover{border-color:#cdbf9f;background:#fff;color:#4a3d1c}.bf-out .btn:hover{border-color:var(--m);background:#fff;color:var(--m)}   /* 전역 .btn:hover 색이 터치 뒤에 남지 않게 제 색으로 묶어 둠 */
+@media (hover:hover) and (pointer:fine){.bf-back .btn:hover{border-color:#a8946a;background:#fffdf7}.bf-out .btn:hover{background:#fbf1f1}}
+.bf-bar.out{border-color:#e6b9ad}
+.bf-out{flex:1 1 320px;min-width:0;display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;font-size:13.5px;font-weight:600;color:#8e2a10}
+.bf-out .btn{min-height:36px;border-color:var(--m);background:#fff;color:var(--m);font-weight:700}
+.nver{translate:0 calc(-1 * var(--nv-lift,0px));transition:translate .2s cubic-bezier(.77,0,.175,1)}   /* 화면 안에서 자리를 옮기는 움직임. 높이는 078 nverLift 가 정함 */
+html{scroll-padding-bottom:var(--nv-pad,0px)}   /* 키보드로 옮긴 초점이 아래에 붙은 저장 줄 · 띠 뒤에 숨지 않게 */
+.toast{bottom:calc(20px + var(--nv-tl,0px) + env(safe-area-inset-bottom,0px))}
+@media (max-width:760px){
+ body.tnav .toast{bottom:calc(76px + var(--nv-tl,0px) + env(safe-area-inset-bottom,0px))}   /* 알림이 강사 아래 메뉴 뒤에 가려 보이지 않던 것 */
+ body.tnav .nver{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:600px){.nver button{min-height:44px}}
+@media (max-width:900px){.dm-fab{translate:0 calc(-1 * var(--nv-fl,0px))}}   /* 띠가 도움이 단추를 덮지 않게: 띠가 뜰 때 같이 위로 */
 </style>
 
 <header class="top">
