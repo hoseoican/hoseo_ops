@@ -47,34 +47,51 @@ function ivSheetHtml(D,inline){ const F=ivForms().find(f=>f.id===D.fid)||ivFormO
     <div class="row" style="gap:6px;align-items:center;flex-wrap:wrap">${inline?`<button class="btn pri" data-act="ivscsave" data-next="1">${nx?`저장하고 다음 면접자 (${esc(nx.name)})`:'저장하고 다음 면접자'}</button><button class="btn" data-act="ivscsave">저장</button>`:`<button class="btn pri" data-act="ivscsave">저장</button><button class="btn" data-act="ivscx">닫기</button>`}${left?`<span class="small lv-warn">아직 고르지 않은 문항 ${left}개</span>`:''}</div></div></div>`; }
 /* 면접 평가 (면접관용): 왼쪽 그날 면접자 · 오른쪽 심사표 */
 const IV_JST = ['sent','ok','done','pass','hold','fail','noshow'];
-function ivJDays(){ const L=ivAll('app').filter(a=>a.slot&&a.mode!=='local'&&IV_JST.includes(a.status)&&ivCanScore(ivFind(a.rid))); return [...new Set(L.map(a=>a.slot.slice(0,10)))].sort(); }
+const ivRsOk = a => !!a.slot&&a.mode!=='local'&&IV_JST.includes(a.status)&&ivCanScore(ivFind(a.rid));   /* 평가 결과에 나오는 면접 */
+const ivRsOn = d => ivAll('app').filter(a=>ivRsOk(a)&&a.slot.slice(0,10)===d).sort((a,b)=>a.slot.localeCompare(b.slot));   /* 그날 면접자(시간순) */
+function ivJDays(){ return [...new Set(ivAll('app').filter(ivRsOk).map(a=>a.slot.slice(0,10)))].sort(); }
 /* 결정할 사람(점수가 있고 아직 합격 · 보류 · 불합격 전)이 있는 가장 이른 면접일 (11.456) */
 function ivJPendDay(){ const D=ivJDays(); return D.find(x=>ivAll('app').some(a=>a.slot&&a.slot.slice(0,10)===x&&['ok','done'].includes(a.status)&&Object.keys(a.scores||{}).length&&ivCanScore(ivFind(a.rid))))||''; }
 /* 처음 열 때: 결정 대기가 있는 날 → 오늘 → 다음 면접일 → 마지막 면접일 */
 function ivJDay(){ const D=ivJDays(), t=grToday(); let d=S.ui.ivJD; if(!D.includes(d)) d=ivJPendDay()||(D.includes(t)?t:(D.find(x=>x>=t)||D[D.length-1]||'')); return d; }
-function ivJList(){ const d=ivJDay(); return ivAll('app').filter(a=>a.slot&&a.slot.slice(0,10)===d&&a.mode!=='local'&&IV_JST.includes(a.status)&&ivCanScore(ivFind(a.rid))).sort((a,b)=>a.slot.localeCompare(b.slot)); }
+function ivJList(){ return ivRsOn(ivJDay()); }
 /* 11.434 면접 평가 탭 = 심사위원 링크 관리 + 평가 결과. 점수는 심사위원 링크로 넣고, 여기서는 모아 봄.
    종이 채점 · 정정은 펼친 줄의 「점수 대신 입력…」(심사표 창 · 심사위원 이름을 적고 저장) */
 const IV_RS_ST = {sent:'참석 회신 대기',noshow:'불참',ok:'참석 확정',done:'평가 중',pass:'합격',hold:'보류',fail:'불합격'};
 function ivRsJudges(L){ const m=new Map(); L.forEach(a=>Object.values(a.scores||{}).forEach(x=>{ const k=x.by||x.judge||''; if(!k) return; if(!m.has(k)) m.set(k,{k,pos:x.pos||'',n:0}); m.get(k).n++; })); return [...m.values()]; }
-const ivRsDayN = d => { const l=ivAll('app').filter(a=>a.slot&&a.slot.slice(0,10)===d&&a.mode!=='local'&&IV_JST.includes(a.status)&&ivCanScore(ivFind(a.rid))); return [l.filter(a=>Object.keys(a.scores||{}).length).length,l.length]; };
-function ivJudgeView(noLink){ const U=S.ui, Ds=ivJDays(), d=ivJDay(), L0=ivJList(), F=ivForms()[0]||{items:[]}, max=ivFormMax(F);
+const ivRsScN = L => L.filter(a=>Object.keys(a.scores||{}).length).length;   /* 점수가 한 건이라도 있는 면접자 수 */
+/* 회차별 묶음(11.565): [{r 회차, L 면접자}]. 여러 회차가 같은 기간에 함께 진행되므로 면접일 칸은 날짜순 그대로 두고 회차를 이름표로 알림.
+   순서는 신청자 탭과 같게(ivRounds). 면접일 칸의 이름표 · 같은 날 두 회차일 때의 표 나눔 · 엑셀의 회차 칸이 함께 씀 */
+function ivRsGroups(L){ const R=ivRounds(), ix=id=>{ const i=R.findIndex(x=>x.id===id); return i<0?R.length:i; }, m=new Map();
+  L.forEach(a=>{ if(!m.has(a.rid)) m.set(a.rid,[]); m.get(a.rid).push(a); });
+  const G=[...m.keys()].sort((p,q)=>ix(p)-ix(q)).map(rid=>({r:ivFind(rid)||{id:rid},L:m.get(rid)})), nm=ivBrkNames(G.map(z=>ivRShort(z.r)));   /* nm 이름표에 쓸 이름: 같은 날 회차끼리 구분되게 줄임 */
+  return G.map((z,i)=>({...z,nm:nm[i]})); }
+function ivJudgeView(noLink){ const U=S.ui, Ds=ivJDays(), d=ivJDay(), L0=ivJList();
   if(!Ds.length) return (noLink?'':jlPanel())+`<section class="panel rs"><div class="rs-hd"><h2>평가 결과</h2></div><div class="muted">평가할 면접이 없습니다. 신청자가 「일정 확인」과 「참석합니다」를 거치면 면접일에 여기 나옵니다.</div></section>`;
-  const J=ivRsJudges(L0), srt=U.ivRsSort==='avg'?'avg':'time', av=a=>(ivAppAvg(a)||{avg:-1}).avg, L=L0.slice().sort((a,b)=>srt==='avg'?(av(b)-av(a))||a.slot.localeCompare(b.slot):a.slot.localeCompare(b.slot)), done=L0.filter(a=>Object.keys(a.scores||{}).length).length, open=U.ivRsOpen||'';
-  const day=x=>{ const [n,t]=ivRsDayN(x); return `<button class="ivdc ${x===d?'on':''}" type="button" data-act="ivjd" data-v="${esc(x)}" aria-pressed="${x===d}"><b>${esc(ivDayLab(x).replace(/\(.\)/,''))}</b><i>${DOWS[dowOf(x)]}${x===grToday()?' · 오늘':''} · ${n}/${t}</i></button>`; };
-  const row=a=>{ const sc=a.scores||{}, v=ivAppAvg(a), n=J.filter(j=>sc[j.k]).length, isO=open===a.id, tp=a.tid?S.instructors.find(y=>y.id===a.tid):null, prev=tp&&tIvScore(tp);
-    return `<tr class="${isO?'on':''}"><td class="t">${esc(a.slot.slice(11))}</td><th scope="row"><button class="rs-nm" type="button" data-act="ivrsopen" data-v="${esc(a.id)}" aria-expanded="${isO}"${isO?` aria-controls="rs-d-${esc(a.id)}"`:''}>${ico('chev')}<b>${esc(a.name)}</b></button><span class="rs-sub">${a.tid?'기존':'신규'} · ${esc(IV_RS_ST[a.status]||'')}${prev?` · 이전 면접 ${prev.avg}점`:''}</span></th>
+  const G=ivRsGroups(L0), multi=G.length>1, srt=U.ivRsSort==='avg'?'avg':'time', av=a=>(ivAppAvg(a)||{avg:-1}).avg, open=U.ivRsOpen||'';
+  /* 면접일 칸: 날짜 · 요일 · 평가/전체 인원 + 그날 면접이 있는 회차 이름표(두 회차 이상이면 회차별 인원) */
+  const day=x=>{ const l=ivRsOn(x), g=ivRsGroups(l); return `<button class="ivdc ${x===d?'on':''}" type="button" data-act="ivjd" data-v="${esc(x)}" aria-pressed="${x===d}"><b>${esc(ivDayLab(x).replace(/\(.\)/,''))}</b><i>${DOWS[dowOf(x)]}${x===grToday()?' · 오늘':''} · ${ivRsScN(l)}/${l.length}</i><span class="rsr-tags">${g.map(z=>ivRTag(z.r,g.length>1?` ${z.L.length}명`:'',z.nm)).join('')}</span></button>`; };
+  const ttl=r=>[ivRLong(r),r.place].filter(Boolean).join(' · '), cnt=l=>`<span>면접자 ${l.length}명 · 평가 받은 면접자 <b>${ivRsScN(l)}</b>명</span>`;
+  const jsum=J=>J.length?`<span class="rs-js">심사위원 ${J.map(j=>`<span class="rs-jp">${esc(j.k)}${j.pos?` <span class="muted">${esc(j.pos)}</span>`:''} · <b>${j.n}</b>명</span>`).join('')}</span>`:'<span class="muted">아직 저장된 점수가 없습니다</span>';
+  /* 표 하나 = 회차 하나: 심사위원 칸 · 입력 수 · 심사표 양식(만점 · 문항)을 그 회차 것으로 */
+  const tbl=z=>{ const J=ivRsJudges(z.L), F=ivFormOf(z.r)||{items:[]}, max=ivFormMax(F), L=z.L.slice().sort((a,b)=>srt==='avg'?(av(b)-av(a))||a.slot.localeCompare(b.slot):a.slot.localeCompare(b.slot));
+    const row=a=>{ const sc=a.scores||{}, v=ivAppAvg(a), n=J.filter(j=>sc[j.k]).length, isO=open===a.id, tp=a.tid?S.instructors.find(y=>y.id===a.tid):null, prev=tp&&tIvScore(tp);
+      return `<tr class="${isO?'on':''}"><td class="t">${esc(a.slot.slice(11))}</td><th scope="row"><button class="rs-nm" type="button" data-act="ivrsopen" data-v="${esc(a.id)}" aria-expanded="${isO}"${isO?` aria-controls="rs-d-${esc(a.id)}"`:''}>${ico('chev')}<b>${esc(a.name)}</b></button><span class="rs-sub">${a.tid?'기존':'신규'} · ${esc(IV_RS_ST[a.status]||'')}${prev?` · 이전 면접 ${prev.avg}점`:''}</span></th>
      ${J.map(j=>{ const x=sc[j.k]; return `<td class="n">${x?esc(String(x.total)):'<span class="rs-miss">미입력</span>'}</td>`; }).join('')}
      <td class="n rs-avg">${v?`<b>${v.avg}</b>`:'<span class="muted">-</span>'}</td><td class="n"><span class="ivp ${J.length&&n>=J.length?'ok':n?'w':'g'}">${n}/${J.length}</span></td><td>${ivRsDec(a)}</td></tr>
      ${isO?`<tr class="rs-d" id="rs-d-${esc(a.id)}"><td colspan="${J.length+5}">${ivRsDetail(a,J,F)}</td></tr>`:''}`; };
+    return `<div class="rs-wrap noenh"><table class="rs-t"${multi?` aria-label="${esc(ivRShort(z.r))} 회차 평가 결과"`:''}><thead><tr><th scope="col">시간</th><th scope="col">면접자</th>${J.map(j=>`<th scope="col" class="n">${esc(j.k)}</th>`).join('')}<th scope="col" class="n">평균 <span class="muted">/ ${max}</span></th><th scope="col" class="n">입력</th><th scope="col">결정</th></tr></thead>
+    <tbody>${L.map(row).join('')}</tbody></table></div>`; };
+  /* 고른 날 요약: 한 회차면 날짜 + 이름표 + 회차 제목 · 장소, 그 아래 인원 · 심사위원. 두 회차 이상이면 합계만 쓰고 회차마다 제목 줄과 표를 따로 */
+  const sum=multi?`<div class="rs-sum"><b>${esc(ivDayLab(d))}</b><span>회차 ${G.length}개 · 면접자 ${L0.length}명 · 평가 받은 면접자 <b>${ivRsScN(L0)}</b>명</span></div>`
+    :`<div class="rs-sum rsr-1"><div class="rsr-l"><b>${esc(ivDayLab(d))}</b>${ivRTag(G[0].r,'',G[0].nm)}<span class="rsr-ttl">${esc(ttl(G[0].r))}</span></div><div class="rsr-l">${cnt(L0)}${jsum(ivRsJudges(L0))}</div></div>`;
   return `${noLink?'':jlPanel()}<section class="panel rs" aria-labelledby="rs-h">
    <div class="rs-hd"><h2 id="rs-h">평가 결과</h2><span class="small muted">심사위원이 링크로 저장한 점수가 여기에 모입니다.</span><span class="jl2-sp"></span>
     <button class="btn sm" type="button" data-act="ivjre">새로 고침</button><button class="btn sm" type="button" data-act="ivrsxls" ${L0.some(a=>Object.keys(a.scores||{}).length)?'':'disabled'}>${ico('down')}엑셀 내려받기</button></div>
    <div class="rs-bar"><div class="ivdcs" role="group" aria-label="면접일">${Ds.map(day).join('')}</div>
-    <div class="rs-sum"><span><b>${esc(ivDayLab(d))}</b> 면접자 ${L0.length}명 · 평가 받은 면접자 <b>${done}</b>명</span>${J.length?`<span class="rs-js">심사위원 ${J.map(j=>`<span class="rs-jp">${esc(j.k)}${j.pos?` <span class="muted">${esc(j.pos)}</span>`:''} · <b>${j.n}</b>명</span>`).join('')}</span>`:'<span class="muted">아직 저장된 점수가 없습니다</span>'}</div>
+    ${sum}
     <div class="seg2 rs-sort" role="group" aria-label="정렬">${[['time','시간순'],['avg','평균 높은 순']].map(([k,l])=>`<button type="button" class="${srt===k?'on':''}" data-act="ivrssort" data-v="${k}" aria-pressed="${srt===k}">${l}</button>`).join('')}</div></div>
-   <div class="rs-wrap noenh"><table class="rs-t"><thead><tr><th scope="col">시간</th><th scope="col">면접자</th>${J.map(j=>`<th scope="col" class="n">${esc(j.k)}</th>`).join('')}<th scope="col" class="n">평균 <span class="muted">/ ${max}</span></th><th scope="col" class="n">입력</th><th scope="col">결정</th></tr></thead>
-    <tbody>${L.map(row).join('')}</tbody></table></div></section>`; }
+   ${multi?G.map(z=>`<div class="rsr-blk"><div class="rsr-hd">${ivRTag(z.r,'',z.nm)}<h3>${esc(ttl(z.r))}</h3>${cnt(z.L)}${jsum(ivRsJudges(z.L))}</div>${tbl(z)}</div>`).join(''):tbl(G[0])}</section>`; }
 /* 결정: 결정 전(면접 완료) · 합격 · 보류 · 불합격. 불참은 표시만. 저장하는 동안 그 줄은 「저장 중…」 */
 const IV_DEC = [['done','결정 전'],['pass','합격'],['hold','보류'],['fail','불합격']];
 function ivRsDec(a){ if(a.status==='noshow') return '<span class="ivp bad">불참</span>'; const U=S.ui, bz=U.ivDecBusy===a.id, cur=['pass','hold','fail'].includes(a.status)?a.status:'done';
@@ -83,12 +100,15 @@ function ivRsDetail(a,J,F){ const sc=a.scores||{}, ks=J.filter(j=>sc[j.k]);
   return `<div class="rs-dt">${ks.length?`<table class="rs-it"><thead><tr><th scope="col">문항</th>${ks.map(j=>`<th scope="col" class="n">${esc(j.k)}</th>`).join('')}</tr></thead><tbody>${(F.items||[]).map((it,i)=>`<tr><th scope="row">${esc(it.no||'')} ${esc(it.t||'')}</th>${ks.map(j=>`<td class="n">${esc(String((sc[j.k].items||[])[i]??''))}</td>`).join('')}</tr>`).join('')}<tr class="tot"><th scope="row">합계</th>${ks.map(j=>`<td class="n"><b>${esc(String(sc[j.k].total))}</b></td>`).join('')}</tr></tbody></table>`:'<div class="small muted">아직 이 면접자 점수를 넣은 심사위원이 없습니다.</div>'}
    <div class="rs-memo"><b class="small">심사의견</b>${ks.filter(j=>sc[j.k].memo).map(j=>`<div><b>${esc(j.k)}</b> ${esc(sc[j.k].memo)}</div>`).join('')||'<div class="small muted">심사의견 없음</div>'}</div>
    <div class="rs-proxy"><span class="small muted">종이로 채점했거나 점수를 고쳐야 할 때</span><button class="btn sm" type="button" data-act="ivrsproxy" data-v="${esc(a.id)}">점수 대신 입력…</button></div></div>`; }
-/* 엑셀: 1) 면접자별 요약(심사위원 합계 · 평균) 2) 문항별 점수(심사위원 한 줄씩) */
-function ivRsXls(){ const d=ivJDay(), L=ivJList().filter(a=>Object.keys(a.scores||{}).length), F=ivForms()[0]||{items:[]}, J=ivRsJudges(L); if(!L.length){ toast('저장된 점수가 없습니다'); return; }
-  const A=[['면접일','시간','면접자','구분',...J.map(j=>j.k),'평균','입력 심사위원 수']].concat(L.map(a=>{ const v=ivAppAvg(a); return [d,a.slot.slice(11),a.name,a.tid?'기존':'신규',...J.map(j=>((a.scores||{})[j.k]||{}).total??''),v?v.avg:'',Object.keys(a.scores||{}).length]; }));
-  const B=[['면접일','시간','면접자','심사위원','직위',...(F.items||[]).map(it=>`${it.no||''} ${it.t||''}`.trim()),'합계','심사의견']];
-  L.forEach(a=>Object.values(a.scores||{}).forEach(x=>B.push([d,a.slot.slice(11),a.name,x.by||'',x.pos||'',...(F.items||[]).map((_,i)=>(x.items||[])[i]??''),x.total??'',x.memo||''])));
-  const wb=XLSX.utils.book_new(), w1=XLSX.utils.aoa_to_sheet(A), w2=XLSX.utils.aoa_to_sheet(B); w1['!cols']=A[0].map((_,i)=>({wch:i<4?12:10})); w2['!cols']=B[0].map((_,i)=>({wch:i===B[0].length-1?40:i<5?12:9}));
+/* 엑셀: 1) 면접자별 요약(심사위원 합계 · 평균) 2) 문항별 점수(심사위원 한 줄씩). 11.565: 「회차」 칸 추가, 줄 순서는 화면과 같게 회차 → 시간.
+   문항 머리글은 그날 첫 회차의 심사표 양식(같은 날 회차마다 양식이 다르면 문항 점수는 순서대로 들어감) */
+function ivRsXlsRows(){ const d=ivJDay(), G=ivRsGroups(ivJList().filter(a=>Object.keys(a.scores||{}).length)), L=G.flatMap(z=>z.L), rn=new Map(G.flatMap(z=>z.L.map(a=>[a.id,z.r.title||ivRShort(z.r)]))), F=ivFormOf(G[0]&&G[0].r)||{items:[]}, J=ivRsJudges(L);
+  const A=[['면접일','회차','시간','면접자','구분',...J.map(j=>j.k),'평균','입력 심사위원 수']].concat(L.map(a=>{ const v=ivAppAvg(a); return [d,rn.get(a.id)||'',a.slot.slice(11),a.name,a.tid?'기존':'신규',...J.map(j=>((a.scores||{})[j.k]||{}).total??''),v?v.avg:'',Object.keys(a.scores||{}).length]; }));
+  const B=[['면접일','회차','시간','면접자','심사위원','직위',...(F.items||[]).map(it=>`${it.no||''} ${it.t||''}`.trim()),'합계','심사의견']];
+  L.forEach(a=>Object.values(a.scores||{}).forEach(x=>B.push([d,rn.get(a.id)||'',a.slot.slice(11),a.name,x.by||'',x.pos||'',...(F.items||[]).map((_,i)=>(x.items||[])[i]??''),x.total??'',x.memo||''])));
+  return {d,n:L.length,A,B}; }
+function ivRsXls(){ const {d,n,A,B}=ivRsXlsRows(); if(!n){ toast('저장된 점수가 없습니다'); return; }
+  const wb=XLSX.utils.book_new(), w1=XLSX.utils.aoa_to_sheet(A), w2=XLSX.utils.aoa_to_sheet(B); w1['!cols']=A[0].map((_,i)=>({wch:i===1?26:i<5?12:10})); w2['!cols']=B[0].map((_,i)=>({wch:i===B[0].length-1?40:i===1?26:i<6?12:9}));
   XLSX.utils.book_append_sheet(wb,w1,'면접자별 요약'); XLSX.utils.book_append_sheet(wb,w2,'문항별 점수');
   saveXlsx(wb,`면접 평가 결과 ${d}.xlsx`,{set textContent(v){ toast(v); }}); }
 /* 기존 점수 등록: 엑셀 양식 · 읽기 · 저장 */
@@ -196,11 +216,11 @@ function ivSAct(a,el){ const U=S.ui, D=U.ivSc;
     case 'ivonook': ivoRun(el.dataset.v,'none'); return;
     case 'ivoundo': { if(!confirm('「기록 없음」을 되돌릴까요? 다시 결과 등록을 기다리는 강사로 돌아갑니다.')) return; ivoRun(el.dataset.v,'undo'); return; }
     case 'ivsc': { const x=ivFind(el.dataset.v); if(x) ivScOpenApp(x); return true; }
-    case 'ivrsopen': U.ivRsOpen=U.ivRsOpen===el.dataset.v?'':el.dataset.v; return true;
+    case 'ivrsopen': U.ivRsOpen=U.ivRsOpen===el.dataset.v?'':el.dataset.v; ivoFocus(`[data-act="ivrsopen"][data-v="${CSS.escape(el.dataset.v)}"]`); return true;
     case 'ivdec': { const x=ivFind(el.dataset.v), v=el.dataset.s; if(!x||U.ivDecBusy) return; const cur=['pass','hold','fail'].includes(x.status)?x.status:'done'; if(v===cur) return;
       const p=ivSetStatus(x,v==='done'&&!Object.keys(x.scores||{}).length&&!['pass','hold','fail'].includes(x.status)?x.status:v); if(!p) return; U.ivDecBusy=x.id;
       p.finally(()=>{ U.ivDecBusy=''; render(); const b=document.querySelector(`[data-act="ivdec"][data-v="${CSS.escape(x.id)}"][data-s="${v}"]`); if(b) b.focus(); }); return true; }
-    case 'ivrssort': U.ivRsSort=el.dataset.v; return true;
+    case 'ivrssort': U.ivRsSort=el.dataset.v; ivoFocus(`[data-act="ivrssort"][data-v="${CSS.escape(el.dataset.v)}"]`); return true;
     case 'ivjre': ivLoad(true); toast('평가 결과를 새로 불러옵니다'); return true;
     case 'ivrsxls': ivRsXls(); return false;
     case 'ivrsproxy': { const x=ivFind(el.dataset.v); if(x) ivScOpenApp(x); return true; }

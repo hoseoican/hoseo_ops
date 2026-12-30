@@ -276,11 +276,15 @@ const IV_F = [['','전체',a=>!IV_OUT.includes(a.status)],['s1','신청',a=>a.mo
    전체 회차 = 열린 회차 + 닫혔어도 진행 중인 신청이 있는 회차(「닫힌 회차도 함께 보기」면 모든 회차). 목록 · 선택 · 모두 선택 · 문자는 모두 ivListL 하나로 고름 */
 const IV_ALL = '*all';
 const ivRShort = r => { const t=String((r&&r.title)||''); return (t.match(/\(([^)]+)\)\s*$/)||[])[1]||t||'회차'; };
+/* 긴 회차 이름 줄이기(11.565): 12자를 넘으면 앞 5자 + … + 뒤 6자. 함께 보이는 이름끼리 줄인 결과가 같으면 서로 달라질 때까지 앞부분을 한 글자씩 늘림(끝까지 같으면 전체 이름).
+   N=이름 목록 → 같은 순서의 보일 이름 목록. 회차별 숫자 줄 · 평가 결과의 회차 이름표가 함께 씀 */
+function ivBrkNames(N){ const cut=(t,h)=>t.length>h+7?t.slice(0,h).trim()+'…'+t.slice(-6).trim():t, H=N.map(()=>5), out=N.map(t=>cut(t,5));
+  for(let g=0;g<60;g++){ const dup=out.map((c,i)=>out[i]!==N[i]&&out.indexOf(c)!==out.lastIndexOf(c)); if(!dup.some(Boolean)) break; dup.forEach((d,i)=>{ if(d) out[i]=cut(N[i],++H[i]); }); }
+  return out; }
 /* 회차별 숫자 한 줄(「온라인 8 · 상시-대면 5」, 11.564). Z=[[이름, 인원]…], 0명은 뺌.
-   괄호 이름이 없는 긴 회차 이름은 가운데를 줄여 씀(앞 · 뒤를 남김). 줄인 이름이 서로 같아지면 그 회차들은 줄이지 않음. 전체 이름은 title 과 화면 읽기 프로그램용 글자로 남김 */
-const ivBrkCut = t => t.length>12?t.slice(0,5).trim()+'…'+t.slice(-6).trim():t;
-function ivBrkHtml(Z){ const L=Z.filter(z=>z[1]).map(z=>[String(z[0]),z[1]]); if(!L.length) return ''; const C=L.map(z=>ivBrkCut(z[0])), nm=i=>C.indexOf(C[i])!==C.lastIndexOf(C[i])?L[i][0]:C[i];
-  const full=L.map(z=>z[0]+' '+z[1]).join(' · '), cut=L.map((z,i)=>nm(i)+' '+z[1]).join(' · '), tip=cut!==full||full.length>36?` title="${esc(full)}"`:'';   /* 줄였거나 세 줄을 넘을 수 있으면(카드 한 줄 약 16자) 전체를 title 로 */
+   괄호 이름이 없는 긴 회차 이름은 가운데를 줄여 씀(ivBrkNames). 전체 이름은 title 과 화면 읽기 프로그램용 글자로 남김 */
+function ivBrkHtml(Z){ const L=Z.filter(z=>z[1]).map(z=>[String(z[0]),z[1]]); if(!L.length) return ''; const C=ivBrkNames(L.map(z=>z[0]));
+  const full=L.map(z=>z[0]+' '+z[1]).join(' · '), cut=L.map((z,i)=>C[i]+' '+z[1]).join(' · '), tip=cut!==full||full.length>36?` title="${esc(full)}"`:'';   /* 줄였거나 세 줄을 넘을 수 있으면(카드 한 줄 약 16자) 전체를 title 로 */
   return cut===full?`<span class="ivd ivbrk"${tip}>${esc(full)}</span>`:`<span class="ivd ivbrk"${tip}><span aria-hidden="true">${esc(cut)}</span><span class="sr-only">${esc(full)}</span></span>`; }
 const ivSortF = (a,b) => IV_OUT.includes(a.status)-IV_OUT.includes(b.status)||(a.mode==='local')-(b.mode==='local')||String(a.slot||'').localeCompare(String(b.slot||''));
 function ivAllRounds(){ const R=ivRounds(); return S.ui.ivAllClosed?R:R.filter(r=>r.open||ivAppsOf(r.id).some(a=>IV_DUP_ST.includes(a.status))); }
@@ -314,7 +318,13 @@ function ivTh(t,so,k,l,cols,sk,extra){ const c=cols.find(x=>x.k===k), on=so&&so.
   return `<th class="${c&&cfOn(t,k)?'cfth-on':''}"${extra||''}${sk?` aria-sort="${on?(so.d==='desc'?'descending':'ascending'):'none'}"`:''}>${sk?`<button class="thsort ${on?'on':''}" data-act="ivsortk" data-t="${t}" data-v="${k}">${l} <span class="thsort-i">${(on)?ico((so.d==='desc')?'dn':'up'):ico('sort')}</span></button>`:l}${c?cfBtn(t,c):''}</th>`; }
 const ivCfBar = (t,total,shown) => { const R=CF_REG[t], it=R?cfItems(t,R.cols):[]; return it.length?fActive(total,shown,it,t==='ivr'?'ivrcfx':'ivqcfx','명'):''; };
 const ivSendOk = a => a.mode!=='local'&&!!a.slot&&!!mobileOf(a.phone)&&ivqResOk(a)&&!['cancel','done','noshow','pass','hold','fail'].includes(a.status);
-const ivRChip = a => { const R=ivRounds(), i=R.findIndex(x=>x.id===a.rid), x=R[i]; return x?`<span class="ivrc c${i%6}" title="${esc([x.title,x.place,x.from?md(x.from)+' ~ '+(x.to?md(x.to):''):''].filter(Boolean).join(' · '))}">${esc(ivRShort(x))}</span>`:''; };
+/* 회차 이름표: 색 = 회차 순서(c0~c5), 글자 = 괄호 속 짧은 이름. suf 뒤에 붙일 글자(인원 등) · cut 긴 이름을 줄일지(true) 또는 이미 줄여 둔 이름(글자). 줄이면 전체 이름은 읽기용 글자로(11.565 평가 결과) */
+const ivRTip = x => [x.title,x.place,x.from?md(x.from)+' ~ '+(x.to?md(x.to):''):''].filter(Boolean).join(' · ');
+function ivRTag(x,suf,cut){ const i=x?ivRounds().findIndex(y=>y.id===x.id):-1; if(i<0) return ''; const full=ivRShort(x), sh=typeof cut==='string'?cut:cut?ivBrkNames([full])[0]:full;
+  return `<span class="ivrc c${i%6}" title="${esc(ivRTip(x))}">${sh===full?esc(full):`<span aria-hidden="true">${esc(sh)}</span><span class="sr-only">${esc(full)}</span>`}${esc(suf||'')}</span>`; }
+const ivRChip = a => ivRTag(ivFind(a.rid));
+/* 회차 제목에서 끝의 괄호 이름을 뺀 것(이름표와 나란히 쓸 때 같은 말이 겹치지 않게): 「2026 강사면접(대면)」 → 「2026 강사면접」 */
+const ivRLong = r => { const t=String((r&&r.title)||''); return t.replace(/\s*\([^)]+\)\s*$/,'').trim()||t||'회차'; };
 const IV_PF = {p1:'new',p2:'time',ppool:'pool',psup:'sup',pall:'all',pcancel:'cancel',pother:'other',pdone:'ivdone'};
 /* 단계 = [목록 키, 처리하는 사람(adm 관리자 · tch 강사 · jdg 심사위원), 이름, 설명, 사람이 있을 때 상태 문구]. 카드마다 처리하는 사람을 같은 자리에 표시(11.446) */
 const IV_FLOW = [['p1','adm','① 등록 확인','이력서를 검토해 등록 확인 또는 보완 요청','처리 필요'],['p2','tch','② 면접 시간 선택','면접 안내 문자를 받은 강사가 시간 선택','선택 대기'],['need','adm','③ 일정 확정','신청 시간을 확인하고 일정 안내 문자 발송','처리 필요'],['sent','tch','④ 참석 회신','강사의 참석 회신 대기 · 24시간 뒤 다시 안내','회신 대기'],['ok','jdg','⑤ 면접 평가','심사위원 링크로 평가','평가 대기'],['done','adm','⑥ 결과 결정','평가 · 결과 탭에서 합격 · 보류 · 불합격 결정','처리 필요']];
@@ -463,7 +473,7 @@ function ivAct(a,el){ const U=S.ui;
     case 'ivreggo': U.ivTab='judge'; U.ivJdSub='reg'; ivRegSeen(); U.ivEdit=null; U.ivFEdit=null; window.scrollTo({top:0}); setTimeout(()=>{ const b=document.querySelector('[data-act=ivjdsub][data-v="reg"]'); if(b) b.focus({preventScroll:true}); },0); return true;
     case 'ivjdsub': U.ivJdSub=el.dataset.v; if(el.dataset.v==='reg') ivRegSeen(); if(el.dataset.v==='res'){ const pd=ivJPendDay(); if(pd) U.ivJD=pd; } setTimeout(()=>{ const b=document.querySelector('[data-act=ivjdsub][data-v="'+el.dataset.v+'"]'); if(b&&document.activeElement===document.body) b.focus({preventScroll:true}); },0); return true;
     case 'ivtab': { const v=el.dataset.v; if(['round','form'].includes(v)) U.ivPrep=v; U.ivTab=v==='prep'?(['round','form'].includes(U.ivPrep)?U.ivPrep:'round'):v; } { const kb=el.closest('.ivprep')?'.ivprep':'.stn', vv=el.dataset.v; setTimeout(()=>{ const b=document.querySelector(kb+' [data-act=ivtab][data-v="'+vv+'"]'); if(b&&document.activeElement===document.body) b.focus({preventScroll:true}); },0); }  U.ivEdit=null; U.ivFEdit=null; if(U.ivSc&&U.ivSc.inline) U.ivSc=null; if(el.dataset.v==='judge'){ U.ivJdSub='res'; const pd=ivJPendDay(); if(pd) U.ivJD=pd; U.ivRsOpen=''; ivLoad(true); } return true;
-    case 'ivjd': U.ivJD=el.dataset.v; U.ivRsOpen=''; return true;
+    case 'ivjd': U.ivJD=el.dataset.v; U.ivRsOpen=''; ivoFocus(`[data-act="ivjd"][data-v="${CSS.escape(el.dataset.v)}"]`); return true;   /* 다시 그리면 단추가 새로 만들어지므로 누른 면접일 칸으로 포커스를 되돌림(11.565) */
     case 'ivrsgo': { const x=ivFind(el.dataset.v); if(!x) return; U.ivTab='judge'; if(x.slot) U.ivJD=x.slot.slice(0,10); U.ivRsOpen=x.id; ivLoad(true); setTimeout(()=>{ const r=document.querySelector(`[data-act="ivrsopen"][data-v="${CSS.escape(x.id)}"]`); if(r){ r.scrollIntoView({block:'center'}); r.focus({preventScroll:true}); } },0); return true; }
     case 'ivnew': U.ivEdit=ivRoundNew(); return true;
     case 'ivedit': { const r=ivFind(el.dataset.v); if(r) U.ivEdit=JSON.parse(JSON.stringify(r)); return true; }

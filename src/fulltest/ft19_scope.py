@@ -133,12 +133,12 @@ async def main():
           L[i]=keep; U.ivRid=was[0]; if(was[1]===undefined) delete U.ivqRid; else U.ivqRid=was[1]; return [a,b,c]; }""")
         check('닫힌 회차를 보는 중이면 안내할 회차 기본값은 신청 받는 회차 · 직접 고르면 그 회차', cr == ['ivr-s2', 'ivr-s2', 'ivr-s1'], cr)
 
-        # ── 11. 회차별 숫자 줄: 0명은 빼고, 긴 회차 이름은 가운데를 줄이되 전체 이름을 남김. 줄인 이름이 같아지면 줄이지 않음 ──
+        # ── 11. 회차별 숫자 줄: 0명은 빼고, 긴 회차 이름은 가운데를 줄이되 전체 이름을 남김. 줄인 이름이 같아지면 구분될 때까지 앞부분을 늘림(11.565) ──
         bk = await adm.evaluate("""()=>{ const h=document.createElement('div'), T=z=>{ h.innerHTML=ivBrkHtml(z); const e=h.firstElementChild; return e?{vis:(e.querySelector('[aria-hidden]')||e).textContent, sr:(e.querySelector('.sr-only')||{}).textContent||'', tip:e.title}:null; };
           return [T([['가',0],['나',0]]), T([['온라인',8],['상시-대면',5],['회차 미정',2]]), T([['2027 상반기 서북부권 주강사 통합 면접',2],['온라인',0],['회차 미정',4]]), T([['2027 상반기 서북부권 주강사 통합 면접',2],['2027 상반기 동남부권 주강사 통합 면접',3]]), T([['<b>가</b>',1]])]; }""")
         check('모두 0명이면 줄 없음 · 짧은 이름은 그대로(풍선 도움말 없음)', bk[0] is None and bk[1] == {'vis': '온라인 8 · 상시-대면 5 · 회차 미정 2', 'sr': '', 'tip': ''}, bk[:2])
         check('긴 이름은 가운데를 줄이고 전체 이름을 풍선 도움말 · 읽기용 글자로 남김', bk[2]['vis'] == '2027…통합 면접 2 · 회차 미정 4' and bk[2]['sr'] == bk[2]['tip'] == '2027 상반기 서북부권 주강사 통합 면접 2 · 회차 미정 4', bk[2])
-        check('줄인 이름이 서로 같아지면 줄이지 않음(구분이 먼저) · 길면 풍선 도움말', '서북부권' in bk[3]['vis'] and '동남부권' in bk[3]['vis'] and bk[3]['tip'] == bk[3]['vis'], bk[3])
+        check('줄인 이름이 서로 같아지면 구분될 때까지 앞부분을 늘림 · 전체 이름은 풍선 도움말 · 읽기용 글자', bk[3]['vis'] == '2027 상반기 서…통합 면접 2 · 2027 상반기 동…통합 면접 3' and bk[3]['sr'] == bk[3]['tip'] == '2027 상반기 서북부권 주강사 통합 면접 2 · 2027 상반기 동남부권 주강사 통합 면접 3', bk[3])
         check('이름 속 꺾쇠는 글자로만 보임', bk[4]['vis'] == '<b>가</b> 1', bk[4])
         errs = [x for x in log if 'PAGEERROR' in x]
         check('화면 오류 없음', not errs, errs[:3])
