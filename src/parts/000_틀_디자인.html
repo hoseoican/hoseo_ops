@@ -716,7 +716,7 @@ button.ivtc.pick{display:flex;flex-direction:column;gap:2px;text-align:left;font
 .ivlv{font:inherit;font-size:12px;padding:5px 9px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;text-align:left}.ivlv b{margin-right:3px}
 .ivlv.on{background:#e1f5ee;color:#085041;border-color:#0f6e56;box-shadow:0 0 0 1px #0f6e56 inset}
 .ivqs{font-size:12px;color:var(--muted);line-height:1.55;margin-top:6px}
-.ivimp{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg2,#f8f9fb)}
+.ivimp{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:color-mix(in srgb,var(--sunk) 40%,var(--surface))}
 .ivjr{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}.ivjr .b{font-weight:800;color:#085041}
 .ivjs{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:1px 4px 1px 8px;margin:2px 2px 2px 0;background:#fff}.ivjx{font:inherit;font-size:12px;border:0;background:#fdecec;color:#b91c1c;border-radius:999px;padding:1px 7px;cursor:pointer}
 .ivsec{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
@@ -1275,7 +1275,30 @@ tr:first-child>td{border-top:0}
 .ivqlock span{color:#8a5a14}.ivqlock u{text-decoration:none;font-weight:700;background:linear-gradient(transparent 60%,#fde4a8 60%)}
 .ivqlock.wait{border-color:#c9d8f0;background:#f2f6fd;color:#1f4b8f}.ivqlock.wait::before{content:'i';background:#3b6fc4}.ivqlock.wait span{color:#3a5f96}
 .ivqoask{border:1px solid #e6dede;border-radius:10px;padding:10px 12px;margin-top:8px;display:flex;flex-direction:column;gap:6px}.ivqosub{display:flex;flex-direction:column;gap:6px;margin-top:8px}
-.ivopanel h3{font-size:15px}.ivoed td{background:#faf7f6}
+.ivopanel h3{font-size:15px}.ivoed td{background:color-mix(in srgb,var(--accent) 4%,var(--surface))}
+/* 11.562 기존 점수 등록(평가 · 결과): 엑셀 띠 · 등록 요청 · 강사 명단 점수를 한 패널에. 채운 단추는 「엑셀 업로드」 하나, 줄마다의 「점수 입력」은 테두리 단추 */
+.ivreg{display:flex;flex-direction:column;gap:16px}
+.ivreg-hd{display:flex;justify-content:space-between;align-items:baseline;gap:6px 12px;flex-wrap:wrap}
+.ivreg-sum{font-size:13px}.ivreg-sum b{font-variant-numeric:tabular-nums}
+.ivreg-up{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--sunk) 40%,var(--surface))}
+.ivreg-upt{flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:1px;font-size:13.5px}
+.ivreg-sec{display:flex;flex-direction:column;gap:10px;min-width:0}
+.ivreg-sh{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap}
+.ivreg-h3{margin:0 4px 0 0;font-size:15px;font-weight:800}
+.ivreg-p{margin:0;max-width:880px;font-size:13px;color:var(--muted);text-wrap:pretty}
+.ivreg-q{margin-left:auto;min-width:180px}
+.ivreg-none{padding:14px 16px;border:1px dashed var(--line);border-radius:12px;font-size:13px;color:var(--muted)}
+.ivreg-hr{width:100%;margin:2px 0;border:0;border-top:1px solid var(--line)}
+.ivreg-dn>summary{width:fit-content;padding:4px 6px 4px 2px;border-radius:6px;font-size:13px;color:var(--muted);cursor:pointer}.ivreg-dn>summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}.ivreg-dn[open]>summary{margin-bottom:8px}
+.btn.ivreg-go{border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+/* 등록 요청이 많아도(대학이 여럿인 총괄) 아래 「강사 명단 점수」까지 닿게 표 높이를 묶고 안에서 스크롤. 좁은 화면에서 표가 옆으로 길어져도 줄 안 입력 칸 · 저장 단추는 보이는 폭 안에 둠 */
+.ivreg-rq{max-height:480px;overflow:auto}
+.ivreg .tw{container-type:inline-size}
+.ivreg .ivoed td>.row{position:sticky;left:14px;box-sizing:border-box;width:calc(100cqw - 28px)}
+/* 옮겼다는 안내 한 줄(면접 준비) */
+.ivreg-mv{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border:1px solid color-mix(in srgb,var(--warn) 28%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--warn) 7%,var(--surface));font-size:13.5px}
+.ivreg-mv>span{flex:1 1 360px;min-width:0}
+@media (max-width:620px){.ivreg-q{margin-left:0;flex:1 1 100%}}
 .ivqlock.ok{border-color:#bfe0c9;background:#f0faf3;color:#1f6b3a}.ivqlock.ok::before{content:'';background:#2f9e5b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/62% no-repeat}.ivqlock.ok span{color:#3f7a54}
 .ivtc .ivqlock{margin-top:8px}
 .ivqrl{width:92px;font-size:12px;color:var(--muted);white-space:nowrap}.ivqt td.ivqrl{padding-left:2px}
@@ -2309,7 +2332,7 @@ body.jgmode main#app{max-width:none;padding:0}
 .jg-pass{font-size:13px;color:var(--fg);background:var(--sunk);border-left:3px solid var(--accent);border-radius:6px;padding:4px 10px;white-space:nowrap}.jg-pass b{font-weight:700}
 .sx-tot .sx-pass{display:block;font-size:12px;font-weight:600;color:var(--muted);text-align:right;line-height:1.2}
 /* 11.457 면접 점수 엑셀: 신규 등록 · 합격 기준 */
-.lv-new{color:#5B3FA8;font-weight:600}
+.lv-new{color:var(--prop-fg);font-weight:600}
 .ivpass{background:var(--sunk);border-left:3px solid var(--accent);border-radius:6px;padding:8px 10px;line-height:1.55}
 /* 11.453 협의 내용으로 수정 칸: 묶음(일정 · 인원 · 장소 · 강사 요청 · 협의 기록) + 바뀌는 항목 요약 */
 .dv-edf{gap:14px}

@@ -29,7 +29,8 @@ const LOC_SET = {
   match:(u,[g,st,tab])=>{ g=g==='asst'?'asst':'main'; u.rsw={...(u.rsw||{}),match:g}; if(!st) return; u.stg={...(u.stg||{}),['match_'+g]:st}; if(!tab) return;
     if(st==='teacher'&&['placed','none','gjoin'].includes(tab)) u.tsTab=tab; else if(st==='school'&&MS_ST.some(x=>x[0]===tab)) u.msTab=tab; else if(st==='docs'&&['chk','pp'].includes(tab)) u.cdTab=tab; },
   setup:(u,[t])=>{ if(!SET_GROUPS.some(g=>g[1].includes(t))) return; u.setTab=t; try{ localStorage.setItem('anchorSetTab',t); }catch(e){} },
-  iv:(u,[t])=>{ if(['apps','judge','round','form','score'].includes(t)) u.ivTab=t; },
+  iv:(u,[t,sub])=>{ if(t==='score'){ u.ivTab='judge'; u.ivJdSub='reg'; }   /* 옛 주소(11.561 「면접 준비 › 기존 강사 점수」)는 옮긴 자리로 */
+    else if(['apps','judge','round','form'].includes(t)){ u.ivTab=t; if(t==='judge'&&['res','link','reg'].includes(sub)) u.ivJdSub=sub; } },
   kit:(u,[t])=>{ if(KIT_TABS.some(x=>x[0]===t)) u.kitTab=t; },
   cons:(u,[t])=>{ if(CS_MENU.concat(CS_MENU_ORG).some(g=>g[1].some(x=>x[0]===t))) u.csTab=t; },
   bp:(u,[id,st,tab])=>{ if(u.ctOpen!==id) Object.assign(u,{ctOpen:id,bpSel:'',bpSt:'all',bpFd:'',bpQ:'',ctDraft:null,bpAErr:''}); u.ctSet=st==='set';
