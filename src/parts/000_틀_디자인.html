@@ -678,7 +678,7 @@ button.ivp{cursor:pointer;font:inherit;font-size:12px;font-weight:700}button.ivp
 .ivsl{font:inherit;font-size:12px;min-width:58px;padding:5px 6px;margin:2px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center}
 .ivsl.now,.ivsl.now:disabled{background:var(--blk-bg);color:var(--blk-fg);border-color:var(--blk-fg);text-decoration:none;opacity:1;cursor:default}
 .ivrc{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap;cursor:default}.ivrc.c0{background:#e2ecf8;color:#1c58a0}.ivrc.c1{background:#fbe9dc;color:#8a4310}.ivrc.c2{background:#e3f1e6;color:#28703a}.ivrc.c3{background:#ece6f8;color:#5f43a8}.ivrc.c4{background:#f9e1ea;color:#99284f}.ivrc.c5{background:#e6eef0;color:#2f5a66}
-.ivbrk{display:block;font-weight:600;color:#7d5d10}.ivallinfo{display:flex;flex-direction:column;gap:4px;flex:1 1 320px}
+.ivbrk{display:block;font-weight:600;color:var(--wait-fg)}.ivallinfo{display:flex;flex-direction:column;gap:4px;flex:1 1 320px}
 .ivslotbox{display:flex;flex-direction:column;gap:8px}.ivslotb{margin-top:4px;padding:2px 8px;font-size:12px}.ivslotb.on{border-color:var(--accent);color:var(--accent)}
 .ivsl.gone{background:#fbe4da;color:#8a3416;border-color:#e8a98e;text-decoration:none}.ivhl{border:1px dashed #c9b9b9;border-radius:8px;background:#fff;padding:5px 9px;text-align:left;cursor:pointer;font:inherit;font-weight:700;font-size:13px;color:inherit}.ivhl:hover{border-color:var(--accent)}.ivhl.x{background:#f6eded;border-style:solid;border-color:#e8b5bb;color:#a3192b}
 .ivsl.off{background:#eef0f3;color:#9aa1ab;text-decoration:line-through}.ivsl.tk{background:#e1f5ee;color:#085041;border-color:#0f6e56;cursor:default}.ivsl i{font-style:normal;font-size:12px}
@@ -1699,6 +1699,8 @@ nav.tabs a.on .tno,nav.tabs .tabbtn.on .tno{color:var(--accent-ink)}
 .stg-n{margin-top:2px;font-size:22px;font-weight:700;line-height:1.1}
 .stg-b.done{background:color-mix(in srgb,var(--sunk) 45%,var(--surface))}.stg-b.done .stg-n{font-size:22px;font-weight:700;color:#857d7e}.stg-b.done .stg-t{font-weight:600}
 .stg-b.now .stg-n{color:var(--st-cr)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .stg-b.now .stg-n{color:var(--accent-ink)}}
+:root[data-theme="dark"] .stg-b.now .stg-n{color:var(--accent-ink)}
 .stg-s{font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;background:var(--line2,var(--sunk));color:var(--muted);white-space:nowrap}
 .stg-s.done{background:var(--st-okb);color:var(--st-ok)}.stg-s.now{background:var(--st-crb);color:var(--st-cr)}
 .scard-h{padding:16px 20px 12px;align-items:flex-start}
@@ -1786,7 +1788,7 @@ button.bchip{cursor:pointer;transition:transform 140ms var(--ez),border-color 16
 /* ===== 3단계 ④ 강사 면접 (11.388): 공통 단계 막대 · 도구 줄 · 선택 작업 줄 ===== */
 .ivstg{margin-top:12px}
 .ivstg .stg-b[disabled]{opacity:.55;cursor:not-allowed}
-.ivstg .ivbrk{font-size:12px;margin-top:2px;white-space:normal}
+.ivstg .ivbrk{font-size:12px;margin-top:2px;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .ivtool{margin:12px 0 4px;flex-wrap:wrap}
 .ivtool-n{margin-left:auto}
 .ivtool #iv-q{margin-left:0!important}

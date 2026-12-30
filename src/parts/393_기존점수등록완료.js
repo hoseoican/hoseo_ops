@@ -92,7 +92,7 @@ function ivqKeptUndo(x){ if(!confirm(`${x.name}님의 「기존 점수로 등록
 function ivqKeepAct(a,el){ const U=S.ui;
   switch(a){
     case 'ivqkeep': return ivqKeepOpen([el.dataset.v]);
-    case 'ivqkeepsel': { const sel=U.ivqSel||{}; return ivqKeepOpen(ivRegAll().filter(x=>sel[x.id]&&ivqBucket(x)==='ivdone').map(x=>x.id)); }
+    case 'ivqkeepsel': return ivqKeepOpen(ivqSelL().filter(x=>ivqBucket(x)==='ivdone').map(x=>x.id));
     case 'ivqkeepall': { const M={}; [...document.querySelectorAll('[data-act="ivqsel"]')].forEach(x=>{ const o=ivFind(x.dataset.v); if(o&&ivqBucket(o)==='ivdone') M[o.id]=true; }); U.ivqSel=M; return true; }
     case 'ivqkeepx': return ivqKeepClose();
     case 'ivqkeepdef': { const D=U.ivqKeep; if(!D||D.busy) return false; if(!confirm('고친 문구를 지우고 「문자 문구 설정」의 문구로 되돌릴까요?')) return false; D.txt=ivqTplK('kept'); ivqKeepFocus('#ivqk-tx'); return true; }
